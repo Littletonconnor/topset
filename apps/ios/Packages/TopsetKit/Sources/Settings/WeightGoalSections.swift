@@ -4,7 +4,7 @@ import Store
 import SwiftUI
 import Training
 
-/// Body with a weight goal: the average and the trail in one card, then what
+/// Body with a weight goal: the average and the scale in one card, then what
 /// the goal means for the lifter's lifts.
 struct WeightGoalSections: View {
     let read: WeightTrailRead
@@ -13,22 +13,18 @@ struct WeightGoalSections: View {
     let held: [HeldLift]
     let onOpen: (WeightFlow.Page) -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         Section(label: "Weight") {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                BodyHero(kind: .bodyweightLb, trend: averageOnly, lastLogged: lastLogged)
-                    .padding(.horizontal, Space.s4)
-                WeightTrail(read)
-                caption.padding(.horizontal, Space.s4)
-            }
-            .padding(.vertical, Space.s4)
-            .listRowInsets(EdgeInsets())
+            hero.listRowInsets(EdgeInsets())
+            caption
             if read.isOff, !read.goal.isDone() {
                 Button {
                     onOpen(.fix)
                 } label: {
                     SettingsLabel(
-                        "Get back on the trail", verbatimDetail: WeightGoalText.fix(read).title, symbol: "fork.knife")
+                        "Get back on pace", verbatimDetail: WeightGoalText.fix(read).title, symbol: "fork.knife")
                 }
             }
             Button {
@@ -41,6 +37,20 @@ struct WeightGoalSections: View {
             }
         }
         lifts
+    }
+
+    /// The scale runs off the card's corner beside the number. At the largest
+    /// text sizes the number takes the row.
+    private var hero: some View {
+        BodyHero(kind: .bodyweightLb, trend: averageOnly, lastLogged: lastLogged)
+            .padding(.leading, Space.s4)
+            .padding(.trailing, typeSize.isAccessibilitySize ? Space.s4 : WeightDial.aside)
+            .padding(.vertical, Space.s4)
+            .frame(minHeight: WeightDial.size.height, alignment: .topLeading)
+            .background(alignment: .bottomTrailing) {
+                if !typeSize.isAccessibilitySize { WeightGoalDial(read: read) }
+            }
+            .clipped()
     }
 
     /// The caption already says which way the weight is going.

@@ -57,8 +57,8 @@ struct WeightGoalTests {
         #expect(!read.asks(at: Self.day(27)))
         #expect(abs(read.flagLb - 206) < 0.01)
         let words = WeightGoalText.progress(read)
-        #expect(words.lead == "Up 0.5 lb a week, right on the trail.")
-        #expect(words.detail == "The flag is 206 lb.")
+        #expect(words.lead == "Up 0.5 lb a week, right on pace.")
+        #expect(words.detail == "Your goal is 206 lb.")
     }
 
     @Test("gaining too fast gets one fix, and either answer quiets it")

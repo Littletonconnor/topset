@@ -15,4 +15,12 @@ struct WeightPickScreenTests {
         #expect(WeightPickScreen.first(after: .lose, now: .lose, goal: .muscle) == .hold)
         #expect(WeightPickScreen.first(after: .gain, now: .gain, goal: .muscle) == .gain)
     }
+
+    @Test("each scale turns the way its choice goes, and stays put for holding")
+    func change() {
+        let change = { WeightPickScreen.change(BodyTarget($0, weightLb: 200, advanced: false), unit: .pounds) }
+        #expect(change(.gain) > 0)
+        #expect(change(.hold) == 0)
+        #expect(change(.lose) < 0)
+    }
 }

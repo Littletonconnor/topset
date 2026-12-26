@@ -60,7 +60,7 @@ struct PinnedNumber: Identifiable, Equatable {
             title = String(
                 localized:
                     "\(behind.group) \(VolumeRow.whole(behind.sets)), aim for \(VolumeRow.whole(behind.target))")
-            picture = .meter(behind.sets / max(behind.target, 1))
+            picture = .sets(done: Int(behind.sets), target: Int(behind.target))
         }
         return PinnedNumber(
             id: WidgetType.volume.rawValue, mark: .symbol(WidgetType.volume.systemImage), title: title,

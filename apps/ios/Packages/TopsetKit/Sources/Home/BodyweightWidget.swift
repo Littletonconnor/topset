@@ -11,7 +11,7 @@ struct BodyweightWidget: View {
     let onLog: () -> Void
 
     var body: some View {
-        PictureCard(height: WeightDial.size.height, aside: 178) {
+        PictureCard(height: WeightDial.size.height, aside: WeightDial.aside) {
             if let latest = data.weighIns.last {
                 PictureWords(
                     WidgetType.bodyweight.title, [.init(Self.oneDecimal(latest), WeightUnit.current.symbol)],

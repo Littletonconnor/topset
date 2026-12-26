@@ -1,8 +1,9 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftUI
 
-/// The pace has been off for weeks: the trail that shows it, and the one
+/// The pace has been off for weeks: the scale that shows it, and the one
 /// change to eating that brings it back.
 struct WeightFixScreen: View {
     let read: WeightTrailRead
@@ -18,7 +19,7 @@ struct WeightFixScreen: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s2)
-                WeightTrail(read).clipShape(.rect(cornerRadius: Radius.xl))
+                scale
                 TitledSection("The fix") { fix }
             }
             .padding(.horizontal, Space.s4)
@@ -35,6 +36,20 @@ struct WeightFixScreen: View {
             .padding(.bottom, Space.s2)
         }
     }
+
+    /// This week's average beside how far the hand has moved.
+    private var scale: some View {
+        PictureCard(height: WeightDial.size.height, aside: WeightDial.aside) {
+            PictureWords(
+                String(localized: "Now"),
+                [.init(BodyText.number(.bodyweightLb, average), BodyText.symbol(.bodyweightLb))],
+                detail: String(localized: "\(BodyText.number(.bodyweightLb, read.goal.startLb)) at the start"))
+        } picture: {
+            WeightGoalDial(read: read)
+        }
+    }
+
+    private var average: Double { read.weeks.last?.averageLb ?? read.goal.startLb }
 
     private var fix: some View {
         let words = WeightGoalText.fix(read)
@@ -56,17 +71,5 @@ struct WeightFixScreen: View {
     private func answer(isHappy: Bool) {
         WeightGoal.answer(isHappy: isHappy)
         onClose()
-    }
-}
-
-extension WeightTrail {
-    /// A weight goal's trail, from its first day to its flag.
-    init(_ read: WeightTrailRead) {
-        let weeks = Double(WeightGoal.weeks)
-        let day = { (date: Date) in date.formatted(.dateTime.month(.abbreviated).day()) }
-        self.init(
-            marks: read.weeks.map { Mark(along: $0.at / weeks, value: $0.averageLb) },
-            course: Course(start: read.line(0), end: read.flagLb, reach: read.reachLb),
-            dates: (day(read.goal.startedAt), day(read.goal.endsOn)))
     }
 }

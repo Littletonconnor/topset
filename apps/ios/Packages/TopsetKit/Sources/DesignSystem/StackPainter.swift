@@ -11,7 +11,7 @@ struct StackPainter {
     let isAhead: Bool
     /// Stacks still to come, whose plates show faintly.
     var ahead: Set<Int> = []
-    /// Plates at the top of a stack that weren't there before, by stack: a deeper blue.
+    /// Plates at the top of a stack that weren't there before, by stack: gold, as any new best is.
     var added: [Int: Int] = [:]
     /// Plates taken off the top of a stack, by stack: only their outline is left.
     var gone: [Int: Int] = [:]
@@ -29,12 +29,12 @@ struct StackPainter {
         .init(color: TrailLight.color(0x1F80F5), location: 0.6),
         .init(color: TrailLight.color(0x0B50B4), location: 1),
     ])
-    /// A plate added since: the same light on a deeper blue.
+    /// A plate added since: the same light on gold.
     private static let addedPlate = Gradient(stops: [
-        .init(color: TrailLight.color(0x083B86), location: 0), .init(color: TrailLight.color(0x0F57BD), location: 0.1),
-        .init(color: TrailLight.color(0x2F7FE0), location: 0.32),
-        .init(color: TrailLight.color(0x0F52B0), location: 0.6),
-        .init(color: TrailLight.color(0x052C68), location: 1),
+        .init(color: TrailLight.color(0xC98A08), location: 0), .init(color: TrailLight.color(0xF2B300), location: 0.1),
+        .init(color: TrailLight.color(0xFFE07A), location: 0.32),
+        .init(color: TrailLight.color(0xF0B000), location: 0.6),
+        .init(color: TrailLight.color(0xA86F00), location: 1),
     ])
     /// The light on a plate's top edge and the shade under its bottom one.
     private static let edges = Gradient(stops: [

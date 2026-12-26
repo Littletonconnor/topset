@@ -22,7 +22,7 @@ struct PinnedNumberTests {
         let row = number(.volume, data)
         #expect(row?.title == "Arms 6, aim for 16")
         #expect(row?.detail == "Sets last week")
-        #expect(row?.picture == .meter(6.0 / 16))
+        #expect(row?.picture == .sets(done: 6, target: 16))
         // Its full card, with every muscle, is behind See all.
         #expect(row?.route == nil)
     }

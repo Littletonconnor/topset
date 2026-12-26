@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// One lift on its first day beside the same lift now, as two stacks of
-/// plates: what was added stands darker on top, with each figure over its
+/// plates: what was added stands in gold on top, with each figure over its
 /// stack and its day at the foot.
 public struct ThenNowStacks: View {
     /// One of the two.

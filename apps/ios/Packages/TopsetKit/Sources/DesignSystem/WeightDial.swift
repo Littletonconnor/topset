@@ -13,6 +13,9 @@ public struct WeightDial: View {
     /// Its size on a card.
     public nonisolated static let size = CGSize(width: 220, height: 164)
 
+    /// The trailing side of a card that words beside it stay out of.
+    public nonisolated static let aside: CGFloat = 178
+
     /// - Parameters:
     ///   - now: the weight in the lifter's unit.
     ///   - from: where the band starts: an earlier weight, or a target.

@@ -11,7 +11,6 @@ public struct SceneChoice: View {
     private let light: TrailLight
     private let isSelected: Bool
     private let isShort: Bool
-    private let slope: TrailSlope?
     private let action: () -> Void
 
     nonisolated static let height: CGFloat = 118
@@ -19,18 +18,14 @@ public struct SceneChoice: View {
     nonisolated static let shortHeight: CGFloat = 92
     /// How far down the words may reach: over open sky, never the dark ground.
     nonisolated static let land = 0.82
-    /// The same over a trail, whose high end may be under the words.
-    nonisolated static let slopeLand = 0.66
 
     /// How tall a choice is, so words of this height end above the ground.
-    nonisolated static func height(words: CGFloat, isShort: Bool, land: Double = SceneChoice.land) -> CGFloat {
+    nonisolated static func height(words: CGFloat, isShort: Bool) -> CGFloat {
         max(isShort ? shortHeight : height, (words / land).rounded(.up))
     }
 
-    /// - Parameter slope: puts the lifter on a trail that goes up, stays level or comes down.
     public init(
         _ title: String, detail: String, exerciseID: String, isSelected: Bool, isShort: Bool = false,
-        slope: TrailSlope? = nil,
         light: TrailLight = .init(at: .now),
         action: @escaping () -> Void
     ) {
@@ -40,7 +35,6 @@ public struct SceneChoice: View {
         self.light = light
         self.isSelected = isSelected
         self.isShort = isShort
-        self.slope = slope
         self.action = action
     }
 
@@ -53,9 +47,7 @@ public struct SceneChoice: View {
                 .cardSurface()
         } else {
             Button(action: action) {
-                InTheSky(height: { [isShort, land = slope == nil ? Self.land : Self.slopeLand] in
-                    Self.height(words: $0, isShort: isShort, land: land)
-                }) {
+                InTheSky(height: { [isShort] in Self.height(words: $0, isShort: isShort) }) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: title).font(.topsetTitle3)
                         Text(verbatim: detail).font(.topsetFootnote)
@@ -67,23 +59,12 @@ public struct SceneChoice: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.top, isShort ? Space.s3 : Space.s4)
                 }
-                .background { scene }
+                .background { LiftScene(exerciseID, light: light, across: 0.76, leading: .openSky) }
                 .pickedRing(isSelected)
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(isSelected ? .isSelected : [])
-        }
-    }
-}
-
-extension SceneChoice {
-    @ViewBuilder
-    private var scene: some View {
-        if let slope {
-            SlopeScene(exerciseID, slope: slope, light: light)
-        } else {
-            LiftScene(exerciseID, light: light, across: 0.76, leading: .openSky)
         }
     }
 }

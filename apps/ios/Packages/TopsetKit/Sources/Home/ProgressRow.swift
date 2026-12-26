@@ -14,6 +14,8 @@ enum ProgressPicture: Equatable {
     case line([Double], tint: Color)
     /// A count for each week, oldest first.
     case bars([Double])
+    /// A muscle's sets, and the ones still to do.
+    case sets(done: Int, target: Int)
     /// How far to a target, 0 to 1: green once it is reached.
     case meter(Double)
 }
@@ -69,6 +71,8 @@ struct ProgressRow: View {
             StrengthLine(points: points, tint: tint).frame(width: 60, height: 30)
         case .bars(let values):
             FindingBars(values: values).frame(width: 60, height: 30)
+        case .sets(let done, let target):
+            SetSleeve(done: done, target: target).frame(width: 84, height: 20)
         case .meter(let share):
             ProgressMeter(share: share).frame(width: 60, height: 6)
         case .line, nil:
