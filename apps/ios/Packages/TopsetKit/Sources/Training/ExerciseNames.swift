@@ -42,7 +42,7 @@ public enum ExerciseNames {
         var out: [String] = []
         var at = 0
         while at < words.count {
-            let rule = phrasesByFirstWord[words[at]]?.first { words[at...].starts(with: $0.from) }
+            let rule = phrasesByFirstWord[words[at]]?.first { words[at...].prefix($0.from.count).elementsEqual($0.from) }
             if let rule {
                 out += rule.to
                 at += rule.from.count
