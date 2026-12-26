@@ -24,7 +24,7 @@ struct DemoFriends {
     static let priya = Person(id: "ath_priya", name: "Priya Nair")
     static let ben = Person(id: "ath_ben", name: "Ben Ito")
 
-    private let today: Date
+    let today: Date
     private let monday: Date
     /// The lifter's last workout on the phone.
     let lastWorkout: String

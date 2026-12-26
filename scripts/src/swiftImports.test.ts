@@ -104,3 +104,13 @@ describe("Apple's members used without their framework", () => {
     expect(check(file, text)).toEqual([`${file}: ${problem}`]);
   });
 });
+
+describe("checkSwiftImports on Apple's members", () => {
+  it("finds the edge of a rectangle in a file with only Foundation", () => {
+    const text = "import Foundation\nstruct Room { let reach: CGRect\n var top: CGFloat { reach.minY } }";
+    expect(check("Sources/DesignSystem/Room.swift", text)).toEqual([
+      "Sources/DesignSystem/Room.swift: Import CoreGraphics: the file uses .minY",
+    ]);
+    expect(check("Sources/DesignSystem/Room.swift", `import CoreGraphics\n${text}`)).toEqual([]);
+  });
+});
