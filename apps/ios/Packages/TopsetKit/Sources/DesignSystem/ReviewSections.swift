@@ -74,7 +74,7 @@ public struct ReviewSections: View {
 
     private let lines: [Line]
     private let days: [Day]
-    private let volume: [VolumeRangeBars.Row]
+    private let volume: [MuscleSleeve.Row]
     private let warnings: [Warning]
     private let clear: String?
     private let comparesVolume: Bool
@@ -83,7 +83,7 @@ public struct ReviewSections: View {
     ///   - clear: said when nothing is worth a look, for an AI's draft.
     ///   - comparesVolume: false for a new program, which has no before to compare with.
     public init(
-        lines: [Line], days: [Day], volume: [VolumeRangeBars.Row],
+        lines: [Line], days: [Day], volume: [MuscleSleeve.Row],
         warnings: [Warning], clear: String? = nil, comparesVolume: Bool = true
     ) {
         self.comparesVolume = comparesVolume
@@ -119,7 +119,7 @@ public struct ReviewSections: View {
             }
             if !volume.isEmpty {
                 section("Sets per muscle", side: comparesVolume ? "Changed only" : nil, info: .weeklySets) {
-                    VolumeRangeBars(volume)
+                    MuscleSleeves(volume)
                 }
             }
             if !warnings.isEmpty {

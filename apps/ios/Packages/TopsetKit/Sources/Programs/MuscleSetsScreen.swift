@@ -55,7 +55,7 @@ struct MuscleSetsScreen: View {
         Button {
             choice = MuscleChoice(line: line)
         } label: {
-            MuscleSetsRow(line: line, top: MuscleSetsRow.top(review.muscles)).contentShape(.rect)
+            MuscleSetsRow(line: line, most: MuscleSetsRow.most(review.muscles)).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .disabled(!canChange)

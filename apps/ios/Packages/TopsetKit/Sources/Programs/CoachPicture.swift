@@ -56,7 +56,7 @@ struct CoachPicture: View {
         case .sets(let from, let to, let words):
             Card {
                 VStack(alignment: .leading, spacing: Space.s3) {
-                    SetsBar(now: from, aim: to)
+                    SetSleeve(done: Int(from), target: Int(to.rounded(.up))).frame(height: 84)
                     caption(words.now, words.aim)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

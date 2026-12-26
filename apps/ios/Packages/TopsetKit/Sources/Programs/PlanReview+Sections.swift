@@ -1,5 +1,6 @@
 import DesignSystem
 import Store
+import Training
 
 extension PlanReview {
     /// The shared review body for this plan change.
@@ -11,7 +12,10 @@ extension PlanReview {
         ReviewSections(
             lines: program.map { ReviewSections.Line($0.label, before: $0.before, after: $0.after) },
             days: includeDays ? days.map { day($0, drafter: drafter) } : [],
-            volume: volume.map { VolumeRangeBars.Row($0.name, before: $0.before, after: $0.after, range: $0.range) },
+            volume: volume.map {
+                MuscleSleeve.Row(
+                    $0.name, exerciseID: $0.group.liftID, before: $0.before, after: $0.after, range: $0.range)
+            },
             warnings: warnings.map { ReviewSections.Warning($0.title, detail: $0.detail) },
             clear: clear)
     }

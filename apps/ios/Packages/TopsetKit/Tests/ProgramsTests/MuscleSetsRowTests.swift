@@ -17,7 +17,7 @@ struct MuscleSetsRowTests {
         let (off, inRange) = MuscleSetsRow.split(lines)
         #expect(off.map(\.group) == [.quads, .back])
         #expect(inRange.map(\.group) == [.chest, .arms])
-        #expect(MuscleSetsRow.top(lines) == 20)
+        #expect(MuscleSetsRow.most(lines) == 20)
     }
 
     @Test("the row names up to two muscles off their range, low ones first, and counts more")

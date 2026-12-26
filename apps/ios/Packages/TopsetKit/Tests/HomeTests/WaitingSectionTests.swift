@@ -80,6 +80,21 @@ struct WaitingSectionTests {
         #expect(done.detail == "12 weeks done. Pick what’s next")
     }
 
+    @Test("a week missed before a max day shows the day a week later, to keep or to move")
+    func maxDay() {
+        let now = Date.now
+        let run = MaxDayRun(
+            day: now.addingTimeInterval(30 * 86_400), startedOn: now,
+            lifts: [.init(kind: .squat, exerciseID: "back-squat", maxLb: 315)])
+        let ask = MaxDayAsk(run: run, hurtID: nil)
+        let item = WaitingItem.maxDay(ask, keep: {}, move: {})
+        #expect(item.title == "Move max day back a week?")
+        #expect(item.detail == "You missed a week of heavy sets.")
+        #expect(item.button == "Move it" && item.decline?.title == "Keep it")
+        #expect(item.picture != nil)
+        #expect(Calendar.current.dateComponents([.day], from: run.date, to: ask.laterDate).day == 7)
+    }
+
     @Test("a lift on hold asks yes or no, and each answer does its own thing")
     func sore() {
         var tapped: [String] = []

@@ -10,6 +10,8 @@ public struct WaitingItem: Identifiable {
     /// The pill's one word: "See", "Review", "Answer".
     public let button: String
     let mark: AnyView
+    /// A picture beside the question, in place of the mark; its answers are then two whole buttons.
+    var picture: AnyView?
     /// A plain no beside a question's pill.
     let decline: Decline?
     let open: () -> Void
@@ -41,11 +43,21 @@ public struct WaitingItem: Identifiable {
         self.mark = AnyView(mark)
         self.decline = decline
     }
+
+    /// A question whose answer a picture shows, such as a day that could move.
+    public init(
+        id: String, title: String, detail: String, button: String, picture: some View, decline: Decline,
+        open: @escaping () -> Void
+    ) {
+        self.init(
+            id: id, title: title, detail: detail, button: button, mark: EmptyView(), decline: decline, open: open)
+        self.picture = AnyView(picture)
+    }
 }
 
 /// A `WaitingItem` as a row: its mark, what it is, one line under it and one
 /// pill. Tapping anywhere on the row does what the pill does, or opens every
-/// choice when the pill answers at once.
+/// choice when the pill answers at once. A question with a picture is taller, with its two answers under it.
 public struct WaitingRow: View {
     /// The mark's side, so every row's words line up.
     public static let mark: CGFloat = 36
@@ -61,11 +73,39 @@ public struct WaitingRow: View {
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     public var body: some View {
+        if let picture = item.picture { question(picture) } else { row }
+    }
+
+    /// The words beside the picture, and the two answers under them. Only the buttons answer.
+    private func question(_ picture: AnyView) -> some View {
+        VStack(alignment: .leading, spacing: Space.s4) {
+            SideBySide {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text(verbatim: item.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: item.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            } trailing: {
+                picture
+            }
+            .accessibilityElement(children: .combine)
+            ButtonPair {
+                if let decline = item.decline {
+                    CardButton(verbatim: decline.title, .gray, action: decline.action)
+                }
+                CardButton(verbatim: item.button, .tinted, action: item.open)
+            }
+        }
+        .padding(Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var row: some View {
         let layout =
             stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s3))
             : AnyLayout(HStackLayout(spacing: Space.s3))
-        layout {
+        return layout {
             HStack(spacing: Space.s3) {
                 item.mark.frame(width: Self.mark, height: Self.mark).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {

@@ -11,6 +11,7 @@ struct FrontBarTests {
         let plates = WeightPlate.fitting(Array(repeating: WeightPlate(45, metric: false), count: 12))
         let full = FrontBar.frames(plates, in: CGSize(width: 220, height: 44))
         #expect(try #require(full.last).maxX < 110)
+        #expect(GoalBar.fitting([WeightPlate(45, metric: false)], beyond: plates).isEmpty)
         let small = FrontBar.frames(plates, in: CGSize(width: 55, height: 11))
         #expect(abs(try #require(small.first).minX * 4 - full[0].minX) < 0.001)
     }
