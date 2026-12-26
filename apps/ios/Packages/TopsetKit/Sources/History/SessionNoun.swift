@@ -1,8 +1,8 @@
 import Foundation
 import Training
 
-/// What one of something logged is called: a ride, a class, a swim, or a
-/// session of any other cardio. A lift has workouts.
+/// What one of something logged is called: a run, a ride, a class, a swim,
+/// or a session of any other cardio. A lift has workouts.
 nonisolated struct SessionNoun: Hashable, Sendable {
     let one: String
     let many: String
@@ -14,6 +14,12 @@ nonisolated struct SessionNoun: Hashable, Sendable {
     static let workout = SessionNoun(
         one: String(localized: "workout"), many: String(localized: "workouts"), title: String(localized: "Workouts"),
         fastest: String(localized: "Fastest workout"))
+    static let run = SessionNoun(
+        one: String(localized: "run"), many: String(localized: "runs"), title: String(localized: "Runs"),
+        fastest: String(localized: "Fastest run"))
+    static let walk = SessionNoun(
+        one: String(localized: "walk"), many: String(localized: "walks"), title: String(localized: "Walks"),
+        fastest: String(localized: "Fastest walk"))
     static let ride = SessionNoun(
         one: String(localized: "ride"), many: String(localized: "rides"), title: String(localized: "Rides"),
         fastest: String(localized: "Fastest ride"))
@@ -34,7 +40,12 @@ nonisolated struct SessionNoun: Hashable, Sendable {
     static func of(_ exerciseID: String) -> SessionNoun {
         if classes.contains(exerciseID) { return .class }
         if swims.contains(exerciseID) { return .swim }
-        return CardioExercises.family(exerciseID) == .ride ? .ride : .session
+        return switch CardioExercises.family(exerciseID) {
+        case .run: .run
+        case .walk: .walk
+        case .ride: .ride
+        case .other, nil: .session
+        }
     }
 
     func word(_ number: Int) -> String { number == 1 ? one : many }

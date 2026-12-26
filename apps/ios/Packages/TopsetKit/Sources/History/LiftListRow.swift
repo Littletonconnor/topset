@@ -4,9 +4,9 @@ import Store
 import SwiftUI
 import Training
 
-/// One lift: its drawing and name with the day you last did it and the bar
-/// its best set had, and its figure on the right, the number to read down the list. At the largest
-/// sizes the figure moves under the name.
+/// One lift: its drawing and name over how far it has come, "↑ 22 lb since
+/// October", and its figure on the right, the number to read down the list. At
+/// the largest sizes the figure moves under the name.
 struct LiftListRow: View {
     /// "332 lb" over "Est. max".
     struct Figure: Equatable {
@@ -16,9 +16,10 @@ struct LiftListRow: View {
 
     let stat: ExerciseStats
     let trend: LiftTrend?
-    /// The plates its best set had on each side; nil for a lift without a bar.
-    let bar: [Double]?
-    let showsDay: Bool
+    /// How far it has come; nil with one workout, or none lately, when the day it was last done says more.
+    let gain: LiftGain?
+    /// The list's trends have been read. Until then the line under the name only keeps its place.
+    let isRead: Bool
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -30,16 +31,7 @@ struct LiftListRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 2)
                 if large, let figure { figureText(figure, alignment: .leading) }
-                HStack(spacing: Space.s2) {
-                    if showsDay {
-                        Text(verbatim: Self.day(stat.lastPerformedAt, now: .now))
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                    if let bar, !large {
-                        let metric = WeightUnit.current == .kilograms
-                        BarGlyph(plates: bar.map { WeightPlate($0, metric: metric) })
-                    }
-                }
+                progress.font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: Space.s2)
             if !large, let figure { figureText(figure, alignment: .trailing).fixedSize() }
@@ -50,6 +42,16 @@ struct LiftListRow: View {
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows this lift's history")
+    }
+
+    /// "↑ 22 lb since October" with the gain in green, "Same since October", or the day it was last done.
+    private var progress: Text {
+        guard isRead else { return Text(verbatim: " ") }
+        guard let gain else { return Text(verbatim: Self.day(stat.lastPerformedAt, now: .now)) }
+        guard let gained = gain.gained else { return Text(verbatim: gain.words) }
+        let size = Text("\(Image(systemName: "arrow.up")) \(gained)")
+            .fontWeight(.semibold).foregroundStyle(Palette.statusUp)
+        return Text("\(size) \(Text(verbatim: gain.words))")
     }
 
     private func figureText(_ figure: Figure, alignment: HorizontalAlignment) -> some View {

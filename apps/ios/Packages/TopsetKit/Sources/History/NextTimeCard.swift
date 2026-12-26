@@ -59,6 +59,10 @@ struct NextTimeCard: View {
     /// - Parameter opening: the lift in the program's next workout that has it.
     ///   Its reps win when the rule's were worked out on a day with another range or load.
     static func target(_ stats: ExerciseStats, opening: NextOpening? = nil) -> String? {
+        if let measure = stats.nextMeasure {
+            return target(
+                measure, loadLb: opening?.loadLb ?? stats.nextLoadLb, exercise: Catalog.exercise(stats.exerciseID))
+        }
         guard let reps = reps(stats, opening: opening) else { return nil }
         let text = range(reps)
         guard let load = opening?.loadLb ?? stats.nextLoadLb, load > 0 else { return "\(text) reps" }
@@ -75,6 +79,28 @@ struct NextTimeCard: View {
             return (String(localized: "\(text) reps"), String(localized: "Start light. \(how)"))
         }
         return ("\(loadText(load)) × \(text)", opening?.because ?? "")
+    }
+
+    /// "0:55 hold", "25 × 0:55" with weight, or "70 × 40 yd" for a carry.
+    private static func target(_ measure: MeasureRange, loadLb: Double?, exercise: CatalogExercise?) -> String? {
+        let load = loadLb.flatMap { $0 > 0 ? loadText($0) : nil }
+        if let metres = measure.startMetres {
+            let distance = (exercise?.scale ?? .short).text(metres)
+            return load.map { "\($0) × \(distance)" } ?? distance
+        }
+        return measure.startSeconds.map(timeText).map { time in
+            load.map { "\($0) × \(time)" } ?? String(localized: "\(time) hold")
+        }
+    }
+
+    /// What a hold, carry or sprint starts with, the same as in a workout; nil when a program plans it.
+    static func start(_ exercise: CatalogExercise?, opening: NextOpening?) -> (target: String, because: String)? {
+        guard opening == nil, let exercise,
+            let measure = MeasureRange.starting(tracking: exercise.tracking, scale: exercise.scale)
+        else { return nil }
+        return target(measure, loadLb: nil, exercise: exercise).map {
+            ($0, String(localized: "Your first sets show where to build from."))
+        }
     }
 
     /// "8" or "8–10".

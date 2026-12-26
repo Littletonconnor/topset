@@ -4,8 +4,10 @@ import Testing
 
 @Suite("What one of something is called")
 struct SessionNounTests {
-    @Test("rides, classes, swims and sessions")
+    @Test("runs, rides, classes, swims and sessions")
     func nouns() {
+        #expect(SessionNoun.of("outdoor-run") == .run)
+        #expect(SessionNoun.of("walk") == .walk)
         #expect(SessionNoun.of("stationary-bike") == .ride)
         #expect(SessionNoun.of("spin-bike") == .class)
         #expect(SessionNoun.of("swimming") == .swim)

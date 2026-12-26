@@ -23,31 +23,17 @@ struct CardioCard: View {
             exerciseID = last.exerciseID
             let day = CardioCard.day(last.startedAt, now: now, calendar: calendar)
             let today = LocalDate.string(for: now, calendar: calendar)
-            guard outings.allSatisfy(\.isOnFoot) else {
-                let words = RunningWords()
-                let length = last.seconds.map { ", \(lengthText($0))" } ?? ""
-                let latest = String(localized: "\(words.title(last.exerciseID)) \(day)") + length
-                let week = CardioWeek.last(1, of: outings.compactMap(\.piece), through: today).last?.seconds ?? 0
-                title = week >= 60 ? String(localized: "\(lengthText(week)) this week") : latest
-                detail = week >= 60 ? latest : String(localized: "Your time each week, and every session")
-                return
-            }
-            let scale = DistanceUnit.long
-            let weeks = RunWeek.last(
-                RunsAndWalksPage.chartWeeks, of: outings.map(\.outing),
-                through: today)
-            let distance = scale.text(last.metres)
-            let latest =
-                last.isWalk
-                ? String(localized: "Last walk \(day), \(distance)")
-                : String(localized: "Last run \(day), \(distance)")
-            let week = weeks.last?.metres ?? 0
-            title = week > 0 ? String(localized: "\(scale.text(week)) this week") : latest
-            let offers =
-                scale.symbol() == .miles
-                ? String(localized: "Distance, mile times and splits")
-                : String(localized: "Distance, km times and splits")
-            detail = week > 0 ? latest : offers
+            let words = RunningWords()
+            let name = words.title(last.exerciseID)
+            // One kind adds up in miles, several together only in time, as on the page it opens.
+            let kinds = Set(outings.map { CardioGroup.of($0.exerciseID) })
+            let measure = CardioMeasure(outings, kind: kinds.count == 1 ? kinds.first : nil)
+            let monday = LocalDay.weekStart(today)
+            let week = outings.filter { $0.localDate >= monday }.map(measure.amount).reduce(0, +)
+            let length = measure.amount(last) > 0 ? ", \(measure.text(measure.amount(last)))" : ""
+            let latest = String(localized: "\(name) \(day)") + length
+            title = week > 0 ? String(localized: "\(measure.text(week)) this week") : latest
+            detail = week > 0 ? latest : String(localized: "Your weeks, and every workout")
         }
     }
 

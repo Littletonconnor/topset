@@ -33,15 +33,4 @@ public enum LiftLoad: Equatable, Sendable {
         default: return
         }
     }
-
-    /// The plates for each side of every barbell lift in `loads` that has a
-    /// bar to show, worked out off the main actor for a whole list at once.
-    @concurrent
-    public static func bars(_ loads: [String: Double], gym: GymInput) async -> [String: [Double]] {
-        loads.reduce(into: [:]) { bars, load in
-            if case .bar(let plates) = LiftLoad(Catalog.exercise(load.key), loadLb: load.value, gym: gym) {
-                bars[load.key] = plates
-            }
-        }
-    }
 }

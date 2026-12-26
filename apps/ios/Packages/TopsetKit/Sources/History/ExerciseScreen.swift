@@ -9,8 +9,8 @@ import Training
 /// tab's Lifts list, a lift on a day, or a lift's History pill in a workout.
 /// A lift opens on a sky with a dot for every workout, which answers how its
 /// weight has moved and how often it is done, then next time and every session.
-/// A hold or carry charts its own best over two tabs instead, and a bike,
-/// rower, class or swim has a page of its own, `CardioKindScreen`. The figures load off the main thread; the screen
+/// A hold's dots are its longest each time, a carry's its heaviest. Cardio has a page of its own,
+/// `CardioScreen`. The figures load off the main thread; the screen
 /// draws at once.
 public struct ExerciseScreen: View {
     /// A link to this screen from a list: `NavigationLink(value: ExerciseScreen.Route(id))`.
@@ -24,11 +24,6 @@ public struct ExerciseScreen: View {
         }
     }
 
-    /// A hold's or carry's tabs.
-    enum Tab: Hashable {
-        case measure, sets
-    }
-
     let exerciseID: String
     let day: String?
 
@@ -39,13 +34,8 @@ public struct ExerciseScreen: View {
     /// The workout the lift's chart is touched on, or the day the page was opened from.
     @State var selectedDot: LiftDots.Dot?
     @State var period: Period = .year
-    @State var tab: Tab = .measure
-    /// The session a hold's or carry's chart is touched on.
-    @State var selected: TrendChart.Point?
     /// Every session as a row, worked out once on load.
     @State var rows: [SessionRows.Row] = []
-    @State var records = LiftRecords(ExerciseHistory(sessions: []))
-    @State var weekSets = WeekSets([], since: .distantPast)
     /// The note pinned to this exercise ("Seat 4, pin 6"), shown under its name.
     @State var pinned: String?
     /// How sure Topset is of the lift: "Finding its weight" while it learns.
@@ -55,81 +45,34 @@ public struct ExerciseScreen: View {
     /// What the progression rule has you do next time.
     @State var nextTime: (target: String, because: String)?
     @State var showsSessions = false
-    @State var showsWeeks = false
-    /// This week's finished workouts, for Your muscles this week.
-    @Query var thisWeek: [Workout]
 
     public init(exerciseID: String, day: String? = nil) {
         self.exerciseID = exerciseID
         self.day = day
-        let week = Calendar.iso.dateInterval(of: .weekOfYear, for: .now) ?? DateInterval(start: .now, duration: 0)
-        _thisWeek = Query(WorkoutQuery.completed(in: week))
     }
 
     public var body: some View {
-        // Every run and walk leads to Cardio: distance by week, not a lift's charts.
-        if RunExercises.isRun(exerciseID) || RunExercises.isWalk(exerciseID) {
-            CardioScreen()
-        } else if CardioExercises.isCardio(exerciseID) {
-            CardioKindScreen(exerciseID: exerciseID, day: day)
+        if CardioExercises.isCardio(exerciseID) {
+            CardioScreen(kind: .of(exerciseID))
         } else {
             liftBody
         }
     }
 
     private var liftBody: some View {
-        Group {
-            if measureBest == nil { liftPage } else { measured }
-        }
-        .navigationDestination(isPresented: $showsSessions) {
-            SessionsScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), rows: rows)
-        }
-        .navigationDestination(isPresented: $showsWeeks) {
-            WeeksScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), weeks: weekSets.weeks.reversed())
-        }
-        .onChange(of: tab) { selected = nil }
-        .task(id: exerciseID) { await load() }
-        .task(id: period) {
-            // Cancelled when the period changes again, so a slow window never lands late.
-            guard let history else { return }
-            let fresh = await chart(history, period)
-            guard !Task.isCancelled else { return }
-            dots = fresh
-            weekSets = WeekSets(history.sessions, since: period.start())
-            selected = nil
-            selectedDot = nil
-        }
-    }
-
-    /// A hold's or carry's page: its own best over two tabs.
-    private var measured: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                header
-                if let history {
-                    if history.sessions.isEmpty {
-                        NextTimeCard(next: nextTime, last: nil, isFirst: true)
-                        firstTime
-                    } else {
-                        GuideRow(exerciseID: exerciseID).cardSurface()
-                        NextTimeCard(next: nextTime, last: lastTime)
-                        Picker("Chart", selection: $tab) {
-                            ForEach(tabs, id: \.self) { Text(verbatim: title(of: $0)).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                        page(history)
-                    }
-                }
+        liftPage
+            .navigationDestination(isPresented: $showsSessions) {
+                SessionsScreen(exerciseID: exerciseID, name: Catalog.name(exerciseID), rows: rows)
             }
-            // Full width from the first frame, before the history is read.
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
-        }
-        .titleOnScroll(Catalog.name(exerciseID), after: 64)
-        // A hard edge under the bar, so a section title never reads through the back button.
-        .scrollEdgeEffectStyle(.hard, for: .top)
-        .background(Palette.bg)
+            .task(id: exerciseID) { await load() }
+            .task(id: period) {
+                // Cancelled when the period changes again, so a slow window never lands late.
+                guard let history else { return }
+                let fresh = await chart(history, period)
+                guard !Task.isCancelled else { return }
+                dots = fresh
+                selectedDot = nil
+            }
     }
 
     private func load() async {
@@ -149,12 +92,10 @@ public struct ExerciseScreen: View {
         guard !Task.isCancelled else { return }
         dots = fresh
         rows = SessionRows.rows(loaded, exerciseID: exerciseID)
-        records = LiftRecords(loaded, tracking: exercise?.tracking ?? .weightReps)
         lastTime = LastTime(loaded, exerciseID: exerciseID)
-        weekSets = WeekSets(loaded.sessions, since: period.start())
         if let day { selectedDot = fresh.dots.first { LocalDate.string(for: $0.date) == day } }
-        if loaded.sessions.isEmpty, measureBest == nil {
-            nextTime = NextTimeCard.first(opening)
+        if loaded.sessions.isEmpty {
+            nextTime = isMeasured ? NextTimeCard.start(exercise, opening: opening) : NextTimeCard.first(opening)
             // The card says its first sets find the weight.
             calibration = nil
         }
@@ -162,27 +103,16 @@ public struct ExerciseScreen: View {
     }
 
     private func chart(_ history: ExerciseHistory, _ period: Period) async -> LiftDots {
-        await LiftDots.make(history, since: period.start(), bodyweight: exercise?.loadingType == .bodyweight)
+        let columns =
+            isMeasured ? DaySummary.measuredColumns(exerciseID, sets: history.sessions.flatMap(\.sets)) : nil
+        return await LiftDots.make(
+            history, since: period.start(), bodyweight: exercise?.loadingType == .bodyweight, columns: columns)
     }
 
     /// The ranges worth offering for this lift.
     var periods: [Period] { Period.available(since: history?.sessions.last?.date) }
 
     var exercise: CatalogExercise? { Catalog.exercise(exerciseID) }
-    var measureBest: MeasureBest? { exercise.flatMap { MeasureBest($0.tracking) } }
-
-    @ViewBuilder
-    private func page(_ history: ExerciseHistory) -> some View {
-        switch tab {
-        case .measure: measurePage(history)
-        case .sets: setsPage(history)
-        }
-    }
-
-    /// "Chest · Barbell · 52 workouts".
-    var subtitle: String {
-        let count = history?.sessions.count
-        let sessions = count.map { "\($0) workout\($0 == 1 ? "" : "s")" }
-        return [exercise?.detail, sessions].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
+    /// A hold, a carry or a sprint, measured in time or distance rather than reps.
+    private var isMeasured: Bool { exercise?.tracking.isMeasured ?? false }
 }

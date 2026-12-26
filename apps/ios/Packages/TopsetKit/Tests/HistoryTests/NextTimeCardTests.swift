@@ -45,4 +45,23 @@ struct NextTimeCardTests {
     func deload() {
         #expect(NextTimeCard.target(stats, opening: opening(180, 6, 8)) == "180 × 6\u{2013}8")
     }
+
+    @Test("a hold asks for its time, with the weight when there is some")
+    func hold() {
+        let plank = ExerciseStats(exerciseID: "plank", name: "", performedAt: .now)
+        plank.nextSecondsMin = 55
+        plank.nextSecondsMax = 60
+        #expect(NextTimeCard.target(plank) == "0:55 hold")
+        plank.nextLoadLb = 25
+        #expect(NextTimeCard.target(plank) == "25 × 0:55")
+    }
+
+    @Test("the first hold starts where a workout would, unless a program plans it")
+    func firstHold() throws {
+        let start = try #require(NextTimeCard.start(Catalog.exercise("plank"), opening: nil))
+        #expect(start.target.hasSuffix(" hold"))
+        #expect(start.because == "Your first sets show where to build from.")
+        #expect(NextTimeCard.start(Catalog.exercise("plank"), opening: opening(0, 1, 1)) == nil)
+        #expect(NextTimeCard.start(Catalog.exercise("barbell-bench-press"), opening: nil) == nil)
+    }
 }

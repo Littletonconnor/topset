@@ -7,9 +7,9 @@ import Training
 /// Your lifts, the way History opens: whether you are stronger than two months
 /// ago, once there is enough to say; names to check after an import; a row into Cardio for someone
 /// who has some, then Recent, what you did in the two weeks
-/// up to your last workout, newest first with the day you did it; then All
-/// lifts, A to Z. Each row names the lift and its est. max (or a hold's,
-/// carry's or cardio's own best) and opens its page. A search shows one list
+/// up to your last workout, newest first; then All
+/// lifts, A to Z. Each row names the lift, how far it has come and its est. max (or a hold's,
+/// carry's or cardio's own best), and opens its page. A search shows one list
 /// of what matches, cardio too.
 struct LiftsList: View {
     let search: String
@@ -25,8 +25,8 @@ struct LiftsList: View {
     @State private var trends: [String: LiftTrend] = [:]
     /// "Stronger than in October"; nil until two lifts go back far enough.
     @State private var strength: StrengthAnswer?
-    /// The plates each barbell lift's best set had on each side.
-    @State private var bars: [String: [Double]] = [:]
+    /// How far each lift has come, for its row; nil until they are read.
+    @State private var gains: [String: LiftGain]?
     /// The Cardio card's words; nil until they load.
     @State private var cardio: CardioCard.Figures?
     /// What the lifts' figures and the Cardio card were last worked out from.
@@ -51,7 +51,7 @@ struct LiftsList: View {
                             "front-rack-carry", title: Text("Try a shorter name"),
                             detail: Text("Nothing you've logged matches “\(search)”."))
                     } else {
-                        rows(lists.all, showsDay: true)
+                        rows(lists.all)
                     }
                 } else {
                     if !unchecked.isEmpty {
@@ -73,13 +73,12 @@ struct LiftsList: View {
                     }
                     if !lists.recent.isEmpty {
                         header("Recent")
-                        rows(lists.recent, showsDay: true)
+                        rows(lists.recent)
                             .padding(.bottom, Space.s4)
                     }
-                    // Alone, the full list carries the days Recent would.
                     if !lists.all.isEmpty {
                         if lists.titlesAll { header("All lifts") }
-                        rows(lists.all, showsDay: lists.recent.isEmpty)
+                        rows(lists.all)
                     }
                 }
             }
@@ -90,11 +89,7 @@ struct LiftsList: View {
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
                 trends = await LiftTrendQuery.load(since: start, from: context.container)
                 strength = StrengthAnswer(Array(trends.values), now: .now)
-                let best: [String: Double] = stats.reduce(into: [:]) { loads, stat in
-                    loads[stat.exerciseID] = stat.bestLoadLb
-                }
-                let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
-                bars = await LiftLoad.bars(best, gym: gym)
+                gains = LiftGain.all(trends, now: .now)
                 if !Task.isCancelled { liftsMark = mark }
             }
             .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {
@@ -115,13 +110,14 @@ struct LiftsList: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func rows(_ lifts: [ExerciseStats], showsDay: Bool) -> some View {
+    private func rows(_ lifts: [ExerciseStats]) -> some View {
         LazyVStack(spacing: 0) {
             ForEach(Array(lifts.enumerated()), id: \.element.exerciseID) { index, stat in
                 if index > 0 { Divider().overlay(Palette.separator).padding(.leading, 68) }
                 NavigationLink(value: ExerciseScreen.Route(stat.exerciseID)) {
                     LiftListRow(
-                        stat: stat, trend: trends[stat.exerciseID], bar: bars[stat.exerciseID], showsDay: showsDay)
+                        stat: stat, trend: trends[stat.exerciseID], gain: gains?[stat.exerciseID],
+                        isRead: gains != nil)
                 }
                 .buttonStyle(.plain)
             }

@@ -3,7 +3,7 @@ import Store
 import Training
 
 /// What a lift's chart draws, worked out once for a range: a dot for every
-/// workout at the heaviest weight lifted that day, where the weight is now and
+/// workout at the heaviest weight lifted that day (or the longest hold), where the weight is now and
 /// how far it moved, and how often the lift was done. Plain values, so every
 /// state from one workout to years is tested without a screen.
 nonisolated struct LiftDots: Hashable, Sendable {
@@ -18,16 +18,13 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case reps
         /// Percent the est. max moved from the range's first workout, for a friend who keeps weights private.
         case gain
-        /// Average speed over a ride, in the lifter's miles or kilometres an hour.
-        case speed
-        /// The time 500 m takes on a rower, ski erg or in the water: less of it is progress.
-        case splitTime
+        /// Seconds, for the day's longest hold.
+        case hold
+        /// The day's farthest piece, for a sprint or a sled, in the unit it is read in.
+        case far(DistanceUnit)
 
         /// Progress goes down.
-        var lessIsBetter: Bool { self == .help || self == .splitTime }
-
-        /// A weight holds until the next step up; a speed is only what that ride was.
-        var isSteady: Bool { self != .speed && self != .splitTime }
+        var lessIsBetter: Bool { self == .help }
 
         var title: String {
             switch self {
@@ -36,28 +33,27 @@ nonisolated struct LiftDots: Hashable, Sendable {
             case .help: String(localized: "Help")
             case .reps: String(localized: "Most reps")
             case .gain: String(localized: "Strength")
-            case .speed: String(localized: "Average speed")
-            case .splitTime: String(localized: "500 m time")
+            case .hold: MeasureBest.longestHold.title
+            case .far: MeasureBest.farthest.title
             }
         }
 
-        /// "lb", "kg", "reps", "rep" or "mph"; nil for a percent, which carries its own sign, and a time.
+        /// "lb", "kg", "reps" or "rep"; nil for a percent, which carries its own sign, and a time.
         func unit(_ value: Double) -> String? {
             switch self {
             case .weight, .added, .help: WeightUnit.current.symbol
             case .reps: value == 1 ? String(localized: "rep") : String(localized: "reps")
-            case .speed: RunFigure.speedUnit(RunUnit(.current))
-            case .gain, .splitTime: nil
+            case .far(let scale): scale.symbol().rawValue
+            case .gain, .hold: nil
             }
         }
 
-        /// "215", "+6.1%", "13.4" or "2:05".
+        /// "215", "+6.1%" or "1:05".
         func number(_ value: Double) -> String {
             switch self {
-            case .weight, .added, .help, .reps: decimalText(value)
+            case .weight, .added, .help, .reps, .far: decimalText(value)
             case .gain: "\(value > 0 ? "+" : "")\(decimalText(value))%"
-            case .speed: RunFigure.speedText(value)
-            case .splitTime: timeText(value)
+            case .hold: timeText(value)
             }
         }
     }
@@ -93,13 +89,8 @@ nonisolated struct LiftDots: Hashable, Sendable {
     let dots: [Dot]
     /// The dots the line runs through: every one that isn't light.
     let line: [Dot]
-    /// The dots that name their weight, while there are few enough to read:
-    /// the first at each new weight.
-    let labelled: [Dot]
     /// The first and last dot's dates; nil with no dots.
     let dates: ClosedRange<Date>?
-    /// The lowest and highest dot; nil with no dots.
-    let values: ClosedRange<Double>?
     /// The best of the last three workouts; nil with none in the range.
     let now: Double?
     let change: Change
@@ -109,14 +100,19 @@ nonisolated struct LiftDots: Hashable, Sendable {
     ///   - history: every workout with the lift.
     ///   - start: the range's first day.
     ///   - bodyweight: a lift done with body weight, whose weight is what was added.
-    init(_ history: ExerciseHistory, since start: Date, bodyweight: Bool = false, now today: Date = .now) {
+    ///   - columns: a hold's, carry's or sprint's own columns, which its sets read in.
+    init(
+        _ history: ExerciseHistory, since start: Date, bodyweight: Bool = false, columns: SetColumns? = nil,
+        now today: Date = .now
+    ) {
         let measure = Self.measure(history, bodyweight: bodyweight)
         let light = history.lightIDs
         let all = history.sessions.reversed().compactMap { session in
-            Self.value(session.sets, measure).map { value in
-                let sets = SetLine(session.sets)
+            Self.value(session, measure, best: history.best).map { value in
+                let sets = SetLine(session.sets, columns: columns)
                 return Dot(
-                    id: session.id, date: session.date, value: value, sets: sets.text, reps: Self.reps(sets),
+                    id: session.id, date: session.date, value: value, sets: sets.text,
+                    reps: history.best == nil ? Self.reps(sets) : nil,
                     isLight: light.contains(session.id))
             }
         }
@@ -132,10 +128,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         let steady = dots.filter { !$0.isLight }
         let line = steady.isEmpty ? dots : steady
         self.line = line
-        labelled = Self.labelled(dots)
         dates = dots.first.flatMap { first in dots.last.map { first.date...max($0.date, first.date) } }
-        let heights = dots.map(\.value)
-        values = heights.min().flatMap { low in heights.max().map { low...$0 } }
         let current = Self.current(line, measure)
         now = current
         change =
@@ -146,8 +139,14 @@ nonisolated struct LiftDots: Hashable, Sendable {
     static var startNote: String { String(localized: "Your first working set starts the chart.") }
     static var emptyNote: String { String(localized: "Pick a longer range to see your workouts.") }
 
-    /// Weight when the latest full workout carried some, else reps.
+    /// Weight when the latest full workout carried some, else reps; a hold's, carry's or sprint's own best.
     private static func measure(_ history: ExerciseHistory, bodyweight: Bool) -> Measure {
+        switch history.best {
+        case .longestHold: return .hold
+        case .heaviestCarry: return .weight
+        case .farthest: return .far(history.scale)
+        case nil: break
+        }
         if history.isAssisted { return .help }
         let light = history.lightIDs
         let latest = history.sessions.first { session in
@@ -158,16 +157,25 @@ nonisolated struct LiftDots: Hashable, Sendable {
         return bodyweight ? .added : .weight
     }
 
-    /// The day's heaviest working weight, least help or most reps; nil when the day logged none.
-    private static func value(_ sets: [SetInput], _ measure: Measure) -> Double? {
-        let work = sets.filter { $0.type.isWork && ($0.reps ?? 0) > 0 }
+    /// The day's heaviest working weight, least help, most reps or longest hold; nil when the day logged none.
+    private static func value(_ session: ExerciseHistory.Session, _ measure: Measure, best: MeasureBest?) -> Double? {
+        if best != nil {
+            return session.measure.map { value in
+                switch measure {
+                case .weight: shown(value)
+                case .far(let scale): scale.value(ofMetres: value)
+                default: value
+                }
+            }
+        }
+        let work = session.sets.filter { $0.type.isWork && ($0.reps ?? 0) > 0 }
         guard !work.isEmpty else { return nil }
         switch measure {
         case .weight: return work.compactMap(\.loadLb).max().flatMap { $0 > 0 ? shown($0) : nil }
         case .added: return shown(work.map { $0.loadLb ?? 0 }.max() ?? 0)
         case .help: return shown(work.map { $0.loadLb ?? 0 }.min() ?? 0)
         case .reps: return work.compactMap(\.reps).max().map(Double.init)
-        case .gain, .speed, .splitTime: return nil
+        case .gain, .hold, .far: return nil
         }
     }
 
@@ -192,7 +200,9 @@ nonisolated struct LiftDots: Hashable, Sendable {
         // As the app writes the weight, so 80 kg entered in pounds isn't 79.83.
         Double(loadText(pounds)) ?? WeightUnit.current.fromPounds(pounds)
     }
+}
 
+nonisolated extension LiftDots {
     /// The workout closest to a date, by binary search over the sorted dots.
     func nearest(_ date: Date) -> Dot? {
         var low = 0
@@ -206,12 +216,12 @@ nonisolated struct LiftDots: Hashable, Sendable {
         let before = dots[low - 1]
         return date.timeIntervalSince(before.date) <= dots[low].date.timeIntervalSince(date) ? before : dots[low]
     }
-}
 
-nonisolated extension LiftDots {
     /// Builds the chart off the main actor.
     @concurrent
-    static func make(_ history: ExerciseHistory, since start: Date, bodyweight: Bool) async -> LiftDots {
-        LiftDots(history, since: start, bodyweight: bodyweight)
+    static func make(
+        _ history: ExerciseHistory, since start: Date, bodyweight: Bool, columns: SetColumns? = nil
+    ) async -> LiftDots {
+        LiftDots(history, since: start, bodyweight: bodyweight, columns: columns)
     }
 }

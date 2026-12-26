@@ -51,6 +51,13 @@ struct SkyWordsTests {
         #expect(SkyWords(lift([[set(nil, 12)]], bodyweight: true)).unit == "reps")
     }
 
+    @Test("a hold's number is its time, and says what it is")
+    func hold() {
+        let plank = SetInput(type: .working, loadLb: nil, reps: nil, rpe: nil, durationS: 65)
+        let words = SkyWords(lift([[plank]], tracking: .time, bodyweight: true))
+        #expect(words.number == "1:05" && words.unit == "hold")
+    }
+
     @Test("less help is a gain that points down")
     func help() {
         let words = SkyWords(lift([[set(60, 8)], [set(40, 8)]], tracking: .assistedReps))

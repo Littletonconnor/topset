@@ -48,12 +48,6 @@ struct LiftLoadTests {
         #expect(LiftLoad(nil, loadLb: 100, gym: pounds, unit: .pounds) == .lifter)
     }
 
-    @Test("a list's bars leave out every lift without one")
-    func bars() async {
-        let loads = ["barbell-bench-press": 185.0, "pull-up": 25, "barbell-row": 186]
-        #expect(await LiftLoad.bars(loads, gym: pounds) == ["barbell-bench-press": [45, 25]])
-    }
-
     @Test("the plates are worked out within their budget")
     func budget() throws {
         let clock = ContinuousClock()
