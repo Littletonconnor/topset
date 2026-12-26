@@ -38,15 +38,12 @@ extension ProgramsScreen {
         return proposals.filter { $0.isPending(now: now) }
     }
 
-    /// Changes when a workout is saved or edited, or the day turns.
-    private var cardioMark: Int {
-        var mark = Hasher()
-        mark.combine(LocalDate.string(for: .now))
-        for workout in recent {
-            mark.combine(workout.id)
-            mark.combine(workout.rev)
-        }
-        return mark.finalize()
+    /// Changes when a workout is saved or edited, or the day turns. Plain
+    /// numbers and ids, so comparing it on each draw formats nothing.
+    private var cardioMark: CardioTargetSection.Mark {
+        .init(
+            workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
+            today: Calendar.current.startOfDay(for: .now))
     }
 
     /// Cardio: a weekly target, the last two kinds in one tap, and every kind behind All cardio.

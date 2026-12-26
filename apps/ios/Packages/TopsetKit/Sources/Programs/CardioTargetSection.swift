@@ -1,4 +1,5 @@
 import DesignSystem
+import Foundation
 import Store
 import SwiftData
 import SwiftUI
@@ -7,8 +8,15 @@ import SwiftUI
 /// lifter's own trail to it, which opens the whole trail.
 struct CardioTargetSection: View {
     /// Changes when a workout is saved or the day turns, so the week is read again.
-    let mark: Int
+    let mark: Mark
     let onOpen: () -> Void
+
+    struct Mark: Equatable {
+        let workouts: Int
+        let newest: String?
+        let revs: Int
+        let today: Date
+    }
 
     @AppStorage(CardioTargetWeek.key) private var target = 0
     @State private var week = CardioTargetWeek()
