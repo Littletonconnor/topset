@@ -15,7 +15,7 @@ The few decisions everything else follows: how this repository is built, what it
 ## When to change one
 
 - A change that goes against an RFC edits that RFC in the same pull request, so it always says what is true now.
-- Write a new RFC only when the maintainer asks for one. A feature, screen, training rule, lint rule, folder or Swift target does not need one: its record is the code, its tests, the design canvas and `TODO.md`.
+- Write a new RFC only when the maintainer asks for one. A feature, screen, training rule, lint rule, folder or Swift target does not need one: its record is the code, its tests and the design canvas.
 - Before writing one, look for the RFC that already covers the subject and extend it. Two RFCs never explain the same thing; one of them links to the other.
 - Numbers are never reused. The missing ones covered single features or were merged into these on 23 Dec 2026; git history has them.
 
@@ -25,5 +25,5 @@ The few decisions everything else follows: how this repository is built, what it
 - **Start with the why,** then the decision. Someone who reads only the Summary knows what is decided and why.
 - **Cite evidence.** Prefer primary sources, include the strongest counter-argument, check every number, and say what could not be read in full. Cite with numbered links such as `[[4]](#sources)`.
 - **Explain Swift and Apple terms** where they first appear, with the TypeScript or web equivalent. The maintainer reads TypeScript fluently and Swift not at all.
-- **Record the decision, not the work behind it.** No experiments, session notes or rollout plans, and no naming who wanted what. An RFC never points to `TODO.md`.
+- **Record the decision, not the work behind it.** No experiments, session notes or rollout plans, and no naming who wanted what. An RFC never points to the roadmap.
 - **Plain, precise language.** Full sentences, short paragraphs, no hype. SVG diagrams live in `rfc/assets/`, named `NNNN-name.svg`, with alt text that states the content.
