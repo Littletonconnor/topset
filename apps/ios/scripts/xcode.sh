@@ -855,7 +855,7 @@ PY
     exit $status
     ;;
   flows)
-    # Seven shards, so CI can run them side by side: FlowTourTests' tests
+    # Eight shards, so CI can run them side by side: FlowTourTests' tests
     # split by how many screens each opens.
     case "${2:-all}" in
       1) tests="FlowTourTests/testSignedOut FlowTourTests/testSetup FlowTourTests/testToday FlowTourTests/testWorkoutFlow FlowTourTests/testWorkoutFlowDark FlowTourTests/testWorkout TodayStartTests" ;;
@@ -865,6 +865,7 @@ PY
       5) tests="FlowTourTests/testFriends FlowTourTests/testFriendsWorkoutFlow FlowTourTests/testFriendsWalkFlow FlowTourTests/testDark" ;;
       6) tests="FlowTourTests/testLargestText" ;;
       7) tests="FlowTourTests/testGuide" ;;
+      8) tests="FlowTourTests/testCanvas" ;;
       # On an iPhone Duo's open display: CI picks it with $SIMULATOR.
       duo) tests="FlowTourTests/testWide" ;;
       *) tests="FlowTourTests" ;;

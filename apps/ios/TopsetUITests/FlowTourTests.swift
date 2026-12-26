@@ -30,6 +30,7 @@ final class FlowTourTests: XCTestCase {
     @MainActor func testLargestText() { Tour.largestText.forEach(crawl) }
     @MainActor func testWide() { Tour.wide.forEach(crawl) }
     @MainActor func testDeep() { Tour.deep.forEach(crawl) }
+    @MainActor func testCanvas() { Tour.canvas.forEach(crawl) }
 
     /// Keeps `start` page by page, then relaunches onto it once per thing
     /// that can be tapped there and keeps what that tap opens.
