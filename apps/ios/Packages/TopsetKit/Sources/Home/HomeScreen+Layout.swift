@@ -166,7 +166,7 @@ extension HomeScreen {
         if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {
             items.append(.reminder(reminderAsk) { onRoute(.remindMe) })
         }
-        if let weight { items.append(.weight(weight) { onRoute(.weight(isOff: weight.isOff)) }) }
+        if let weight { items.append(.weight(weight) { onRoute(.weight) }) }
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }

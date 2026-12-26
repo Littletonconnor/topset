@@ -13,7 +13,6 @@ public enum CoachText {
         case .limit: return String(localized: "Swap \(lift)")
         case .missed: return String(localized: "Nothing trains your \(muscle(answer))")
         case .gap: return gap(answer.job).title
-        case .losingWeight: return String(localized: "Eat more this week")
         case .stoppingEarly: return String(localized: "You’re stopping too early")
         case .shortRest: return String(localized: "Rest longer on \(lift)")
         case .shortSleep: return String(localized: "Sleep more this week")
@@ -35,7 +34,6 @@ public enum CoachText {
             return isPlural(muscle(answer))
                 ? String(localized: "You want to bring them up") : String(localized: "You want to bring it up")
         case .gap: return gap(answer.job).detail
-        case .losingWeight: return lost(answer)
         case .tired: return String(localized: "The same weights feel harder")
         case .shortSleep:
             return answer.exerciseId == nil
@@ -61,9 +59,6 @@ public enum CoachText {
                 ? String(localized: "You want to bring them up, and other lifts only work them a little.")
                 : String(localized: "You want to bring it up, and other lifts only work it a little.")
         case .gap: return gap(answer.job).lead
-        case .losingWeight:
-            return String(
-                localized: "\(lost(answer)), and muscle is hard to build while your weight drops.")
         case .shortSleep: return shortSleep(answer, proof)
         case .moreCardio: return moreCardio(answer, proof)
         case .stoppingEarly:
@@ -102,11 +97,6 @@ public enum CoachText {
         String(localized: "\(lift(answer)) hasn’t beaten \(set(answer.set)) in \(answer.weeks ?? 0) weeks.")
     }
 
-    /// "Down 4 lb in 4 weeks".
-    private static func lost(_ answer: CoachAnswer) -> String {
-        BodyText.change(.bodyweightLb, (answer.from ?? 0) * Double(BodyTrend.changeDays / 7))
-    }
-
     /// "195 × 6" in the lifter's unit; "× 12" for a lift with no weight added.
     public static func set(_ set: GoalSet?) -> String {
         guard let set else { return "" }
@@ -124,7 +114,7 @@ public enum CoachText {
 
     /// The page's small title once it scrolls: "Your chest", or the whole title for an answer about no one muscle.
     public static func subject(_ answer: CoachAnswer) -> String {
-        if [.losingWeight, .shortSleep, .moreCardio].contains(answer.kind) { return String(localized: "This week") }
+        if [.shortSleep, .moreCardio].contains(answer.kind) { return String(localized: "This week") }
         let name = muscle(answer)
         return name.isEmpty ? title(answer) : String(localized: "Your \(name)")
     }

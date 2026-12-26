@@ -7,7 +7,6 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
         case limit
         case missed
         case gap
-        case losingWeight = "losing_weight"
         case stoppingEarly = "stopping_early"
         case shortRest = "short_rest"
         case shortSleep = "short_sleep"
@@ -54,7 +53,7 @@ public struct CoachAnswer: Codable, Hashable, Sendable, Identifiable {
     /// The set the stuck lift has not beaten, and for how many weeks.
     public var set: GoalSet?
     public var weeks: Int?
-    /// Now and suggested: sets a week, seconds of rest, pounds a week, reps left,
+    /// Now and suggested: sets a week, seconds of rest, reps left,
     /// minutes asleep, or cardio a week.
     public var from: Double?
     public var to: Double?

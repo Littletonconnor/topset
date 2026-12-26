@@ -4,13 +4,13 @@ import SwiftData
 import Training
 
 /// The coach's read of a finished week: what the log says about each lift,
-/// the food, the effort and the rest, and the first answer this program has a fix for.
+/// the body weight, the effort and the rest, and the first answer this program has a fix for.
 extension CheckInBuilder {
     /// Weeks of a program before there is enough to judge.
     static let coachWeeks = 3
     /// Effort and rest are read over the last two weeks.
     private static let recentWeeks = 2
-    /// A weigh-in older than this says nothing about how the lifter eats now.
+    /// A weigh-in older than this says nothing about the lifter's weight now.
     private static let weighInDays = 14
     private static let secondsPerRep = 3.0
     /// Shorter is a set logged late, longer is a break: neither is a rest.
@@ -46,7 +46,7 @@ extension CheckInBuilder {
         if checkIn.advice != nil || checkIn.steady != nil { checkIn.proof = proof(input, read, cardio: cardio) }
     }
 
-    /// One thing to change a week. More sets come only from the coach's read, once effort, rest and food are fine.
+    /// One thing to change a week. More sets come only from the coach's read, once effort and rest are fine.
     private static func suggestion(_ signals: CheckInInput) -> CheckInHighlight? {
         CheckInHighlights.of(signals).all.first { $0.action != nil && $0.kind != .muscleAdd }
     }
@@ -66,7 +66,7 @@ extension CheckInBuilder {
         }.first
     }
 
-    /// What the log says about the lifting, the food and what the lifter said to earlier answers.
+    /// What the log says about the lifting, the body weight and what the lifter said to earlier answers.
     private func coachInput(
         _ read: WeekRead, slots: [ReviewSlot], signals: CheckInInput, at date: Date
     ) -> CoachInput {
@@ -78,8 +78,7 @@ extension CheckInBuilder {
         input.gaps = CoachFixer.gaps(in: read.plan, for: ReadyProgram.Input(athlete: athlete).experience)
         input.focus = read.plan.focus.compactMap { Muscle(rawValue: $0)?.group }
         input.weight = weight(before: read.end)
-        let weightGoal = WeightGoal.running(defaults, at: date)
-        input.losingOnPurpose = weightGoal.map { $0.direction == .lose } ?? memory.isLosingOnPurpose(at: date)
+        input.losingOnPurpose = WeightGoal.running(defaults, at: date)?.direction == .lose
         // A lift that hurt is light on purpose, not stuck.
         let sore = SoreLift.resting(defaults)
         input.lifts = lifts(read, slots: slots).filter { !sore.contains($0.exerciseId) }
@@ -90,8 +89,6 @@ extension CheckInBuilder {
         let bringUp = BringUpRun.current(for: read.program, defaults: defaults)
         input.waiting = memory.waiting(at: date) + (bringUp?.moved ?? [])
         input.declined = memory.declined(programID: read.program.id, at: date)
-        // A weight goal speaks up about eating itself.
-        if weightGoal != nil { input.declined.append("losing_weight") }
         return input
     }
 

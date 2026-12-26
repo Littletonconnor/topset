@@ -20,7 +20,7 @@ struct BodyPaceTests {
         }
     }
 
-    @Test("paces, verdicts and calories match the fixture")
+    @Test("paces and verdicts match the fixture")
     func fixtureCases() throws {
         let doc = try rawFixture("body-pace")
         #expect(!doc["cases"].items.isEmpty)

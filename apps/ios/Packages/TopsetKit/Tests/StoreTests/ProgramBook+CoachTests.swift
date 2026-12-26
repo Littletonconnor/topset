@@ -109,8 +109,8 @@ extension ProgramBookTests {
         #expect(advice.answer.from == 80)
     }
 
-    @Test("weight falling on a lifter who wants muscle comes first, until they say it is on purpose")
-    func coachEating() throws {
+    @Test("weight falling on a lifter who wants muscle never brings up more sets, and a goal to lose holds the lifts")
+    func coachWeightFalling() throws {
         let defaults = try freshDefaults()
         let program = book.start(Self.benchOnly, startOn: Self.day(-21), at: Self.day(-22))
         try benchStuck()
@@ -121,17 +121,10 @@ extension ProgramBookTests {
                 deleted: false)
             container.mainContext.insert(BodyMetric(record))
         }
-        let week = try review(defaults)
-        let advice = try #require(week.advice)
-        #expect(advice.answer.kind == .losingWeight)
-        #expect(CoachText.detail(advice.answer).hasPrefix("Down 4"))
-        book.turnDown(advice, from: week, defaults: defaults, at: Self.day(0))
-        // Losing on purpose, holding the lift is the win: nothing left to fix.
-        let builder = CheckInBuilder(context: container.mainContext, defaults: defaults)
-        #expect(try #require(builder.checkIn(for: program, week: 3, at: Self.day(0))).advice == nil)
-        // It starts the trail down, which holds the lifts trained on both sides of it.
-        let goal = try #require(WeightGoal.read(defaults))
-        #expect(goal.direction == .lose)
+        #expect(try review(defaults).advice == nil)
+        // Losing on purpose holds the lifts trained on both sides of the start.
+        let goal = try #require(
+            WeightGoal.start(.lose, in: container.mainContext, defaults: defaults, at: Self.day(0)))
         #expect(goal.startLb == 180)
         let plan = try #require(program.current?.plan)
         let earlier = WeightGoal(.lose, startLb: 184, advanced: false, at: Self.day(-15))
@@ -139,11 +132,20 @@ extension ProgramBookTests {
         #expect(held.map(\.id) == ["barbell-bench-press"])
         #expect(held.first?.isHeld == true)
         #expect(held.first?.detail == "195 × 6, same as when you started")
-        let sooner = WeightGoal(.gain, startLb: 180, advanced: false, at: Self.day(0))
-        sooner.save(defaults)
-        // Gaining now, more sets are back on the table and eating is the trail's to say.
-        #expect(
-            try #require(builder.checkIn(for: program, week: 3, at: Self.day(0))).advice?.answer.kind != .losingWeight)
+    }
+
+    @Test("a fix an earlier version gave is left out, and what was turned down is kept")
+    func coachOlderMemory() throws {
+        let defaults = try freshDefaults()
+        let older = """
+            {"turnedDown":{"p|new_lift:deadlift":2},"gainingAt":700000000,"taken":[{"programID":"p","week":3,
+            "at":700000000,"entryIDs":[],"advice":{"fix":{"step":{"gainWeight":{}},"changes":[],"days":[],"minutes":0},
+            "answer":{"kind":"losing_weight","key":"losing_weight","cleared":{}}}}]}
+            """
+        defaults.set(Data(older.utf8), forKey: CoachMemory.key)
+        let memory = CoachMemory.read(defaults)
+        #expect(memory.taken.isEmpty)
+        #expect(memory.declined(programID: "p", at: Self.day(0)) == ["new_lift:deadlift"])
     }
 
     @Test("an answer turned down twice stays away, and a week too early has none")

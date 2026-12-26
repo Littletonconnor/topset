@@ -5,13 +5,12 @@ import SwiftUI
 import Training
 
 /// The picture that shows the week's answer, drawn from what the lifter did:
-/// their nights, their weeks of cardio, their weight on its trail, the
-/// muscle's sets on a bar, or the lift that went up. An answer with none has no picture.
+/// their nights, their weeks of cardio, the muscle's sets on a bar, or
+/// the lift that went up. An answer with none has no picture.
 struct CoachPicture: View {
     private enum Kind {
         case nights(WeekProof, CoachSleep)
         case weeks(WeekProof)
-        case trail(WeightTrailRead)
         case sets(from: Double, to: Double, words: (now: String, aim: String))
         case lift(CoachSteady)
     }
@@ -22,7 +21,6 @@ struct CoachPicture: View {
         switch answer.kind {
         case .shortSleep: kind = proof.flatMap { proof in proof.sleep.map { Kind.nights(proof, $0) } }
         case .moreCardio: kind = proof.map { Kind.weeks($0) }
-        case .losingWeight: kind = proof?.trail.map { Kind.trail($0) }
         case .limit, .missed, .gap, .stoppingEarly, .shortRest, .tired, .moreSets, .newLift:
             kind = CoachText.setsNow(answer).map {
                 Kind.sets(from: answer.from ?? 0, to: answer.to ?? 0, words: $0)
@@ -52,7 +50,6 @@ struct CoachPicture: View {
                 }, symbol: proof.isRunning ? "figure.run" : "figure.mixed.cardio"
             )
             .clipShape(.rect(cornerRadius: Radius.xl))
-        case .trail(let read): trail(read).clipShape(.rect(cornerRadius: Radius.xl))
         case .sets(let from, let to, let words):
             Card {
                 VStack(alignment: .leading, spacing: Space.s3) {
@@ -81,15 +78,6 @@ struct CoachPicture: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
-    }
-
-    /// The four weeks as they went, under the gain that would build muscle.
-    private func trail(_ read: WeightTrailRead) -> WeightTrail {
-        let weeks = Double(WeightGoal.weeks)
-        return WeightTrail(
-            marks: read.weeks.map { .init(along: $0.at / weeks, value: $0.averageLb) },
-            course: .init(start: read.line(0), end: read.flagLb, reach: read.reachLb),
-            dates: (Self.day(read.goal.startedAt), Self.day(read.goal.endsOn)))
     }
 
     private func caption(_ strong: String, _ rest: String) -> some View {

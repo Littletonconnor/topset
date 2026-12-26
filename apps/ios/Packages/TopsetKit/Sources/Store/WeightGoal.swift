@@ -12,10 +12,6 @@ public struct WeightGoal: Codable, Hashable, Sendable {
     public var startLb: Double
     /// An advanced lifter gains muscle more slowly, so their fastest fine pace is lower.
     var advanced: Bool
-    /// When the lifter last answered a pace that was off.
-    var answeredAt: Date?
-    /// They like the pace they are at, so it isn't asked about again.
-    var isHappy = false
 
     public init(_ direction: BodyDirection, startLb: Double, advanced: Bool, at date: Date = .now) {
         self.direction = direction
@@ -31,8 +27,6 @@ public struct WeightGoal: Codable, Hashable, Sendable {
     public static let weeks = 12
     /// Under this age, losing weight is never offered.
     private static let adult = 18
-    /// Eating takes about two weeks to show on the scale, so an answer holds that long.
-    private static let quiet: TimeInterval = 14 * 86_400
 
     public var target: BodyTarget { BodyTarget(direction, weightLb: startLb, advanced: advanced) }
     public var startedOn: String { LocalDate.string(for: startedAt) }
@@ -40,11 +34,6 @@ public struct WeightGoal: Codable, Hashable, Sendable {
     public var endsOn: Date { startedAt.addingTimeInterval(Double(Self.weeks * 7) * 86_400) }
 
     public func isDone(at date: Date = .now) -> Bool { date >= endsOn }
-
-    /// Whether a pace that is off may be brought up again.
-    func isQuiet(at date: Date) -> Bool {
-        isHappy || (answeredAt.map { date.timeIntervalSince($0) < Self.quiet } ?? false)
-    }
 
     /// The ways a lifter can choose. Only the birth year is known, so the year
     /// someone turns 18 still counts as under it.
@@ -91,15 +80,5 @@ public struct WeightGoal: Codable, Hashable, Sendable {
         goal.save(defaults)
         Diagnostics.note("weight goal started", area: "body", ["way": .name(direction.rawValue)])
         return goal
-    }
-
-    /// Keeps what the lifter said to a pace that was off.
-    /// - Parameter isHappy: they like it as it is.
-    public static func answer(isHappy: Bool, defaults: UserDefaults = .standard, at date: Date = .now) {
-        guard var goal = read(defaults) else { return }
-        goal.answeredAt = date
-        goal.isHappy = isHappy
-        goal.save(defaults)
-        Diagnostics.note("weight pace answered", area: "body", ["happy": .bool(isHappy)])
     }
 }

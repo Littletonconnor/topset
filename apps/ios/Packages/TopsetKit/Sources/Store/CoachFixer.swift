@@ -43,7 +43,6 @@ struct CoachFixer {
         case .limit, .newLift: swap(answer)
         case .missed: answer.muscle.flatMap(bringIn)
         case .gap: answer.job.flatMap(fill)
-        case .losingWeight: CoachFix(.gainWeight)
         case .stoppingEarly: answer.group.flatMap(pushHarder)
         case .shortRest: answer.exerciseId.flatMap(restLonger)
         case .shortSleep: bedtime.map { CoachFix(.sleepEarlier($0)) }

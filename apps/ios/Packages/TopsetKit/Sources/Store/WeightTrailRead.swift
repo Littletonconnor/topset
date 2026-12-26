@@ -17,18 +17,11 @@ public struct WeightTrailRead: Hashable, Sendable {
     public let weeks: [Week]
     /// Nil until there are enough weigh-ins to tell.
     public let pace: BodyPace?
-    /// How many weeks the pace is read over.
-    public let paceWeeks: Int
     /// The line's weight on the first day.
     let baseLb: Double
-    /// The last weigh-in is recent enough to act on.
-    private let isFresh: Bool
-
-    /// A weigh-in older than this says nothing about how the lifter eats now.
-    private static let freshDays = 10
 
     /// - Parameter days: weigh-ins, one a day, in any order.
-    public init(_ goal: WeightGoal, days: [BodyQuery.Day], at date: Date = .now) {
+    public init(_ goal: WeightGoal, days: [BodyQuery.Day]) {
         self.goal = goal
         let start = goal.startedOn
         let since = days.filter {
@@ -41,10 +34,6 @@ public struct WeightTrailRead: Hashable, Sendable {
         self.weeks = weeks.isEmpty ? [Week(at: 0, averageLb: goal.startLb)] : weeks
         pace = BodyPace.of(
             since.map { BodyEntry(localDate: $0.localDate, value: $0.value) }, since: start, target: target)
-        let last = since.map(\.localDate).max() ?? start
-        let settled = LocalDay.daysBetween(start, last) - BodyPace.settleDays + 1
-        paceWeeks = max(1, Int((Double(min(BodyPace.paceDays, settled)) / 7).rounded()))
-        isFresh = LocalDay.daysBetween(last, LocalDate.string(for: date)) <= Self.freshDays
     }
 
     /// The lifter's own goal, read from this phone; nil without one.
@@ -52,7 +41,7 @@ public struct WeightTrailRead: Hashable, Sendable {
         in context: ModelContext, defaults: UserDefaults = .standard, at date: Date = .now
     ) -> WeightTrailRead? {
         WeightGoal.read(defaults).map { goal in
-            WeightTrailRead(goal, days: BodyQuery.weighIns(since: goal.startedAt, before: date, in: context), at: date)
+            WeightTrailRead(goal, days: BodyQuery.weighIns(since: goal.startedAt, before: date, in: context))
         }
     }
 
@@ -68,14 +57,6 @@ public struct WeightTrailRead: Hashable, Sendable {
     public var isOnTrail: Bool {
         guard let now = weeks.last else { return false }
         return abs(now.averageLb - line(now.at)) <= reachLb
-    }
-
-    /// The pace is off and there is something to do about it.
-    public var isOff: Bool { isFresh && pace.map { $0.verdict != .on } ?? false }
-
-    /// What Today asks: whether to bring up a pace that is off, or the end of the twelve weeks.
-    public func asks(at date: Date = .now) -> Bool {
-        goal.isDone(at: date) || (isOff && !goal.isQuiet(at: date))
     }
 
     private static func averages(_ days: [BodyQuery.Day], from start: String) -> [Week] {

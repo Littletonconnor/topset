@@ -18,12 +18,13 @@ struct MuscleSetsScreen: View {
 
     var body: some View {
         let (off, inRange) = MuscleSetsRow.split(review.muscles)
+        let most = MuscleSetsRow.most(review.muscles)
         List {
             Section {
-                ForEach(off) { button($0) }
+                ForEach(off) { button($0, most: most) }
                 if !inRange.isEmpty {
                     DisclosureGroup {
-                        ForEach(inRange) { button($0) }
+                        ForEach(inRange) { button($0, most: most) }
                     } label: {
                         Text(verbatim: MuscleSetsRow.inRangeText(inRange.count, of: review.muscles.count))
                             .font(.topsetBody)
@@ -51,11 +52,11 @@ struct MuscleSetsScreen: View {
         }
     }
 
-    private func button(_ line: WeeklyCheckIn.MuscleLine) -> some View {
+    private func button(_ line: WeeklyCheckIn.MuscleLine, most: Int) -> some View {
         Button {
             choice = MuscleChoice(line: line)
         } label: {
-            MuscleSetsRow(line: line, most: MuscleSetsRow.most(review.muscles)).contentShape(.rect)
+            MuscleSetsRow(line: line, most: most).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .disabled(!canChange)

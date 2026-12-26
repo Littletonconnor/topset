@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// What a week's answer looked at beside the lifting, for its picture and its
-/// numbers: two weeks of nights, six weeks of cardio and body weight. What was
+/// numbers: two weeks of nights and six weeks of cardio. What was
 /// never recorded is empty.
 public struct WeekProof: Hashable, Sendable {
     /// One week of cardio, by its first day.
@@ -33,8 +33,6 @@ public struct WeekProof: Hashable, Sendable {
     /// Nothing but runs, so they are called that.
     public var isRunning = true
     public var cardio: CoachCardio?
-    /// Body weight as it went against a slow gain, for a lifter losing it.
-    public var trail: WeightTrailRead?
     /// The lifter is losing weight on purpose.
     public var isLosing = false
 

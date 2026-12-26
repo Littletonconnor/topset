@@ -2,8 +2,8 @@ import Contracts
 import Foundation
 import Training
 
-/// A weight goal in words: the choices, how the pace is going, and what to
-/// eat when it is off. Today's row, Body and the fix all read from here.
+/// A weight goal in words: the choices, how the pace is going, and what
+/// changed by the end. Today's row and Body both read from here.
 public enum WeightGoalText {
     public static func title(_ way: BodyDirection) -> String {
         switch way {
@@ -45,67 +45,6 @@ public enum WeightGoalText {
         return read.isOnTrail
             ? (String(localized: "\(moved), right on pace."), goal)
             : (String(localized: "\(moved), a good pace."), goal)
-    }
-
-    /// "You’re gaining too fast".
-    public static func off(_ read: WeightTrailRead) -> String {
-        let isAbove = read.pace?.verdict == .above
-        let change = read.pace?.lbWeek ?? 0
-        switch read.goal.direction {
-        case .gain:
-            if isAbove { return String(localized: "You’re gaining too fast") }
-            return change < 0 ? String(localized: "You’re losing weight") : String(localized: "You’re not gaining yet")
-        case .hold:
-            return isAbove ? String(localized: "Your weight is going up") : String(localized: "Your weight is dropping")
-        case .lose:
-            if !isAbove { return String(localized: "You’re losing too fast") }
-            return change < 0 ? String(localized: "You’re losing slowly") : String(localized: "You’re not losing yet")
-        }
-    }
-
-    /// "Up 1.4 lb a week for 3 weeks".
-    public static func proof(_ read: WeightTrailRead) -> String {
-        guard let pace = read.pace else { return "" }
-        guard tenths(pace.lbWeek) != 0 else { return String(localized: "The same for \(weeks(read.paceWeeks))") }
-        return String(localized: "\(moved(pace)) for \(weeks(read.paceWeeks))")
-    }
-
-    /// The proof and why it matters.
-    public static func lead(_ read: WeightTrailRead) -> String {
-        let isAbove = read.pace?.verdict == .above
-        let why =
-            switch read.goal.direction {
-            case .gain:
-                isAbove
-                    ? String(localized: "Muscle can’t grow that quickly, so the extra is mostly fat.")
-                    : String(localized: "Your training is asking for muscle, and it needs food to build it.")
-            case .hold:
-                isAbove
-                    ? String(localized: "A little less food holds it where you want it.")
-                    : String(localized: "A little more food holds it where you want it.")
-            case .lose:
-                isAbove
-                    ? String(localized: "A small change to what you eat gets it moving.")
-                    : String(localized: "That quickly, some of what you lose is muscle.")
-            }
-        return "\(proof(read)). \(why)"
-    }
-
-    /// "Eat about 450 calories less a day" and "It brings you back to 0.5 lb a week".
-    public static func fix(_ read: WeightTrailRead) -> (title: String, detail: String) {
-        let calories = Int(read.pace?.caloriesDay ?? 0)
-        let title =
-            calories < 0
-            ? String(localized: "Eat about \(-calories) calories less a day")
-            : String(localized: "Eat about \(calories) calories more a day")
-        let aim = size(read.goal.target.aim)
-        let detail =
-            switch read.goal.direction {
-            case .gain: String(localized: "Aim to gain \(aim) a week")
-            case .hold: String(localized: "Aim to stay where you started")
-            case .lose: String(localized: "Aim to lose \(aim) a week")
-            }
-        return (title, detail)
     }
 
     /// Once the twelve weeks are over: "Up 5.5 lb in 12 weeks".

@@ -30,7 +30,7 @@ public enum DemoSeed {
         case moreRuns = "more-runs"
         /// The same with everything going up: Today says to change nothing.
         case allGood = "all-good"
-        /// week3 with four weeks of a weight goal behind them, gaining too fast: Today and Body say what to eat.
+        /// week3 with four weeks of a weight goal behind them, gaining too fast.
         case gaining
         /// The same lifter a week after the bench hurt their shoulder, with an easier lift standing in.
         case sore

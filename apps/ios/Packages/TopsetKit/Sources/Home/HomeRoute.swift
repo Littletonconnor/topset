@@ -36,8 +36,8 @@ public enum HomeRoute: Equatable, Sendable {
     case trackRun
     /// Body weight, measurements and photos, from the Bodyweight widget.
     case body
-    /// Which way body weight should go, or the fix once its pace is off.
-    case weight(isOff: Bool)
+    /// Which way body weight should go.
+    case weight
     /// A lift that hurt, on its way back.
     case wayBack(exerciseID: String)
     /// The number of sets a muscle did best on, with how to go back to it.

@@ -12,10 +12,10 @@ extension CoachText {
     }
 
     /// Everything beside the week's answer, each only when the log says it is
-    /// fine. One about sleep, cardio or food gets the lifting in one row; one
+    /// fine. One about sleep or cardio gets the lifting in one row; one
     /// about a lift gets its effort and rest apart.
     public static func cleared(_ answer: CoachAnswer, in review: WeeklyCheckIn? = nil) -> [Fact] {
-        let isWhole = [.losingWeight, .shortSleep, .moreCardio].contains(answer.kind)
+        let isWhole = [.shortSleep, .moreCardio].contains(answer.kind)
         let lifting =
             isWhole ? [lifting(answer.cleared, in: review)].compactMap(\.self) : effortAndRest(answer.cleared)
         return lifting + habits(answer.cleared, review?.proof)

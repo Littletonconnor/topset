@@ -11,7 +11,7 @@ struct WeightGoalSections: View {
     let trend: BodyTrend
     let lastLogged: Date
     let held: [HeldLift]
-    let onOpen: (WeightFlow.Page) -> Void
+    let onPick: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -19,17 +19,7 @@ struct WeightGoalSections: View {
         Section(label: "Weight") {
             hero.listRowInsets(EdgeInsets())
             caption
-            if read.isOff, !read.goal.isDone() {
-                Button {
-                    onOpen(.fix)
-                } label: {
-                    SettingsLabel(
-                        "Get back on pace", verbatimDetail: WeightGoalText.fix(read).title, symbol: "fork.knife")
-                }
-            }
-            Button {
-                onOpen(.pick)
-            } label: {
+            Button(action: onPick) {
                 Text(read.goal.isDone() ? "Pick what’s next" : "Change your goal").foregroundStyle(.tint)
             }
             NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
@@ -85,9 +75,6 @@ struct WeightGoalSections: View {
             }
         } else {
             Section(label: "What it means for your lifts") {
-                SettingsLabel(
-                    "Your sets stay as they are", detail: "Food does its work on the sets you already do",
-                    symbol: "dumbbell")
                 if read.goal.direction == .gain {
                     SettingsLabel(
                         "Your lifts should climb", detail: "A lift stuck for 3 weeks gets looked at",

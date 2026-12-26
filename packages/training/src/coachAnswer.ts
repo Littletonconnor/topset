@@ -8,7 +8,6 @@ export type CoachKind =
   | "limit"
   | "missed"
   | "gap"
-  | "losing_weight"
   | "stopping_early"
   | "short_rest"
   | "short_sleep"
@@ -43,7 +42,7 @@ export interface CoachAnswer {
   /** The set the stuck lift has not beaten, and for how many weeks. */
   readonly set: GoalSet | null;
   readonly weeks: number | null;
-  /** Now and suggested: sets a week, seconds of rest, pounds a week, reps left, minutes asleep, or cardio a week. */
+  /** Now and suggested: sets a week, seconds of rest, reps left, minutes asleep, or cardio a week. */
   readonly from: number | null;
   readonly to: number | null;
   readonly cleared: CoachCleared;

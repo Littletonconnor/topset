@@ -1,5 +1,5 @@
 {
-  "about": "The coach's read of a finished week: every cause found, first one first. Order: a limit, a wanted muscle no lift trains, weight falling 1% or more in 4 weeks on a muscle goal, half the rated sets at RPE 6 or under, compound rests under 2 minutes, two weeks of short sleep (each week under 6 hours a night, or an hour under the 4 weeks before) with a compound lift stuck, weights feeling harder or weight lost on purpose, cardio up a third on the 4 weeks before with a leg lift stuck, the same weights 1 RPE harder, then more sets or another lift, then a job no lift does. A gap for a muscle to bring up comes right after a wanted muscle no lift trains. A lift is stuck when 3 or more sessions over 3 or more weeks have not beaten its best; a muscle is stuck when most of its lifts are. cleared = what was looked at and is fine, null when it isn't or was never logged. Worked by hand.",
+  "about": "The coach's read of a finished week: every cause found, first one first. Order: a limit, a wanted muscle no lift trains, half the rated sets at RPE 6 or under, compound rests under 2 minutes, two weeks of short sleep (each week under 6 hours a night, or an hour under the 4 weeks before) with a compound lift stuck, weights feeling harder or weight lost on purpose, cardio up a third on the 4 weeks before with a leg lift stuck, the same weights 1 RPE harder, then more sets or another lift, then a job no lift does. A gap for a muscle to bring up comes right after a wanted muscle no lift trains. On a muscle goal, weight falling 1% or more in 4 weeks holds back more sets, another lift, less cardio and gaps. A lift is stuck when 3 or more sessions over 3 or more weeks have not beaten its best; a muscle is stuck when most of its lifts are. cleared = what was looked at and is fine, null when it isn't or was never logged. Worked by hand.",
   "coach_read": [
     {
       "name": "everything else is fine, so a stuck chest under its range gets more sets",
@@ -942,7 +942,7 @@
       "expected": []
     },
     {
-      "name": "falling weight comes before sets, and rules them out",
+      "name": "falling weight rules more sets out",
       "input": {
         "goal": "muscle",
         "week_end": "2026-12-20",
@@ -1016,32 +1016,7 @@
         "waiting": [],
         "declined": []
       },
-      "expected": [
-        {
-          "kind": "losing_weight",
-          "key": "losing_weight",
-          "group": "chest",
-          "muscle": null,
-          "job": null,
-          "exercise_id": "barbell-bench-press",
-          "slot_key": "upper-a.1",
-          "area": null,
-          "set": {
-            "load_lb": 195,
-            "reps": 6
-          },
-          "weeks": 3,
-          "from": -0.8,
-          "to": 0.5,
-          "cleared": {
-            "left": 2,
-            "rest_s": 185,
-            "weight_lb_week": null,
-            "sleep_min": null,
-            "cardio": null
-          }
-        }
-      ]
+      "expected": []
     },
     {
       "name": "falling weight with every lift climbing is not a problem",
@@ -5330,7 +5305,7 @@
       ]
     },
     {
-      "name": "food comes before sleep, and only one of them is the answer",
+      "name": "sleep is the answer while weight falls",
       "input": {
         "goal": "muscle",
         "week_end": "2026-12-20",
@@ -5448,30 +5423,6 @@
         "declined": []
       },
       "expected": [
-        {
-          "kind": "losing_weight",
-          "key": "losing_weight",
-          "group": "quads",
-          "muscle": null,
-          "job": null,
-          "exercise_id": "back-squat",
-          "slot_key": "lower-a.1",
-          "area": null,
-          "set": {
-            "load_lb": 250,
-            "reps": 5
-          },
-          "weeks": 3,
-          "from": -0.8,
-          "to": 0.5,
-          "cleared": {
-            "left": 2,
-            "rest_s": 185,
-            "weight_lb_week": null,
-            "sleep_min": null,
-            "cardio": null
-          }
-        },
         {
           "kind": "short_sleep",
           "key": "short_sleep",

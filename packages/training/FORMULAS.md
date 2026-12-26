@@ -265,16 +265,15 @@ The server computes every figure in a weekly check-in or block review. An AI may
 1. A lift that one of the lifter's limits points away from: swap it
 2. A muscle they want to bring up that no lift trains directly: add a lift
 3. A job no lift in the program does, for a muscle they want to bring up: add the lift
-4. On a muscle goal, body weight down 1% or more in 4 weeks while a muscle is stuck: gain about 0.25% a week
-5. A stuck muscle whose rated sets mostly end at RPE 6 or under, where the program allows it: go to RPE 8–9
-6. A stuck compound lift with a median rest under 2 minutes: rest 3
-7. Two weeks of short sleep while a compound lift is stuck, the same weights feel harder, or the lifter is losing weight on purpose: sleep more
-8. Cardio up by a third or more while a leg lift is stuck: 2 sets of each leg lift for a week. Not while losing weight
-9. The same weights at least 1 RPE harder across two or more lifts: a lighter week
-10. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
-11. A job no lift does, for any other muscle: add the lift
+4. A stuck muscle whose rated sets mostly end at RPE 6 or under, where the program allows it: go to RPE 8–9
+5. A stuck compound lift with a median rest under 2 minutes: rest 3
+6. Two weeks of short sleep while a compound lift is stuck, the same weights feel harder, or the lifter is losing weight on purpose: sleep more
+7. Cardio up by a third or more while a leg lift is stuck: 2 sets of each leg lift for a week. Not while losing weight
+8. The same weights at least 1 RPE harder across two or more lifts: a lighter week
+9. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
+10. A job no lift does, for any other muscle: add the lift
 
-A lift is _stuck_ when three or more sessions over three or more weeks have not beaten its best estimate from the last 6 weeks. A muscle is stuck when more than half its lifts are. A lift done once a week counts, which the two-week check above misses. The furthest under its range goes first, after any muscle the lifter wants to bring up. A lifter losing weight on purpose is never told to add sets: holding steady is the win.
+A lift is _stuck_ when three or more sessions over three or more weeks have not beaten its best estimate from the last 6 weeks. A muscle is stuck when more than half its lifts are. A lift done once a week counts, which the two-week check above misses. The furthest under its range goes first, after any muscle the lifter wants to bring up. A lifter losing weight on purpose is never told to add sets: holding steady is the win. Nor is one on a muscle goal whose weight fell 1% or more in 4 weeks.
 
 For sleep and cardio one stuck lift is enough, whatever the rest of its muscle does.
 
@@ -301,9 +300,8 @@ A lifter can choose to gain, hold or lose weight for 12 weeks. The pace is a sha
 1. Leave out the first 7 days, when food and water move weight more than fat or muscle do.
 2. Draw a straight line through the weigh-ins of the last 28 days. It needs 5 of them over 14 days.
 3. The pace is off when the line is outside the fine range by more than its standard error, so day-to-day swings never set it off.
-4. The change to eating is 500 calories a day for each pound a week off the aim, to the nearest 50, from 100 to 500. A lifter losing weight is never told to take off more than 300.
 
-An answer holds for 14 days. While losing, sets stay as they are, a lift that holds is the win, and flat lifts never bring up a lighter week. Losing is never offered to a lifter whose birth year says they may be under 18.
+Topset says how the pace is going and leaves what to do about it to the lifter. While losing, sets stay as they are, a lift that holds is the win, and flat lifts never bring up a lighter week. Losing is never offered to a lifter whose birth year says they may be under 18.
 
 ## Your own number of sets
 
@@ -311,7 +309,7 @@ Lifters differ in how many sets a week each muscle does best on, and one lifter'
 
 1. Weeks in a row within 1.5 sets of each other make a stretch, counted like a program's sets: 1 for a lift that trains the muscle directly and half for one that helps. It needs 5 weeks. Lighter weeks, weeks under 60% of the usual sets and the week under way are left out, and more than 2 weeks off starts a new stretch.
 2. A stretch's gain is the slope of a straight line through one lift's estimated max each day, a month at a time. The same lift is used for every stretch: the one with the most of them, with at least 5 days in each. Lifts that hurt lately are left out.
-3. A stretch in which body weight fell 1% a month or more is left out, because food explains it. Nothing is said while losing weight on purpose.
+3. A stretch in which body weight fell 1% a month or more is left out, because the lost weight explains it. Nothing is said while losing weight on purpose.
 
 A number **did best** when it gained at least 1 lb a month more than the program's number now, and more than one standard error of the difference. Gains slow with time, so an older stretch also has to have gained twice as much. **Fewer sets did as well** when they gained within half a pound a month, less than 12 weeks apart, with little enough noise to say so.
 

@@ -16,7 +16,7 @@ struct BodyScreen: View {
     @State private var logging: MetricKind?
     @State private var goal: WeightGoal?
     @State private var held: [HeldLift] = []
-    @State private var opened: WeightFlow.Page?
+    @State private var isPicking = false
     @Environment(\.modelContext) private var context
 
     var body: some View {
@@ -37,7 +37,7 @@ struct BodyScreen: View {
                 WeightGoalSections(
                     read: WeightTrailRead(goal, days: weight), trend: trend, lastLogged: newest.measuredAt,
                     held: held
-                ) { opened = $0 }
+                ) { isPicking = true }
             } else {
                 weightSections(weight)
             }
@@ -55,8 +55,8 @@ struct BodyScreen: View {
         .sheet(item: $logging) { kind in
             LogBodySheet(primary: kind, permissions: permissions)
         }
-        .sheet(item: $opened, onDismiss: { goal = WeightGoal.read() }) { page in
-            WeightFlow(page) { opened = nil }
+        .sheet(isPresented: $isPicking, onDismiss: { goal = WeightGoal.read() }) {
+            WeightFlow { isPicking = false }
         }
         .onAppear { goal = WeightGoal.read() }
         .task(id: goal) {

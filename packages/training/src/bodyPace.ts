@@ -1,7 +1,7 @@
 // Body pace: how fast body weight is moving against the way the lifter wants
-// it to go, and how much to eat to get back. One weigh-in swings by a pound or
-// two of water, so the pace is a line through up to 4 weeks of them, and it is
-// only called off when it is off by more than those swings explain.
+// it to go. One weigh-in swings by a pound or two of water, so the pace is a
+// line through up to 4 weeks of them, and it is only called off when it is off
+// by more than those swings explain.
 import type { BodyEntry } from "./bodyTrend.ts";
 import { addDays, daysBetween } from "./weeks.ts";
 
@@ -18,8 +18,6 @@ export interface BodyPace {
   /** Pounds a week, to a tenth. */
   readonly lb_week: number;
   readonly verdict: "on" | "above" | "below";
-  /** What to add to a day's eating, or take off it when below zero, to get back to the aim. Zero when on pace. */
-  readonly calories_day: number;
 }
 
 /** Shares of body weight a week. Faster gain is mostly fat, and faster loss costs muscle. */
@@ -37,13 +35,6 @@ export const SETTLE_DAYS = 7;
 /** Days the weigh-ins must span, and how many there must be, before a pace is read. */
 export const MIN_SPAN_DAYS = 14;
 export const MIN_WEIGH_INS = 5;
-/** A pound a week is about 500 calories a day. */
-const CALORIES_PER_LB_WEEK = 500;
-/** One change to eating is never bigger than this. */
-export const MOST_CALORIES = 500;
-/** A lifter already eating less to lose weight is never told to take off more than this. */
-export const MOST_OFF_A_CUT = 300;
-const LEAST_CALORIES = 100;
 
 export function bodyTarget(direction: BodyDirection, weightLb: number, advanced: boolean): BodyTarget {
   const share = SHARES[direction];
@@ -78,14 +69,6 @@ function verdictOf({ perWeek, doubt }: Line, target: BodyTarget): BodyPace["verd
   return perWeek + doubt < target.low_lb_week ? "below" : "on";
 }
 
-/** To the nearest 50, from 100 to 500, or 300 less while losing. */
-function caloriesBack(target: BodyTarget, perWeek: number): number {
-  const offLb = target.aim_lb_week - perWeek;
-  const most = target.aim_lb_week < 0 && offLb < 0 ? MOST_OFF_A_CUT : MOST_CALORIES;
-  const size = Math.round((Math.abs(offLb) * CALORIES_PER_LB_WEEK) / 50) * 50;
-  return Math.sign(offLb) * Math.min(most, Math.max(LEAST_CALORIES, size));
-}
-
 /**
  * The pace since the lifter chose a direction on `since`. Null until there are
  * enough weigh-ins after the first week to tell. At most one entry a day, in
@@ -103,11 +86,6 @@ export function bodyPace(entries: readonly BodyEntry[], since: string, target: B
     return null;
   }
   const found = line(read, first.local_date);
-  const verdict = verdictOf(found, target);
   const size = Math.round(Math.abs(found.perWeek) * 10) / 10;
-  return {
-    lb_week: found.perWeek < 0 && size > 0 ? -size : size,
-    verdict,
-    calories_day: verdict === "on" ? 0 : caloriesBack(target, found.perWeek),
-  };
+  return { lb_week: found.perWeek < 0 && size > 0 ? -size : size, verdict: verdictOf(found, target) };
 }

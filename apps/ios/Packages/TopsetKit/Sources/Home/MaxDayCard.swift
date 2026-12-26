@@ -18,7 +18,7 @@ struct MaxDayCard: View {
                 lifts.first?.exerciseID ?? "back-squat", eyebrow: eyebrow, title: title, light: TrailLight(at: now))
             VStack(alignment: .leading, spacing: Space.s4) {
                 if today == .rest {
-                    Text("Sleep and eat well. Your light sets are done.").font(.topsetBody)
+                    Text("Sleep well. Your light sets are done.").font(.topsetBody)
                         .foregroundStyle(Palette.ink2)
                 }
                 VStack(alignment: .leading, spacing: Space.s3) { ForEach(lifts) { row($0) } }

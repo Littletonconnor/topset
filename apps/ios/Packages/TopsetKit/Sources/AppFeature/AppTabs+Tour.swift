@@ -61,8 +61,7 @@ extension AppTabs {
         case "bring-up": return ProgramBook(context: context).activeProgram().map { .bringUp($0.id) }
         case "max-day", "max-day-weeks": return .maxDay
         case "first-month": return .firstMonth
-        case "weight-goal": return .weight(.pick)
-        case "weight-off": return .weight(.fix)
+        case "weight-goal": return .weight
         case "way-back": return SoreLift.due().map { .wayBack($0.id) }
         case "review":
             let drafts = Diagnostics.attempt { try context.fetch(ProgramQuery.pendingProposals()) }

@@ -49,8 +49,7 @@ public struct OwnSetsReader {
     }
 
     private func isLosing(at date: Date) -> Bool {
-        WeightGoal.running(defaults, at: date).map { $0.direction == .lose }
-            ?? CoachMemory.read(defaults).isLosingOnPurpose(at: date)
+        WeightGoal.running(defaults, at: date)?.direction == .lose
     }
 
     /// - Parameter plan: whose lifts are read first when two have been trained as long.
