@@ -142,8 +142,7 @@ struct TodayCard: View {
             if let lineupDay = today.lineupDay {
                 TodayLineup(
                     day: short?.day ?? opening?.day ?? lineupDay, beat: beat, joined: opening?.joined ?? [:],
-                    // A line over the lifts takes one lift's room, so Start stays above the tab bar.
-                    shown: detail == nil ? TodayLineup.shown : TodayLineup.shown - 1
+                    shown: TodayLineup.shown(of: lineupDay, beat: beat, under: detail)
                 )
                 .padding(.top, Space.s3)
                 if let line = short?.leftOutLine {

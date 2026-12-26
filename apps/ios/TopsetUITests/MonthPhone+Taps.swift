@@ -42,6 +42,17 @@ extension MonthPhone {
         return false
     }
 
+    /// Scrolls down the page until a control passes `test`, and clear of the bars; nil when none does.
+    func find(_ test: (MonthScreen.Node) -> Bool) -> MonthScreen.Node? {
+        for _ in 0..<4 {
+            if let node = look().nodes.last(where: { $0.kind == .button && $0.isEnabled && test($0) }) {
+                return uncovered(node)
+            }
+            scrollDown()
+        }
+        return nil
+    }
+
     /// Scrolls until the tab bar or the title no longer covers `node`, as a thumb would.
     func uncovered(_ node: MonthScreen.Node) -> MonthScreen.Node {
         var node = node

@@ -33,14 +33,19 @@ public enum ReminderText {
         return at.formatted(style.locale(locale))
     }
 
-    /// "Remind you at 5:30 PM on workout days?"
+    /// "Remind you at 5:30 PM?"
     public static func question(_ usual: UsualStart) -> String {
-        String(localized: "Remind you at \(time(UsualStart.reminder(for: usual.weekday))) on workout days?")
+        String(localized: "Remind you at \(time(UsualStart.reminder(for: usual.weekday)))?")
     }
 
     /// "You start around 6 PM"
     public static func usual(_ usual: UsualStart) -> String {
         String(localized: "You start around \(time(usual.weekday))")
+    }
+
+    /// "You start workouts around 6 PM", under the question, so it says which days.
+    public static func why(_ usual: UsualStart) -> String {
+        String(localized: "You start workouts around \(time(usual.weekday))")
     }
 
     /// "Around 9 AM on weekends", when they differ.

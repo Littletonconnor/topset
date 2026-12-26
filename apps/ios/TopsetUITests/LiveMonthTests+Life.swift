@@ -38,11 +38,9 @@ extension LiveMonthTests {
 
     /// Opens the first waiting row that asks one of `titles`, then taps its sheet's button.
     @MainActor private func choose(_ phone: MonthPhone, among titles: [String], named name: String) {
-        let row: MonthScreen.Node? = phone.look().nodes.last { node in
-            node.label.contains("?") && titles.contains { node.label.hasPrefix($0) }
-        }
-        guard var row else { return phone.log("nothing to choose for \(name)") }
-        row = phone.uncovered(row)
+        let row = phone.find { node in node.label.contains("?") && titles.contains { node.label.hasPrefix($0) } }
+        defer { phone.scrollUp() }
+        guard let row else { return phone.log("nothing to choose for \(name)") }
         phone.log("asks \(row.label)")
         // Left of the pill, where a tap opens every choice.
         phone.tap(at: CGPoint(x: row.frame.minX + 90, y: row.frame.midY))

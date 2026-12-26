@@ -21,7 +21,7 @@ extension WorkoutLog {
         let descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.statusRaw != discarded && $0.healthSource == nil && $0.startedAt >= since })
         return (Diagnostics.attempt { try context.fetch(descriptor) } ?? [])
-            .filter { workout in workout.exercises.contains { !CardioExercises.isCardio($0.exerciseID) } }
+            .filter(\.hasLift)
             .map { DateInterval(start: $0.startedAt, end: max($0.startedAt, $0.endedAt ?? now)) }
     }
 

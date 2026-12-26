@@ -419,8 +419,8 @@ print_month() {
   done
   grep -E '"level":"(warn|error)"' "$1/api.log" 2>/dev/null | tail -100 || true
   echo "ios: log-begin app.log"
-  xcrun simctl spawn "$simulator_id" log show --style compact --last 3h \
-    --predicate 'subsystem == "app.topset.Topset" AND messageType IN {"error", "fault"}' | tail -300 || true
+  xcrun simctl spawn "$simulator_id" log show --style compact --info --last 6h \
+    --predicate 'subsystem == "app.topset.Topset"' | tail -4000 || true
   echo "ios: log-end app.log"
 }
 
