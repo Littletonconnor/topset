@@ -19,9 +19,10 @@ struct ProgramStacks: View {
     static let height: CGFloat = 224
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.skyTime) private var skyTime
 
     var body: some View {
-        let light = TrailLight(at: .now)
+        let light = TrailLight(at: skyTime ?? .now)
         VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
                 words(title: Palette.ink, detail: Palette.ink2).padding(.bottom, Space.s3)

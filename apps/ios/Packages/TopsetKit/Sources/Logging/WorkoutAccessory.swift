@@ -41,7 +41,7 @@ public struct WorkoutAccessory: View {
                             detail(next.map { String(localized: "Rest, then \($0)") } ?? String(localized: "Rest"))
                         } else {
                             Image(systemName: "figure.strengthtraining.traditional").foregroundStyle(Palette.accentText)
-                            Text(verbatim: RestDock.clock(max(0, Int(now.timeIntervalSince(workout.startedAt)))))
+                            Text(verbatim: Self.elapsed(Int(now.timeIntervalSince(workout.startedAt))))
                                 .font(.system(.headline, weight: .semibold)).monospacedDigit()
                             detail(next.map { String(localized: "Next · \($0)") } ?? workout.name)
                         }
@@ -65,6 +65,14 @@ public struct WorkoutAccessory: View {
             }
             .padding(.horizontal, Space.s4)
         }
+    }
+
+    /// "42:10", then "1:02:10", the way the workout's own clock counts.
+    static func elapsed(_ seconds: Int) -> String {
+        let seconds = max(0, seconds)
+        guard seconds >= 3600 else { return RestDock.clock(seconds) }
+        let past = RestDock.clock(seconds % 3600)
+        return "\(seconds / 3600):\(past.count < 5 ? "0" : "")\(past)"
     }
 
     /// "Back Squat · 240 × 4", or nil once every set is logged.

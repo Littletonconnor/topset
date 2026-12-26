@@ -3,7 +3,7 @@ import XCTest
 /// The live workout under real taps: one lift of every kind Topset logs, a
 /// superset and warm-ups, each logged with its check; then a workout ended
 /// mid-set, as iOS or the app switcher does, that opens on the same lift with
-/// nothing lost. The seeded lifter has no account, so nothing here reaches
+/// nothing lost; and one pulled down off the screen. The seeded lifter has no account, so nothing here reaches
 /// a server. `pnpm ios:journey` runs it.
 final class LiveWorkoutJourneyTests: XCTestCase {
     override func setUp() {
@@ -57,6 +57,25 @@ final class LiveWorkoutJourneyTests: XCTestCase {
         expect(again, back, "value BEGINSWITH '2 of '", "A logged set is gone")
         check(again, hittable(again, "label BEGINSWITH[c] 'lb 145'") != nil, "The typed weight is gone")
         keep(again, "opened-again")
+    }
+
+    /// A workout started from Today's card can be pulled down, which calls none
+    /// of its own buttons: the bar above the tabs still brings it back.
+    @MainActor func testPulledDown() {
+        let app = Launch.app(Launch.Options(screen: "home", seed: "first-day"))
+        let start = hittable(app, "label BEGINSWITH 'Start '")
+        check(app, start != nil, "Today has no Start button")
+        start?.tap()
+        let minimize = app.buttons["Minimize"]
+        check(app, minimize.waitForExistence(timeout: 10), "The workout didn't open")
+        Launch.settle(1)
+        app.swipeDown(velocity: .fast)
+        if minimize.exists, minimize.isHittable { app.swipeDown(velocity: .fast) }
+        let bar = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Next ·'")).firstMatch
+        check(app, bar.waitForExistence(timeout: 5), "Pulled down, the workout has no way back")
+        keep(app, "pulled-down")
+        bar.tap()
+        check(app, minimize.waitForExistence(timeout: 5), "The bar didn't bring the workout back")
     }
 
     /// A lift's tile in the strip: its value counts the sets logged.

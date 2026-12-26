@@ -28,9 +28,12 @@ extension TodayCard {
             isEasyWeek ? String(localized: " · easy week") : week.map { " · week \($0.now) of \($0.of)" } ?? ""
         switch today {
         case .noProgram: return String(localized: "Get started")
-        case .again(let next) where next.isBack: return "\(Self.welcome) · \(length(next.day))"
+        case .again(let next) where next.isBack: return "\(Self.welcome)\n\(length(next.day))"
         case .again(let next): return "\(Self.lastDone(next.last)) · \(length(next.day))"
-        case .back(_, let day): return "\(Self.welcome) · \(length(day))"
+        // On two lines: the sky beside the lifter has no room for both on one.
+        case .back(let layoff, let day):
+            guard layoff.isFirst else { return "\(Self.welcome)\n\(length(day))" }
+            return "Week \(layoff.week) of \(layoff.weeks) · \(length(day))"
         case .ended: return String(localized: "Program done")
         case .startsLater(let day, let date):
             return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(length(day))"
@@ -97,6 +100,7 @@ extension TodayCard {
                     "Find a program that fits you, or just start lifting. Topset suggests next time’s weights from what you log."
             )
         case .back(let layoff, _):
+            if layoff.isFirst { return nil }
             return layoff.isLighter
                 ? String(localized: "Every set, a little lighter.")
                 : String(localized: "Every set, at the weights you left.")

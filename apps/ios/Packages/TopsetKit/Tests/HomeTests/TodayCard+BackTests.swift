@@ -17,13 +17,18 @@ extension TodayCardTests {
             ) { _ in }
         }
         let short = card(Layoff(week: 3, of: 8))
-        #expect(short.eyebrowText.hasPrefix("Good to have you back · ~"))
+        #expect(short.eyebrowText.hasPrefix("Good to have you back\n~"))
         #expect(short.title == "Upper")
         #expect(short.detail == "Two sets of each lift today. The weights are where you left them.")
         #expect(short.picture == .lift("pull-up"))
         let long = Layoff(week: 3, of: 8, isLighter: true)
         #expect(card(long).detail == "Two sets of each lift this week, a little lighter.")
         #expect(card(long, isEasy: false).detail == "Every set, a little lighter.")
+        // Started weeks ago and never trained: no welcome back, and no weights left anywhere.
+        let first = Layoff(week: 1, of: 8, isFirst: true)
+        #expect(card(first).eyebrowText.hasPrefix("Week 1 of 8 · ~"))
+        #expect(card(first).detail == "Two sets of each lift to start.")
+        #expect(card(first, isEasy: false).detail == nil)
     }
 
     @MainActor

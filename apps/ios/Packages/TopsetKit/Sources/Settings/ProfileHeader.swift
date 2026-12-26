@@ -11,9 +11,10 @@ struct ProfileHeader: View {
     let athlete: Athlete
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.skyTime) private var skyTime
 
     var body: some View {
-        let light = TrailLight(at: .now)
+        let light = TrailLight(at: skyTime ?? .now)
         let plain = typeSize.isAccessibilitySize
         HStack(spacing: Space.s3) {
             ProfileAvatar(size: 56) {
@@ -75,6 +76,7 @@ struct ProfileHeaderLand: View {
     let goal: Goal
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.skyTime) private var skyTime
 
     var body: some View {
         if typeSize.isAccessibilitySize {

@@ -25,11 +25,9 @@ extension ProgramsScreen {
     /// Waiting on you: drafts from the lifter's AI.
     @ViewBuilder var drafted: some View {
         if !waiting.isEmpty {
-            Section(label: "Waiting on you") {
+            TitledListSection("Waiting on you") {
                 ForEach(waiting) { proposal in
                     ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-                        .listRowInsets(EdgeInsets())
-                        .listRowBackground(Color.clear)
                 }
             }
         }

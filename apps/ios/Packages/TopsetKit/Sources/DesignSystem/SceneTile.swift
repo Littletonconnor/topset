@@ -8,6 +8,7 @@ public struct SceneTile: View {
     private let detail: String
     private let isLast: Bool
     private let action: () -> Void
+    @Environment(\.skyTime) private var skyTime
 
     /// - Parameter isLast: outlined, as the one chosen last time.
     public init(
@@ -23,7 +24,7 @@ public struct SceneTile: View {
     public var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                LiftScene(exerciseID, light: TrailLight(at: .now), across: 0.6)
+                LiftScene(exerciseID, light: TrailLight(at: skyTime ?? .now), across: 0.6)
                     .frame(height: 104)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)

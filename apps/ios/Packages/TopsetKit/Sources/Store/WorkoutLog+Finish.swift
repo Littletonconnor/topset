@@ -22,7 +22,7 @@ extension WorkoutLog {
             return nil
         }
         workout.status = .completed
-        workout.endedAt = date
+        workout.endedAt = Self.end(of: done, finishedAt: date)
         workout.restEndsAt = nil
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []

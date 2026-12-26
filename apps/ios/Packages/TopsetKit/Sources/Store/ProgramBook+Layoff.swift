@@ -15,10 +15,14 @@ public struct Layoff: Equatable, Sendable {
     /// True once the break is long enough that every first load back is lighter, and an easy week comes first.
     public let isLighter: Bool
 
-    public init(week: Int, of weeks: Int, isLighter: Bool = false) {
+    /// No workout has ever been logged: the program was started and has waited since, so there is nothing to come back to.
+    public let isFirst: Bool
+
+    public init(week: Int, of weeks: Int, isLighter: Bool = false, isFirst: Bool = false) {
         self.week = week
         self.weeks = weeks
         self.isLighter = isLighter
+        self.isFirst = isFirst
     }
 
     /// The week a long break's easy one stands in for: done before the break, so the easy one is extra.
@@ -41,7 +45,8 @@ extension ProgramBook {
         guard week < calendar.weeks || calendar.week(of: now) <= calendar.weeks else { return nil }
         return Layoff(
             week: week, of: calendar.weeks,
-            isLighter: SessionStart.isBack(last: LocalDate.string(for: last), today: LocalDate.string(for: now)))
+            isLighter: SessionStart.isBack(last: LocalDate.string(for: last), today: LocalDate.string(for: now)),
+            isFirst: WorkoutQuery.count(in: context) == 0)
     }
 
     /// Picks the running program up after a break: the week `layoff` names

@@ -1,0 +1,102 @@
+import XCTest
+
+/// What gets in the way of training: runs, missed days, a sore shoulder, no
+/// time and an app that iOS ends.
+extension LiveMonthTests {
+    /// Adds a run nothing recorded. `time` is typed as digits: 13000 is 1:30:00.
+    @MainActor func addRun(_ phone: MonthPhone, miles: String, time: String) {
+        phone.tap("More", within: 3)
+        phone.tap("Cardio", within: 3)
+        Launch.settle(1)
+        phone.tap("Add past cardio", below: true)
+        guard phone.waitFor("per mile", within: 8) else { return }
+        Launch.settle(1)
+        phone.app.typeText(miles)
+        if let field = phone.look().field(besides: "Time") {
+            phone.tap(at: field.point)
+            Launch.settle(0.6)
+        }
+        phone.app.typeText(time)
+        Launch.settle(0.6)
+        phone.keep("run-typed")
+        phone.tap("Save", within: 3)
+        Launch.settle(2)
+        phone.keepPage("run-saved", screens: 2)
+        phone.tap("Done", within: 2, optional: true)
+        phone.answerSystem()
+    }
+
+    /// Moves a missed workout the way Today suggests, from its sheet.
+    @MainActor func fixMissed(_ phone: MonthPhone) {
+        choose(phone, among: ["Move ", "Add ", "Skip "], named: "missed")
+    }
+
+    /// Gives the legs a day after a long run, from its sheet.
+    @MainActor func restLegs(_ phone: MonthPhone) {
+        choose(phone, among: ["Swap ", "Move ", "Fewer "], named: "legs")
+    }
+
+    /// Opens the first waiting row that asks one of `titles`, then taps its sheet's button.
+    @MainActor private func choose(_ phone: MonthPhone, among titles: [String], named name: String) {
+        let row: MonthScreen.Node? = phone.look().nodes.last { node in
+            node.label.contains("?") && titles.contains { node.label.hasPrefix($0) }
+        }
+        guard var row else { return phone.log("nothing to choose for \(name)") }
+        row = phone.uncovered(row)
+        phone.log("asks \(row.label)")
+        // Left of the pill, where a tap opens every choice.
+        phone.tap(at: CGPoint(x: row.frame.minX + 90, y: row.frame.midY))
+        Launch.settle(1.2)
+        phone.keep("\(name)-choices")
+        for title in ["Swap", "Move", "Add", "Skip", "Change"] {
+            let button = phone.look().nodes.last { $0.kind == .button && $0.label == title }
+            guard let button else { continue }
+            phone.tap(at: button.point)
+            break
+        }
+        Launch.settle(1)
+        phone.keep("\(name)-done")
+        // The toast with Undo leaves before the next tap.
+        Launch.settle(5)
+    }
+
+    /// This hurts, on the lift that is open.
+    @MainActor func hurts(_ phone: MonthPhone) {
+        phone.tap("More for", within: 3)
+        phone.keep("lift-menu")
+        phone.tap("This hurts", within: 3)
+        Launch.settle(1)
+        phone.keep("hurts-where")
+        for spot in ["Shoulder", "Elbow", "Knee", "Lower back"] where phone.look().button(spot) != nil {
+            phone.tap(spot, within: 1)
+            break
+        }
+        Launch.settle(1)
+        phone.keep("hurts-answer")
+        if !phone.tap("Swap it in", within: 2, optional: true) { phone.tap("Stop this lift today", within: 2) }
+        Launch.settle(1)
+        phone.keep("hurts-after")
+    }
+
+    /// iOS ends the app halfway through a workout, and the lifter opens it again.
+    @MainActor func endedByIOS(_ phone: MonthPhone) {
+        phone.keep("before-ended")
+        phone.leave()
+        phone.app.terminate()
+        phone.wait(minutes: 4)
+        phone.launch()
+        phone.keep("after-ended")
+    }
+
+    /// Twenty-five minutes for today's workout.
+    @MainActor func shortOnTime(_ phone: MonthPhone) {
+        phone.tap("More", within: 3)
+        phone.tap("Short on time", within: 3)
+        Launch.settle(0.8)
+        phone.keep("short-choices")
+        let times = phone.look().nodes.filter { $0.kind == .button && $0.label.hasSuffix(" min") }
+        if let time = times.first { phone.tap(at: time.point) }
+        Launch.settle(1)
+        phone.keepPage("today-short", screens: 2)
+    }
+}

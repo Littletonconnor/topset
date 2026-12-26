@@ -114,6 +114,7 @@ struct AppTabs: View {
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
         .environment(\.zoomNamespace, zoom)
+        .environment(\.skyTime, now)
         .environment(\.addFriendsLink, addFriendsLink)
         .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)
@@ -122,7 +123,7 @@ struct AppTabs: View {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()
             // A workout left running when the app was closed opens again.
-            workout = WorkoutLog(context: context).activeWorkout()
+            workout = WorkoutLog(context: context).workoutToResume()
             if workout == nil { WorkoutActivity.end() }
             let resumeMs = watch.lap()
             if workout != nil {
@@ -140,6 +141,7 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                closeForgotten()
                 freshenNow()
                 WorkoutActivity.clearRestOver()
                 runs.reopen()
@@ -177,6 +179,7 @@ struct AppTabs: View {
                 minimized = nil
                 WorkoutReminders.dropLater()
             } else {
+                workoutClosed()
                 freshenNow()
             }
             bringInPending()
