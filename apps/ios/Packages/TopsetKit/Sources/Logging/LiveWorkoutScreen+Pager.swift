@@ -53,7 +53,7 @@ extension LiveWorkoutScreen {
         } action: { _, page in
             pagerPlace.page = page
         }
-        .onScrollPhaseChange { _, phase in pagerPlace.isStill = phase == .idle }
+        .onScrollPhaseChange { _, phase in pagerPlace.moved(phase) }
         .onChange(of: shown, initial: true) { _, id in follow(id, in: rows) }
         .onChange(of: pageID) { _, id in
             // A swipe landed on another lift: open it. The pager setting it from `open` matches already.
@@ -71,9 +71,10 @@ extension LiveWorkoutScreen {
     /// Now and then SwiftUI drops the slide to the next lift: `pageID` moves and
     /// the page doesn't, so the strip names one lift and the finished one stays
     /// under it with nothing to log. Once the slide has had its time, the page
-    /// is looked at and put right.
+    /// is looked at and put right, unless the lifter has swiped since.
     private func holdPage(on id: WorkoutExercise.ID?, in rows: [ExerciseRow], _ proxy: ScrollViewProxy) async {
         guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+        pagerPlace.startFollowing()
         for _ in 0..<3 {
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled, pagerPlace.isAway(from: index) else { return }
