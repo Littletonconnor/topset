@@ -21,10 +21,12 @@ struct SceneCardTests {
     @Test(
         "words end before the plate on every phone, however tall they make the card", arguments: [288, 343, 361, 408])
     func wordsBesideThePlate(width: CGFloat) {
-        for height in [88, 132, 200, 260] as [CGFloat] {
-            let layout = LiftSceneLayout(
-                size: CGSize(width: width, height: height), across: SceneSize.across, tallest: SceneSize.lifter)
-            #expect(SceneSize.words(in: width) <= layout.sun.minX)
+        for size in [SceneSize.card, .strip, .moving] {
+            for height in [size.height, 200, 260] {
+                let layout = LiftSceneLayout(
+                    size: CGSize(width: width, height: height), across: size.across, tallest: size.lifter)
+                #expect(size.words(in: width) <= layout.sun.minX)
+            }
         }
     }
 

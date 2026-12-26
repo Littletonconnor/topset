@@ -153,9 +153,6 @@ On the next TestFlight build.
 
 ### Other decisions
 
-- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; thread
-      "Plan a bigger Topset roadmap"): recommended yes, as Topset's own drawings showing the movement.
-      It would change your choice of no exercise videos.
 - [ ] 🙋 **A strength coach to check the training rules** (since 24 Dec; same
       thread): recommended a coach who will also put their name to them. Say
       who you'd like, or a thread lists five to ask.
