@@ -2,7 +2,6 @@ import Dispatch
 import Foundation
 import Sentry
 import Store
-import Synchronization
 import Testing
 import UIKit
 
@@ -53,17 +52,34 @@ struct CrashReportingTests {
         #expect(options.appHangTimeoutInterval == 1)
     }
 
-    @Test("hangs count from the first time on screen, not from a launch nobody sees")
-    func firstOpen() {
+    @Test("a hang is sent once Topset has been on screen, not from a launch nobody sees")
+    func unseenHang() {
         let center = NotificationCenter()
-        let opens = Mutex(0)
-        let firstOpen = FirstOpen(center: center)
-        firstOpen.start { opens.withLock { $0 += 1 } }
+        let firstOpen = FirstOpen()
+        firstOpen.watch(center)
+        let hang = Self.hang(at: .now)
         center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
-        #expect(opens.withLock { $0 } == 0)
+        #expect(!CrashReporting.isSent(hang, firstOpen: firstOpen))
         center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
-        center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
-        #expect(opens.withLock { $0 } == 1)
+        #expect(CrashReporting.isSent(hang, firstOpen: firstOpen))
+    }
+
+    @Test("a hang kept from the last launch, and anything that isn't a hang, is always sent")
+    func alwaysSent() {
+        let firstOpen = FirstOpen()
+        let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
+        #expect(CrashReporting.isSent(kept, firstOpen: firstOpen))
+        #expect(CrashReporting.isSent(Event(level: .error), firstOpen: firstOpen))
+    }
+
+    /// A hang as the SDK reports one.
+    private static func hang(at date: Date) -> Event {
+        let event = Event(level: .error)
+        event.timestamp = date
+        let exception = Exception(value: "App hanging", type: "App Hang Fully Blocked")
+        exception.mechanism = Mechanism(type: "AppHang")
+        event.exceptions = [exception]
+        return event
     }
 
     @Test("a runtime issue becomes one Sentry issue per kind and area, titled by both")

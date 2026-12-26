@@ -29,8 +29,8 @@ enum CrashReporting {
             guard let options = options(dsn: dsn) else { return }
             let clock = ContinuousClock()
             let began = clock.now
+            firstOpen.watch()
             SentrySDK.start(options: options)
-            reportHangsOnceOnScreen()
             Diagnostics.install(sink)
             // What starting costs the launch, against its 400 ms budget for the first frame.
             Diagnostics.note(
@@ -139,6 +139,8 @@ enum CrashReporting {
         // second is already a bug worth a report; the default waits two.
         options.appHangTimeoutInterval = 1
         options.enableWatchdogTerminationTracking = true
+        // The SDK calls this off the main thread.
+        options.beforeSend = { @Sendable event in CrashReporting.isSent(event) ? event : nil }
         addSystemReports(to: options)
         return options
     }
