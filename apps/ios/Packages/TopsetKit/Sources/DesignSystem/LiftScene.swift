@@ -12,6 +12,7 @@ public struct LiftScene: View {
     private let leading: LeadingLand
     private let clear: CGFloat
     private let tallest: CGFloat
+    private var play: LiftPlay?
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
@@ -39,10 +40,15 @@ public struct LiftScene: View {
             let name = ExerciseIconMap.drawing(for: exerciseID)
             let layout = LiftSceneLayout(
                 size: proxy.size, across: across, share: share, clear: clear, tallest: tallest,
+                rise: play?.motion.rise(feet: DrawingFeet.height(of: name)) ?? 0,
                 place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
             ZStack(alignment: .topLeading) {
                 Landscape(light: light, layout: layout, leading: leading)
-                LitLifter(drawing: name, light: light, layout: layout)
+                if let play {
+                    MovingLifter(drawing: name, light: light, layout: layout, play: play)
+                } else {
+                    LitLifter(drawing: name, light: light, layout: layout)
+                }
                 if layout.place == .pool {
                     // Over the swimmer, so they are in it.
                     Canvas { context, _ in PoolPainter(layout: layout, light: light).paintWater(in: context) }
@@ -51,6 +57,13 @@ public struct LiftScene: View {
         }
         .clipped()
         .accessibilityHidden(true)
+    }
+
+    /// The scene with its lifter doing the lift. Nil leaves them still.
+    func playing(_ play: LiftPlay?) -> Self {
+        var scene = self
+        scene.play = play
+        return scene
     }
 }
 
@@ -99,6 +112,8 @@ struct LiftSceneLayout: Equatable {
     var clear: CGFloat = 0
     /// The most the drawing grows to.
     var tallest: CGFloat = .infinity
+    /// How far above their feet a moving lifter reaches, in sides of the drawing; 0 for one who stays still.
+    var rise: CGFloat = 0
     var place = ScenePlace.land
     var leading = LeadingLand.hills
 
@@ -115,7 +130,9 @@ struct LiftSceneLayout: Equatable {
 
     /// The drawing's square side, small enough that a lifter standing above a button keeps their head in the picture.
     var figure: CGFloat {
-        min(size.height * share, size.width * 0.8, tallest, clear > 0 ? ground * 0.9 : .infinity)
+        min(
+            size.height * share, size.width * 0.8, tallest, clear > 0 ? ground * 0.9 : .infinity,
+            rise > 0 ? (ground - Space.s2) / rise : .infinity)
     }
     /// Where the lifter's feet are.
     var ground: CGFloat { min(size.height * (hasDeepFloor ? 0.89 : 0.93), size.height - clear) }

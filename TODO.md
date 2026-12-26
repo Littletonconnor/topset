@@ -30,11 +30,6 @@ named, or tell any thread.
 
 ### Design picks
 
-- [ ] 🙋 **How should friends on the same program see each other's week?**
-      (since 26 Dec; thread "Design training a program with friends";
-      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends),
-      boards TF). A · A pin each, with a named plate for every workout
-      (recommended), or B · Faces on your days. The link is the same in both.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
@@ -149,9 +144,6 @@ On the next TestFlight build.
 
 ### Other decisions
 
-- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; thread
-      "Plan a bigger Topset roadmap"): recommended yes, as Topset's own drawings showing the movement.
-      It would change your choice of no exercise videos.
 - [ ] 🙋 **A strength coach to check the training rules** (since 24 Dec; same
       thread): recommended a coach who will also put their name to them. Say
       who you'd like, or a thread lists five to ask.

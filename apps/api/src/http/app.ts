@@ -18,6 +18,7 @@ import { oauthRoutes } from "./oauth.ts";
 import { knowOwnExercises } from "./ownExercises.ts";
 import { pageImageRoutes } from "./pageImages.ts";
 import { privacyRoutes } from "./privacyPage.ts";
+import { programLinkRoutes } from "./programLinkPage.ts";
 import { supportRoutes } from "./supportPage.ts";
 import { termsRoutes } from "./termsPage.ts";
 import { connectionRoutes, gymRoutes, meRoutes, settingsRoutes } from "./profile.ts";
@@ -60,7 +61,8 @@ export function createHttpApp(options: HttpOptions) {
 
   app.get("/healthz", healthCheck(options));
 
-  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", pageImageRoutes());
+  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", programLinkRoutes(options));
+  app.route("/", pageImageRoutes());
   app.route("/", privacyRoutes()).route("/", termsRoutes());
   app.route("/", supportRoutes());
   app.route("/", aiGuideRoutes());

@@ -10,6 +10,7 @@ import { listPrograms } from "../services/programList.ts";
 import { saveProgram } from "../services/programUpload.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
+import { friendProgramRoutes } from "./friendPrograms.ts";
 import { lifterOnly } from "./lifterOnly.ts";
 import { readBody } from "./readBody.ts";
 
@@ -17,6 +18,7 @@ export function programRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
     .use(lifterOnly)
+    .route("/", friendProgramRoutes(options))
     .get("/", async (c) => c.json({ programs: await listPrograms(deps, c.get("caller")) }))
     .put("/:id", async (c) => {
       const upload = await readBody(c, ProgramUpload);

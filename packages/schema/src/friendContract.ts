@@ -9,9 +9,11 @@ import * as challenges from "./challenges.ts";
 import * as clubs from "./clubs.ts";
 import * as friendLifts from "./friendLifts.ts";
 import * as friendPage from "./friendPage.ts";
+import * as friendProgram from "./friendProgram.ts";
 import * as friends from "./friends.ts";
 import * as friendMonth from "./friendMonth.ts";
 import * as friendPhotos from "./friendPhotos.ts";
+import * as friendsTab from "./friendsTab.ts";
 import * as ranWith from "./ranWith.ts";
 
 export const FRIEND_SCHEMAS = {
@@ -31,7 +33,12 @@ export const FRIEND_SCHEMAS = {
   WeekPlate: friends.WeekPlate,
   WeekDistance: friends.WeekDistance,
   WeekTogether: friends.WeekTogether,
-  FriendsTab: friends.FriendsTab,
+  PartnerWorkout: friendProgram.PartnerWorkout,
+  ProgramPartner: friendProgram.ProgramPartner,
+  ProgramTogether: friendProgram.ProgramTogether,
+  SharedProgram: friendProgram.SharedProgram,
+  ProgramJoin: friendProgram.ProgramJoin,
+  FriendsTab: friendsTab.FriendsTab,
   SharedLift: friendPage.SharedLift,
   TrainedLift: friendPage.TrainedLift,
   FriendPage: friendPage.FriendPage,

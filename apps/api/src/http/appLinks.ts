@@ -1,4 +1,4 @@
-// App links: the file that lets the iPhone app claim /open/* and /f/* links on this
+// App links: the file that lets the iPhone app claim /open/*, /f/* and /p/* links on this
 // domain, and the page such a link shows where the app has not claimed it,
 // such as on a computer or before the app is installed.
 import { Hono } from "hono";
@@ -10,9 +10,11 @@ import { linkPage } from "./pageStyle.ts";
 /** Team id and bundle id of the iPhone app, as Apple's App ID names it. */
 const IPHONE_APP_ID = "ZB22VWXUUQ.app.topset.Topset";
 
-/** Apple reads this to let the app open /open/* links and friend links itself. */
+/** Apple reads this to let the app open /open/* links, friend links and program links itself. */
 export const APPLE_APP_SITE_ASSOCIATION = {
-  applinks: { details: [{ appIDs: [IPHONE_APP_ID], components: [{ "/": "/open/*" }, { "/": "/f/*" }] }] },
+  applinks: {
+    details: [{ appIDs: [IPHONE_APP_ID], components: [{ "/": "/open/*" }, { "/": "/f/*" }, { "/": "/p/*" }] }],
+  },
 } as const;
 
 const ID = /^[a-z]{3}_[0-9A-HJKMNP-TV-Z]{26}$/;

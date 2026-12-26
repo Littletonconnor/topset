@@ -34,6 +34,14 @@ enum Route: Sendable {
     case deleteExercise(id: String)
     /// Undoes a change from the change log, as a new change that points at it.
     case undoChange(id: String)
+    /// Makes a link to the program, under a code the phone chose. Idempotent.
+    case putProgramLink(id: String, code: String)
+    /// Stops running the program with friends and ends its links. The program stays. Idempotent.
+    case leaveProgramFriends(id: String)
+    /// The program behind a friend's link, with no weights or notes in it.
+    case getSharedProgram(code: String)
+    /// Runs the reader's own copy together with the sender, and makes them friends. Idempotent.
+    case joinSharedProgram(code: String)
     /// The AI's saved recaps of weeks and programs, oldest first, so Home and the program's weeks show them.
     case listReports
     /// Creates or replaces the signed-in lifter's profile. Idempotent, so the outbox can resend.
@@ -176,6 +184,10 @@ enum Route: Sendable {
         case .putExercise: "PUT"
         case .deleteExercise: "DELETE"
         case .undoChange: "POST"
+        case .putProgramLink: "PUT"
+        case .leaveProgramFriends: "DELETE"
+        case .getSharedProgram: "GET"
+        case .joinSharedProgram: "POST"
         case .listReports: "GET"
         case .putMe: "PUT"
         case .deleteMe: "DELETE"
@@ -259,6 +271,10 @@ enum Route: Sendable {
         case .putExercise(let id): "v1/exercises/\(id)"
         case .deleteExercise(let id): "v1/exercises/\(id)"
         case .undoChange(let id): "v1/changes/\(id)/undo"
+        case .putProgramLink(let id, let code): "v1/programs/\(id)/links/\(code)"
+        case .leaveProgramFriends(let id): "v1/programs/\(id)/friends"
+        case .getSharedProgram(let code): "v1/programs/links/\(code)"
+        case .joinSharedProgram(let code): "v1/programs/links/\(code)"
         case .listReports: "v1/reports"
         case .putMe: "v1/me"
         case .deleteMe: "v1/me"
@@ -342,6 +358,10 @@ enum Route: Sendable {
         case .putExercise: [204]
         case .deleteExercise: [204]
         case .undoChange: [200]
+        case .putProgramLink: [204]
+        case .leaveProgramFriends: [204]
+        case .getSharedProgram: [200]
+        case .joinSharedProgram: [204]
         case .listReports: [200]
         case .putMe: [204]
         case .deleteMe: [204]
