@@ -30,11 +30,14 @@ struct HomeHighlightTests {
     func strength() {
         let found = HomeHighlight.from(data(trend: [300, 305, 320], recordAgo: nil))
         #expect(found.count == 1)
-        #expect(found.first?.sentence.hasPrefix("Back squat is up") == true)
-        #expect(found.first?.points == [300, 305, 320])
-        #expect(found.first?.detail.hasPrefix("Est. max 320") == true)
+        #expect(found.first?.label == "Back squat")
+        #expect(found.first?.figure == .init("Up 20", WeightUnit.current.symbol))
+        #expect(found.first?.picture == .lift("back-squat", points: [300, 305, 320]))
+        #expect(found.first?.detail?.hasPrefix("Est. max 320") == true)
         #expect(found.first?.route == .exercise(id: "back-squat"))
-        #expect(HomeHighlight.from(data(trend: [320, 300], recordAgo: nil)).first?.sentence.contains("down") == true)
+        #expect(
+            HomeHighlight.from(data(trend: [320, 300], recordAgo: nil)).first?.figure
+                == .init("Down 20", WeightUnit.current.symbol))
     }
 
     @Test("a line within 4% is flat, as on the lift's page, and old records are old news")
@@ -72,7 +75,10 @@ struct HomeHighlightTests {
     @Test("a record this week is a highlight")
     func record() {
         let found = HomeHighlight.from(data(trend: [], recordAgo: 2))
-        #expect(found.map(\.sentence) == ["New best on Bench press"])
+        #expect(found.map(\.label) == ["New best · Bench press"])
+        #expect(found.first?.figure == .init("225 × 5"))
+        #expect(found.first?.isToday == false)
+        #expect(HomeHighlight.from(data(trend: [], recordAgo: 0)).first?.label == "New best today")
         #expect(found.first?.route == .exercise(id: "bench-press"))
         #expect(found.first?.isRecord == true)
     }
@@ -82,7 +88,7 @@ struct HomeHighlightTests {
         var up = data(trend: [300, 320], recordAgo: nil)
         up.latestRecord = HomeData.Record(
             exerciseID: "back-squat", name: "Back squat", setText: "255 × 6", date: now.addingTimeInterval(-86_400))
-        #expect(HomeHighlight.from(up).map(\.sentence) == ["New best on Back squat"])
+        #expect(HomeHighlight.from(up).map(\.isRecord) == [true])
         up.lifts["back-squat"]?.trend = [320, 300]
         #expect(HomeHighlight.from(up).first?.id == "strength-back-squat")
     }
@@ -95,12 +101,13 @@ extension HomeHighlightTests {
         month.months = [MonthDays(back: 0, now: now, trainedOn: [])]
         month.monthsBefore = [12, 13, 14]
         let asked = try #require(HomeHighlight.monthChallenge(month, size: .challenging))
-        #expect(asked.sentence.hasPrefix("Train 14 days in "))
-        #expect(asked.detail == "0 so far · 14 to go")
+        #expect(asked.label.hasSuffix(" challenge"))
+        #expect(asked.figure == .init("0", "of 14 days"))
+        #expect(asked.detail == "14 to go")
         #expect(asked.route == .calendar)
-        #expect(HomeHighlight.reachedDetail(done: 9, target: 8) == "9 days, 1 past your goal")
-        #expect(HomeHighlight.reachedDetail(done: 8, target: 8) == "8 days, right on your goal")
-        #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.sentence.hasPrefix("Train 16 days") == true)
+        #expect(HomeHighlight.reachedDetail(done: 9, target: 8) == "Done, 1 past your goal")
+        #expect(HomeHighlight.reachedDetail(done: 8, target: 8) == "Done, right on your goal")
+        #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.figure == .init("0", "of 16 days"))
         month.monthsBefore = []
         #expect(HomeHighlight.monthChallenge(month, size: .challenging) == nil)
     }
@@ -111,14 +118,18 @@ extension HomeHighlightTests {
         let offers = RecapOffer.offers(
             now: DateComponents(calendar: .iso, year: 2027, month: 1, day: 2).date ?? .now,
             trainedOn: ["2026-11-03", "2026-12-04"])
-        let year = HomeHighlight.recap(offers, opened: "")
-        #expect(year?.sentence == "Your 2026 recap")
-        #expect(year?.detail == "2 days trained")
-        let month = HomeHighlight.recap(offers, opened: "2026")
-        #expect(month?.sentence == "Your December recap")
-        #expect(month?.detail == "1 day trained")
+        var data = HomeData()
+        let december = MonthDays(back: 1, now: start.addingTimeInterval(32 * 86_400), trainedOn: ["2026-12-04"])
+        data.months = [december, MonthDays(back: 0, now: start.addingTimeInterval(32 * 86_400), trainedOn: [])]
+        let year = HomeHighlight.recap(offers, in: data, opened: "")
+        #expect(year?.label == "Your 2026 recap")
+        #expect(year?.figure == .init("2", "days trained"))
+        let month = HomeHighlight.recap(offers, in: data, opened: "2026")
+        #expect(month?.label == "Your December recap")
+        #expect(month?.figure == .init("1", "day trained"))
+        #expect(month?.picture == .month(december))
         #expect(month?.route == .recap(.month(start)))
-        #expect(HomeHighlight.recap(offers, opened: "2026,2026-12") == nil)
+        #expect(HomeHighlight.recap(offers, in: data, opened: "2026,2026-12") == nil)
     }
 
     @Test("a new lifter's first month leads with its lift until it is opened")
@@ -127,8 +138,8 @@ extension HomeHighlightTests {
         let span = try #require(FirstMonth.Span(days))
         let month = FirstMonth(span: span, workoutDays: days, lifts: [])
         let found = HomeHighlight.firstMonth(month, opened: "2026-11")
-        #expect(found?.sentence == "Your first month")
-        #expect(found?.detail == "8 workouts done")
+        #expect(found?.label == "Your first month")
+        #expect(found?.figure == .init("8", "workouts"))
         #expect(found?.route == .firstMonth)
         #expect(HomeHighlight.firstMonth(month, opened: "2026-11,first-month") == nil)
         #expect(HomeHighlight.firstMonth(nil, opened: "") == nil)

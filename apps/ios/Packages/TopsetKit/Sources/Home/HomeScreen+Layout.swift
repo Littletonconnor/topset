@@ -11,58 +11,6 @@ import Training
 extension HomeScreen {
     var board: HomeBoard { HomeBoard(context: context) }
 
-    var monthChallengeSize: MonthChallenge.Size { MonthChallenge.Size(rawValue: monthSize) ?? .challenging }
-
-    private static func showsRecords(_ item: HomeItemRecord) -> Bool {
-        guard case .widget(_, _, let widget) = item else { return false }
-        return widget.type == .records && item.isPinned
-    }
-
-    /// A look back waiting to be opened, then what Topset noticed about other lifts.
-    func found(size: MonthChallenge.Size? = nil) -> [HomeHighlight] {
-        let firstMonth = HomeHighlight.firstMonth(data.firstMonth, opened: recapsOpened)
-        let recap = firstMonth ?? HomeHighlight.recap(data.recaps, opened: recapsOpened)
-        let said = firstMonth == nil ? nil : data.firstMonth?.best?.id
-        return [recap].compactMap(\.self)
-            + HomeHighlight.from(data, skipping: Set([said].compactMap(\.self)), size: size ?? monthChallengeSize)
-    }
-
-    /// Findings show while the AI that writes them is connected.
-    private var findings: [HomeInsight] { connections.isEmpty ? [] : stacked }
-
-    /// Works out the rows of Your progress, once each time the log, the pinned
-    /// charts or the findings change.
-    func arrangeProgress() {
-        let numbers = ProgressItem.pinned(
-            items, insights: pinned, data: data, scale: Wilks.Scale(sex: athletes.first?.sex))
-        progressRows = ProgressItem.today(findings: findings, news: highlights, pinned: numbers)
-        // A record a pinned Records chart shows isn't news on the same page.
-        let recordsPinned = items.contains(where: Self.showsRecords)
-        changes = ProgressItem.changes(
-            findings: findings, news: highlights.filter { !(recordsPinned && $0.isRecord) })
-    }
-
-    /// Your progress on Today: three rows at most.
-    var progress: some View {
-        ProgressSection(items: progressRows, actions: progressActions, now: now) { showsProgress = true }
-    }
-
-    /// Everything behind See all.
-    var progressScreen: ProgressScreen {
-        ProgressScreen(
-            changes: changes, actions: progressActions, now: now,
-            pinned: PinnedSection(
-                items: items, data: data, content: PinnedContent(pinned: pinned, handlers: handlers), actions: actions)
-        )
-    }
-
-    private var progressActions: ProgressActions {
-        ProgressActions(handlers: handlers, route: onRoute) { size in
-            monthSize = size.rawValue
-            highlights = found(size: size)
-        }
-    }
-
     var actions: PinnedActions {
         PinnedActions(
             route: onRoute,

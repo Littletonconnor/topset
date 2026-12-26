@@ -163,7 +163,7 @@ struct FindingChart: View {
             } trailing: {
                 Text(figure.period.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
-            if FindingRow.counted.contains(figure.metric) {
+            if FindingCard.counted.contains(figure.metric) {
                 CountStacks(values, first: first)
                     .clipShape(.rect(cornerRadius: Radius.md))
             } else {

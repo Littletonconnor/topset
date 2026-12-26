@@ -95,18 +95,16 @@ extension HomeScreen {
         key.combine(stats.nextClimb)
     }
 
-    /// Changes whenever the news, the pinned charts, the AI connection or the Wilks scale does.
+    /// Changes whenever the news, the pinned charts, or the AI connection does.
     var progressKey: ProgressKey {
         ProgressKey(
-            news: highlights, items: items, hasAI: !connections.isEmpty,
-            scale: Wilks.Scale(sex: athletes.first?.sex))
+            news: highlights, items: items, hasAI: !connections.isEmpty)
     }
 
     struct ProgressKey: Equatable {
         let news: [HomeHighlight]
         let items: [HomeItemRecord]
         let hasAI: Bool
-        let scale: Wilks.Scale?
     }
 
     /// Changes whenever an insight's place on Home does.
