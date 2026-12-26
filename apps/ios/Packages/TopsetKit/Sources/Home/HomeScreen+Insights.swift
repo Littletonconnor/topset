@@ -132,6 +132,8 @@ extension HomeScreen {
                 })
         case .missed(let missed):
             MissedDaySheet(missed: missed) { fix(missed, $0) }
+        case .legs(let legs):
+            LegsAfterRunSheet(legs: legs) { fix(legs, $0) }
         case .lighterWeek(let offer):
             LighterWeekSheet(offer: offer) { take in answer(offer, take: take) }
         case .insight(let insight):

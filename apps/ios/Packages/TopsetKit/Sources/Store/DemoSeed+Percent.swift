@@ -32,7 +32,7 @@ extension DemoSeed {
         }
     }
 
-    private static func train(_ day: ProgramDay, isHeaviest: Bool, in context: ModelContext, at date: Date) {
+    static func train(_ day: ProgramDay, isHeaviest: Bool = false, in context: ModelContext, at date: Date) {
         let log = WorkoutLog(context: context)
         let workout = log.start(day, for: nil, at: date)
         for lift in workout.orderedExercises {

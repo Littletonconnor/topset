@@ -33,4 +33,12 @@ struct StackShape: Equatable {
             x: across(week) - width / 2, y: ground - 3 - plate.height * CGFloat(place + 1) + 0.7, width: width,
             height: max(plate.height - 1.4, 1))
     }
+
+    /// The middle of a word over a stack: on its top plate, or on the ground with none.
+    func tagHeight(over plates: Int) -> CGFloat { stackTop(plates) - 12 }
+
+    /// The middle of a runner on the ground, or on top of the day's plates and its word.
+    func runnerHeight(over plates: Int) -> CGFloat { stackTop(plates) - (plates == 0 ? 18 : 44) }
+
+    private func stackTop(_ plates: Int) -> CGFloat { ground - 3 - plate.height * CGFloat(min(plates, planned)) }
 }

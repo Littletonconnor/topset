@@ -7,6 +7,7 @@ enum HomeSheet: Identifiable {
     case aiSettings
     case lighterWeek(EarlyDeload)
     case missed(MissedDay)
+    case legs(LegsAfterRun)
     case insight(HomeInsight)
 
     var id: String {
@@ -16,6 +17,7 @@ enum HomeSheet: Identifiable {
         case .aiSettings: "ai"
         case .lighterWeek: "lighter-week"
         case .missed: "missed-day"
+        case .legs: "legs-after-run"
         case .insight(let insight): insight.id
         }
     }

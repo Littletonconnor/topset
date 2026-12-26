@@ -272,6 +272,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+MissedTests.swift"
     },
     {
+      "id": "legs_after_run",
+      "path": "Today: a leg day too close to a long run and where it could go",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty finds with a year of workouts and runs in the store and a long run the day before leg day, the reads and the working out together, after one untimed find",
+      "reason": "It runs on each Home refresh for a lifter who runs. Only its reads are on the main actor: five weeks of runs and what the missed workout reads. The tired days, the trades and the picture are worked out off it. 50 ms in a Debug simulator build is the log-set budget, below Apple's noticeable-hang range.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+LegsAfterRunTests.swift"
+    },
+    {
       "id": "own_week",
       "path": "Today and Friends: the lifter's own plates and distance this week",
       "limit": 8,

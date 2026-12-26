@@ -80,8 +80,10 @@ public struct MissedDay: Equatable, Sendable, Identifiable {
     /// Every workout missed this week that something can be done about, the
     /// earliest first, worked out off the main actor from what `ProgramBook` read.
     @concurrent
-    static func all(in running: WorkoutReminderPlan.Running, now: Date, limit: Int?) async -> [MissedDay] {
-        guard let moves = WeekMoves(running, now: now, limit: limit) else { return [] }
+    static func all(
+        in running: WorkoutReminderPlan.Running, now: Date, limit: Int?, runs: TiringRuns?
+    ) async -> [MissedDay] {
+        guard let moves = WeekMoves(running, now: now, limit: limit, runs: runs) else { return [] }
         return moves.missed.compactMap { missed in
             guard moves.best(for: missed.day) != nil else { return nil }
             return MissedDay(
@@ -127,7 +129,7 @@ extension ProgramBook {
         let week = "\(program.id)/\(calendar.week(of: now))"
         let limit = Profile(context: context).current()?.sessionMinutes
         let memory = MissedMemory(defaults: defaults)
-        return await MissedDay.all(in: running, now: now, limit: limit).first {
+        return await MissedDay.all(in: running, now: now, limit: limit, runs: tiringRuns(at: now)).first {
             memory.stands($0.day.dayKey, in: week, until: $0.until, today: $0.today)
         }
     }
@@ -135,7 +137,8 @@ extension ProgramBook {
     /// Where this week's days can go, for the running program.
     public func weekMoves(in program: Program, at now: Date = .now) -> WeekMoves? {
         guard let running = running(program, now: now) else { return nil }
-        return WeekMoves(running, now: now, limit: Profile(context: context).current()?.sessionMinutes)
+        let limit = Profile(context: context).current()?.sessionMinutes
+        return WeekMoves(running, now: now, limit: limit, runs: tiringRuns(at: now))
     }
 
     /// Does one of them for this week only and gives back the change-log lines
