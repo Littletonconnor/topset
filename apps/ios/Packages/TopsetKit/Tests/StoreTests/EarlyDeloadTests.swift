@@ -43,6 +43,9 @@ struct EarlyDeloadTests {
         #expect(Set(offer.exerciseIDs) == ["back-squat", "barbell-bench-press"])
         #expect(offer.week == nil)
         #expect(offer.headline.hasSuffix("stalled this week."))
+        let lighter = try #require(offer.lighterLb)
+        #expect(offer.detail.contains("\(offer.names[0]) at about \(loadLabel(lighter))"))
+        #expect(!offer.detail.contains("%"))
         #expect(offer.count == "2 lifts stalled this week")
     }
 

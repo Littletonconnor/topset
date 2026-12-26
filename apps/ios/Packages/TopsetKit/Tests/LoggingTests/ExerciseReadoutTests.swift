@@ -100,5 +100,9 @@ struct ExerciseReadoutAimTests {
         entry.rpeMin = nil
         entry.rpeMax = nil
         #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "4–6 reps")
+        entry.percent = 94
+        entry.maxLb = 315
+        #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "Your max: 315")
+        #expect(ExerciseReadout.aim(of: entry, isAtTarget: false, effort: .rpe) == "4–6 reps")
     }
 }

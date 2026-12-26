@@ -21,6 +21,7 @@ struct SetsSheet: View {
     }
 
     let exercise: WorkoutExercise
+    let gym: GymInput
     /// Whether a style can be set: a lift counted in reps, on its own.
     let takesStyle: Bool
     /// Whether the lift takes a weight, so warm-ups make sense.
@@ -38,10 +39,12 @@ struct SetsSheet: View {
     @State private var keep = false
 
     init(
-        exercise: WorkoutExercise, takesStyle: Bool, warmsUp: Bool, loadMode: LoadMode?, canSuperset: Bool,
+        exercise: WorkoutExercise, gym: GymInput, takesStyle: Bool, warmsUp: Bool, loadMode: LoadMode?,
+        canSuperset: Bool,
         inProgram: Bool, actions: Actions
     ) {
         self.exercise = exercise
+        self.gym = gym
         self.takesStyle = takesStyle
         self.warmsUp = warmsUp
         self.loadMode = loadMode
@@ -111,7 +114,8 @@ struct SetsSheet: View {
                 EmptyView()
             case .topBackoff:
                 Section {
-                    percentPicker("Back-offs lighter by", $choice.backoffPct, [5, 10, 15, 20])
+                    let weights = weights
+                    sharePicker("Back-offs", $choice.backoffPct, [5, 10, 15, 20]) { weights.backOff($0) }
                 }
             case .restPause:
                 Section {
@@ -125,7 +129,10 @@ struct SetsSheet: View {
             case .drop:
                 Section {
                     countPicker("Drops", $choice.drops, 1...3)
-                    percentPicker("Each drop lighter by", $choice.dropPct, [10, 15, 20, 25, 30])
+                    let (weights, drops) = (weights, choice.drops)
+                    sharePicker(drops == 1 ? "Drop to" : "Drops to", $choice.dropPct, [10, 15, 20, 25, 30]) {
+                        weights.drops($0, count: drops)
+                    }
                 }
             }
         }
@@ -161,12 +168,6 @@ struct SetsSheet: View {
     private func secondsPicker(_ value: Binding<Int>, _ options: [Int]) -> some View {
         Picker("Pause", selection: value) {
             ForEach(options, id: \.self) { Text(verbatim: "\($0) s").tag($0) }
-        }
-    }
-
-    private func percentPicker(_ title: LocalizedStringKey, _ value: Binding<Int>, _ options: [Int]) -> some View {
-        Picker(title, selection: value) {
-            ForEach(options, id: \.self) { Text(verbatim: "\($0)%").tag($0) }
         }
     }
 }

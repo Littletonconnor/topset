@@ -113,8 +113,21 @@ struct DayWeekTests {
         let row = try #require(week.rows.first)
         #expect(row.shown.sets == 3)
         #expect(row.shown.target == .load(lb: 225))
-        #expect(row.change == "1 set fewer · 10% lighter")
+        #expect(row.change == "Was 4 sets at 250 lb")
         #expect(week.rows.last?.isChanged == false)
+    }
+
+    @Test("a new weight names the one the workout would have opened with, not the one first written")
+    func wasOpening() throws {
+        var (before, now) = (day, day)
+        before.prescriptions[0].target = .load(lb: 275)
+        now.prescriptions[0].target = .load(lb: 250)
+        let week = DayWeek(
+            day: day, deload: nil, changes: [.setLoad(slotKey: "lower.1", loadLb: 250)], opening: now, before: before)
+        #expect(try #require(week.rows.first).change == "Was 275 lb")
+        let lighterDay = DayWeek(day: day, deload: nil, changes: [.scaleLoad(slotKey: nil, pct: -10)])
+        #expect(lighterDay.rows.map(\.change) == ["Was 250 lb", nil])
+        #expect(!lighterDay.isAsPlanned)
     }
 
     @Test("a lighter day with no slot key changes every exercise")

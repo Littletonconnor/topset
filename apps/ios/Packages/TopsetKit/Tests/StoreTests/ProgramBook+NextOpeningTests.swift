@@ -42,7 +42,7 @@ extension ProgramBookTests {
         nextLoad(200, for: Self.bench)
         let lighter = try #require(book.nextOpening(of: Self.bench))
         #expect(lighter.loadLb == 180)
-        #expect(lighter.because.hasPrefix("Deload week: 10% lighter"))
+        #expect(lighter.because.hasPrefix("Deload week: lighter weights"))
     }
 
     @Test("the rule's reason stays with its load, and with a lift that has no load")

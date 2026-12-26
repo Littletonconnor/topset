@@ -18,6 +18,8 @@ struct SlotEditorSheet: View {
     @Environment(\.modelContext) var context
     /// The lift's max: the plan's, else worked out from the lifter's sets as the sheet opens.
     @State var maxLb: Double?
+    /// The weight the lifter's last workout sets for the next, read once as the sheet opens.
+    @State var nextLb: Double?
     @State var draft: Prescription
     let original: Prescription
 

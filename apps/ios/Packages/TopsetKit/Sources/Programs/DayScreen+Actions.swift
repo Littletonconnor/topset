@@ -67,9 +67,12 @@ extension DayScreen {
         let overrides = overrides
         let book = ProgramBook(context: context)
         let ahead = isActive && self.week >= (currentWeek ?? 1)
+        let isChanged = ahead && !overrides.isEmpty
         let week = DayWeek(
             day: book.ramped(day, in: program, week: self.week), deload: deload, changes: overrides.flatMap(\.changes),
             opening: ahead ? book.opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
+            before: isChanged
+                ? book.beforeChanges().opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
             days: program.current?.plan.days ?? [])
         let lines = overrides.map { override in
             let proposal = override.proposalID.flatMap(proposal(id:))

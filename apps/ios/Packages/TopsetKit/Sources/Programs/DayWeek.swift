@@ -20,11 +20,13 @@ struct DayWeek: Equatable {
         var swapped = false
         /// It joined this week from another day of the program.
         var joined = false
-        /// "1 set fewer · 10% lighter", or nil when there is nothing to say.
+        /// Its weight is not the planned one this week.
+        var reweighed = false
+        /// "1 set fewer", "Was 3 sets at 185 lb", or nil when there is nothing to say.
         var change: String?
 
         var id: String { planned.slotKey }
-        var isChanged: Bool { skipped || swapped || change != nil }
+        var isChanged: Bool { skipped || swapped || reweighed || change != nil }
     }
 
     /// A change to the whole day.
@@ -41,12 +43,14 @@ struct DayWeek: Equatable {
     ///   - changes: that week's overrides for the day, oldest first.
     ///   - opening: the day as its workout would open, which gives each lift's
     ///     sets and load; nil shows the plan as written, for a week gone by.
+    ///   - before: the same without this week's changes, so a new weight can name the old one.
     ///   - days: the program's days, which a lift from another day is read from.
     init(
         day: ProgramDay,
         deload: PlanDeload?,
         changes: [AdjustOp],
         opening: ProgramDay? = nil,
+        before: ProgramDay? = nil,
         days: [ProgramDay] = []
     ) {
         var rows = day.prescriptions.map { prescription in
@@ -75,6 +79,10 @@ struct DayWeek: Equatable {
             guard let index = rows.firstIndex(where: { $0.id == prescription.slotKey }) else { continue }
             rows[index].shown = prescription
         }
+        for index in rows.indices where rows[index].reweighed && !rows[index].swapped && !rows[index].joined {
+            let was = before?.prescriptions.first { $0.slotKey == rows[index].id } ?? rows[index].planned
+            rows[index].change = Self.was(was, now: rows[index].shown) ?? rows[index].change
+        }
         if let opening, whole != .rest { Self.fit(&rows, to: opening) }
         // As the workout runs them, a joined lift stands where it opens.
         if let order = opening?.prescriptions.map(\.slotKey), rows.contains(where: \.joined) {
@@ -98,6 +106,16 @@ struct DayWeek: Equatable {
         for lift in opening.prescriptions where !planned.contains(lift.slotKey) {
             rows.append(Row(planned: lift, shown: lift, joined: true, change: String(localized: "For max day")))
         }
+    }
+
+    /// "Was 185 lb", "Was 3 sets at 185 lb"; nil when the weight is the same, or there was none.
+    private static func was(_ before: Prescription, now: Prescription) -> String? {
+        guard let old = before.target.loadLb, old != now.target.loadLb, let weight = PlanText.load(before) else {
+            return nil
+        }
+        guard before.sets != now.sets else { return String(localized: "Was \(weight)") }
+        return before.sets == 1
+            ? String(localized: "Was 1 set at \(weight)") : String(localized: "Was \(before.sets) sets at \(weight)")
     }
 
     private static func joined(_ slotKey: String, sets: Int, from day: ProgramDay?) -> Row? {
@@ -128,10 +146,10 @@ struct DayWeek: Equatable {
                 let type = Catalog.exercise(row.shown.exerciseID)?.loadingType ?? .machine
                 row.shown.target = .load(lb: Loads.snap(lb * Double(100 + pct) / 100, loadingType: type))
             }
-            notes.append("\(abs(pct))% \(pct < 0 ? "lighter" : "heavier")")
+            row.reweighed = true
         case .setLoad(_, let loadLb):
             row.shown.target = .load(lb: loadLb)
-            notes.append("\(loadLabel(loadLb))")
+            row.reweighed = true
         case .skipDay, .moveDay, .addFromDay:
             break
         }

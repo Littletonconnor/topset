@@ -37,8 +37,6 @@ const scope = (day: ProgramDay, items: readonly Prescription[]): string =>
     ? `${day.name} · ${exerciseName(items[0].exercise_id)}`
     : `${day.name} · all ${plural(items.length, "exercise")}`;
 
-const percent = (pct: number): string => `${pct > 0 ? "+" : "−"}${Math.abs(pct)}%`;
-
 /** The load a slot runs at as planned: its next target, else the load the program writes. */
 function plannedLoad(item: Prescription, target: Target): number | null {
   return target.loads.get(item.slot_key) ?? (item.target.kind === "load" ? item.target.load_lb : null);
@@ -77,7 +75,7 @@ function changeSets(op: OpOf<"change_sets">, target: Target): Item {
 /**
  * One line per lift with a planned load, naming the load to put on the bar
  * ("Back Squat 125 kg → 112.5 kg"), so the AI can say it. A day with no
- * planned loads yet reads as the percentage.
+ * planned loads yet reads as which way they go.
  */
 function scaleLoad(op: OpOf<"scale_load">, target: Target): Item[] {
   const lines = target.items.flatMap((item) => {
@@ -92,7 +90,7 @@ function scaleLoad(op: OpOf<"scale_load">, target: Target): Item[] {
   if (lines.length > 0) {
     return lines;
   }
-  return [{ kind: "load", ...base(target), from: "Planned loads", to: percent(op.pct) }];
+  return [{ kind: "load", ...base(target), from: "Planned weights", to: op.pct > 0 ? "Heavier" : "Lighter" }];
 }
 
 function setLoad(op: OpOf<"set_load">, target: Target): Item {

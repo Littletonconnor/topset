@@ -55,7 +55,7 @@ function describe(op: AdjustOp, names: ReadonlyMap<string, string>, slots: Reado
   }
 }
 
-/** Every op of one week's day in words, joined: what the lifter's phone shows for it. */
+/** Every op of one week's day in words, joined, for an AI to read. The phone names the weights each lift opens at instead. */
 function adjustmentLine(
   ops: readonly AdjustOp[],
   days: readonly ProgramDay[],
