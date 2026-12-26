@@ -71,7 +71,7 @@ extension WidgetSnapshotBuilder {
     /// "315 × 5", "– × 5" before a weight, "12 reps" without one.
     static func figure(loadLb: Double?, reps: Int?) -> String {
         let count = reps.map(String.init) ?? "–"
-        guard let loadLb else { return "\(count) reps" }
+        guard let loadLb else { return reps == 1 ? "1 rep" : "\(count) reps" }
         return "\(loadText(loadLb)) × \(count)"
     }
 }

@@ -35,6 +35,8 @@ struct VersusLastTimeTests {
     func bodyweight() {
         let gain = VersusLastTime.gain(name: "Pull-Up", today: [set(nil, 9)], last: [set(nil, 7)])
         #expect(gain?.text == "Pull-Up 9 reps, 2 more reps than last time.")
+        let first = VersusLastTime.gain(name: "Pull-Up", today: [set(nil, 1)], last: [set(nil, 0)])
+        #expect(first?.text == "Pull-Up 1 rep, 1 more rep than last time.")
     }
 
     @Test("on an assisted lift more help is no gain; more reps at the same help is")
