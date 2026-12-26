@@ -10,7 +10,7 @@ struct ConsistencyWidget: View {
     let data: HomeData
 
     var body: some View {
-        PictureCard(height: 152, aside: 178) {
+        PictureCard(height: MonthPicture.height, aside: MonthPicture.aside) {
             if let this, this.trained > 0 || !data.liftedOn.isEmpty {
                 PictureWords(
                     String(localized: "Trained in \(this.fullName)"),
@@ -22,11 +22,7 @@ struct ConsistencyWidget: View {
                 PictureAsk(String(localized: "Every day you train fills in here"))
             }
         } picture: {
-            if let this {
-                MonthPlates(leading: this.leading, trained: this.days.map(\.trained), today: this.today)
-                    .frame(width: 150, height: 128)
-                    .padding(Space.s3)
-            }
+            if let this { MonthPicture(month: this) }
         }
     }
 
@@ -35,5 +31,21 @@ struct ConsistencyWidget: View {
     private var detail: String? {
         guard let this, let last = data.months.dropLast().last else { return nil }
         return MonthDays.comparison(this: this, last: last)
+    }
+}
+
+/// A month's plates at the foot of a card, for Days trained, your month's
+/// challenge and a month's recap.
+struct MonthPicture: View {
+    let month: MonthDays
+
+    /// How tall its card is, and the width its words stay out of.
+    static let height: CGFloat = 152
+    static let aside: CGFloat = 178
+
+    var body: some View {
+        MonthPlates(leading: month.leading, trained: month.days.map(\.trained), today: month.today)
+            .frame(width: 150, height: 128)
+            .padding(Space.s3)
     }
 }

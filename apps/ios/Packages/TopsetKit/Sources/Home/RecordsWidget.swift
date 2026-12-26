@@ -32,7 +32,7 @@ struct RecordsWidget: View {
         setText.components(separatedBy: " @ ")[0].components(separatedBy: ", ")[0]
     }
 
-    private var isToday: Bool {
+    var isToday: Bool {
         data.latestRecord.map { Calendar.current.isDate($0.date, inSameDayAs: data.now) } ?? false
     }
 

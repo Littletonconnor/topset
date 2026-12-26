@@ -9,6 +9,14 @@ extension ComponentGallery {
             } picture: {
                 LiftScene("back-squat", light: .dusk, across: 0.77, tallest: 152)
             }
+            PictureCard(height: 176, foot: RisingDots.foot, aside: 158, ink: TrailLight.day.ink) {
+                PictureWords("Back Squat", [.init("Up 11")], detail: "Est. max 283 · 12 weeks")
+            } picture: {
+                LiftScene("back-squat", light: .day, across: 0.8, tallest: 152)
+                    .overlay {
+                        RisingDots([272, 270, 274, 275, 278, 278, 283], ink: TrailLight.day.ink, trailing: 154)
+                    }
+            }
             PictureCard(height: 204, foot: 116, ink: TrailLight.day.ink) {
                 PictureWords("Upper Lower", [.init("Week 3", "of 8")], detail: "2 workouts left this week")
             } picture: {

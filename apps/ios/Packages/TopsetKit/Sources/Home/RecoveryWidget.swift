@@ -37,10 +37,4 @@ struct RecoveryWidget: View {
         let total = Int(minutes.rounded())
         return [.init("\(total / 60)", "h", isTight: true), .init("\(total % 60)", "m", isTight: true)]
     }
-
-    /// "7h 40m".
-    static func hours(_ minutes: Double) -> String {
-        let total = Int(minutes.rounded())
-        return "\(total / 60)h \(total % 60)m"
-    }
 }

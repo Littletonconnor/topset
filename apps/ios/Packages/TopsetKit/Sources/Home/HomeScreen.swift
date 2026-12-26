@@ -54,7 +54,7 @@ public struct HomeScreen: View {
     @State var sheet: HomeSheet?
     /// Your progress on Today, and What changed behind See all: worked out when
     /// what they draw changes, never in `body`.
-    @State var progressRows: [ProgressItem] = []
+    @State var progressCards: [ProgressItem] = []
     @State var changes: [ProgressItem] = []
     /// Your progress is open, from See all.
     @State var showsProgress = false
@@ -121,7 +121,7 @@ public struct HomeScreen: View {
     @AppStorage(SoreLift.changedAtKey) var soreChangedAt = 0.0
     /// What a new lifter has done of Today's offers under the workout.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
-    /// The recaps opened so far, whose rows have left Your progress.
+    /// The recaps opened so far, whose cards have left Your progress.
     @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
     /// A finding the lifter just cleared, off Home until its Undo goes.
     @State var clearing = PendingClear()
