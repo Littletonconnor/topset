@@ -5,9 +5,9 @@ import SwiftData
 import SwiftUI
 
 /// What friends are waiting on the lifter for, handed to Today's Waiting on
-/// you list as rows: a challenge that just ended, one to answer, and a friend
-/// asking whether they ran together. Home draws the list; what each row opens
-/// is here.
+/// you list as rows: a challenge that just ended, one to answer, a friend
+/// asking whether they ran together, and once, whether to show friends their
+/// weights. Home draws the list; what each row opens is here.
 public struct FriendsWaiting: View {
     private let sync: SyncService
     private let list: ([WaitingItem]) -> AnyView
@@ -16,6 +16,8 @@ public struct FriendsWaiting: View {
     @State private var answering: Race?
     @State private var asked: RanWithAskRecord?
     @State private var revealing: RaceResultRoute?
+    /// What friends see, opened from the question about weights.
+    @State private var showsSharing = false
     @State private var own = OwnWeek()
     @Environment(\.modelContext) private var context
 
@@ -30,11 +32,12 @@ public struct FriendsWaiting: View {
     public var body: some View {
         let items = states.first.map { rows(for: $0) } ?? []
         // Opening a result takes its row away, so the page it opened keeps the stack here until it closes.
-        if !items.isEmpty || answering != nil || asked != nil || revealing != nil {
+        if !items.isEmpty || answering != nil || asked != nil || revealing != nil || showsSharing {
             VStack(spacing: 0) { list(items) }
                 .onAppear { own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty) }
                 .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
                 .sheet(item: $asked) { ask in RanWithAskSheet(ask: ask, sync: sync) }
+                .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
                 .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         } else {
             list([])
@@ -47,7 +50,7 @@ public struct FriendsWaiting: View {
         let asks = state.runsTogether.asks
         let result = FriendsHome.unseen(
             challenges, seen: state.seenResults, today: LocalDate.string(for: .now))
-        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil else { return [] }
+        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil || state.asksForWeights else { return [] }
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
         let races = challenges.invites.compactMap { Race($0, week: week) }.filter { $0.stage == .asked }
@@ -55,7 +58,15 @@ public struct FriendsWaiting: View {
         if let result { rows.append(item(result, colors: week.colors)) }
         for race in races { rows.append(.challenge(race) { answering = race }) }
         for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
+        if state.asksForWeights {
+            rows.append(.weights(state.tab, more: { showsSharing = true }) { answerWeights($0) })
+        }
         return rows
+    }
+
+    private func answerWeights(_ share: Bool) {
+        FriendsBook(context: context).answerWeights(share)
+        sync.schedule()
     }
 
     private func item(_ result: ChallengeResultRecord, colors: [String: PlateColor]) -> WaitingItem {
@@ -80,6 +91,30 @@ public struct FriendsWaiting: View {
 }
 
 extension WaitingItem {
+    /// "Show Justin your weights?", asked once of a lifter whose friends see percentages.
+    /// A tap on the row opens What friends see, so only the button itself shares.
+    static func weights(
+        _ tab: FriendsTabRecord, more: @escaping () -> Void, answer: @escaping (Bool) -> Void
+    ) -> WaitingItem {
+        WaitingItem(
+            id: "friends-weights", title: weightsQuestion(tab),
+            detail: String(localized: "Every set’s weight and reps, past workouts too"),
+            button: String(localized: "Show"),
+            mark: Image(systemName: "dumbbell").font(.topsetSymbolCard).foregroundStyle(Palette.ink2)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge),
+            decline: .init(String(localized: "No")) { answer(false) }, more: more
+        ) { answer(true) }
+    }
+
+    /// Names the friend while there is only one; the answer covers everyone.
+    static func weightsQuestion(_ tab: FriendsTabRecord) -> String {
+        let friends = tab.people.filter { !$0.me }
+        guard friends.count == 1, let friend = friends.first else {
+            return String(localized: "Show friends your weights?")
+        }
+        return String(localized: "Show \(FriendsText.firstName(friend.displayName)) your weights?")
+    }
+
     /// "Maya challenged you", on Today and at the top of Friends: who, what it is on and until when.
     static func challenge(_ race: Race, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

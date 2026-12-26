@@ -23,6 +23,8 @@ public struct FriendsScreen: View {
     @State private var starting: RaceStart?
     /// The invite being answered.
     @State private var answering: Race?
+    /// What friends see, opened from the question about weights.
+    @State private var showsSharing = false
     /// The result whose page is open.
     @State private var revealing: RaceResultRoute?
 
@@ -66,6 +68,7 @@ public struct FriendsScreen: View {
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
         .sheet(item: $starting) { start in RaceStartSheet(start: start, sync: sync, onSignIn: onSignIn) }
         .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
+        .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
         .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
     }
 
@@ -85,13 +88,21 @@ public struct FriendsScreen: View {
         let asked = races.filter { $0.stage == .asked }
         let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
         // What waits for the lifter comes first.
-        if !asked.isEmpty || result != nil {
+        if !asked.isEmpty || result != nil || state.asksForWeights {
             VStack(spacing: Space.s3) {
                 ForEach(asked) { race in
                     WaitingRow(.challenge(race) { answering = race }).cardSurface()
                 }
                 if let result {
                     RaceResultRow(result: result, colors: week.colors) { revealing = RaceResultRoute(id: result.id) }
+                }
+                if state.asksForWeights {
+                    WaitingRow(
+                        .weights(tab, more: { showsSharing = true }) { share in
+                            FriendsBook(context: context).answerWeights(share)
+                            sync.schedule()
+                        }
+                    ).cardSurface()
                 }
             }
         }

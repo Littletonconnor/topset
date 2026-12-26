@@ -132,10 +132,18 @@ public struct AddFriendsSheet: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, Space.s3)
         } footer: {
-            Text(
-                "Anyone with your link can add you. Friends see what you choose below, never your weights unless you turn them on."
-            )
+            Text(verbatim: Self.linkNote(states.first?.knownSharing))
         }
+    }
+
+    /// What whoever adds you will see, said before the link goes out.
+    static func linkNote(_ sharing: FriendSharingRecord?) -> String {
+        sharing.map { $0.weights && $0.strength } ?? true
+            ? String(
+                localized:
+                    "Anyone with your link can add you. Friends see your workouts and weights. Choose what they see below."
+            )
+            : String(localized: "Anyone with your link can add you. Friends see only what you choose below.")
     }
 
     private func drawCode() {

@@ -37036,6 +37036,8 @@ extension Components {
             package var e1rmLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/FriendLiftDay/top_set`.
             package var topSet: Components.Schemas.FriendTopSet?
+            /// - Remark: Generated from `#/components/schemas/FriendLiftDay/sets`.
+            package var sets: [Components.Schemas.FriendTopSet]
             /// Creates a new `FriendLiftDay`.
             ///
             /// - Parameters:
@@ -37043,22 +37045,26 @@ extension Components {
             ///   - gainPct:
             ///   - e1rmLb:
             ///   - topSet:
+            ///   - sets:
             package init(
                 localDate: Swift.String,
                 gainPct: Swift.Double? = nil,
                 e1rmLb: Components.Schemas.Lb? = nil,
-                topSet: Components.Schemas.FriendTopSet? = nil
+                topSet: Components.Schemas.FriendTopSet? = nil,
+                sets: [Components.Schemas.FriendTopSet]
             ) {
                 self.localDate = localDate
                 self.gainPct = gainPct
                 self.e1rmLb = e1rmLb
                 self.topSet = topSet
+                self.sets = sets
             }
             package enum CodingKeys: String, CodingKey {
                 case localDate = "local_date"
                 case gainPct = "gain_pct"
                 case e1rmLb = "e1rm_lb"
                 case topSet = "top_set"
+                case sets
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -37078,11 +37084,16 @@ extension Components {
                     Components.Schemas.FriendTopSet.self,
                     forKey: .topSet
                 )
+                self.sets = try container.decode(
+                    [Components.Schemas.FriendTopSet].self,
+                    forKey: .sets
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "local_date",
                     "gain_pct",
                     "e1rm_lb",
-                    "top_set"
+                    "top_set",
+                    "sets"
                 ])
             }
         }

@@ -12498,11 +12498,19 @@
           },
           "top_set": {
             "$ref": "#/components/schemas/FriendTopSet"
+          },
+          "sets": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FriendTopSet"
+            }
           }
         },
         "required": [
           "local_date",
-          "gain_pct"
+          "gain_pct",
+          "sets"
         ],
         "additionalProperties": false
       },

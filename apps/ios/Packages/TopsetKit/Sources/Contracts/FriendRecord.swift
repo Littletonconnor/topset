@@ -43,7 +43,8 @@ public struct FriendSharingRecord: Codable, Hashable, Sendable {
     public var strength: Bool
     public var weights: Bool
 
-    /// Weights start off; the rest start on.
+    /// What the phone goes by until the server has answered. A new account shares weights, but someone who
+    /// joined before that keeps them off until they say yes, so a switch moved early never turns them on.
     public static let defaults = FriendSharingRecord(days: true, workouts: true, strength: true, weights: false)
 
     public init(days: Bool, workouts: Bool, strength: Bool, weights: Bool) {
