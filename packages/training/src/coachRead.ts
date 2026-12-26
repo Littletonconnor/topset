@@ -1,17 +1,17 @@
 // The coach's read of a finished week: the one thing holding the lifter back
 // most. It rules causes out in the order a coach does. A lift that a limit
-// points away from, a wanted muscle nothing trains, eating, effort, rest and
-// tiredness all come before more sets, because extra sets fix none of them.
+// points away from, a wanted muscle nothing trains, eating, effort, rest, sleep,
+// cardio and tiredness all come before more sets, because extra sets fix none of them.
 // Then comes a job no lift does, first of all for a muscle to bring up.
 // Answers carry ids and numbers, never words. Worked in the same order in Swift.
 import { VOLUME_STEP } from "./blockVolume.ts";
-import { HARDER_LIFTS, HARDER_RPE } from "./checkInHighlights.ts";
 import { EMPTY } from "./coachAnswer.ts";
 import type { CoachAnswer, CoachCleared, Draft } from "./coachAnswer.ts";
 import { gaps } from "./coachGaps.ts";
-import { readLift } from "./coachInput.ts";
-import type { CoachInput, CoachLift, StuckLift } from "./coachInput.ts";
-import type { MuscleGroup } from "./muscles.ts";
+import { cardio, cardioCleared, shortSleep, sleepCleared } from "./coachHabits.ts";
+import type { CoachInput, CoachLift } from "./coachInput.ts";
+import { about, feelsHarder, stuckGroups } from "./coachStuck.ts";
+import type { StuckGroup } from "./coachStuck.ts";
 import { GROUP_TARGETS } from "./periodVolume.ts";
 import { median } from "./progression/effortRoom.ts";
 
@@ -32,37 +32,6 @@ export const FULL_REST_S = 180;
 export const MOST_ADDED = 4;
 /** A lift stuck this long at enough sets gets another lift in its place. */
 export const NEW_LIFT_WEEKS = 5;
-
-/** A muscle most of whose lifts are stuck, led by the one stuck longest. */
-interface StuckGroup {
-  readonly group: MuscleGroup;
-  readonly lead: StuckLift;
-  readonly lifts: readonly CoachLift[];
-}
-
-function about(stuck: StuckLift): Pick<CoachAnswer, "group" | "exercise_id" | "slot_key" | "set" | "weeks"> {
-  const { lift, weeks, set } = stuck;
-  return { group: lift.group, exercise_id: lift.exercise_id, slot_key: lift.slot_key, weeks, set };
-}
-
-/** Every muscle that is stuck, the ones to bring up first, then the furthest under its range. */
-function stuckGroups(input: CoachInput): StuckGroup[] {
-  const once = input.lifts.filter((l, i) => input.lifts.findIndex((o) => o.exercise_id === l.exercise_id) === i);
-  const found = input.muscles.flatMap((m): StuckGroup[] => {
-    const lifts = once.filter((l) => l.group === m.group);
-    const reads = lifts.map((l) => readLift(l, input.week_end)).filter((r) => r.judged);
-    const stuck = reads.flatMap((r) => (r.stuck === null ? [] : [r.stuck]));
-    const [lead] = stuck.toSorted((a, b) => b.weeks - a.weeks);
-    const most = stuck.length * 2 > reads.length;
-    return lead !== undefined && most && !input.waiting.includes(m.group) ? [{ group: m.group, lead, lifts }] : [];
-  });
-  const rank = (g: StuckGroup): number => {
-    const sets = input.muscles.find((m) => m.group === g.group)?.sets ?? 0;
-    const min = GROUP_TARGETS[g.group].min;
-    return (input.focus.includes(g.group) ? 0 : 2) + (min > 0 ? Math.min(1, sets / min) : 1);
-  };
-  return found.toSorted((a, b) => rank(a) - rank(b));
-}
 
 /** Weight falling on a lifter who wants muscle and didn't mean to lose it. */
 function underfed(input: CoachInput): boolean {
@@ -109,12 +78,8 @@ function restOf(lift: CoachLift): number | null {
 }
 
 function tired(input: CoachInput): Draft[] {
-  const shifts = input.rating_shifts;
-  const mean = shifts.reduce((sum, s) => sum + s, 0) / Math.max(1, shifts.length);
-  const agree = shifts.filter((s) => s > 0).length >= HARDER_LIFTS;
-  return mean >= HARDER_RPE && agree && input.weeks_left > 0
-    ? [{ kind: "tired", key: "tired", from: Math.round(mean) }]
-    : [];
+  const by = feelsHarder(input);
+  return by !== null && input.weeks_left > 0 ? [{ kind: "tired", key: "tired", from: Math.round(by) }] : [];
 }
 
 /** More sets for a stuck muscle with room for them; past that, or stuck for long, another lift. */
@@ -141,15 +106,26 @@ function leftOf(lifts: readonly CoachLift[]): number | null {
   return rpes.length >= MIN_READS && left <= HARD_LEFT ? left : null;
 }
 
-function cleared(input: CoachInput, answer: Draft): CoachCleared {
-  const group = answer.group ?? null;
-  const lift = input.lifts.find((l) => l.exercise_id === answer.exercise_id);
+/** Pounds a week, while the weight suits a muscle goal: losing it too fast costs muscle, even on purpose. */
+function weightCleared(input: CoachInput): number | null {
+  const { weight } = input;
+  const slow = weight !== null && weight.change_lb / 4 > -FALLING_SHARE * weight.now_lb;
+  return input.goal === "muscle" && !underfed(input) && slow ? tenth(weight.change_lb / 4) : null;
+}
+
+/** Answers about the lifter's days rather than one muscle, so every lift's sets count. */
+const WHOLE: ReadonlySet<CoachAnswer["kind"]> = new Set(["losing_weight", "short_sleep", "more_cardio"]);
+
+export function cleared(input: CoachInput, answer: Pick<Draft, "kind" | "group" | "exercise_id"> | null): CoachCleared {
+  const group = answer === null || WHOLE.has(answer.kind) ? null : (answer.group ?? null);
+  const lift = input.lifts.find((l) => l.exercise_id === answer?.exercise_id);
   const taken = lift === undefined ? null : restOf(lift);
-  const fed = input.goal === "muscle" && !underfed(input);
   return {
     left: leftOf(input.lifts.filter((l) => group === null || l.group === group)),
     rest_s: taken !== null && taken >= SHORT_REST_S ? taken : null,
-    weight_lb_week: fed && input.weight !== null ? tenth(input.weight.change_lb / 4) : null,
+    weight_lb_week: weightCleared(input),
+    sleep_min: sleepCleared(input),
+    cardio: cardioCleared(input),
   };
 }
 
@@ -177,6 +153,8 @@ export function coachRead(input: CoachInput): readonly CoachAnswer[] {
     ...eating(input, stuck),
     ...effort(stuck),
     ...rest(stuck),
+    ...shortSleep(input),
+    ...(cutting ? [] : cardio(input)),
     ...tired(input),
     ...(cutting ? [] : work(input, stuck)),
     ...(cutting ? [] : gaps(input, false)),

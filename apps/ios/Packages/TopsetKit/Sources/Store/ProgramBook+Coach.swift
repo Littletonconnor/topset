@@ -73,6 +73,7 @@ extension ProgramBook {
             memory.gainingAt = nil
             if WeightGoal.read(defaults)?.startedAt == taken.at { WeightGoal.end(defaults) }
         }
+        if case .sleepEarlier = taken.advice.fix.step { AppNotifications.dropBed() }
         memory.save(defaults)
         CheckInBuilder.setAnswered(false, programID: taken.programID, week: taken.week, defaults: defaults)
         defaults.set(date.timeIntervalSince1970, forKey: CheckInBuilder.openedAtKey)
@@ -87,6 +88,10 @@ extension ProgramBook {
             guard !written.isEmpty else { return nil }
             let log = Diagnostics.attempt { try context.fetch(ProgramQuery.changes()) } ?? []
             return log.filter { $0.overrideID.map(written.contains) ?? false }
+        }
+        if case .fewerLegSets = fix.step {
+            let written = fewerLegSets(in: program, at: date)
+            return written.isEmpty ? nil : written
         }
         guard !fix.changes.isEmpty else { return [] }
         guard let plan = program.current?.plan, let edited = Diagnostics.attempt({ try plan.applying(fix.changes) }),

@@ -1,6 +1,6 @@
 // What the coach's read is worked out from: each lift's sessions, effort and
-// rest, each muscle's weekly sets, body weight and the lifter's limits. All of
-// it comes from what the lifter logged; a number they never logged is null or
+// rest, each muscle's weekly sets, body weight, sleep, cardio and the lifter's
+// limits. All of it comes from what the lifter logged; a number they never logged is null or
 // empty, and the read says nothing about it.
 import type { GoalSet } from "./blockGoals.ts";
 import type { CheckInMuscle } from "./checkInInput.ts";
@@ -44,6 +44,19 @@ export interface CoachWeight {
   readonly change_lb: number;
 }
 
+/** One night's sleep, by the day the lifter woke up. */
+export interface CoachNight {
+  readonly local_date: string;
+  readonly minutes: number;
+}
+
+/** One piece of cardio, walks aside. */
+export interface CoachCardio {
+  readonly local_date: string;
+  /** Its distance or its time: the same measure for every one. */
+  readonly amount: number;
+}
+
 export interface CoachInput {
   readonly goal: "strength" | "muscle" | "general";
   /** The finished week's last day. */
@@ -58,6 +71,9 @@ export interface CoachInput {
   readonly focus: readonly MuscleGroup[];
   readonly weight: CoachWeight | null;
   readonly losing_on_purpose: boolean;
+  /** Nights and cardio of the last six weeks, in any order; empty when nothing recorded them. */
+  readonly nights: readonly CoachNight[];
+  readonly cardio: readonly CoachCardio[];
   readonly lifts: readonly CoachLift[];
   readonly muscles: readonly CheckInMuscle[];
   /** Per lift, this week's rating minus the rating at the same load × reps before. */
@@ -78,7 +94,7 @@ export const STUCK_WEEKS = 3;
 const STUCK_SESSIONS = 3;
 const RECENT_DAYS = 14;
 /** Estimated maxes this close count as the same. */
-const SAME_LB = 0.05;
+export const SAME_LB = 0.05;
 
 export interface StuckLift {
   readonly lift: CoachLift;

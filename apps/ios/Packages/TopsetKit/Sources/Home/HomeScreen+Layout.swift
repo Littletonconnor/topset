@@ -146,6 +146,8 @@ extension HomeScreen {
         }
         if let checkIn, let advice = checkIn.advice {
             items.append(.coach(advice) { onRoute(.coach(checkIn)) })
+        } else if let checkIn, let steady = checkIn.steady {
+            items.append(.steady(steady) { onRoute(.coach(checkIn)) })
         } else if let checkIn {
             items.append(
                 .week(checkIn) { onRoute(checkIn.asksWhatsNext ? .whatsNext(checkIn) : .week(checkIn.week)) })

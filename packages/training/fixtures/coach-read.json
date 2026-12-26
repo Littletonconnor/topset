@@ -1,5 +1,5 @@
 {
-  "about": "The coach's read of a finished week: every cause found, first one first. Order: a limit, a wanted muscle no lift trains, weight falling 1% or more in 4 weeks on a muscle goal, half the rated sets at RPE 6 or under, compound rests under 2 minutes, the same weights 1 RPE harder, then more sets or another lift, then a job no lift does. A gap for a muscle to bring up comes right after a wanted muscle no lift trains. A lift is stuck when 3 or more sessions over 3 or more weeks have not beaten its best; a muscle is stuck when most of its lifts are. cleared = what was looked at and is fine, null when it isn't or was never logged. Worked by hand.",
+  "about": "The coach's read of a finished week: every cause found, first one first. Order: a limit, a wanted muscle no lift trains, weight falling 1% or more in 4 weeks on a muscle goal, half the rated sets at RPE 6 or under, compound rests under 2 minutes, two weeks of short sleep (each week under 6 hours a night, or an hour under the 4 weeks before) with a compound lift stuck, weights feeling harder or weight lost on purpose, cardio up a third on the 4 weeks before with a leg lift stuck, the same weights 1 RPE harder, then more sets or another lift, then a job no lift does. A gap for a muscle to bring up comes right after a wanted muscle no lift trains. A lift is stuck when 3 or more sessions over 3 or more weeks have not beaten its best; a muscle is stuck when most of its lifts are. cleared = what was looked at and is fine, null when it isn't or was never logged. Worked by hand.",
   "coach_read": [
     {
       "name": "everything else is fine, so a stuck chest under its range gets more sets",
@@ -15,6 +15,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -94,7 +96,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -113,6 +117,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -188,6 +194,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -255,6 +263,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -330,6 +340,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -450,6 +462,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -529,7 +543,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -548,6 +564,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -627,7 +645,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": null
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -646,6 +666,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -725,7 +747,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -744,6 +768,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -831,7 +857,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -850,6 +878,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -925,6 +955,8 @@
           "change_lb": -3
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1004,7 +1036,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": null
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1023,6 +1057,8 @@
           "change_lb": -3
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1098,6 +1134,8 @@
           "change_lb": -3
         },
         "losing_on_purpose": true,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1173,6 +1211,8 @@
           "change_lb": -3
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1252,7 +1292,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": null
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1271,6 +1313,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1350,7 +1394,9 @@
           "cleared": {
             "left": null,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -1372,7 +1418,9 @@
           "cleared": {
             "left": null,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1391,6 +1439,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1470,7 +1520,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -1492,7 +1544,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1511,6 +1565,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1590,7 +1646,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1617,6 +1675,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1693,7 +1753,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -1712,7 +1774,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -1734,7 +1798,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1753,6 +1819,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -1833,7 +1901,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -1855,7 +1925,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -1874,6 +1946,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2003,7 +2077,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -2025,7 +2101,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2046,6 +2124,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2175,7 +2255,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -2197,7 +2279,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2216,6 +2300,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2342,6 +2428,8 @@
         "focus": [],
         "weight": null,
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2411,7 +2499,9 @@
           "cleared": {
             "left": null,
             "rest_s": null,
-            "weight_lb_week": null
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2433,6 +2523,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2509,7 +2601,9 @@
           "cleared": {
             "left": null,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -2528,7 +2622,9 @@
           "cleared": {
             "left": null,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2549,6 +2645,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2628,7 +2726,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -2647,7 +2747,9 @@
           "cleared": {
             "left": null,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2671,6 +2773,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2747,7 +2851,9 @@
           "cleared": {
             "left": null,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -2769,7 +2875,9 @@
           "cleared": {
             "left": 2,
             "rest_s": 185,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         },
         {
@@ -2788,7 +2896,9 @@
           "cleared": {
             "left": null,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2815,6 +2925,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2893,7 +3005,9 @@
           "cleared": {
             "left": 2,
             "rest_s": null,
-            "weight_lb_week": 0.3
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
           }
         }
       ]
@@ -2916,6 +3030,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -2996,6 +3112,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": true,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -3073,6 +3191,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -3150,6 +3270,8 @@
           "change_lb": 1.2
         },
         "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
         "lifts": [
           {
             "slot_key": "upper-a.1",
@@ -3210,6 +3332,4385 @@
         "declined": []
       },
       "expected": []
+    },
+    {
+      "name": "two weeks an hour under the usual with a stuck squat: sleep comes before sets",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 355 },
+          { "local_date": "2026-12-19", "minutes": 355 },
+          { "local_date": "2026-12-18", "minutes": 355 },
+          { "local_date": "2026-12-17", "minutes": 355 },
+          { "local_date": "2026-12-16", "minutes": 355 },
+          { "local_date": "2026-12-15", "minutes": 355 },
+          { "local_date": "2026-12-14", "minutes": 355 },
+          { "local_date": "2026-12-13", "minutes": 355 },
+          { "local_date": "2026-12-12", "minutes": 355 },
+          { "local_date": "2026-12-11", "minutes": 355 },
+          { "local_date": "2026-12-10", "minutes": 355 },
+          { "local_date": "2026-12-09", "minutes": 355 },
+          { "local_date": "2026-12-08", "minutes": 355 },
+          { "local_date": "2026-12-07", "minutes": 355 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 355,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "an hour under a long usual is short even over six hours",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 420 },
+          { "local_date": "2026-12-19", "minutes": 420 },
+          { "local_date": "2026-12-18", "minutes": 420 },
+          { "local_date": "2026-12-17", "minutes": 420 },
+          { "local_date": "2026-12-16", "minutes": 420 },
+          { "local_date": "2026-12-15", "minutes": 420 },
+          { "local_date": "2026-12-14", "minutes": 420 },
+          { "local_date": "2026-12-13", "minutes": 420 },
+          { "local_date": "2026-12-12", "minutes": 420 },
+          { "local_date": "2026-12-11", "minutes": 420 },
+          { "local_date": "2026-12-10", "minutes": 420 },
+          { "local_date": "2026-12-09", "minutes": 420 },
+          { "local_date": "2026-12-08", "minutes": 420 },
+          { "local_date": "2026-12-07", "minutes": 420 },
+          { "local_date": "2026-12-06", "minutes": 480 },
+          { "local_date": "2026-12-05", "minutes": 480 },
+          { "local_date": "2026-12-04", "minutes": 480 },
+          { "local_date": "2026-12-03", "minutes": 480 },
+          { "local_date": "2026-12-02", "minutes": 480 },
+          { "local_date": "2026-12-01", "minutes": 480 },
+          { "local_date": "2026-11-30", "minutes": 480 },
+          { "local_date": "2026-11-29", "minutes": 480 },
+          { "local_date": "2026-11-28", "minutes": 480 },
+          { "local_date": "2026-11-27", "minutes": 480 },
+          { "local_date": "2026-11-26", "minutes": 480 },
+          { "local_date": "2026-11-25", "minutes": 480 },
+          { "local_date": "2026-11-24", "minutes": 480 },
+          { "local_date": "2026-11-23", "minutes": 480 },
+          { "local_date": "2026-11-22", "minutes": 480 },
+          { "local_date": "2026-11-21", "minutes": 480 },
+          { "local_date": "2026-11-20", "minutes": 480 },
+          { "local_date": "2026-11-19", "minutes": 480 },
+          { "local_date": "2026-11-18", "minutes": 480 },
+          { "local_date": "2026-11-17", "minutes": 480 },
+          { "local_date": "2026-11-16", "minutes": 480 },
+          { "local_date": "2026-11-15", "minutes": 480 },
+          { "local_date": "2026-11-14", "minutes": 480 },
+          { "local_date": "2026-11-13", "minutes": 480 },
+          { "local_date": "2026-11-12", "minutes": 480 },
+          { "local_date": "2026-11-11", "minutes": 480 },
+          { "local_date": "2026-11-10", "minutes": 480 },
+          { "local_date": "2026-11-09", "minutes": 480 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 420,
+          "to": 480,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "59 minutes under is not short, and sleep is not the problem",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 361 },
+          { "local_date": "2026-12-19", "minutes": 361 },
+          { "local_date": "2026-12-18", "minutes": 361 },
+          { "local_date": "2026-12-17", "minutes": 361 },
+          { "local_date": "2026-12-16", "minutes": 361 },
+          { "local_date": "2026-12-15", "minutes": 361 },
+          { "local_date": "2026-12-14", "minutes": 361 },
+          { "local_date": "2026-12-13", "minutes": 361 },
+          { "local_date": "2026-12-12", "minutes": 361 },
+          { "local_date": "2026-12-11", "minutes": 361 },
+          { "local_date": "2026-12-10", "minutes": 361 },
+          { "local_date": "2026-12-09", "minutes": 361 },
+          { "local_date": "2026-12-08", "minutes": 361 },
+          { "local_date": "2026-12-07", "minutes": 361 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": 361,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "one short week of two is not enough, and is not fine either",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 420 },
+          { "local_date": "2026-12-12", "minutes": 420 },
+          { "local_date": "2026-12-11", "minutes": 420 },
+          { "local_date": "2026-12-10", "minutes": 420 },
+          { "local_date": "2026-12-09", "minutes": 420 },
+          { "local_date": "2026-12-08", "minutes": 420 },
+          { "local_date": "2026-12-07", "minutes": 420 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "with too few nights before to know a usual, under six hours aims for seven",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 350 },
+          { "local_date": "2026-12-19", "minutes": 350 },
+          { "local_date": "2026-12-18", "minutes": 350 },
+          { "local_date": "2026-12-17", "minutes": 350 },
+          { "local_date": "2026-12-16", "minutes": 350 },
+          { "local_date": "2026-12-15", "minutes": 350 },
+          { "local_date": "2026-12-14", "minutes": 350 },
+          { "local_date": "2026-12-13", "minutes": 350 },
+          { "local_date": "2026-12-12", "minutes": 350 },
+          { "local_date": "2026-12-11", "minutes": 350 },
+          { "local_date": "2026-12-10", "minutes": 350 },
+          { "local_date": "2026-12-09", "minutes": 350 },
+          { "local_date": "2026-12-08", "minutes": 350 },
+          { "local_date": "2026-12-07", "minutes": 350 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 350,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a usual under six hours is not the aim",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 345 },
+          { "local_date": "2026-12-05", "minutes": 345 },
+          { "local_date": "2026-12-04", "minutes": 345 },
+          { "local_date": "2026-12-03", "minutes": 345 },
+          { "local_date": "2026-12-02", "minutes": 345 },
+          { "local_date": "2026-12-01", "minutes": 345 },
+          { "local_date": "2026-11-30", "minutes": 345 },
+          { "local_date": "2026-11-29", "minutes": 345 },
+          { "local_date": "2026-11-28", "minutes": 345 },
+          { "local_date": "2026-11-27", "minutes": 345 },
+          { "local_date": "2026-11-26", "minutes": 345 },
+          { "local_date": "2026-11-25", "minutes": 345 },
+          { "local_date": "2026-11-24", "minutes": 345 },
+          { "local_date": "2026-11-23", "minutes": 345 },
+          { "local_date": "2026-11-22", "minutes": 345 },
+          { "local_date": "2026-11-21", "minutes": 345 },
+          { "local_date": "2026-11-20", "minutes": 345 },
+          { "local_date": "2026-11-19", "minutes": 345 },
+          { "local_date": "2026-11-18", "minutes": 345 },
+          { "local_date": "2026-11-17", "minutes": 345 },
+          { "local_date": "2026-11-16", "minutes": 345 },
+          { "local_date": "2026-11-15", "minutes": 345 },
+          { "local_date": "2026-11-14", "minutes": 345 },
+          { "local_date": "2026-11-13", "minutes": 345 },
+          { "local_date": "2026-11-12", "minutes": 345 },
+          { "local_date": "2026-11-11", "minutes": 345 },
+          { "local_date": "2026-11-10", "minutes": 345 },
+          { "local_date": "2026-11-09", "minutes": 345 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "nine nights of 14 say nothing about sleep",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a night under three hours is a watch taken off, so nine are left",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 120 },
+          { "local_date": "2026-12-19", "minutes": 120 },
+          { "local_date": "2026-12-18", "minutes": 120 },
+          { "local_date": "2026-12-17", "minutes": 120 },
+          { "local_date": "2026-12-16", "minutes": 120 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "short sleep with every lift climbing stays quiet",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "short sleep with only a curl stuck is not about sleep",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "upper-a.4",
+            "exercise_id": "dumbbell-curl",
+            "group": "arms",
+            "compound": false,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 40,
+                "set": {
+                  "load_lb": 30,
+                  "reps": 10
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 40,
+                "set": {
+                  "load_lb": 30,
+                  "reps": 10
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 40,
+                "set": {
+                  "load_lb": 30,
+                  "reps": 10
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "arms",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:arms",
+          "group": "arms",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "dumbbell-curl",
+          "slot_key": "upper-a.4",
+          "area": null,
+          "set": {
+            "load_lb": 30,
+            "reps": 10
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 16,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "short sleep while the same weights feel harder comes before a lighter week",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          },
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [
+          1,
+          1
+        ],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": null,
+          "muscle": null,
+          "job": null,
+          "exercise_id": null,
+          "slot_key": null,
+          "area": null,
+          "set": null,
+          "weeks": null,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "tired",
+          "key": "tired",
+          "group": null,
+          "muscle": null,
+          "job": null,
+          "exercise_id": null,
+          "slot_key": null,
+          "area": null,
+          "set": null,
+          "weeks": null,
+          "from": 1,
+          "to": null,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "losing weight on purpose, short sleep is enough without a stuck lift",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -4
+        },
+        "losing_on_purpose": true,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": null,
+          "muscle": null,
+          "job": null,
+          "exercise_id": null,
+          "slot_key": null,
+          "area": null,
+          "set": null,
+          "weeks": null,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": -1,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "losing 1% a week is too fast to call fine",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -8
+        },
+        "losing_on_purpose": true,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": null,
+          "muscle": null,
+          "job": null,
+          "exercise_id": null,
+          "slot_key": null,
+          "area": null,
+          "set": null,
+          "weeks": null,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": null,
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "food comes before sleep, and only one of them is the answer",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": -3
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "losing_weight",
+          "key": "losing_weight",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": -0.8,
+          "to": 0.5,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": null,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "cardio up a third with a stuck squat asks for fewer leg sets before more",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 8.0 },
+          { "local_date": "2026-12-17", "amount": 8.0 },
+          { "local_date": "2026-12-12", "amount": 8.0 },
+          { "local_date": "2026-12-10", "amount": 8.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_cardio",
+          "key": "more_cardio",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 16,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "cardio up by less than a third is not the problem",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 7.75 },
+          { "local_date": "2026-12-17", "amount": 7.75 },
+          { "local_date": "2026-12-12", "amount": 7.75 },
+          { "local_date": "2026-12-10", "amount": 7.75 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": 15.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "cardio up with a stuck bench is not about the legs, and is not called fine",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 10.0 },
+          { "local_date": "2026-12-17", "amount": 10.0 },
+          { "local_date": "2026-12-12", "amount": 10.0 },
+          { "local_date": "2026-12-10", "amount": 10.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:chest",
+          "group": "chest",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "barbell-bench-press",
+          "slot_key": "upper-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "one long run a week is too little to blame",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 20.0 },
+          { "local_date": "2026-12-12", "amount": 20.0 },
+          { "local_date": "2026-12-05", "amount": 12.0 },
+          { "local_date": "2026-11-28", "amount": 12.0 },
+          { "local_date": "2026-11-21", "amount": 12.0 },
+          { "local_date": "2026-11-14", "amount": 12.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "two weeks of cardio before these are no usual to compare with",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 10.0 },
+          { "local_date": "2026-12-17", "amount": 10.0 },
+          { "local_date": "2026-12-12", "amount": 10.0 },
+          { "local_date": "2026-12-10", "amount": 10.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "sleep comes before cardio",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 10.0 },
+          { "local_date": "2026-12-17", "amount": 10.0 },
+          { "local_date": "2026-12-12", "amount": 10.0 },
+          { "local_date": "2026-12-10", "amount": 10.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_cardio",
+          "key": "more_cardio",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 20,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "on a cut a leg lift that holds is the win, whatever the cardio",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": true,
+        "nights": [],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 10.0 },
+          { "local_date": "2026-12-17", "amount": 10.0 },
+          { "local_date": "2026-12-12", "amount": 10.0 },
+          { "local_date": "2026-12-10", "amount": 10.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": []
+    },
+    {
+      "name": "sleep and cardio turned down stay away",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 10.0 },
+          { "local_date": "2026-12-17", "amount": 10.0 },
+          { "local_date": "2026-12-12", "amount": 10.0 },
+          { "local_date": "2026-12-10", "amount": 10.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": [
+          "more_cardio",
+          "short_sleep"
+        ]
+      },
+      "expected": [
+        {
+          "kind": "more_sets",
+          "key": "more_sets:quads",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 14,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a stuck squat counts for sleep and cardio even while the leg press climbs",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 10.0 },
+          { "local_date": "2026-12-17", "amount": 10.0 },
+          { "local_date": "2026-12-12", "amount": 10.0 },
+          { "local_date": "2026-12-10", "amount": 10.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "lower-b.1",
+            "exercise_id": "leg-press",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": [
+        {
+          "kind": "short_sleep",
+          "key": "short_sleep",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 330,
+          "to": 420,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        },
+        {
+          "kind": "more_cardio",
+          "key": "more_cardio",
+          "group": "quads",
+          "muscle": null,
+          "job": null,
+          "exercise_id": "back-squat",
+          "slot_key": "lower-a.1",
+          "area": null,
+          "set": {
+            "load_lb": 250,
+            "reps": 5
+          },
+          "weeks": 3,
+          "from": 12,
+          "to": 20,
+          "cleared": {
+            "left": 2,
+            "rest_s": 185,
+            "weight_lb_week": 0.3,
+            "sleep_min": null,
+            "cardio": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "a muscle just given a fix is not blamed on sleep",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [
+          "quads"
+        ],
+        "declined": []
+      },
+      "expected": []
+    }
+  ],
+  "coach_steady": [
+    {
+      "name": "a squat that went up with sleep and runs as usual: change nothing",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 425 },
+          { "local_date": "2026-12-19", "minutes": 425 },
+          { "local_date": "2026-12-18", "minutes": 425 },
+          { "local_date": "2026-12-17", "minutes": 425 },
+          { "local_date": "2026-12-16", "minutes": 425 },
+          { "local_date": "2026-12-15", "minutes": 425 },
+          { "local_date": "2026-12-14", "minutes": 425 },
+          { "local_date": "2026-12-13", "minutes": 425 },
+          { "local_date": "2026-12-12", "minutes": 425 },
+          { "local_date": "2026-12-11", "minutes": 425 },
+          { "local_date": "2026-12-10", "minutes": 425 },
+          { "local_date": "2026-12-09", "minutes": 425 },
+          { "local_date": "2026-12-08", "minutes": 425 },
+          { "local_date": "2026-12-07", "minutes": 425 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [
+          { "local_date": "2026-12-19", "amount": 6.0 },
+          { "local_date": "2026-12-17", "amount": 6.0 },
+          { "local_date": "2026-12-12", "amount": 6.0 },
+          { "local_date": "2026-12-10", "amount": 6.0 },
+          { "local_date": "2026-12-05", "amount": 6.0 },
+          { "local_date": "2026-12-03", "amount": 6.0 },
+          { "local_date": "2026-11-28", "amount": 6.0 },
+          { "local_date": "2026-11-26", "amount": 6.0 },
+          { "local_date": "2026-11-21", "amount": 6.0 },
+          { "local_date": "2026-11-19", "amount": 6.0 },
+          { "local_date": "2026-11-14", "amount": 6.0 },
+          { "local_date": "2026-11-12", "amount": 6.0 }
+        ],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          },
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": {
+        "exercise_id": "back-squat",
+        "set": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "lifts": 2,
+        "cleared": {
+          "left": 2,
+          "rest_s": null,
+          "weight_lb_week": 0.3,
+          "sleep_min": 425,
+          "cardio": 12
+        }
+      }
+    },
+    {
+      "name": "a big lift is named before a small one",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "upper-a.4",
+            "exercise_id": "dumbbell-curl",
+            "group": "arms",
+            "compound": false,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "arms",
+            "sets": 12,
+            "answer": "keep"
+          },
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": {
+        "exercise_id": "barbell-bench-press",
+        "set": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "lifts": 2,
+        "cleared": {
+          "left": 2,
+          "rest_s": null,
+          "weight_lb_week": 0.3,
+          "sleep_min": null,
+          "cardio": null
+        }
+      }
+    },
+    {
+      "name": "something to fix is never a week to change nothing",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          },
+          {
+            "slot_key": "upper-a.1",
+            "exercise_id": "barbell-bench-press",
+            "group": "chest",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          },
+          {
+            "group": "chest",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": null
+    },
+    {
+      "name": "lifts that held without going up are not named",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": null
+    },
+    {
+      "name": "more reps at less weight is not the lift going up",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 230,
+                  "reps": 8
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": null
+    },
+    {
+      "name": "one session before is too few to beat",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": null
+    },
+    {
+      "name": "short sleep with lifts going up is left out, not called fine",
+      "input": {
+        "goal": "muscle",
+        "week_end": "2026-12-20",
+        "limits": [],
+        "missed": [],
+        "gaps": [],
+        "focus": [],
+        "weight": {
+          "now_lb": 180,
+          "change_lb": 1.2
+        },
+        "losing_on_purpose": false,
+        "nights": [
+          { "local_date": "2026-12-20", "minutes": 330 },
+          { "local_date": "2026-12-19", "minutes": 330 },
+          { "local_date": "2026-12-18", "minutes": 330 },
+          { "local_date": "2026-12-17", "minutes": 330 },
+          { "local_date": "2026-12-16", "minutes": 330 },
+          { "local_date": "2026-12-15", "minutes": 330 },
+          { "local_date": "2026-12-14", "minutes": 330 },
+          { "local_date": "2026-12-13", "minutes": 330 },
+          { "local_date": "2026-12-12", "minutes": 330 },
+          { "local_date": "2026-12-11", "minutes": 330 },
+          { "local_date": "2026-12-10", "minutes": 330 },
+          { "local_date": "2026-12-09", "minutes": 330 },
+          { "local_date": "2026-12-08", "minutes": 330 },
+          { "local_date": "2026-12-07", "minutes": 330 },
+          { "local_date": "2026-12-06", "minutes": 420 },
+          { "local_date": "2026-12-05", "minutes": 420 },
+          { "local_date": "2026-12-04", "minutes": 420 },
+          { "local_date": "2026-12-03", "minutes": 420 },
+          { "local_date": "2026-12-02", "minutes": 420 },
+          { "local_date": "2026-12-01", "minutes": 420 },
+          { "local_date": "2026-11-30", "minutes": 420 },
+          { "local_date": "2026-11-29", "minutes": 420 },
+          { "local_date": "2026-11-28", "minutes": 420 },
+          { "local_date": "2026-11-27", "minutes": 420 },
+          { "local_date": "2026-11-26", "minutes": 420 },
+          { "local_date": "2026-11-25", "minutes": 420 },
+          { "local_date": "2026-11-24", "minutes": 420 },
+          { "local_date": "2026-11-23", "minutes": 420 },
+          { "local_date": "2026-11-22", "minutes": 420 },
+          { "local_date": "2026-11-21", "minutes": 420 },
+          { "local_date": "2026-11-20", "minutes": 420 },
+          { "local_date": "2026-11-19", "minutes": 420 },
+          { "local_date": "2026-11-18", "minutes": 420 },
+          { "local_date": "2026-11-17", "minutes": 420 },
+          { "local_date": "2026-11-16", "minutes": 420 },
+          { "local_date": "2026-11-15", "minutes": 420 },
+          { "local_date": "2026-11-14", "minutes": 420 },
+          { "local_date": "2026-11-13", "minutes": 420 },
+          { "local_date": "2026-11-12", "minutes": 420 },
+          { "local_date": "2026-11-11", "minutes": 420 },
+          { "local_date": "2026-11-10", "minutes": 420 },
+          { "local_date": "2026-11-09", "minutes": 420 }
+        ],
+        "cardio": [],
+        "lifts": [
+          {
+            "slot_key": "lower-a.1",
+            "exercise_id": "back-squat",
+            "group": "quads",
+            "compound": true,
+            "points": [
+              {
+                "local_date": "2026-12-01",
+                "e1rm_lb": 283.2,
+                "set": {
+                  "load_lb": 240,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-08",
+                "e1rm_lb": 289.1,
+                "set": {
+                  "load_lb": 245,
+                  "reps": 5
+                }
+              },
+              {
+                "local_date": "2026-12-15",
+                "e1rm_lb": 295,
+                "set": {
+                  "load_lb": 250,
+                  "reps": 5
+                }
+              }
+            ],
+            "rpes": [
+              8,
+              8,
+              8,
+              8
+            ],
+            "rests_s": [
+              185,
+              185,
+              185,
+              185
+            ],
+            "easy": false
+          }
+        ],
+        "muscles": [
+          {
+            "group": "quads",
+            "sets": 12,
+            "answer": "keep"
+          }
+        ],
+        "rating_shifts": [],
+        "weeks_left": 3,
+        "waiting": [],
+        "declined": []
+      },
+      "expected": {
+        "exercise_id": "back-squat",
+        "set": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "lifts": 1,
+        "cleared": {
+          "left": 2,
+          "rest_s": null,
+          "weight_lb_week": 0.3,
+          "sleep_min": null,
+          "cardio": null
+        }
+      }
     }
   ]
 }
