@@ -18,7 +18,7 @@ extension WorkoutLog {
         if let running = activeWorkout() { return running }
         let workout = Workout(name: day.name, startedAt: date)
         context.insert(workout)
-        let book = ProgramBook(context: context)
+        let book = ProgramBook(context: context, defaults: defaults)
         let program = book.activeProgram()
         // A planned day done before the program's first day starts the program
         // that day, so it counts as week 1 everywhere: Home, Programs and the server.
@@ -174,6 +174,10 @@ extension WorkoutLog {
             ?? opening.rows(plan, stats: stats)
         // A top set and back-offs: the sets after the first go lighter by the program's percent.
         entry.takeStyle(SchemeSettings(prescription))
+        if let lighter = slot.lighter, let percent = opening.percent {
+            let load = ProgramSpec.load(pct: lighter.pct, maxLb: percent.maxLb, exercise: exercise, gym: gym)
+            rows = Self.afterHeavyRep(rows, reps: lighter.reps, loadLb: load)
+        }
         if prescription.scheme == .topBackoff, let pct = prescription.backoffPct {
             rows = Prefill.backOffs(rows, pct: pct) { Loads.snap($0, loadingType: exercise.loadingType, gym: gym) }
         }

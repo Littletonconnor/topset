@@ -12,7 +12,9 @@ extension LiveWorkoutScreen {
     func dock(_ progress: WorkoutProgress) -> some View {
         let action = dockAction(progress)
         let rest = rest(progress)
-        if action != nil || rest != nil {
+        if let attempt = attemptNow(progress) {
+            attemptDock(attempt)
+        } else if action != nil || rest != nil {
             WorkoutDock(
                 action: rest == nil ? action : nil,
                 rest: rest,

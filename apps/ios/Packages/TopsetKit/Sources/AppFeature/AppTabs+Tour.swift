@@ -59,6 +59,7 @@ extension AppTabs {
         case "changelog": return .changeLog
         case "connect": return .connectAI
         case "bring-up": return ProgramBook(context: context).activeProgram().map { .bringUp($0.id) }
+        case "max-day", "max-day-weeks": return .maxDay
         case "first-month": return .firstMonth
         case "weight-goal": return .weight(.pick)
         case "weight-off": return .weight(.fix)

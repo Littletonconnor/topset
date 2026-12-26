@@ -38,6 +38,8 @@ extension AppTabs {
         case .coach(let review): sheet = .coach(review)
         case .whatsNext(let review): sheet = .whatsNext(review)
         case .bringUp(let id): sheet = .bringUp(id)
+        case .maxDay: sheet = .maxDay
+        case .startMaxDay: workout = MaxDayRun.current().map { log.startMaxDay($0) }
         case .weight(let isOff): sheet = .weight(isOff ? .fix : .pick)
         case .wayBack(let id): sheet = .wayBack(id)
         case .ownSets(let find): sheet = .ownSets(find)
@@ -72,6 +74,7 @@ extension AppTabs {
         case .connectAI: sheet = .connectAI
         case .whatsNext(let review): sheet = .whatsNext(review)
         case .bringUp(let id): sheet = .bringUp(id)
+        case .maxDay: sheet = .maxDay
         case .startWorkout: open(HomeRoute.startWorkout)
         case .startCardio(let kind): startCardio(kind)
         case .trackRun:

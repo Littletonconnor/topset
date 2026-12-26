@@ -87,7 +87,8 @@ struct SetCard: View {
     /// working set aims for.
     private var detail: String? {
         guard typing != nil, let at = set.completedAt else {
-            return set.type.isWork ? set.exercise.flatMap { ExerciseReadout.aim(of: $0, effort: effort) } : nil
+            return set.type.isWork
+                ? ExerciseReadout.aim(of: set, effort: effort) : nil
         }
         return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
     }

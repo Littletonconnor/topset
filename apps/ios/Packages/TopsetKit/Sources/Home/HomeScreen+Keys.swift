@@ -65,6 +65,7 @@ extension HomeScreen {
         key.combine(checkInOpenedAt)
         key.combine(weightChangedAt)
         key.combine(soreChangedAt)
+        key.combine(maxDayChangedAt)
         return key.finalize()
     }
 

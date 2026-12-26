@@ -55,7 +55,8 @@ extension WorkoutLog {
     /// this week, the lifter already answered, or the program has a deload
     /// this week or next. While losing weight a flat lift is the win, not a stall.
     public func earlyDeload(at date: Date = .now, defaults: UserDefaults = .standard) -> EarlyDeload? {
-        guard WeightGoal.running(defaults, at: date)?.direction != .lose,
+        // Building up to a max day already has its own light week.
+        guard WeightGoal.running(defaults, at: date)?.direction != .lose, MaxDayRun.current(defaults, at: date) == nil,
             let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date)
         else { return nil }
         let descriptor = FetchDescriptor<ExerciseStats>(

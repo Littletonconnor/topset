@@ -41,6 +41,7 @@ extension WorkoutLog {
         }
         let figures = WorkoutQuery.figures(of: workout)
         commit(workout, at: date)
+        hearMaxDay(workout, at: date)
         nextTimes = percentNextTimes(nextTimes, after: workout, at: date)
         followStillRunning(from: nil)
         Diagnostics.timing(

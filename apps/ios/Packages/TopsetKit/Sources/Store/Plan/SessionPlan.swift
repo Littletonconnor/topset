@@ -14,6 +14,14 @@ public struct SessionPlan: Hashable, Sendable {
         public var loadPct: Int
         /// The day a missed workout's lift was planned on, for a lift that joined this one.
         public var from: ProgramDay.Source?
+        /// The sets after one heavy rep, on the way to a max day; nil when every set is the same.
+        public var lighter: Lighter?
+
+        /// Sets lighter than the first, as a percent of the lifter's max.
+        public struct Lighter: Hashable, Sendable {
+            public var pct: Double
+            public var reps: Int
+        }
 
         /// The working load for the session, from the one it would otherwise use.
         public func load(from base: Double?) -> Double? {

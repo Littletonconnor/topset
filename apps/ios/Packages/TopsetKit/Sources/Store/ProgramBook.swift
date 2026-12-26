@@ -25,9 +25,12 @@ public struct ProgramBook {
     let context: ModelContext
     /// What days opened together read alike; nil when each opening reads for itself.
     var firstReads: FirstLoadReads?
+    /// Where this phone keeps the build-up to a max day.
+    let defaults: UserDefaults
 
-    public init(context: ModelContext) {
+    public init(context: ModelContext, defaults: UserDefaults = .standard) {
         self.context = context
+        self.defaults = defaults
     }
 
     // MARK: Reads
@@ -108,6 +111,7 @@ public struct ProgramBook {
         context.insert(entry)
         upload(program, at: date)
         save()
+        refitMaxDay(at: date)
         return program
     }
 

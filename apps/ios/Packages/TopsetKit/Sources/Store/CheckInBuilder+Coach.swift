@@ -19,7 +19,8 @@ extension CheckInBuilder {
     /// The answer and its fix, or nil: too early, nothing wrong, or nothing here to fix it with.
     /// - Parameter signals: what the week's other suggestion reads, which the coach reads too.
     func advice(_ read: WeekRead, slots: [ReviewSlot], signals: CheckInInput, at date: Date) -> CoachAdvice? {
-        guard read.week >= Self.coachWeeks else { return nil }
+        // The weeks to a max day are planned to the day: nothing here to change until it is over.
+        guard read.week >= Self.coachWeeks, MaxDayRun.current(defaults, at: date) == nil else { return nil }
         let athlete = BlockReviewer(context: context).lifter()
         let memory = CoachMemory.read(defaults)
         var input = CoachInput(goal: read.program.goal, weekEnd: LocalDate.string(for: read.lastDay))
