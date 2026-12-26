@@ -1,0 +1,44 @@
+name: Month
+
+on:
+  push:
+    branches: [claude/project-thread-6d4wya]
+
+concurrency:
+  group: month
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  month:
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+      - name: Start Postgres
+        run: |
+          which postgres initdb || true
+          ls /opt/homebrew/opt | grep -i postgres || brew install postgresql@17
+          bin=$(ls -d /opt/homebrew/opt/postgresql@*/bin | tail -1)
+          "$bin/initdb" -D "$RUNNER_TEMP/pg" -U topset --auth=trust --no-locale -E UTF8 >/dev/null
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w start
+          "$bin/psql" -h localhost -U topset -d postgres -c "select version()"
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Live the month
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://topset@localhost:5432/postgres
+          SIMULATOR: iphone \d+ pro$
+        run: |
+          echo "DEVELOPER_DIR=/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
+          export DEVELOPER_DIR="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
+          apps/ios/scripts/xcode.sh month

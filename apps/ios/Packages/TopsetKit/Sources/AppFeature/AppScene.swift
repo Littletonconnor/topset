@@ -114,6 +114,14 @@ public struct AppScene: Scene {
     /// Supabase Auth, picking up the session kept from the last launch. Only
     /// if the production addresses were unreadable does the stand-in run.
     private static func makeSignIn(sync: SyncService) -> any SignInService {
+        #if DEBUG
+            // `scripts/xcode.sh month` signs in to a server on the same Mac.
+            if let backend = TestServer.backend {
+                let signIn = SupabaseSignIn(backend: backend, sync: sync, vault: TestVault())
+                Task { await signIn.restore() }
+                return signIn
+            }
+        #endif
         guard let backend = Backend.production else { return OnDeviceSignIn() }
         let signIn = SupabaseSignIn(backend: backend, sync: sync)
         Task { await signIn.restore() }

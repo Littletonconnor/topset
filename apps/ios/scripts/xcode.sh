@@ -37,6 +37,12 @@
 #                                  lift and end the app mid-set
 #                                  (LiveWorkoutJourneyTests), into build/journey;
 #                                  name classes to run those alone
+#   scripts/xcode.sh month         live four weeks in the app against the real
+#                                  API with a signal that comes and goes
+#                                  (LiveMonthTests), on a clock the test turns;
+#                                  pictures, words and logs go to build/month.
+#                                  Needs Node, pnpm install and a Postgres
+#                                  named by TEST_DATABASE_ADMIN_URL
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -239,6 +245,11 @@ ui_tests() {
     -destination "$build_destination" -derivedDataPath "$derived_data" \
     "${settings[@]}" || return 65
   echo "ios: app and UI tests built, ${SECONDS}s in"
+  if [[ "$name" == month ]]; then
+    # The month's server is plain HTTP on this Mac, which iOS refuses by default.
+    plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true,"NSAllowsArbitraryLoads":true}' \
+      "$derived_data/Build/Products/Debug-iphonesimulator/Topset.app/Info.plist"
+  fi
   find_simulator
   boot
   status=0
@@ -311,6 +322,104 @@ print_flows() {
       fi
     done
   rm -rf "$small"
+}
+
+# Builds the library that moves the app's clock: loaded into the simulator's
+# copy of Topset alone, it adds the seconds in the file named by MONTH_CLOCK to
+# every way of asking what time it is. A call made while answering one is left
+# alone, so nothing is moved twice.
+build_clock() {
+  xcrun --sdk iphonesimulator clang -dynamiclib -O2 -target arm64-apple-ios26.0-simulator \
+    -framework CoreFoundation -x c - -o "$1" <<'C'
+#include <CoreFoundation/CoreFoundation.h>
+#include <fcntl.h>
+#include <math.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+#include <sys/time.h>
+#include <time.h>
+#include <unistd.h>
+
+static const volatile double *seconds;
+static __thread int depth;
+
+__attribute__((constructor)) static void open_clock(void) {
+  const char *path = getenv("MONTH_CLOCK");
+  int file = path ? open(path, O_RDONLY) : -1;
+  if (file < 0) return;
+  void *held = mmap(NULL, sizeof(double), PROT_READ, MAP_SHARED, file, 0);
+  if (held != MAP_FAILED) seconds = held;
+  close(file);
+}
+
+static double ahead(void) { return depth == 0 && seconds ? floor(*seconds) : 0; }
+
+static int moved_gettimeofday(struct timeval *now, void *zone) {
+  double add = ahead();
+  depth++;
+  int result = gettimeofday(now, zone);
+  depth--;
+  if (now) now->tv_sec += (long)add;
+  return result;
+}
+
+static int moved_clock_gettime(clockid_t clock, struct timespec *now) {
+  double add = clock == CLOCK_REALTIME ? ahead() : 0;
+  depth++;
+  int result = clock_gettime(clock, now);
+  depth--;
+  if (now) now->tv_sec += (long)add;
+  return result;
+}
+
+static time_t moved_time(time_t *out) {
+  double add = ahead();
+  depth++;
+  time_t now = time(NULL) + (time_t)add;
+  depth--;
+  if (out) *out = now;
+  return now;
+}
+
+static CFAbsoluteTime moved_absolute(void) {
+  double add = ahead();
+  depth++;
+  CFAbsoluteTime now = CFAbsoluteTimeGetCurrent() + add;
+  depth--;
+  return now;
+}
+
+#define MOVE(name, to) \
+  __attribute__((used, section("__DATA,__interpose"))) static const struct { const void *with, *what; } \
+  of_##name = {(const void *)to, (const void *)name};
+MOVE(gettimeofday, moved_gettimeofday)
+MOVE(clock_gettime, moved_clock_gettime)
+MOVE(time, moved_time)
+MOVE(CFAbsoluteTimeGetCurrent, moved_absolute)
+C
+}
+
+# In CI, print the month's pictures, each with its words, then its logs.
+print_month() {
+  [[ -n "${CI:-}" ]] || return 0
+  local file name
+  for file in "$1"/shots/*.jpg; do
+    [[ -e "$file" ]] || continue
+    name=$(basename "$file" .jpg)
+    echo "ios: shot-begin $name"
+    base64 -b 76 -i "$file"
+    echo "ios: shot-end $name"
+    echo "ios: words-begin $name"
+    cat "${file%.jpg}.txt" 2>/dev/null || true
+    echo
+    echo "ios: words-end $name"
+  done
+  for name in month.log server.log; do
+    echo "ios: log-begin $name"
+    cat "$1/$name" 2>/dev/null || true
+    echo "ios: log-end $name"
+  done
+  grep -E '"level":"(warn|error)"' "$1/api.log" | tail -100 || true
 }
 
 # In CI, print each MenuPlacementTests screenshot ("<screen>-menu", the
@@ -665,6 +774,24 @@ PY
     if (($# > 1)); then tests="${*:2}"; fi
     ui_tests "$tests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
+    exit $status
+    ;;
+  month)
+    folder="$PWD/build/month-live"
+    rm -rf "$folder"
+    mkdir -p "$folder/shots"
+    # Eight zero bytes: no seconds ahead.
+    head -c 8 /dev/zero >"$folder/clock"
+    echo good >"$folder/signal"
+    : >"$folder/month.log"
+    build_clock "$folder/clock.dylib"
+    MONTH_FOLDER="$folder" node ../api/test/liveMonthServer.ts &
+    server=$!
+    export TEST_RUNNER_MONTH_FOLDER="$folder" TEST_RUNNER_MONTH_CLOCK_LIBRARY="$folder/clock.dylib"
+    status=0
+    ui_tests LiveMonthTests month || status=$?
+    kill "$server" 2>/dev/null || true
+    print_month "$folder"
     exit $status
     ;;
   flows)

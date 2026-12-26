@@ -1,0 +1,169 @@
+import XCTest
+
+/// Training on the month's phone: every set logged the way a lifter does, with
+/// a weight typed where Topset has none yet, minutes passing between sets, and
+/// whatever went wrong kept as a picture.
+extension MonthPhone {
+    struct Training {
+        /// Reps to type over the plan's on each lift's last set, for a workout that goes badly.
+        var lastSetReps: Int?
+        /// Leave this many sets undone, then finish.
+        var leaveSets = 0
+        /// A lift to stop at, by the start of its name, and what to do there.
+        var at: (lift: String, run: @MainActor () -> Void)?
+        /// Do something once this many sets are in.
+        var after: (sets: Int, run: @MainActor () -> Void)?
+        /// Answer Finish's question with "Add RPE" rather than saving without.
+        var addsRPE = false
+    }
+
+    /// The strip's tiles: each lift, its sets logged and its sets.
+    struct Tile {
+        let name: String
+        let done: Int
+        let of: Int
+        let isOpen: Bool
+    }
+
+    private func tiles(_ screen: MonthScreen) -> [Tile] {
+        screen.nodes.filter { $0.value.hasSuffix("sets logged") }.map { node in
+            let words = node.value.split(separator: " ")
+            return Tile(
+                name: node.label, done: words.first.flatMap { Int($0) } ?? 0,
+                of: words.dropFirst(2).first.flatMap { Int($0) } ?? 0, isOpen: node.isSelected)
+        }
+    }
+
+    /// What changes when a set is logged: every tile's count and the ticks on the page.
+    private func state(_ screen: MonthScreen) -> String {
+        tiles(screen).map { "\($0.name)\($0.done)" }.joined()
+            + "\(screen.nodes.count { $0.label.contains("Mark as not done") })"
+            + (screen.nodes.last { $0.label.hasPrefix("Warm-up ") }?.label ?? "")
+    }
+
+    /// A sensible first weight for a lift Topset has none for.
+    private func firstWeight(_ lift: String) -> String {
+        let weights = [
+            "Squat": "185", "Deadlift": "185", "Bench": "135", "Row": "115", "Press": "95", "Pulldown": "120",
+            "Leg": "140", "Calf": "120", "Curl": "25", "Raise": "15", "Extension": "50",
+        ]
+        let isDumbbell = lift.contains("Dumbbell")
+        if isDumbbell, lift.contains("Press") || lift.contains("Row") { return "50" }
+        return weights.first { lift.contains($0.key) }?.value ?? "40"
+    }
+
+    /// Logs the open workout set by set. False when it got stuck.
+    @discardableResult
+    func train(_ how: Training = Training()) -> Bool {
+        var logged = 0
+        var stuck = 0
+        var stopped = false
+        for _ in 0..<70 {
+            let screen = look()
+            let lifts = tiles(screen)
+            let left = lifts.reduce(0) { $0 + $1.of - $1.done }
+            if !lifts.isEmpty, left <= how.leaveSets { break }
+            let open = lifts.first(where: \.isOpen)
+            if let stop = how.at, !stopped, open?.name.hasPrefix(stop.lift) == true {
+                stopped = true
+                stop.run()
+                continue
+            }
+            let isLast = open.map { $0.of - $0.done == 1 } ?? false
+            logSet(screen, lift: open?.name ?? "", reps: isLast ? how.lastSetReps : nil)
+            answerFirstRest(logged)
+            let after = look()
+            if state(after) == state(screen) {
+                stuck += 1
+                if stuck == 2 { keep("stuck") }
+                if stuck == 3 { app.swipeUp(velocity: .slow) }
+                if stuck == 5 { return false }
+            } else {
+                stuck = 0
+                logged += 1
+                if logged == how.after?.sets { how.after?.run() }
+                wait(minutes: 2.5)
+            }
+        }
+        log("logged \(logged) sets")
+        return true
+    }
+
+    /// iOS asks about notifications at the first rest of all.
+    private func answerFirstRest(_ logged: Int) {
+        if day == 1, logged < 3 { answerSystem() }
+    }
+
+    private func logSet(_ screen: MonthScreen, lift: String, reps: Int?) {
+        if screen.button("Hide keypad") == nil {
+            guard let check = screen.button("Log ") ?? screen.button("Stop and log") else {
+                return scrollDown()
+            }
+            if let reps, let field = screen.button("Reps ") {
+                tap(at: field.point)
+                Launch.settle(0.6)
+                type("\(reps)")
+                return tapLog()
+            }
+            tap(at: check.point)
+            Launch.settle(0.9)
+        }
+        let after = look()
+        guard after.button("Hide keypad") != nil else { return }
+        if after.button("Log ") == nil { type(firstWeight(lift)) }
+        tapLog()
+        // A keypad still up has another number to ask for.
+        if look().button("Hide keypad") != nil {
+            keep("keypad-still-up")
+            tap("Hide keypad", within: 1, optional: true)
+        }
+    }
+
+    private func tapLog() {
+        if let log = look().button("Log ") { tap(at: log.point) }
+        Launch.settle(0.9)
+    }
+
+    func type(_ digits: String) {
+        for digit in digits { tap("\(digit)", within: 1, optional: true, below: false) }
+    }
+
+    /// Picks how hard the last logged set was, where the page asks.
+    func rate(_ key: String = "RPE 8") {
+        guard tap("Add RPE", within: 2) else { return }
+        keep("rpe-keys")
+        tap(key, within: 2)
+        tap("Save", within: 2, optional: true)
+        tap("Hide keypad", within: 1, optional: true)
+    }
+
+    /// Finishes, keeps the summary, and goes back to Today.
+    func finish(_ how: Training = Training(), keeping: Bool = true) {
+        if !tap("Finish workout", within: 1.5, optional: true) { tap("Finish") }
+        Launch.settle(0.8)
+        if how.addsRPE, tap("Add RPE", within: 2, optional: true) {
+            for _ in 0..<30 {
+                let screen = look()
+                guard screen.button("Hide keypad") != nil else { break }
+                guard let key = screen.button("RPE 8") else { break }
+                tap(at: key.point)
+                Launch.settle(0.7)
+                tap("Save", within: 1, optional: true)
+            }
+            keep("after-add-rpe")
+            tap("Finish", within: 2, optional: true)
+        }
+        if look().button("Finish and save") != nil {
+            if keeping { keep("finish-asks") }
+            tap("Finish and save")
+        }
+        Launch.settle(2)
+        if keeping { keepPage("summary", screens: 4) }
+        tap("Done")
+        Launch.settle(1.5)
+        for name in ["Don’t Allow", "Not now", "Close"] where look().button(name) != nil {
+            keep("asks-after-workout")
+            tap(name, within: 1)
+        }
+    }
+}
