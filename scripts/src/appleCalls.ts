@@ -95,6 +95,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "NavigationLink",
   "NavigationPath",
   "NavigationStack",
+  "NotificationCenter",
   "NumberFormatter",
   "ObjectIdentifier",
   "ObservationRegistrar",

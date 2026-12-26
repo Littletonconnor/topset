@@ -30,6 +30,7 @@ enum CrashReporting {
             let clock = ContinuousClock()
             let began = clock.now
             SentrySDK.start(options: options)
+            reportHangsOnceOnScreen()
             Diagnostics.install(sink)
             // What starting costs the launch, against its 400 ms budget for the first frame.
             Diagnostics.note(

@@ -1,7 +1,10 @@
 import Dispatch
+import Foundation
 import Sentry
 import Store
+import Synchronization
 import Testing
+import UIKit
 
 @testable import AppFeature
 
@@ -48,6 +51,19 @@ struct CrashReportingTests {
         #expect(!options.enableUIViewControllerTracing)
         #expect(!options.enableFileIOTracing)
         #expect(options.appHangTimeoutInterval == 1)
+    }
+
+    @Test("hangs count from the first time on screen, not from a launch nobody sees")
+    func firstOpen() {
+        let center = NotificationCenter()
+        let opens = Mutex(0)
+        let firstOpen = FirstOpen(center: center)
+        firstOpen.start { opens.withLock { $0 += 1 } }
+        center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        #expect(opens.withLock { $0 } == 0)
+        center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+        #expect(opens.withLock { $0 } == 1)
     }
 
     @Test("a runtime issue becomes one Sentry issue per kind and area, titled by both")
