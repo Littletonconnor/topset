@@ -80,12 +80,12 @@ extension LiveMonthTests {
     /// `optional` is for a row that how the month went decides.
     @MainActor func openWaiting(_ phone: MonthPhone, _ title: String, optional: Bool = false) {
         defer { phone.scrollUp() }
-        guard let row = phone.find({ $0.label.hasPrefix(title) }) else {
+        guard let row = phone.find({ $0.label.contains(title) }) else {
             guard !optional else { return phone.log("nothing waiting: \(title)") }
             return phone.problem("“\(title)” isn’t waiting on Today", keeping: "missing-\(TourCamera.slug(title))")
         }
         phone.press(row)
-        phone.keepPage("waiting-\(TourCamera.slug(title))", screens: 3)
+        phone.keepPage("waiting-\(TourCamera.slug(title))", screens: 3, back: false)
         for name in ["Bring it back", "Close", "Done", "Back"] where phone.look().button(name) != nil {
             phone.tap(name, within: 1)
             break

@@ -98,7 +98,9 @@ final class LiveMonthTests: XCTestCase {
     @MainActor private func fourthWeek(_ phone: MonthPhone) {
         phone.signal = .good
         phone.day(22, at: 18) {
-            openWaiting(phone, "How week")
+            // One of them: a lift stuck for weeks takes the place of how the week went.
+            openWaiting(phone, "How week", optional: true)
+            openWaiting(phone, "needs more sets", optional: true)
             shortOnTime(phone)
             train(phone, .init(lastSetReps: 4))
         }
@@ -108,11 +110,11 @@ final class LiveMonthTests: XCTestCase {
             train(phone)
         }
         phone.day(27, at: 10, launching: false) {
-            openWaiting(phone, "Shoulder")
-            openWaiting(phone, "Your chest", optional: true)
+            openWaiting(phone, "feeling better")
+            openWaiting(phone, "needs more sets", optional: true)
             lookAround(phone)
         }
-        phone.day(28, at: 10) { addRun(phone, miles: "4", time: "3900") }
+        phone.day(28, at: 10) { addRun(phone, miles: "4", time: "3900", pace: "9:45") }
     }
 
     /// An AI sends the coach's program; the lifter reviews, accepts and starts it.
@@ -124,7 +126,8 @@ final class LiveMonthTests: XCTestCase {
         if let review = phone.find({ $0.label == "Review" }) {
             phone.press(review)
             Launch.settle(1)
-            phone.keepPage("review", screens: 6)
+            // Pulled at its top, the sheet would close.
+            phone.keepPage("review", screens: 6, back: false)
             phone.tap("Accept")
             Launch.settle(1.5)
             phone.keep("accepted")

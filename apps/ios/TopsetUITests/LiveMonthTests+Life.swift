@@ -4,7 +4,8 @@ import XCTest
 /// time and an app that iOS ends.
 extension LiveMonthTests {
     /// Adds a run nothing recorded. `time` is typed as digits: 13000 is 1:30:00.
-    @MainActor func addRun(_ phone: MonthPhone, miles: String, time: String) {
+    /// `pace` is the mile time they make, which shows whether every digit was taken.
+    @MainActor func addRun(_ phone: MonthPhone, miles: String, time: String, pace: String = "10:00") {
         phone.tap("More", within: 3)
         phone.tap("Cardio", within: 3)
         Launch.settle(1)
@@ -19,6 +20,9 @@ extension LiveMonthTests {
         phone.app.typeText(time)
         Launch.settle(0.6)
         phone.keep("run-typed")
+        if !phone.look().nodes.contains(where: { $0.label.hasPrefix(pace) }) {
+            phone.problem("\(miles) mi typed with \(time) doesn’t read \(pace) a mile", keeping: "run-mistyped")
+        }
         phone.tap("Save", within: 3)
         phone.saved += 1
         Launch.settle(2)
