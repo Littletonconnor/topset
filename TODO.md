@@ -50,10 +50,6 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
-- [ ] 🙋 **How to get ready for a max day** (since 26 Dec; thread "Design a
-      max day build-up"; [Train page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs)):
-      A · Your program builds to it (recommended), B · A six-week program, or
-      C · Test it today. Picking A also says yes to the training rules under it.
 
 ### Try on your phone
 
@@ -285,7 +281,10 @@ included, without finding anything he wants fixed.** In this order:
       four weeks and steps up on the lifter's yes, a Percent of max choice in the
       editor, and the ready-made Strong by Percent (Connor picked A · A steady max
       that steps up, 25 Dec). Try it with `pnpm ios:run --seed percent`.
-- [ ] 🤖 Peaking for a meet or a day of testing maxes.
+- [x] 🤖 **A max day**: pick a day and the big lifts to test, and the running
+      program builds up to it for six weeks, then three attempts each pick the
+      next (Connor picked A · Your program builds to it, 26 Dec). Try it with
+      `pnpm ios:run --seed max-day`, or `max-week` for the week before.
 - [x] 🤖 **Lifting around your runs**: after a long or hard run, Today offers to
       move the leg day right behind it, this week or every week, or to do two
       sets of each leg lift (Connor picked A · One offer after a long run,

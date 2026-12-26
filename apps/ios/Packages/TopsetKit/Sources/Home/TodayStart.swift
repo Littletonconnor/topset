@@ -17,6 +17,8 @@ public enum TodayStart: Equatable {
     case choose
 
     public static func resolve(in context: ModelContext, now: Date = .now) -> TodayStart {
+        // A max day and the rest before it have a card of their own.
+        guard MaxDayRun.current(at: now)?.today(at: now) == nil else { return .choose }
         let book = ProgramBook(context: context)
         // Two weeks reach back past the start of any program week.
         let twoWeeks = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)

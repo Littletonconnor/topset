@@ -24,6 +24,8 @@ extension CheckInBuilder {
         _ checkIn: inout WeeklyCheckIn, _ read: WeekRead, from log: (slots: [ReviewSlot], signals: CheckInInput),
         at date: Date
     ) {
+        // The weeks to a max day are planned to the day: nothing here to change until it is over.
+        guard MaxDayRun.current(defaults, at: date) == nil else { return }
         let (slots, signals) = log
         guard read.week >= Self.coachWeeks else {
             checkIn.suggestion = Self.suggestion(signals)

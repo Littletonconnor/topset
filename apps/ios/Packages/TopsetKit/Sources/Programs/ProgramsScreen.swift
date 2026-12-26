@@ -45,6 +45,8 @@ public struct ProgramsScreen: View {
     @State var historyPlan: ProgramSpec?
     /// What that program was last made from.
     @State var historyPlanMark: PhoneMark?
+    /// Lifting long enough to test a max, or building up to one already.
+    @State var offersMaxDay = false
     @Environment(\.modelContext) var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
@@ -90,6 +92,11 @@ public struct ProgramsScreen: View {
         .onAppear(perform: openTour)
         .onChange(of: openWeek, initial: true) { showOpenWeek() }
         .task { await makeHistoryPlan() }
+        .onAppear {
+            offersMaxDay =
+                MaxDayRun.current() != nil
+                || MaxDayPick.isOffered(to: Profile(context: context).current(), in: context)
+        }
         .onChange(of: nextKey, initial: true) {
             cardNext = nextForCard()
             doneByWeek = stacksForCard()

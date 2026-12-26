@@ -95,6 +95,11 @@ public struct HomeScreen: View {
     @State var weight: WeightAsk?
     /// A lift that hurt a week ago, until the lifter says whether it's better.
     @State var sore: SoreLift?
+    /// The build-up to a max day under way, and whether to ask about moving it.
+    @State var maxDay: MaxDayRun?
+    @State var maxDayAsk: MaxDayAsk?
+    /// Set when that starts, moves or ends, so Today follows.
+    @AppStorage(MaxDayRun.changedAtKey) var maxDayChangedAt = 0.0
     /// When the lifter usually starts, while Today asks whether to remind them.
     @State var reminderAsk: UsualStart?
     /// The number of sets a muscle did best on, when the program is on another.
@@ -154,7 +159,7 @@ public struct HomeScreen: View {
             // so Home leaves out Today's card rather than say the same thing twice.
             // Right under the week, so its Start sits above the tab bar on
             // first sight whatever check-ins and drafts wait below it.
-            if built, running.isEmpty { todayCard }
+            if built, running.isEmpty { mainCard }
             waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
             starter
             if built {
@@ -228,7 +233,7 @@ extension HomeRoute {
     /// Bodyweight widget into Body. The rest switch tabs or slide.
     public var zoomID: String? {
         switch self {
-        case .startWorkout, .startDay, .doAgain: "home-today"
+        case .startWorkout, .startDay, .doAgain, .startMaxDay: "home-today"
         case .exercise(let id): "home-exercise-\(id)"
         case .body: "home-body"
         default: nil

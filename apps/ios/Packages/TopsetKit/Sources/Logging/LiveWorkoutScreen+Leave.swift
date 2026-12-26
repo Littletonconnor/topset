@@ -20,7 +20,7 @@ extension LiveWorkoutScreen {
         guard progress.block(of: open)?.contains(where: { $0.exercise.id == exercise.id }) == true,
             progress.isBlockDone(exercise.id)
         else { return }
-        let asks = set.rpe == nil && RestPolicy.asksForRPE(after: set, athlete: athlete)
+        let asks = set.rpe == nil && !isAttempt(set) && RestPolicy.asksForRPE(after: set, athlete: athlete)
         guard let pause = Self.pause(after: logCue, asksRPE: asks) else {
             moveOn(from: exercise.id)
             return
@@ -49,7 +49,7 @@ extension LiveWorkoutScreen {
     }
 
     /// Opens the next lift with sets left; the last lift stays once all are done.
-    private func moveOn(from id: WorkoutExercise.ID) {
+    func moveOn(from id: WorkoutExercise.ID) {
         leaving = nil
         open = WorkoutProgress(workout).nextOpen(after: id)?.exercise.id
     }

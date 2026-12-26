@@ -52,6 +52,7 @@ public enum ScreenTour {
             RunRouteFiles().removeAll()
             StarterRow.forget()
             WeightGoal.end(.standard)
+            MaxDayRun.forget(.standard)
         #endif
     }
 

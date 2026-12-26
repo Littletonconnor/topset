@@ -34,7 +34,9 @@ extension DemoSeed {
         for week in 0..<4 {
             for (day, place) in zip(program.current?.plan.days ?? [], split) {
                 let at = DateComponents(day: week * 7 + place.offset, hour: 7)
-                if let date = calendar.date(byAdding: at, to: startOn) { train(day, in: context, at: date) }
+                if let date = calendar.date(byAdding: at, to: startOn) {
+                    train(day, with: WorkoutLog(context: context), at: date)
+                }
             }
         }
         let log = WorkoutLog(context: context)
