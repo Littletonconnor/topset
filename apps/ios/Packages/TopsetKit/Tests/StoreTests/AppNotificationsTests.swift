@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 
 @testable import Contracts
 @testable import Store
@@ -22,6 +23,18 @@ struct AppNotificationsTests {
         #expect(
             AppNotifications.stillRunning(workout: "Upper B", next: nil).body
                 == "Finish it, or keep going where you left off.")
+    }
+
+    @Test("still running offers Finish and Keep going once there is a workout to save")
+    func stillRunningButtons() {
+        let running = AppNotifications.content(
+            of: AppNotifications.stillRunning(workout: "Upper B", next: nil, finishing: "ses_1"))
+        #expect(running.categoryIdentifier == AppNotifications.runningCategory.identifier)
+        #expect(AppNotifications.runningCategory.actions.map(\.title) == ["Finish", "Keep going"])
+        #expect(AppNotifications.workoutID(from: running) == "ses_1")
+        let empty = AppNotifications.content(of: AppNotifications.stillRunning(workout: "Upper B", next: nil))
+        #expect(empty.categoryIdentifier.isEmpty)
+        #expect(AppNotifications.workoutID(from: empty) == nil)
     }
 
     @Test("the weekly summary leads with the AI's headline when there is one")

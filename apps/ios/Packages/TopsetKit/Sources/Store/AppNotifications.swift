@@ -21,6 +21,8 @@ public enum AppNotifications {
         public var body: String
         /// The topset:// link a tap opens.
         public var link: String?
+        /// The running workout its Finish and Keep going buttons act on; nil shows neither.
+        public var workoutID: String?
     }
 
     // MARK: Messages
@@ -33,12 +35,13 @@ public enum AppNotifications {
     }
 
     /// "Upper B is still running" / "Finish it, or pick up at Barbell Row."
-    public static func stillRunning(workout: String, next exercise: String?) -> Message {
+    /// With `finishing`, the workout's id, it offers Finish and Keep going.
+    public static func stillRunning(workout: String, next exercise: String?, finishing id: String? = nil) -> Message {
         Message(
             title: String(localized: "\(workout) is still running"),
             body: exercise.map { String(localized: "Finish it, or pick up at \($0).") }
                 ?? String(localized: "Finish it, or keep going where you left off."),
-            link: "topset://workout")
+            link: "topset://workout", workoutID: id)
     }
 
     /// Sunday's summary. With an AI's latest check-in, its headline leads.
@@ -137,12 +140,16 @@ public enum AppNotifications {
         Bundle.main.bundleURL.pathExtension == "app" ? .current() : nil
     }
 
-    private static func content(of message: Message) -> UNMutableNotificationContent {
+    static func content(of message: Message) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
         content.sound = .default
         if let link = message.link { content.userInfo = ["link": link] }
+        if let id = message.workoutID {
+            content.categoryIdentifier = stillRunningCategory
+            content.userInfo[workoutKey] = id
+        }
         return content
     }
 

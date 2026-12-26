@@ -17,7 +17,7 @@ import WatchSync
 @Observable
 final class WatchLink {
     static let receivedKey = "watch.received"
-    /// Counts the workouts finished on the Watch: the tabs put the workout away when it goes up.
+    /// Counts the workouts finished on the Watch or from "still running": the tabs put the workout away when it goes up.
     private(set) var finishes = 0
 
     @ObservationIgnored let container: ModelContainer
@@ -159,7 +159,7 @@ final class WatchLink {
 
     private func follow(_ command: WatchCommand) async {
         switch command.action {
-        case .finish: await finish(command)
+        case .finish: await finish(command.workoutID, at: command.madeAt)
         case .recording: health.watchIsRecording(command.workoutID)
         case .saved(let healthID): await health.watchSaved(command.workoutID, as: healthID)
         case .trouble(let trouble): Diagnostics.report(WatchTrouble(kind: trouble), area: "watch.\(trouble.rawValue)")
@@ -167,12 +167,22 @@ final class WatchLink {
         }
     }
 
-    private func finish(_ command: WatchCommand) async {
+    /// Finish on "Upper B is still running". One finished meanwhile, or with
+    /// no working set left to save, stays as it is.
+    func finishLeftRunning(_ workoutID: String, at now: Date = .now) async {
+        guard let workout = WorkoutLog(context: container.mainContext).workout(workoutID),
+            workout.status == .inProgress, WorkoutLog.hasWorkingSet(in: workout)
+        else { return }
+        await finish(workoutID, at: now)
+        Diagnostics.note("workout finished from notification", area: "workout")
+    }
+
+    private func finish(_ workoutID: String, at date: Date) async {
         // The workout's screen goes first, so none draws a workout about to change or go.
         finishes += 1
         await Task.yield()
         let context = container.mainContext
-        guard let result = WatchWorkout.finish(command.workoutID, at: command.madeAt, in: context) else { return }
+        guard let result = WatchWorkout.finish(workoutID, at: date, in: context) else { return }
         finished = PhoneState.Finished(workoutID: result.workoutID, bests: result.bests.map(\.name))
         WidgetRefresh.start(in: context)
         WorkoutReminders.update(in: context)

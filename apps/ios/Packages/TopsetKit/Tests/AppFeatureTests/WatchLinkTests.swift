@@ -80,4 +80,25 @@ struct WatchLinkTests {
         #expect(wrist.summary?.workoutID == workout.id)
         #expect(wrist.workout == nil)
     }
+
+    @Test("Finish on still running saves the sets done, ending with the last, and leaves an empty workout alone")
+    func finishesLeftRunning() async throws {
+        let log = WorkoutLog(context: container.mainContext)
+        let workout = log.start(name: "Upper A")
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        for set in bench.orderedSets { log.update(set, loadLb: 95, reps: 8) }
+        let link = try link()
+        await link.finishLeftRunning(workout.id)
+        #expect(workout.status == .inProgress)
+        #expect(link.finishes == 0)
+        let done = Date.now
+        log.log(try #require(bench.orderedSets.first), via: .row, restSeconds: 0, at: done)
+        await link.finishLeftRunning(workout.id, at: done.addingTimeInterval(4 * 3600))
+        #expect(workout.status == .completed)
+        #expect(workout.endedAt == done)
+        #expect(bench.sets.count == 1)
+        #expect(link.finishes == 1)
+        await link.finishLeftRunning(workout.id)
+        #expect(link.finishes == 1)
+    }
 }

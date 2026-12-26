@@ -4,6 +4,7 @@ import SwiftData
 import UserNotifications
 
 /// What touching and holding a reminder offers: start, an hour's wait, or tomorrow.
+/// The list iOS keeps also holds the running workout's own buttons.
 extension WorkoutReminders {
     public nonisolated enum Action: String, Sendable {
         case start = "reminder-start"
@@ -30,6 +31,7 @@ extension WorkoutReminders {
             UNNotificationCategory(
                 identifier: movable, actions: [start, later, tomorrow], intentIdentifiers: []),
             UNNotificationCategory(identifier: fixed, actions: [start, later], intentIdentifiers: []),
+            AppNotifications.runningCategory,
         ]
     }
 
