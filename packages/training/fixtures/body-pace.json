@@ -1,5 +1,5 @@
 {
- "about": "bodyTarget and bodyPace: the pace to aim for as a share of body weight (gain 0.25% a week, fine from 0.1% to 0.5%, or 0.35% when advanced; hold 0, fine within 0.2%; lose 0.6%, fine from 0.3% to 1%), and the pace found by a least-squares line through the weigh-ins of the last 28 days, leaving out the first 7 days after the choice. It needs 5 weigh-ins over 14 days. Off pace only when the line is outside the fine range by more than its standard error. Calories are 500 a day for each lb a week off the aim, to the nearest 50, from 100 to 500, or at most 300 off while losing. Worked by hand.",
+ "about": "bodyTarget and bodyPace: the pace to aim for as a share of body weight (gain 0.25% a week, fine from 0.1% to 0.5%, or 0.35% when advanced; hold 0, fine within 0.2%; lose 0.6%, fine from 0.3% to 1%), and the pace found by a least-squares line through the weigh-ins of the last 28 days, leaving out the first 7 days after the choice. It needs 5 weigh-ins over 14 days. Off pace only when the line is outside the fine range by more than its standard error. Worked by hand.",
  "targets": [
   {
    "direction": "gain",
@@ -76,7 +76,7 @@
   },
   {
    "name": "gaining too fast",
-   "why": "Every 3 days, up 0.6 each: 1.4 a week, past 1. The aim is 0.5: 0.9 over is 450 calories a day.",
+   "why": "Every 3 days, up 0.6 each: 1.4 a week, past 1.",
    "since": "2026-11-02",
    "direction": "gain",
    "weight_lb": 200,
@@ -117,13 +117,12 @@
    ],
    "expected": {
     "lb_week": 1.4,
-    "verdict": "above",
-    "calories_day": -450
+    "verdict": "above"
    }
   },
   {
    "name": "losing weight while wanting to gain",
-   "why": "Every 3 days, down 0.3 each: −0.7 a week, under 0.2. 1.2 short of the aim is 600 calories, held at 500.",
+   "why": "Every 3 days, down 0.3 each: −0.7 a week, under 0.2.",
    "since": "2026-11-02",
    "direction": "gain",
    "weight_lb": 200,
@@ -164,13 +163,12 @@
    ],
    "expected": {
     "lb_week": -0.7,
-    "verdict": "below",
-    "calories_day": 500
+    "verdict": "below"
    }
   },
   {
    "name": "losing too fast",
-   "why": "Every 3 days, down 1.2 each: −2.8 a week, past −2. The aim is −1.2: 1.6 over is 800 calories, held at 500.",
+   "why": "Every 3 days, down 1.2 each: −2.8 a week, past −2.",
    "since": "2026-11-02",
    "direction": "lose",
    "weight_lb": 200,
@@ -211,13 +209,12 @@
    ],
    "expected": {
     "lb_week": -2.8,
-    "verdict": "below",
-    "calories_day": 500
+    "verdict": "below"
    }
   },
   {
    "name": "losing nothing on a cut",
-   "why": "Every 3 days, level: 0, over −0.6. The aim is −1.2, 600 calories, held at 300: a lifter already eating less never takes off more.",
+   "why": "Every 3 days, level: 0, over −0.6.",
    "since": "2026-11-02",
    "direction": "lose",
    "weight_lb": 200,
@@ -258,8 +255,7 @@
    ],
    "expected": {
     "lb_week": 0,
-    "verdict": "above",
-    "calories_day": -300
+    "verdict": "above"
    }
   },
   {
@@ -305,8 +301,7 @@
    ],
    "expected": {
     "lb_week": -1.4,
-    "verdict": "on",
-    "calories_day": 0
+    "verdict": "on"
    }
   },
   {
@@ -352,13 +347,12 @@
    ],
    "expected": {
     "lb_week": 0.2,
-    "verdict": "on",
-    "calories_day": 0
+    "verdict": "on"
    }
   },
   {
    "name": "holding, drifting up",
-   "why": "Every 3 days, up 0.3 each: 0.7 a week, over 0.4. 0.7 over the aim of 0 is 350 calories.",
+   "why": "Every 3 days, up 0.3 each: 0.7 a week, over 0.4.",
    "since": "2026-11-02",
    "direction": "hold",
    "weight_lb": 200,
@@ -399,13 +393,12 @@
    ],
    "expected": {
     "lb_week": 0.7,
-    "verdict": "above",
-    "calories_day": -350
+    "verdict": "above"
    }
   },
   {
    "name": "an advanced lifter's gain is judged sooner",
-   "why": "0.84 a week is fine for most at 200 (up to 1) and too fast when advanced (up to 0.7). 0.34 over the aim is 170 calories, 150 to the nearest 50.",
+   "why": "0.84 a week is fine for most at 200 (up to 1) and too fast when advanced (up to 0.7).",
    "since": "2026-11-02",
    "direction": "gain",
    "weight_lb": 200,
@@ -434,8 +427,7 @@
    ],
    "expected": {
     "lb_week": 0.8,
-    "verdict": "above",
-    "calories_day": -150
+    "verdict": "above"
    }
   },
   {
@@ -493,8 +485,7 @@
    ],
    "expected": {
     "lb_week": 0,
-    "verdict": "on",
-    "calories_day": 0
+    "verdict": "on"
    }
   },
   {

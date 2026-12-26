@@ -40,7 +40,7 @@ extension AppTabs {
         case .bringUp(let id): sheet = .bringUp(id)
         case .maxDay: sheet = .maxDay
         case .startMaxDay: workout = MaxDayRun.current().map { log.startMaxDay($0) }
-        case .weight(let isOff): sheet = .weight(isOff ? .fix : .pick)
+        case .weight: sheet = .weight
         case .wayBack(let id): sheet = .wayBack(id)
         case .ownSets(let find): sheet = .ownSets(find)
         case .maxSteps(let steps): sheet = .maxSteps(steps)

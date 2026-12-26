@@ -3,8 +3,7 @@ import Foundation
 import SwiftData
 import Training
 
-/// Answering the coach's read: take the fix, turn it down, say the weight
-/// loss is meant, or undo a fix taken. Each writes to the phone at once.
+/// Answering the coach's read: take the fix, turn it down, or undo a fix taken. Each writes to the phone at once.
 extension ProgramBook {
     /// Makes the fix's change, from this week's next workout on. False when
     /// the program has moved on and the change no longer fits it: the week
@@ -19,10 +18,6 @@ extension ProgramBook {
             return false
         }
         var memory = CoachMemory.read(defaults)
-        if advice.fix.step == .gainWeight {
-            memory.gainingAt = date
-            WeightGoal.start(.gain, in: context, defaults: defaults, at: date)
-        }
         memory.taken.append(
             .init(programID: program.id, week: review.week, at: date, advice: advice, entryIDs: entries.map(\.id)))
         memory.save(defaults)
@@ -38,13 +33,8 @@ extension ProgramBook {
         _ advice: CoachAdvice, from review: WeeklyCheckIn, defaults: UserDefaults = .standard, at date: Date = .now
     ) {
         var memory = CoachMemory.read(defaults)
-        if advice.answer.kind == .losingWeight {
-            memory.losingOnPurposeAt = date
-            WeightGoal.start(.lose, in: context, defaults: defaults, at: date)
-        } else {
-            let times = [.limit, .gap].contains(advice.answer.kind) ? CoachMemory.enough : 1
-            memory.turnedDown[CoachMemory.downKey(review.programID, advice.answer.key), default: 0] += times
-        }
+        let times = [.limit, .gap].contains(advice.answer.kind) ? CoachMemory.enough : 1
+        memory.turnedDown[CoachMemory.downKey(review.programID, advice.answer.key), default: 0] += times
         memory.save(defaults)
         answered(review, defaults: defaults, at: date)
         Diagnostics.note("coach fix turned down", area: "coach", ["kind": .name(advice.answer.kind.rawValue)])
@@ -69,10 +59,6 @@ extension ProgramBook {
         for entry in entries(of: taken) { undo(entry, at: date) }
         var memory = CoachMemory.read(defaults)
         memory.taken.removeAll { $0 == taken }
-        if taken.advice.fix.step == .gainWeight {
-            memory.gainingAt = nil
-            if WeightGoal.read(defaults)?.startedAt == taken.at { WeightGoal.end(defaults) }
-        }
         if case .sleepEarlier = taken.advice.fix.step { AppNotifications.dropBed() }
         memory.save(defaults)
         CheckInBuilder.setAnswered(false, programID: taken.programID, week: taken.week, defaults: defaults)

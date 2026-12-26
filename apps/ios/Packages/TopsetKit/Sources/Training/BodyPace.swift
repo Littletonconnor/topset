@@ -1,7 +1,7 @@
 // Body pace: how fast body weight is moving against the way the lifter wants
-// it to go, and how much to eat to get back. One weigh-in swings by a pound or
-// two of water, so the pace is a line through up to 4 weeks of them, and it is
-// only called off when it is off by more than those swings explain.
+// it to go. One weigh-in swings by a pound or two of water, so the pace is a
+// line through up to 4 weeks of them, and it is only called off when it is off
+// by more than those swings explain.
 // Ported from packages/training/src/bodyPace.ts.
 
 public enum BodyDirection: String, Codable, Hashable, Sendable, CaseIterable {
@@ -45,14 +45,10 @@ public struct BodyPace: Codable, Hashable, Sendable {
     /// Pounds a week, to a tenth.
     public var lbWeek: Double
     public var verdict: Verdict
-    /// What to add to a day's eating, or take off it when below zero, to get
-    /// back to the aim. Zero when on pace.
-    public var caloriesDay: Double
 
     enum CodingKeys: String, CodingKey {
         case lbWeek = "lb_week"
         case verdict
-        case caloriesDay = "calories_day"
     }
 
     /// How far back the line looks.
@@ -62,8 +58,6 @@ public struct BodyPace: Codable, Hashable, Sendable {
     /// Days the weigh-ins must span, and how many there must be.
     public static let minSpanDays = 14
     public static let minWeighIns = 5
-    /// A pound a week is about 500 calories a day.
-    private static let caloriesPerLbWeek = 500.0
 
     /// The pace since the lifter chose a direction on `since`. Nil until there
     /// are enough weigh-ins after the first week to tell. At most one entry a
@@ -76,25 +70,8 @@ public struct BodyPace: Codable, Hashable, Sendable {
             LocalDay.daysBetween(first.localDate, last) >= minSpanDays
         else { return nil }
         let line = Line(read, from: first.localDate)
-        let verdict = line.verdict(target)
         let size = (abs(line.perWeek) * 10).rounded(.toNearestOrAwayFromZero) / 10
-        return BodyPace(
-            lbWeek: line.perWeek < 0 && size > 0 ? -size : size, verdict: verdict,
-            caloriesDay: verdict == .on ? 0 : caloriesBack(target, line.perWeek))
-    }
-
-    /// To the nearest 50, from 100 to 500. A lifter already eating less to
-    /// lose weight is never told to take off more than 300.
-    private static func caloriesBack(_ target: BodyTarget, _ perWeek: Double) -> Double {
-        let offLb = target.aim - perWeek
-        let most = target.aim < 0 && offLb < 0 ? 300.0 : 500
-        return (offLb < 0 ? -1 : 1) * calories(offLb: abs(offLb), most: most)
-    }
-
-    /// A day's eating that moves the pace by `offLb` a week: to the nearest 50, from 100 to `most`.
-    public static func calories(offLb: Double, most: Double = 500) -> Double {
-        let size = (offLb * caloriesPerLbWeek / 50).rounded(.toNearestOrAwayFromZero) * 50
-        return min(most, max(100, size))
+        return BodyPace(lbWeek: line.perWeek < 0 && size > 0 ? -size : size, verdict: line.verdict(target))
     }
 }
 

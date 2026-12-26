@@ -88,18 +88,6 @@ extension CheckInBuilder {
                     start: morning(7 * ago + 6) ?? read.lastDay, amount: own.map(\.amount).reduce(0, +))
             }
         }
-        proof.trail = trail(before: read.end)
         return proof
-    }
-
-    /// The last four weeks' weigh-ins against the slow gain that builds muscle.
-    private func trail(before end: Date) -> WeightTrailRead? {
-        let start = end.addingTimeInterval(-Double(BodyTrend.changeDays) * 86_400)
-        let days = BodyQuery.weighIns(since: start, before: end, in: context)
-        guard let first = days.last else { return nil }
-        let goal = WeightGoal(
-            .gain, startLb: first.value, advanced: BlockReviewer(context: context).lifter()?.experience == .advanced,
-            at: start)
-        return WeightTrailRead(goal, days: days, at: end)
     }
 }

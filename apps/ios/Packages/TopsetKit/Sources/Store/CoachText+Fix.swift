@@ -31,12 +31,6 @@ extension CoachText {
                 String(localized: "Make next week lighter"),
                 String(localized: "Up to 3 fewer sets a lift, lighter weights")
             )
-        case .gainWeight:
-            let (from, to) = (advice.answer.from ?? 0, advice.answer.to ?? 0)
-            return (
-                String(localized: "About \(Int(BodyPace.calories(offLb: to - from))) calories more a day"),
-                String(localized: "Aim to gain \(BodyText.text(.bodyweightLb, to)) a week")
-            )
         case .sleepEarlier(let bedtime): return (inBed(bedtime), earlier(bedtime))
         case .fewerLegSets(let count):
             let days = fix.days.map(\.name).formatted(.list(type: .and))
@@ -60,7 +54,6 @@ extension CoachText {
         case .restLonger:
             return advice.fix.changes.isEmpty ? String(localized: "Got it") : String(localized: "Rest longer")
         case .lighterWeek: return String(localized: "Make it lighter")
-        case .gainWeight: return String(localized: "Set this goal")
         case .sleepEarlier(let bedtime): return String(localized: "Remind me at \(clock(bedtime.reminder))")
         case .fewerLegSets: return String(localized: "Change this week")
         }
@@ -70,7 +63,6 @@ extension CoachText {
     public static func decline(_ answer: CoachAnswer) -> String {
         switch answer.kind {
         case .limit: String(localized: "Keep \(lift(answer))")
-        case .losingWeight: String(localized: "I’m losing on purpose")
         case .missed, .gap, .stoppingEarly, .shortRest, .shortSleep, .moreCardio, .tired, .moreSets, .newLift:
             String(localized: "Not now")
         }
@@ -91,7 +83,7 @@ extension CoachText {
             case .pushHarder: String(localized: "Stop with 1–2 reps left")
             case .restLonger(let seconds): String(localized: "Rest \(PlanText.rest(seconds)) between sets")
             case .lighterWeek: String(localized: "Next week runs lighter")
-            case .gainWeight, .sleepEarlier: fix(advice).title
+            case .sleepEarlier: fix(advice).title
             case .fewerLegSets(let count): String(localized: "\(sets(count)) of each leg lift this week")
             }
         guard let proof = advice.proof else { return (title, nil) }

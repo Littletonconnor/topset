@@ -28,8 +28,7 @@ struct WeightGoalTests {
 
     private static func read(_ way: BodyDirection, weekly: Double, count: Int = 28) -> WeightTrailRead {
         WeightTrailRead(
-            WeightGoal(way, startLb: 200, advanced: false, at: start), days: days(count, weekly: weekly),
-            at: day(count - 1))
+            WeightGoal(way, startLb: 200, advanced: false, at: start), days: days(count, weekly: weekly))
     }
 
     private func freshDefaults() throws -> UserDefaults {
@@ -48,50 +47,34 @@ struct WeightGoalTests {
         #expect(WeightGoal.choices(birthYear: nil, at: Self.start) == [.gain, .hold, .lose])
     }
 
-    @Test("on pace, each week's average is on the trail and Today stays quiet")
+    @Test("on pace, each week's average is on the line")
     func onPace() {
         let read = Self.read(.gain, weekly: 0.5)
         #expect(read.weeks.count == 4)
         #expect(read.isOnTrail)
-        #expect(!read.isOff)
-        #expect(!read.asks(at: Self.day(27)))
         #expect(abs(read.flagLb - 206) < 0.01)
         let words = WeightGoalText.progress(read)
         #expect(words.lead == "Up 0.5 lb a week, right on pace.")
         #expect(words.detail == "Your goal is 206 lb.")
     }
 
-    @Test("gaining too fast gets one fix, and either answer quiets it")
-    func tooFast() throws {
-        let read = Self.read(.gain, weekly: 1.4)
-        #expect(read.asks(at: Self.day(27)))
-        #expect(WeightGoalText.off(read) == "You’re gaining too fast")
-        #expect(WeightGoalText.proof(read) == "Up 1.4 lb a week for 3 weeks")
-        #expect(WeightGoalText.fix(read).title == "Eat about 450 calories less a day")
-        #expect(WeightGoalText.fix(read).detail == "Aim to gain 0.5 lb a week")
-
-        let defaults = try freshDefaults()
-        read.goal.save(defaults)
-        WeightGoal.answer(isHappy: false, defaults: defaults, at: Self.day(27))
-        let answered = try #require(WeightGoal.read(defaults))
-        #expect(answered.isQuiet(at: Self.day(40)))
-        #expect(!answered.isQuiet(at: Self.day(41)))
-        WeightGoal.answer(isHappy: true, defaults: defaults, at: Self.day(41))
-        #expect(try #require(WeightGoal.read(defaults)).isQuiet(at: Self.day(80)))
+    @Test(
+        "off the pace, it says how fast and where the goal is, and nothing about what to do",
+        arguments: [
+            (BodyDirection.gain, 1.4, "Up 1.4 lb a week."), (.hold, -1, "Down 1 lb a week."),
+            (.lose, 0, "Holding steady."),
+        ])
+    func off(way: BodyDirection, weekly: Double, lead: String) {
+        let words = WeightGoalText.progress(Self.read(way, weekly: weekly))
+        #expect(words.lead == lead)
+        #expect(words.detail.hasPrefix("Your goal is "))
     }
 
     @Test("a week in, the pace is still to come")
     func early() {
         let read = Self.read(.lose, weekly: -4, count: 10)
         #expect(read.pace == nil)
-        #expect(!read.isOff)
         #expect(WeightGoalText.progress(read).detail.hasPrefix("Weigh in a few mornings a week"))
-    }
-
-    @Test("weigh-ins that stopped say nothing about eating now")
-    func stale() {
-        let goal = WeightGoal(.gain, startLb: 200, advanced: false, at: Self.start)
-        #expect(!WeightTrailRead(goal, days: Self.days(28, weekly: 1.4), at: Self.day(45)).isOff)
     }
 
     @Test("a first week's water moves the trail, not the verdict")
@@ -99,33 +82,16 @@ struct WeightGoalTests {
         var days = Self.days(28, from: 196, weekly: -1.2)
         for index in 0..<7 { days[index].value = 200 - Double(index) * 0.5 }
         let goal = WeightGoal(.lose, startLb: 200, advanced: false, at: Self.start)
-        let read = WeightTrailRead(goal, days: days, at: Self.day(27))
+        let read = WeightTrailRead(goal, days: days)
         #expect(read.isOnTrail)
         #expect(read.pace?.verdict == .on)
         #expect(read.line(0) < 197)
-    }
-
-    @Test(
-        "each way off the pace has its own words",
-        arguments: [
-            (BodyDirection.gain, -0.7, "You’re losing weight", "more"), (.gain, 0, "You’re not gaining yet", "more"),
-            (.hold, 1, "Your weight is going up", "less"), (.hold, -1, "Your weight is dropping", "more"),
-            (.lose, -3, "You’re losing too fast", "more"), (.lose, -0.3, "You’re losing slowly", "less"),
-            (.lose, 0, "You’re not losing yet", "less"),
-        ])
-    func words(way: BodyDirection, weekly: Double, title: String, fix: String) {
-        let read = Self.read(way, weekly: weekly)
-        #expect(read.isOff)
-        #expect(WeightGoalText.off(read) == title)
-        #expect(WeightGoalText.fix(read).title.hasSuffix("calories \(fix) a day"))
-        #expect(!WeightGoalText.lead(read).contains("0 lb a week"))
     }
 
     @Test("twelve weeks on, it says what changed and asks what's next")
     func done() {
         let read = Self.read(.gain, weekly: 0.5, count: 90)
         #expect(read.goal.isDone(at: Self.day(89)))
-        #expect(read.asks(at: Self.day(89)))
         #expect(read.weeks.count == 12)
         #expect(WeightGoalText.done(read).title.hasPrefix("You gained 5."))
     }
@@ -144,5 +110,12 @@ struct WeightGoalTests {
         let goal = try #require(WeightGoal.start(.gain, in: context, defaults: defaults, at: Self.day(10)))
         #expect(goal.startLb == 180)
         #expect(WeightAsk.read(context, defaults: defaults, at: Self.day(11)) == nil)
+        // Off its pace, Today stays quiet until the twelve weeks are over.
+        for index in 11..<40 {
+            BodyLog(context: context).record(.bodyweightLb, value: 180 + Double(index - 10), at: Self.day(index))
+        }
+        #expect(WeightAsk.read(context, defaults: defaults, at: Self.day(40)) == nil)
+        let read = try #require(WeightTrailRead.current(in: context, defaults: defaults, at: Self.day(95)))
+        #expect(WeightAsk.read(context, defaults: defaults, at: Self.day(95)) == .done(read))
     }
 }

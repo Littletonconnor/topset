@@ -68,7 +68,7 @@ public struct OwnSets: Codable, Hashable, Sendable {
     /// Nil until one lift has been trained through two different numbers of sets.
     /// - Parameters:
     ///   - weeks: every finished week, oldest first, without lighter ones.
-    ///   - weighIns: a stretch in which body weight fell quickly is left out, because food explains it.
+    ///   - weighIns: a stretch in which body weight fell quickly is left out, because the lost weight explains it.
     public static func read(
         _ group: MuscleGroup, weeks: [Week], lifts: [Lift], weighIns: [BodyEntry] = []
     ) -> OwnSets? {

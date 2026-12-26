@@ -1,6 +1,6 @@
 // The coach's read of a finished week: the one thing holding the lifter back
 // most. It rules causes out in the order a coach does. A lift that a limit
-// points away from, a wanted muscle nothing trains, eating, effort, rest, sleep,
+// points away from, a wanted muscle nothing trains, effort, rest, sleep,
 // cardio and tiredness all come before more sets, because extra sets fix none of them.
 // Then comes a job no lift does, first of all for a muscle to bring up.
 // Answers carry ids and numbers, never words. Worked in the same order in Swift.
@@ -17,8 +17,6 @@ import { median } from "./progression/effortRoom.ts";
 
 /** Weight falling this share of body weight over 4 weeks is too fast to build muscle on. */
 export const FALLING_SHARE = 0.01;
-/** Gaining this share of body weight a week builds muscle with little fat. */
-export const GAIN_SHARE = 0.0025;
 /** Rated sets, or rests, needed before either is judged. */
 export const MIN_READS = 4;
 /** A set at this RPE or under stopped with 4 or more reps left. */
@@ -34,20 +32,10 @@ export const MOST_ADDED = 4;
 export const NEW_LIFT_WEEKS = 5;
 
 /** Weight falling on a lifter who wants muscle and didn't mean to lose it. */
-function underfed(input: CoachInput): boolean {
+function dropping(input: CoachInput): boolean {
   const { weight } = input;
   const wants = input.goal === "muscle" && !input.losing_on_purpose;
   return wants && weight !== null && weight.change_lb <= -FALLING_SHARE * weight.now_lb;
-}
-
-function eating(input: CoachInput, stuck: readonly StuckGroup[]): Draft[] {
-  const [first] = stuck;
-  if (first === undefined || input.weight === null || !underfed(input)) {
-    return [];
-  }
-  const gain = Math.max(0.5, Math.round(input.weight.now_lb * GAIN_SHARE * 2) / 2);
-  const from = tenth(input.weight.change_lb / 4);
-  return [{ kind: "losing_weight", key: "losing_weight", ...about(first.lead), from, to: gain }];
 }
 
 function effort(stuck: readonly StuckGroup[]): Draft[] {
@@ -110,11 +98,11 @@ function leftOf(lifts: readonly CoachLift[]): number | null {
 function weightCleared(input: CoachInput): number | null {
   const { weight } = input;
   const slow = weight !== null && weight.change_lb / 4 > -FALLING_SHARE * weight.now_lb;
-  return input.goal === "muscle" && !underfed(input) && slow ? tenth(weight.change_lb / 4) : null;
+  return input.goal === "muscle" && !dropping(input) && slow ? tenth(weight.change_lb / 4) : null;
 }
 
 /** Answers about the lifter's days rather than one muscle, so every lift's sets count. */
-const WHOLE: ReadonlySet<CoachAnswer["kind"]> = new Set(["losing_weight", "short_sleep", "more_cardio"]);
+const WHOLE: ReadonlySet<CoachAnswer["kind"]> = new Set(["short_sleep", "more_cardio"]);
 
 export function cleared(input: CoachInput, answer: Pick<Draft, "kind" | "group" | "exercise_id"> | null): CoachCleared {
   const group = answer === null || WHOLE.has(answer.kind) ? null : (answer.group ?? null);
@@ -138,8 +126,8 @@ function tenth(value: number): number {
 /** Every cause found, the first one the answer. The caller moves to the next when it has no fix to offer. */
 export function coachRead(input: CoachInput): readonly CoachAnswer[] {
   const stuck = stuckGroups(input);
-  // Less food means less to build with: holding steady is the win, so extra work waits.
-  const cutting = input.losing_on_purpose || underfed(input);
+  // Muscle is hard to build while weight drops: holding steady is the win, so extra work waits.
+  const cutting = input.losing_on_purpose || dropping(input);
   const drafts: Draft[] = [
     ...input.limits.map((l): Draft => ({
       kind: "limit",
@@ -150,7 +138,6 @@ export function coachRead(input: CoachInput): readonly CoachAnswer[] {
     })),
     ...input.missed.map((muscle): Draft => ({ kind: "missed", key: `missed:${muscle}`, muscle })),
     ...(cutting ? [] : gaps(input, true)),
-    ...eating(input, stuck),
     ...effort(stuck),
     ...rest(stuck),
     ...shortSleep(input),

@@ -41,10 +41,9 @@ struct WeekPlanScreen: View {
             }
             let muscles = muscles
             if !muscles.isEmpty {
+                let most = MuscleSleeves.most(muscles)
                 Section {
-                    ForEach(muscles) {
-                        MuscleSleeve($0, most: MuscleSleeves.most(muscles)).listRowBackground(Palette.surface1)
-                    }
+                    ForEach(muscles) { MuscleSleeve($0, most: most).listRowBackground(Palette.surface1) }
                 } header: {
                     InfoHeader("Sets per muscle", topic: .weeklySets)
                 }

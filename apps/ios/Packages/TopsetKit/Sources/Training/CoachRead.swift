@@ -1,6 +1,6 @@
 // The coach's read of a finished week: the one thing holding the lifter back
 // most. It rules causes out in the order a coach does. A lift that a limit
-// points away from, a wanted muscle nothing trains, eating, effort, rest, sleep,
+// points away from, a wanted muscle nothing trains, effort, rest, sleep,
 // cardio and tiredness all come before more sets, because extra sets fix none of them.
 // Then comes a job no lift does, first of all for a muscle to bring up.
 // Ported from packages/training/src/coachRead.ts; both run coach-read.json.
@@ -8,8 +8,6 @@
 public struct CoachRead: Sendable {
     /// Weight falling this share of body weight over 4 weeks is too fast to build muscle on.
     static let fallingShare = 0.01
-    /// Gaining this share of body weight a week builds muscle with little fat.
-    static let gainShare = 0.0025
     /// Rated sets, or rests, needed before either is judged.
     static let minReads = 4
     /// A set at this RPE or under stopped with 4 or more reps left.
@@ -62,11 +60,11 @@ public struct CoachRead: Sendable {
             answer.muscle = muscle
             return answer
         }
-        // Less food means less to build with: holding steady is the win, so extra work waits.
-        let cutting = input.losingOnPurpose || underfed
+        // Muscle is hard to build while weight drops: holding steady is the win, so extra work waits.
+        let cutting = input.losingOnPurpose || isDropping
         let first = limits + missed + (cutting ? [] : gaps(focused: true))
         let habits = shortSleep + (cutting ? [] : moreCardio)
-        return first + eating + effort + rest + habits + tired + (cutting ? [] : work + gaps(focused: false))
+        return first + effort + rest + habits + tired + (cutting ? [] : work + gaps(focused: false))
     }
 
     /// Every muscle that is stuck, the ones to bring up first, then the furthest under its range.
@@ -91,19 +89,9 @@ public struct CoachRead: Sendable {
     }
 
     /// Weight falling on a lifter who wants muscle and didn't mean to lose it.
-    private var underfed: Bool {
+    private var isDropping: Bool {
         guard input.goal == .muscle, !input.losingOnPurpose, let weight = input.weight else { return false }
         return weight.changeLb <= -Self.fallingShare * weight.nowLb
-    }
-
-    private var eating: [CoachAnswer] {
-        guard underfed, let first = stuck.first, let weight = input.weight else { return [] }
-        let gain = Swift.max(0.5, roundHalfUp(weight.nowLb * Self.gainShare * 2) / 2)
-        return [
-            CoachAnswer(
-                kind: .losingWeight, key: "losing_weight", about: first.lead, from: Self.tenth(weight.changeLb / 4),
-                to: gain)
-        ]
     }
 
     private var effort: [CoachAnswer] {
@@ -170,7 +158,7 @@ public struct CoachRead: Sendable {
     /// What is fine beside this answer, or beside none.
     func cleared(for answer: CoachAnswer?) -> CoachAnswer.Cleared {
         // An answer about the lifter's days rather than one muscle, so every lift's sets count.
-        let isWhole = answer.map { [.losingWeight, .shortSleep, .moreCardio].contains($0.kind) } ?? true
+        let isWhole = answer.map { [.shortSleep, .moreCardio].contains($0.kind) } ?? true
         let group = isWhole ? nil : answer?.group
         let rpes = input.lifts.filter { group == nil || $0.group == group }.flatMap(\.rpes)
         let left = roundHalfUp(10 - Pace.median(rpes))
@@ -180,7 +168,7 @@ public struct CoachRead: Sendable {
         return CoachAnswer.Cleared(
             left: rpes.count >= Self.minReads && left <= Self.hardLeft ? left : nil,
             restS: taken.flatMap { $0 >= Self.shortRest ? $0 : nil },
-            weightLbWeek: input.goal == .muscle && !underfed ? steady.map(Self.tenth) : nil,
+            weightLbWeek: input.goal == .muscle && !isDropping ? steady.map(Self.tenth) : nil,
             sleepMin: CoachSleep(input).flatMap { $0.shortWeeks == 0 ? $0.recent : nil },
             cardio: CoachCardio(input).flatMap { $0.isFine ? $0.recent : nil })
     }
