@@ -97,7 +97,7 @@ public struct WeekStacks: View {
                 Canvas { context, _ in
                     StackPainter(
                         shape: shape, done: pegs.map(\.lifts), easy: [], isAhead: false,
-                        ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }),
+                        ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }), hasWords: true,
                         gone: Dictionary(uniqueKeysWithValues: pegs.indices.map { ($0 + 1, pegs[$0].gone) }),
                         light: light
                     )
@@ -132,12 +132,9 @@ public struct WeekStacks: View {
             if let tag = peg.tag {
                 Text(verbatim: tag)
                     .font(.topsetLabel)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(light.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .padding(.horizontal, 4)
-                    // Words alone were lost where the sun or a pin stood behind them.
-                    .background(light.ground, in: .capsule)
                     .frame(width: max(shape.column - 2, 0))
                     .position(x: shape.across(index + 1), y: shape.tagHeight(over: peg.height))
             }
