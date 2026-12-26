@@ -1,4 +1,3 @@
-import DesignSystem
 import SwiftUI
 
 /// The one card at the foot of a picture that fills the screen, such as the
@@ -56,7 +55,7 @@ struct PanelPlace: Equatable {
 }
 
 extension View {
-    func picturePanel(covered: Binding<CGFloat>, @ViewBuilder panel: @escaping () -> some View) -> some View {
+    public func picturePanel(covered: Binding<CGFloat>, @ViewBuilder panel: @escaping () -> some View) -> some View {
         modifier(PicturePanel(covered: covered, panel: panel))
     }
 }

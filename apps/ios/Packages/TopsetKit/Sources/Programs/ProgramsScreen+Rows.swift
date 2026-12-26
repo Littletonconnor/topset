@@ -38,12 +38,23 @@ extension ProgramsScreen {
         return proposals.filter { $0.isPending(now: now) }
     }
 
-    /// Cardio: the last two kinds in one tap, and every kind behind All cardio.
+    /// Changes when a workout is saved or edited, or the day turns. Plain
+    /// numbers and ids, so comparing it on each draw formats nothing.
+    private var cardioMark: CardioTargetSection.Mark {
+        .init(
+            workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
+            today: Calendar.current.startOfDay(for: .now))
+    }
+
+    /// Cardio: a weekly target, the last two kinds in one tap, and every kind behind All cardio.
     var cardio: some View {
         TitledListSection("Cardio") {
             Button("All cardio") { onRoute(.trackRun) }
         } content: {
-            CardioTiles { onRoute(.startCardio($0)) }
+            VStack(spacing: Space.s3) {
+                CardioTargetSection(mark: cardioMark) { path.append(ProgramsPath.cardioTarget) }
+                CardioTiles { onRoute(.startCardio($0)) }
+            }
         }
     }
 

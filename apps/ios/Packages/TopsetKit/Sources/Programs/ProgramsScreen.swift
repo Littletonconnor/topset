@@ -17,7 +17,7 @@ public struct ProgramsScreen: View {
     @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
     /// The last two weeks' workouts: enough to tell which days of this program week are done.
-    @Query private var recent: [Workout]
+    @Query var recent: [Workout]
     @Query(WorkoutQuery.inProgress()) var running: [Workout]
     /// The hero card's next day, worked out when the workouts or the program change, never in `body`.
     @State private var cardNext: ProgramCard.Next?
@@ -29,7 +29,7 @@ public struct ProgramsScreen: View {
     @Binding var newProgram: ProgramStart?
     /// A week of the running program to open, from Today or a notification; cleared once it is open.
     @Binding private var openWeek: Int?
-    @State private var path = NavigationPath()
+    @State var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
     @State var copying: Program?
     @State var runningAgain: Program?
@@ -146,6 +146,7 @@ public struct ProgramsScreen: View {
         case "ready": newProgram = .readyMade
         case "library": path.append(ProgramsPath.library)
         case "together": path.append(ProgramsPath.together)
+        case "cardio-target": path.append(ProgramsPath.cardioTarget)
         case "changelog": path.append(ProgramsPath.changeLog)
         default: break
         }
