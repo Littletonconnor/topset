@@ -49,4 +49,17 @@ extension PlanDraft {
         default: Weekday.allCases
         }
     }
+
+    /// Day names for a split of n days.
+    static func splitNames(_ count: Int) -> [String] {
+        switch count {
+        case 1: ["Full Body"]
+        case 2: ["Full Body A", "Full Body B"]
+        case 3: ["Full Body A", "Full Body B", "Full Body C"]
+        case 4: ["Upper A", "Lower A", "Upper B", "Lower B"]
+        case 5: ["Push", "Pull", "Legs", "Upper", "Lower"]
+        case 6: ["Push A", "Pull A", "Legs A", "Push B", "Pull B", "Legs B"]
+        default: ["Push A", "Pull A", "Legs A", "Push B", "Pull B", "Legs B", "Arms"]
+        }
+    }
 }

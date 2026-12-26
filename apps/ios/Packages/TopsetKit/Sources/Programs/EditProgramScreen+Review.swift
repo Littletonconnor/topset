@@ -57,6 +57,6 @@ extension EditProgramScreen {
         if case .proposal(let proposal) = subject {
             ProgramBook(context: context).reject(proposal)
         }
-        dismiss()
+        finish()
     }
 }

@@ -41,6 +41,7 @@ struct GoalSheet: View {
                 }
         }
         .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(goal != suggestion.current ?? suggestion.suggested)
     }
 
     private var form: some View {

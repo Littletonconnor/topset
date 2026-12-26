@@ -24,6 +24,8 @@ struct DayEditorScreen: View {
     @State private var adjusting: Prescription?
     @State private var supersetting: Prescription?
     @State private var adding = false
+    /// An empty day opened on its exercises once; closing them leaves the day as it is.
+    @State private var hasOpened = false
     @State private var reordering = false
     @State private var held = 0
     /// Delete was picked from the ⋯, so the options sheet opens on its question.
@@ -59,6 +61,7 @@ struct DayEditorScreen: View {
             }
         }
         .cue(.lightTap, trigger: held)
+        .onAppear(perform: openIfEmpty)
         .sheet(item: $editing) { prescription in
             SlotEditorSheet(prescription: prescription, dayName: day.name) { draft.update($0) }
         }
@@ -173,6 +176,12 @@ struct DayEditorScreen: View {
 
 /// An exercise's ⋯ and the sheet a press and hold opens.
 extension DayEditorScreen {
+    /// A day with nothing in it is opened to add exercises.
+    fileprivate func openIfEmpty() {
+        if !hasOpened, draft.day(dayKey)?.prescriptions.isEmpty == true { adding = true }
+        hasOpened = true
+    }
+
     fileprivate func menu(_ prescription: Prescription, in day: ProgramDay) -> some View {
         let joins = prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty
         let superset = prescription.superset != nil ? "Edit superset" : "Superset with…"

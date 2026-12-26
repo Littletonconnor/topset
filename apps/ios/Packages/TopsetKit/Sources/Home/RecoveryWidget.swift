@@ -107,7 +107,7 @@ struct GoalWidget: View {
         ) {
             if let goal {
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    Text(verbatim: Self.title(goal)).font(.topsetHeadline).lineLimit(1)
+                    Text(verbatim: Self.title(goal)).font(.topsetHeadline).maxLines(1)
                     GeometryReader { proxy in
                         let share = min(1, (goal.currentLb ?? 0) / max(goal.targetLb, 1))
                         ZStack(alignment: .leading) {
