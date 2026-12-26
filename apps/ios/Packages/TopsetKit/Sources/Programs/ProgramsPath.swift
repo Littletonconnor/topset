@@ -18,4 +18,6 @@ struct OpenedWeek: Hashable {
 enum ProgramsPath: Hashable {
     case library
     case changeLog
+    /// The running program's week with the friends on it.
+    case together
 }
