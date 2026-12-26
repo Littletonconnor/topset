@@ -30,6 +30,11 @@ named, or tell any thread.
 
 ### Design picks
 
+- [ ] 🙋 **How should friends on the same program see each other's week?**
+      (since 26 Dec; thread "Design training a program with friends";
+      [Friends page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-friends),
+      boards TF). A · A pin each, with a named plate for every workout
+      (recommended), or B · Faces on your days. The link is the same in both.
 - [ ] 🙋 **Look over the new Home on your phone** (since 16 Dec; thread
       "Redesign the Home page"; [Home page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-home10)).
       You picked A · Summary with a week calendar on top; it is built per
