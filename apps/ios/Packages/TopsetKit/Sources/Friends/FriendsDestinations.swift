@@ -41,12 +41,15 @@ struct FriendWorkoutsRoute: Hashable {
     let friendID: String
 }
 
-/// What a friend's page pushes about their lifts and workouts, for every stack that shows the page.
+/// A friend's page and what it pushes about their lifts and workouts, for every stack that opens one.
 struct FriendPageDestinations: ViewModifier {
+    let sync: SyncService
+
     @Environment(\.friendLiftLink) private var lift
 
     func body(content: Content) -> some View {
         content
+            .navigationDestination(for: FriendPageRoute.self) { FriendPageScreen(friendID: $0.friendID, sync: sync) }
             .navigationDestination(for: FriendWorkoutRoute.self) { FriendWorkoutScreen(workout: $0.workout) }
             .navigationDestination(for: FriendWorkoutsRoute.self) { FriendWorkoutsScreen(friendID: $0.friendID) }
             .navigationDestination(for: FriendLiftsRoute.self) { FriendLiftsScreen(friendID: $0.friendID) }
@@ -68,10 +71,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendsScreenRoute.self) { _ in FriendsScreen(sync: sync, onSignIn: onSignIn) }
             .navigationDestination(for: TrailRoute.self) { _ in TrailScreen(sync: sync, onStart: onTrackRun) }
             .navigationDestination(for: TogetherRoute.self) { _ in TogetherScreen(sync: sync, onStart: onStartDay) }
-            .navigationDestination(for: FriendPageRoute.self) { route in
-                FriendPageScreen(friendID: route.friendID, sync: sync)
-            }
-            .modifier(FriendPageDestinations())
+            .modifier(FriendPageDestinations(sync: sync))
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(
                     raceID: route.raceID, sync: sync, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout)

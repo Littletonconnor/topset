@@ -59,7 +59,7 @@ public struct AddFriendsSheet: View {
             .background(Palette.bg)
             .navigationTitle(friends.isEmpty ? "Add friends" : "Friends")
             .navigationBarTitleDisplayMode(.inline)
-            .modifier(FriendPageDestinations())
+            .modifier(FriendPageDestinations(sync: sync))
             .toolbar { toolbar }
             .confirmationDialog("Make a new link?", isPresented: $asking, titleVisibility: .visible) {
                 Button("Make a new link") { Task { failed = !(await sync.replaceFriendLink()) } }
@@ -91,9 +91,8 @@ public struct AddFriendsSheet: View {
         let colors = FriendsWeek.colors(states.first?.tab.people ?? [])
         return Section("Your friends") {
             ForEach(friends) { person in
-                NavigationLink {
-                    FriendPageScreen(friendID: person.athleteID, sync: sync)
-                } label: {
+                // By value, as the page's own links are: a link that holds its screen would stay on top of theirs.
+                NavigationLink(value: FriendPageRoute(friendID: person.athleteID)) {
                     FriendListRow(person: person, color: colors[person.athleteID])
                 }
             }
