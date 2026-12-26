@@ -22,8 +22,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # How many test bundles run at once, none of them in a booted simulator.
-        variant: [1, 2, 3]
+        # What the five bundles that fail without a booted simulator need.
+        variant: [why, beside, after]
     env:
       VARIANT: ${{ matrix.variant }}
       # The last commit whose build passed on main.
@@ -89,18 +89,71 @@ jobs:
             echo "MEASURE $1 exit $code in $((SECONDS - from))s: $(grep -E 'Test run with' "build/alone-$1.log" | cut -c1-120)"
           }
           export -f alone
+          needs="HomeTests AppFeatureTests HistoryTests OnboardingTests DesignSystemTests"
+          others() { echo StoreTests; ls "$PRODUCTS" | sed -n 's/[.]xctest$//p' | grep -vxE "StoreTests|${needs// /|}"; }
+          only=()
+          for bundle in $needs; do only+=("-only-testing:$bundle"); done
+          boot() {
+            local from=$SECONDS
+            xcrun simctl boot "$DEVICE"
+            xcrun simctl bootstatus "$DEVICE" -b > /dev/null
+            echo "MEASURE booted in $((SECONDS - from))s"
+          }
+          alone_all() {
+            local from=$SECONDS
+            others | xargs -P 2 -I{} bash -c 'alone {}'
+            echo "MEASURE the fourteen took $((SECONDS - from))s"
+          }
           echo "MEASURE tests start at $(date +%T)"
-          (
-            echo StoreTests
-            echo DesignSystemTests
-            echo HomeTests
-            ls "$PRODUCTS" | sed -n 's/[.]xctest$//p' | grep -vxE 'StoreTests|DesignSystemTests|HomeTests'
-          ) | xargs -P "$VARIANT" -I{} bash -c 'alone {}'
+          if [[ "$VARIANT" == why ]]; then
+            for bundle in $needs; do alone "$bundle"; done
+            sleep 20
+            for report in $(ls -t "$HOME"/Library/Logs/DiagnosticReports/*.ips | head -8); do
+              echo "=== $report"
+              python3 -c '
+          import json, sys
+          text = open(sys.argv[1]).read()
+          body = json.loads(text[text.index("\n") + 1:])
+          images = body.get("usedImages", [])
+          print(body.get("exception"), body.get("asi", ""))
+          for frame in body.get("lastExceptionBacktrace", [])[:30] + body["threads"][body.get("faultingThread", 0)].get("frames", [])[:45]:
+              image = images[frame["imageIndex"]].get("name", "?")
+              print("  ", image, frame.get("symbol", "?")[:150], frame.get("sourceFile", ""), frame.get("sourceLine", ""))
+          ' "$report"
+            done
+            grep -A2 '✘' build/alone-DesignSystemTests.log | grep differs | cut -c1-200
+            grep -vE 'CoreData' build/alone-HomeTests.log | tail -40 | cut -c1-300
+            grep -vE 'CoreData' build/alone-AppFeatureTests.log | tail -40 | cut -c1-300
+            for file in $(ls -rS Packages/TopsetKit/Tests/DesignSystemTests/Baselines/*.actual.png | head -6); do
+              echo "ios: baseline-begin $file"; base64 -b 76 -i "$file"; echo "ios: baseline-end $file"
+            done
+          else
+            if [[ "$VARIANT" == beside ]]; then alone_all & first=$!; boot; wait "$first"; else alone_all; boot; fi
+            echo "MEASURE ready for the five at $(date +%T)"
+            five() {
+              local from=$SECONDS code=0
+              rm -rf build/T.xcresult
+              xcodebuild test-without-building -quiet -workspace Topset.xcworkspace -scheme Topset \
+                -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE" -derivedDataPath build/DerivedData \
+                -resultBundlePath build/T.xcresult -enableCodeCoverage NO -parallel-testing-enabled NO \
+                "${only[@]}" "${settings[@]}" > build/five.log 2>&1 || code=$?
+              echo "MEASURE the five through xcodebuild exit $code in $((SECONDS - from))s"
+            }
+            spawned() {
+              local from=$SECONDS code
+              for bundle in $needs; do
+                code=0; from=$SECONDS
+                perl -e 'alarm 600; exec @ARGV' xcrun simctl spawn "$DEVICE" "$AGENT" -XCTest All "$PRODUCTS/$bundle.xctest" > "build/alone-$bundle.log" 2>&1 || code=$?
+                echo "MEASURE spawned $bundle exit $code in $((SECONDS - from))s: $(grep -E 'Test run with' "build/alone-$bundle.log" | cut -c1-120)"
+              done
+            }
+            if [[ "$VARIANT" == beside ]]; then five; spawned; else spawned; five; fi
+            tail -20 build/five.log | cut -c1-300
+          fi
           echo "MEASURE tests ended at $(date +%T)"
           for log in build/alone-*.log; do
             echo "=== $log"
-            grep -E '✘|rror:|Fatal' "$log" | cut -c1-420 | head -60
-            grep -q 'Test run with' "$log" || tail -15 "$log" | cut -c1-300
+            grep -E '✘|rror:|Fatal' "$log" | grep -v CoreData | cut -c1-420 | head -30
           done
           echo "=== busy"
           cat build/busy.log
