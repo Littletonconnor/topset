@@ -22,9 +22,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A simulator with its background jobs off, booted after the compile,
-        # beside it, and after a compile with optimization.
-        variant: [quiet, beside, optimized]
+        # Simulators booted after the compile, with ever fewer jobs: without the
+        # known background ones, with only the needed ones, and without a Home Screen.
+        variant: [quiet, bare, headless]
     env:
       VARIANT: ${{ matrix.variant }}
       # The last commit whose build passed on main.
@@ -33,7 +33,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - run: git checkout "$MEASURED"
+      - run: |
+          git checkout "$MEASURED"
+          git checkout f602803 -- $(git show --name-only --format= f602803)
       - run: |
           echo "DEVELOPER_DIR=/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@v6
@@ -70,14 +72,21 @@ jobs:
             for plist in "$root"/System/Library/LaunchDaemons/*.plist "$root"/System/Library/LaunchAgents/*.plist; do
               [[ -e "$plist" ]] || continue
               label=$(plutil -extract Label raw "$plist" 2>/dev/null) || continue
-              echo "LABEL $label"
+              case "$VARIANT" in
+                bare | headless)
+                  if [[ "$VARIANT" == headless && "$label" == com.apple.SpringBoard ]] || ! grep -qE '^com.apple.(SpringBoard|backboardd|runningboardd|cfprefsd.*|logd.*|syslogd|notifyd|trustd.*|securityd|lsd|containermanagerd.*|mobile.installd|fontservicesd|tccd|distnoted.*|FileCoordination|configd_sim|iokitsimd|mobilegestalt.xpc|nsurlsessiond|systemstatusd|UserEventAgent-System|pasteboard.pasted|usernotificationsd|pluginkit.pkd|TextInput.kbd|healthd|linkd|dt.*|diagnosticd|coreservices.useractivityd)$' <<<"$label"; then
+                    off+=("--disabledJob=$label")
+                  fi
+                  continue
+                  ;;
+              esac
               if grep -qiE 'apsd|chrono|siri|assistant|intelligence|mediaanalysis|photoanalysis|photolibrary|triald|suggest|spotlight|searchd|searchparty|duet|knowledge|biome|health|calendar|calaccess|contacts|news|weather|stock|podcast|music|itunes|appstore|storekit|amsaccounts|amsengagement|mobileassetd|softwareupdate|gamed|gamecenter|homed|familycircle|screentime|usagetracking|parsec|parsecd|proactive|generative|modelcatalog|modelmanager|translation|speech|voice|dictation|findmy|icloud|cloudd|bird|nanoregistry|passd|wallet|safari|webbookmark|maps|navd|geoanalytics|helpd|tipsd|remindd|reminder|sharingd|rapport|identityservices|imagent|facetime|callkit|telephony|companion|awdd|analytics|reportcrash|diagnosticextension|feedback|donotdisturb|focus|poster|wallpaper|liveactivit|storagekit' <<<"$label"; then
-                off+=("--disabled-job=$label")
+                off+=("--disabledJob=$label")
               fi
             done
             echo "MEASURE turning off ${#off[@]} jobs"
-            xcrun simctl boot "$id" "${off[@]}" || xcrun simctl boot "$id"
-            xcrun simctl bootstatus "$id" -b | stamp | tail -25
+            xcrun simctl boot "$id" "${off[@]}" || { echo "MEASURE the quiet boot was refused"; xcrun simctl boot "$id"; }
+            perl -e 'alarm 420; exec @ARGV' xcrun simctl bootstatus "$id" | stamp | tail -25
             echo "MEASURE booted $id in $((SECONDS - from))s at $(date +%T)"
           }
           if [[ "$VARIANT" == beside ]]; then boot > build/boot.log 2>&1 & booting=$!; fi
@@ -109,6 +118,7 @@ jobs:
               sample "$pid" 8 -mayDie -file "build/sample$n.txt" >/dev/null 2>&1
             done
           ) > build/sampler.log 2>&1 &
+          echo "MEASURE looking for the simulator at $(date +%T)"
           id=$(xcrun simctl list devices booted --json | jq -r '[.devices[][]][0].udid')
           for only in -only-testing:StoreTests -skip-testing:StoreTests; do
           rm -rf build/r.xcresult
@@ -124,16 +134,17 @@ jobs:
           tail -15 build/test.log | cut -c1-200
           grep -E '✘|failed|crash' build/test.log | cut -c1-300 | head -40
           echo "=== processor time used so far"
-          ps -Ao time,command | sort -r | grep -v '^ *0:0' | cut -c1-200 | head -45
+          ps -Ao time,rss,command | sort -r | sed -E 's|/private/var/run[^ ]*/Runtimes/iOS [^/]*/|SIM /|' | cut -c1-150 | head -45
           sysctl vm.swapusage
           done
           # Can a test bundle run without booting a simulator at all?
-          other=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries[] | select(.key | test("iOS")) ] | sort_by(.key) | last | .value | map(select(.name | test("^iPhone"))) | .[1].udid')
+          other=$id
+          xcrun simctl shutdown "$other"
           find build/DerivedData/Build/Products -maxdepth 2 -name '*.xctest' | head -30
           xcrun simctl help spawn
           agent="$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/xctest"
           products="$PWD/build/DerivedData/Build/Products/Debug-iphonesimulator"
-          for name in TrainingTests StoreTests; do
+          for name in TrainingTests StoreTests DesignSystemTests; do
             from=$SECONDS
             SIMCTL_CHILD_DYLD_FRAMEWORK_PATH="$products:$products/PackageFrameworks:$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks" \
             SIMCTL_CHILD_DYLD_LIBRARY_PATH="$products:$DEVELOPER_DIR/Platforms/iPhoneSimulator.platform/Developer/usr/lib" \
