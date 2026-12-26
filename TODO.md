@@ -50,6 +50,10 @@ named, or tell any thread.
       TestFlight build, log a set, finish a rest, beat a best and finish a
       workout, then try You › Sounds and haptics. Say which taps or notes
       feel off and they get retuned.
+- [ ] 🙋 **How to get ready for a max day** (since 26 Dec; thread "Design a
+      max day build-up"; [Train page](https://claude.ai/artifact/QqjKLdw2gqvCJnHsGu5Pbr#page-scr-programs)):
+      A · Your program builds to it (recommended), B · A six-week program, or
+      C · Test it today. Picking A also says yes to the training rules under it.
 
 ### Try on your phone
 
