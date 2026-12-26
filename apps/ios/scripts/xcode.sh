@@ -929,7 +929,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac
