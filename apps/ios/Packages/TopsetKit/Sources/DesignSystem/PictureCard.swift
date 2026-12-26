@@ -53,7 +53,8 @@ public struct PictureCard<Words: View, Picture: View>: View {
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
         .contentShape(.rect(cornerRadius: Radius.xl))
-        .accessibilityElement(children: .combine)
+        // The words are one element already; a button beside them stays its own.
+        .accessibilityElement(children: .contain)
     }
 }
 
