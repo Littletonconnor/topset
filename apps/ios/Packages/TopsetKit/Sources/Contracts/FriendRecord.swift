@@ -214,12 +214,15 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
     /// How much stronger everyone got on the lifts without levels; nil in a
     /// copy saved before the server sent them.
     public var gains: [StrengthBoardRecord]?
+    /// The reader's running program and the friends on it; nil with none.
+    public var together: ProgramTogetherRecord?
 
     public static let empty = FriendsTabRecord(people: [], latest: [], strength: [])
 
     public init(
         people: [FriendRecord], latest: [FriendWorkoutRecord], mine: [FriendWorkoutRecord]? = nil,
-        week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord], gains: [StrengthBoardRecord]? = nil
+        week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord], gains: [StrengthBoardRecord]? = nil,
+        together: ProgramTogetherRecord? = nil
     ) {
         self.people = people
         self.latest = latest
@@ -227,6 +230,7 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
         self.week = week
         self.strength = strength
         self.gains = gains
+        self.together = together
     }
 }
 

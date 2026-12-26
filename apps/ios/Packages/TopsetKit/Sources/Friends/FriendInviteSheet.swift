@@ -82,7 +82,9 @@ public struct FriendInviteSheet: View {
             PrimaryButton("Open Friends") { done() }
         case .found(let invite):
             message(
-                nil, title: "Add \(invite.displayName) as a friend?", detail: Self.detail(sharesWeights: sharesWeights))
+                nil, title: "Add \(invite.displayName) as a friend?",
+                detail:
+                    Self.detail(sharesWeights: FriendsState.nextFriendSeesWeights(states.first)))
             if failed {
                 Text("Couldn’t add them just now. Check your connection and try again.")
                     .font(.topsetFootnote)
@@ -109,13 +111,6 @@ public struct FriendInviteSheet: View {
                 detail: "Adding a friend needs a connection. Try again once you’re online.")
             PrimaryButton("Try again") { Task { await look() } }
         }
-    }
-
-    /// Whether the new friend will see this lifter's weights. Until the phone has read the switches it says
-    /// yes, because that is how a new account starts.
-    private var sharesWeights: Bool {
-        guard let state = states.first, let known = state.knownSharing else { return true }
-        return state.sharesWeightsOnAdding || (known.strength && known.weights)
     }
 
     static func detail(sharesWeights: Bool) -> String {

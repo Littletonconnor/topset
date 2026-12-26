@@ -10,6 +10,10 @@ public enum ProgramsRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
+    /// Sign in, from Train with a friend before there is an account.
+    case signIn
+    /// Send what just changed now: a friend may be about to open the program's link.
+    case sendNow
     /// Connect an AI, from Ask your AI before one is connected.
     case connectAI
     /// Start a workout from a program day.

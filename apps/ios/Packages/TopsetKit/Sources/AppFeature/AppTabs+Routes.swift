@@ -70,6 +70,8 @@ extension AppTabs {
         case .exercise(let id): sheet = .exercise(id)
         case .startDay(let day): workout = WorkoutLog(context: context).start(day, for: athlete)
         case .connectAI: sheet = .connectAI
+        case .signIn: sheet = .signIn
+        case .sendNow: sync.schedule(after: .zero)
         case .whatsNext(let review): sheet = .whatsNext(review)
         case .bringUp(let id): sheet = .bringUp(id)
         case .startWorkout: open(HomeRoute.startWorkout)

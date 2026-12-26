@@ -77,6 +77,16 @@ public enum ScreenTour {
         }
     }
 
+    /// What a program link finds when the tour opens one: `shared-program` a friend's to start,
+    /// `shared-program-dead` one no longer shared. Nil otherwise.
+    static var sharedProgram: SyncService.SharedProgramLookup? {
+        switch current {
+        case "shared-program": DemoFriends(now: .now).sharedProgram.map(SyncService.SharedProgramLookup.found)
+        case "shared-program-dead": .dead
+        default: nil
+        }
+    }
+
     /// The AI a `guide-draft` launch names, as the seeded lifters have none connected.
     public static var guideAI: String? { page(in: "guide") == "draft" ? "Claude" : nil }
 

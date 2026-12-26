@@ -80,6 +80,13 @@ public final class FriendsState {
     /// already there they are asked instead, because a yes shows those friends too.
     public var sharesWeightsOnAdding: Bool { !hasFriends && canTurnOnWeights }
 
+    /// Whether the next friend added will see the lifter's weights. Until the phone has read the switches it
+    /// is yes, because that is how a new account starts.
+    public static func nextFriendSeesWeights(_ state: FriendsState?) -> Bool {
+        guard let state, let known = state.knownSharing else { return true }
+        return state.sharesWeightsOnAdding || (known.strength && known.weights)
+    }
+
     private var canTurnOnWeights: Bool {
         guard !weightsAnswered, let known = knownSharing else { return false }
         return known.strength && !known.weights

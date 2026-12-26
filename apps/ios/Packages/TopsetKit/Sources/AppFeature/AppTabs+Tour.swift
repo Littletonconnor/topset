@@ -66,7 +66,9 @@ extension AppTabs {
         case "review":
             let drafts = Diagnostics.attempt { try context.fetch(ProgramQuery.pendingProposals()) }
             return (drafts?.first).map { .review($0.id) }
-        default: return screen.hasPrefix("friend-invite") ? .friendInvite("DEM0R1LEY1") : nil
+        default:
+            if screen.hasPrefix("shared-program") { return .sharedProgram("DEM0MAYA01") }
+            return screen.hasPrefix("friend-invite") ? .friendInvite("DEM0R1LEY1") : nil
         }
     }
 }
