@@ -15,7 +15,7 @@ final class LiveMonthTests: XCTestCase {
 
     @MainActor func testAMonth() throws {
         let phone = try XCTUnwrap(MonthPhone(), "Run it with scripts/xcode.sh month")
-        firstWeek(phone)
+        guard firstWeek(phone) else { return XCTFail("Setup never reached Today") }
         compare(phone)
         secondWeek(phone)
         compare(phone)
@@ -40,11 +40,11 @@ final class LiveMonthTests: XCTestCase {
 
     // MARK: The weeks
 
-    @MainActor private func firstWeek(_ phone: MonthPhone) {
+    @MainActor private func firstWeek(_ phone: MonthPhone) -> Bool {
         phone.signal = .good
         phone.go(to: 1, at: 17, 30)
         phone.launch(fresh: true)
-        signUp(phone)
+        guard signUp(phone) else { return false }
         phone.keepPage("today-first")
         train(phone, .init(leaveSets: 0), opening: true)
         phone.keepPage("today-after")
@@ -57,6 +57,7 @@ final class LiveMonthTests: XCTestCase {
         phone.day(5, at: 17) { train(phone, .init(leaveSets: 3)) }
         phone.day(6, at: 10, launching: false) {}
         phone.day(7, at: 11) { addRun(phone, miles: "4", time: "4000") }
+        return true
     }
 
     @MainActor private func secondWeek(_ phone: MonthPhone) {

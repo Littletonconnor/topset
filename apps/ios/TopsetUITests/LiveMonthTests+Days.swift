@@ -3,14 +3,17 @@ import XCTest
 /// What most days hold: signing up once, training when Today says so, looking
 /// at the other tabs, and answering what waits on the lifter.
 extension LiveMonthTests {
-    @MainActor func signUp(_ phone: MonthPhone) {
+    /// Signs in with an email code, answers setup and starts a program. False when it never reached Today.
+    @MainActor func signUp(_ phone: MonthPhone) -> Bool {
         phone.keep("welcome")
         phone.tap("Continue with email")
         phone.app.typeText("sam@example.com")
+        // iOS teaches sliding over the letters the first time its keyboard shows.
         phone.tap("Send code")
-        Launch.settle(2)
+        guard phone.waitFor("Enter the 6-digit code") else { return false }
+        Launch.settle(1.5)
         phone.app.typeText("123456")
-        Launch.settle(3)
+        guard phone.waitFor("About you") else { return false }
         phone.keep("about-you")
         phone.tap("Muscle")
         phone.tap("1–3 years", below: true)
@@ -23,7 +26,7 @@ extension LiveMonthTests {
         phone.tap("Start ")
         Launch.settle(2)
         phone.keep("program-started")
-        phone.tap("Today")
+        return phone.tap("Today")
     }
 
     /// Trains when Today has a workout for today; a rest day's "now" is left alone.

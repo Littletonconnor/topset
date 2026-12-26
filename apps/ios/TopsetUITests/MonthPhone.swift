@@ -148,6 +148,18 @@ final class MonthPhone {
         return false
     }
 
+    /// Waits for `words` to show; keeps a "missing" picture when they never do.
+    func waitFor(_ words: String, within seconds: Double = 25) -> Bool {
+        let end = Date().addingTimeInterval(seconds)
+        repeat {
+            if look().says(words) { return true }
+            Launch.settle(0.5)
+        } while Date() < end
+        log("NEVER SHOWED \(words)")
+        keep("missing-\(TourCamera.slug(words))")
+        return false
+    }
+
     func tap(at point: CGPoint) {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
     }

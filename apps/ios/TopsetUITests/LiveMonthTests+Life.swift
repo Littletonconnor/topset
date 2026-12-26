@@ -9,7 +9,8 @@ extension LiveMonthTests {
         phone.tap("Cardio", within: 3)
         Launch.settle(1)
         phone.tap("Add past cardio", below: true)
-        Launch.settle(1.2)
+        guard phone.waitFor("per mile", within: 8) else { return }
+        Launch.settle(1)
         phone.app.typeText(miles)
         if let field = phone.look().nodes.last(where: { $0.kind == .textField && $0.label.hasPrefix("Time") }) {
             phone.tap(at: field.point)
