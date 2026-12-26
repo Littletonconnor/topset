@@ -51,6 +51,7 @@ import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { readSources } from "./src/swiftSource.ts";
 import { checkSwiftExclusive } from "./src/swiftExclusive.ts";
+import { checkSwiftLinks } from "./src/swiftLinks.ts";
 import { checkSwiftHidden } from "./src/swiftHidden.ts";
 import { checkSwiftStyles } from "./src/swiftStyles.ts";
 import { checkSwiftSwitches } from "./src/swiftSwitches.ts";
@@ -122,6 +123,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftStyles(swiftSources),
   ...checkSwiftHidden(swiftSources),
   ...checkSwiftExclusive(swiftSources),
+  ...checkSwiftLinks(swiftSources),
   ...checkSwiftUnknown(swiftSources),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),

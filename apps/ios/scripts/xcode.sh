@@ -31,7 +31,8 @@
 #                                  menu (MenuPlacementTests), check Today's
 #                                  Start is in view (TodayStartTests) and
 #                                  History's search trades places with the tab
-#                                  bar (HistorySearchTests), log every kind of
+#                                  bar (HistorySearchTests), open a friend's
+#                                  lift (FriendPagesTests), log every kind of
 #                                  lift and end the app mid-set
 #                                  (LiveWorkoutJourneyTests), into build/journey;
 #                                  name classes to run those alone
@@ -830,7 +831,7 @@ PY
     ;;
   journey)
     status=0
-    tests="FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests FindProgramTests LiveWorkoutJourneyTests"
+    tests="FirstWeekJourneyTests MenuPlacementTests TodayStartTests HistorySearchTests FindProgramTests FriendPagesTests LiveWorkoutJourneyTests"
     if (($# > 1)); then tests="${*:2}"; fi
     ui_tests "$tests" journey || status=$?
     print_menus || echo "ios: could not print the menu screenshots into the log"
