@@ -46,6 +46,7 @@ import { openRepo } from "./src/repoFiles.ts";
 import { parsePackageSwift } from "./src/swiftPackage.ts";
 import { checkSwiftAccess } from "./src/swiftAccess.ts";
 import { checkSwiftCalls } from "./src/swiftCalls.ts";
+import { checkSwiftFonts } from "./src/swiftFonts.ts";
 import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
@@ -115,6 +116,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftAccess(swiftSources),
   ...checkSwiftSwitches(swiftSources),
   ...checkSwiftCalls(swiftSources),
+  ...checkSwiftFonts(swiftSources),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),
