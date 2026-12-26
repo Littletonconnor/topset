@@ -31,12 +31,15 @@ struct LiftMotionTests {
             let feet = DrawingFeet.height(of: drawing)
             let layout = LiftSceneLayout(
                 size: CGSize(width: width, height: size.height), across: size.across, tallest: size.lifter,
-                rise: motion.rise(feet: feet))
+                room: motion.room(feet: feet))
             let place = layout.place(feet: feet)
             #expect(place.height + layout.figure * motion.reach.minY >= 0, "\(drawing) goes over the top")
+            #expect(place.height + layout.figure * motion.reach.maxY <= size.height, "\(drawing) goes under the ground")
             #expect(place.width + layout.figure * motion.reach.maxX <= width, "\(drawing) goes past the edge")
             // Over the hills there are no words.
-            #expect(place.width + layout.figure * motion.reach.minX >= width * 0.4, "\(drawing) covers the name")
+            #expect(
+                place.width + layout.figure * motion.reach.minX >= width * LiftSceneLayout.words,
+                "\(drawing) covers the name")
         }
     }
 

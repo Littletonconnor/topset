@@ -63,7 +63,7 @@ extension ComponentGallery {
                 drawing: drawing, light: .day,
                 layout: LiftSceneLayout(
                     size: proxy.size, across: 0.5, share: 1,
-                    rise: motion.rise(feet: DrawingFeet.height(of: drawing))),
+                    room: motion.room(feet: DrawingFeet.height(of: drawing))),
                 lift: pose.map { (motion, $0) })
         }
     }
