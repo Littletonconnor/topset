@@ -12,6 +12,7 @@ extension LiveWorkoutScreen {
         let countsReps = tracking == nil || tracking == .weightReps || tracking == .reps
         return SetsSheet(
             exercise: exercise,
+            gym: Profile(context: context).gym,
             takesStyle: countsReps && exercise.superset == nil,
             warmsUp: Self.warmsUp(exercise),
             loadMode: exercise.canSwitchLoad ? exercise.loadMode : nil,

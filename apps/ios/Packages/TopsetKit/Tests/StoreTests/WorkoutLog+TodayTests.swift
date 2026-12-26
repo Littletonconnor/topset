@@ -52,7 +52,7 @@ struct WorkoutLogTodayTests {
         let planned = try #require(extensions.targetLoadLb)
         #expect(log.todayLoads(after: try logFirst(squat, loadLb: 225, reps: 5, rpe: 10)) == nil)
         let change = try #require(log.todayLoads(after: try logFirst(press, loadLb: 300, reps: 6, rpe: 10)))
-        #expect(change.because.hasPrefix("First lifts read"))
+        #expect(change.because.hasPrefix("Your first lifts were down today"))
         let working = extensions.orderedSets.filter { $0.type != .warmup }
         #expect(working.allSatisfy { ($0.loadLb ?? 0) < planned })
         log.undo(change)

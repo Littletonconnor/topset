@@ -24,15 +24,16 @@ enum PlanWeek {
         return lighter
     }
 
-    /// "One set fewer and 10% lighter this week." for a deload, else where the
+    /// "One set fewer and lighter weights this week." for a deload, else where the
     /// next deload is.
     static func note(_ plan: ProgramSpec, week: Int) -> String? {
         if let deload = deload(in: plan, week: week) {
             let sets = -deload.setsDelta
             let fewer = sets == 0 ? nil : sets == 1 ? "One set fewer" : "\(sets) sets fewer"
-            let lighter = deload.loadPct == 0 ? nil : "\(-deload.loadPct)% lighter"
+            let lighter = deload.loadPct == 0 ? nil : "lighter weights"
             let parts = [fewer, lighter].compactMap { $0 }
-            return parts.isEmpty ? "Deload week." : parts.joined(separator: " and ") + " this week."
+            let words = parts.joined(separator: " and ")
+            return parts.isEmpty ? "Deload week." : words.prefix(1).uppercased() + words.dropFirst() + " this week."
         }
         guard let next = plan.deload?.weeks.sorted().first(where: { $0 > week }) else { return nil }
         return "Week \(next) is the next deload."

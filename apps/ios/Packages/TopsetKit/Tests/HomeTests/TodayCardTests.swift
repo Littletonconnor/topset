@@ -152,7 +152,7 @@ struct TodayCardTests {
         ) { _ in }
         #expect(
             card.shownNote
-                == "Deload week: 10% lighter, 1 set fewer. Stop at RPE 6. Moved from Thursday")
+                == "Deload week: lighter weights, 1 set fewer. Stop at RPE 6. Moved from Thursday")
         #expect(card.eyebrowText == "Week 4 of 8 · ~\(ShortWorkout.wholeMinutes(shorter)) min")
     }
 }

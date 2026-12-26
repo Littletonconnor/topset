@@ -37,6 +37,13 @@ extension ProgramBook {
         return book
     }
 
+    /// The same book without the changes made for one week only: what the plan had before them.
+    public func beforeChanges() -> ProgramBook {
+        var book = self
+        book.leavesOutChanges = true
+        return book
+    }
+
     /// One day as its workout would open in the week `date` falls in.
     /// - Parameter allSets: in an easy week, the lifter wants the whole workout, not two sets of each lift.
     public func opening(

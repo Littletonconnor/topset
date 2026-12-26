@@ -52,7 +52,7 @@ struct DayExerciseRow: View {
 
     private var struck: Bool { row.skipped || rest }
 
-    /// "1 set fewer · 10% lighter", or "Skipped this week".
+    /// "Was 3 sets at 185 lb", or "Skipped this week".
     private var change: String? {
         if row.skipped { return String(localized: "Skipped this week") }
         return row.change

@@ -12,11 +12,6 @@ extension SlotEditorSheet {
     /// Shares each drop of a drop set can take off.
     static let dropShares = [10, 15, 20, 25, 30]
 
-    /// The shares on offer, with one an AI set that isn't among them.
-    static func backOffShares(including current: Int?) -> [Int] {
-        Set(backOffShares + [current].compactMap { $0 }).sorted()
-    }
-
     /// The styles a slot of `sets` sets can take: back-offs need two or more.
     static func styles(sets: Int) -> [Prescription.Scheme] {
         Prescription.Scheme.allCases.filter { $0 != .topBackoff || sets > 1 }
@@ -68,7 +63,7 @@ extension SlotEditorSheet {
             settings
         } footer: {
             if let pct = draft.backoffPct, draft.scheme == .topBackoff {
-                Text(Self.backOffNote(sets: draft.sets, pct: pct))
+                Text(Self.backOffNote(sets: draft.sets, lighter: weights.backOff(pct), pct: pct))
             } else if draft.scheme != .straight {
                 Text(verbatim: PlanText.styleHow(draft.scheme))
             }
@@ -81,12 +76,8 @@ extension SlotEditorSheet {
         case .straight:
             EmptyView()
         case .topBackoff:
-            Picker("Back-offs", selection: backOff) {
-                ForEach(Self.backOffShares(including: draft.backoffPct), id: \.self) {
-                    Text("\($0)% lighter").tag($0)
-                }
-            }
-            .tint(Palette.ink2)
+            let weights = weights
+            shares("Back-offs", backOff, Self.backOffShares) { weights.backOff($0) }
         case .restPause:
             choices("Mini sets", miniSets, Array(1...5)) { "\($0)" }
             choices("Pause", pause(15), [10, 15, 20, 30]) { "\($0) s" }
@@ -94,13 +85,37 @@ extension SlotEditorSheet {
             choices("Pause", pause(5), [3, 5, 10, 15]) { "\($0) s" }
         case .drop:
             choices("Drops", miniSets, [1, 2, 3]) { "\($0)" }
-            choices("Each drop", dropShare, Self.dropShares) { "\($0)% lighter" }
+            let (weights, drops) = (weights, draft.miniSets ?? 2)
+            shares(drops == 1 ? "Drop to" : "Drops to", dropShare, Self.dropShares) { weights.drops($0, count: drops) }
         }
     }
 
-    /// "Set 1 is the heaviest. Sets 2 and 3 are 10% lighter."
-    static func backOffNote(sets: Int, pct: Int) -> String {
+    /// What the lighter sets come to, from set 1's weight.
+    private var weights: LighterWeights {
+        LighterWeights(topLb: topLb, exerciseID: draft.exerciseID, gym: Profile(context: context).gym)
+    }
+
+    /// A picker of how much lighter, in the weights each choice comes to; in percent with no weight yet.
+    private func shares(
+        _ title: LocalizedStringKey, _ value: Binding<Int>, _ options: [Int], weight: @escaping (Int) -> String?
+    ) -> some View {
+        let text = { (pct: Int) in weight(pct) ?? LighterWeights.share(pct) }
+        return Picker(title, selection: value) {
+            ForEach(LighterWeights.offered(options, keeping: value.wrappedValue, text: text), id: \.self) {
+                Text(verbatim: text($0)).tag($0)
+            }
+        }
+        .tint(Palette.ink2)
+    }
+
+    /// "Set 1 is the heaviest. Sets 2 and 3 are 225 lb, and go up with it.", or "are 10% lighter" with no weight yet.
+    static func backOffNote(sets: Int, lighter: String? = nil, pct: Int) -> String {
         let rest = (2...max(2, sets)).map(String.init).formatted(.list(type: .and))
+        if let lighter {
+            return sets == 2
+                ? String(localized: "Set 1 is the heaviest. Set 2 is \(lighter), and goes up with it.")
+                : String(localized: "Set 1 is the heaviest. Sets \(rest) are \(lighter), and go up with it.")
+        }
         return sets == 2
             ? String(localized: "Set 1 is the heaviest. Set 2 is \(pct)% lighter.")
             : String(localized: "Set 1 is the heaviest. Sets \(rest) are \(pct)% lighter.")

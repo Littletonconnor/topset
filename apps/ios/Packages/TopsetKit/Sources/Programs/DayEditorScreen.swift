@@ -82,7 +82,7 @@ struct DayEditorScreen: View {
             supersetSheet(prescription, in: day)
         }
         .sheet(item: $adjusting) { prescription in
-            WeekAdjustSheet(prescription: prescription, week: week(containing: prescription) ?? 1) { changes in
+            WeekAdjustSheet(prescription: opened(prescription), week: week(containing: prescription) ?? 1) { changes in
                 changeThisWeek(changes)
             }
         }

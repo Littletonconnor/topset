@@ -45,11 +45,11 @@ public struct DeloadOfferCard: View {
     VStack(spacing: Space.s3) {
         DeloadOfferCard(
             headline: "Back Squat and Bench Press stalled this week.",
-            detail: "Take next week lighter: up to 3 fewer sets a lift, 10% lighter.",
+            detail: "Take next week lighter: up to 3 fewer sets a lift, and lighter weights.",
             take: {}, dismiss: {})
         DeloadOfferCard(
             headline: "Back Squat and Bench Press stalled this week.",
-            detail: "Take this week lighter: up to 3 fewer sets a lift, 10% lighter, at RPE 6.",
+            detail: "Take this week lighter: up to 3 fewer sets a lift, and lighter weights. Stop at RPE 6.",
             take: nil, dismiss: {})
     }
     .padding()

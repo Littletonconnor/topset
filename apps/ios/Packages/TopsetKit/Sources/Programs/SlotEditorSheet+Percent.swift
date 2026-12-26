@@ -120,8 +120,16 @@ extension SlotEditorSheet {
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
     }
 
+    /// What set 1 lifts: the weight or percent set here, else the lifter's next one. Nil with none yet.
+    var topLb: Double? {
+        guard let percent = draft.target.percent else { return draft.target.loadLb ?? nextLb }
+        guard let maxLb = percent.maxLb, let exercise else { return nil }
+        return ProgramSpec.load(pct: percent.pct, maxLb: maxLb, exercise: exercise, gym: Profile(context: context).gym)
+    }
+
     /// Read once as the sheet opens, so picking a percent shows its weight at once.
     func findMax() {
+        nextLb = ExerciseStatsQuery.stats(for: draft.exerciseID, in: context)?.nextLoadLb
         maxLb = draft.target.percent?.maxLb ?? LifterMax.recent(draft.exerciseID, in: context)
     }
 }

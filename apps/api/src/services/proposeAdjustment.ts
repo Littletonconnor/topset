@@ -51,7 +51,7 @@ function oneLine({ kind, from, to }: DiffLine): string {
   return kind === "added" ? `add ${to ?? "a lift"}` : `${from ?? ""} → ${to ?? "skipped"}`;
 }
 
-/** "rest day", "185 lb → 165 lb", "loads −10%", "3 changes": one per change asked for. */
+/** "rest day", "185 lb → 165 lb", "lighter weights", "3 changes": one per change asked for. */
 function headOf(items: readonly DiffLine[], ops: readonly AdjustOp[]): string {
   const first = items[0];
   if (first?.kind === "skipped" && first.slot_key === null) {
@@ -63,13 +63,13 @@ function headOf(items: readonly DiffLine[], ops: readonly AdjustOp[]): string {
   return scaledHead(ops) ?? `${ops.length} changes`;
 }
 
-/** "loads −10%" when the one change scales every load on the day. */
+/** "lighter weights" when the one change scales every load on the day. */
 function scaledHead(ops: readonly AdjustOp[]): string | null {
   const op = ops[0];
   if (ops.length !== 1 || op?.op !== "scale_load") {
     return null;
   }
-  return `loads ${op.pct > 0 ? "+" : "−"}${Math.abs(op.pct)}%`;
+  return op.pct > 0 ? "heavier weights" : "lighter weights";
 }
 
 function titleFor(

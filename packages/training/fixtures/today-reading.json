@@ -239,7 +239,7 @@
       },
       "expected": {
         "load_lb": 175,
-        "because": "First lifts read 6% light today. Starting at 175."
+        "because": "Your first lifts were down today. Starting at 175."
       }
     },
     {

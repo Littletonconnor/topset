@@ -66,7 +66,7 @@ describe("off days say what goes on the bar", () => {
       }),
       ProposeSessionAdjustmentOutput,
     );
-    expect(sent.proposal.title).toBe("Lower A on Tue 15 Dec: loads −10%");
+    expect(sent.proposal.title).toBe("Lower A on Tue 15 Dec: lighter weights");
   });
 });
 

@@ -23,6 +23,15 @@ extension DayEditorScreen {
         return (1...calendar.weeks).contains(week) ? week : nil
     }
 
+    /// The exercise as this week's workout opens it, so the weight a change starts from is the one on the bar.
+    func opened(_ prescription: Prescription) -> Prescription {
+        guard let thisWeek, let context = thisWeek.modelContext, let day = programDay,
+            let week = week(containing: prescription)
+        else { return prescription }
+        let opening = ProgramBook(context: context).opening([day], in: thisWeek, week: week)[dayKey]
+        return opening?.day.prescriptions.first { $0.slotKey == prescription.slotKey } ?? prescription
+    }
+
     /// "Skipped Lateral Raise" for each change this week, oldest first.
     var weekChanges: [String]? {
         guard let thisWeek, let day = programDay, let week = thisWeek.calendar?.week(of: .now) else { return nil }

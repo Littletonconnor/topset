@@ -29,7 +29,7 @@ extension CoachText {
         case .lighterWeek:
             return (
                 String(localized: "Make next week lighter"),
-                String(localized: "Up to 3 fewer sets a lift, 10% lighter")
+                String(localized: "Up to 3 fewer sets a lift, lighter weights")
             )
         case .gainWeight:
             let (from, to) = (advice.answer.from ?? 0, advice.answer.to ?? 0)

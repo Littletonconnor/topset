@@ -85,10 +85,11 @@ public enum PlanText {
             .joined(separator: " · ")
     }
 
-    /// "back-offs 10% lighter", for a top set with back-offs.
+    /// "back-offs 165 lb", for a top set with back-offs; "back-offs 10% lighter" with no weight yet.
     static func backOffs(_ prescription: Prescription) -> String? {
         guard prescription.scheme == .topBackoff, let pct = prescription.backoffPct else { return nil }
-        return String(localized: "back-offs \(pct)% lighter")
+        let weights = LighterWeights(topLb: prescription.target.loadLb, exerciseID: prescription.exerciseID)
+        return String(localized: "back-offs \(weights.backOff(pct) ?? LighterWeights.share(pct))")
     }
 
     /// Working sets in a day.

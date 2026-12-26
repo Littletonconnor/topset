@@ -98,8 +98,7 @@ export function startForToday(
   if (lighter === null) {
     return hold;
   }
-  const pct = Math.round(-day.reading * 100);
-  return { load_lb: lighter, because: clip(`First lifts read ${pct}% light today. Starting at ${loadText(lighter)}.`) };
+  return { load_lb: lighter, because: clip(`Your first lifts were down today. Starting at ${loadText(lighter)}.`) };
 }
 
 /**

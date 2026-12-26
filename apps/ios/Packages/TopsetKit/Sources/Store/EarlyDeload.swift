@@ -16,6 +16,8 @@ public struct EarlyDeload: Hashable, Sendable {
     /// program, or when the program ends this week.
     public var programID: String?
     public var week: Int?
+    /// What the first stalled lift comes down to that week; nil when it has no weight.
+    public var lighterLb: Double?
 
     /// Lifts stalled in one week that make a deload worth offering.
     public static let stalls = 2
@@ -38,13 +40,29 @@ public struct EarlyDeload: Hashable, Sendable {
 
     /// What the lighter week is, and when.
     public var detail: String {
+        let weights = weights
         guard week == nil else {
-            return String(localized: "Take next week lighter: up to 3 fewer sets a lift, 10% lighter.")
+            return String(localized: "Take next week lighter: up to 3 fewer sets a lift, and \(weights).")
         }
         return EffortScale.current == .rpe
-            ? String(localized: "Take this week lighter: up to 3 fewer sets a lift, 10% lighter, at RPE 6.")
+            ? String(localized: "Take this week lighter: up to 3 fewer sets a lift, and \(weights). Stop at RPE 6.")
             : String(
-                localized: "Take this week lighter: up to 3 fewer sets a lift, 10% lighter, with 4 or more reps left.")
+                localized:
+                    "Take this week lighter: up to 3 fewer sets a lift, and \(weights). Stop with 4 or more reps left.")
+    }
+
+    /// "Back Squat at about 225 lb".
+    private var weights: String {
+        guard let lighterLb, let name = names.first else { return String(localized: "lighter weights") }
+        return String(localized: "\(name) at about \(loadLabel(lighterLb))")
+    }
+
+    /// The first stalled lift's next load, as the lighter week takes it down.
+    static func lighter(_ stats: ExerciseStats?) -> Double? {
+        guard let stats, let next = stats.nextLoadLb, next > 0, let lift = Catalog.exercise(stats.exerciseID),
+            lift.tracking != .assistedReps
+        else { return nil }
+        return Loads.snap(next * Double(100 + loadPct) / 100, loadingType: lift.loadingType)
     }
 
     /// Half a slot's sets, at most 3 fewer, never below one.
@@ -73,7 +91,8 @@ extension WorkoutLog {
         .sorted { ($0.stalledAt ?? date) < ($1.stalledAt ?? date) }
         guard stalled.count >= EarlyDeload.stalls else { return nil }
         var offer = EarlyDeload(
-            exerciseIDs: stalled.map(\.exerciseID), names: stalled.map(\.name), programID: nil, week: nil)
+            exerciseIDs: stalled.map(\.exerciseID), names: stalled.map(\.name), programID: nil, week: nil,
+            lighterLb: EarlyDeload.lighter(stalled.first))
         if let program = ProgramBook(context: context).activeProgram(), let calendar = program.calendar,
             calendar.hasStarted(now: date)
         {

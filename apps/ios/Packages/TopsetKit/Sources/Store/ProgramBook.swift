@@ -25,6 +25,8 @@ public struct ProgramBook {
     let context: ModelContext
     /// What days opened together read alike; nil when each opening reads for itself.
     var firstReads: FirstLoadReads?
+    /// Reads a week as the plan has it, without the changes made for that week only.
+    var leavesOutChanges = false
     /// Where this phone keeps the build-up to a max day.
     let defaults: UserDefaults
 

@@ -81,13 +81,12 @@ public enum TodayReading {
     /// on an assisted lift, and never a big kit step down.
     public static func start(plannedLb: Double, groups: [String], day: Day, kit: InSession.Kit) -> InSession.Load {
         let hold = InSession.Load(loadLb: plannedLb, because: nil)
-        guard day.light, let reading = day.reading, groups.contains(where: day.groups.contains), !kit.assisted,
+        guard day.light, groups.contains(where: day.groups.contains), !kit.assisted,
             plannedLb > 0,
             let lighter = Loads.lighter(plannedLb, by: lightDayDrop, loadingType: kit.loadingType, gym: kit.gym)
         else { return hold }
-        let pct = Int((-reading * 100).rounded())
         return InSession.Load(
-            loadLb: lighter, because: clip("First lifts read \(pct)% light today. Starting at \(loadText(lighter))."))
+            loadLb: lighter, because: clip("Your first lifts were down today. Starting at \(loadText(lighter))."))
     }
 
     /// Back-off sets from today's top set, `pct` percent lighter, rounded to

@@ -14,7 +14,10 @@ struct PlanTextTests {
         var backOffs = PlanFixtures.slot("a.3", "x", load: 185)
         backOffs.scheme = .topBackoff
         backOffs.backoffPct = 10
-        #expect(PlanText.line(backOffs) == "3 × 6–8 · 185 lb · back-offs 10% lighter")
+        #expect(PlanText.line(backOffs) == "3 × 6–8 · 185 lb · back-offs 165 lb")
+        backOffs.target = .rpe
+        backOffs.rpe = nil
+        #expect(PlanText.line(backOffs) == "3 × 6–8 · back-offs 10% lighter")
         #expect(PlanText.rest(150) == "2:30")
         #expect(PlanText.rest(60) == "1:00")
     }

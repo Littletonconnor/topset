@@ -9,6 +9,11 @@ public enum MaxText {
         String(localized: "\(decimalText(pct))% of \(loadText(maxLb))")
     }
 
+    /// "Your max: 315", beside a set whose weight came from it.
+    public static func yours(_ maxLb: Double) -> String {
+        String(localized: "Your max: \(loadText(maxLb))")
+    }
+
     /// "85% of 315.", and what to do on the last set of the heaviest week.
     static func because(_ pct: Double, of maxLb: Double, pastReps: Bool) -> String {
         let percent = String(localized: "\(percent(pct, of: maxLb)).")

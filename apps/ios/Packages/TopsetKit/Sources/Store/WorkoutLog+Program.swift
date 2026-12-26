@@ -83,7 +83,7 @@ extension WorkoutLog {
         for entry in workout.orderedExercises where entry.targetReason == nil { entry.targetReason = reason }
     }
 
-    /// "Deload week: 10% lighter, 1 set fewer. Stop at RPE 6." for Today and
+    /// "Deload week: lighter weights, 1 set fewer. Stop at RPE 6." for Today and
     /// the workout alike; "Stop with 4 or more reps left." in a lifter's first year.
     public static func deloadReason(_ deload: PlanDeload, effort: EffortScale = .current) -> String {
         let change = deloadChange(deload)
@@ -92,10 +92,10 @@ extension WorkoutLog {
             : String(localized: "\(change). Stop with 4 or more reps left.")
     }
 
-    /// "Deload week: 10% lighter, 1 set fewer".
+    /// "Deload week: lighter weights, 1 set fewer". Each lift shows its own weight.
     static func deloadChange(_ deload: PlanDeload) -> String {
         var parts: [String] = []
-        if deload.loadPct < 0 { parts.append(String(localized: "\(abs(deload.loadPct))% lighter")) }
+        if deload.loadPct < 0 { parts.append(String(localized: "lighter weights")) }
         if deload.setsDelta < 0 {
             let fewer = abs(deload.setsDelta)
             parts.append(fewer == 1 ? String(localized: "1 set fewer") : String(localized: "\(fewer) sets fewer"))

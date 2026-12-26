@@ -33,9 +33,9 @@ struct PlanWeekTests {
     @Test("the note says what the deload does, or when the next one is")
     func note() {
         let spec = plan(deload: PlanDeload(weeks: [4, 8]))
-        #expect(PlanWeek.note(spec, week: 4) == "One set fewer and 10% lighter this week.")
+        #expect(PlanWeek.note(spec, week: 4) == "One set fewer and lighter weights this week.")
         #expect(PlanWeek.note(spec, week: 5) == "Week 8 is the next deload.")
-        #expect(PlanWeek.note(spec, week: 8) == "One set fewer and 10% lighter this week.")
+        #expect(PlanWeek.note(spec, week: 8) == "One set fewer and lighter weights this week.")
         #expect(PlanWeek.note(plan(deload: nil), week: 2) == nil)
     }
 }
