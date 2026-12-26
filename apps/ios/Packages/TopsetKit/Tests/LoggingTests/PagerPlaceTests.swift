@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 
 @testable import Logging
@@ -20,7 +21,19 @@ struct PagerPlaceTests {
         place.page = 0
         #expect(place.isAway(from: 1))
         #expect(!place.isAway(from: 0))
-        place.isStill = false
+        place.moved(.animating)
         #expect(!place.isAway(from: 1))
+        place.moved(.idle)
+        #expect(place.isAway(from: 1))
+    }
+
+    @Test("a page the lifter swiped to is theirs, until another lift is asked for")
+    func swiped() {
+        let place = PagerPlace()
+        place.page = 2
+        for phase in [ScrollPhase.interacting, .decelerating, .idle] { place.moved(phase) }
+        #expect(!place.isAway(from: 1))
+        place.startFollowing()
+        #expect(place.isAway(from: 1))
     }
 }
