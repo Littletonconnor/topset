@@ -46,6 +46,8 @@ public struct HomeScreen: View {
     @AppStorage("home.monthChallenge.size") var monthSize = MonthChallenge.Size.challenging.rawValue
     @State var data = HomeData()
     @State var built = false
+    /// How long Today took to show, for one note a launch.
+    @State var opened = Stopwatch()
     /// What each of Today's reads was last worked out from.
     @State var marks = HomeMarks()
     @State var sheet: HomeSheet?
@@ -71,8 +73,10 @@ public struct HomeScreen: View {
     @State var opening: OpeningDay?
     /// The times today's workout can be cut to, the one picked, and the workout it leaves.
     @State var short = ShortState()
+    /// The time picked, kept so Today is as short when the app comes back.
+    @AppStorage(ShortState.Pick.key) var shortPick: Data?
     /// The workout the lifter asked to do in full after time away, "day/2026-12-28".
-    @State var wholeDay: String?
+    @AppStorage(HomeScreen.wholeDayKey) var wholeDay = ""
     /// This week's plates, for the bar on Today's card.
     @State var bar: FinishWeek?
     /// The set to beat today, under its lift in Today's lineup.

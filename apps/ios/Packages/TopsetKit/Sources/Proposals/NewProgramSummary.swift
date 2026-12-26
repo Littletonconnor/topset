@@ -64,10 +64,15 @@ private struct DraftDayCard: View {
             ForEach(day.prescriptions) { prescription in
                 HStack(spacing: Space.s3) {
                     ExerciseIcon(prescription.exerciseID, size: 36)
-                    Text(verbatim: Catalog.name(prescription.exerciseID))
-                        .font(.topsetCallout).foregroundStyle(Palette.ink)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: Catalog.name(prescription.exerciseID))
+                            .font(.topsetCallout).foregroundStyle(Palette.ink)
+                            .lineLimit(2)
+                        ForEach(PlanText.weekLines(prescription), id: \.self) { line in
+                            Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: Space.s2)
                     VStack(alignment: .trailing, spacing: 1) {
                         Text(verbatim: PlanText.setsAndReps(prescription))

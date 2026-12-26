@@ -1,13 +1,11 @@
-// Reads about the lifter and the plan: get_athlete, get_readiness,
-// get_program, search_exercises.
+// Reads about the lifter and the plan: get_athlete, get_readiness, get_program.
 import { z } from "zod";
 import { Constraint } from "../athlete.ts";
 import { ProposalStatus, Scope } from "../audit.ts";
-import { ExerciseID, ProgramID, ProposalID } from "../ids.ts";
+import { ProgramID, ProposalID } from "../ids.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
 import { Prescription, Schedule } from "../program.ts";
 import { Equipment } from "../equipment.ts";
-import { MovementPattern, Muscle, Tracking } from "../vocab.ts";
 import { ExerciseRef, readEnvelope } from "./envelope.ts";
 
 export const GetAthleteInput = z.strictObject({});
@@ -65,6 +63,8 @@ const Slot = z.object({
   exercise: ExerciseRef,
   /** "3 × 6–8 @ 8 · 2:30". */
   prescription: z.string(),
+  /** A lift whose weeks are written out: "week 2: 75%; week 3: 80%, 3 reps". */
+  weeks: z.string().optional(),
   next: z.object({ display: z.string(), because: z.string().nullable() }).nullable(),
   /** detail "full" only. */
   full: Prescription.optional(),
@@ -149,37 +149,4 @@ export const GetProgramOutput = z.object({
       }),
     ),
   }),
-});
-
-export const SearchExercisesInput = z.strictObject({
-  query: z
-    .string()
-    .min(1)
-    .max(80)
-    .optional()
-    .describe(
-      'A name or alias, such as "incline press", "ohp" or "rdl", or another app\'s name, such as "Skullcrusher (EZ Bar)".',
-    ),
-  movement_pattern: MovementPattern.optional().describe("Only this movement pattern."),
-  muscle: Muscle.optional().describe("Only exercises that work this muscle, primary or secondary."),
-  equipment: Equipment.optional().describe("Only exercises that use this equipment."),
-  available_only: z.boolean().default(true).describe("Only exercises the lifter's default gym has the equipment for."),
-  limit: z.number().int().min(1).max(25).default(10).describe("Most results to return."),
-});
-
-export const SearchExercisesOutput = z.object({
-  ...readEnvelope,
-  results: z.array(
-    z.object({
-      id: ExerciseID,
-      name: z.string(),
-      pattern: MovementPattern,
-      primary: z.array(Muscle),
-      equipment: z.array(Equipment),
-      tracking: Tracking,
-      last_done: z.object({ date: LocalDate, display: z.string() }).nullable(),
-      e1rm_lb: z.number().nullable(),
-    }),
-  ),
-  more: z.number().int().min(0),
 });

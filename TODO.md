@@ -293,7 +293,7 @@ progression, calibration and warm-ups.
 
 **Your AI, deeper than theirs**
 
-- [ ] 🤖 Paste a coach's program, or a photo of one, into your AI and get it in
+- [x] 🤖 Paste a coach's program, or a photo of one, into your AI and get it in
       Topset.
 - [ ] 🤖 A weekly review your AI writes on its own schedule.
 - [ ] 🤖 Ask Siri about past lifts, and find lifts from iPhone search.

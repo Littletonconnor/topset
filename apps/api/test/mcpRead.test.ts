@@ -1,9 +1,9 @@
-// The read tools over real HTTP, as an AI client calls them, against the
-// week3 seed on Tuesday 15 Dec 2026. Each answer must match its output
-// schema, carry the same JSON as text, and say what the seed says.
+// The read tools over real HTTP, against the week3 seed on Tuesday 15 Dec 2026. Each
+// answer must match its output schema, carry the same JSON as text, and say what the seed says.
 import { readFileSync } from "node:fs";
 import * as body from "@topset/schema/mcp/readBody.ts";
 import * as plan from "@topset/schema/mcp/readPlan.ts";
+import * as search from "@topset/schema/mcp/searchExercises.ts";
 import { GetTrainingSummaryOutput } from "@topset/schema/mcp/readSummary.ts";
 import * as training from "@topset/schema/mcp/readTraining.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -194,7 +194,7 @@ describe("the other reads", () => {
   });
 
   it("search_exercises: catalog matches the gym can load, with when each was last done", async () => {
-    const out = await read("search_exercises", plan.SearchExercisesOutput, { query: "leg press" });
+    const out = await read("search_exercises", search.SearchExercisesOutput, { query: "leg press" });
     expect(out.results[0]).toMatchObject({ id: "leg-press", last_done: { date: "2026-12-11" } });
   });
 });

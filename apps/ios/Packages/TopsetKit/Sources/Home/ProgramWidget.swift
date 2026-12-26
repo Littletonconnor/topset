@@ -27,7 +27,7 @@ struct ProgramWidget: View {
                     }
                     if size != .small {
                         Text(verbatim: program.name).font(.topsetFootnote)
-                            .foregroundStyle(isDone ? Palette.onRecord : Palette.ink2).lineLimit(1)
+                            .foregroundStyle(isDone ? Palette.onRecord : Palette.ink2).maxLines(1)
                     }
                     HStack(spacing: 3) {
                         ForEach(1...max(program.weeks, 1), id: \.self) { week in

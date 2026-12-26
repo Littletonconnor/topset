@@ -85,6 +85,14 @@ public struct LegsAfterRun: Equatable, Sendable, Identifiable {
     public var id: String { "\(week)/\(day.dayKey)" }
     public var best: Fix { fixes.first ?? .fewerSets }
 
+    /// The same offer less one of its ways; nil with none left.
+    func without(_ fix: Fix) -> LegsAfterRun? {
+        let left = fixes.filter { $0 != fix }
+        guard !left.isEmpty else { return nil }
+        return LegsAfterRun(
+            day: day, date: date, week: week, today: today, cause: cause, longRuns: longRuns, fixes: left, pegs: pegs)
+    }
+
     /// The lifts that lose sets when the day stays put.
     static func lifts(of day: ProgramDay) -> [Prescription] {
         day.prescriptions.filter { $0.sets > sets && WeekMoves.isLegLift($0) }

@@ -511,7 +511,7 @@ case "${1:-}" in
     signed_out=(welcome signin-email signin-code signin-about)
     seeded=(
       setup-about_you setup-first_program health gym import connect
-      home home-short programs programs-program review programs-build programs-ask programs-find reports
+      home home-short programs programs-program review programs-build programs-ask programs-coach programs-find reports
       changelog history history-calendar history-day exercise
       you settings-profile settings-units settings-training settings-connections
       settings-health settings-notifications settings-appearance settings-data

@@ -1,4 +1,4 @@
-// The nine prompts, as the lifter starts them from Claude's or ChatGPT's
+// The ten prompts, as the lifter starts them from Claude's or ChatGPT's
 // prompt menu. Each is one user message that names the tools to read, in
 // order, and the shape of the answer. A prompt is listed only when the
 // connection has the scopes its tools need, and its words adapt to the
@@ -6,7 +6,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
 import type { GetPromptResult } from "@modelcontextprotocol/sdk/types.js";
-import { BuildProgramArgs, EditArgs, PROMPTS, WhyStuckArgs } from "@topset/schema/mcp/prompts.ts";
+import { BringInProgramArgs, BuildProgramArgs, EditArgs, PROMPTS, WhyStuckArgs } from "@topset/schema/mcp/prompts.ts";
 import type { PromptContract } from "@topset/schema/mcp/prompts.ts";
 import { hasScope } from "../services/caller.ts";
 import type { Caller } from "../services/caller.ts";
@@ -14,6 +14,7 @@ import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import { formatRange, GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import { exerciseById, searchCatalog } from "../services/catalog.ts";
 import { adjustToday, changeExercise, changeProgram } from "./editPrompts.ts";
+import { bringInProgram } from "./bringInProgram.ts";
 import { homeCheck } from "./homeCheck.ts";
 import type { EditPromptArgs } from "./editPrompts.ts";
 
@@ -145,6 +146,12 @@ export function registerPrompts(server: McpServer, caller: Caller): void {
   if (build.shown) {
     server.registerPrompt("build_program", { ...build.config, argsSchema: BuildProgramArgs }, ({ focus }) =>
       message(buildProgram(focus), build.config.description),
+    );
+  }
+  const bring = listed("bring_in_program");
+  if (bring.shown) {
+    server.registerPrompt("bring_in_program", { ...bring.config, argsSchema: BringInProgramArgs }, ({ program }) =>
+      message(bringInProgram(program), bring.config.description),
     );
   }
   register("weekly_check_in", () => weeklyCheckIn(caller));

@@ -31,6 +31,26 @@ struct HomeScreenShortTests {
         #expect(short.workout == nil)
     }
 
+    @Test("a picked time is still there when the app comes back")
+    func outlivesTheApp() {
+        var short = ShortState()
+        #expect(ShortState.Pick.from(nil) == nil)
+        let pick = ShortState.Pick(minutes: 25, dayKey: "upper", on: "2026-12-24")
+        short.pick = ShortState.Pick.from(pick.kept)
+        short.arrange(day("upper"), on: "2026-12-24", focus: [])
+        #expect(short.workout?.minutes == 25)
+    }
+
+    @Test("today's choices go when the lifter signs out")
+    func forgotten() throws {
+        let defaults = try #require(UserDefaults(suiteName: "today-choices-\(UUID().uuidString)"))
+        defaults.set(ShortState.Pick(minutes: 25, dayKey: "upper", on: "2026-12-24").kept, forKey: ShortState.Pick.key)
+        defaults.set("upper/2026-12-24", forKey: HomeScreen.wholeDayKey)
+        HomeScreen.forgetChoices(in: defaults)
+        #expect(defaults.data(forKey: ShortState.Pick.key) == nil)
+        #expect(defaults.string(forKey: HomeScreen.wholeDayKey) == nil)
+    }
+
     @Test("a short day, or none, offers no times")
     func nothingToCut() {
         var short = ShortState()

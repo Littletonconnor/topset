@@ -2,6 +2,7 @@
 // program day planned. Never tonnage: volume is hard sets.
 import type { Session } from "@topset/schema/log.ts";
 import type { VersionLabel } from "./programs.ts";
+import { writtenDay } from "./programWeeks.ts";
 
 /** Minutes from start to end, pauses taken out; null without both times. */
 export function minutesOf(session: Session): number | null {
@@ -14,5 +15,7 @@ export function minutesOf(session: Session): number | null {
 /** Sets the session's program day planned; null for an unplanned session. */
 export function plannedSets(session: Session, version: VersionLabel | undefined): number | null {
   const day = version?.days.find((d) => d.day_key === session.day_key);
-  return day === undefined ? null : day.prescriptions.reduce((total, slot) => total + slot.sets, 0);
+  return day === undefined
+    ? null
+    : writtenDay(day, session.week).prescriptions.reduce((total, slot) => total + slot.sets, 0);
 }

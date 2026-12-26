@@ -18,7 +18,10 @@ extension ProgramBook {
         let week = calendar.week(of: now)
         let deload = program.current?.plan.deload?.weeks ?? []
         let lighter = [week, week + 1].filter { deload.contains($0) || calendar.isEasy(week: $0) }
-        return await LegsAfterRun.find(in: running, ran: ran, lighterWeeks: Set(lighter), now: now)
+        let legs = await LegsAfterRun.find(in: running, ran: ran, lighterWeeks: Set(lighter), now: now)
+        guard let legs, fewerSets(legs, in: program).isEmpty else { return legs }
+        // That week already runs two sets of each: nothing to take off.
+        return legs.without(.fewerSets)
     }
 
     /// The runs that keep hard leg work off some days; nil for a lifter who hasn't run lately.

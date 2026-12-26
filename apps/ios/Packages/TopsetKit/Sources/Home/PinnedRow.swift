@@ -9,7 +9,7 @@ struct PinnedRow: View {
     var body: some View {
         HStack(spacing: Space.s3) {
             RowIcon(systemImage)
-            Text(verbatim: title).font(.topsetBody).foregroundStyle(Palette.ink).lineLimit(2)
+            Text(verbatim: title).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(2)
         }
     }
 }

@@ -11,7 +11,9 @@ import type { Tracking } from "@topset/schema/vocab.ts";
 import { missingGear } from "@topset/training/gymGear.ts";
 import { exerciseById, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
+import { dosed } from "./programWeeks.ts";
 import { styleMismatch } from "./styleMismatch.ts";
+import { weekErrors } from "./weekChecks.ts";
 
 const REP_TARGETS = ["load", "pct_e1rm", "rpe", "bodyweight"] as const;
 
@@ -80,11 +82,7 @@ function unknown(item: Prescription, path: string): Finding {
   };
 }
 
-function prescriptionErrors(item: Prescription, path: string): Finding[] {
-  const exercise = exerciseById(item.exercise_id);
-  if (exercise === undefined) {
-    return [unknown(item, path)];
-  }
+function ruleHits(item: Prescription, exercise: Row, path: string): Finding[] {
   const found: Finding[] = [];
   for (const rule of RULES) {
     const hit = rule(item, exercise);
@@ -97,6 +95,19 @@ function prescriptionErrors(item: Prescription, path: string): Finding[] {
     }
   }
   return found;
+}
+
+function prescriptionErrors(item: Prescription, path: string): Finding[] {
+  const exercise = exerciseById(item.exercise_id);
+  if (exercise === undefined) {
+    return [unknown(item, path)];
+  }
+  const written = ruleHits(item, exercise, path);
+  const codes = new Set(written.map((hit) => hit.code));
+  const weeks = (item.by_week ?? []).flatMap((dose, at) =>
+    ruleHits(dosed(item, dose), exercise, `${path}.by_week[${at}]`).filter((hit) => !codes.has(hit.code)),
+  );
+  return [...written, ...weekErrors(item, path), ...weeks];
 }
 
 export interface CheckContext {

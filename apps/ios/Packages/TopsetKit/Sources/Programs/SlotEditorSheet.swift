@@ -66,6 +66,7 @@ struct SlotEditorSheet: View {
             .onChange(of: keepsStyle) { _, keeps in draft = Self.clearingStyle(draft, takes: keeps) }
         }
         .presentationDetents([.large])
+        .interactiveDismissDisabled(draft != original)
     }
 
     private var prescriptionSection: some View {
@@ -79,7 +80,7 @@ struct SlotEditorSheet: View {
         } header: {
             SectionLabel("Prescription")
         } footer: {
-            if let note = rangeNote { Text(note) }
+            if let note = PlanText.weeksNote(original) ?? rangeNote { Text(verbatim: note) }
         }
     }
 

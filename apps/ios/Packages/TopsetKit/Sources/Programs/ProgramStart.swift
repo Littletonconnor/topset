@@ -11,6 +11,8 @@ public enum ProgramStart: String, Identifiable, Sendable {
     case build
     case copy
     case ask
+    /// A coach's program, pasted or in a photo, for their AI to write into Topset.
+    case coachProgram
 
     public var id: String { rawValue }
 }

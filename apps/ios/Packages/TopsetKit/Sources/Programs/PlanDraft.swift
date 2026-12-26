@@ -18,6 +18,10 @@ final class PlanDraft {
     }
     /// The plan as it was before editing; nil while building a new one.
     let original: ProgramSpec?
+    /// The plan as its sheet opened, so closing knows whether there is work to keep.
+    @ObservationIgnored let opened: ProgramSpec
+    /// A new program closed before it was finished and opened again.
+    @ObservationIgnored let isContinued: Bool
     /// The first week an edit applies to.
     var fromWeek: Int
     @ObservationIgnored let experience: Experience
@@ -28,11 +32,14 @@ final class PlanDraft {
         plan: ProgramSpec,
         original: ProgramSpec?,
         fromWeek: Int = 1,
+        isContinued: Bool = false,
         experience: Experience,
         startingLoad: @escaping (String) -> Double?
     ) {
         self.plan = plan
         self.original = original
+        opened = plan
+        self.isContinued = isContinued
         self.fromWeek = fromWeek
         self.experience = experience
         self.startingLoad = startingLoad
@@ -196,18 +203,5 @@ final class PlanDraft {
     private func sortDays() {
         guard plan.schedule == .setDays else { return }
         plan.days.sort { ($0.weekday?.number ?? 8) < ($1.weekday?.number ?? 8) }
-    }
-
-    /// Day names for a split of n days.
-    static func splitNames(_ count: Int) -> [String] {
-        switch count {
-        case 1: ["Full Body"]
-        case 2: ["Full Body A", "Full Body B"]
-        case 3: ["Full Body A", "Full Body B", "Full Body C"]
-        case 4: ["Upper A", "Lower A", "Upper B", "Lower B"]
-        case 5: ["Push", "Pull", "Legs", "Upper", "Lower"]
-        case 6: ["Push A", "Pull A", "Legs A", "Push B", "Pull B", "Legs B"]
-        default: ["Push A", "Pull A", "Legs A", "Push B", "Pull B", "Legs B", "Arms"]
-        }
     }
 }

@@ -4,6 +4,7 @@ import Training
 
 /// A stretch of a program's weeks a max holds still for: up to and including
 /// each deload week, or 4 weeks at a time in a program with no lighter weeks.
+/// A program that writes out its own percents climbs by them, so its max holds to the end.
 public struct PercentStretch: Hashable, Sendable {
     public let weeks: ClosedRange<Int>
     /// The last week that isn't a deload, which asks for the most; nil when all of them are.
@@ -16,7 +17,7 @@ public struct PercentStretch: Hashable, Sendable {
     static func all(in plan: ProgramSpec) -> [PercentStretch] {
         let lighter = Set(plan.deload?.weeks ?? []).filter { (1...plan.weeks).contains($0) }
         let marks =
-            lighter.isEmpty && !plan.ramp
+            lighter.isEmpty && !plan.ramp && !plan.writesPercents
             ? Array(stride(from: length, through: plan.weeks, by: length)) : lighter.sorted()
         var first = 1
         return (marks + [plan.weeks]).compactMap { last in
@@ -43,6 +44,25 @@ extension ProgramSpec {
         var seen = Set<String>()
         return days.flatMap(\.prescriptions).filter { $0.target.percent != nil }.map(\.exerciseID)
             .filter { seen.insert($0).inserted }
+    }
+
+    /// Whether a lift has its own percent in some weeks.
+    var writesPercents: Bool {
+        days.contains { $0.prescriptions.contains { $0.byWeek.contains { $0.pct != nil } } }
+    }
+
+    /// The week of a stretch that asks the most of a lift: the last that isn't a deload, or the highest percent the
+    /// program writes out.
+    func heaviestWeek(of exerciseID: String, in stretch: PercentStretch) -> Int? {
+        guard writesPercents else { return stretch.heaviest }
+        return stretch.weeks.filter { !stretch.lighter.contains($0) }
+            .max { (writtenPct(of: exerciseID, in: $0) ?? 0, $0) < (writtenPct(of: exerciseID, in: $1) ?? 0, $1) }
+    }
+
+    /// The highest percent a lift is written at in a week.
+    private func writtenPct(of exerciseID: String, in week: Int) -> Double? {
+        days.flatMap(\.prescriptions).filter { $0.exerciseID == exerciseID }
+            .compactMap { $0.inWeek(week).target.percent?.pct }.max()
     }
 
     /// The max a lift's percents are of; nil until one is set.
@@ -83,14 +103,16 @@ extension ProgramSpec {
     /// heaviest day, at `maxLb` or the plan's own max; empty with no max.
     public func percentWeeks(of exerciseID: String, in week: Int, maxLb: Double? = nil, gym: GymInput) -> [PercentWeek]
     {
-        let slots = days.flatMap(\.prescriptions).filter { $0.exerciseID == exerciseID }
-        guard let heaviest = slots.compactMap({ $0.target.percent?.pct }).max(),
+        guard let heaviest = writtenPct(of: exerciseID, in: 0),
             let max = maxLb ?? self.maxLb(of: exerciseID), let exercise = Catalog.exercise(exerciseID),
             let stretch = PercentStretch.all(in: self).first(where: { $0.weeks.contains(week) })
         else { return [] }
         let slot = PercentSlot(pct: heaviest, reps: nil, amrapLast: false)
         return stretch.weeks.map { week in
-            let pct = ramp ? slot.week(.init(week: week, weeks: weeks, deloads: deload?.weeks ?? [])).pct : heaviest
+            let pct =
+                ramp && !writesPercents
+                ? slot.week(.init(week: week, weeks: weeks, deloads: deload?.weeks ?? [])).pct
+                : writtenPct(of: exerciseID, in: week) ?? heaviest
             return PercentWeek(
                 week: week, pct: pct, loadLb: Self.load(pct: pct, maxLb: max, exercise: exercise, gym: gym),
                 isLighter: stretch.lighter.contains(week))

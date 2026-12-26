@@ -72,16 +72,44 @@ export function prescriptionLine(item: Prescription): string {
   return `${exerciseName(item.exercise_id)} · ${doseLine(item, scale)}`;
 }
 
+const AMRAP_LINE = { true: "last set as many as possible", false: "last set like the rest" } as const;
+
+/** "week 2: 4 sets, 5 reps, 75%; week 3: 80%", or "same every week". */
+export function weeksLine(byWeek: Prescription["by_week"]): string {
+  const weeks = (byWeek ?? []).map((dose) => {
+    const parts = [
+      dose.sets === undefined ? null : plural(dose.sets, "set"),
+      dose.reps === undefined ? null : `${range(dose.reps)} reps`,
+      dose.amrap_last === undefined ? null : AMRAP_LINE[`${dose.amrap_last}`],
+      dose.rpe === undefined ? null : `RPE ${range(dose.rpe)}`,
+      dose.pct === undefined ? null : `${num(dose.pct)}%`,
+    ];
+    return `week ${dose.week}: ${parts.filter((part) => part !== null).join(", ")}`;
+  });
+  return weeks.length === 0 ? "same every week" : weeks.join("; ");
+}
+
+/** A diff line holds 140 characters. */
+const cut = (line: string): string => (line.length <= 140 ? line : `${line.slice(0, 139)}…`);
+
 const restLine = (restS: number | null): string => (restS === null ? "default rest" : `rest ${clock(restS)}`);
 
 /**
- * A slot before and after a change. Rest joins both lines when it is all that
- * changed, so "rest 2:30 → rest 1:30" never reads as no change.
+ * A slot before and after a change. Rest, or the weeks' own numbers, join both
+ * lines when they are all that changed, so "rest 2:30 → rest 1:30" never reads
+ * as no change.
  */
 export function changeLines(before: Prescription, after: Prescription): { from: string; to: string } {
   const from = prescriptionLine(before);
   const to = prescriptionLine(after);
-  if (from !== to || before.rest_s === after.rest_s) {
+  if (from !== to) {
+    return { from, to };
+  }
+  const [weeksBefore, weeksAfter] = [weeksLine(before.by_week), weeksLine(after.by_week)];
+  if (weeksBefore !== weeksAfter) {
+    return { from: cut(`${from} · ${weeksBefore}`), to: cut(`${to} · ${weeksAfter}`) };
+  }
+  if (before.rest_s === after.rest_s) {
     return { from, to };
   }
   return { from: `${from} · ${restLine(before.rest_s)}`, to: `${to} · ${restLine(after.rest_s)}` };

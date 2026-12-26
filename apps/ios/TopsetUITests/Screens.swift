@@ -9,7 +9,8 @@ enum Screens {
     /// With the week3 lifter on the phone.
     static let seeded = [
         "setup-about_you", "setup-first_program", "health", "gym", "import", "connect",
-        "home", "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
+        "home", "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-coach",
+        "programs-find",
         "programs-ready",
         "programs-library",
         "programs-week",

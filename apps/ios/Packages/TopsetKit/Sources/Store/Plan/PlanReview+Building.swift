@@ -40,7 +40,7 @@ extension PlanReview {
             if let load = PlanText.load(prescription) { parts.append(load) }
         }
         if let rest = prescription.restSeconds { parts.append("\(PlanText.rest(rest)) rest") }
-        return parts.joined(separator: " · ")
+        return (parts + PlanText.weekLines(prescription)).joined(separator: " · ")
     }
 
     static func days(from old: ProgramSpec, to new: ProgramSpec, drafted: ProgramSpec?) -> [Day] {

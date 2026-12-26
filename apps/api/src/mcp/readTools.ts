@@ -2,6 +2,7 @@
 // thin: the work is in services/, shared with the app's routes.
 import * as body from "@topset/schema/mcp/readBody.ts";
 import * as plan from "@topset/schema/mcp/readPlan.ts";
+import * as search from "@topset/schema/mcp/searchExercises.ts";
 import * as summary from "@topset/schema/mcp/readSummary.ts";
 import * as training from "@topset/schema/mcp/readTraining.ts";
 import { exerciseProgress } from "../services/exerciseProgress.ts";
@@ -47,7 +48,7 @@ export const READ_TOOLS: readonly BoundTool[] = [
     async ({ deps, caller }, input) => programView(deps, caller, input),
   ),
   bind(
-    { name: "search_exercises", input: plan.SearchExercisesInput, output: plan.SearchExercisesOutput },
+    { name: "search_exercises", input: search.SearchExercisesInput, output: search.SearchExercisesOutput },
     async ({ deps, caller }, input) => searchExercises(deps, caller, input),
   ),
 ];

@@ -1,5 +1,4 @@
-// get_sessions: logged workouts in a period, newest first, one line per
-// exercise, every set on request, with the PRs each one set.
+// get_sessions: workouts newest first, a line per exercise, sets on request, PRs.
 import type { ExerciseID, VersionID } from "@topset/schema/ids.ts";
 import type { Session, SessionExercise } from "@topset/schema/log.ts";
 import type { GetSessionsInput, GetSessionsOutput } from "@topset/schema/mcp/readTraining.ts";
@@ -21,6 +20,7 @@ import { historyOf, loadSessions, prsBySession } from "./history.ts";
 import { blockOf, spanOf } from "./periods.ts";
 import { prescriptionLine } from "./programSlots.ts";
 import { getActiveProgram, versionsById } from "./programs.ts";
+import { writtenSlot } from "./programWeeks.ts";
 import type { VersionLabel } from "./programs.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { runLine } from "./runLine.ts";
@@ -65,19 +65,23 @@ interface Shaping {
   readonly names: ReadonlyMap<string, string>;
 }
 
-function prescribedLine(entry: SessionExercise, version: VersionLabel | undefined, setup: Setup): string | null {
+function prescribedLine(
+  entry: SessionExercise,
+  { version, week }: { version: VersionLabel | undefined; week: number | null },
+  setup: Setup,
+): string | null {
   if (entry.prescribed !== null) {
     return entry.prescribed.display;
   }
   const slot = version?.days.flatMap((day) => day.prescriptions).find((p) => p.slot_key === entry.slot_key);
-  return slot === undefined ? null : prescriptionLine(slot, exerciseById(slot.exercise_id), setup);
+  return slot === undefined ? null : prescriptionLine(writtenSlot(slot, week), exerciseById(slot.exercise_id), setup);
 }
 
 function exerciseLine(entry: SessionExercise, session: Session, shaping: Shaping) {
   const version = session.version_id === null ? undefined : shaping.versions.get(session.version_id);
   return {
     exercise: { id: entry.exercise_id, name: shaping.names.get(entry.exercise_id) ?? entry.exercise_id },
-    prescribed: prescribedLine(entry, version, shaping.setup),
+    prescribed: prescribedLine(entry, { version, week: session.week }, shaping.setup),
     ...(shaping.input.detail === "sets" ? { sets: setsOf(entry, session) } : {}),
     display: exerciseSetsLine(entry.exercise_id, working(entry)),
     prs: [...(shaping.prs.get(`${session.id}:${entry.exercise_id}`) ?? [])],

@@ -28,6 +28,7 @@ extension PrescriptionPatch: Codable {
         case dropPct = "drop_pct"
         case restSeconds = "rest_s"
         case stepLb = "step_lb"
+        case byWeek = "by_week"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -50,6 +51,7 @@ extension PrescriptionPatch: Codable {
         progression = try container.decodePatch(PlanProgression.self, forKey: .progression)
         warmups = try container.decodeIfPresent(Prescription.Warmups.self, forKey: .warmups)
         note = try container.decodePatch(String.self, forKey: .note)
+        byWeek = try container.decodePatch([WeekDose].self, forKey: .byWeek).map { $0 ?? [] }
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -70,6 +72,7 @@ extension PrescriptionPatch: Codable {
         try container.encodePatch(progression, forKey: .progression)
         try container.encodeIfPresent(warmups, forKey: .warmups)
         try container.encodePatch(note, forKey: .note)
+        try container.encodePatch(byWeek.map { $0.isEmpty ? nil : $0 }, forKey: .byWeek)
     }
 }
 

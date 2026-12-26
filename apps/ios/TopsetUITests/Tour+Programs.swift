@@ -3,7 +3,8 @@ extension Tour {
     /// log, then a ready-made program from its questions down to one lift.
     static let programs =
         [
-            "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-find",
+            "programs", "programs-program", "review", "programs-build", "programs-ask", "programs-coach",
+            "programs-find",
             "programs-ready",
             "programs-library", "programs-week", "changelog",
         ].map { Start(name: $0, screen: $0) } + [

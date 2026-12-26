@@ -8,7 +8,8 @@ import Training
 
 /// New program: answer two questions and get a ready-made one, build
 /// it yourself in three steps (basics, your week, review), copy one you've had
-/// into the same steps, or ask your AI. Nothing is saved until the last step.
+/// into the same steps, or ask your AI. It starts at the last step; closed before
+/// that, it is kept for later (`KeptPlan`).
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
@@ -31,16 +32,23 @@ struct NewProgramSheet: View {
     var source: Program?
     /// From your last 4 weeks: the program Programs made from History as it opened.
     var historyPlan: ProgramSpec?
+    /// A program closed before it was finished, to go on with.
+    var kept: KeptPlan?
     /// Ask your AI with nothing connected: close and open Connect your AI.
     var onConnect: () -> Void = {}
 
     @Environment(\.modelContext) var context
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) var dismiss
     @Query(sort: \Athlete.createdAt) var athletes: [Athlete]
     @State var draft: PlanDraft?
     @State var path: [Step] = []
     @State private var copiedFrom: CopySource?
     @State var finder = ProgramFinder()
+    /// What a new program is kept under until it is saved.
+    @State var newID = "new_\(UUID().uuidString)"
+    /// Saved or deleted, so nothing is kept from here on.
+    @State var isDone = false
+    @State var confirmingClose = false
 
     var body: some View {
         // Read here, not only in the pages' closure: SwiftUI keeps that closure, and would push a page
@@ -51,6 +59,8 @@ struct NewProgramSheet: View {
                 switch start {
                 case .ask:
                     AskAIScreen(athlete: athletes.first, onConnect: onConnect)
+                case .coachProgram:
+                    AskAIScreen(athlete: athletes.first, topic: .coachProgram, onConnect: onConnect)
                 case .forMe:
                     WantScreen(onPick: answer)
                 case .readyMade:
@@ -71,13 +81,16 @@ struct NewProgramSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                    closeButton
                 }
             }
             .navigationDestination(for: Step.self) { destination($0, draft: draft) }
         }
+        .background {
+            if let draft { Color.clear.modifier(KeepsPlan(draft: draft, id: keptID, isOn: !isDone)) }
+        }
         .onAppear(perform: begin)
-        .interactiveDismissDisabled(start != .ask)
+        .interactiveDismissDisabled(start != .ask && start != .coachProgram)
     }
 
     @ViewBuilder
@@ -128,17 +141,18 @@ struct NewProgramSheet: View {
         }
     }
 
-    func save(_ startOn: Date) {
-        guard let draft else { return }
-        draft.nameIfBlank()
-        ProgramBook(context: context).start(draft.plan, startOn: startOn)
-        dismiss()
-    }
-
     private func begin() {
         guard draft == nil else { return }
+        if let kept {
+            draft = PlanDraft(
+                plan: kept.plan, original: nil, isContinued: true,
+                experience: athletes.first?.experience ?? .intermediate,
+                startingLoad: startingLoad)
+            path = [.week]
+            return
+        }
         switch start {
-        case .ask, .forMe, .readyMade: return
+        case .ask, .coachProgram, .forMe, .readyMade: return
         case .fromHistory:
             guard let plan = historyPlan else { return }
             draft = newDraft(plan)

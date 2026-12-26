@@ -58,6 +58,8 @@ public enum PlanText {
     /// - Parameter lastLb: the next load the lifter's history gives, which a
     ///   workout pre-fills before the plan's own.
     public static func start(_ prescription: Prescription, lastLb: Double?, effort: EffortScale = .current) -> String? {
+        // A percent is worked out from the max, never from the last workout.
+        if prescription.target.percent != nil { return load(prescription) }
         if let weight = startWeight(prescription, lastLb: lastLb) { return weight }
         switch prescription.target {
         case .time, .distance, .bodyweight, .assisted: return nil

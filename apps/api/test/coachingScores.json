@@ -1,5 +1,5 @@
 {
-  "$comment": "Each replay of coachingAsks.json, scored 1–5 per ask against its checklist: what the tool replies let an AI say. Index 0 is ask 1. Add a run after every change to a tool's output or the server instructions.",
+  "$comment": "Each replay of coachingAsks.json, scored 1\u20135 per ask against its checklist: what the tool replies let an AI say. Index 0 is ask 1. Add a run after every change to a tool's output or the server instructions.",
   "runs": [
     {
       "date": "2026-12-15",
@@ -28,6 +28,14 @@
     {
       "date": "2026-12-16",
       "change": "validate_program returns the fit check (days, time, equipment, limits, sets a week, muscles to bring up, new lifts); instructions say to fix its rows or name what was left; ProgramSpec.focus",
+      "scores": [
+        4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
+        5, 4, 5, 4, 5, 4, 5, 4, 4, 5, 5, 4, 5
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "change": "Bring in a coach's program: by_week, as_written, names in search_exercises, the bring_in_program prompt and its instructions. Replies to the 50 asks match main's word for word (get_program detail full gains by_week: null), so the scores carry over",
       "scores": [
         4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
         5, 4, 5, 4, 5, 4, 5, 4, 4, 5, 5, 4, 5

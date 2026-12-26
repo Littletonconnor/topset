@@ -13,7 +13,7 @@ public struct ProgramsScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
     @Query(ProgramQuery.all()) var programs: [Program]
-    @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
+    @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
     /// The last two weeks' workouts: enough to tell which days of this program week are done.
     @Query private var recent: [Workout]
     @Query(WorkoutQuery.inProgress()) var running: [Workout]
@@ -28,6 +28,11 @@ public struct ProgramsScreen: View {
     /// The program Copy or Run it again was asked for, while its sheet shows.
     @State private var copying: Program?
     @State private var runningAgain: Program?
+    /// New programs closed before they were finished, and the one being gone on with.
+    @AppStorage(KeptPlan.key) private var keptPlans: Data?
+    @State var unfinished: [KeptPlan] = []
+    @State var continuing: KeptPlan?
+    @State var toast: ToastMessage?
     /// Ask your AI asked for Connect your AI; it opens once the sheet is gone.
     @State private var connectAfterClose = false
     /// The program the last 4 weeks make, built off the main actor as the tab
@@ -63,6 +68,7 @@ public struct ProgramsScreen: View {
                 .navigationDestination(for: OpenedWeek.self) { programScreen($0.program, startWeek: $0.week) }
                 .navigationDestination(for: ProgramsPath.self) { destination($0) }
                 .toolbar { newProgramMenu }
+                .toast($toast)
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in
                     NewProgramSheet(start: start, historyPlan: historyPlan) {
                         connectAfterClose = true
@@ -72,6 +78,8 @@ public struct ProgramsScreen: View {
                 .sheet(item: $runningAgain) { RunAgainSheet(program: $0) }
         }
         .sheet(item: $copying) { NewProgramSheet(start: .copy, source: $0) }
+        .sheet(item: $continuing) { NewProgramSheet(start: .build, kept: $0) }
+        .onChange(of: keptPlans, initial: true) { unfinished = KeptPlan.newPrograms(in: keptPlans) }
         .onAppear(perform: openTour)
         .onChange(of: openWeek, initial: true) { showOpenWeek() }
         .task { await makeHistoryPlan() }
@@ -108,6 +116,7 @@ public struct ProgramsScreen: View {
         withTransaction(transaction) { path = NavigationPath() }
         Task {
             await Task.yield()
+            KeptPlan.forget(program.id)
             ProgramBook(context: context).delete(program)
         }
     }
@@ -128,6 +137,7 @@ public struct ProgramsScreen: View {
             }
         case "build": newProgram = .build
         case "ask": newProgram = .ask
+        case "coach": newProgram = .coachProgram
         case "find": newProgram = .forMe
         case "ready": newProgram = .readyMade
         case "library": path.append(ProgramsPath.library)
@@ -149,16 +159,9 @@ public struct ProgramsScreen: View {
                         onEmpty: running.isEmpty ? { onRoute(.startWorkout) } : nil)
                 }
             }
-            if !waiting.isEmpty {
-                Section(label: "Waiting on you") {
-                    ForEach(waiting) { proposal in
-                        ProposalRow(proposal: proposal) { onRoute(.review(proposalID: proposal.id)) }
-                            .listRowInsets(EdgeInsets())
-                            .listRowBackground(Color.clear)
-                    }
-                }
-            }
+            drafted
             upNext
+            drafts
             cardio
             others
         }
@@ -166,11 +169,6 @@ public struct ProgramsScreen: View {
 
     var current: Program? {
         programs.first { $0.status == .active }
-    }
-
-    private var waiting: [Proposal] {
-        let now = Date.now
-        return proposals.filter { $0.isPending(now: now) }
     }
 }
 

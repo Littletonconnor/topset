@@ -90,6 +90,18 @@ struct AskTopicTests {
         #expect(AskTopic.newProgram.arrives.title == "A draft shows up here")
     }
 
+    @Test("a coach's program goes in as written, asks about gaps, and ends where the lifter pastes it")
+    func coachProgram() {
+        let prompt = AskTopic.coachProgram.prompt(ask)
+        #expect(prompt.contains("attach a photo"))
+        #expect(prompt.contains("Don't guess a number"))
+        #expect(prompt.contains("both with as_written true"))
+        #expect(prompt.contains("search_exercises call with names"))
+        #expect(prompt.hasSuffix("The program: "))
+        #expect(prompt.count < 2_000)
+        #expect(AskTopic.coachProgram.arrives.title == "The program shows up here")
+    }
+
     @Test("a session without a program asks for lifts to log, proposes nothing, and ends where the lifter types")
     func session() {
         let topic = AskTopic.session(date: date)
