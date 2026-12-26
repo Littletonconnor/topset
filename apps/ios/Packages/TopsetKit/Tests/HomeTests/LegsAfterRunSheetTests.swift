@@ -1,9 +1,9 @@
 import Contracts
-import DesignSystem
 import Foundation
 import Store
 import Testing
 
+@testable import DesignSystem
 @testable import Home
 
 @Suite("Legs after a run sheet")
