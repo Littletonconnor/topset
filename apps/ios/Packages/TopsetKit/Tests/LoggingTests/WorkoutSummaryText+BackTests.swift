@@ -28,7 +28,8 @@ extension WorkoutSummaryTextWinsTests {
     @Test("reps read in words when the weight is where it was")
     func reps() {
         #expect(back(set(165, 11), was: set(165, 11))?.lifts.first?.detail == "The same as before the break")
-        #expect(back(set(165, 10), was: set(165, 11))?.lifts.first?.detail == "1 rep under before the break")
+        #expect(back(set(165, 10), was: set(165, 11))?.lifts.first?.detail == "1 rep fewer than before the break")
+        #expect(back(set(0, 1), was: set(0, 1))?.lifts.first?.title == "Leg Press 1 rep")
         #expect(back(set(165, 13), was: set(165, 11))?.lifts.first?.detail == "2 reps more than before the break")
     }
 

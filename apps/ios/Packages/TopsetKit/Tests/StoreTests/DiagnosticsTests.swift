@@ -22,10 +22,12 @@ struct DiagnosticsTests {
 
     @Test("Health access turned down or not yet asked for is the lifter's choice, not an issue")
     func healthPermission() {
-        for code in [4, 5] {
-            let error = NSError(domain: Diagnostics.healthKitDomain, code: code)
-            #expect(Diagnostics.issue(for: error, area: "health.run_delivery") == nil)
-        }
+        let refused = NSError(domain: Diagnostics.healthKitDomain, code: 4)
+        let notAsked = NSError(domain: Diagnostics.healthKitDomain, code: 5)
+        #expect(Diagnostics.issue(for: refused, area: "health.runs") == nil)
+        #expect(Diagnostics.issue(for: notAsked, area: "health.runs") == nil)
+        // Background delivery refused means the build was signed without it.
+        #expect(Diagnostics.issue(for: refused, area: "health.run_delivery")?.code == 4)
     }
 
     @Test("a read turned away because the phone is locked waits; a write turned away is an issue")

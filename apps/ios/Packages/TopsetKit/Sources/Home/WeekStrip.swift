@@ -70,7 +70,9 @@ struct WeekPlan: Equatable {
         self.lifted = lifted
         verdict = Self.verdict(data: data, days: days, lifted: lifted, target: target)
         let missed = days.count { $0.planned && $0.past && !$0.lifted }
-        var words = target.map { "\(lifted) of \($0) days lifted this week" } ?? "\(lifted) days lifted this week"
+        var words =
+            target.map { "\(lifted) of \($0) days lifted this week" }
+            ?? "\(lifted) \(lifted == 1 ? "day" : "days") lifted this week"
         if missed > 0 { words += ", \(missed) planned \(missed == 1 ? "day" : "days") missed" }
         spoken = words + ". " + verdict.words
     }
@@ -88,7 +90,7 @@ struct WeekPlan: Equatable {
         let missed = days.contains { $0.planned && $0.past && !$0.lifted }
         if lifted == 0, !missed, days.first(where: \.planned)?.isToday == true { return .neutral("First one today") }
         let daysLeft = days.count { !$0.past }
-        if left > daysLeft { return .attention("\(left) to go · \(daysLeft) days left") }
+        if left > daysLeft { return .attention("\(left) to go · \(daysLeft) \(daysLeft == 1 ? "day" : "days") left") }
         return missed ? .neutral("\(left) to go") : .up("On track")
     }
 }

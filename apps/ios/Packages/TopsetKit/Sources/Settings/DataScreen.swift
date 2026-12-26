@@ -70,7 +70,9 @@ struct DataScreen: View {
 
     /// The latest import, "Strong · 214 workouts", or where imports come from.
     static func importDetail(_ latest: ImportBatch?) -> String {
-        guard let latest else { return String(localized: "From MacroFactor, Strong, Hevy or Fitbod") }
-        return String(localized: "\(latest.source.title) · \(latest.workoutCount) workouts")
+        guard let latest else { return String(localized: "From another app, a file or screenshots") }
+        return latest.workoutCount == 1
+            ? String(localized: "\(latest.source.title) · 1 workout")
+            : String(localized: "\(latest.source.title) · \(latest.workoutCount) workouts")
     }
 }

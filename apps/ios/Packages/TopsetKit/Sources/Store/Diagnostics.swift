@@ -198,7 +198,7 @@ public enum Diagnostics {
             return Issue(area: area, kind: "DecodingError", code: nil, detail: path(of: error))
         default:
             let error = error as NSError
-            if isPermissionState(error) || isLockedRead(error, area: area) { return nil }
+            if isPermissionState(error, area: area) || isLockedRead(error, area: area) { return nil }
             return Issue(area: area, kind: error.domain, code: error.code)
         }
     }
@@ -208,8 +208,11 @@ public enum Diagnostics {
 
     /// Health access the lifter turned down (4) or has not been asked for yet
     /// (5): the lifter's choice, which Settings > Health offers again, not a failure.
-    private static func isPermissionState(_ error: NSError) -> Bool {
-        error.domain == healthKitDomain && (error.code == 4 || error.code == 5)
+    /// No lifter can turn down background delivery: there, 4 means the build
+    /// was signed without its entitlement.
+    private static func isPermissionState(_ error: NSError, area: String) -> Bool {
+        guard error.domain == healthKitDomain else { return false }
+        return error.code == 5 || (error.code == 4 && area != "health.run_delivery")
     }
 
     /// Health is locked while the phone is (6), so a read in the background
