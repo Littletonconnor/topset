@@ -50,7 +50,7 @@ struct CoachTextFixTests {
 
     @Test("what was ruled out shows its number, and nothing unknown is claimed")
     func cleared() {
-        #expect(CoachText.cleared(chest).map(\.title) == ["Effort", "Rest", "Eating"])
+        #expect(CoachText.cleared(chest).map(\.title) == ["Effort", "Rest", "Weight"])
         #expect(CoachText.cleared(chest).first?.detail == "1 rep left on most sets")
         #expect(CoachText.cleared(CoachAnswer(kind: .tired, key: "tired")).isEmpty)
     }

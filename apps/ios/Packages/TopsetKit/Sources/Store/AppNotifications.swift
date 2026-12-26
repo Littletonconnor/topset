@@ -4,12 +4,14 @@ import UserNotifications
 
 /// The app's own notifications: an AI's draft waiting,
 /// a workout left running, Sunday's weekly summary and a challenge's result. Each has its switch
-/// in Settings › Notifications and asks nothing of the server. Drafts are
+/// in Settings › Notifications and asks nothing of the server. The bedtime reminder has none: the
+/// lifter asks for it, and it stops after a week. Drafts are
 /// reviewed in the app, so no notification carries an Accept. New bests send
 /// none: they show on the workout summary, where the lifter already is.
 public enum AppNotifications {
     static let stillRunningID = "workout-still-running"
     static let weeklySummary = "weekly-summary"
+    private static let bedPrefix = "bed-"
     /// A workout open this long without a set is probably forgotten.
     static let stillRunningAfter: TimeInterval = 3 * 3600
 
@@ -61,7 +63,32 @@ public enum AppNotifications {
             link: "topset://results/\(result.id)")
     }
 
+    /// "In bed by 10:45 PM" / "Up at 6:30 AM."
+    static func bed(_ bedtime: Bedtime) -> Message {
+        Message(
+            title: CoachText.inBed(bedtime),
+            body: String(localized: "Up at \(CoachText.clock(bedtime.wake))."),
+            link: nil)
+    }
+
     // MARK: Posting
+
+    /// Each of the next seven evenings, half an hour before bed, in place of any set before.
+    static func remindOfBed(_ bedtime: Bedtime, now: Date) {
+        dropBed()
+        let content = content(of: bed(bedtime))
+        for (index, date) in bedtime.reminders(from: now).enumerated() {
+            let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            center?.add(
+                UNNotificationRequest(
+                    identifier: "\(bedPrefix)\(index)", content: content,
+                    trigger: UNCalendarNotificationTrigger(dateMatching: when, repeats: false)))
+        }
+    }
+
+    static func dropBed() {
+        center?.removePendingNotificationRequests(withIdentifiers: (0..<Bedtime.nights).map { "\(bedPrefix)\($0)" })
+    }
 
     /// Says a challenge's result is in, once, if the lifter wants those.
     public static func challengeEnded(_ message: Message, id: String, enabled: Bool) {

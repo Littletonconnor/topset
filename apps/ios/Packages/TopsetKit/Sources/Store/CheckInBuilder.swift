@@ -146,11 +146,7 @@ public struct CheckInBuilder {
         input.daysPlanned = days.planned
         input.shortWeeks = days.shortInARow
         input.weeksLeft = read.trainingWeeks - read.weeksDone
-        checkIn.advice = advice(read, slots: slots, signals: input, at: date)
-        // One thing to change a week. More sets come only from the coach's read, once effort, rest and food are fine.
-        if checkIn.advice == nil {
-            checkIn.suggestion = CheckInHighlights.of(input).all.first { $0.action != nil && $0.kind != .muscleAdd }
-        }
+        answer(&checkIn, read, from: (slots, input), at: date)
         return checkIn
     }
 

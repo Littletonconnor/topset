@@ -19,7 +19,7 @@ extension ProgramBook {
         let deload = program.current?.plan.deload?.weeks ?? []
         let lighter = [week, week + 1].filter { deload.contains($0) || calendar.isEasy(week: $0) }
         let legs = await LegsAfterRun.find(in: running, ran: ran, lighterWeeks: Set(lighter), now: now)
-        guard let legs, fewerSets(legs, in: program).isEmpty else { return legs }
+        guard let legs, fewerSets(legs.day, week: legs.week, in: program).isEmpty else { return legs }
         // That week already runs two sets of each: nothing to take off.
         return legs.without(.fewerSets)
     }
@@ -51,7 +51,7 @@ extension ProgramBook {
         case .everyWeek(let date, let other):
             entries = [trade(legs, for: (date, other), in: program, at: now)]
         case .fewerSets:
-            let changes = fewerSets(legs, in: program)
+            let changes = fewerSets(legs.day, week: legs.week, in: program)
             entries = [
                 change(changes, on: (legs.day, legs.week), in: program, at: now).flatMap(entry(adding:))
             ]
@@ -72,14 +72,23 @@ extension ProgramBook {
     }
 
     /// Down to two sets for each leg lift, from what that week runs. A change takes off three at most.
-    private func fewerSets(_ legs: LegsAfterRun, in program: Program) -> [AdjustOp] {
-        sessionPlan(legs.day, in: program, week: legs.week).slots.map(\.prescription)
+    private func fewerSets(_ day: ProgramDay, week: Int, in program: Program) -> [AdjustOp] {
+        sessionPlan(day, in: program, week: week).slots.map(\.prescription)
             .filter(WeekMoves.isLegLift)
             .flatMap { lift in
                 stride(from: lift.sets - LegsAfterRun.sets, to: 0, by: -3).map {
                     AdjustOp.changeSets(slotKey: lift.slotKey, delta: -min($0, 3))
                 }
             }
+    }
+
+    /// The same for every leg day this week still has: the change-log lines it wrote.
+    func fewerLegSets(in program: Program, at now: Date) -> [ChangeEntry] {
+        guard let week = program.calendar?.week(of: now) else { return [] }
+        return CheckInBuilder(context: context).legDays(of: program, week: week).compactMap { day in
+            change(fewerSets(day, week: week, in: program), on: (day, week), in: program, at: now)
+                .flatMap(entry(adding:))
+        }
     }
 }
 

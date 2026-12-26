@@ -1,7 +1,7 @@
 // The coach's read of a finished week: the one thing holding the lifter back
 // most. It rules causes out in the order a coach does. A lift that a limit
-// points away from, a wanted muscle nothing trains, eating, effort, rest and
-// tiredness all come before more sets, because extra sets fix none of them.
+// points away from, a wanted muscle nothing trains, eating, effort, rest, sleep,
+// cardio and tiredness all come before more sets, because extra sets fix none of them.
 // Then comes a job no lift does, first of all for a muscle to bring up.
 // Ported from packages/training/src/coachRead.ts; both run coach-read.json.
 
@@ -44,7 +44,7 @@ public struct CoachRead: Sendable {
     let input: CoachInput
     private let stuck: [StuckGroup]
 
-    private init(_ input: CoachInput) {
+    init(_ input: CoachInput) {
         self.input = input
         stuck = Self.stuckGroups(input)
     }
@@ -65,13 +65,13 @@ public struct CoachRead: Sendable {
         // Less food means less to build with: holding steady is the win, so extra work waits.
         let cutting = input.losingOnPurpose || underfed
         let first = limits + missed + (cutting ? [] : gaps(focused: true))
-        return first + eating + effort + rest + tired + (cutting ? [] : work + gaps(focused: false))
+        let habits = shortSleep + (cutting ? [] : moreCardio)
+        return first + eating + effort + rest + habits + tired + (cutting ? [] : work + gaps(focused: false))
     }
 
     /// Every muscle that is stuck, the ones to bring up first, then the furthest under its range.
     private static func stuckGroups(_ input: CoachInput) -> [StuckGroup] {
-        var seen: Set<String> = []
-        let once = input.lifts.filter { seen.insert($0.exerciseId).inserted }
+        let once = input.eachLift
         let found: [(group: StuckGroup, rank: Double)] = input.muscles.compactMap { muscle in
             let lifts = once.filter { $0.group == muscle.group }
             let reads = lifts.compactMap { StuckLift.read($0, weekEnd: input.weekEnd) }
@@ -134,14 +134,18 @@ public struct CoachRead: Sendable {
         return roundHalfUp(Pace.median(lift.restsS) / 5) * 5
     }
 
-    private var tired: [CoachAnswer] {
+    /// How much harder the same weights felt this week, on average; nil when they didn't.
+    var feelsHarder: Double? {
         let shifts = input.ratingShifts
         let mean = shifts.reduce(0, +) / Double(Swift.max(1, shifts.count))
-        guard mean >= CheckInHighlights.harderRPE, shifts.count(where: { $0 > 0 }) >= CheckInHighlights.harderLifts,
-            input.weeksLeft > 0
-        else { return [] }
+        let agree = shifts.count(where: { $0 > 0 }) >= CheckInHighlights.harderLifts
+        return mean >= CheckInHighlights.harderRPE && agree ? mean : nil
+    }
+
+    private var tired: [CoachAnswer] {
+        guard let by = feelsHarder, input.weeksLeft > 0 else { return [] }
         var answer = CoachAnswer(kind: .tired, key: "tired")
-        answer.from = roundHalfUp(mean)
+        answer.from = roundHalfUp(by)
         return [answer]
     }
 
@@ -163,15 +167,22 @@ public struct CoachRead: Sendable {
         }
     }
 
-    private func cleared(for answer: CoachAnswer) -> CoachAnswer.Cleared {
-        let rpes = input.lifts.filter { answer.group == nil || $0.group == answer.group }.flatMap(\.rpes)
+    /// What is fine beside this answer, or beside none.
+    func cleared(for answer: CoachAnswer?) -> CoachAnswer.Cleared {
+        // An answer about the lifter's days rather than one muscle, so every lift's sets count.
+        let isWhole = answer.map { [.losingWeight, .shortSleep, .moreCardio].contains($0.kind) } ?? true
+        let group = isWhole ? nil : answer?.group
+        let rpes = input.lifts.filter { group == nil || $0.group == group }.flatMap(\.rpes)
         let left = roundHalfUp(10 - Pace.median(rpes))
-        let taken = input.lifts.first { $0.exerciseId == answer.exerciseId }.flatMap(Self.rest)
-        let fed = input.goal == .muscle && !underfed
+        let taken = input.lifts.first { $0.exerciseId == answer?.exerciseId }.flatMap(Self.rest)
+        // Losing it faster than this costs muscle, even on purpose.
+        let steady = input.weight.flatMap { $0.changeLb / 4 > -Self.fallingShare * $0.nowLb ? $0.changeLb / 4 : nil }
         return CoachAnswer.Cleared(
             left: rpes.count >= Self.minReads && left <= Self.hardLeft ? left : nil,
             restS: taken.flatMap { $0 >= Self.shortRest ? $0 : nil },
-            weightLbWeek: fed ? input.weight.map { Self.tenth($0.changeLb / 4) } : nil)
+            weightLbWeek: input.goal == .muscle && !underfed ? steady.map(Self.tenth) : nil,
+            sleepMin: CoachSleep(input).flatMap { $0.shortWeeks == 0 ? $0.recent : nil },
+            cardio: CoachCardio(input).flatMap { $0.isFine ? $0.recent : nil })
     }
 
     /// A tenth, half away from zero.

@@ -18,7 +18,7 @@ struct DemoSeedStuckTests {
         let advice = try #require(CheckInBuilder(context: context, defaults: defaults).due()?.advice)
         #expect(advice.answer.kind == .moreSets)
         #expect(advice.answer.group == .chest)
-        #expect(CoachText.cleared(advice.answer).map(\.title) == ["Effort", "Rest", "Eating"])
+        #expect(CoachText.cleared(advice.answer).map(\.title) == ["Effort", "Rest", "Weight"])
         #expect(CoachText.button(advice) == "Add to Upper A")
         #expect(advice.answer.from == 6)
     }

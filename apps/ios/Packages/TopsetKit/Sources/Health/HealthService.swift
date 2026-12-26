@@ -113,8 +113,9 @@ public final class HealthService {
         guard isAvailable, hasAsked, !reading else { return 0 }
         reading = true
         defer { reading = false }
-        let records = await HealthReader(store: store, calendar: .current).read(days: Self.days, now: now)
-        let changed = await metrics.record(records, at: now)
+        let found = await HealthReader(store: store, calendar: .current).read(days: Self.days, now: now)
+        SleepStarts.keep(found.sleepStarts, defaults: defaults)
+        let changed = await metrics.record(found.records, at: now)
         let runs = await importRuns(since: now.addingTimeInterval(-Double(Self.days) * 86_400), now: now)
         await exportWorkouts(since: now.addingTimeInterval(-7 * 86_400))
         await exportBody()
