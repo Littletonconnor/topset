@@ -15,7 +15,14 @@ nonisolated struct SkyWords: Equatable, Sendable {
     init(_ lift: LiftDots, touched dot: LiftDots.Dot? = nil, now: Date = .now) {
         let measure = lift.measure
         let value = dot?.value ?? lift.now
-        number = value.map(measure.number) ?? "\u{2013}"
+        number =
+            if measure == .gain, let shown = dot ?? lift.mark {
+                // One workout is the first; a latest one level with it reads as the same, never "0%".
+                dot == nil && lift.line.count > 1 && lift.now == 0
+                    ? String(localized: "Same") : lift.gainText(shown)
+            } else {
+                value.map(measure.number) ?? "\u{2013}"
+            }
         unit = value.flatMap { Self.unit(measure, $0) }
         goesDown = measure.lessIsBetter
         if let dot {

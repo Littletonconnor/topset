@@ -84,7 +84,7 @@ struct LiftSkyScene: View {
                     // The first weight, for how far up the rest have come. The largest text has no room for it.
                     if !typeSize.isAccessibilitySize, let first = lift.line.first, first.id != picture.mark?.id {
                         let dot = picture.plot.point(first, lift.measure)
-                        Text(verbatim: lift.measure.number(first.value))
+                        Text(verbatim: lift.measure == .gain ? lift.gainText(first) : lift.measure.number(first.value))
                             .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
                             .foregroundStyle(light.ink)
                             .inFixedShape()

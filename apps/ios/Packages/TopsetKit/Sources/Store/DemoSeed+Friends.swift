@@ -17,9 +17,12 @@ extension DemoSeed {
         context.insert(state)
         guard scenario != .firstFriend else {
             if let tab = demo.firstFriendTab { state.apply(tab, at: now) }
+            // Friends since before weights were shared from the start, so the question shows.
+            state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: false))
             return
         }
         if let tab = demo.tab { state.apply(tab, at: now) }
+        state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: true))
         if let challenges = scenario == .games ? demo.games : demo.challenges { state.apply(challenges) }
         if let runs = demo.runs { state.apply(runs) }
         state.apply(demo.lastMonth)

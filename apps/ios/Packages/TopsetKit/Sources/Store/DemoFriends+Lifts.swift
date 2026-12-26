@@ -52,7 +52,9 @@ extension DemoFriends {
             ]
             if weights {
                 json["e1rm_lb"] = (day.load * 1.23).rounded()
-                json["top_set"] = ["load_lb": day.load, "reps": 5, "rpe": 8]
+                let sets: [JSON] = [5, 5, 4].map { ["load_lb": day.load, "reps": $0, "rpe": 8] }
+                json["top_set"] = sets[0]
+                json["sets"] = sets
             }
             return json
         }

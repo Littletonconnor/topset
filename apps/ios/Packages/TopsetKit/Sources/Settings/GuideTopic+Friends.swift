@@ -11,7 +11,8 @@ extension GuideTopic {
         [
             GuideTopic(
                 id: "add-friend", symbol: "person.badge.plus", lift: "kettlebell-swing", title: "Add a friend",
-                text: "Send your link. Once they accept, you see each other's workouts and can challenge each other.",
+                text:
+                    "Send your link. Once they accept, you see each other's workouts and weights and can challenge each other.",
                 place: "You › Friends",
                 picture: .rows([
                     GuideRow(lead: .person("Maya"), title: "Maya", detail: "Push, yesterday"),

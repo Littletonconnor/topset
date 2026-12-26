@@ -33,12 +33,12 @@ export const FriendSharing = z.object({
   weights: z.boolean(),
 });
 
-/** Weights start off; the rest start on. */
+/** Everything starts on: adding a friend shares it all, and the app says so before the tap. */
 export const DEFAULT_SHARING: z.infer<typeof FriendSharing> = {
   days: true,
   workouts: true,
   strength: true,
-  weights: false,
+  weights: true,
 };
 
 export const LiftLevelName = z.enum(["beginner", "novice", "intermediate", "advanced", "elite"]);

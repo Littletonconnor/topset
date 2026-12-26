@@ -10,9 +10,10 @@ export const FriendLiftDay = z.object({
   local_date: LocalDate,
   /** Percent their est. max stood above the first day here, to a tenth; null when no set that day gives one. */
   gain_pct: z.number().nullable(),
-  /** The day's est. max and heaviest set, only when the friend shares weights. */
+  /** The day's est. max and heaviest set, and every working set in order, only when the friend shares weights. */
   e1rm_lb: Lb.nullable(),
   top_set: FriendTopSet.nullable(),
+  sets: z.array(FriendTopSet).default([]),
 });
 
 export const FriendLiftHistory = z.object({
