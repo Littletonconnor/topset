@@ -139,3 +139,32 @@ describe("checkSwiftImports on comparisons", () => {
     expect(found(`import Contracts\n${text}`)).toEqual([]);
   });
 });
+
+describe("checkSwiftImports on values made with .init", () => {
+  const files = {
+    "Sources/DesignSystem/Words.swift":
+      "public struct Words { public struct Figure { let text: String\n public init(_ text: String) {} } }",
+    "Sources/Home/Best.swift": "import DesignSystem\nstruct Best {\n let figure: Words.Figure\n let day: Date\n }",
+    "Sources/Home/Other.swift": "struct Other { let figure: String\n init(figure: String) {} }",
+  };
+  const found = (code: string) =>
+    problemsIn(checkSwiftImports, { ...files, "Tests/HomeTests/BestTests.swift": code }).map(
+      (problem) => problem.split(", which")[0],
+    );
+  const missing = ["Tests/HomeTests/BestTests.swift: Import DesignSystem: the file uses Figure.init"];
+
+  it("finds one given to a member whose type isn't imported", () => {
+    const text = '@testable import Home\nlet best = Best(figure: .init("1"), day: .init())';
+    expect(found(text)).toEqual(missing);
+    expect(found(`import DesignSystem\n${text}`)).toEqual([]);
+  });
+
+  it("finds one compared with such a member, on the next line too", () => {
+    const text = '@testable import Home\nfunc isOne(best: Best?) -> Bool { best?.figure\n == .init("1") }';
+    expect(found(text)).toEqual(missing);
+  });
+
+  it("leaves alone a member of the same name on a type the file never mentions", () => {
+    expect(found('@testable import Home\nlet other = Other(figure: .init("1"))')).toEqual([]);
+  });
+});
