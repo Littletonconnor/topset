@@ -4,7 +4,7 @@
 
 ## Evidence
 
-<!-- A screen change: light and dark screenshots of each changed screen. An API or MCP change: each changed route or tool called through the local server, with the request and the result (RFC 0006, part 5). -->
+<!-- A screen change: a link to its frame on the design canvas, redrawn to match. Never photos of the app: they hold up the Macs and go out of date. An API or MCP change: each changed route or tool called through the local server, with the request and the result (RFC 0006, part 5). -->
 
 ## Needs your phone
 

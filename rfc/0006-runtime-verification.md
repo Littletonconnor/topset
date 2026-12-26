@@ -6,7 +6,7 @@ Status: Accepted (11 Dec 2026).
 
 Runtime verification checks a program by running it and watching what it does. Types, lint and tests check the code; none of them launch the real app on a real (simulated) phone with real data, or call the real server the way an AI client does. A change can compile, pass lint and pass every test, and still show white text on white in dark mode, clip a label at the largest text size, hang when a screen opens, or return an MCP response that Claude cannot parse. Agents have been observed declaring features finished that did not work end to end, and giving them a way to drive the product fixed most of it [[1]](#sources).
 
-In this repository runtime verification also does a second job. The reviewer does not read Swift, so for every change to the app, the evidence a reviewer can check is what the app looks like and how it behaves. This RFC makes both halves of the product easy for an agent to start and read, opens every screen of the app and calls every tool of the API on every change, holds appearance to reviewed baselines for shared components, has the agent drive what it changed and attach screenshots, and keeps watching after release.
+In this repository runtime verification also does a second job. The reviewer does not read Swift, so for every change to the app, the evidence a reviewer can check is what the app looks like and how it behaves. This RFC makes both halves of the product easy for an agent to start and read, opens every screen of the app and calls every tool of the API on every change, holds appearance to reviewed baselines for shared components, has the agent drive what it changed and redraw its frame on the design canvas, and keeps watching after release.
 
 ## What runtime verification is
 
@@ -41,7 +41,7 @@ Some features cannot be checked off a real device: HealthKit data from a watch, 
 3. **Every tool and route is called before every merge.** Each MCP tool and REST route is called over real HTTP against seeded Postgres, with and without its scope, and its output is parsed with its schema.
 4. **No screen or tool is missed.** The lists the sweeps use come from the same source as the app's screens and the server's registry. A screen or tool the sweep does not cover fails a check.
 5. **Shared components do not change appearance silently.** Design system components are compared with reviewed baselines on a pinned simulator and OS.
-6. **Every user-facing change comes with evidence.** The change description includes screenshots of each changed screen in light and dark, and the result of each changed tool called through the local server.
+6. **Every user-facing change comes with evidence.** The change description links each changed screen's frame on the design canvas, redrawn to match the code, and includes the result of each changed tool called through the local server.
 7. **Production is watched.** Hangs, launch times and crashes from real use reach the API, and a scheduled probe calls the live MCP server.
 
 ## Proposal
@@ -64,7 +64,7 @@ One UI test opens every screen of the app.
 - **Each screen opens directly** through a deep link with a seed and a fixed clock, such as `topset://screen/logging?seed=week3&now=2026-12-02T18:00`, so every run sees the same data.
 - **Each screen runs** in light and dark, at the default and the largest accessibility text size, and with reduced motion where it animates.
 - **It fails on** any issue from `performAccessibilityAudit` [[3]](#sources), any SwiftUI runtime warning or error-level entry in the app's log, and any screen whose load signpost passes its budget ([RFC 0008](0008-instant.md)).
-- **It saves a screenshot** of every screen and configuration to `artifacts/screens/`. CI attaches them to the pull request, so the reviewer flips through the change on a phone.
+- **It saves a screenshot** of every screen and configuration to `artifacts/screens/`. They stay with the run that took them; a pull request links the design canvas instead.
 - **How it is built (12 Dec 2026).** The sweep is the `TopsetUITests` target, run by `pnpm ios:sweep`. Each launch passes launch arguments a debug build reads: the screen, the seed, an empty phone (`-TopsetFresh`, because a UI test cannot delete the app) and the appearance (`-TopsetAppearance`, because the simulator's own setting is ignored when tests run from the command line), plus the system's text size argument. Screens come from the same names the screenshot tour uses, listed once in the test target. Screenshots are kept in the test results and copied to `build/sweep`. After the tests, the app's log since the start of the run must hold no error or fault.
 - **Rollout.** The sweep runs by hand on a Mac and does not block merging. Its nightly CI run was removed on 15 Dec 2026: it took over an hour on two macOS runners and failed most nights. Once it comes back clean by hand, it can join the iOS check.
 
@@ -87,7 +87,7 @@ The components are listed once, in `DesignSystem`'s component gallery, which is 
 
 Before saying a change is done, the agent:
 
-- **For a screen change:** launches the app with a seed, navigates to each changed screen through the Simulator, performs the change's main interaction, reads the log, and attaches light and dark screenshots to the pull request.
+- **For a screen change:** launches the app with a seed, navigates to each changed screen through the Simulator, performs the change's main interaction, reads the log, and redraws the screen's frame on the design canvas. Photos of the app are not taken for a pull request (Connor, 26 Dec 2026): they hold up the Mac runners and go out of date.
 - **For an MCP or API change:** connects to the local server as an AI client and calls each changed tool, pasting the request and result.
 - **Lists what only a phone can confirm.** The pull request template has a "Needs your phone" section for HealthKit data, haptics, the Live Activity on the Lock Screen, real-world speed and feel.
 
