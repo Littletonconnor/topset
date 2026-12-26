@@ -22,7 +22,7 @@ struct BodyScreen: View {
     var body: some View {
         let weight = BodyQuery.days(.bodyweightLb, in: rows)
         Form {
-            // The trail is the picture once there is a goal.
+            // The scale is the picture once there is a goal.
             if goal == nil || weight.isEmpty {
                 SceneSection(
                     SceneCard(

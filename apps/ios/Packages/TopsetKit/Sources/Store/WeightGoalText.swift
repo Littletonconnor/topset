@@ -31,20 +31,20 @@ public enum WeightGoalText {
         }
     }
 
-    /// "Up 0.5 lb a week, right on the trail." and "The flag is 186 lb."
+    /// "Up 0.5 lb a week, right on pace." and "Your goal is 186 lb."
     public static func progress(_ read: WeightTrailRead) -> (lead: String, detail: String) {
         guard let pace = read.pace else {
             return (
-                String(localized: "The flag is \(whole(read.flagLb))."),
+                String(localized: "Your goal is \(whole(read.flagLb))."),
                 String(localized: "Weigh in a few mornings a week, and your pace shows after three weeks.")
             )
         }
-        let flag = String(localized: "The flag is \(whole(read.flagLb)).")
+        let goal = String(localized: "Your goal is \(whole(read.flagLb)).")
         let moved = moved(pace)
-        if pace.verdict != .on { return (String(localized: "\(moved)."), flag) }
+        if pace.verdict != .on { return (String(localized: "\(moved)."), goal) }
         return read.isOnTrail
-            ? (String(localized: "\(moved), right on the trail."), flag)
-            : (String(localized: "\(moved), a good pace."), flag)
+            ? (String(localized: "\(moved), right on pace."), goal)
+            : (String(localized: "\(moved), a good pace."), goal)
     }
 
     /// "You’re gaining too fast".
@@ -129,7 +129,7 @@ public enum WeightGoalText {
 
     private static func size(_ pounds: Double) -> String { BodyText.text(.bodyweightLb, abs(pounds)) }
 
-    /// "186 lb": a flag 12 weeks off is no place for tenths.
+    /// "186 lb": a goal 12 weeks off is no place for tenths.
     private static func whole(_ pounds: Double) -> String {
         "\(Int(WeightUnit.current.fromPounds(pounds).rounded())) \(WeightUnit.current.symbol)"
     }

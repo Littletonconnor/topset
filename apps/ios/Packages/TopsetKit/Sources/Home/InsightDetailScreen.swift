@@ -142,7 +142,7 @@ enum InsightChartFigure {
     }
 }
 
-/// The chart behind a finding: bars for a count, one per period, or a line,
+/// The chart behind a finding: a stack of plates for each count, or a line,
 /// with what it is above and the period it covers.
 struct FindingChart: View {
     let figure: InsightFigureRecord
@@ -155,7 +155,8 @@ struct FindingChart: View {
                 Text(figure.period.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if FindingRow.counted.contains(figure.metric) {
-                FindingBars(values: figure.series.map(\.value)).frame(height: 110)
+                CountStacks(figure.series.map(\.value), first: Self.day(figure.series.first))
+                    .clipShape(.rect(cornerRadius: Radius.md))
             } else {
                 StrengthLine(points: figure.series.map(\.value), tint: StrengthLine.tint(figure.metric)).frame(
                     height: 110)
@@ -163,6 +164,11 @@ struct FindingChart: View {
         }
         .padding(.vertical, Space.s1)
         .accessibilityElement(children: .combine)
+    }
+
+    /// "Nov 2" for the first stack.
+    static func day(_ point: InsightFigureRecord.Point?) -> String {
+        point.flatMap { LocalDate.date(from: $0.date) }?.formatted(.dateTime.month(.abbreviated).day()) ?? ""
     }
 }
 

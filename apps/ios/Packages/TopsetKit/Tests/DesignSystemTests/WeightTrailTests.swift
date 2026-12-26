@@ -36,10 +36,4 @@ struct WeightTrailTests {
     func level() {
         #expect(shape(from: 180, to: 180, [180]).width < 40)
     }
-
-    @Test("a slope ends as high as it says", arguments: TrailSlope.allCases)
-    func slope(slope: TrailSlope) {
-        let rise = SlopeScene.height(at: 0, slope: slope) - SlopeScene.height(at: 1, slope: slope)
-        #expect(abs(rise - slope.rise) < 0.001)
-    }
 }

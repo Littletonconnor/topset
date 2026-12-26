@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What should your weight do? Three ways, each a lifter on a trail that goes
-/// that way, with the pace worked out from their own weight.
+/// What should your weight do? Three ways, each the lifter's own scale with how
+/// far it would move, and the pace worked out from their own weight.
 struct WeightPickScreen: View {
     /// The twelve weeks just finished, when this asks what comes next.
     let done: WeightTrailRead?
@@ -17,6 +17,8 @@ struct WeightPickScreen: View {
     @Environment(\.modelContext) private var context
     @State private var picked: BodyDirection?
     @State private var choices: [Choice] = []
+    /// In the lifter's unit; nil before a first weigh-in.
+    @State private var weight: Double?
 
     struct Choice: Identifiable {
         let way: BodyDirection
@@ -38,10 +40,10 @@ struct WeightPickScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s2)
                 ForEach(choices) { choice in
-                    SceneChoice(
+                    DialChoice(
                         WeightGoalText.title(choice.way), detail: WeightGoalText.detail(choice.way, choice.target),
-                        exerciseID: Self.lift(choice.way), isSelected: picked == choice.way,
-                        slope: Self.slope(choice.way)
+                        now: weight, end: weight.map { $0 + Self.change(choice.target) },
+                        isSelected: picked == choice.way
                     ) { picked = choice.way }
                 }
             }
@@ -64,9 +66,10 @@ struct WeightPickScreen: View {
     private func load() {
         guard choices.isEmpty else { return }
         let athlete = Profile(context: context).current()
-        let weight = BodyQuery.bodyweight(in: context) ?? now?.startLb ?? 0
+        let pounds = BodyQuery.bodyweight(in: context) ?? now?.startLb
+        weight = pounds.map(WeightUnit.current.fromPounds)
         choices = WeightGoal.choices(birthYear: athlete?.birthYear).map { way in
-            Choice(way: way, target: BodyTarget(way, weightLb: weight, advanced: athlete?.experience == .advanced))
+            Choice(way: way, target: BodyTarget(way, weightLb: pounds ?? 0, advanced: athlete?.experience == .advanced))
         }
         picked = Self.first(after: done?.goal.direction, now: now?.direction, goal: athlete?.goal)
     }
@@ -83,19 +86,8 @@ struct WeightPickScreen: View {
         onClose()
     }
 
-    private static func lift(_ way: BodyDirection) -> String {
-        switch way {
-        case .gain: "dumbbell-curl"
-        case .hold: "back-squat"
-        case .lose: "pull-up"
-        }
-    }
-
-    private static func slope(_ way: BodyDirection) -> TrailSlope {
-        switch way {
-        case .gain: .up
-        case .hold: .level
-        case .lose: .down
-        }
+    /// How far the twelve weeks take it, in the lifter's unit.
+    static func change(_ target: BodyTarget, unit: WeightUnit = .current) -> Double {
+        unit.fromPounds(target.aim * Double(WeightGoal.weeks))
     }
 }
