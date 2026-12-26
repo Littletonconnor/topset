@@ -13,6 +13,7 @@ import { CHALLENGE_ROUTE_CASES } from "./sweepChallengeRoutes.ts";
 import { CLUB_ROUTE_CASES } from "./sweepClubRoutes.ts";
 import { RAN_WITH_ROUTE_CASES } from "./sweepRanWithRoutes.ts";
 import { FRIEND_PHOTO_ROUTE_CASES } from "./sweepFriendPhotoRoutes.ts";
+import { FRIEND_PROGRAM_ROUTE_CASES } from "./sweepFriendProgramRoutes.ts";
 import { FRIEND_ROUTE_CASES } from "./sweepFriendRoutes.ts";
 import { PAGE_ROUTE_CASES } from "./sweepPageRoutes.ts";
 import { PROGRAM_ROUTE_CASES } from "./sweepProgramRoutes.ts";
@@ -184,6 +185,7 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   ...PROGRAM_ROUTE_CASES,
   ...PAGE_ROUTE_CASES,
   ...FRIEND_ROUTE_CASES,
+  ...FRIEND_PROGRAM_ROUTE_CASES,
   ...FRIEND_PHOTO_ROUTE_CASES,
   ...CHALLENGE_ROUTE_CASES,
   ...CLUB_ROUTE_CASES,

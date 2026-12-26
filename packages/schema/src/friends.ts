@@ -33,12 +33,12 @@ export const FriendSharing = z.object({
   weights: z.boolean(),
 });
 
-/** Weights start off; the rest start on. */
+/** Everything starts on: adding a friend shares it all, and the app says so before the tap. */
 export const DEFAULT_SHARING: z.infer<typeof FriendSharing> = {
   days: true,
   workouts: true,
   strength: true,
-  weights: false,
+  weights: true,
 };
 
 export const LiftLevelName = z.enum(["beginner", "novice", "intermediate", "advanced", "elite"]);
@@ -132,19 +132,6 @@ export const WeekTogether = z.object({
   distances: z.array(WeekDistance),
 });
 
-export const FriendsTab = z.object({
-  /** The reader first, then friends by share of plan. Empty when there are no friends. */
-  people: z.array(Friend),
-  latest: z.array(FriendWorkout),
-  /** The reader's own last workouts, newest first. */
-  mine: z.array(FriendWorkout).default([]),
-  week: WeekTogether.default({ from: null, planned: 0, plates: [], distances: [] }),
-  /** The lifts that have levels. */
-  strength: z.array(StrengthBoard),
-  /** Every other weighted lift a friend got stronger or weaker on in 12 weeks; no level on any row. */
-  gains: z.array(StrengthBoard).default([]),
-});
-
 export const FriendReportSpec = z.object({
   id: FriendReportID,
   reason: z.enum(["name", "photo", "pretending", "spam", "other"]),
@@ -157,9 +144,9 @@ export type FriendSharing = z.infer<typeof FriendSharing>;
 export type FriendWeek = z.infer<typeof FriendWeek>;
 export type LiftLevelName = z.infer<typeof LiftLevelName>;
 export type StrengthBoard = z.infer<typeof StrengthBoard>;
+export type FriendLift = z.infer<typeof FriendLift>;
 export type FriendWorkout = z.infer<typeof FriendWorkout>;
 export type Friend = z.infer<typeof Friend>;
 export type StrengthRow = z.infer<typeof StrengthRow>;
 export type WeekTogether = z.infer<typeof WeekTogether>;
-export type FriendsTab = z.infer<typeof FriendsTab>;
 export type FriendReportSpec = z.infer<typeof FriendReportSpec>;

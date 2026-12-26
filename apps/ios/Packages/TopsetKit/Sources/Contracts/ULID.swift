@@ -27,6 +27,12 @@ public enum ULID {
         return String(characters)
     }
 
+    /// A link's code, such as "7K3M9Q2X5V": as many random characters as a friend link has, so nobody guesses one.
+    public static func linkCode() -> String {
+        var generator = SystemRandomNumberGenerator()
+        return String((0..<10).map { _ in alphabet[Int(generator.next(upperBound: UInt8(32)))] })
+    }
+
     /// True when `text` is 26 characters of Crockford base32.
     public static func isValid(_ text: some StringProtocol) -> Bool {
         text.count == 26 && text.allSatisfy { alphabet.contains($0) }

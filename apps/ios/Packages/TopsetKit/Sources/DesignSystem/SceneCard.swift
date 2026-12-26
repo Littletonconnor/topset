@@ -12,6 +12,7 @@ public struct SceneCard<Badge: View>: View {
     private let size: SceneSize
     private let light: TrailLight
     private let badge: Badge
+    private var play: LiftPlay?
 
     /// - Parameters:
     ///   - exerciseID: the lift the page is about, or one that suits it.
@@ -38,22 +39,29 @@ public struct SceneCard<Badge: View>: View {
                 .padding(.vertical, Space.s1)
         } else {
             // The lifter stands on the other side.
-            InTheSky(width: { SceneSize.words(in: $0) }, height: { [size] in size.height(words: $0) }) {
+            InTheSky(width: { [size] in size.words(in: $0) }, height: { [size] in size.height(words: $0) }) {
                 words(title: light.ink, detail: light.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding([.top, .leading], Space.s4)
             }
             .background {
-                LiftScene(exerciseID, light: light, across: SceneSize.across, tallest: SceneSize.lifter)
+                LiftScene(exerciseID, light: light, across: size.across, tallest: size.lifter).playing(play)
             }
             .clipShape(.rect(cornerRadius: Radius.xl))
         }
     }
 
+    /// The card with its lifter doing the lift. Nil leaves them still.
+    func playing(_ play: LiftPlay?) -> Self {
+        var card = self
+        card.play = play
+        return card
+    }
+
     private func words(title ink: Color, detail quiet: Color) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             badge.padding(.bottom, Space.s1)
-            title.font(size == .card && !typeSize.isAccessibilitySize ? .topsetTitle2 : .topsetHeadline)
+            title.font(size != .strip && !typeSize.isAccessibilitySize ? .topsetTitle2 : .topsetHeadline)
                 .foregroundStyle(ink)
                 .accessibilityAddTraits(.isHeader)
             detail?.font(.topsetFootnote).foregroundStyle(quiet)
@@ -80,19 +88,27 @@ public nonisolated enum SceneSize: Sendable {
     case card
     /// The top of a sheet that opens half way or with the keyboard up.
     case strip
+    /// The top of a page whose lifter does the lift, with room to stand up in.
+    case moving
 
-    var height: CGFloat { self == .card ? 132 : 88 }
+    var height: CGFloat {
+        switch self {
+        case .card: 132
+        case .strip: 88
+        case .moving: 212
+        }
+    }
 
     /// How much of a scene is sky, from the top down to the near hills.
     static let sky = 0.64
 
     /// Where the lifter stands.
-    static let across: CGFloat = 0.79
+    var across: CGFloat { self == .moving ? 0.77 : 0.79 }
     /// The tallest the lifter and the plate behind them get, however many words the scene grows for.
-    static let lifter: CGFloat = 111
+    var lifter: CGFloat { self == .moving ? 151 : 111 }
 
     /// How far across words may reach in a scene this wide: they end before the plate.
-    static func words(in width: CGFloat) -> CGFloat { width * across - lifter / 2 - 8 }
+    func words(in width: CGFloat) -> CGFloat { width * across - lifter / 2 - 8 }
 
     /// How tall the scene is so `words` of this height end above the hills.
     func height(words: CGFloat) -> CGFloat { max(height, (words / Self.sky).rounded(.up)) }

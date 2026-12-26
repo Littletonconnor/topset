@@ -181,6 +181,13 @@ nonisolated struct LiftDots: Hashable, Sendable {
     /// stands out is the number the page shows.
     var mark: Dot? { line.last { $0.value == now } }
 
+    /// A dot's percent in words where a number says nothing: "First" on the one the rest count from, and
+    /// "Same" on a day level with it. "+4.5%" for any other.
+    func gainText(_ dot: Dot) -> String {
+        if dot.id == line.first?.id { return String(localized: "First") }
+        return dot.value == 0 ? String(localized: "Same") : measure.number(dot.value)
+    }
+
     private static func shown(_ pounds: Double) -> Double {
         // As the app writes the weight, so 80 kg entered in pounds isn't 79.83.
         Double(loadText(pounds)) ?? WeightUnit.current.fromPounds(pounds)

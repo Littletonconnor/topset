@@ -52,6 +52,7 @@ public enum ScreenTour {
             RunRouteFiles().removeAll()
             StarterRow.forget()
             WeightGoal.end(.standard)
+            MaxDayRun.forget(.standard)
         #endif
     }
 
@@ -73,6 +74,16 @@ public enum ScreenTour {
         case "friend-invite": riley(already: false)
         case "friend-invite-friends": riley(already: true)
         case "friend-invite-dead": .dead
+        default: nil
+        }
+    }
+
+    /// What a program link finds when the tour opens one: `shared-program` a friend's to start,
+    /// `shared-program-dead` one no longer shared. Nil otherwise.
+    static var sharedProgram: SyncService.SharedProgramLookup? {
+        switch current {
+        case "shared-program": DemoFriends(now: .now).sharedProgram.map(SyncService.SharedProgramLookup.found)
+        case "shared-program-dead": .dead
         default: nil
         }
     }

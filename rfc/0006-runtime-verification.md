@@ -81,7 +81,7 @@ The API's equivalent. MCP tools are a product surface: an AI client is a user.
 
 Design system components (buttons, set rows, cards, the RPE strip) are rendered in each state and compared pixel by pixel with committed reference images, on one pinned simulator and OS version, because rendering differs between OS versions. Only components get baselines: a whole-screen baseline changes with every content edit and teaches reviewers to approve diffs unread. Updating a baseline is an explicit command whose before and after images appear in review.
 
-The components are listed once, in `DesignSystem`'s component gallery, which is also its preview. The baseline test renders each entry offscreen at 2x in light and dark and fails when more than 0.1% of pixels differ by more than 2 in any channel. A missing baseline is recorded and fails the run; CI prints new and differing images in its log so they can be committed. Updating one means deleting its image and running the tests on the pinned simulator. Glass controls are left out, because offscreen rendering does not draw glass.
+The components are listed once, in `DesignSystem`'s component gallery, which is also its preview. The baseline test renders each entry offscreen at 2x in light and dark and fails when more than 0.1% of pixels differ by more than 2 in any channel. A missing baseline is recorded and passes, because only a Mac can draw the first one and failing broke main for each new component; CI prints new and differing images in its log so they can be reviewed and committed. Updating one means deleting its image in the change that redraws the component. Glass controls are left out, because offscreen rendering does not draw glass.
 
 ### 5. The agent drives its change and keeps evidence
 

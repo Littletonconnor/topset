@@ -75,6 +75,7 @@ struct DayWeek: Equatable {
             guard let index = rows.firstIndex(where: { $0.id == prescription.slotKey }) else { continue }
             rows[index].shown = prescription
         }
+        if let opening, whole != .rest { Self.fit(&rows, to: opening) }
         // As the workout runs them, a joined lift stands where it opens.
         if let order = opening?.prescriptions.map(\.slotKey), rows.contains(where: \.joined) {
             rows = order.compactMap { key in rows.first { $0.id == key } } + rows.filter { !order.contains($0.id) }
@@ -88,6 +89,16 @@ struct DayWeek: Equatable {
 
     /// The exercises the session will run, skipped ones left out.
     var running: [Row] { whole == .rest ? [] : rows.filter { !$0.skipped } }
+
+    /// A max day build-up adds a lift the program doesn't have, and leaves some out in its last week.
+    private static func fit(_ rows: inout [Row], to opening: ProgramDay) {
+        let runs = Set(opening.prescriptions.map(\.slotKey))
+        for index in rows.indices where !runs.contains(rows[index].id) { rows[index].skipped = true }
+        let planned = Set(rows.map(\.id))
+        for lift in opening.prescriptions where !planned.contains(lift.slotKey) {
+            rows.append(Row(planned: lift, shown: lift, joined: true, change: String(localized: "For max day")))
+        }
+    }
 
     private static func joined(_ slotKey: String, sets: Int, from day: ProgramDay?) -> Row? {
         guard let day, var lift = day.prescriptions.first(where: { $0.slotKey == slotKey }) else { return nil }

@@ -30,6 +30,8 @@ public final class Program {
     public var endedAt: Date?
     /// Each time it picked up again after a stop, as JSON. Read through `resumes`.
     var resumesData: Data?
+    /// The code in the link that sends this program to a friend, made on this phone the first time it is sent.
+    var linkCode: String?
     public var createdAt: Date
     public var updatedAt: Date
     @Relationship(deleteRule: .cascade, inverse: \ProgramVersion.program)

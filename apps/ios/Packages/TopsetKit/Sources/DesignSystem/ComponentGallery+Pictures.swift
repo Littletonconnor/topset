@@ -41,6 +41,33 @@ extension ComponentGallery {
         .frame(height: 630)
     }
 
+    /// Each lift's drawing, then the same lift moving: from the drawing's pose to the other end.
+    @MainActor static var movingLifts: some View {
+        VStack(spacing: Space.s3) {
+            ForEach(["back-squat", "bench-press-barbell", "deadlift-barbell"], id: \.self) { drawing in
+                if let motion = LiftMotion.read(drawing) {
+                    HStack(spacing: 0) {
+                        movingLift(motion, drawing, at: nil)
+                        ForEach([0, 0.35, 0.65, 1], id: \.self) { movingLift(motion, drawing, at: $0) }
+                    }
+                }
+            }
+        }
+        .frame(height: 420)
+        .background(TrailLight.day.plate.face)
+    }
+
+    @MainActor private static func movingLift(_ motion: LiftMotion, _ drawing: String, at pose: Double?) -> some View {
+        GeometryReader { proxy in
+            LitLifter(
+                drawing: drawing, light: .day,
+                layout: LiftSceneLayout(
+                    size: proxy.size, across: 0.5, share: 1,
+                    room: motion.room(feet: DrawingFeet.height(of: drawing))),
+                lift: pose.map { (motion, $0) })
+        }
+    }
+
     /// A gym, a pool and a road bike, and a scene that runs on behind a button.
     @MainActor static var cardioScenes: some View {
         VStack(spacing: Space.s3) {

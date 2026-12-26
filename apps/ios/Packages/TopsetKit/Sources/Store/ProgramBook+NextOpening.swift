@@ -34,7 +34,7 @@ extension ProgramBook {
         let load = OpeningLoad(
             slot, exercise: exercise, stats: stats,
             gym: Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym,
-            on: now, log: WorkoutLog(context: context))
+            on: now, log: WorkoutLog(context: context, defaults: defaults))
         let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
         // A lift with no load still says why its reps are next; the week's own load change isn't the rule's.
         let rule = slot.loadLb == nil && slot.loadPct == 0 ? stats?.because : nil
@@ -48,7 +48,10 @@ extension ProgramBook {
     /// earlier this week comes before next week's.
     private func nextDay(with exerciseID: String, in program: Program, at now: Date) -> (ProgramDay, week: Int)? {
         guard let running = running(program, now: now) else { return nil }
-        func hasLift(_ day: ProgramDay) -> Bool { day.prescriptions.contains { $0.exerciseID == exerciseID } }
+        func hasLift(_ day: ProgramDay) -> Bool {
+            day.prescriptions.contains { $0.exerciseID == exerciseID }
+                || maxDayAdds(exerciseID, to: day, in: program, at: now)
+        }
         let calendar = running.calendar
         let week = calendar.week(of: now)
         let ahead = calendar.upNext(running.days.filter(hasLift), log: running.log, from: now)

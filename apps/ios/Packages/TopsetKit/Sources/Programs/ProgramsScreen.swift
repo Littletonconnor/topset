@@ -11,6 +11,8 @@ import SwiftUI
 /// and an empty workout and All programs come last.
 public struct ProgramsScreen: View {
     let onRoute: (ProgramsRoute) -> Void
+    /// The running program's week with friends, a page Friends draws.
+    let togetherPage: () -> AnyView
 
     @Query(ProgramQuery.all()) var programs: [Program]
     @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
@@ -21,13 +23,16 @@ public struct ProgramsScreen: View {
     @State private var cardNext: ProgramCard.Next?
     /// The workouts done in each week of its program, for the card's stacks.
     @State private var doneByWeek: [Int] = []
+    @Query private var friends: [FriendsState]
+    /// The friends on that program and how this week stands; nil without any.
+    @State private var together: TogetherWeek?
     @Binding var newProgram: ProgramStart?
     /// A week of the running program to open, from Today or a notification; cleared once it is open.
     @Binding private var openWeek: Int?
     @State private var path = NavigationPath()
     /// The program Copy or Run it again was asked for, while its sheet shows.
-    @State private var copying: Program?
-    @State private var runningAgain: Program?
+    @State var copying: Program?
+    @State var runningAgain: Program?
     /// New programs closed before they were finished, and the one being gone on with.
     @AppStorage(KeptPlan.key) private var keptPlans: Data?
     @State var unfinished: [KeptPlan] = []
@@ -40,6 +45,8 @@ public struct ProgramsScreen: View {
     @State var historyPlan: ProgramSpec?
     /// What that program was last made from.
     @State var historyPlanMark: PhoneMark?
+    /// Lifting long enough to test a max, or building up to one already.
+    @State var offersMaxDay = false
     @Environment(\.modelContext) var context
 
     /// - Parameter newProgram: the new-program sheet showing, if any. `AppFeature`
@@ -47,11 +54,13 @@ public struct ProgramsScreen: View {
     ///   `openWeek` is a week of the running program to open on.
     public init(
         newProgram: Binding<ProgramStart?>, openWeek: Binding<Int?> = .constant(nil),
+        together: @escaping () -> AnyView = { AnyView(EmptyView()) },
         onRoute: @escaping (ProgramsRoute) -> Void
     ) {
         _newProgram = newProgram
         _openWeek = openWeek
         self.onRoute = onRoute
+        togetherPage = together
         let now = Date.now
         _recent = Query(
             WorkoutQuery.completed(in: DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: .distantFuture)))
@@ -83,22 +92,17 @@ public struct ProgramsScreen: View {
         .onAppear(perform: openTour)
         .onChange(of: openWeek, initial: true) { showOpenWeek() }
         .task { await makeHistoryPlan() }
+        .onAppear {
+            offersMaxDay =
+                MaxDayRun.current() != nil
+                || MaxDayPick.isOffered(to: Profile(context: context).current(), in: context)
+        }
         .onChange(of: nextKey, initial: true) {
             cardNext = nextForCard()
             doneByWeek = stacksForCard()
+            together = TogetherWeek.read(in: context)
         }
-    }
-
-    @ViewBuilder
-    private func destination(_ path: ProgramsPath) -> some View {
-        switch path {
-        case .library:
-            LibraryScreen(onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 }, onDelete: delete)
-        case .changeLog:
-            ChangeLogScreen(
-                onReview: { onRoute(.review(proposalID: $0)) },
-                onStart: { newProgram = $0 })
-        }
+        .onChange(of: friends.first?.version) { together = TogetherWeek.read(in: context) }
     }
 
     private func programScreen(_ program: Program, startWeek: Int? = nil) -> some View {
@@ -110,7 +114,7 @@ public struct ProgramsScreen: View {
 
     /// Goes back to the list without animation, then deletes the program, so
     /// no screen draws a deleted row.
-    private func delete(_ program: Program) {
+    func delete(_ program: Program) {
         var transaction = Transaction(animation: nil)
         transaction.disablesAnimations = true
         withTransaction(transaction) { path = NavigationPath() }
@@ -141,6 +145,7 @@ public struct ProgramsScreen: View {
         case "find": newProgram = .forMe
         case "ready": newProgram = .readyMade
         case "library": path.append(ProgramsPath.library)
+        case "together": path.append(ProgramsPath.together)
         case "changelog": path.append(ProgramsPath.changeLog)
         default: break
         }
@@ -152,6 +157,7 @@ public struct ProgramsScreen: View {
                 if let current {
                     ProgramCard(
                         program: current, next: cardNext, done: doneByWeek, isTraining: !running.isEmpty,
+                        together: together,
                         onOpen: { path.append(current) }, onStart: { onRoute(.startDay($0)) })
                 } else {
                     EmptyProgramCard(

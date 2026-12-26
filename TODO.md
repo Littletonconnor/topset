@@ -55,6 +55,11 @@ named, or tell any thread.
 
 On the next TestFlight build.
 
+- [ ] 🙋 **Train a program with a friend** (since 26 Dec; thread "Design training
+      a program with friends"): on your program's page tap Train with a friend
+      and send the link to someone with Topset. Once they start it, open the
+      line under Start on Train: a pin each, and a tap on a plate shows that
+      workout lift by lift. Say if a name on a plate is hard to read.
 - [ ] 🙋 **The first-day guide** (since 23 Dec; thread "Build a first
       sign-in guide"): open You › Guide › Practice the basics and go through
       every page, then read a few topics. Say if a card covers what it points
@@ -116,7 +121,10 @@ On the next TestFlight build.
       opens Friends, and What friends see has no Workouts switch any more.
 - [ ] 🙋 **Friends' last 3 months** (since 25 Dec): on Friends, each friend has
       a dot for every workout. Tap one for their workouts, then a workout for
-      its lifts. Weights show only when they share them.
+      its lifts, with weights unless they turned them off.
+- [ ] 🙋 **Friends' weights** (since 26 Dec): Today asks once whether to show
+      friends your weights; tap Show. Ask Justin to update Topset and do the
+      same, then check their Back Squat reads in weights, set by set like yours.
 - [ ] 🙋 **A friend's lift, from Friends** (since 25 Dec): on Friends, open a
       friend, then one of their Lifts, and check it loads. Lifts in History are now
       yours alone, with no faces to switch to.
@@ -141,9 +149,6 @@ On the next TestFlight build.
 
 ### Other decisions
 
-- [ ] 🙋 **Moving pictures for the 100 most-used exercises** (since 24 Dec; thread
-      "Plan a bigger Topset roadmap"): recommended yes, as Topset's own drawings showing the movement.
-      It would change your choice of no exercise videos.
 - [ ] 🙋 **A strength coach to check the training rules** (since 24 Dec; same
       thread): recommended a coach who will also put their name to them. Say
       who you'd like, or a thread lists five to ask.
@@ -276,7 +281,10 @@ included, without finding anything he wants fixed.** In this order:
       four weeks and steps up on the lifter's yes, a Percent of max choice in the
       editor, and the ready-made Strong by Percent (Connor picked A · A steady max
       that steps up, 25 Dec). Try it with `pnpm ios:run --seed percent`.
-- [ ] 🤖 Peaking for a meet or a day of testing maxes.
+- [x] 🤖 **A max day**: pick a day and the big lifts to test, and the running
+      program builds up to it for six weeks, then three attempts each pick the
+      next (Connor picked A · Your program builds to it, 26 Dec). Try it with
+      `pnpm ios:run --seed max-day`, or `max-week` for the week before.
 - [x] 🤖 **Lifting around your runs**: after a long or hard run, Today offers to
       move the leg day right behind it, this week or every week, or to do two
       sets of each leg lift (Connor picked A · One offer after a long run,
@@ -300,9 +308,11 @@ progression, calibration and warm-ups.
 
 **Friends and health**
 
-- [ ] 🤖 A program shared as a link a friend can open and start, and the same
+- [x] 🤖 A program shared as a link a friend can open and start, and the same
       program run together.
-- [ ] 🤖 One weekly answer across lifting, cardio, sleep and body weight.
+- [x] 🤖 One weekly answer across lifting, cardio, sleep and body weight:
+      one thing to change on Monday, or nothing. See it with `pnpm ios:run
+      --seed short-sleep`, `more-runs` or `all-good`.
 - [ ] 🤖 Losing weight while keeping muscle, with protein read from Apple
       Health.
 

@@ -26,6 +26,18 @@ public enum BodyQuery {
             sortBy: [SortDescriptor(\.measuredAt, order: .reverse)])
     }
 
+    /// One measure's live entry on its newest day, for a row that shows only that.
+    public static func latest(_ kind: MetricKind) -> FetchDescriptor<BodyMetric> {
+        let raw = kind.rawValue
+        var descriptor = FetchDescriptor<BodyMetric>(
+            predicate: #Predicate { $0.kindRaw == raw && $0.deletedAt == nil },
+            sortBy: [
+                SortDescriptor(\.localDate, order: .reverse), SortDescriptor(\.measuredAt, order: .reverse),
+            ])
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
+
     /// Live entries of `kinds` measured since `since`, newest first: the
     /// Apple Health screen's recovery readings.
     public static func recent(_ kinds: [MetricKind], since: Date) -> FetchDescriptor<BodyMetric> {

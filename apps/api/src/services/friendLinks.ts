@@ -128,12 +128,12 @@ async function refusal(deps: Deps, caller: Caller, owner: AthleteID): Promise<Fa
   return null;
 }
 
-/** Adds the link's owner as a friend, both ways. Opening the same link again answers the same friend. */
-export async function acceptFriendInvite(deps: Deps, caller: Caller, code: string): Promise<Friend | Failure> {
-  const owner = await ownerOf(deps, code);
-  if (owner === null || (await isBlockedBetween(deps, caller, owner.id))) {
-    return noLink();
-  }
+/** Makes the owner of a link the caller opened their friend, both ways; one they already have stays as it is. */
+export async function befriend(
+  deps: Deps,
+  caller: Caller,
+  owner: { readonly id: AthleteID; readonly name: string },
+): Promise<Friend | Failure> {
   const known = await friendSince(deps, caller, owner.id);
   if (known === null) {
     const refused = await refusal(deps, caller, owner.id);
@@ -160,4 +160,13 @@ export async function acceptFriendInvite(deps: Deps, caller: Caller, code: strin
     lifts: [],
     usual_week_m: null,
   };
+}
+
+/** Adds the link's owner as a friend, both ways. Opening the same link again answers the same friend. */
+export async function acceptFriendInvite(deps: Deps, caller: Caller, code: string): Promise<Friend | Failure> {
+  const owner = await ownerOf(deps, code);
+  if (owner === null || (await isBlockedBetween(deps, caller, owner.id))) {
+    return noLink();
+  }
+  return befriend(deps, caller, owner);
 }

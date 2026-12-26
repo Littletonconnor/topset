@@ -30,7 +30,7 @@ extension LiveWorkoutScreen {
         self.typing = nil
         let wasLogged = typing.set.isLogged
         commit(typing.set, typing.values)
-        guard wasLogged else { return }
+        guard wasLogged else { return askLeft(after: typing.set) }
         // Finish asked for every effort still missing: on to the next one,
         // unless this one was passed over.
         if ratingMissing, typing.set.rpe != nil { return addMissingRPE() }
@@ -80,6 +80,7 @@ extension LiveWorkoutScreen {
         }
         putKeypadAway()
         toggle(set, via: .row)
+        askLeft(after: set)
     }
 
     func keypad(_ typing: SetTyping) -> some View {
@@ -121,7 +122,7 @@ extension LiveWorkoutScreen {
             guard !set.isLogged else {
                 // RPE added after the check, or corrected to a harder one, moves the
                 // sets still to come, as logging does.
-                if movesNext { adjustLoads(after: set, with: log) }
+                if movesNext, !isAttempt(set) { adjustLoads(after: set, with: log) }
                 return
             }
             if hold?.setID == set.id { hold = nil }
@@ -171,7 +172,7 @@ extension LiveWorkoutScreen {
     /// Which lifts are still finding their weight and each lift's best so
     /// far, read once when the lifts change, so a tap never waits on a fetch.
     func loadCalibration() {
-        calibrations = log.unsureLifts(in: workout)
+        calibrations = log.readingOnce(openingReads ?? FirstLoadReads()).unsureLifts(in: workout)
         gym = log.gym
         let exercises = workout.orderedExercises
         let ids = Set(exercises.map(\.exerciseID))
@@ -186,5 +187,12 @@ extension LiveWorkoutScreen {
             open = first.id
         }
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
+    }
+
+    /// The same lifts read through the lifter's rating offset, once it is
+    /// learned: the sessions read as the workout opened, judged again.
+    func readThroughOffset() {
+        calibrations = log.readingOnce(openingReads ?? FirstLoadReads()).unsureLifts(in: workout)
+        openingReads = nil
     }
 }

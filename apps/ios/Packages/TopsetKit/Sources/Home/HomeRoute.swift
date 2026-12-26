@@ -54,6 +54,10 @@ public enum HomeRoute: Equatable, Sendable {
     case whatsNext(WeeklyCheckIn)
     /// What six weeks of extra sets did for a muscle, and what comes next.
     case bringUp(programID: String)
+    /// The build-up to a max day: how it is going, and moving its day.
+    case maxDay
+    /// The attempts, on the day.
+    case startMaxDay
     /// A finished month's or year's recap.
     case recap(RecapPeriod)
     /// A new lifter's first month: day 1 beside now.

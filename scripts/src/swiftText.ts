@@ -37,7 +37,8 @@ function readCode(places: Place[], place: { open: number }, piece: string): stri
     }
     return piece;
   }
-  return DROPPED.test(piece) ? piece.replaceAll(/[^\n]/g, "") : piece;
+  const kept = piece.startsWith('#"') ? '""' : "";
+  return DROPPED.test(piece) ? `${kept}${piece.replaceAll(/[^\n]/g, "")}` : piece;
 }
 
 /** The text with comments and the words of strings removed and every line kept. */

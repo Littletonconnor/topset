@@ -10,6 +10,10 @@ public enum ProgramsRoute: Equatable, Sendable {
     case review(proposalID: String)
     /// An exercise's history and chart.
     case exercise(id: String)
+    /// Sign in, from Train with a friend before there is an account.
+    case signIn
+    /// Send what just changed now: a friend may be about to open the program's link.
+    case sendNow
     /// Connect an AI, from Ask your AI before one is connected.
     case connectAI
     /// Start a workout from a program day.
@@ -18,6 +22,8 @@ public enum ProgramsRoute: Equatable, Sendable {
     case whatsNext(WeeklyCheckIn)
     /// Bring up a muscle in this program, or see how it is going.
     case bringUp(programID: String)
+    /// Six weeks to a day that tests the big lifts: set one up, or see how it is going.
+    case maxDay
     /// Start a workout with nothing in it yet.
     case startWorkout
     /// Start this kind of cardio now, from its picture on the Train tab.

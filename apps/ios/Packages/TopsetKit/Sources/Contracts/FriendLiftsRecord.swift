@@ -26,8 +26,11 @@ public struct FriendLiftDayRecord: Codable, Hashable, Sendable {
     /// Only when the friend shares weights.
     public var e1rmLb: Double?
     public var topSet: FriendLiftRecord.TopSet?
+    /// Every working set, in order; nil in a copy saved before the server sent them.
+    public var sets: [FriendLiftRecord.TopSet]?
 
     enum CodingKeys: String, CodingKey {
+        case sets
         case localDate = "local_date"
         case gainPct = "gain_pct"
         case e1rmLb = "e1rm_lb"

@@ -52,6 +52,11 @@ struct WorkoutLogCalibrationTests {
         #expect(calibration.source == .related)
         #expect(calibration.fromExerciseId == "back-squat")
         #expect(calibration.state == .finding)
+        // The live workout asks twice as it opens, reading the history once.
+        let workout = try #require(bench.workout)
+        let sharing = log.readingOnce()
+        #expect(sharing.unsureLifts(in: workout) == log.unsureLifts(in: workout))
+        #expect(sharing.unsureLifts(in: workout) == log.unsureLifts(in: workout))
     }
 
     @Test("a lift's page reads every session, so a lift logged for months without RPE reads as known")

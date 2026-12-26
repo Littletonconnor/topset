@@ -29,12 +29,12 @@ extension AppTabs {
     }
 
     /// Needs a lifter in a program's last week, such as the last-week seed, or
-    /// one with something to fix, such as stuck.
+    /// one with an answer for the week, such as stuck or all-good.
     private func openWeekAnswer() async {
         guard let review = await CheckInBuilder.due(in: context.container, at: .now) else { return }
         if review.asksWhatsNext {
             sheet = .whatsNext(review)
-        } else if review.advice != nil {
+        } else if review.advice != nil || review.steady != nil {
             sheet = .coach(review)
         }
     }
@@ -59,6 +59,7 @@ extension AppTabs {
         case "changelog": return .changeLog
         case "connect": return .connectAI
         case "bring-up": return ProgramBook(context: context).activeProgram().map { .bringUp($0.id) }
+        case "max-day", "max-day-weeks": return .maxDay
         case "first-month": return .firstMonth
         case "weight-goal": return .weight(.pick)
         case "weight-off": return .weight(.fix)
@@ -66,7 +67,9 @@ extension AppTabs {
         case "review":
             let drafts = Diagnostics.attempt { try context.fetch(ProgramQuery.pendingProposals()) }
             return (drafts?.first).map { .review($0.id) }
-        default: return screen.hasPrefix("friend-invite") ? .friendInvite("DEM0R1LEY1") : nil
+        default:
+            if screen.hasPrefix("shared-program") { return .sharedProgram("DEM0MAYA01") }
+            return screen.hasPrefix("friend-invite") ? .friendInvite("DEM0R1LEY1") : nil
         }
     }
 }

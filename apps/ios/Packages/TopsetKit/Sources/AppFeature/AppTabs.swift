@@ -115,6 +115,7 @@ struct AppTabs: View {
         }
         .environment(\.zoomNamespace, zoom)
         .environment(\.addFriendsLink, addFriendsLink)
+        .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)
         .environment(\.recordedRoute, RecordedRoute { [health] in await health.route(of: $0) })
         .onAppear {

@@ -1,6 +1,6 @@
 // What the coach's read is worked out from: each lift's sessions, effort and
-// rest, each muscle's weekly sets, body weight and the lifter's limits. A
-// number the lifter never logged is nil or empty, and the read says nothing
+// rest, each muscle's weekly sets, body weight, sleep, cardio and the lifter's
+// limits. A number the lifter never logged is nil or empty, and the read says nothing
 // about it. Ported from packages/training/src/coachInput.ts.
 
 public struct CoachInput: Codable, Hashable, Sendable {
@@ -71,6 +71,29 @@ public struct CoachInput: Codable, Hashable, Sendable {
         }
     }
 
+    /// One night's sleep, by the day the lifter woke up.
+    public struct Night: Codable, Hashable, Sendable {
+        public var localDate: String
+        public var minutes: Double
+
+        public init(localDate: String, minutes: Double) {
+            self.localDate = localDate
+            self.minutes = minutes
+        }
+    }
+
+    /// One piece of cardio, walks aside.
+    public struct Cardio: Codable, Hashable, Sendable {
+        public var localDate: String
+        /// Its distance or its time: the same measure for every one.
+        public var amount: Double
+
+        public init(localDate: String, amount: Double) {
+            self.localDate = localDate
+            self.amount = amount
+        }
+    }
+
     public var goal: Goal
     /// The finished week's last day.
     public var weekEnd: String
@@ -84,6 +107,9 @@ public struct CoachInput: Codable, Hashable, Sendable {
     public var focus: [MuscleGroup] = []
     public var weight: Weight?
     public var losingOnPurpose = false
+    /// Nights and cardio of the last six weeks, in any order; empty when nothing recorded them.
+    public var nights: [Night] = []
+    public var cardio: [Cardio] = []
     public var lifts: [Lift] = []
     public var muscles: [CheckInInput.Muscle] = []
     /// Per lift, this week's rating minus the rating at the same load × reps before.
@@ -98,6 +124,14 @@ public struct CoachInput: Codable, Hashable, Sendable {
     public init(goal: Goal, weekEnd: String) {
         self.goal = goal
         self.weekEnd = weekEnd
+    }
+}
+
+extension CoachInput {
+    /// The program's lifts, each once however many days have it.
+    var eachLift: [Lift] {
+        var seen: Set<String> = []
+        return lifts.filter { seen.insert($0.exerciseId).inserted }
     }
 }
 

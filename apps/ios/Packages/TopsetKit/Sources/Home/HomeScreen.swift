@@ -34,7 +34,8 @@ public struct HomeScreen: View {
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
     @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
-    @Query var health: [BodyMetric]
+    /// The day of sleep, HRV or weight saved last: a new one means Home's numbers may have moved.
+    @Query(HomeData.latestHealth()) var latestHealth: [BodyMetric]
     @Query var goals: [LifterGoal]
     @Query(sort: \HomeInsight.updatedAt, order: .reverse) var insights: [HomeInsight]
     @Query var layouts: [HomeLayoutState]
@@ -95,6 +96,11 @@ public struct HomeScreen: View {
     @State var weight: WeightAsk?
     /// A lift that hurt a week ago, until the lifter says whether it's better.
     @State var sore: SoreLift?
+    /// The build-up to a max day under way, and whether to ask about moving it.
+    @State var maxDay: MaxDayRun?
+    @State var maxDayAsk: MaxDayAsk?
+    /// Set when that starts, moves or ends, so Today follows.
+    @AppStorage(MaxDayRun.changedAtKey) var maxDayChangedAt = 0.0
     /// When the lifter usually starts, while Today asks whether to remind them.
     @State var reminderAsk: UsualStart?
     /// The number of sets a muscle did best on, when the program is on another.
@@ -139,7 +145,6 @@ public struct HomeScreen: View {
         let twelveWeeks = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
         _running = Query(WorkoutQuery.inProgress())
         _recent = Query(WorkoutQuery.completed(in: twelveWeeks))
-        _health = Query(HomeData.healthDays(endingOn: now))
     }
 
     /// Today's cards, top to bottom, exactly the phone's width.
@@ -154,7 +159,7 @@ public struct HomeScreen: View {
             // so Home leaves out Today's card rather than say the same thing twice.
             // Right under the week, so its Start sits above the tab bar on
             // first sight whatever check-ins and drafts wait below it.
-            if built, running.isEmpty { todayCard }
+            if built, running.isEmpty { mainCard }
             waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
             starter
             if built {
@@ -228,7 +233,7 @@ extension HomeRoute {
     /// Bodyweight widget into Body. The rest switch tabs or slide.
     public var zoomID: String? {
         switch self {
-        case .startWorkout, .startDay, .doAgain: "home-today"
+        case .startWorkout, .startDay, .doAgain, .startMaxDay: "home-today"
         case .exercise(let id): "home-exercise-\(id)"
         case .body: "home-body"
         default: nil

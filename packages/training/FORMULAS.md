@@ -268,11 +268,21 @@ The server computes every figure in a weekly check-in or block review. An AI may
 4. On a muscle goal, body weight down 1% or more in 4 weeks while a muscle is stuck: gain about 0.25% a week
 5. A stuck muscle whose rated sets mostly end at RPE 6 or under, where the program allows it: go to RPE 8–9
 6. A stuck compound lift with a median rest under 2 minutes: rest 3
-7. The same weights at least 1 RPE harder across two or more lifts: a lighter week
-8. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
-9. A job no lift does, for any other muscle: add the lift
+7. Two weeks of short sleep while a compound lift is stuck, the same weights feel harder, or the lifter is losing weight on purpose: sleep more
+8. Cardio up by a third or more while a leg lift is stuck: 2 sets of each leg lift for a week. Not while losing weight
+9. The same weights at least 1 RPE harder across two or more lifts: a lighter week
+10. A stuck muscle with room in its range: 2 more sets a week, or up to 4 when it is under its range. Past the top, or after 5 stuck weeks on enough sets: another lift
+11. A job no lift does, for any other muscle: add the lift
 
 A lift is _stuck_ when three or more sessions over three or more weeks have not beaten its best estimate from the last 6 weeks. A muscle is stuck when more than half its lifts are. A lift done once a week counts, which the two-week check above misses. The furthest under its range goes first, after any muscle the lifter wants to bring up. A lifter losing weight on purpose is never told to add sets: holding steady is the win.
+
+For sleep and cardio one stuck lift is enough, whatever the rest of its muscle does.
+
+**Short sleep** compares the week's last 14 nights with the 28 before them. Each of the two weeks has to average under 6 hours, or at least an hour under the usual. It needs 10 of the 14 nights, and 14 of the 28 for a usual. A night under 3 hours is a watch taken off, so it is left out. The aim is the usual, or 7 hours when there is none or it is under 6. Several short nights in a row can cost strength on compound lifts and not on single-joint ones ([review](https://pubmed.ncbi.nlm.nih.gov/29422383/)), and ten people on the same diet lost more lean weight sleeping about 5 hours than about 7½ ([crossover trial](https://pmc.ncbi.nlm.nih.gov/articles/PMC2951287/)). No study sets these cut-offs: they are Topset's own. The answer says the two happened together, never that one caused the other.
+
+**More cardio** compares the last 14 days with the 28 before them, by distance or by time, walks left out. It needs 4 pieces in the 14 days and some in 3 of the 4 weeks before.
+
+**Change nothing** is the answer when nothing above applies and a lift went up: this week's best set beats at least 2 earlier sessions at no less weight. Short sleep with lifts going up is left off the list and never called a problem.
 
 **Jobs** are what a muscle's lifts have to cover between them: a leg curl and a hinge for the hamstrings, a leg extension, a pulldown and a row, an incline press, side and rear raises, an overhead triceps extension and a curl, calves and abs. The offer is for muscle programs of three days or more, past the lifter's first year, while weeks are left and they aren't losing weight. It adds 3 sets a week when the muscle has room, or swaps a pushdown for an overhead extension. One "Not now" ends it for that job, and two end it for the program. Ready-made programs cover every job, except the first program and the two-day ones, which say what waits.
 

@@ -58,6 +58,48 @@ struct ExerciseStatsQueryTests {
         #expect(try #require(times.min()) < .milliseconds(4))
     }
 
+    @Test("an exercise's history is its own sets from finished workouts before the date, a second time in one included")
+    func exposures() throws {
+        let context = container.mainContext
+        let now = Date.now
+        func insert(_ lifts: [String], daysAgo: Double, status: Workout.Status = .completed) {
+            let workout = Workout(name: "Day", startedAt: now.addingTimeInterval(-daysAgo * 86_400))
+            workout.status = status
+            context.insert(workout)
+            for (index, id) in lifts.enumerated() {
+                guard let lift = Catalog.exercise(id) else { continue }
+                let entry = WorkoutExercise(
+                    exercise: lift, position: index + 1,
+                    plan: PrescriptionInput(sets: 1, reps: nil, rpe: nil, target: .rpe), targetLoadLb: nil,
+                    lastTime: nil)
+                entry.workout = workout
+                context.insert(entry)
+                let set = WorkoutSet(
+                    position: 1, row: Prefill.Row(type: .working, loadLb: daysAgo, reps: index + 1))
+                set.completedAt = workout.startedAt
+                set.exercise = entry
+                context.insert(set)
+            }
+        }
+        insert(["back-squat", "plank", "back-squat"], daysAgo: 4)
+        insert(["plank"], daysAgo: 3)
+        insert(["back-squat"], daysAgo: 2)
+        insert(["back-squat"], daysAgo: 1, status: .inProgress)
+        insert(["back-squat"], daysAgo: -1)
+        try context.save()
+        // As at launch, with nothing in memory yet.
+        let fresh = ModelContext(container)
+        func sets(limit: Int) -> [String] {
+            ExerciseStatsQuery.exposures(of: "back-squat", before: now, in: fresh, limit: limit).flatMap { entry in
+                entry.sets.map { "\(Int($0.loadLb ?? 0)):\($0.reps ?? 0)" }
+            }
+        }
+        #expect(sets(limit: .max) == ["2:1", "4:1", "4:3"])
+        #expect(sets(limit: 2) == ["2:1", "4:1"])
+        #expect(sets(limit: 1) == ["2:1"])
+        #expect(ExerciseStatsQuery.exposures(of: "deadlift", before: now, in: fresh).isEmpty)
+    }
+
     @Test("an exercise's history reads newest first while a new workout is still unsaved")
     func exposuresWithUnsavedWorkout() throws {
         let context = container.mainContext

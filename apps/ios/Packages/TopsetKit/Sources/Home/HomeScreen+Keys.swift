@@ -52,7 +52,7 @@ extension HomeScreen {
         }
         // A rest day, moved day or lighter day, made or undone, changes today's card.
         key.combine(activeProgram?.overrides.filter(\.isActive).map(\.id).sorted())
-        for metric in health {
+        for metric in latestHealth {
             key.combine(metric.externalID)
             key.combine(metric.updatedAt)
         }
@@ -65,6 +65,7 @@ extension HomeScreen {
         key.combine(checkInOpenedAt)
         key.combine(weightChangedAt)
         key.combine(soreChangedAt)
+        key.combine(maxDayChangedAt)
         return key.finalize()
     }
 

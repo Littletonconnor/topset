@@ -60,6 +60,7 @@ extension ProgramBook {
         Diagnostics.note(
             "program picked up after a break", area: "programs",
             ["week": .int(layoff.week), "easy_week": .bool(easy)])
+        refitMaxDay(at: day)
     }
 
     /// The last day the program was trained on: the newest workout of any

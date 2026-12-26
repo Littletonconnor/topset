@@ -24,6 +24,12 @@ public enum DemoSeed {
         case lastWeek = "last-week"
         /// Three weeks into a muscle program with a bench that won't move: Today asks to fix one thing.
         case stuck
+        /// The same program with a squat that won't move and two weeks of short nights: Today says to sleep more.
+        case shortSleep = "short-sleep"
+        /// The same with good nights and runs that nearly doubled: Today says to do fewer leg sets.
+        case moreRuns = "more-runs"
+        /// The same with everything going up: Today says to change nothing.
+        case allGood = "all-good"
         /// week3 with four weeks of a weight goal behind them, gaining too fast: Today and Body say what to eat.
         case gaining
         /// The same lifter a week after the bench hurt their shoulder, with an easier lift standing in.
@@ -32,6 +38,10 @@ public enum DemoSeed {
         case ownSets = "own-sets"
         /// Four weeks into Strong by Percent with every squat made: Today offers a bigger max.
         case percent
+        /// Six weeks of building behind them: today is the day they test squat, bench and deadlift.
+        case maxDay = "max-day"
+        /// The same lifter eight days before it: today's one heavy squat sets the attempts.
+        case maxWeek = "max-week"
         /// Four weeks into an upper/lower split with a long run this morning, as every week, and legs tomorrow:
         /// Today offers to swap two days.
         case longRun = "long-run"
@@ -59,6 +69,8 @@ public enum DemoSeed {
         case runner
         /// week3 with seven friends, both kinds of race running, and results to open.
         case friends
+        /// friends, with Maya and Jo on the same program and two of its workouts done this week.
+        case together
         /// friends, with everyone's workouts for the week done.
         case fullBar = "full-bar"
         /// friends, with the five games running in place of everything else.
@@ -87,7 +99,7 @@ public enum DemoSeed {
         // Health's page comes after a first workout, and these lifters are past theirs.
         profile.preferences(of: athlete).askedForHealth = true
         switch scenario {
-        case .week3, .kilograms, .midWorkout, .friends, .fullBar, .games, .gaining, .sore:
+        case .week3, .kilograms, .midWorkout, .friends, .together, .fullBar, .games, .gaining, .sore:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)
         case .lastWeek:
@@ -96,10 +108,14 @@ public enum DemoSeed {
             setGoals(in: context, at: now)
         case .stuck:
             runStuckProgram(for: athlete, in: context, at: now)
+        case .shortSleep, .moreRuns, .allGood:
+            if let habits = Habits(scenario) { runWithHabits(habits, for: athlete, in: context, at: now) }
         case .ownSets:
             findOwnSets(for: athlete, in: context, at: now)
         case .percent:
             runPercentProgram(in: context, at: now)
+        case .maxDay, .maxWeek:
+            buildToMaxDay(scenario == .maxDay ? 0 : 8, in: context, at: now, defaults: defaults)
         case .longRun:
             runLongBeforeLegs(in: context, at: now)
         case .firstMonth:
@@ -123,15 +139,9 @@ public enum DemoSeed {
         addFriends(for: scenario, in: context, at: now)
         if scenario == .gaining { gainTooFast(in: context, at: now, defaults: defaults) }
         if scenario == .sore { hurtShoulder(in: context, at: now, defaults: defaults) }
-        if scenario == .kilograms {
-            profile.setUnits(.kilograms, for: athlete)
-        }
-        if scenario == .midWorkout {
-            startUpperDay(for: athlete, in: context, at: now)
-        }
-        if scenario == .everyKind {
-            startEveryKind(for: athlete, in: context, at: now)
-        }
+        if scenario == .kilograms { profile.setUnits(.kilograms, for: athlete) }
+        if scenario == .midWorkout { startUpperDay(for: athlete, in: context, at: now) }
+        if scenario == .everyKind { startEveryKind(for: athlete, in: context, at: now) }
         if scenario == .storeWorkout {
             // Logging 13 weeks takes minutes on a slow Mac: today starts from when that is done.
             startStoreDay(for: athlete, in: context, at: now.addingTimeInterval(Date.now.timeIntervalSince(began)))

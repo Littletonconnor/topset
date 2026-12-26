@@ -59,6 +59,7 @@ extension AppTabs {
         case .proposal(let id): sheet = .review(id)
         case .reports: openLatestWeek()
         case .friend(let code): sheet = .friendInvite(code)
+        case .sharedProgram(let code): sheet = .sharedProgram(code)
         case .challengeResult(let id): sheet = .challengeResult(id)
         }
     }

@@ -33,9 +33,20 @@ public struct FriendsBook {
     /// Sets what every friend sees.
     public func setSharing(_ sharing: FriendSharingRecord, at date: Date = .now) {
         let state = state() ?? insertState(at: date)
+        if sharing.weights != state.sharing.weights { state.weightsAnswered = true }
         state.apply(sharing)
         Outbox.enqueue(.putFriendSharing, recordID: "me", in: context, at: date)
         commit("friends.sharing")
+    }
+
+    /// Answers whether friends see weights, so it is never asked again.
+    public func answerWeights(_ share: Bool, at date: Date = .now) {
+        guard let state = state() else { return }
+        state.weightsAnswered = true
+        var sharing = state.sharing
+        guard share, !sharing.weights else { return commit("friends.weights") }
+        sharing.weights = true
+        setSharing(sharing, at: date)
     }
 
     /// Ends a friendship quietly, both ways.
@@ -73,6 +84,7 @@ public struct FriendsBook {
                 kept.rows.removeAll { $0.athleteID == friendID }
                 return kept
             }.filter { board in board.rows.contains { !$0.me } }
+            tab.together = tab.together?.without(friendID)
             state.apply(tab, at: date)
         }
         if let page = pageState(of: friendID) { context.delete(page) }

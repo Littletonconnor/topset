@@ -15,8 +15,15 @@ struct HealthReader {
     let store: HKHealthStore
     let calendar: Calendar
 
+    /// What a read brings back.
+    struct Reading {
+        var records: [MetricRecord]
+        /// When each night's sleep began, by the day the lifter woke up.
+        var sleepStarts: [String: Date]
+    }
+
     /// Every metric for the `days` days up to and including `now`'s day.
-    func read(days: Int, now: Date = .now) async -> [MetricRecord] {
+    func read(days: Int, now: Date = .now) async -> Reading {
         let start = calendar.startOfDay(for: calendar.date(byAdding: .day, value: -(days - 1), to: now) ?? now)
         let span = DateInterval(start: start, end: max(now, start))
         async let hrv = averages(.heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), as: .hrvMs, in: span)
@@ -26,7 +33,9 @@ struct HealthReader {
         async let waist = body(.waistIn, in: span)
         async let fat = body(.bodyFatPct, in: span)
         async let sleep = sleep(from: start.addingTimeInterval(-12 * 3600), to: now)
-        return await hrv + resting + weight + waist + fat + sleep
+        let nights = await sleep
+        let records = await hrv + resting + weight + waist + fat + nights.records
+        return Reading(records: records, sleepStarts: nights.sleepStarts)
     }
 
     private func averages(
@@ -120,7 +129,7 @@ struct HealthReader {
         }
     }
 
-    private func sleep(from start: Date, to end: Date) async -> [MetricRecord] {
+    private func sleep(from start: Date, to end: Date) async -> Reading {
         let query = HKSampleQueryDescriptor(
             predicates: [
                 .categorySample(
@@ -134,16 +143,17 @@ struct HealthReader {
             samples = try await query.result(for: store)
         } catch {
             Diagnostics.report(error, area: "health.sleep")
-            return []
+            return Reading(records: [], sleepStarts: [:])
         }
         let asleep = Set(HKCategoryValueSleepAnalysis.allAsleepValues.map(\.rawValue))
         let intervals = samples.filter { asleep.contains($0.value) }.map {
             DateInterval(start: $0.startDate, end: $0.endDate)
         }
         let wakeTimes = Dictionary(grouping: intervals) { SleepNights.wakeDay(of: $0, calendar: calendar) }
-        return SleepNights.minutes(asleep: intervals, calendar: calendar).map { day, minutes in
+        let records = SleepNights.minutes(asleep: intervals, calendar: calendar).map { day, minutes in
             let woke = wakeTimes[day]?.map(\.end).max() ?? end
             return MetricRecord(type: .sleepMin, value: minutes, measuredAt: woke, localDate: day)
         }
+        return Reading(records: records, sleepStarts: SleepNights.starts(asleep: intervals, calendar: calendar))
     }
 }

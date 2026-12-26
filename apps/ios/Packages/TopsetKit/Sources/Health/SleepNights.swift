@@ -19,6 +19,11 @@ public enum SleepNights {
         return nights.mapValues { ($0 * 10).rounded() / 10 }
     }
 
+    /// When each night's sleep began, by wake day.
+    static func starts(asleep intervals: [DateInterval], calendar: Calendar = .current) -> [String: Date] {
+        Dictionary(merged(intervals).map { (wakeDay(of: $0, calendar: calendar), $0.start) }) { min($0, $1) }
+    }
+
     /// The day a stretch of sleep counts toward.
     public static func wakeDay(of interval: DateInterval, calendar: Calendar = .current) -> String {
         LocalDate.string(for: interval.end.addingTimeInterval(TimeInterval(dayShiftHours * 3600)), calendar: calendar)

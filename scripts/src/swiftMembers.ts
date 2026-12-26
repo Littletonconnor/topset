@@ -6,9 +6,22 @@ import { swiftCode } from "./swiftText.ts";
 export interface SwiftMember {
   /** The type it belongs to; null for a type itself. */
   readonly owner: string | null;
+  /** That type with the types around it, "WeekStacks.Peg", or a type's own full name. */
+  readonly path: string;
+  /** The word that declares it: `var`, `let`, `func`, `case`, `init`, or `struct` and the like for a type. */
+  readonly kind: string;
+  /** Used on the type itself, as `.warmup` or `Gear.items`: an enum's case, or a static member. */
+  readonly isStatic: boolean;
+  /** Declared in an extension of its type, not in the type itself. */
+  readonly isAdded: boolean;
   readonly name: string;
   /** Types named where it says what it is: `[Item]` in `var items: [Item]`, what a function returns. */
   readonly types: readonly string[];
+  /** The same, each with the types written before it: "WeekStacks.Peg". */
+  readonly refs: readonly string[];
+  /** Its declaration: the line up to it, then what follows its name, for a function up to its last parameter. */
+  readonly line: string;
+  readonly rest: string;
   readonly isPublic: boolean;
   /** Only its own file may use it. */
   readonly isPrivate: boolean;
@@ -16,12 +29,13 @@ export interface SwiftMember {
 
 interface Scope {
   readonly kind: string;
+  readonly path: string;
   readonly name: string;
   readonly isPublic: boolean;
 }
 
 const PIECE =
-  /[{}]|\b(struct|class|enum|extension|actor|protocol)\s+([A-Z][\w.]*)|\b(var|let|func|case)\s+`?(\w+)`?|\b(public|open|private|fileprivate|package)\b(?!\()/g;
+  /[{}]|\b(struct|class|enum|extension|actor|protocol)\s+([A-Z][\w.]*)|\b(var|let|func|case)\s+`?(\w+)`?|(?<!\.)\b(init)\b(?=\??[(<])|\b(public|open|private|fileprivate|package|static)\b(?!\()/g;
 
 /** The index just past the parenthesis that closes the first one at or after `from`. */
 function pastCall(code: string, from: number): number {
@@ -50,7 +64,7 @@ function declaredTypes(code: string, keyword: string, end: number): string[] {
     keyword === "func"
       ? /^\s*(?:async\s*)?(?:throws\s*)?->\s*([^{\n]*)/.exec(rest)
       : /^\s*(?::\s*([^={\n]*)|=\s*([A-Z]\w*)\()/.exec(rest);
-  return (said?.[1] ?? said?.[2] ?? "").match(/\b[A-Z]\w*/g) ?? [];
+  return (said?.[1] ?? said?.[2] ?? "").match(/\b[A-Z][\w.]*/g) ?? [];
 }
 
 /** Every name in `case a, b(Int), c`. */
@@ -74,17 +88,37 @@ const shortName = (name: string): string => name.slice(name.lastIndexOf(".") + 1
 function membersAt(
   code: string,
   match: RegExpExecArray,
-  holder: { scope: Scope; access: string | null },
+  holder: { scope: Scope; access: string | null; isStatic: boolean },
 ): SwiftMember[] {
   const [piece] = match;
-  const keyword = match[3] ?? "";
-  const name = match[4] ?? "";
+  const keyword = match[3] ?? match[5] ?? "";
+  const name = match[4] ?? keyword;
   const { scope, access } = holder;
-  const types = declaredTypes(code, keyword, match.index + piece.length);
+  const refs = declaredTypes(code, keyword, match.index + piece.length);
+  const types = refs.flatMap((ref) => ref.match(/\b[A-Z]\w*/g) ?? []);
   const isPublic = memberIsPublic(access, keyword, scope);
   const isPrivate = access === "private" || access === "fileprivate";
   const names = keyword === "case" ? caseNames(code, match.index) : [name];
-  return names.map((each) => ({ owner: scope.name, name: each, types, isPublic, isPrivate }));
+  const isStatic = holder.isStatic || keyword === "case";
+  const line = code.slice(code.lastIndexOf("\n", match.index) + 1, match.index);
+  const start = match.index + piece.length;
+  const isCalled = keyword === "func" || keyword === "init";
+  const rest = code.slice(start, isCalled ? pastCall(code, start) : start + 300);
+  const isAdded = scope.kind === "extension";
+  return names.map((each) => ({
+    name: each,
+    line,
+    rest,
+    isAdded,
+    owner: scope.name,
+    path: scope.path,
+    kind: keyword,
+    isStatic,
+    types,
+    refs,
+    isPublic,
+    isPrivate,
+  }));
 }
 
 /** Where the reader is: the types and bodies it is inside, and the type whose brace comes next. */
@@ -94,6 +128,7 @@ class Reader {
   private readonly scopes: (Scope | null)[] = [];
   private opening: Scope | null = null;
   private access: string | null = null;
+  private isStatic = false;
   private readonly code: string;
 
   constructor(code: string) {
@@ -101,26 +136,31 @@ class Reader {
   }
 
   read(match: RegExpExecArray): void {
-    const [piece, kind, typeName, keyword, , word] = match;
+    const [piece, kind, typeName, keyword, , init, word] = match;
     if (word !== undefined) {
-      this.access = word;
+      this.isStatic ||= word === "static";
+      this.access = word === "static" ? this.access : word;
       return;
     }
     if (kind !== undefined && typeName !== undefined) {
-      this.openType(kind, shortName(typeName));
-    } else if (keyword === undefined) {
+      this.openType(kind, typeName);
+    } else if ((keyword ?? init) === undefined) {
       this.brace(piece);
     } else {
       this.addMembers(match);
     }
     this.access = null;
+    this.isStatic = false;
   }
 
-  private openType(kind: string, name: string): void {
+  private openType(kind: string, typeName: string): void {
     const isPublic = isOpen(this.access);
-    this.opening = { kind, name, isPublic };
+    const name = shortName(typeName);
+    const path = [...this.scopes.flatMap((scope) => scope?.path ?? []).slice(-1), typeName].join(".");
+    this.opening = { kind, name, path, isPublic };
     if (!this.scopes.includes(null) && kind !== "extension") {
-      this.members.push({ owner: null, name, types: [], isPublic, isPrivate: false });
+      const none = { types: [], refs: [], line: "", rest: "", isAdded: false, isStatic: false, isPrivate: false };
+      this.members.push({ ...none, owner: null, name, path, kind, isPublic });
     }
   }
 
@@ -136,7 +176,7 @@ class Reader {
   private addMembers(match: RegExpExecArray): void {
     const scope = this.scopes.at(-1);
     if (scope && this.opening === null && !this.scopes.includes(null)) {
-      this.members.push(...membersAt(this.code, match, { scope, access: this.access }));
+      this.members.push(...membersAt(this.code, match, { scope, access: this.access, isStatic: this.isStatic }));
     }
   }
 }

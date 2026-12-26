@@ -78,6 +78,13 @@ extension WaitingItem {
             }, open: open)
     }
 
+    /// A week with nothing to change, until it is opened or a week has passed.
+    static func steady(_ steady: CoachSteady, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "steady", title: CoachText.steadyTitle, detail: CoachText.steadyDetail(steady),
+            button: String(localized: "See"), mark: symbol("checkmark.circle"), open: open)
+    }
+
     /// A workout missed this week: the pill does the best thing about it, the row opens every choice.
     static func missed(_ missed: MissedDay, fix: @escaping () -> Void, choices: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
@@ -149,6 +156,14 @@ extension WaitingItem {
             id: "sore", title: SoreText.question(lift), detail: String(localized: "Bring \(lift.name) back"),
             button: String(localized: "Yes"), mark: ExerciseIcon(lift.id, size: WaitingRow.mark),
             decline: .init(String(localized: "No"), action: notYet), open: open)
+    }
+
+    /// A week missed on the way to a max day, or a tested lift that hurts: Yes moves the day a week.
+    static func maxDay(_ ask: MaxDayAsk, keep: @escaping () -> Void, move: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "max-day", title: MaxDayText.question(ask), detail: MaxDayText.why(ask),
+            button: String(localized: "Move"), mark: symbol("flag"),
+            decline: .init(String(localized: "Keep"), action: keep), open: move)
     }
 
     /// An AI's draft: its name, who wrote it and what it is.

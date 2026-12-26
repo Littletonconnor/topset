@@ -41,6 +41,7 @@ public enum ComponentGallery {
             Entry(id: "weight-bars", view: AnyView(weightBars)),
             Entry(id: "gym-weights", view: AnyView(gymWeights)),
             Entry(id: "lift-scenes", view: AnyView(liftScenes)),
+            Entry(id: "moving-lifts", view: AnyView(movingLifts)),
             Entry(id: "cardio-scenes", view: AnyView(cardioScenes)),
             Entry(id: "cardio-cards", view: AnyView(cardioCards)),
             Entry(id: "scene-cards", view: AnyView(sceneCards)),

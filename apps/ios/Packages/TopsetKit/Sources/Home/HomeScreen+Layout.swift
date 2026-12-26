@@ -103,10 +103,9 @@ extension HomeScreen {
         today = snapshot.today
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
+        readMaxDay()
         deload = WorkoutLog(context: context).earlyDeload(at: now)
-        missed = restoredSoFar == nil ? await ProgramBook(context: context).missedDay(at: now) : nil
-        // One change to the week at a time: a missed workout's comes first.
-        legs = missed == nil && restoredSoFar == nil ? await ProgramBook(context: context).legsAfterRun(at: now) : nil
+        await readChanges()
         checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
@@ -136,7 +135,7 @@ extension HomeScreen {
     /// What needs the lifter's answer: how last week went or the one thing to fix after it, a lighter week after two
     /// stalls, and any AI's drafts. What friends ask comes after them.
     var waiting: [WaitingItem] {
-        var items: [WaitingItem] = []
+        var items = [maxDayItem].compactMap(\.self)
         // First: it is about today, and gone once its day has passed.
         if let missed, running.isEmpty {
             items.append(.missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) }))
@@ -146,6 +145,8 @@ extension HomeScreen {
         }
         if let checkIn, let advice = checkIn.advice {
             items.append(.coach(advice) { onRoute(.coach(checkIn)) })
+        } else if let checkIn, let steady = checkIn.steady {
+            items.append(.steady(steady) { onRoute(.coach(checkIn)) })
         } else if let checkIn {
             items.append(
                 .week(checkIn) { onRoute(checkIn.asksWhatsNext ? .whatsNext(checkIn) : .week(checkIn.week)) })
@@ -157,9 +158,9 @@ extension HomeScreen {
                 .sore(sore, notYet: { SoreLift.notYet(sore.id) }) { onRoute(.wayBack(exerciseID: sore.id)) })
         }
         if let bringUp { items.append(.bringUp(bringUp) { onRoute(.bringUp(programID: bringUp.programID)) }) }
-        if let maxSteps { items.append(.maxSteps(maxSteps) { onRoute(.maxSteps(maxSteps)) }) }
+        if let maxSteps, maxDay == nil { items.append(.maxSteps(maxSteps) { onRoute(.maxSteps(maxSteps)) }) }
         // Only once nothing else asks to change the program.
-        if let ownSets, maxSteps == nil, checkIn?.advice == nil, deload == nil, bringUp == nil {
+        if let ownSets, maxDay == nil, maxSteps == nil, checkIn?.advice == nil, deload == nil, bringUp == nil {
             items.append(.ownSets(ownSets) { onRoute(.ownSets(ownSets)) })
         }
         if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {

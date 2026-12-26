@@ -38,6 +38,8 @@ struct LiveWorkoutScreen: View {
     @State var hasAI = false
     /// The way back from the last change: "Saved as version 4", loads Topset moved.
     @State var toast: ToastMessage?
+    /// The max day this workout is, whose sets are attempts; nil on any other. See `readAttempts`.
+    @State var maxDay: MaxDayRun?
     /// What the last cut to the time left took, so All of it puts it back.
     @State var cut: WorkoutCut?
     /// The times the clock offers, worked out when the workout changes, never in `body`.
@@ -76,6 +78,8 @@ struct LiveWorkoutScreen: View {
     /// Lifts Topset isn't sure of yet, with where each first guess came
     /// from: their loads move as working sets are rated; see `loadCalibration`.
     @State var calibrations: [String: Calibration] = [:]
+    /// The history `calibrations` was read from as the workout opened, kept only until the rating offset is learned.
+    @State var openingReads: FirstLoadReads? = FirstLoadReads()
     /// Each lift's last progression decision, read with `calibrating`, for Why this weight.
     @State var decided: [String: ExerciseStatsQuery.Decided] = [:]
     /// Lifts back after more than 4 weeks away, read with `calibrating`.
@@ -187,7 +191,7 @@ struct LiveWorkoutScreen: View {
             .onChange(of: workout.rev, initial: true) { minutesLeft = WorkoutLog.minutesLeft(in: workout) }
             .task(id: workout.id) {
                 await log.learnRatingOffset(for: workout)
-                loadCalibration()
+                readThroughOffset()
                 // After the first lift opens, which puts a keypad away.
                 if ScreenTour.current == "workout-keypad", let set = progress.current { type(set, .weight) }
             }
@@ -200,6 +204,7 @@ struct LiveWorkoutScreen: View {
             }
             .onAppear {
                 loadPlan()
+                readAttempts()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
             }
             .onDisappear {

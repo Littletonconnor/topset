@@ -80,6 +80,7 @@ extension ProgramBook {
         upload(program, at: date)
         save()
         Diagnostics.note("program resumed", area: "programs", ["week": .int(week)])
+        refitMaxDay(at: date)
     }
 
     /// Stops whichever program runs now, other than `program`.

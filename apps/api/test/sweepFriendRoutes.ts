@@ -3,7 +3,8 @@
 // that end a friendship use a lifter who was never added.
 import { FriendsMonth } from "@topset/schema/friendMonth.ts";
 import { FriendPage } from "@topset/schema/friendPage.ts";
-import { Friend, FriendInvite, FriendLink, FriendSharing, FriendsTab } from "@topset/schema/friends.ts";
+import { Friend, FriendInvite, FriendLink, FriendSharing } from "@topset/schema/friends.ts";
+import { FriendsTab } from "@topset/schema/friendsTab.ts";
 import { FriendLifts } from "@topset/schema/friendLifts.ts";
 import { AthleteID, FriendReportID } from "@topset/schema/ids.ts";
 import type { SessionID } from "@topset/schema/ids.ts";
@@ -48,7 +49,6 @@ export async function friendOf(ctx: SweepContext): Promise<Pal> {
 }
 
 const stranger = () => newId("ath", AthleteID);
-
 const SHARING = { days: true, workouts: true, strength: true, weights: false };
 
 export const FRIEND_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
