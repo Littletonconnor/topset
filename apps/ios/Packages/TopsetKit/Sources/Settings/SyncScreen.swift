@@ -123,8 +123,10 @@ struct SyncScreen: View {
                 : String(localized: "\(refused) changes didn’t go through")
             return Summary(
                 title: title,
-                message: String(
-                    localized: "It’s safe on this phone. Topset tries again tomorrow, or now with Sync now."))
+                message: refused == 1
+                    ? String(localized: "It’s safe on this phone. Topset tries again tomorrow, or now with Sync now.")
+                    : String(
+                        localized: "They’re safe on this phone. Topset tries again tomorrow, or now with Sync now."))
         }
         if count == 0 {
             return Summary(
@@ -135,7 +137,9 @@ struct SyncScreen: View {
         if items.contains(where: { $0.state == .offline }) {
             return Summary(
                 title: String(localized: "Saved on this phone"),
-                message: String(localized: "\(changes) send when you’re back online."))
+                message: count == 1
+                    ? String(localized: "1 change sends when you’re back online.")
+                    : String(localized: "\(count) changes send when you’re back online."))
         }
         return Summary(
             title: String(localized: "Sending \(changes)"),

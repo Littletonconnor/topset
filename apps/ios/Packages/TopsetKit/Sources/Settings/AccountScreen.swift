@@ -88,11 +88,6 @@ struct AccountScreen: View {
     @ViewBuilder
     private var withoutAccount: some View {
         Section(label: "Account") {
-            LabeledContent {
-                Text("Only on this iPhone")
-            } label: {
-                SettingsLabel("Your training", symbol: "iphone")
-            }
             Button("Sign in", action: onSignIn)
         } footer: {
             Text("Sign in to back up your training and connect your AI. Everything on this iPhone comes with you.")

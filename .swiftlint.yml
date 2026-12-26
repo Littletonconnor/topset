@@ -106,6 +106,13 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/"
     message: "SwiftUI draws a shape off the main thread, and only a Mac says that this one can't leave it. Write nonisolated struct."
     severity: error
+  any_coder:
+    name: "Decoder or Encoder without any"
+    regex: ":\\s*(Decoder|Encoder)\\b"
+    included:
+      - "apps/ios/"
+    message: "The package turns ExistentialAny on, and only a Mac says so for this file. Write any Decoder or any Encoder."
+    severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
     regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("

@@ -4,6 +4,7 @@ import Foundation
 /// The same program with friends, as the server would send it.
 extension DemoFriends {
     /// Maya's program, from the link they sent.
+    @MainActor
     var sharedProgram: SharedProgramRecord {
         var plan = DemoSeed.claudeProgram
         plan.name = "Strength and Size"
@@ -23,7 +24,7 @@ extension DemoFriends {
         return ProgramTogetherRecord(
             programID: program.id,
             partners: [
-                partner(Self.maya, days, week: program.calendar?.currentWeek(now: now) ?? 1, done: 3),
+                partner(Self.maya, days, week: program.calendar?.currentWeek(now: today) ?? 1, done: 3),
                 partner(Self.jo, days, week: 1, done: 1),
             ])
     }

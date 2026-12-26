@@ -43,11 +43,11 @@ extension GuideTopic {
                 id: "missed-day", symbol: "calendar.badge.clock", lift: "back-squat", title: "Missed a day",
                 question: "Missed a day?",
                 text:
-                    "Your plan doesn't shift, so the rest of the week stays put. To make the day up, open it and start it on any day you like.",
-                place: "Train › the day › Start",
+                    "Today offers the best fix: move it to a day that still fits, add its first lifts to your next workout, or skip it. The rest of the week stays as planned.",
+                place: "Today, the day after",
                 picture: .rows([
                     GuideRow(lead: .day("Mon"), title: "Bench", detail: "Done", trail: .check),
-                    GuideRow(lead: .day("Wed"), title: "Squat", detail: "Missed", trail: .button("Start")),
+                    GuideRow(lead: .day("Wed"), title: "Squat", detail: "Missed", trail: .button("Move")),
                     GuideRow(lead: .day("Fri"), title: "Deadlift", detail: "Planned"),
                 ])),
             GuideTopic(

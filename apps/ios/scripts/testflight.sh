@@ -97,6 +97,7 @@ sign_watch
 sign_app() {
   adhoc_sign "$app" "$bundle_id" \
   "$app_group $healthkit
+  <key>com.apple.developer.healthkit.background-delivery</key><true/>
   <key>com.apple.developer.associated-domains</key><array><string>applinks:mcp.gettopset.app</string></array>
   <key>com.apple.developer.applesignin</key><array><string>Default</string></array>
   <key>com.apple.developer.usernotifications.time-sensitive</key><true/>"

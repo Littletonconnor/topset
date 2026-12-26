@@ -38,7 +38,9 @@ struct ImportHistoryScreen: View {
                     }
                 }
             } footer: {
-                Text("From MacroFactor, Strong, Hevy, Fitbod, or a CSV with a row per set.")
+                Text(
+                    "From MacroFactor, Strong, Hevy, Fitbod, a CSV with a row per set, or screenshots of any other app."
+                )
             }
         }
         .scrollContentBackground(.hidden)
@@ -50,7 +52,7 @@ struct ImportHistoryScreen: View {
     private func row(_ batch: ImportBatch) -> some View {
         HStack(spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: String(localized: "\(batch.source.title) · \(batch.workoutCount) workouts"))
+                Text("\(batch.source.title) · ^[\(batch.workoutCount) workout](inflect: true)")
                     .font(.topsetHeadline)
                     .foregroundStyle(Palette.ink)
                 Text(verbatim: Self.detail(batch, now: .now))
@@ -66,13 +68,17 @@ struct ImportHistoryScreen: View {
                     isPresented: .init(get: { undoing?.id == batch.id }, set: { if !$0 { undoing = nil } }),
                     titleVisibility: .visible
                 ) {
-                    Button("Remove \(batch.workoutCount) workouts", role: .destructive) {
+                    Button(Self.removeTitle(batch.workoutCount), role: .destructive) {
                         HistoryImporter(context: context).undo(batch)
                     }
                 } message: {
                     Text("They leave this phone and your AI's view. Workouts you logged in Topset stay.")
                 }
         }
+    }
+
+    static func removeTitle(_ workouts: Int) -> String {
+        workouts == 1 ? String(localized: "Remove 1 workout") : String(localized: "Remove \(workouts) workouts")
     }
 
     /// "Today · Jan 2024 to Dec 2026", "11 Dec · Mar 2022 to Dec 2023".

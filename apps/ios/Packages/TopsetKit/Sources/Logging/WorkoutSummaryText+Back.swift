@@ -38,7 +38,9 @@ extension WorkoutSummaryText {
 
     private static func title(_ kept: KeptAfterBreak) -> String {
         let reps = kept.top.reps ?? 0
-        guard let load = kept.top.loadLb, load > 0 else { return "\(kept.name) \(reps) reps" }
+        guard let load = kept.top.loadLb, load > 0 else {
+            return "\(kept.name) \(reps == 1 ? "1 rep" : "\(reps) reps")"
+        }
         return "\(kept.name) \(loadText(load)) × \(reps)"
     }
 
@@ -48,7 +50,7 @@ extension WorkoutSummaryText {
             if kept.repsChange == 0 { return String(localized: "The same as before the break") }
             return kept.repsChange > 0
                 ? String(localized: "\(reps) more than before the break")
-                : String(localized: "\(reps) under before the break")
+                : String(localized: "\(reps) fewer than before the break")
         }
         let load = loadLabel(abs(kept.loadChange))
         guard kept.loadChange < 0 else { return String(localized: "\(load) more than before the break") }

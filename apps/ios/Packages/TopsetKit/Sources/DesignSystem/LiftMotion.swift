@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import os
 
@@ -83,7 +84,7 @@ nonisolated struct LiftMoment: Equatable, Sendable {
 extension LiftMotion: Decodable {
     private enum CodingKeys: String, CodingKey { case square, reach, beats, hubs, stays, layers }
 
-    init(from decoder: Decoder) throws {
+    init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         let square = try values.decode([Double].self, forKey: .square)
         let reach = try values.decode([Double].self, forKey: .reach)

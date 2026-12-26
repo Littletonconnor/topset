@@ -30,6 +30,7 @@ public struct ImportStoppedScreen: View {
 
     static func title(_ arrival: HistoryImporter.Arrival) -> LocalizedStringResource {
         switch arrival {
+        case .added(let added) where added.workouts == 1: "1 workout added"
         case .added(let added): "\(added.workouts) workouts added"
         case .alreadyHere: "Already in Topset"
         case .notWorkouts(.noWorkoutSheet): "Export your workout log"
@@ -44,6 +45,7 @@ public struct ImportStoppedScreen: View {
         switch arrival {
         case .added: "They're in History."
         case .alreadyHere(_, .pictures): "The workouts in these screenshots are in your History."
+        case .alreadyHere(1, let source): "The workout in this \(source.title) file is in your History."
         case .alreadyHere(let workouts, let source):
             "All \(workouts) workouts in this \(source.title) file are in your History."
         case .notWorkouts(.noWorkoutSheet):

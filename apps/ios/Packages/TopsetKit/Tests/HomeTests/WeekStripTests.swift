@@ -57,6 +57,7 @@ struct WeekStripTests {
     func noProgram() {
         let week = plan(planned: [], lifted: ["2026-12-14", "2026-12-15"])
         #expect(week.verdict == .neutral("Lifted this week"))
+        #expect(plan(planned: [], lifted: ["2026-12-14"]).spoken.hasPrefix("1 day lifted this week"))
         #expect(plan(planned: [], lifted: []).verdict == .neutral("Lift any day"))
     }
 }

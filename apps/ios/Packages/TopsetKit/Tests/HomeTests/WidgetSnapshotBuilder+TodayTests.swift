@@ -19,5 +19,6 @@ struct WidgetSnapshotBuilderTodayTests {
         #expect(WidgetSnapshotBuilder.figure(loadLb: 315, reps: 5) == "315 × 5")
         #expect(WidgetSnapshotBuilder.figure(loadLb: 187.5, reps: nil) == "187.5 × –")
         #expect(WidgetSnapshotBuilder.figure(loadLb: nil, reps: 12) == "12 reps")
+        #expect(WidgetSnapshotBuilder.figure(loadLb: nil, reps: 1) == "1 rep")
     }
 }
