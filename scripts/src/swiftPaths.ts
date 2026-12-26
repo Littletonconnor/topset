@@ -164,3 +164,33 @@ export function refusedOnPaths(file: SwiftFile, all: Package): Declared[] {
     return end !== null && "refused" in end ? [end.refused] : [];
   });
 }
+
+/** The type written last for `name` in the code above a use of it, or null when it was last bound without one. */
+function typeAbove(above: string, name: string): string | null {
+  const bindings = new RegExp(
+    `\\b${name}: (?:some |any )?([A-Z][\\w.]*)|\\b(?:let|var) ${name}\\b|\\b${name}\\b[\\w, ]* in\\b`,
+    "g",
+  );
+  return [...above.matchAll(bindings)].at(-1)?.[1] ?? null;
+}
+
+/** The members called `name` on the type that `type.member` holds. */
+function heldMembers(file: SwiftFile, path: { type: string; member: string; name: string }, all: Package): Declared[] {
+  const end = oneStep(file, { type: path.type, step: { name: path.member, args: null } }, all);
+  const members = end !== null && "type" in end ? (all.byPath.get(end.type) ?? []) : [];
+  return members.filter(({ owner, name }) => owner !== null && name === path.name);
+}
+
+/**
+ * The cases a file compares a member with, `exercise.scheme == .topBackoff`, that it may not use. Swift takes the
+ * case from the member's own type, so another type's case of the same name doesn't help.
+ */
+export function refusedComparisons(file: SwiftFile, all: Package): Declared[] {
+  return [...file.code.matchAll(/(?<![\w.\\])([a-z]\w*)\.(\w+) *[!=]= *\.(\w+)/g)].flatMap((match) => {
+    const [, value = "", member = "", name = ""] = match;
+    const ref = typeAbove(file.code.slice(0, match.index), value);
+    const type = ref === null ? null : typePath(ref, "", all);
+    const cases = type === null ? [] : heldMembers(file, { type, member, name }, all);
+    return cases.some((each) => canUse(file, each)) ? [] : cases.slice(0, 1);
+  });
+}
