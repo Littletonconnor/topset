@@ -35,7 +35,7 @@ jobs:
           fetch-depth: 0
       - run: |
           git checkout "$MEASURED"
-          git checkout f602803 -- $(git show --name-only --format= f602803)
+          git checkout 30f2341 -- $(git show --name-only --format= f602803)
       - run: |
           echo "DEVELOPER_DIR=/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer" >> "$GITHUB_ENV"
       - uses: actions/cache/restore@v6
