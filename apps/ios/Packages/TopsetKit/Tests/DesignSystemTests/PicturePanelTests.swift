@@ -1,8 +1,7 @@
 import CoreGraphics
-import DesignSystem
 import Testing
 
-@testable import Friends
+@testable import DesignSystem
 
 @MainActor
 @Suite("The card at the foot of a picture")
