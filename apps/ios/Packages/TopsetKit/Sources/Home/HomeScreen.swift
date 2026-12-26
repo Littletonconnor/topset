@@ -76,7 +76,7 @@ public struct HomeScreen: View {
     /// The time picked, kept so Today is as short when the app comes back.
     @AppStorage(ShortState.Pick.key) var shortPick: Data?
     /// The workout the lifter asked to do in full after time away, "day/2026-12-28".
-    @AppStorage("home.wholeDay") var wholeDay = ""
+    @AppStorage(HomeScreen.wholeDayKey) var wholeDay = ""
     /// This week's plates, for the bar on Today's card.
     @State var bar: FinishWeek?
     /// The set to beat today, under its lift in Today's lineup.

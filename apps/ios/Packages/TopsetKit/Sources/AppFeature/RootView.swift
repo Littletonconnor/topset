@@ -1,6 +1,7 @@
 import Activities
 import DesignSystem
 import Health
+import Home
 import Logging
 import Onboarding
 import Programs
@@ -153,6 +154,7 @@ struct RootView: View {
         WorkoutReminders.forget()
         KeptPlan.forgetAll()
         KeptEdits.forget()
+        HomeScreen.forgetChoices()
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
         runs.discard()
