@@ -99,6 +99,11 @@ custom_rules:
     regex: "makeContainer\\([^\\n]*\\)\\.mainContext"
     message: "Nothing keeps this container, so SwiftData crashes on the context's first use. Hold it: let container = try TopsetStore.makeContainer(...), then container.mainContext."
     severity: error
+  hang_tracking_deprecated:
+    name: "Deprecated Sentry call"
+    regex: "\\b(pause|resume)AppHangTracking\\b"
+    message: "Sentry deprecated this, and a warning fails the build on a Mac. Drop the report in CrashReporting.isSent instead."
+    severity: error
   shape_off_main:
     name: "Shape tied to the main actor"
     regex: "(?<!nonisolated )(?<!nonisolated private )(?<!nonisolated public )\\bstruct \\w+(<[^>\\n]*>)?\\s*:[^{\\n]*\\b(Shape|InsettableShape)\\b"
