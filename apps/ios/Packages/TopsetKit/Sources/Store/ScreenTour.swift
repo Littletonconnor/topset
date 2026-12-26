@@ -80,9 +80,10 @@ public enum ScreenTour {
 
     /// What a program link finds when the tour opens one: `shared-program` a friend's to start,
     /// `shared-program-dead` one no longer shared. Nil otherwise.
+    @MainActor
     static var sharedProgram: SyncService.SharedProgramLookup? {
         switch current {
-        case "shared-program": DemoFriends(now: .now).sharedProgram.map(SyncService.SharedProgramLookup.found)
+        case "shared-program": .found(DemoFriends(now: .now).sharedProgram)
         case "shared-program-dead": .dead
         default: nil
         }
