@@ -63,8 +63,10 @@ public struct AppScene: Scene {
         WorkoutActivity.install(container: container)
         QuickStart.install(container: container, router: router)
         // A message from the Watch starts Topset with no screen, so the link opens here.
-        _watch = State(
-            initialValue: .opened(WatchLink(container: container, sync: sync, health: health, router: router)))
+        let watchLink = WatchLink.opened(
+            WatchLink(container: container, sync: sync, health: health, router: router))
+        _watch = State(initialValue: watchLink)
+        router.finishWorkout = { [weak watchLink] in await watchLink?.finishLeftRunning($0) }
         // A run the app closed on goes on tracking, also when iOS relaunches Topset with no screen.
         let runs = RunKeeper(container: container)
         _runs = State(initialValue: runs)

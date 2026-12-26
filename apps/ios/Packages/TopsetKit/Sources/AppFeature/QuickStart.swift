@@ -18,6 +18,7 @@ enum QuickStart {
             start(in: container.mainContext)
             router.link = .workout
         }
+        router.keepGoing = { WorkoutLog(context: container.mainContext).keepGoing($0) }
         router.moveToTomorrow = { WorkoutReminders.moveToTomorrow($0, in: container.mainContext) }
     }
 
