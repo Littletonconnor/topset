@@ -14,3 +14,6 @@ export const openLink = (kind: LinkKind, id: string): string => `${APP_ORIGIN}/o
 
 /** The topset:// link the iPhone app reads, for the same screen. */
 export const schemeLink = (kind: LinkKind, id: string): string => `topset://${kind}/${id}`;
+
+/** https://mcp.gettopset.app/p/<code>: the page of a program sent to a friend. */
+export const programLink = (code: string): string => `${APP_ORIGIN}/p/${code}`;

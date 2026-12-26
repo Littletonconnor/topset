@@ -20,6 +20,7 @@ import { goals, homeLayouts, insightEvents, insights, suppressions } from "../db
 import { idempotencyKeys } from "../db/idempotency.ts";
 import { dataSources, metrics } from "../db/metrics.ts";
 import { notes } from "../db/notes.ts";
+import { programLinks, programPeople } from "../db/programPeople.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { proposals } from "../db/proposals.ts";
 import { ranWith } from "../db/ranWith.ts";
@@ -51,6 +52,8 @@ export const TRAINING_TABLES: readonly Owned[] = [
   sessionExercises,
   sessions,
   sessionOverrides,
+  programLinks,
+  programPeople,
   programVersions,
   programs,
   proposals,
