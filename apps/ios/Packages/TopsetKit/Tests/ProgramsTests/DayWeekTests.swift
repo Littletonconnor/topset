@@ -84,6 +84,20 @@ struct DayWeekTests {
         #expect(week.isAsPlanned)
     }
 
+    @Test("a lift a max day adds shows as joined, and one it leaves out shows as skipped")
+    func maxDay() throws {
+        var next = day
+        next.prescriptions.removeLast()
+        next.prescriptions.insert(
+            Prescription(
+                slotKey: "max-day-deadlift.1", exerciseID: "deadlift", sets: 4, reps: WireRange(min: 5, max: 5),
+                target: .percentOfE1RM(75, maxLb: 405)), at: 0)
+        let week = DayWeek(day: day, deload: nil, changes: [], opening: next)
+        #expect(week.rows.map(\.shown.exerciseID) == ["deadlift", squat.exerciseID, curl.exerciseID])
+        #expect(week.rows.map(\.joined) == [true, false, false])
+        #expect(week.rows.map(\.skipped) == [false, false, true])
+    }
+
     @Test("a swap with no history leaves the weight to the target effort")
     func swapNoHistory() throws {
         let week = DayWeek(

@@ -22,10 +22,16 @@ enum ExerciseReadout {
         return "Target \(range) \(range == "1" ? "rep" : "reps")\(effort)"
     }
 
+    /// What one set aims for: the plan's percent only while the set is at the weight that makes it.
+    static func aim(of set: WorkoutSet, effort: EffortScale) -> String? {
+        set.exercise.flatMap { aim(of: $0, isAtTarget: set.loadLb == $0.targetLoadLb, effort: effort) }
+    }
+
     /// What a set aims for, at the right of its card's title: "4–6, RPE 7–8",
     /// "4–6 reps, 2–3 left", "0:30–1:00, RPE 7–8", "85% of 315", or nil with no plan.
-    static func aim(of exercise: WorkoutExercise, effort: EffortScale) -> String? {
-        if let pct = exercise.percent, let max = exercise.maxLb { return MaxText.percent(pct, of: max) }
+    /// - Parameter isAtTarget: the set is at the lift's target weight, so it is the percent the plan names.
+    static func aim(of exercise: WorkoutExercise, isAtTarget: Bool = true, effort: EffortScale) -> String? {
+        if isAtTarget, let pct = exercise.percent, let max = exercise.maxLb { return MaxText.percent(pct, of: max) }
         let how = exercise.rpeRange.map(effort.range)
         let count = exercise.repRange.map { reps in
             effort == .rpe && how != nil ? range(reps) : "\(range(reps)) \(reps.max == 1 ? "rep" : "reps")"

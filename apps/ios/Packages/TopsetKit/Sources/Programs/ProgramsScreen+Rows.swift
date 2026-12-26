@@ -192,6 +192,9 @@ extension ProgramsScreen {
             }
             Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
             Button("Bring in a coach's program", systemImage: "doc.viewfinder") { newProgram = .coachProgram }
+            if offersMaxDay {
+                Section { Button("Max day", systemImage: "flag") { onRoute(.maxDay) } }
+            }
         } label: {
             Label("New program", systemImage: "plus").labelStyle(.iconOnly)
         }

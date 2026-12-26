@@ -158,6 +158,14 @@ extension WaitingItem {
             decline: .init(String(localized: "No"), action: notYet), open: open)
     }
 
+    /// A week missed on the way to a max day, or a tested lift that hurts: Yes moves the day a week.
+    static func maxDay(_ ask: MaxDayAsk, keep: @escaping () -> Void, move: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "max-day", title: MaxDayText.question(ask), detail: MaxDayText.why(ask),
+            button: String(localized: "Move"), mark: symbol("flag"),
+            decline: .init(String(localized: "Keep"), action: keep), open: move)
+    }
+
     /// An AI's draft: its name, who wrote it and what it is.
     static func draft(_ draft: Proposal, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(

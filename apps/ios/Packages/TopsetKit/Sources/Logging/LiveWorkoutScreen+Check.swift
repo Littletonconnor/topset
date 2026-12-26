@@ -36,7 +36,8 @@ extension LiveWorkoutScreen {
             goNext = roundContinues
             logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
             logTick += 1
-            adjustLoads(after: set, with: log)
+            // An attempt's answer picks the next one, not the sets' own rules.
+            if !isAttempt(set) { adjustLoads(after: set, with: log) }
         }
         leave(after: set)
     }

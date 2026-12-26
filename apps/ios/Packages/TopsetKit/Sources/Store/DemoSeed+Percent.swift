@@ -27,13 +27,12 @@ extension DemoSeed {
                 guard let date = calendar.date(byAdding: DateComponents(day: offset, hour: 7), to: startOn) else {
                     continue
                 }
-                train(day, isHeaviest: week == 2, in: context, at: date)
+                train(day, isHeaviest: week == 2, with: WorkoutLog(context: context), at: date)
             }
         }
     }
 
-    static func train(_ day: ProgramDay, isHeaviest: Bool = false, in context: ModelContext, at date: Date) {
-        let log = WorkoutLog(context: context)
+    static func train(_ day: ProgramDay, isHeaviest: Bool = false, with log: WorkoutLog, at date: Date) {
         let workout = log.start(day, for: nil, at: date)
         for lift in workout.orderedExercises {
             let sets = lift.orderedSets.filter { $0.type.isWork }

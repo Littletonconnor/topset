@@ -8,9 +8,11 @@ extension WorkoutLog {
     func percentNextTimes(_ nextTimes: [WorkoutResult.NextTime], after workout: Workout, at date: Date)
         -> [WorkoutResult.NextTime]
     {
-        let book = ProgramBook(context: context)
+        let book = ProgramBook(context: context, defaults: defaults)
         guard workout.programID != nil, let plan = book.activeProgram()?.current?.plan else { return nextTimes }
-        let lifts = Set(plan.percentLifts)
+        // On the way to a max day the build-up sets the next weight too.
+        let testing = MaxDayRun.current(defaults, at: date)?.lifts.map(\.exerciseID) ?? []
+        let lifts = Set(plan.percentLifts + testing)
         guard !lifts.isDisjoint(with: nextTimes.map(\.exerciseID)) else { return nextTimes }
         book.fillMaxes(after: workout, at: date)
         return nextTimes.map { next in

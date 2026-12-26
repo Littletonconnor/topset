@@ -11,6 +11,8 @@ import Training
 /// everything else, Why this weight included.
 struct LiftPage: View {
     let entry: WorkoutProgress.Entry
+    /// On max day, the lift's attempts so far; nil on any other.
+    var attempts: MaxDayRun.Lift?
     /// Where Topset stands on the lift; nil when it isn't known yet.
     var calibration: CalibrationState?
     let menu: ExerciseMenu
@@ -56,8 +58,12 @@ struct LiftPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             header
-            ExerciseSets(
-                exercise: exercise, isCalibrating: calibration != nil, actions: actions)
+            if let attempts, entry.next?.type != .warmup {
+                AttemptSets(exercise: exercise, lift: attempts, actions: actions)
+            } else {
+                ExerciseSets(
+                    exercise: exercise, isCalibrating: calibration != nil, actions: actions)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

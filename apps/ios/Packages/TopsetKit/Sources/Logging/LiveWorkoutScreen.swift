@@ -38,6 +38,8 @@ struct LiveWorkoutScreen: View {
     @State var hasAI = false
     /// The way back from the last change: "Saved as version 4", loads Topset moved.
     @State var toast: ToastMessage?
+    /// The max day this workout is, whose sets are attempts; nil on any other. See `readAttempts`.
+    @State var maxDay: MaxDayRun?
     /// What the last cut to the time left took, so All of it puts it back.
     @State var cut: WorkoutCut?
     /// The times the clock offers, worked out when the workout changes, never in `body`.
@@ -200,6 +202,7 @@ struct LiveWorkoutScreen: View {
             }
             .onAppear {
                 loadPlan()
+                readAttempts()
                 UIApplication.shared.isIdleTimerDisabled = athlete?.preferences?.keepAwake ?? true
             }
             .onDisappear {

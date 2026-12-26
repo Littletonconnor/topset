@@ -43,7 +43,9 @@ public struct WorkoutFlow: View {
 
     private var content: some View {
         NavigationStack {
-            if let result {
+            if let result, let maxDay = MaxDayRun.holds(workout.id), maxDay.isDone {
+                MaxDayResultScreen(run: maxDay, workout: workout, result: result, links: links, onDone: onClose)
+            } else if let result {
                 WorkoutSummaryScreen(
                     result: result, workout: workout, week: week, effort: EffortScale(athlete),
                     permissions: permissions, links: links, onDone: onClose

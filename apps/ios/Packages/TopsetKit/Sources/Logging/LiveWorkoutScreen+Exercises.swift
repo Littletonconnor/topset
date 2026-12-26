@@ -79,7 +79,7 @@ extension LiveWorkoutScreen {
                     detail: Text("Loads start lighter. Why this weight shows how much."))
             }
             LiftPage(
-                entry: entry,
+                entry: entry, attempts: attemptLift(item),
                 calibration: calibrating[item.exerciseID], menu: menu, removeDialog: removeDialog(for: [item]),
                 actions: cardActions(addSet: { log.addSet(to: item) }),
                 pinned: pinnedLine(for: item)
@@ -159,7 +159,7 @@ extension LiveWorkoutScreen {
             ),
             addSet: addSet,
             typing: shownTyping,
-            takesRPE: { set in RestPolicy.asksForRPE(after: set, athlete: athlete) },
+            takesRPE: { set in !isAttempt(set) && RestPolicy.asksForRPE(after: set, athlete: athlete) },
             hold: hold,
             newBestBand: newBestBand,
             plates: { set in plates(for: set) },
