@@ -46,7 +46,7 @@ jobs:
           node-version-file: .nvmrc
       - name: Measure
         run: |
-          set -uo pipefail
+          set +e +o pipefail
           sudo mdutil -a -i off >/dev/null 2>&1 &
           sysctl -n machdep.cpu.brand_string hw.ncpu hw.memsize
           cd apps/ios
@@ -80,8 +80,7 @@ jobs:
             -destination "generic/platform=iOS Simulator" -derivedDataPath build/DerivedData \
             -enableCodeCoverage NO "${settings[@]}" -showBuildTimingSummary 2>&1 | stamp > build/compile.log
           echo "MEASURE build ended at $(date +%T)"
-          echo "=== what the build said, first 90 s of lines that aren't file work"
-          cut -c1-190 build/compile.log | head -120
+          grep -E 'BUILD (SUCCEEDED|FAILED)|error:' build/compile.log
           echo "=== gaps over 8 s, with the line before and after"
           perl -ne '($t)=/^\s*([\d.]+)/; if($t-$p>8){printf "GAP %.0f s\n  before: %s  after: %s",$t-$p,substr($l,0,200)."\n",substr($_,0,200)."\n"} $p=$t;$l=$_' build/compile.log
           echo "=== steps"
