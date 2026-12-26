@@ -110,7 +110,7 @@ public struct TogetherScreen: View {
 enum TogetherAction {
     /// "Light Upper", and what starts it.
     case start(String, () -> Void)
-    /// "Next is Heavy Upper, Monday".
+    /// "Next is Heavy Upper, on Monday".
     case wait(String)
 }
 

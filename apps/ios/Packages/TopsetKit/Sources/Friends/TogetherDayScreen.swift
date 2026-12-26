@@ -103,9 +103,9 @@ struct TogetherDayScreen: View {
         if let figure {
             HStack(spacing: Space.s1) {
                 if let set = figure.set {
-                    Text(verbatim: set).font(.topsetBody).monospacedDigit().foregroundStyle(Palette.ink)
+                    Text(verbatim: set).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 } else {
-                    Image(systemName: "checkmark").font(.topsetBody).foregroundStyle(Palette.ink2)
+                    Image(systemName: "checkmark").font(.topsetFootnote).foregroundStyle(Palette.accentText)
                 }
                 if figure.isBest { NewBestMark(.star) }
             }
