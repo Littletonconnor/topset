@@ -25,6 +25,12 @@ struct TodayLineup: View {
 
     static let shown = 5
 
+    /// One fewer when a line over the lifts, or a set to beat with lifts left to count, takes its room:
+    /// Start stays above the tab bar.
+    static func shown(of day: ProgramDay, beat: Beat?, under detail: String?) -> Int {
+        detail != nil || (beat != nil && day.prescriptions.count > shown) ? shown - 1 : shown
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             ForEach(day.prescriptions.prefix(shown)) { prescription in

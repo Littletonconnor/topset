@@ -125,8 +125,9 @@ final class LiveMonthTests: XCTestCase {
         phone.launch()
         Launch.settle(4)
         phone.keepPage("today-draft")
-        phone.tap("Show ", within: 1, optional: true)
-        if phone.tap("Review", within: 5) {
+        if let review = phone.find({ $0.label == "Review" }) {
+            phone.tap(at: review.point)
+            Launch.settle(1.5)
             phone.keepPage("review", screens: 6)
             phone.tap("Accept")
             Launch.settle(1.5)

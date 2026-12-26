@@ -22,6 +22,7 @@ extension LiveWorkoutScreen {
                     if ExerciseRow.isReorder(from: was, to: now) { realign(shown, proxy) }
                 }
                 .onAppear { realign(shown, proxy) }
+                .task(id: shown) { await holdPage(on: shown, in: rows, proxy) }
         }
     }
 
@@ -47,6 +48,12 @@ extension LiveWorkoutScreen {
         // view draws into it: the next lift must not show behind the clock.
         .clipShape(BetweenSides())
         .scrollPosition(id: $pageID)
+        .onScrollGeometryChange(for: Int?.self) {
+            PagerPlace.page($0)
+        } action: { _, page in
+            pagerPlace.page = page
+        }
+        .onScrollPhaseChange { _, phase in pagerPlace.isStill = phase == .idle }
         .onChange(of: shown, initial: true) { _, id in follow(id, in: rows) }
         .onChange(of: pageID) { _, id in
             // A swipe landed on another lift: open it. The pager setting it from `open` matches already.
@@ -59,6 +66,20 @@ extension LiveWorkoutScreen {
         guard let id else { return }
         pageID = id
         proxy.scrollTo(id, anchor: .leading)
+    }
+
+    /// Now and then SwiftUI drops the slide to the next lift: `pageID` moves and
+    /// the page doesn't, so the strip names one lift and the finished one stays
+    /// under it with nothing to log. Once the slide has had its time, the page
+    /// is looked at and put right.
+    private func holdPage(on id: WorkoutExercise.ID?, in rows: [ExerciseRow], _ proxy: ScrollViewProxy) async {
+        guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+        for _ in 0..<3 {
+            try? await Task.sleep(for: .milliseconds(600))
+            guard !Task.isCancelled, pagerPlace.isAway(from: index) else { return }
+            Diagnostics.note("lift page put back", area: "workout")
+            realign(id, proxy)
+        }
     }
 
     /// One lift's page, scrolling up and down under the strip.

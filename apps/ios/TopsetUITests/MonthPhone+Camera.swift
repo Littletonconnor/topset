@@ -21,7 +21,8 @@ extension MonthPhone {
     }
 
     /// Keeps a page from its top, one picture a screen, until it stops moving.
-    func keepPage(_ name: String, screens: Int = 3) {
+    /// Without `back` it stays at the foot: pulling a sheet that is at its top puts it away.
+    func keepPage(_ name: String, screens: Int = 3, back: Bool = true) {
         var last = ""
         for page in 1...screens {
             let words = look().words
@@ -30,6 +31,7 @@ extension MonthPhone {
             keep(page == 1 ? name : "\(name)-\(page)")
             if page < screens { scrollDown() }
         }
+        guard back else { return }
         scrollUp()
         Launch.settle(0.8)
     }

@@ -22,7 +22,8 @@ public struct AddCardioSheet: View {
     @State private var kind: CardioActivity
     @State private var picking = false
     @State private var distanceText = ""
-    @State private var timeDigits = ""
+    /// The time as the field shows it, "42:10".
+    @State private var timeTyped = ""
     @State private var heartRateText = ""
     @State private var effort: String?
     @State private var date = Date.now
@@ -97,15 +98,7 @@ public struct AddCardioSheet: View {
         }
     }
 
-    /// Digits fill m:ss from the right, the way the set keypad takes a time.
-    private var timeBinding: Binding<String> {
-        Binding(
-            get: { TimeDigits.text(timeDigits) },
-            set: { typed in
-                let digits = typed.filter(\.isNumber).drop { $0 == "0" }
-                timeDigits = String(digits.prefix(TimeDigits.maxDigits))
-            })
-    }
+    private var timeDigits: String { TimeDigits.typed(timeTyped) }
 
     /// Miles on pounds and kilometres on kilograms, or a rower's metres.
     private var scale: DistanceUnit { RunFigure.scale(of: kind.exerciseID) }
@@ -187,11 +180,17 @@ extension AddCardioSheet {
 
     private var timeRow: some View {
         LabeledContent {
-            TextField("Time", text: timeBinding, prompt: Text(verbatim: "0:00"))
+            TextField("Time", text: $timeTyped, prompt: Text(verbatim: "0:00"))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
                 .focused($focus, equals: .time)
+                // Digits fill m:ss from the right, the way the set keypad takes a time. Put back after
+                // each key: a binding that rewrites what was typed leaves the field showing "4210".
+                .onChange(of: timeTyped) { _, typed in
+                    let text = TimeDigits.text(TimeDigits.typed(typed))
+                    if text != typed { timeTyped = text }
+                }
         } label: {
             Text("Time")
         }

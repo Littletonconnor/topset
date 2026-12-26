@@ -35,7 +35,7 @@ struct WeekPlan: Equatable {
         let number: Int
         let isToday: Bool
         let past: Bool
-        let lifted: Bool
+        var lifted: Bool
         let planned: Bool
         var id: Date { date }
         var disc: WeekRowDay {
@@ -63,13 +63,20 @@ struct WeekPlan: Equatable {
                 date: day.date, letter: day.letter, number: day.number, isToday: day.isToday,
                 past: day.date < today, lifted: day.trained, planned: isPlanned)
         }
-        let lifted = days.count(where: \.lifted)
+        // A run fills its circle, but none of the program's days.
+        let counted = days.map { day in
+            guard day.lifted, data.cardioOnly.contains(LocalDate.string(for: day.date)) else { return day }
+            var day = day
+            day.lifted = false
+            return day
+        }
+        let lifted = counted.count(where: \.lifted)
         let target = data.anyDays?.of ?? (planned.isEmpty ? nil : planned.count)
         self.days = days
         self.planned = planned
         self.lifted = lifted
-        verdict = Self.verdict(data: data, days: days, lifted: lifted, target: target)
-        let missed = days.count { $0.planned && $0.past && !$0.lifted }
+        verdict = Self.verdict(data: data, days: counted, lifted: lifted, target: target)
+        let missed = counted.count { $0.planned && $0.past && !$0.lifted }
         var words =
             target.map { "\(lifted) of \($0) days lifted this week" }
             ?? "\(lifted) \(lifted == 1 ? "day" : "days") lifted this week"

@@ -100,6 +100,8 @@ struct LiveWorkoutScreen: View {
     @State var open: String?
     /// The row the pager rests on, following `open`; see `pager`.
     @State var pageID: WorkoutExercise.ID?
+    /// The page the pager really shows; see `holdPage`.
+    @State var pagerPlace = PagerPlace()
     /// False until the screen has shown the first lift with sets left.
     @State var didOpen = false
     /// The finished lift about to give way to the next; see `leave(after:)`.

@@ -30,4 +30,15 @@ struct TimeDigitsTests {
         #expect(TimeDigits.text("3000") == "30:00")
         #expect(TimeDigits.text("10205") == "1:02:05")
     }
+
+    @Test("a time typed key by key reads as a time after each one")
+    func typed() {
+        var field = ""
+        for (key, shows) in [("4", "0:04"), ("2", "0:42"), ("1", "4:21"), ("0", "42:10"), ("5", "4:21:05")] {
+            field = TimeDigits.text(TimeDigits.typed(field + key))
+            #expect(field == shows)
+        }
+        #expect(TimeDigits.text(TimeDigits.typed(String(field.dropLast()))) == "42:10")
+        #expect(TimeDigits.typed("0:00").isEmpty)
+    }
 }

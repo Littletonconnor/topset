@@ -75,7 +75,7 @@ extension MonthPhone {
             let after = look()
             if state(after) == state(screen) {
                 stuck += 1
-                if stuck == 2 { keep("stuck") }
+                if stuck == 2 { probe() }
                 if stuck == 3 { app.swipeUp(velocity: .slow) }
                 if stuck == 5 { return false }
             } else {
@@ -87,6 +87,26 @@ extension MonthPhone {
         }
         log("logged \(logged) sets")
         return true
+    }
+
+    /// The check did nothing twice: keeps the page, then whether its fields, its strip and the page itself answer.
+    private func probe() {
+        keep("stuck")
+        for name in ["Reps ", "Log "] {
+            guard let node = look().nodes.first(where: { $0.kind == .button && $0.label.hasPrefix(name) }) else {
+                log("no \(name)to tap")
+                continue
+            }
+            tap(at: node.point)
+            keep("stuck-tapped-\(TourCamera.slug(name))")
+            Launch.settle(1)
+            keep("stuck-after-\(TourCamera.slug(name))")
+            tap("Hide keypad", within: 1, optional: true)
+        }
+        if let open = tiles(look()).first(where: { !$0.isOpen && $0.done < $0.of }) {
+            tap(open.name, within: 1)
+            keep("stuck-other-lift")
+        }
     }
 
     /// iOS asks about notifications at the first rest of all.
@@ -141,7 +161,10 @@ extension MonthPhone {
     @discardableResult
     func backToWorkout() -> Bool {
         let bar = look().nodes.last {
-            $0.kind == .button && ($0.label.contains("Next ·") || $0.label.contains("Rest, then"))
+            $0.kind == .button
+                && ($0.label.contains("Next ·") || $0.label.contains("Rest, then")
+                    // Beside a shrunken tab bar it is the clock alone.
+                    || $0.frame.minY > 700 && $0.label.wholeMatch(of: /[0-9:]+/) != nil)
         }
         guard let bar else { return false }
         tap(at: bar.point)
@@ -170,7 +193,7 @@ extension MonthPhone {
             tap("Finish and save")
         }
         Launch.settle(2)
-        if keeping { keepPage("summary", screens: 4) }
+        if keeping { keepPage("summary", screens: 4, back: false) }
         tap("Done")
         Launch.settle(1.5)
         for name in ["Don’t Allow", "Not now", "Close"] where look().button(name) != nil {

@@ -97,7 +97,7 @@ extension WaitingItem {
     /// A lighter week to take after two lifts stalled.
     static func lighterWeek(_ offer: EarlyDeload, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "lighter-week", title: String(localized: "Take a lighter week"), detail: offer.headline,
+            id: "lighter-week", title: String(localized: "Take a lighter week"), detail: offer.count,
             button: String(localized: "See"), mark: symbol("arrow.down.right"), open: open)
     }
 
@@ -146,7 +146,7 @@ extension WaitingItem {
     /// Whether to remind before the usual start, asked once.
     static func reminder(_ usual: UsualStart, turnOn: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "reminder", title: ReminderText.question(usual), detail: ReminderText.usual(usual),
+            id: "reminder", title: ReminderText.question(usual), detail: ReminderText.why(usual),
             button: String(localized: "Remind me"), mark: symbol("bell"), open: turnOn)
     }
 

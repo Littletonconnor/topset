@@ -25,7 +25,7 @@ public struct FinishWeek: Equatable, Sendable {
         }
     }
 
-    /// A day trained this week, as a plate on the week's bar.
+    /// A day lifted this week, as a plate on the week's bar.
     public struct Plate: Equatable, Sendable {
         /// The day's workout, "Bench".
         public let name: String
@@ -45,7 +45,7 @@ public struct FinishWeek: Equatable, Sendable {
     public let plates: [Plate]
     /// The lifter's bar is beside their friends' on Today, so Today's card needs none of its own.
     public let isShared: Bool
-    /// Days lifted this week; two workouts on one day count once.
+    /// Days lifted this week; two workouts on one day count once, and a run fills none of the plan's days.
     public let lifted: Int
     /// Days the running program plans this week: its set days, or the N of an
     /// any-days plan. Nil with no program, or before it starts.
@@ -83,7 +83,7 @@ public struct FinishWeek: Equatable, Sendable {
     @MainActor
     public static func read(_ context: ModelContext, now: Date = .now) -> FinishWeek {
         let interval = WeekDays(containing: now).interval
-        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
+        let workouts = lifting(in: interval, context)
         let week = WeekDays(containing: now, trainedOn: Set(workouts.map(\.localDate)))
         let lifetime = Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count
         var weekdays: Set<Int> = []
@@ -120,8 +120,15 @@ public struct FinishWeek: Equatable, Sendable {
     public static func plates(from start: Date, through end: Date, in context: ModelContext) -> [Plate] {
         let after = Calendar.current.date(byAdding: .day, value: 1, to: end) ?? end
         let interval = DateInterval(start: start, end: max(start, after))
-        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
+        let workouts = lifting(in: interval, context)
         return plates(workouts, since: start, now: .now, in: context)
+    }
+
+    /// The finished workouts with a lift in them. Cardio is planned nowhere, so it puts no plate on the bar.
+    @MainActor
+    private static func lifting(in interval: DateInterval, _ context: ModelContext) -> [Workout] {
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: interval)) } ?? []
+        return workouts.filter(\.hasLift)
     }
 
     /// One plate a day, named after the day's last workout.
