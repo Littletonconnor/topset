@@ -87,10 +87,16 @@ public enum TogetherText {
         } ?? String(localized: "Finished")
     }
 
-    /// "Next is Heavy Upper, Monday", once the week is done.
+    /// "Next is Heavy Upper, on Monday", once the week is done.
     public static func next(_ next: TogetherWeek.Next, now: Date = .now, calendar: Calendar = .current) -> String {
         let when = DayText.when(LocalDate.string(for: next.date, calendar: calendar), now: now, calendar: calendar)
-        return String(localized: "Next is \(next.day.name), \(when)")
+        let days =
+            calendar.dateComponents(
+                [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: next.date)
+            ).day ?? 0
+        return days > 1
+            ? String(localized: "Next is \(next.day.name), on \(when)")
+            : String(localized: "Next is \(next.day.name), \(when)")
     }
 
     /// The question before a program stops being one with friends.

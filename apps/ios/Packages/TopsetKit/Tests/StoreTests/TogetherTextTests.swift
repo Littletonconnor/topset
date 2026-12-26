@@ -68,6 +68,15 @@ struct TogetherTextTests {
             TogetherText.detail(week(1, [person("Jo", done: 0)]), now: now) == "No workouts from Jo yet this week")
     }
 
+    @Test(
+        "the next workout says its day, with on before a weekday",
+        arguments: [(0.0, "today"), (1, "tomorrow"), (2, "on Monday")])
+    func next(days: Double, says: String) {
+        let day = ProgramDay(dayKey: "a", name: "Heavy Upper", weekday: nil, prescriptions: [])
+        let next = TogetherWeek.Next(day: day, date: now.addingTimeInterval(days * 86_400), isThisWeek: false)
+        #expect(TogetherText.next(next, now: now) == "Next is Heavy Upper, \(says)")
+    }
+
     @Test("the week is named once while everyone is in the same one")
     func weeks() {
         #expect(TogetherText.program(week(1, [person("Maya", done: 1)])) == "Strength and Size · Week 3 of 8")
