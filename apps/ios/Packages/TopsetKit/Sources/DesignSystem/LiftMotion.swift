@@ -27,6 +27,8 @@ nonisolated struct LiftMotion: Sendable {
     let reach: CGRect
     /// The layer each of the drawing's plates moves with, in the order of `DrawingPlate.held`.
     let hubs: [Int]
+    /// Exercises that share the drawing and don't do this movement, such as a hold.
+    let stays: Set<String>
 
     /// How long one rep takes.
     var seconds: Double { beats.reduce(0) { $0 + $1.seconds } }
@@ -55,7 +57,7 @@ nonisolated struct LiftMotion: Sendable {
         beats[moment.beat].cues.last { $0.from <= moment.through }?.names.first { names.contains($0) }
     }
 
-    /// The guide coaches the movement, not a hold at one end of it.
+    /// The guide coaches the movement, so its cues can light up with it.
     func suits(_ names: [String]) -> Bool {
         beats.contains { beat in beat.cues.contains { $0.names.contains { names.contains($0) } } }
     }
@@ -77,7 +79,7 @@ nonisolated struct LiftMoment: Equatable, Sendable {
 }
 
 extension LiftMotion: Decodable {
-    private enum CodingKeys: String, CodingKey { case square, reach, beats, hubs, layers }
+    private enum CodingKeys: String, CodingKey { case square, reach, beats, hubs, stays, layers }
 
     init(from decoder: Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
@@ -85,6 +87,7 @@ extension LiftMotion: Decodable {
         let reach = try values.decode([Double].self, forKey: .reach)
         beats = try values.decode([Beat].self, forKey: .beats)
         hubs = try values.decode([Int].self, forKey: .hubs)
+        stays = try values.decodeIfPresent(Set<String>.self, forKey: .stays) ?? []
         let drawn = try values.decode([LiftMotionLayer.Drawn].self, forKey: .layers)
         guard square.count == 3, square[2] > 0, reach.count == 4, beats.allSatisfy({ $0.seconds > 0 }),
             hubs.allSatisfy(drawn.indices.contains)
@@ -109,7 +112,7 @@ extension LiftMotion {
             .map { $0.deletingPathExtension().lastPathComponent })
 
     /// How a catalog lift moves. Nil when its drawing stays still, and for a
-    /// hold that shares a moving lift's drawing.
+    /// lift that shares the drawing and is done another way.
     @MainActor
     static func of(_ exerciseID: String) -> LiftMotion? {
         guard let guide = LiftGuide.of(exerciseID) else { return nil }
@@ -117,7 +120,7 @@ extension LiftMotion {
         guard drawings.contains(drawing) else { return nil }
         let motion = kept[drawing] ?? read(drawing)
         kept[drawing] = motion
-        return motion.flatMap { $0.suits(guide.cues.map(\.phase)) ? $0 : nil }
+        return motion.flatMap { !$0.stays.contains(exerciseID) && $0.suits(guide.cues.map(\.phase)) ? $0 : nil }
     }
 
     /// The ones read so far, so a screen that draws again never waits for the file.
