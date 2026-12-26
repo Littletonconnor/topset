@@ -45,4 +45,20 @@ describe("swiftMembers", () => {
       "Kind|plain|||",
     ]);
   });
+
+  it("reads inits, static members and what an extension adds, each under its type's full name", () => {
+    const text = `
+      struct Week {
+          struct Peg { static let none = 0; init?(of day: Int) {} }
+      }
+      extension Week.Peg { func lift() {} }`;
+    const members = swiftMembers(text).filter(({ owner }) => owner !== null);
+    expect(members.map(({ path, kind, name, isStatic, isAdded }) => ({ path, kind, name, isStatic, isAdded }))).toEqual(
+      [
+        { path: "Week.Peg", kind: "let", name: "none", isStatic: true, isAdded: false },
+        { path: "Week.Peg", kind: "init", name: "init", isStatic: false, isAdded: false },
+        { path: "Week.Peg", kind: "func", name: "lift", isStatic: false, isAdded: true },
+      ],
+    );
+  });
 });

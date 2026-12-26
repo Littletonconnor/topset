@@ -18,7 +18,7 @@ Formatters, linters and type checkers cover the usual ground. This package cover
 
 `pnpm verify` runs four steps and does not stop at the first failure: the format check, `check:repo`, each package's own `verify`, and `check:tests`. A summary at the end lists each result.
 
-On Linux, the Swift tools run in the Docker image for the version in [`.swift-version`](../.swift-version). Start Docker first.
+On Linux, the Swift tools run in the Docker image for the version in [`.swift-version`](../.swift-version). Start Docker first: without it `pnpm verify` fails rather than skip them.
 
 ### The pre-push hook
 
@@ -28,6 +28,7 @@ On Linux, the Swift tools run in the Docker image for the version in [`.swift-ve
 
 - **Structure:** each kind of file has one home, and each layer imports only what it may.
 - **Swift imports:** each Swift file imports the modules whose members it uses. Only a Mac can compile most of the app, so this finds a missing import before the push.
+- **Swift the Mac would refuse:** a file uses only what is public, or its own; a switch names every case; and a call passes what its function takes. These read text, not types, so they find most of these mistakes and not all.
 - **No quiet exceptions:** no comments that disable a lint rule, and no growth in the number of lint overrides.
 - **Versions:** dependencies are pinned, and the Swift and Xcode versions match.
 - **Agreement:** the training fixtures run in both TypeScript and Swift, and each performance budget has a test.

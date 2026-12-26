@@ -44,9 +44,13 @@ import {
 } from "./src/ratchets.ts";
 import { openRepo } from "./src/repoFiles.ts";
 import { parsePackageSwift } from "./src/swiftPackage.ts";
+import { checkSwiftAccess } from "./src/swiftAccess.ts";
+import { checkSwiftCalls } from "./src/swiftCalls.ts";
 import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
+import { readSources } from "./src/swiftSource.ts";
+import { checkSwiftSwitches } from "./src/swiftSwitches.ts";
 import { APP_PROJECT, checkProjectIds } from "./src/swiftProject.ts";
 import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
@@ -54,6 +58,8 @@ import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/sw
 const root = fileURLToPath(new URL("..", import.meta.url));
 const repo = openRepo(root);
 const targets = repo.exists(PACKAGE_SWIFT) ? parsePackageSwift(repo.read(PACKAGE_SWIFT)) : [];
+
+const swiftSources = readSources(repo.files, repo.read);
 
 const ratchetsPath = `${root}${RATCHETS_FILE}`;
 const ratchets = parseRatchets(readFileSync(ratchetsPath, "utf8"));
@@ -72,8 +78,11 @@ const prepareScript =
 const pinned = (file: string): string | null => (repo.exists(file) ? repo.read(file).trim() : null);
 
 const budgets = parseBudgets(repo.read(BUDGETS_FILE));
-// main's budgets, when this checkout has them (CI fetches main first). Without them only the tests are checked.
-const onMain = spawnSync("git", ["show", `origin/main:${BUDGETS_FILE}`], { cwd: root, encoding: "utf8" });
+// The budgets of the main commit this work started from, not of main's newest, whose own new budgets would read
+// here as removed. Without a main to compare with, only the tests are checked.
+const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
+const start = git("merge-base", "HEAD", "origin/main").stdout.trim();
+const onMain = git("show", `${start || "origin/main"}:${BUDGETS_FILE}`);
 const mainBudgets = onMain.status === 0 ? parseBudgets(onMain.stdout) : [];
 
 process.exitCode = report("check:repo", [
@@ -96,7 +105,10 @@ process.exitCode = report("check:repo", [
   ...checkUserCopy(repo.files, repo.read),
   ...checkSectionFooters(repo.files, repo.read),
   ...checkSwiftDiagnostics(repo.files, repo.read),
-  ...checkSwiftImports(repo.files, repo.read),
+  ...checkSwiftImports(swiftSources),
+  ...checkSwiftAccess(swiftSources),
+  ...checkSwiftSwitches(swiftSources),
+  ...checkSwiftCalls(swiftSources),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),

@@ -99,6 +99,13 @@ custom_rules:
     regex: "makeContainer\\([^\\n]*\\)\\.mainContext"
     message: "Nothing keeps this container, so SwiftData crashes on the context's first use. Hold it: let container = try TopsetStore.makeContainer(...), then container.mainContext."
     severity: error
+  shape_off_main:
+    name: "Shape tied to the main actor"
+    regex: "(?<!nonisolated )(?<!nonisolated private )(?<!nonisolated public )\\bstruct \\w+(<[^>\\n]*>)?\\s*:[^{\\n]*\\b(Shape|InsettableShape)\\b"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "SwiftUI draws a shape off the main thread, and only a Mac says that this one can't leave it. Write nonisolated struct."
+    severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
     regex: "\\bwithAnimation\\b|(?<!\\()\\.animation\\(|\\.transition\\("

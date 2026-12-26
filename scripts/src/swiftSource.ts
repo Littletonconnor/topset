@@ -6,10 +6,15 @@ import { swiftCode } from "./swiftText.ts";
 
 const KIT = "apps/ios/Packages/TopsetKit/";
 
+/** The Swift a person writes, which the checks read; `pnpm gen` writes the rest. */
+export const KIT_CODE = /^apps\/ios\/Packages\/TopsetKit\/(?:Sources|Tests)\/(?!.*\/Generated\/).*\.swift$/;
+
 export interface SwiftFile {
   readonly file: string;
   readonly module: string;
   readonly code: string;
+  /** Every name in the code. */
+  readonly words: ReadonlySet<string>;
   readonly members: readonly SwiftMember[];
   /** Modules whose members the file may use: its own and those it imports. */
   readonly imports: ReadonlySet<string>;
@@ -26,6 +31,8 @@ export interface Declared extends SwiftMember {
 export interface Package {
   readonly byName: ReadonlyMap<string, readonly Declared[]>;
   readonly byOwner: ReadonlyMap<string, readonly Declared[]>;
+  /** The types' members by the type's full name, "WeekStacks.Peg", so two types called Peg stay apart. */
+  readonly byPath: ReadonlyMap<string, readonly Declared[]>;
 }
 
 const IMPORT = /^[ \t]*(@testable )?(?:public |internal )?import (?:(?:struct|class|enum|func) )?(\w+)/gm;
@@ -39,6 +46,7 @@ function readFile(file: string, text: string): SwiftFile {
     file,
     module,
     code: code.replaceAll(IMPORT, ""),
+    words: new Set(code.replaceAll(IMPORT, "").match(/\w+/g)),
     members: swiftMembers(text),
     imports: new Set([module, ...imported.map((match) => match[2] ?? "")]),
     inside: new Set([module, ...testable.map((match) => match[2] ?? "")]),
@@ -76,6 +84,7 @@ export function readSources(files: readonly string[], read: (file: string) => st
     all: {
       byName: groupBy(declared, (member) => member.name),
       byOwner: groupBy(declared, (member) => member.owner),
+      byPath: groupBy(declared, (member) => member.path),
     },
   };
 }
