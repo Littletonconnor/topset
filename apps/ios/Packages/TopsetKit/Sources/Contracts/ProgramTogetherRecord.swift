@@ -58,6 +58,8 @@ public struct ProgramPartnerRecord: Codable, Hashable, Sendable, Identifiable {
     public var done: [PartnerWorkoutRecord]
 
     public var id: String { athleteID }
+    /// "Maya", for a line that says what they did.
+    public var firstName: String { displayName.split(separator: " ").first.map(String.init) ?? displayName }
 
     public init(
         athleteID: String, displayName: String, week: Int?, weeks: Int, startsOn: String? = nil, days: [Day],

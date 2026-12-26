@@ -61,11 +61,13 @@ struct FriendsDestinations: ViewModifier {
     let onSignIn: () -> Void
     let onTrackRun: () -> Void
     let onStartWorkout: () -> Void
+    let onStartDay: (ProgramDay) -> Void
 
     func body(content: Content) -> some View {
         content
             .navigationDestination(for: FriendsScreenRoute.self) { _ in FriendsScreen(sync: sync, onSignIn: onSignIn) }
             .navigationDestination(for: TrailRoute.self) { _ in TrailScreen(sync: sync, onStart: onTrackRun) }
+            .navigationDestination(for: TogetherRoute.self) { _ in TogetherScreen(sync: sync, onStart: onStartDay) }
             .navigationDestination(for: FriendPageRoute.self) { route in
                 FriendPageScreen(friendID: route.friendID, sync: sync)
             }

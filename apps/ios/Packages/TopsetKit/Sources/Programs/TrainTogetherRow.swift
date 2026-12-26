@@ -4,34 +4,44 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// "Train with a friend" under a running program's week. One tap makes the program's link and opens the share
-/// sheet, with no form to fill in.
+/// Under a running program's week: who else runs it and how the week stands, or before anyone does, "Train
+/// with a friend". One tap makes the program's link and opens the share sheet, with no form to fill in.
 struct TrainTogetherRow: View {
     let program: Program
     let onRoute: (ProgramsRoute) -> Void
 
     @Environment(\.modelContext) private var context
-    @State private var sending: Link?
-
-    private struct Link: Identifiable {
-        let url: URL
-        var id: URL { url }
-    }
+    @Query private var states: [FriendsState]
+    @State private var sending: SharedLink?
+    /// The week with friends, read when the program or the friends' side changes, never in `body`.
+    @State private var week: TogetherWeek?
 
     var body: some View {
-        PageRow("Train with a friend", systemImage: "person.2", detail: String(localized: "They get the same program"))
-        {
-            // It needs an account, so a lifter without one signs in first.
-            guard Profile(context: context).current()?.hasAccount == true else { return onRoute(.signIn) }
-            sending = Link(url: ProgramBook(context: context).link(to: program))
-            onRoute(.sendNow)
+        Group {
+            if let week {
+                NavigationLink(value: ProgramsPath.together) { TogetherRow(week: week) }.buttonStyle(.plain)
+            } else {
+                PageRow(
+                    "Train with a friend", systemImage: "person.2",
+                    detail: String(localized: "They get the same program"), action: send)
+            }
         }
         .cardSurface()
-        .sheet(item: $sending) { link in
-            ProgramShareSheet(url: link.url, name: program.name)
-                .presentationDetents([.medium, .large])
-                .ignoresSafeArea()
-        }
+        .sheet(item: $sending) { LinkShareSheet($0) }
+        .onAppear(perform: read)
+        .onChange(of: states.first?.version) { read() }
+    }
+
+    private func read() {
+        week = TogetherWeek.read(in: context).flatMap { $0.programID == program.id ? $0 : nil }
+    }
+
+    /// It needs an account, so a lifter without one signs in first.
+    private func send() {
+        guard Profile(context: context).current()?.hasAccount == true else { return onRoute(.signIn) }
+        sending = SharedLink(
+            url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name))
+        onRoute(.sendNow)
     }
 }
 
@@ -66,13 +76,15 @@ private struct StopsTogether: ViewModifier {
     @Environment(\.modelContext) private var context
 
     func body(content: Content) -> some View {
-        content.confirmationDialog("Stop training together?", isPresented: $isAsked, titleVisibility: .visible) {
+        content.confirmationDialog(
+            Text(verbatim: TogetherText.stopTitle), isPresented: $isAsked, titleVisibility: .visible
+        ) {
             Button("Stop training together", role: .destructive) {
                 ProgramBook(context: context).stopTogether(program)
                 onRoute(.sendNow)
             }
         } message: {
-            Text("Your link stops working and you leave each other’s week. You each keep the program.")
+            Text(verbatim: TogetherText.stopDetail)
         }
     }
 }

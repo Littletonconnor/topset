@@ -6,7 +6,8 @@ extension DemoSeed {
     /// The friends as sync would have stored them: everyone and their
     /// races, or one friend and nothing running. Other lifters have no friends.
     static func addFriends(for scenario: Scenario, in context: ModelContext, at now: Date) {
-        guard [.friends, .fullBar, .games, .firstFriend].contains(scenario) else { return }
+        guard [.friends, .together, .fullBar, .games, .firstFriend].contains(scenario) else { return }
+        if scenario == .together { trainThisWeek(in: context, at: now) }
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
         let demo = DemoFriends(
@@ -21,7 +22,12 @@ extension DemoSeed {
             state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: false))
             return
         }
-        if let tab = demo.tab { state.apply(tab, at: now) }
+        if var tab = demo.tab {
+            if scenario == .together, let program = ProgramBook(context: context).activeProgram() {
+                tab.together = demo.together(on: program)
+            }
+            state.apply(tab, at: now)
+        }
         state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: true))
         if let challenges = scenario == .games ? demo.games : demo.challenges { state.apply(challenges) }
         if let runs = demo.runs { state.apply(runs) }
@@ -29,6 +35,15 @@ extension DemoSeed {
         state.apply(FriendLinkRecord(code: "DEM0SAM123", url: "https://mcp.gettopset.app/f/DEM0SAM123"))
         if let page = demo.rileyPage { context.insert(FriendPageState(page, at: now)) }
         if let lifts = demo.benchLifts { context.insert(FriendLiftsState(lifts, at: now)) }
+    }
+
+    /// The program's first two workouts of this week, none of them ahead of now.
+    static func trainThisWeek(in context: ModelContext, at now: Date) {
+        let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let days = ProgramBook(context: context).activeProgram()?.current?.plan.days ?? []
+        for (day, hours) in zip(days, [26.0, 2]) {
+            train(day, in: context, at: max(monday, now.addingTimeInterval(-hours * 3600)))
+        }
     }
 
     /// What a level compares, so the lifter stands on the rack with their friends.

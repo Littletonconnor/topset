@@ -16,6 +16,8 @@ struct ProgramCard: View {
     var done: [Int] = []
     /// A workout is on already, so there is nothing to start.
     var isTraining = false
+    /// The friends running it too; nil while the lifter runs it alone, and then nothing shows.
+    var together: TogetherWeek?
     let onOpen: () -> Void
     let onStart: (ProgramDay) -> Void
 
@@ -30,6 +32,10 @@ struct ProgramCard: View {
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s4)
+            }
+            if let together {
+                Divider().padding(.horizontal, Space.s4)
+                NavigationLink(value: ProgramsPath.together) { TogetherRow(week: together) }.buttonStyle(.plain)
             }
         }
         .cardSurface()
