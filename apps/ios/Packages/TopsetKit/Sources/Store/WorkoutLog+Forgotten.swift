@@ -19,4 +19,13 @@ extension WorkoutLog {
             && now.timeIntervalSince(workout.startedAt) > AppNotifications.stillRunningAfter
             && !workout.exercises.contains { $0.sets.contains(where: \.isLogged) }
     }
+
+    /// When a workout ended: at Finish, or with its last set when the lifter
+    /// forgot to finish and came back hours later, so a night isn't training.
+    static func end(of lifts: [WorkoutExercise], finishedAt date: Date) -> Date {
+        guard let last = lifts.flatMap(\.sets).compactMap(\.completedAt).max(),
+            date.timeIntervalSince(last) > AppNotifications.stillRunningAfter
+        else { return date }
+        return last
+    }
 }

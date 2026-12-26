@@ -77,15 +77,6 @@ extension WorkoutLog {
         followStillRunning(from: nil)
     }
 
-    /// When a workout ended: at Finish, or with its last set when the lifter
-    /// forgot to finish and came back hours later, so a night isn't training.
-    private static func end(of lifts: [WorkoutExercise], finishedAt date: Date) -> Date {
-        guard let last = lifts.flatMap(\.sets).compactMap(\.completedAt).max(),
-            date.timeIntervalSince(last) > AppNotifications.stillRunningAfter
-        else { return date }
-        return last
-    }
-
     /// Moves "Upper B is still running" to hours after the latest set, or
     /// takes it back with nil.
     func followStillRunning(_ workout: Workout? = nil, from date: Date?) {
