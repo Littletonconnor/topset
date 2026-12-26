@@ -53,6 +53,14 @@ struct WhyThisWeightTests {
         }
     }
 
+    @Test("First sets a step heavier say the lift moves one set at a time")
+    func oneSetAtATime() {
+        let facts = WhyThisWeight.Facts(
+            hasLoad: true, reason: "Hit 15, 15, 15. Set 1 goes to 20 lb, the rest stay at 15.", decision: .addLoad,
+            oneSetAtATime: true)
+        #expect(WhyThisWeight.parts(facts)?.map(\.title) == ["One set at a time"])
+    }
+
     @Test("A reason from elsewhere: a break, a lighter day, or the line alone")
     func otherReasons() {
         let reason = "6 weeks since last time. Starting at 185."

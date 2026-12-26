@@ -26,6 +26,9 @@ enum WorkoutSummaryText {
     static func target(_ next: WorkoutResult.NextTime) -> Target? {
         if let measure = next.measure { return measuredTarget(next, measure) }
         let reps = next.reps.map(range)
+        if let first = next.climb.firstSets {
+            return Target(value: loadText(first.loadLb), unit: WeightUnit.current.symbol, detail: onSets(first.sets))
+        }
         if let load = next.loadLb, !bodyweightOnly(next) {
             let shown = next.addedLoad ? "+\(loadText(load))" : loadText(load)
             return Target(value: shown, unit: WeightUnit.current.symbol, detail: reps.map { "\($0) reps" })

@@ -97,10 +97,22 @@ export type Decision =
   | "deload"
   | "first_time";
 
+/** The first sets of a lift, one step heavier than the rest while the lift moves up one set at a time. */
+export interface FirstSets {
+  /** How many sets, from set 1. */
+  readonly sets: number;
+  readonly load_lb: number;
+  readonly reps: Range;
+}
+
 /** The NextTarget row, minus ids. */
 export interface NextTargetResult {
   readonly load_lb: number | null;
   readonly reps: Range | null;
+  /** The first sets when they take the next load before the others; `load_lb` is then the others'. */
+  readonly first_sets?: FirstSets | undefined;
+  /** The set that goes for one more rep than last time, from 0, when reps grow one set at a time. */
+  readonly one_more?: number | undefined;
   /** Seconds per set, for types with time. Absent for rep-based types. */
   readonly seconds?: Range | null;
   /** Metres per set, for types with distance. Absent for rep-based types. */
