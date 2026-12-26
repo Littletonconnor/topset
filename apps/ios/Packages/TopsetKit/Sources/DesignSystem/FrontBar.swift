@@ -5,10 +5,15 @@ import SwiftUI
 /// says nothing to VoiceOver: the weight beside it does.
 public struct FrontBar: View {
     private let plates: [WeightPlate]
+    private let settled: Int
 
-    /// - Parameter plates: what goes on each side, in any order.
-    public init(plates: [WeightPlate]) {
-        self.plates = WeightPlate.fitting(plates)
+    /// - Parameters:
+    ///   - plates: what goes on each side, in any order.
+    ///   - toGo: the plates still to add on each side, drawn as dashed outlines beyond them.
+    public init(plates: [WeightPlate], toGo: [WeightPlate] = []) {
+        let on = WeightPlate.fitting(plates)
+        settled = on.count
+        self.plates = on + GoalBar.fitting(toGo, beyond: on)
     }
 
     public var body: some View {
@@ -23,9 +28,14 @@ public struct FrontBar: View {
                     x: middle.x + side * 31.75 * unit - 1.75 * unit, y: middle.y - 5.5 * unit, width: 3.5 * unit,
                     height: 11 * unit)
                 context.fill(Path(collar), with: .color(TrailLight.color(0x8A909B)))
-                for (plate, frame) in zip(plates, Self.frames(plates, in: size)) {
+                for (place, frame) in Self.frames(plates, in: size).enumerated() {
                     let x = side > 0 ? middle.x + frame.minX : middle.x - frame.maxX
-                    draw(plate, in: CGRect(x: x, y: frame.minY, width: frame.width, height: frame.height), context)
+                    let rect = CGRect(x: x, y: frame.minY, width: frame.width, height: frame.height)
+                    if place < settled {
+                        draw(plates[place], in: rect, context)
+                    } else {
+                        outline(rect, context)
+                    }
                 }
             }
         }
@@ -59,6 +69,13 @@ public struct FrontBar: View {
                 [0xF2F4F7, 0xAEB4BE, 0x6D7480].map(TrailLight.color), from: rect.minY, to: rect.maxY))
     }
 
+    /// A plate still to go on.
+    private func outline(_ rect: CGRect, _ context: GraphicsContext) {
+        let shape = Path(roundedRect: rect.insetBy(dx: 0.5, dy: 0.5), cornerRadius: min(2.4, rect.width * 0.35))
+        context.fill(shape, with: .color(Palette.surface1))
+        context.stroke(shape, with: .color(Palette.accent), style: StrokeStyle(lineWidth: 1.2, dash: [3, 2]))
+    }
+
     private func draw(_ plate: WeightPlate, in rect: CGRect, _ context: GraphicsContext) {
         let shape = Path(roundedRect: rect, cornerRadius: min(2.4, rect.width * 0.35))
         let fill = plate.color.fill
@@ -79,6 +96,8 @@ public struct FrontBar: View {
     VStack {
         FrontBar(plates: [45, 45, 45, 25].map { WeightPlate($0, metric: false) })
         FrontBar(plates: [45, 45, 10, 5].map { WeightPlate($0, metric: false) })
+        FrontBar(
+            plates: [45, 45, 10].map { WeightPlate($0, metric: false) }, toGo: [WeightPlate(10, metric: false)])
         FrontBar(plates: [])
     }
     .frame(width: 220, height: 140)

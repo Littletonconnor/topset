@@ -39,18 +39,12 @@ struct WeekPlanScreen: View {
             } footer: {
                 Text(verbatim: "\(dayCount). Tap one to choose its exercises.")
             }
-            let volume = PlanVolume.everyGroup(draft.volume)
-            if !volume.isEmpty {
+            let muscles = muscles
+            if !muscles.isEmpty {
                 Section {
-                    VolumeRangeBars(
-                        volume.map {
-                            VolumeRangeBars.Row(
-                                PlanReview.name($0.group), before: $0.sets, after: $0.sets,
-                                range: PlanVolume.range(for: $0.group))
-                        },
-                        framed: false
-                    )
-                    .listRowBackground(Palette.surface1)
+                    ForEach(muscles) {
+                        MuscleSleeve($0, most: MuscleSleeves.most(muscles)).listRowBackground(Palette.surface1)
+                    }
                 } header: {
                     InfoHeader("Sets per muscle", topic: .weeklySets)
                 }
@@ -66,6 +60,14 @@ struct WeekPlanScreen: View {
                 .disabled(!draft.isComplete)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
+        }
+    }
+
+    private var muscles: [MuscleSleeve.Row] {
+        PlanVolume.everyGroup(draft.volume).map {
+            MuscleSleeve.Row(
+                PlanReview.name($0.group), exerciseID: $0.group.liftID, after: $0.sets,
+                range: PlanVolume.range(for: $0.group))
         }
     }
 

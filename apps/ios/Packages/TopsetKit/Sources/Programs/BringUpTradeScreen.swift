@@ -46,7 +46,7 @@ struct BringUpTradeScreen: View {
                 if trade.gains.count > 1 {
                     Text(verbatim: gain.muscle.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
-                SetsBar(now: gain.from, aim: gain.to)
+                SetSleeve(done: Int(gain.from), target: Int(gain.to.rounded(.up))).frame(height: 84)
                 Text(
                     "\(Text(verbatim: BringUpText.sets(gain)).fontWeight(.semibold).foregroundStyle(Palette.ink)) Trained first, while you’re fresh."
                 )

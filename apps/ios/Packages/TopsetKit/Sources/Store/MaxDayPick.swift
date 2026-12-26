@@ -138,4 +138,7 @@ public struct MaxDayAsk: Hashable, Sendable {
     public let run: MaxDayRun
     /// The lift that hurts; nil after a week with none of them trained.
     public let hurtID: String?
+
+    /// The day a week later.
+    public var laterDate: Date { Calendar.current.date(byAdding: .day, value: 7, to: run.date) ?? run.date }
 }

@@ -123,16 +123,12 @@ public enum MaxDayText {
 
     // MARK: Off track
 
-    /// "Move max day to February 13?"
-    public static func question(_ ask: MaxDayAsk) -> String {
-        let later = ask.run.date.addingTimeInterval(7 * 86_400 + 43_200)
-        return String(localized: "Move max day to \(later.formatted(.dateTime.month(.wide).day()))?")
-    }
+    public static var question: String { String(localized: "Move max day back a week?") }
 
-    /// "You missed a week of heavy sets", "Your squat is on hold, so it sits out".
+    /// "You missed a week of heavy sets.", "Your squat is on hold, so it sits out for now."
     public static func why(_ ask: MaxDayAsk) -> String {
-        guard let id = ask.hurtID else { return String(localized: "You missed a week of heavy sets") }
-        return String(localized: "Your \(MaxText.short(id)) is on hold, so it sits out for now")
+        guard let id = ask.hurtID else { return String(localized: "You missed a week of heavy sets.") }
+        return String(localized: "Your \(MaxText.short(id)) is on hold, so it sits out for now.")
     }
 
     // MARK: After

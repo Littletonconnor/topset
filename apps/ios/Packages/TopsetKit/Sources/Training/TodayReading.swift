@@ -81,7 +81,7 @@ public enum TodayReading {
     /// on an assisted lift, and never a big kit step down.
     public static func start(plannedLb: Double, groups: [String], day: Day, kit: InSession.Kit) -> InSession.Load {
         let hold = InSession.Load(loadLb: plannedLb, because: nil)
-        guard day.light, groups.contains(where: day.groups.contains), !kit.assisted,
+        guard day.light, day.reading != nil, groups.contains(where: day.groups.contains), !kit.assisted,
             plannedLb > 0,
             let lighter = Loads.lighter(plannedLb, by: lightDayDrop, loadingType: kit.loadingType, gym: kit.gym)
         else { return hold }

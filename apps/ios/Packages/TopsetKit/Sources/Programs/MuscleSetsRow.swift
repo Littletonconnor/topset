@@ -4,29 +4,19 @@ import Store
 import SwiftUI
 import Training
 
-/// A muscle's weekly sets in the plan against its range: "Back", "1.5 to go",
-/// and a slim bar with the range shaded. A tap changes its sets, so the row
-/// says how far off it is rather than leaving the sum to the lifter.
+/// A muscle's weekly sets in the plan as plates: "Shoulders", "8 sets, aim
+/// for 10". A tap changes its sets, so the row says where to go.
 struct MuscleSetsRow: View {
     let line: WeeklyCheckIn.MuscleLine
-    /// The sets every bar on the screen ends at, so rows compare.
-    let top: Double
+    /// The most plates of any row on the screen, so rows compare.
+    let most: Int
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            RangeHeading(name, sets: line.sets, range: range)
-            RangeBar(sets: line.sets, range: range, top: top).frame(height: 6)
-        }
-        .padding(.vertical, Space.s1)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: RangeHeading.spoken(name, sets: line.sets, range: range)))
-    }
+    var body: some View { MuscleSleeve(Self.row(line), most: most) }
 
-    private var name: String { PlanReview.name(line.group) }
-    private var range: ClosedRange<Double> { Self.range(line) }
-
-    private static func range(_ line: WeeklyCheckIn.MuscleLine) -> ClosedRange<Double> {
-        line.band.min...max(line.band.min, line.band.max)
+    private static func row(_ line: WeeklyCheckIn.MuscleLine) -> MuscleSleeve.Row {
+        .init(
+            PlanReview.name(line.group), exerciseID: line.group.liftID, after: line.sets,
+            range: line.band.min...max(line.band.min, line.band.max))
     }
 
     /// The muscles off their range, the furthest first, and the ones in it.
@@ -40,10 +30,7 @@ struct MuscleSetsRow: View {
         return (off, lines.filter { away($0) == 0 })
     }
 
-    /// Where every bar ends: past the highest range, and past the most sets.
-    static func top(_ lines: [WeeklyCheckIn.MuscleLine]) -> Double {
-        RangeBar.top(sets: lines.map(\.sets), ranges: lines.map(range))
-    }
+    static func most(_ lines: [WeeklyCheckIn.MuscleLine]) -> Int { MuscleSleeves.most(lines.map(row)) }
 
     /// "Shoulders and calves are low", "Back is high"; the muscles under their range first.
     static func summary(_ lines: [WeeklyCheckIn.MuscleLine]) -> String {
