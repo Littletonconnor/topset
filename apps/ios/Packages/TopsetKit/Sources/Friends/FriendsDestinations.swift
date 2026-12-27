@@ -58,7 +58,7 @@ struct FriendPageDestinations: ViewModifier {
 }
 
 /// Every screen Friends pushes from Home: Friends itself, a friend's page, a
-/// challenge and the links at its foot.
+/// challenge and past challenges.
 struct FriendsDestinations: ViewModifier {
     let sync: SyncService
     let onSignIn: () -> Void
@@ -80,10 +80,6 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: OlderChallengeRoute.self) { route in
                 OlderChallengeScreen(challengeID: route.challengeID, sync: sync)
             }
-            .navigationDestination(for: FriendsMoreRoute.self) { route in
-                switch route {
-                case .past: PastRacesScreen(sync: sync)
-                }
-            }
+            .navigationDestination(for: PastRacesRoute.self) { _ in PastRacesScreen(sync: sync) }
     }
 }

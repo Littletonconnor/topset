@@ -3,7 +3,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Every friend on the Friends screen, whoever trained last first: their newest workout, and a dot
+/// Friends' history on the Friends screen: every friend, whoever trained last first: their newest workout, and a dot
 /// for each one in the last three months. A row opens that friend's page.
 struct FriendsMonths: View {
     let week: FriendsWeek
@@ -11,11 +11,11 @@ struct FriendsMonths: View {
     let dots: [String: DotWeeks]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                SectionLabel("Last 3 months")
-                Text("A dot is a workout").font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
+        TitledSection("Friends’ history") {
+            Text("Last 3 months. A dot is a workout.")
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .padding(.top, -Space.s2)
             VStack(spacing: 0) {
                 ForEach(week.friends) { news in
                     if news.id != week.friends.first?.id { Divider().padding(.leading, 72) }
@@ -34,10 +34,12 @@ struct FriendsMonths: View {
             FriendFace(id: news.id, name: news.friend.displayName, size: 44, color: week.colors[news.id])
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: news.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    if let line { Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2) }
+                    Text(verbatim: news.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
+                    // Two lines, so the dots beside it never cut off the day.
+                    if let line {
+                        Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
+                    }
                 }
-                .maxLines(1)
             } trailing: {
                 if let theirs { WorkoutDots(weeks: theirs, color: week.colors[news.id] ?? .red) }
             }
