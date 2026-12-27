@@ -64,12 +64,32 @@ struct CrashReportingTests {
         #expect(CrashReporting.isSent(hang, firstOpen: firstOpen))
     }
 
-    @Test("a hang kept from the last launch, and anything that isn't a hang, is always sent")
+    @Test("a hang kept from the last launch with no steps, and anything that isn't a hang, is always sent")
     func alwaysSent() {
         let firstOpen = FirstOpen()
         let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
         #expect(CrashReporting.isSent(kept, firstOpen: firstOpen))
         #expect(CrashReporting.isSent(Event(level: .error), firstOpen: firstOpen))
+    }
+
+    @Test("a hang kept from a launch that went to the background unseen is not sent")
+    func keptUnseen() {
+        let firstOpen = FirstOpen()
+        let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
+        func isSent(_ steps: [String]) -> Bool {
+            kept.breadcrumbs = steps.map { step in
+                let crumb = Breadcrumb(level: .info, category: "app")
+                crumb.message = step
+                return crumb
+            }
+            return CrashReporting.isSent(kept, firstOpen: firstOpen)
+        }
+        #expect(!isSent(["crash reporting started", "tabs opened", "app backgrounded"]))
+        #expect(isSent(["crash reporting started", "app backgrounded", "app brought on screen"]))
+        #expect(isSent(["crash reporting started", "app opened", "app backgrounded"]))
+        #expect(isSent(["crash reporting started", "tabs opened"]))
+        // The launch is no longer among the steps, so an earlier opening may be missing too.
+        #expect(isSent(["set logged", "app backgrounded"]))
     }
 
     /// A hang as the SDK reports one.

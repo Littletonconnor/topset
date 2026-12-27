@@ -10,17 +10,24 @@ import Training
 public enum WeeklySummary {
     public static func schedule(in context: ModelContext, now: Date = .now) {
         let enabled = Profile(context: context).current()?.preferences?.notifyWeeklySummary ?? false
-        guard enabled, let week = Calendar.iso.dateInterval(of: .weekOfYear, for: now) else {
-            AppNotifications.scheduleWeekly(
-                AppNotifications.weekly(workouts: 0, sets: 0, headline: nil), enabled: false)
-            return
-        }
+        guard enabled, let week = Calendar.iso.dateInterval(of: .weekOfYear, for: now), let sunday = due(now: now)
+        else { return AppNotifications.dropWeekly() }
         let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: week)) } ?? []
         let sets = workouts.map { WorkoutQuery.figures(of: $0).workingSets }.reduce(0, +)
         let recent = (Diagnostics.attempt { try context.fetch(ReportQuery.all()) } ?? [])
             .first { $0.kind == .weekly && now.timeIntervalSince($0.createdAt) < 7 * 86_400 }
         let message = AppNotifications.weekly(workouts: workouts.count, sets: sets, headline: recent?.headline)
-        AppNotifications.scheduleWeekly(message, enabled: true)
+        AppNotifications.scheduleWeekly(message, at: sunday)
+    }
+
+    /// This week's Sunday at 6 PM, or nil once it has passed: next Sunday's
+    /// numbers aren't in yet, and these would be a week old by then.
+    static func due(now: Date, calendar: Calendar = .iso) -> Date? {
+        guard let week = calendar.dateInterval(of: .weekOfYear, for: now),
+            let sunday = calendar.date(byAdding: .day, value: 6, to: week.start),
+            let evening = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: sunday)
+        else { return nil }
+        return evening > now ? evening : nil
     }
 
     /// Two full calendar weeks have passed since the first workout, so the

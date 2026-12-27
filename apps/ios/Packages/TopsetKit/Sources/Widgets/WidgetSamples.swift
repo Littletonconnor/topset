@@ -22,7 +22,8 @@ nonisolated enum WidgetSamples {
 
     static let week = WidgetSnapshot.Week(
         done: 2, target: 4, trained: [true, true, false, false, false, false, false],
-        planned: [true, true, true, false, true, false, false], start: nil, next: "Deadlift today",
+        planned: [true, true, true, false, true, false, false],
+        start: Calendar(identifier: .iso8601).dateInterval(of: .weekOfYear, for: .now)?.start, next: "Deadlift today",
         plates: ["Bench", "Squat"])
 
     static let snapshot = WidgetSnapshot(writtenAt: .now, next: session, week: week, lifts: [lift])

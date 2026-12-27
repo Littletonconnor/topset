@@ -91,6 +91,21 @@ struct ReminderNotesTests {
         #expect(picked?.at == monday.addingTimeInterval(3 * 3_600))
     }
 
+    @Test("a morning run leaves tonight's reminder; a workout takes it back")
+    func afterARun() throws {
+        startProgram()
+        preferences?.notifyReminder = true
+        let run = RunEntry(
+            exerciseID: RunExercises.treadmillWalk, startedAt: monday.addingTimeInterval(-7_200), metres: 5_000,
+            seconds: 1_800, detail: nil)
+        #expect(WorkoutLog(context: context).logRun(run) != nil)
+        #expect(!ReminderNotes.hasLifted(on: monday, in: context))
+        let due = ReminderNotes.due(in: context, now: monday, defaults: defaults).first
+        #expect(due?.title == "Full Body A today")
+        try train(daysAgo: [0], hour: 7)
+        #expect(ReminderNotes.hasLifted(on: monday, in: context))
+    }
+
     @Test("a day moves to tomorrow only when tomorrow is free")
     func move() throws {
         startProgram()
