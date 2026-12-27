@@ -13,6 +13,8 @@ struct TrophyStorySheet: View {
     @State private var story: TrophyStoryText
     @State private var revealing: RaceResultRoute?
     @State private var starting: RaceStart?
+    @Query private var states: [FriendsState]
+    @State private var colors: [String: PlateColor] = [:]
     private let kind: TrophyKind
 
     init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], sync: SyncService) {
@@ -60,6 +62,9 @@ struct TrophyStorySheet: View {
             .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         }
         .presentationDetents([.medium, .large])
+        .onChange(of: states.first?.version, initial: true) {
+            colors = FriendsWeek.colors(states.first?.tab.people ?? [])
+        }
     }
 
     @ViewBuilder
@@ -73,6 +78,9 @@ struct TrophyStorySheet: View {
 
     private func row(_ win: TrophyStoryText.Win) -> some View {
         HStack(spacing: Space.s3) {
+            if let friend = win.friend {
+                FriendFace(id: friend.athleteID, name: friend.displayName, size: 38, color: colors[friend.athleteID])
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: win.what).font(.topsetBody).foregroundStyle(Palette.ink)
                 Text(verbatim: win.day)

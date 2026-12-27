@@ -25,35 +25,24 @@ struct RecordScreen: View {
     }
 
     private func page(_ board: RecordBoard, light: TrailLight) -> some View {
-        ScrollView {
-            VStack(spacing: Space.s4) {
-                LeaderHeadline(title: RecordText.headline(board), detail: RecordText.title(board), light: light)
-                    .padding(.top, Space.s4)
-                    .padding(.bottom, 210)
-                    .frame(maxWidth: .infinity)
-                    .background {
-                        LiftScene(board.picture, light: light, across: 0.5, share: 0.66, tallest: 200)
-                            .clipShape(.rect(cornerRadius: Radius.xl))
-                    }
-                VStack(spacing: 0) {
-                    ForEach(board.rows) { row in
-                        if row.id != board.rows.first?.id { Divider().padding(.leading, 88) }
-                        line(row, board)
-                    }
-                    ForEach(board.hidden) { person in
-                        Divider().padding(.leading, 88)
-                        LeaderRow(place: nil, person: person, detail: hidden(board)) {}
-                            .accessibilityElement(children: .combine)
-                    }
+        LeaderPage(title: RecordText.name(board), light: light, backdrop: .lift(board.picture)) {
+            LeaderHeadline(title: RecordText.headline(board), detail: RecordText.title(board), light: light)
+                .padding(.bottom, 214)
+        } rest: {
+            VStack(spacing: 0) {
+                ForEach(board.rows) { row in
+                    if row.id != board.rows.first?.id { Divider().padding(.leading, 88) }
+                    line(row, board)
                 }
-                .cardSurface()
-                .clipShape(.rect(cornerRadius: Radius.xl))
+                ForEach(board.hidden) { person in
+                    Divider().padding(.leading, 88)
+                    LeaderRow(place: nil, person: person, detail: hidden(board)) {}
+                        .accessibilityElement(children: .combine)
+                }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+            .cardSurface()
+            .clipShape(.rect(cornerRadius: Radius.xl))
         }
-        .navigationTitle(Text(verbatim: RecordText.name(board)))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func line(_ row: RecordBoard.Row, _ board: RecordBoard) -> some View {

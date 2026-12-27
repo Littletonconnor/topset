@@ -7,12 +7,19 @@ struct LeaderPage<Sky: View, Rest: View>: View {
     /// What the bar says.
     let title: String
     let light: TrailLight
-    let stage: Landscape.Stage
+    let backdrop: Backdrop
     /// The ground goes on under the picture to the end of the page.
     var isAllLand = false
     /// The headline and what stands on the land.
     @ViewBuilder let sky: () -> Sky
     @ViewBuilder let rest: () -> Rest
+
+    /// What the sky is part of.
+    enum Backdrop {
+        case land(Landscape.Stage)
+        /// Someone doing this exercise, the page named only once they are out of sight.
+        case lift(String)
+    }
 
     @State private var isScrolled = false
 
@@ -24,7 +31,7 @@ struct LeaderPage<Sky: View, Rest: View>: View {
                     VStack(spacing: Space.s4) { sky() }
                         .frame(maxWidth: .infinity)
                         .padding(.top, top + Space.s2)
-                        .background { Landscape(light: light, stage: stage) }
+                        .background { picture }
                     VStack(alignment: .leading, spacing: Space.s5) { rest() }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, Space.s4)
@@ -48,9 +55,22 @@ struct LeaderPage<Sky: View, Rest: View>: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(verbatim: title).font(.topsetHeadline).foregroundStyle(isScrolled ? Palette.ink : light.ink)
-                    .maxLines(1)
+                    .maxLines(1).opacity(isNamed ? 1 : 0)
             }
         }
+    }
+
+    @ViewBuilder
+    private var picture: some View {
+        switch backdrop {
+        case .land(let stage): Landscape(light: light, stage: stage)
+        case .lift(let exerciseID): LiftScene(exerciseID, light: light, share: 0.6, tallest: 200)
+        }
+    }
+
+    private var isNamed: Bool {
+        if case .lift = backdrop { return isScrolled }
+        return true
     }
 
     /// Behind the title and the buttons once the page scrolls under them.

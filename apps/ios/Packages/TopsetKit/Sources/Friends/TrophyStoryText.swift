@@ -11,6 +11,8 @@ struct TrophyStoryText: Equatable {
         let day: String
         /// "Beat Alex", "With Maya and Jo" for one won together, or for a trophy given along the way the challenge it came from.
         let what: String
+        /// The first friend in it, for their face.
+        let friend: ResultMemberRecord?
     }
 
     let title: String
@@ -21,7 +23,9 @@ struct TrophyStoryText: Equatable {
     init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], calendar: Calendar = .current) {
         title = kind.shortName
         wins = past.filter { $0.trophies.contains(kind) }.sorted { $0.to > $1.to }.map { result in
-            Win(id: result.id, day: FriendsText.day(result.to, calendar: calendar), what: Self.what(result, kind))
+            Win(
+                id: result.id, day: FriendsText.day(result.to, calendar: calendar), what: Self.what(result, kind),
+                friend: result.members.first { !$0.me })
         }
         line = kind.isCup ? Self.won(count) : Self.earned(count)
     }
