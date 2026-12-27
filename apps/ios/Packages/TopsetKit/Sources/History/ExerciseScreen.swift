@@ -79,7 +79,7 @@ public struct ExerciseScreen: View {
         let athlete = Profile(context: context).current()
         pinned = athlete?.pinnedNote(for: exerciseID)
         calibration = WorkoutLog(context: context).calibration(of: exerciseID)
-        let opening = ProgramBook(context: context).nextOpening(of: exerciseID)
+        let opening = ProgramBook(context: context).opens(exerciseID)
         if let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context) {
             nextTime = NextTimeCard.target(stats, opening: opening).map { ($0, opening?.because ?? stats.because) }
         }

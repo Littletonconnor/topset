@@ -56,6 +56,7 @@ extension HomeScreen {
             // A lighter session has nothing to beat, nor has the first one back.
             guard !opening.isDeload, !opening.isEasy, today.lineupDay != nil else { return nil }
             if case .back = today { return nil }
+            if let harder = TodayLineup.fromHarder(opening) { return harder }
             let lineup = Set(opening.day.prescriptions.map(\.exerciseID))
             let lastSets = stats.filter { lineup.contains($0.exerciseID) }.map { ($0.exerciseID, $0.lastSets) }
             return TodayLineup.beat(opening.day, lastSets: Dictionary(lastSets) { first, _ in first })

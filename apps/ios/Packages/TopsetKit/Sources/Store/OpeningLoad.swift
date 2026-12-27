@@ -21,6 +21,8 @@ struct OpeningLoad {
     private(set) var percent: (pct: Double, maxLb: Double)?
     /// A percent with no max yet: the first workout finds one.
     private(set) var findsMax = false
+    /// The harder lift that moved the load up, in Today's few words.
+    private(set) var fromHarder: String?
     /// Fewer reps on the way back from something that hurt, on a lift with no weight to take off.
     private var repShare = 1.0
 
@@ -50,6 +52,16 @@ struct OpeningLoad {
         if let stats, isRule, fit == nil, plan.scheme != .topBackoff { climb = stats.nextClimb }
         if slot.loadLb == nil, let written = plan.target.percent {
             openAtPercent(slot, of: written, exercise: exercise, gym: gym)
+        } else if slot.loadLb == nil, slot.loadPct == 0, stats?.nextLoadLb != nil || plan.target.loadLb == nil {
+            // Never lighter than a harder version of the lift shows; a weight the plan names stays.
+            let target = (reps: plan.reps.map { Bounds(min: $0.min, max: $0.max) }, rpeMax: plan.rpe?.max)
+            if let start = log.startFromHarder(exercise, over: loadLb, target: target, at: (gym, date)) {
+                loadLb = start.loadLb
+                because = start.because
+                fromHarder = start.short
+                aim = nil
+                climb = Climb()
+            }
         }
         // On the way back from something that hurt, its own steps set the weight.
         if let back = SoreLift.step(exercise, gym: gym, in: log, on: date) {
@@ -60,6 +72,7 @@ struct OpeningLoad {
             aim = nil
             climb = Climb()
             percent = nil
+            fromHarder = nil
             return
         }
         // Weeks away: the first load back is lighter, and says why.
@@ -73,6 +86,7 @@ struct OpeningLoad {
         aim = nil
         climb = Climb()
         percent = nil
+        fromHarder = nil
     }
 
     /// A percent of the lifter's max, and nothing the log earned: the max

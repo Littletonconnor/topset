@@ -33,6 +33,16 @@ struct TodayCardTests {
         #expect(TodayLineup.beat(day, lastSets: [:]) == nil)
     }
 
+    @Test("a lift moved up by a harder one says where its weight comes from, in place of the set to beat")
+    func fromHarder() {
+        let day = ProgramDay(
+            dayKey: "a", name: "Workout C", weekday: nil, prescriptions: ["pull-up", "push-press"].map(slot))
+        let words = "From your Overhead Press, 115 × 7"
+        let beat = TodayLineup.fromHarder(OpeningDay(day: day, fromHarder: ["push-press": words]))
+        #expect(beat == TodayLineup.Beat(exerciseID: "push-press", text: words))
+        #expect(TodayLineup.fromHarder(OpeningDay(day: day)) == nil)
+    }
+
     @MainActor
     @Test("a day moved this week says its new date once, and what comes before it")
     func moved() throws {
