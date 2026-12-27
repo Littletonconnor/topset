@@ -26,6 +26,7 @@ struct TypesTests {
         "HomeLayoutSpec": Components.Schemas.HomeLayoutSpec.self,
         "Insight": Components.Schemas.Insight.self,
         "InsightEventSpec": Components.Schemas.InsightEventSpec.self,
+        "Latest": Components.Schemas.Latest.self,
         "LifterGoal": Components.Schemas.LifterGoal.self,
         "MetricBatch": Components.Schemas.MetricBatch.self,
         "ProgramUpload": Components.Schemas.ProgramUpload.self,

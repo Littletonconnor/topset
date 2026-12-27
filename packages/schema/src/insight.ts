@@ -142,3 +142,4 @@ export type Lifecycle = z.infer<typeof Lifecycle>;
 export type Insight = z.infer<typeof Insight>;
 export type InsightEventSpec = z.infer<typeof InsightEventSpec>;
 export type Suppression = z.infer<typeof Suppression>;
+export type InsightList = z.infer<typeof InsightList>;

@@ -3,7 +3,7 @@
 // what the contract refuses.
 import { randomUUID } from "node:crypto";
 import type { Context, MiddlewareHandler } from "hono";
-import { routePath } from "hono/route";
+import { matchedRoutes, routePath } from "hono/route";
 import type { Logger } from "../log.ts";
 import { RequestIssue, addToEvent, addedToEvent, inRequest, requestRef, tenths } from "../requestEvent.ts";
 import type { HttpEnv } from "./context.ts";
@@ -23,10 +23,12 @@ const PROTOCOL = /^\d{4}-\d{2}-\d{2}$/u;
 
 /**
  * The route that answered, as registered (/v1/sessions/:id): never the path
- * itself, which carries record ids.
+ * itself, which carries record ids. The first endpoint that matches answers, so
+ * /v1/friends/month is itself and not the /v1/friends/:id registered after it.
+ * Middleware takes (c, next); an endpoint takes (c).
  */
 export function routeOf(c: Context<HttpEnv>): string {
-  return routePath(c, -1);
+  return matchedRoutes(c).find((route) => route.handler.length < 2)?.path ?? routePath(c, -1);
 }
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null;
