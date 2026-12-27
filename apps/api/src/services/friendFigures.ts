@@ -66,6 +66,8 @@ export interface Lifter {
   readonly efforts: () => readonly Effort[];
   /** The best they have done of each bodyweight move Match me can call. */
   readonly bests: () => ReadonlyMap<MatchMove, number>;
+  /** Their most reps of an exercise with no weight added, from a day on; null when they did none. */
+  readonly unloadedReps: (exerciseId: string, from: string) => number | null;
   readonly planned: number | null;
   /** What planned days come from: the active program, or the usual days a week. */
   readonly plan: PlanSource;

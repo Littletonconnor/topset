@@ -7,6 +7,7 @@ import * as challengeGames from "./challengeGames.ts";
 import * as challengeResults from "./challengeResults.ts";
 import * as challenges from "./challenges.ts";
 import * as clubs from "./clubs.ts";
+import * as friendLeaderboard from "./friendLeaderboard.ts";
 import * as friendLifts from "./friendLifts.ts";
 import * as friendPage from "./friendPage.ts";
 import * as friendProgram from "./friendProgram.ts";
@@ -56,6 +57,12 @@ export const FRIEND_SCHEMAS = {
   MonthPerson: friendMonth.MonthPerson,
   MonthAward: friendMonth.MonthAward,
   FriendsMonth: friendMonth.FriendsMonth,
+  Leader: friendLeaderboard.Leader,
+  LeaderRecordKind: friendLeaderboard.LeaderRecordKind,
+  RecordEntry: friendLeaderboard.RecordEntry,
+  LeaderRecord: friendLeaderboard.LeaderRecord,
+  LeaderBest: friendLeaderboard.LeaderBest,
+  FriendLeaderboard: friendLeaderboard.FriendLeaderboard,
   BallNow: challengeGames.BallNow,
   BingoSquare: challengeGames.BingoSquare,
   SunNow: challengeGames.SunNow,

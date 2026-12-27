@@ -1,5 +1,5 @@
 // The runs a fastest mile is read from, with their splits. Only that challenge
-// needs splits, so only it reads them.
+// and the leaderboard need splits, so only they read them.
 import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import { CatalogExerciseID } from "@topset/schema/ids.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
@@ -66,6 +66,13 @@ function runsIn(rows: Awaited<ReturnType<typeof rowsOf>>): Map<AthleteID, RunInp
   return new Map([...byLifter].map(([id, runs]) => [id, [...runs.values()]]));
 }
 
+/** Each lifter's runs between two days, with their splits. */
+export const runsBetween = async (
+  deps: Deps,
+  caller: Caller,
+  scope: { others: readonly AthleteID[]; days: Days },
+): Promise<Map<AthleteID, RunInput[]>> => runsIn(await rowsOf(deps, caller, scope));
+
 /** Everyone's runs on the days of the fastest miles they are in; reads nothing without one. */
 export async function mileRuns(
   deps: Deps,
@@ -83,5 +90,5 @@ export async function mileRuns(
   }
   const ids = new Set(miles.map((c) => c.id));
   const others = world.members.filter((m) => ids.has(m.challengeId) && m.state === "joined").map((m) => m.athleteId);
-  return runsIn(await rowsOf(deps, caller, { others, days: { from, to } }));
+  return runsBetween(deps, caller, { others, days: { from, to } });
 }

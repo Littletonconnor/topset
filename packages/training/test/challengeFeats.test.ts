@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { challengeTrophy } from "../src/challengeTrophies.ts";
 import { dealt } from "../src/dealt.ts";
 import { deckFor } from "../src/deckOfCards.ts";
 import type { Exposure } from "../src/exposures.ts";
@@ -117,5 +118,18 @@ describe("most reps at a weight", () => {
   test("counts 60 kg as 135 lb, the nearest a kilogram gym can load", () => {
     expect(mostReps([day([60 * 2.204622, 14])], 135)).toBe(14);
     expect(mostReps([day([130, 14])], 135)).toBeNull();
+  });
+});
+
+describe("the trophy a won challenge leaves on the leaderboard", () => {
+  const week = { kind: "week", outcome: "won", rematch: true, trained: 4, planned: 4 } as const;
+  test("is one for a win, whatever else it earned", () => {
+    expect(challengeTrophy(week)).toBe("week_won");
+    expect(challengeTrophy({ kind: "deck", outcome: "won", rematch: false })).toBe("deck_won");
+    expect(challengeTrophy({ kind: "season", outcome: "won", rematch: false })).toBe("season_champion");
+  });
+  test("is none for a loss with the plan kept, or one week of a league", () => {
+    expect(challengeTrophy({ ...week, outcome: "lost" })).toBeNull();
+    expect(challengeTrophy({ ...week, kind: "league_week" })).toBeNull();
   });
 });

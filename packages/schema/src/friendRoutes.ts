@@ -81,6 +81,13 @@ export const FRIEND_ROUTES: readonly Route[] = [
     responses: { 200: { description: "The month.", body: "FriendsMonth" }, ...lifterOnly },
   },
   {
+    operationId: "getFriendLeaderboard",
+    method: "get",
+    path: "/v1/friends/leaderboard",
+    summary: "The lifter and their friends: challenges won, records, weeks finished and new bests.",
+    responses: { 200: { description: "The leaderboard.", body: "FriendLeaderboard" }, ...lifterOnly },
+  },
+  {
     operationId: "getFriendSharing",
     method: "get",
     path: "/v1/friends/sharing",

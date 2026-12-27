@@ -72,5 +72,12 @@ export function trophiesOf(result: MemberResult): TrophyKind[] {
   return result.rematch && !TOGETHER.has(result.kind) ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
 }
 
+/** Earned beside a win, or for one week of a longer challenge: never a challenge won by itself. */
+const BESIDE_A_WIN: ReadonlySet<TrophyKind> = new Set(["plan_kept", "rematch_won", "league_week"]);
+
+/** The one trophy a won challenge leaves on the leaderboard; null for a result that didn't win one. */
+export const challengeTrophy = (result: MemberResult): TrophyKind | null =>
+  trophiesOf(result).find((kind) => !BESIDE_A_WIN.has(kind)) ?? null;
+
 /** The kinds won or lost together, where a rematch beats nobody. */
 const TOGETHER: ReadonlySet<ResultKind> = new Set(["both", "sun", "relay"]);
