@@ -97,7 +97,7 @@ private struct OptionRow: View {
                 Image(systemName: systemImage)
                     .font(.topsetSymbolCard)
                     .foregroundStyle(Palette.accentText)
-                    .frame(width: 40, height: 40)
+                    .frame(width: 40, height: 40).inFixedShape()
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: Space.s1) {
                     ViewThatFits(in: .horizontal) {

@@ -62,6 +62,13 @@ public struct ProgramBook {
     /// The plan before and after a draft, for its review screen. `before` is
     /// nil for a new program; `after` is nil when a change no longer applies.
     public func preview(_ proposal: Proposal) -> (before: ProgramSpec?, after: ProgramSpec?) {
+        Self.preview(proposal, running: activeProgram()?.current?.plan)
+    }
+
+    /// The same, for a screen that already has the plan now running, so drawing it reads nothing.
+    public static func preview(
+        _ proposal: Proposal, running: ProgramSpec?
+    ) -> (before: ProgramSpec?, after: ProgramSpec?) {
         guard let record = proposal.record else { return (nil, nil) }
         switch record.payload {
         case .newProgram(let spec):
@@ -69,8 +76,9 @@ public struct ProgramBook {
             keyed.days = PlanKeys.assigningKeys(spec.days)
             return (nil, keyed)
         case .programChange(let change):
-            let before = activeProgram()?.current?.plan
-            return (before, before.flatMap { version in Diagnostics.attempt { try version.applying(change.changes) } })
+            return (
+                running, running.flatMap { version in Diagnostics.attempt { try version.applying(change.changes) } }
+            )
         case .sessionAdjustment:
             return (nil, nil)
         }

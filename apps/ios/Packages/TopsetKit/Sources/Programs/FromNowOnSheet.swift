@@ -14,6 +14,7 @@ public struct FromNowOnSheet: View {
     let onSaved: (ChangeEntry) -> Void
 
     @Environment(\.modelContext) private var context
+    @Query(ProgramQuery.all()) private var programs: [Program]
 
     public init(plan: WorkoutPlan, slotKey: String, onSaved: @escaping (ChangeEntry) -> Void) {
         self.plan = plan
@@ -22,7 +23,8 @@ public struct FromNowOnSheet: View {
     }
 
     public var body: some View {
-        if let prescription = ProgramBook(context: context).prescription(slotKey, in: plan) {
+        let program = programs.first { $0.id == plan.programID }
+        if let prescription = program?.current?.plan.prescription(slotKey) {
             SlotEditorSheet(
                 prescription: prescription,
                 dayName: plan.dayName,

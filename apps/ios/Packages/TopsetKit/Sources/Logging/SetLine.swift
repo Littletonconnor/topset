@@ -96,7 +96,7 @@ struct SetLine: View {
             Text(verbatim: effort.ask)
                 .font(.topsetBody.weight(.medium))
                 .foregroundStyle(.tint)
-                .lineLimit(1)
+                .maxLines(1)
                 .padding(.horizontal, Space.s1)
                 .frame(minHeight: HitTarget.min)
                 .contentShape(.rect)

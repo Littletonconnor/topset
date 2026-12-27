@@ -99,11 +99,13 @@ function match(
 
 const isCompleted = (s: SessionInput): boolean => (s.status ?? "completed") === "completed";
 
+const setsText = (count: number): string => (count === 1 ? "1 set" : `${count} sets`);
+
 /** No plan in the span (no program, or an off week): everything logged counts as done. */
 function unplanned(logged: readonly SessionInput[]): Adherence {
   const done = Math.round(logged.reduce((sum, s) => sum + sessionSets(s), 0));
   const base = { sessions_planned: 0, sets_planned: 0, pct: null, missed: [] };
-  return { ...base, sessions_done: logged.length, sets_done: done, display: `${done} sets` };
+  return { ...base, sessions_done: logged.length, sets_done: done, display: setsText(done) };
 }
 
 /**
@@ -142,7 +144,7 @@ export function adherence(input: AdherenceInput): Adherence {
     sets_done: setsDoneWhole,
     sets_planned: setsPlanned,
     pct,
-    display: pct === null ? `${setsDoneWhole} sets` : `${setsDoneWhole} of ${setsPlanned} sets (${pct}%)`,
+    display: pct === null ? setsText(setsDoneWhole) : `${setsDoneWhole} of ${setsPlanned} sets (${pct}%)`,
     missed: due.filter((p) => !matched.has(p)).map((p) => p.name),
   };
 }

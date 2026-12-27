@@ -18,13 +18,14 @@ function columns(spec: SettingsSpec) {
     defaultProgression: spec.default_progression,
     stepsLb: spec.steps_lb,
     suggestWarmups: spec.suggest_warmups,
-    showLastTime: spec.show_last_time,
     keepAwake: spec.keep_awake,
     appearance: spec.appearance,
     haptics: spec.haptics,
-    sounds: spec.sounds,
     notify: spec.notify,
     liveActivity: spec.live_activity,
+    // Left out by a phone from before the setting existed: a column given undefined keeps its value.
+    showLastTime: spec.show_last_time,
+    sounds: spec.sounds,
     units: spec.units,
   };
 }
@@ -73,7 +74,7 @@ export async function saveSettings(deps: Deps, caller: Caller, spec: SettingsSpe
     if (updated.length === 0) {
       await tx
         .insert(settings)
-        .values({ id: spec.id, ...meta, ...fields })
+        .values({ id: spec.id, ...meta, ...fields, showLastTime: spec.show_last_time ?? true })
         .onConflictDoUpdate({
           target: [settings.athleteId, settings.id],
           set: { ...fields, updatedAt: meta.updatedAt, updatedBy: meta.updatedBy, deletedAt: null },

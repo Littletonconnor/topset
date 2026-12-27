@@ -62,7 +62,7 @@ struct RestTimerSheet: View {
                     Text(verbatim: exercise)
                         .font(.system(.subheadline))
                         .foregroundStyle(Palette.ink2)
-                        .lineLimit(1)
+                        .maxLines(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -112,7 +112,8 @@ struct RestTimerSheet: View {
         }
         .frame(width: Self.ringSize, height: Self.ringSize)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Rest, \(seconds) seconds left of \(total)")
+        .accessibilityLabel(
+            seconds == 1 ? "Rest, 1 second left of \(total)" : "Rest, \(seconds) seconds left of \(total)")
     }
 
     /// −15, Skip rest, +15: one row, Skip in the middle where the thumb lands.

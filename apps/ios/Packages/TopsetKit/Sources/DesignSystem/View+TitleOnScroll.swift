@@ -9,6 +9,9 @@ extension View {
     ///
     /// Put it on the page's `ScrollView` or `List`. `after` is how far the
     /// page scrolls before the name shows: about the header's height.
+    ///
+    /// The bar is solid once the page is under it: with the system's soft edge, words
+    /// showed through the title on one page after another.
     public func titleOnScroll(_ title: String, after: CGFloat = 56) -> some View {
         modifier(TitleOnScroll(title: title, after: after))
     }
@@ -26,6 +29,7 @@ private struct TitleOnScroll: ViewModifier {
             } action: { _, scrolled in
                 shown = scrolled
             }
+            .scrollEdgeEffectStyle(.hard, for: .top)
             .navigationTitle(Text(verbatim: title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -33,7 +37,7 @@ private struct TitleOnScroll: ViewModifier {
                     Text(verbatim: title)
                         .font(.topsetHeadline)
                         .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
+                        .lineLimit(1).inFixedShape()
                         .opacity(shown ? 1 : 0)
                         .motion(.fade, value: shown)
                         .accessibilityHidden(!shown)

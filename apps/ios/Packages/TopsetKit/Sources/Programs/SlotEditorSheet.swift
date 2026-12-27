@@ -20,6 +20,8 @@ struct SlotEditorSheet: View {
     @State var maxLb: Double?
     /// The weight the lifter's last workout sets for the next, read once as the sheet opens.
     @State var nextLb: Double?
+    /// "Monday · last 185 × 8 @ 8", from the lifter's own history, read once as the sheet opens.
+    @State private var lastTime: String?
     @State var draft: Prescription
     let original: Prescription
 
@@ -64,7 +66,12 @@ struct SlotEditorSheet: View {
                 }
             }
             .cue(.selection, trigger: draft)
-            .onAppear(perform: findMax)
+            .onAppear {
+                findMax()
+                lastTime = ExerciseStatsQuery.stats(for: original.exerciseID, in: context)
+                    .flatMap { Prefill.lastTimeText($0.lastSets) }
+                    .map { "\(dayName) · last \($0)" }
+            }
             .onChange(of: keepsStyle) { _, keeps in draft = Self.clearingStyle(draft, takes: keeps) }
         }
         .presentationDetents([.large])
@@ -115,13 +122,6 @@ struct SlotEditorSheet: View {
         } footer: {
             if let note { Text(verbatim: note) }
         }
-    }
-
-    /// "Monday · last 185 × 8 @ 8", from the lifter's own history.
-    private var lastTime: String? {
-        ExerciseStatsQuery.stats(for: draft.exerciseID, in: context)
-            .flatMap { Prefill.lastTimeText($0.lastSets) }
-            .map { "\(dayName) · last \($0)" }
     }
 
     private var repsMin: Binding<Double> {

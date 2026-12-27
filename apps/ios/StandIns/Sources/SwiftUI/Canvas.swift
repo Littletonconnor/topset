@@ -108,10 +108,12 @@ public struct ColorMatrix: Equatable, Sendable {
 }
 public enum ColorRenderingMode: Sendable { case nonLinear, linear, extendedLinear }
 public struct Canvas<Symbols: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         opaque: Bool = false, colorMode: ColorRenderingMode = .nonLinear, rendersAsynchronously: Bool = false,
         renderer: @escaping (inout GraphicsContext, CGSize) -> Void, @ViewBuilder symbols: () -> Symbols
-    ) {}
+    ) { parts = [symbols()] }
 }
 extension Canvas where Symbols == EmptyView {
     nonisolated public init(
@@ -171,7 +173,8 @@ public struct TimelineViewDefaultContext: Sendable {
 }
 public struct TimelineView<Schedule: TimelineSchedule, Content: View>: PrimitiveView {
     public typealias Context = TimelineViewDefaultContext
-    nonisolated public init(
+    nonisolated(unsafe) public let parts: [any View]
+    public init(
         _ schedule: Schedule, @ViewBuilder content: @escaping (TimelineViewDefaultContext) -> Content
-    ) {}
+    ) { parts = [content(TimelineViewDefaultContext())] }
 }

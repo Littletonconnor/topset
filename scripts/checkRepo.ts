@@ -52,6 +52,7 @@ import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { readSources } from "./src/swiftSource.ts";
+import { checkBareCounts, findBareCounts } from "./src/swiftCounts.ts";
 import { checkDrawingWork, findDrawingWork } from "./src/swiftDrawing.ts";
 import { checkSwiftExclusive } from "./src/swiftExclusive.ts";
 import { checkSwiftLinks } from "./src/swiftLinks.ts";
@@ -72,6 +73,7 @@ const targets = repo.exists(PACKAGE_SWIFT) ? parsePackageSwift(repo.read(PACKAGE
 const swiftSources = readSources(repo.files, repo.read);
 
 const drawing = findDrawingWork(swiftSources);
+const bareCounts = findBareCounts(repo.files, repo.read);
 
 const ratchetsPath = `${root}${RATCHETS_FILE}`;
 const ratchets = parseRatchets(readFileSync(ratchetsPath, "utf8"));
@@ -81,11 +83,13 @@ const overrides = {
     repo.files.filter((file) => file.endsWith(".swiftlint.yml")).map((file) => repo.read(file)),
   ),
   drawingWork: drawing.length,
+  bareCounts: bareCounts.length,
 };
 if (
   overrides.lintOverrides < ratchets.lintOverrides ||
   overrides.swiftLintOverrides < ratchets.swiftLintOverrides ||
-  overrides.drawingWork < ratchets.drawingWork
+  overrides.drawingWork < ratchets.drawingWork ||
+  overrides.bareCounts < ratchets.bareCounts
 ) {
   writeFileSync(ratchetsPath, `${JSON.stringify(tightened(ratchets, overrides, {}), null, 2)}\n`);
 }
@@ -141,6 +145,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftLinks(swiftSources),
   ...checkSwiftUnknown(swiftSources),
   ...checkDrawingWork(ratchets.drawingWork, drawing, wordChange.changed),
+  ...checkBareCounts(ratchets.bareCounts, bareCounts, wordChange.changed),
   ...checkStoredCodables(swiftSources),
   ...checkMacOnlyTests(parseMacOnlyTests(repo.read(MAC_ONLY_TESTS)), repo.files, repo.read),
   ...checkChangedWords(repo.files, repo.read, wordChange),

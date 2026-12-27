@@ -14,6 +14,8 @@ extension SyncEngine {
     func sendWorkout(_ id: String, using api: TopsetAPI, athleteID: AthleteID, now: Date) async throws {
         for _ in 0..<Self.mergeTries {
             guard let record = try outgoing(id, athleteID: athleteID) else { return }
+            // Whatever stops the answer, the server may have this copy; `agree` clears it.
+            unanswered[id, default: []].append((try? record.asSent()) ?? record)
             do {
                 let rev = try await api.putSession(record, base: base(of: record, now: now))
                 sentWorkouts.insert(id)
@@ -21,6 +23,7 @@ extension SyncEngine {
                 save()
                 return
             } catch APIError.rejected(status: TopsetAPI.changedSinceBase, message: _) {
+                unanswered[id]?.removeLast()
                 guard let theirs = try await api.session(record.id) else {
                     // Deleted meanwhile: the next try brings it back.
                     forgetAgreed(id)
@@ -76,7 +79,8 @@ extension SyncEngine {
     /// to stop between the two, the next pass would only do it again. False
     /// when it could not be written, and nothing was agreed.
     private func takeIn(_ theirs: SessionRecord) async -> Bool {
-        let base = agreed(on: theirs.id.rawValue)?.record
+        let base = theirs.heard(
+            of: unanswered[theirs.id.rawValue] ?? [], agreed: agreed(on: theirs.id.rawValue)?.record)
         if let mine = held(theirs.id.rawValue, athleteID: theirs.meta.athleteId),
             SessionMerge(base: base, mine: mine, theirs: theirs).merged.trained == mine.trained
         {
@@ -118,6 +122,7 @@ extension SyncEngine {
     /// revision (a server that doesn't say), forgets the last one. The caller saves.
     func agree(on record: SessionRecord, rev: Int?) {
         let id = record.id.rawValue
+        unanswered[id] = nil
         guard let rev, let data = Diagnostics.attempt({ try WireFormat.encoder().encode(record) }) else {
             forgetAgreed(id)
             return

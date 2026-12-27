@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Synchronization
 
 /// Which store holds each model. A model outside a store is in none, as before `insert`.
@@ -107,6 +108,7 @@ public final class ModelContext {
     }
 
     public func fetch<T: PersistentModel>(_ descriptor: FetchDescriptor<T>) throws -> [T] {
+        DrawingWork.current?.reads += 1
         var found = container.store.rows(T.self)
         if let predicate = descriptor.predicate { found = try found.filter(predicate.evaluate) }
         if !descriptor.sortBy.isEmpty { found.sort(using: descriptor.sortBy) }

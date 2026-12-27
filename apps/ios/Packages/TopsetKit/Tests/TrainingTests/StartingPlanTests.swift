@@ -31,5 +31,6 @@ struct StartingPlanTests {
     func display() {
         #expect(StartingPlan.display(sets: 3, reps: Bounds(min: 6, max: 8)) == "3 × 6–8")
         #expect(StartingPlan.display(sets: 5, reps: Bounds(min: 5, max: 5)) == "5 × 5")
+        #expect(StartingPlan.display(sets: 1, reps: nil) == "1 set")
     }
 }
