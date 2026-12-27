@@ -40,6 +40,12 @@ extension WidgetSnapshotBuilder {
             topSet: top.map { figure(loadLb: $0.loadLb, reps: $0.reps) }, localDate: workout.localDate)
     }
 
+    /// The program's days a week; nil in a week it was over before.
+    static func target(_ program: Program, weekOf start: Date) -> Int? {
+        if let schedule = program.calendar, schedule.week(of: start) > schedule.weeks { return nil }
+        return program.current?.plan.days.count
+    }
+
     /// One flag per day: the program has a workout that weekday, within its weeks.
     static func planned(_ program: Program, on days: [Date]) -> [Bool] {
         guard let plan = program.current?.plan, let schedule = program.calendar else { return [] }

@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 /// The week as seven dots under their weekday letters: a blue check for a day trained, a ring for a day
-/// the program plans, a faint dot for a day off. Today's letter is ink and
+/// the program plans, a faint dot for a day off. Today's letter is bold ink and
 /// its planned dot is ringed in ink.
 struct WeekDots: View {
     let week: WidgetSnapshot.Week
@@ -17,11 +17,14 @@ struct WeekDots: View {
     var body: some View {
         HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { index in
+                let isToday = index == Self.todayIndex(week, now: now)
                 VStack(spacing: Space.s1) {
                     if let letter = Self.letter(index, of: week) {
                         Text(verbatim: letter)
                             .font(.topsetMicro)
-                            .foregroundStyle(index == Self.todayIndex(week, now: now) ? ink : quiet)
+                            // Over a picture both colours are the same, so the weight says which is today.
+                            .fontWeight(isToday ? .bold : .regular)
+                            .foregroundStyle(isToday ? ink : quiet)
                     }
                     dot(index)
                 }

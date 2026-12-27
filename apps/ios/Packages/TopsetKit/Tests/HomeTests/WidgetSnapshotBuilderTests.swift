@@ -59,10 +59,34 @@ struct WidgetSnapshotBuilderTests {
         workout.programID = program.id
         workout.dayKey = "d0"
         context.insert(workout)
+        // Only a workout with a lift counts as the day's.
+        WorkoutLog(context: context).add(try #require(Catalog.exercise("back-squat")), to: workout, for: nil)
         try context.save()
         let after = WidgetSnapshotBuilder.snapshot(in: context, lifts: [])
         #expect(after.next?.name == "Day 2" && after.next?.localDate == tomorrow)
         #expect(after.doneToday?.localDate == today)
+    }
+
+    @Test("a run fills today's circle but isn't one of the program's lifting days")
+    func runOnly() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let context = container.mainContext
+        _ = start([nil, nil], in: context, on: .now)
+        let run = RunEntry(
+            exerciseID: RunExercises.treadmillWalk, startedAt: .now, metres: 1_600, seconds: 900, detail: nil)
+        #expect(WorkoutLog(context: context).logRun(run) != nil)
+        let snapshot = WidgetSnapshotBuilder.snapshot(in: context, lifts: [])
+        #expect(snapshot.week.trained.filter(\.self).count == 1)
+        #expect(snapshot.week.done == 0 && snapshot.week.plates == [])
+        #expect(snapshot.doneToday == nil)
+    }
+
+    @Test("a week after the program's last has no days left to do")
+    func programOver() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let tenWeeksAgo = try #require(Calendar.current.date(byAdding: .day, value: -70, to: .now))
+        _ = start([nil, nil, nil], in: container.mainContext, on: tenWeeksAgo)
+        #expect(WidgetSnapshotBuilder.snapshot(in: container.mainContext, lifts: []).week.target == nil)
     }
 
     @Test("a program that starts later takes over from its first day")

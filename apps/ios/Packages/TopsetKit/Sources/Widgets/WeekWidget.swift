@@ -3,7 +3,7 @@ import DesignSystem
 import SwiftUI
 import WidgetKit
 
-/// This week as a bar: a plate for each day trained, bare steel for what the
+/// This week as a bar: a plate for each day lifted, bare steel for what the
 /// program still plans, in the landscape at this hour. Medium adds the seven days.
 /// On the Lock Screen, one ring that fills as the week does.
 public struct WeekWidget: Widget {
@@ -13,10 +13,10 @@ public struct WeekWidget: Widget {
 
     public var body: some WidgetConfiguration {
         StaticConfiguration(kind: Self.kind, provider: SnapshotProvider()) { entry in
-            WeekView(week: entry.snapshot.week.current(at: entry.date), now: entry.date)
+            WeekView(week: entry.snapshot.week(at: entry.date), now: entry.date)
         }
         .configurationDisplayName("This week")
-        .description("A plate on the bar for each day you train.")
+        .description("A plate on the bar for each day you lift.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular])
     }
 }
@@ -58,21 +58,21 @@ struct WeekView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A plate for each day trained, and bare steel for what is left.
+    /// A plate for each day lifted, and bare steel for what is left.
     private func bar(leading: CGFloat) -> some View {
         let plates = (week.plates ?? []).map { LoadedBar.Plate(color: .blue, name: $0) }
         return LoadedBar(
             plates: plates, planned: WeekLoadBar.room(done: plates.count, planned: week.target), leading: leading)
     }
 
-    /// "of 4" against a plan; "workouts" without one.
+    /// "of 4" against a plan; "days lifted" without one.
     private var unit: String {
-        week.target.map { "of \($0)" } ?? (week.done == 1 ? "workout" : "workouts")
+        week.target.map { "of \($0)" } ?? (week.done == 1 ? "day lifted" : "days lifted")
     }
 }
 
 /// The week on the Lock Screen: one thin ring with an arc per planned
-/// workout, filled as each is done, round the count. Without a plan, a full
+/// day, filled as each is lifted, round the count. Without a plan, a full
 /// ring when anything is logged. Drawn in the system tint, so done is the
 /// primary style and to-do the faint one.
 struct WeekRing: View {
@@ -94,7 +94,7 @@ struct WeekRing: View {
             Text(verbatim: "\(week.done)").font(.system(.title, design: .rounded, weight: .bold))
         }
         .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: "\(WidgetText.sessions(week)) workouts this week"))
+        .accessibilityLabel(Text(verbatim: WidgetText.spoken(week)))
     }
 
     /// Where an arc starts and ends, as a share of the circle, leaving a gap

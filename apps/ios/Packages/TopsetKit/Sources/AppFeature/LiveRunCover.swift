@@ -48,9 +48,10 @@ struct LiveRunCover: ViewModifier {
     let runs: RunKeeper
     /// On screen, rather than riding in the bar above the tab bar.
     @Binding var shown: Bool
+    let onDismiss: () -> Void
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(isPresented: $shown) {
+        content.fullScreenCover(isPresented: $shown, onDismiss: onDismiss) {
             if let live = runs.current {
                 LiveRunFlow(runs: runs, run: live, onPutAway: { shown = false }) {
                     shown = false

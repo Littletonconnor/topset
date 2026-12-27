@@ -13,6 +13,8 @@ import os
 /// Its Log set button writes through `WorkoutLog`, like the dock.
 public enum WorkoutActivity {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "live-activity")
+    /// The workout one was already started for: a lifter who swiped it away doesn't get it back with every set.
+    private static var startedFor: String?
 
     /// What the activity shows for a workout as it stands.
     static func state(of workout: Workout) -> WorkoutActivityAttributes.ContentState {
@@ -81,12 +83,13 @@ public enum WorkoutActivity {
             Task { await update(workoutID: id, to: content) }
             return
         }
-        guard ActivityAuthorizationInfo().areActivitiesEnabled,
+        guard startedFor != id, ActivityAuthorizationInfo().areActivitiesEnabled,
             UIApplication.shared.applicationState != .background
         else { return }
         do {
             let attributes = WorkoutActivityAttributes(workoutID: workout.id, startedAt: workout.startedAt)
             _ = try Activity.request(attributes: attributes, content: content)
+            startedFor = id
         } catch {
             Self.log.error("Could not start the Live Activity: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "live-activity.start")
@@ -106,6 +109,7 @@ public enum WorkoutActivity {
 
     /// Ends the workout's activity, or every one when `workoutID` is nil.
     public static func end(workoutID: String? = nil) {
+        if workoutID == nil || workoutID == startedFor { startedFor = nil }
         Task { await endActivities { workoutID == nil || $0 == workoutID } }
     }
 

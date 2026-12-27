@@ -53,8 +53,9 @@ struct AppTabs: View {
     @State var programAfterSheet: ProgramStart?
     /// A day on Today was tapped: History opens its calendar on this month.
     @State var calendarAsked = false
-    /// Ask your AI in the workout found no AI: Connect your AI opens once the workout closes.
-    @State var connectAfterWorkout = false
+    /// Asked for with the workout, a run or the practice pages on screen, where no sheet can open: it opens once they
+    /// close. A tapped notification's, or Connect your AI when Ask your AI in the workout found none.
+    @State var sheetAfterCover: AppSheet?
     /// The Today card the open sheet or workout zoomed out of; fixed until it closes.
     @State var zoomSource: String?
     /// Keeps Topset running with the phone locked, so the Live Activity can sound the end of a rest.
@@ -105,8 +106,8 @@ struct AppTabs: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .modifier(accessoryBar)
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
-        .modifier(LiveRunCover(runs: runs, shown: $runShown))
-        .modifier(PracticeCover(athlete: athlete, start: $practice))
+        .modifier(LiveRunCover(runs: runs, shown: $runShown, onDismiss: openSheetAfterCover))
+        .modifier(PracticeCover(athlete: athlete, start: $practice, onDismiss: openSheetAfterCover))
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
                 .pageWidth()

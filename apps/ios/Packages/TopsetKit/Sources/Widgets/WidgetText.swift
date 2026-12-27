@@ -17,16 +17,20 @@ nonisolated enum WidgetText {
         return whole > 0 ? "+\(whole) \(lift.unitSymbol)" : "−\(-whole) \(lift.unitSymbol)"
     }
 
-    /// "2 of 4" with a program, "2" without.
-    static func sessions(_ week: WidgetSnapshot.Week) -> String {
-        week.target.map { "\(week.done) of \($0)" } ?? "\(week.done)"
+    /// The week read out by VoiceOver: "2 of 4 days lifted this week", "1 day lifted this week".
+    static func spoken(_ week: WidgetSnapshot.Week) -> String {
+        week.target.map { "\(week.done) of \($0) days lifted this week" }
+            ?? "\(week.done) \(week.done == 1 ? "day" : "days") lifted this week"
     }
 
-    /// Today or the weekday a session falls on, from its local date.
+    /// Today or the weekday a session falls on, from its local date. A week or more
+    /// away the weekday alone would read as this one, so it says the date.
     static func when(_ session: WidgetSnapshot.Session, now: Date, calendar: Calendar = .current) -> String {
         let today = LocalDateText.string(for: now, calendar: calendar)
         guard session.localDate != today, let date = LocalDateText.date(session.localDate, calendar: calendar)
         else { return "Today" }
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: date).day ?? 0
+        guard days < 7 else { return date.formatted(.dateTime.month(.abbreviated).day()) }
         return date.formatted(.dateTime.weekday(.wide))
     }
 }

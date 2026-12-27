@@ -22,6 +22,9 @@ public enum WidgetSnapshotBuilder {
         let week = WeekDays(containing: now, calendar: calendar)
         let thisWeek = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: week.interval)) } ?? []
         let trained = Set(thisWeek.map(\.localDate))
+        // A run fills its day's circle, but the program's days are lifting days, as on Today.
+        let lifting = thisWeek.filter(\.hasLift)
+        let plates = Self.plates(lifting)
         let today = LocalDate.string(for: now, calendar: calendar)
         // Two weeks reach back past the start of any program week.
         let twoWeeks = DateInterval(start: now.addingTimeInterval(-14 * 86_400), end: now)
@@ -36,17 +39,17 @@ public enum WidgetSnapshotBuilder {
             next: sessions.first,
             later: Array(sessions.dropFirst()),
             week: WidgetSnapshot.Week(
-                done: thisWeek.count,
-                target: program?.current?.plan.days.count,
+                done: plates.count,
+                target: program.flatMap { target($0, weekOf: week.interval.start) },
                 trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) },
                 planned: program.map { planned($0, on: week.days.map(\.date)) } ?? [],
                 start: week.interval.start,
                 next: sessions.first.map { nextText($0, today: today, calendar: calendar) },
-                plates: plates(thisWeek)
+                plates: plates
             ),
             lifts: lifts,
             running: Diagnostics.attempt { try context.fetch(WorkoutQuery.inProgress()) }?.first.map(running),
-            doneToday: thisWeek.filter { $0.localDate == today }.max { $0.startedAt < $1.startedAt }.map(done),
+            doneToday: lifting.filter { $0.localDate == today }.max { $0.startedAt < $1.startedAt }.map(done),
             finishedProgram: finished?.name,
             finishedOn: finished?.on
         )
