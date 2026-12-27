@@ -18,18 +18,26 @@ struct HealthStepsTests {
         #expect(!HealthService.runReadTypes.contains(HKQuantityType(.stepCount)))
     }
 
-    @Test("the first read goes back to the start, later ones over the last weeks")
+    @Test("the first read goes back to the first step, later ones over the last weeks")
     func start() throws {
         let now = try day("2026-12-24")
-        let first = HealthService.stepsStart(last: nil, now: now, calendar: calendar)
-        #expect(calendar.component(.year, from: first) == 2014)
-        let again = HealthService.stepsStart(last: "2026-12-23", now: now, calendar: calendar)
-        #expect(LocalDate.string(for: again) == "2026-11-19")
+        let oldest = try day("2017-03-04").addingTimeInterval(9 * 3600)
+        let first = HealthService.stepsStart(last: nil, first: oldest, now: now, calendar: calendar)
+        #expect(try LocalDate.string(for: #require(first)) == "2017-03-04")
+        let again = HealthService.stepsStart(last: "2026-12-23", first: nil, now: now, calendar: calendar)
+        #expect(try LocalDate.string(for: #require(again)) == "2026-11-19")
+    }
+
+    @Test("with no steps in Health, or none shared, there is nothing to read")
+    func noSteps() throws {
+        let start = HealthService.stepsStart(last: nil, first: nil, now: try day("2026-12-24"), calendar: calendar)
+        #expect(start == nil)
     }
 
     @Test("after months away it reads on from the last day kept, so no gap is left")
     func away() throws {
-        let start = HealthService.stepsStart(last: "2026-08-01", now: try day("2026-12-24"), calendar: calendar)
-        #expect(LocalDate.string(for: start) == "2026-08-01")
+        let start = HealthService.stepsStart(
+            last: "2026-08-01", first: nil, now: try day("2026-12-24"), calendar: calendar)
+        #expect(try LocalDate.string(for: #require(start)) == "2026-08-01")
     }
 }

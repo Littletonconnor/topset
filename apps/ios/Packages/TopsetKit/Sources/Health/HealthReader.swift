@@ -95,7 +95,7 @@ struct HealthReader {
     }
 
     /// The samples of one type in the span, leaving out Topset's own when asked.
-    private static func samples(
+    static func samples(
         _ type: HKQuantityType, in span: DateInterval, skippingTopset: Bool = false
     ) -> HKSamplePredicate<HKQuantitySample> {
         var predicates = [HKQuery.predicateForSamples(withStart: span.start, end: span.end)]
@@ -104,20 +104,6 @@ struct HealthReader {
             predicates.append(NSCompoundPredicate(notPredicateWithSubpredicate: topset))
         }
         return .quantitySample(type: type, predicate: NSCompoundPredicate(andPredicateWithSubpredicates: predicates))
-    }
-
-    /// Steps by local day. Summed by Health, which counts a phone and a watch
-    /// carried together once.
-    func steps(from start: Date, now: Date) async -> [String: Int] {
-        let span = DateInterval(start: calendar.startOfDay(for: start), end: max(now, start))
-        let days = await buckets(
-            Self.samples(HKQuantityType(.stepCount), in: span), options: .cumulativeSum, in: span)
-        let counted = days.compactMap { day in
-            day.sumQuantity().map {
-                (LocalDate.string(for: day.startDate, calendar: calendar), Int($0.doubleValue(for: .count()).rounded()))
-            }
-        }
-        return Dictionary(counted.filter { $0.1 > 0 }) { _, new in new }
     }
 
     /// One statistics bucket per calendar day, each turned into a record.
@@ -135,7 +121,7 @@ struct HealthReader {
     }
 
     /// Health's own sums or averages, one for each calendar day of the span.
-    private func buckets(
+    func buckets(
         _ samples: HKSamplePredicate<HKQuantitySample>, options: HKStatisticsOptions, in span: DateInterval
     ) async -> [HKStatistics] {
         let query = HKStatisticsCollectionQueryDescriptor(
