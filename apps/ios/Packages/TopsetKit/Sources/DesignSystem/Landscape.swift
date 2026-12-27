@@ -20,8 +20,16 @@ public struct Landscape: View {
     /// Where the ground and the plate are for something that stands in front of them.
     public struct Stage: Equatable, Sendable {
         let foot: CGFloat
-        let sun: CGPoint
-        let radius: CGFloat
+        private let sun: Sun
+
+        /// Where the plate is.
+        private enum Sun: Equatable {
+            /// Shares of the picture, and a radius that is a share of its width.
+            case share(CGPoint, radius: CGFloat)
+            /// Points up from the picture's bottom, in from its trailing edge or in the middle.
+            case behind(up: CGFloat, trailing: CGFloat?, radius: CGFloat)
+            case at(CGPoint, radius: CGFloat)
+        }
 
         /// - Parameters:
         ///   - foot: how tall the ground is, in points.
@@ -29,13 +37,36 @@ public struct Landscape: View {
         ///   - radius: the plate's, as a share of the width.
         public init(foot: CGFloat, sun: CGPoint = CGPoint(x: 0.5, y: 0.7), radius: CGFloat = 0.25) {
             self.foot = foot
-            self.sun = sun
-            self.radius = radius
+            self.sun = .share(sun, radius: radius)
+        }
+
+        /// The plate straight behind something that stands on the picture's bottom, however wide or tall that is.
+        /// - Parameters:
+        ///   - up: from the bottom to the middle of the thing, in points.
+        ///   - trailing: from the trailing edge to its middle; nil when it stands in the middle.
+        public init(foot: CGFloat, up: CGFloat, trailing: CGFloat? = nil, radius: CGFloat) {
+            self.foot = foot
+            sun = .behind(up: up, trailing: trailing, radius: radius)
+        }
+
+        /// The plate round this point.
+        public init(foot: CGFloat, behind middle: CGPoint, radius: CGFloat) {
+            self.foot = foot
+            sun = .at(middle, radius: radius)
         }
 
         func plate(in size: CGSize) -> CGRect {
-            CGRect(
-                center: CGPoint(x: size.width * sun.x, y: (size.height - foot) * sun.y), radius: size.width * radius)
+            switch sun {
+            case .share(let sun, let radius):
+                CGRect(
+                    center: CGPoint(x: size.width * sun.x, y: (size.height - foot) * sun.y),
+                    radius: size.width * radius)
+            case .behind(let up, let trailing, let radius):
+                CGRect(
+                    center: CGPoint(x: trailing.map { size.width - $0 } ?? size.width / 2, y: size.height - up),
+                    radius: radius)
+            case .at(let middle, let radius): CGRect(center: middle, radius: radius)
+            }
         }
     }
 

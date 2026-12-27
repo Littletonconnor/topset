@@ -4,24 +4,22 @@ import Foundation
 
 /// Every line the leaderboard says, kept apart from its views so each wording is tested.
 enum LeaderText {
+    // MARK: What each view counts, and since when
+
+    static let trophiesMeasure = String(localized: "Challenges won, all time")
+    static let recordsMeasure = String(localized: "The best of each, last 3 months")
+    static let weeksMeasure = String(localized: "Weeks you finished your plan, of the last 13")
+    static let bestsMeasure = String(localized: "Times a lift’s est. max went up, last 3 months")
+
     // MARK: Trophies
 
-    /// "2 to catch Maya", "You’re 2 ahead of Maya".
+    /// "2 trophies to catch Maya", "1 trophy ahead of Maya".
     static func trophies(_ gap: LeaderGap) -> String {
         switch gap {
         case .open: String(localized: "Win the first trophy")
-        case .ahead(let count, let next): String(localized: "You’re \(count) ahead of \(next.name)")
         case .level(let other): level(other)
-        case .behind(let count, let above): String(localized: "\(count) to catch \(above.name)")
-        case .others(let lead): String(localized: "\(lead.person.name) has the most")
-        }
-    }
-
-    /// The same on a card with only the leaderboard's name over it: "2 trophies to catch Maya".
-    static func trophiesInFull(_ gap: LeaderGap) -> String {
-        switch gap {
-        case .open, .level, .others: trophies(gap)
-        case .ahead(let count, let next): String(localized: "You’re \(trophies(count)) ahead of \(next.name)")
+        case .others(let lead): String(localized: "\(lead.person.name) has the most trophies")
+        case .ahead(let count, let next): String(localized: "\(trophies(count)) ahead of \(next.name)")
         case .behind(let count, let above): String(localized: "\(trophies(count)) to catch \(above.name)")
         }
     }
@@ -74,9 +72,16 @@ enum LeaderText {
     static func bests(_ gap: LeaderGap) -> String {
         switch gap {
         case .open: String(localized: "Set the first new best")
-        case .others(let lead): String(localized: "\(lead.person.name) leads with \(lead.count)")
-        default: trophies(gap)
+        case .ahead(let count, let next): String(localized: "\(bests(count)) ahead of \(next.name)")
+        case .level(let other): level(other)
+        case .behind(let count, let above): String(localized: "\(bests(count)) to catch \(above.name)")
+        case .others(let lead): String(localized: "\(lead.person.name) leads with \(bests(lead.count))")
         }
+    }
+
+    /// "1 new best", "12 new bests".
+    static func bests(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 new best") : String(localized: "\(count) new bests")
     }
 
     private static func level(_ other: Leaders.Person) -> String {

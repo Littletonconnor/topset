@@ -37,10 +37,10 @@ public struct Podium<Face: View>: View {
                 }
                 ForEach(Array(blocks.enumerated()), id: \.element.id) { index, block in
                     let front = shape.front(index, place: block.place)
-                    let cup = shape.cup(index, place: block.place)
-                    TrophyCup(block.mark)
-                        .frame(width: cup.width, height: cup.height)
-                        .position(cup.center)
+                    if let mark = block.mark {
+                        let cup = shape.cup(index, place: block.place)
+                        TrophyCup(mark).frame(width: cup.width, height: cup.height).position(cup.center)
+                    }
                     label(of: block).frame(width: front.width, height: front.height, alignment: .top)
                         .position(front.center)
                 }
@@ -62,32 +62,6 @@ public struct Podium<Face: View>: View {
             }
         }
         .padding(.top, Space.s2)
-    }
-}
-
-/// Draws one block, with the light along its top and its near side.
-private struct BlockPainter {
-    let front: CGRect
-    let light: TrailLight
-
-    func paint(in context: GraphicsContext) {
-        let top = LandPainter.shape([
-            CGPoint(x: front.minX + 7, y: front.minY - 9), CGPoint(x: front.maxX - 7, y: front.minY - 9),
-            CGPoint(x: front.maxX, y: front.minY), CGPoint(x: front.minX, y: front.minY),
-        ])
-        context.fill(top, with: LandPainter.down(light.standTop, from: front.minY - 9, to: front.minY))
-        context.fill(
-            Path(front),
-            with: .linearGradient(
-                Gradient(colors: light.stand), startPoint: front.origin, endPoint: CGPoint(x: front.maxX, y: front.minY)
-            ))
-        LitEdge(
-            from: CGPoint(x: front.minX + 1, y: front.minY), to: CGPoint(x: front.maxX - 1, y: front.minY), width: 2.2
-        ).paint(light.rim, in: context)
-        LitEdge(
-            from: CGPoint(x: front.minX + 1, y: front.minY + 3), to: CGPoint(x: front.minX + 1, y: front.maxY - 2),
-            width: 1.6, opacity: 0.5
-        ).paint(light.rim, in: context)
     }
 }
 

@@ -41,8 +41,8 @@ struct TrophyShelfScreen: View {
                 VStack(spacing: Space.s2) {
                     LeaderFace(person: person, size: 72).overlay { Circle().stroke(.white, lineWidth: 3) }
                     LeaderHeadline(
-                        title: LeaderText.shelf(person),
-                        detail: person.won == 0
+                        measure: LeaderText.shelf(person),
+                        title: person.won == 0
                             ? String(localized: "Win a challenge to fill it") : LeaderText.won(person.won),
                         light: light)
                 }
@@ -54,7 +54,7 @@ struct TrophyShelfScreen: View {
         }
     }
 
-    /// Three outlines to win while there are none.
+    /// Three still to win while there are none.
     private func cups(_ person: Leaders.Person) -> [TrophyShelf.Cup] {
         guard person.won > 0 else {
             return [TrophyKind.weekWon, .pushUpsWon, .milesWon].map {

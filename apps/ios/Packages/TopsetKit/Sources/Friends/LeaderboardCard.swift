@@ -23,7 +23,13 @@ struct LeaderboardCard: View {
                 .padding([.horizontal, .top], Space.s4)
                 LeaderPodium(ranked: leaders.trophies, size: .card, light: light).padding(.bottom, Space.s4)
             }
-            .background { Landscape(light: light, stage: .init(foot: 48, sun: .init(x: 0.5, y: 0.72))) }
+            .background {
+                Landscape(
+                    light: light,
+                    stage: LeaderGap(leaders.trophies) == .open
+                        ? .firstTrophy(.card, foot: 48, under: Space.s4)
+                        : .init(foot: 48, sun: .init(x: 0.5, y: 0.72)))
+            }
             .clipShape(.rect(cornerRadius: Radius.xl))
             .contentShape(.rect(cornerRadius: Radius.xl))
         }
@@ -32,25 +38,42 @@ struct LeaderboardCard: View {
     }
 }
 
-/// The same on Today, one line tall, with the cup the lifter has won most.
+/// The same on Today, one line tall: the cup the lifter has won most stands on the ground in front of the plate.
+/// Before they have one it is whoever leads', and before anyone does the first there is to win.
 struct LeaderboardStrip: View {
     let leaders: Leaders
+
+    private static let cup: CGFloat = 64
+    /// From the trailing edge to the middle of the cup, and from the bottom to its foot.
+    private static let middle: CGFloat = 92
+    private static let under: CGFloat = 7
 
     var body: some View {
         let light = TrailLight(at: .now)
         NavigationLink(value: LeaderboardRoute()) {
             HStack(spacing: Space.s3) {
                 LeaderCardWords(leaders: leaders, light: light)
-                TrophyCup((leaders.me?.trophies.first ?? leaders.trophies.first?.person.trophies.first)?.kind.mark)
-                    .frame(width: 56, height: 70)
-                    .padding(.trailing, Space.s2)
+                Color.clear.frame(width: Self.middle + Self.cup / 2 - Space.s4 - Space.s6, height: 1)
                 Image(systemName: "chevron.right").font(.topsetHeadline).inFixedShape().foregroundStyle(light.ink)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s3)
-            .frame(minHeight: 96)
-            .background { Landscape(light: light, stage: .init(foot: 14, sun: .init(x: 0.76, y: 0.6), radius: 0.11)) }
+            .frame(minHeight: 104)
+            .overlay(alignment: .bottomTrailing) {
+                TrophyCup(
+                    (leaders.me?.trophies.first ?? leaders.trophies.first?.person.trophies.first)?.kind.mark ?? .open
+                )
+                .frame(width: Self.cup, height: Self.cup * TrophyCup.tall)
+                .padding(.trailing, Self.middle - Self.cup / 2)
+                .padding(.bottom, Self.under)
+            }
+            .background {
+                Landscape(
+                    light: light,
+                    stage: .init(
+                        foot: 16, up: Self.under + Self.cup * TrophyCup.tall * 0.56, trailing: Self.middle, radius: 44))
+            }
             .clipShape(.rect(cornerRadius: Radius.xl))
             .contentShape(.rect(cornerRadius: Radius.xl))
         }
@@ -67,7 +90,7 @@ private struct LeaderCardWords: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Leaderboard").font(.topsetTitle3)
-            Text(verbatim: LeaderGap(leaders.trophies).map { LeaderText.trophiesInFull($0) } ?? "")
+            Text(verbatim: LeaderGap(leaders.trophies).map { LeaderText.trophies($0) } ?? "")
                 .font(.topsetCallout)
         }
         .foregroundStyle(light.ink)

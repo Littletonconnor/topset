@@ -41,42 +41,49 @@ struct LeaderboardScreen: View {
     private func page(_ leaders: Leaders, light: TrailLight) -> some View {
         switch part {
         case .trophies:
-            LeaderPage(title: title, light: light, backdrop: .land(.init(foot: 72, sun: .init(x: 0.5, y: 0.74)))) {
+            LeaderPage(title: title, light: light, backdrop: .land(LeaderTrophies.Sky.stage(leaders.trophies))) {
                 picker
                 LeaderTrophies.Sky(ranked: leaders.trophies, light: light)
             } rest: {
-                LeaderTrophies(ranked: leaders.trophies)
+                if LeaderGap(leaders.trophies) == .open {
+                    FirstWins { starting = RaceStart(friendID: onlyFriend(leaders)?.id, kind: $0) }
+                } else {
+                    LeaderTrophies(ranked: leaders.trophies)
+                }
             }
         case .records:
+            let isOpen = leaders.records.isEmpty
             LeaderPage(
-                title: title, light: light, backdrop: .land(.init(foot: 0, sun: .init(x: 0.5, y: 0.9), radius: 0.12))
+                title: title, light: light,
+                backdrop: isOpen
+                    ? .lift("back-squat") : .land(.init(foot: 0, sun: .init(x: 0.5, y: 0.9), radius: 0.12)),
+                isNamedOnceScrolled: false
             ) {
                 picker
                 LeaderHeadline(
-                    title: RecordText.headline(leaders.records), detail: String(localized: "Best of the last 3 months"),
-                    light: light
+                    measure: LeaderText.recordsMeasure, title: RecordText.headline(leaders.records), light: light
                 )
-                .padding(.bottom, Space.s6)
+                .padding(.bottom, isOpen ? LeaderHeadline.overLifter : Space.s6)
             } rest: {
                 LeaderRecords(records: leaders.records, light: light)
             }
         case .weeks:
             LeaderPage(
-                title: title, light: light, backdrop: .land(.init(foot: LeaderWeeks.foot, sun: .init(x: 0.5, y: 0.66))),
-                isAllLand: true
+                title: title, light: light, backdrop: .land(.init(foot: LeaderWeeks.foot, sun: .init(x: 0.5, y: 0.66)))
             ) {
                 picker
                 LeaderWeeks(leaders: leaders, light: light)
             } rest: {
+                WeekRules()
                 if let hidden = LeaderText.hidden(leaders.people.filter { $0.weeks == nil }, String(localized: "days"))
                 {
-                    note(hidden).foregroundStyle(.white)
+                    note(hidden).foregroundStyle(Palette.ink2)
                 }
             }
         case .bests:
             LeaderPage(
                 title: title, light: light,
-                backdrop: .land(.init(foot: BestStack.foot, sun: .init(x: 0.24, y: 0.72)))
+                backdrop: .land(.init(foot: BestStack.foot, sun: .init(x: 0.5, y: 0.66)))
             ) {
                 picker
                 LeaderBests.Sky(ranked: leaders.bests, light: light)
@@ -108,9 +115,9 @@ struct LeaderboardScreen: View {
     /// What to do about it: train, or challenge someone.
     @ViewBuilder
     private func button(_ leaders: Leaders) -> some View {
-        if part == .weeks, let start = starts.workout {
+        if isTraining(leaders), let start = starts.workout {
             LeaderButton(title: String(localized: "Start workout"), systemImage: "play.fill", action: start)
-        } else if leaders.people.count == 2, let friend = leaders.people.first(where: { !$0.me }) {
+        } else if let friend = onlyFriend(leaders) {
             LeaderButton(title: String(localized: "Challenge \(friend.name)"), systemImage: "flag.checkered") {
                 starting = RaceStart(friendID: friend.id)
             }
@@ -119,5 +126,19 @@ struct LeaderboardScreen: View {
                 starting = RaceStart()
             }
         }
+    }
+
+    /// A workout is what moves it: every finished week and new best, and the first record.
+    private func isTraining(_ leaders: Leaders) -> Bool {
+        switch part {
+        case .trophies: false
+        case .records: leaders.records.isEmpty
+        case .weeks, .bests: true
+        }
+    }
+
+    /// Whom to challenge when there is only one.
+    private func onlyFriend(_ leaders: Leaders) -> Leaders.Person? {
+        leaders.people.count == 2 ? leaders.people.first { !$0.me } : nil
     }
 }

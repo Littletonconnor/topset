@@ -14,20 +14,21 @@ struct BesideScreen: View {
     var body: some View {
         let light = TrailLight(at: .now)
         LeadersReader { leaders in
+            let pair = leaders.trophies.filter { $0.person.me || $0.id == friendID }.paired()
             if let me = leaders.me, let friend = leaders.person(friendID) {
                 LeaderPage(
                     title: String(localized: "You and \(friend.name)"), light: light,
-                    backdrop: .land(.init(foot: 60, sun: .init(x: 0.5, y: 0.6)))
+                    backdrop: .land(
+                        LeaderGap(pair) == .open
+                            ? .firstTrophy(.page, foot: 60, under: Space.s5)
+                            : .init(foot: 60, sun: .init(x: 0.5, y: 0.6)))
                 ) {
-                    LeaderPodium(
-                        ranked: leaders.trophies.filter { $0.person.me || $0.id == friendID }.paired(), size: .page,
-                        light: light
-                    )
-                    .padding(.top, 52)
-                    .padding(.bottom, Space.s5)
-                    .accessibilityElement()
-                    .accessibilityLabel("Trophies")
-                    .accessibilityValue(Text("You \(me.won), \(friend.name) \(friend.won)"))
+                    LeaderPodium(ranked: pair, size: .page, light: light)
+                        .padding(.top, 52)
+                        .padding(.bottom, Space.s5)
+                        .accessibilityElement()
+                        .accessibilityLabel("Trophies")
+                        .accessibilityValue(Text("You \(me.won), \(friend.name) \(friend.won)"))
                 } rest: {
                     lines(leaders, me: me, friend: friend)
                 }
@@ -111,7 +112,7 @@ struct BesideLine: Identifiable, Equatable {
     static func all(_ leaders: Leaders, me: Leaders.Person, friend: Leaders.Person) -> [BesideLine] {
         var lines: [BesideLine] = []
         if let mine = me.finished, let theirs = friend.finished {
-            lines.append(count("weeks", String(localized: "Weeks finished"), mine, theirs))
+            lines.append(count("weeks", String(localized: "Weeks with the plan finished"), mine, theirs))
         }
         if let mine = me.bests, let theirs = friend.bests {
             lines.append(count("bests", String(localized: "New bests"), mine, theirs))
@@ -122,7 +123,7 @@ struct BesideLine: Identifiable, Equatable {
             let isLevel = figure(mine) == figure(theirs)
             lines.append(
                 BesideLine(
-                    id: board.id, part: board.isCardio ? .cardio : .lifts, name: RecordText.name(board),
+                    id: board.id, part: board.isCardio ? .cardio : .lifts, name: RecordText.title(board),
                     exerciseID: board.kind == .lift || board.kind == .pullUps ? board.picture : nil,
                     mine: figure(mine), theirs: figure(theirs),
                     lead: isLevel ? .level : mine.place < theirs.place ? .me : .friend))
