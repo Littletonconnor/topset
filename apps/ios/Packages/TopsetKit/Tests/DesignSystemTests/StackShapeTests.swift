@@ -39,4 +39,12 @@ struct StackShapeTests {
         #expect(shape.tagHeight(over: lifts) + 8 < shape.pinTop(over: lifts))
         #expect(shape.tagHeight(over: lifts) - 8 > 66)
     }
+
+    @Test("a runner on a day that also lifts stays under the words at the top", arguments: 1...8)
+    func runner(lifts: Int) {
+        let peg = WeekStacks.Peg(letter: "M", lifts: lifts, isSolid: true, isToday: true, tag: "Upper", hasRun: true)
+        let shape = WeekStacks.shape(of: [peg], in: CGSize(width: 358, height: WeekStacks.height))
+        // The words end 57 points down, and the runner is 44 tall.
+        #expect(shape.runnerHeight(over: lifts) - 22 > 57)
+    }
 }

@@ -92,7 +92,7 @@ public struct WeekStacks: View {
 
     private var picture: some View {
         GeometryReader { proxy in
-            let shape = StackShape(size: proxy.size, weeks: pegs.count, planned: max(pegs.map(\.height).max() ?? 1, 1))
+            let shape = Self.shape(of: pegs, in: proxy.size)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     StackPainter(
@@ -118,6 +118,13 @@ public struct WeekStacks: View {
         .clipShape(.rect(cornerRadius: Radius.xl))
         // Its words say the same.
         .accessibilityHidden(true)
+    }
+
+    /// Shorter stacks where a runner stands on one, so the runner stays under the words at the top.
+    static func shape(of pegs: [Peg], in size: CGSize) -> StackShape {
+        StackShape(
+            size: size, weeks: pegs.count, planned: max(pegs.map(\.height).max() ?? 1, 1),
+            share: pegs.contains { $0.hasRun && $0.height > 0 } ? 0.31 : 0.38)
     }
 
     /// Each day's letter, and over its stack its workout and the run.
