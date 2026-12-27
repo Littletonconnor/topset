@@ -95,7 +95,7 @@ This builds the app and opens it in the iPhone Simulator with sample training. I
 | `pnpm gen`          | Rewrite the generated files after changing the schema or the tokens.    |
 | `pnpm format`       | Format all TypeScript, JSON, Markdown and Swift.                        |
 
-API tests need the local Postgres from `pnpm db:reset`. The iPhone app builds only on a Mac, so on other machines those steps print a skip line and macOS CI proves the change.
+API tests need the local Postgres from `pnpm db:reset`. Linux compiles and tests the iPhone app against stand-ins for Apple's frameworks. The steps that need Xcode print a skip line there, and macOS CI runs them.
 
 `pnpm install` turns on a pre-push hook that refuses any commit `pnpm verify` has not passed on.
 

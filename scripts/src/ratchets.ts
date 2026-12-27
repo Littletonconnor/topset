@@ -11,6 +11,8 @@ export interface Ratchets {
   readonly lintOverrides: number;
   /** Paths excused from a SwiftLint rule, in .swiftlint.yml files. Only goes down. */
   readonly swiftLintOverrides: number;
+  /** Places the app sorts, formats or searches while SwiftUI draws (swiftDrawing.ts). Only goes down. */
+  readonly drawingWork: number;
   /** Tests Vitest collects in each package. Only goes up. */
   readonly tests: Readonly<Record<string, number>>;
 }
@@ -26,10 +28,11 @@ export function parseRatchets(text: string): Ratchets {
     !isRecord(value) ||
     typeof value.lintOverrides !== "number" ||
     typeof value.swiftLintOverrides !== "number" ||
+    typeof value.drawingWork !== "number" ||
     !isRecord(value.tests)
   ) {
     throw new Error(
-      `${RATCHETS_FILE} must be {"lintOverrides": number, "swiftLintOverrides": number, "tests": {package: number}}.`,
+      `${RATCHETS_FILE} must be {"lintOverrides": number, "swiftLintOverrides": number, "drawingWork": number, "tests": {package: number}}.`,
     );
   }
   const tests = Object.entries(value.tests).flatMap(([pkg, count]) =>
@@ -38,6 +41,7 @@ export function parseRatchets(text: string): Ratchets {
   return {
     lintOverrides: value.lintOverrides,
     swiftLintOverrides: value.swiftLintOverrides,
+    drawingWork: value.drawingWork,
     tests: Object.fromEntries(tests),
   };
 }
@@ -119,7 +123,7 @@ export function checkTestCounts(recorded: Ratchets["tests"], current: Ratchets["
   });
 }
 
-export type Overrides = Pick<Ratchets, "lintOverrides" | "swiftLintOverrides">;
+export type Overrides = Omit<Ratchets, "tests">;
 
 /** The ratchets after a passing run: lint overrides at their new low, test counts at their new high. */
 export function tightened(recorded: Ratchets, overrides: Overrides, tests: Ratchets["tests"]): Ratchets {
@@ -130,6 +134,7 @@ export function tightened(recorded: Ratchets, overrides: Overrides, tests: Ratch
   return {
     lintOverrides: Math.min(recorded.lintOverrides, overrides.lintOverrides),
     swiftLintOverrides: Math.min(recorded.swiftLintOverrides, overrides.swiftLintOverrides),
+    drawingWork: Math.min(recorded.drawingWork, overrides.drawingWork),
     tests: merged,
   };
 }

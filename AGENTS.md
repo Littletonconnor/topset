@@ -21,8 +21,8 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   `packages/schema/src/routes.ts` or `packages/tokens/tokens.json`. Rewrites
   the generated files, the Swift API types, client and tokens included.
 - `pnpm format`: oxfmt and swift-format over the whole repo (120 columns).
-- `pnpm lint:swift` and `pnpm swift:test`: SwiftLint, and the tests of the
-  Swift targets that build on Linux. On Linux both run in the `swift` Docker
+- `pnpm lint:swift` and `pnpm swift:test`: SwiftLint, and the whole app compiled
+  and tested on Linux with stand-ins for Apple's frameworks (`apps/ios/StandIns/README.md`). Both use the `swift` Docker
   image named by `.swift-version`; `verify` runs them.
 - `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
   the API on port 8787. API tests need that Postgres running.
@@ -52,8 +52,8 @@ A change is finished when `pnpm verify` passes from the repo root with no
 errors and no warnings. A push needs a passing `pnpm verify` on exactly the
 content pushed: the pre-push hook that `pnpm install` turns on refuses
 anything else, so edit nothing (not even `pnpm format`) between verify and
-the push. Never pass `--no-verify` to git. A Swift change is proven only on a Mac or in macOS
-CI; say so when you could not run it. A pull request that the iOS workflow runs on merges only once
+the push. Never pass `--no-verify` to git. Linux compiles and tests all the Swift; how a screen looks
+and what Apple's frameworks do is proven only on a Mac or in macOS CI, so say so when a change rests on it. A pull request that the iOS workflow runs on merges only once
 its `build-and-test` job has passed on the pull request's latest commit; the other checks don't hold
 up a merge.
 

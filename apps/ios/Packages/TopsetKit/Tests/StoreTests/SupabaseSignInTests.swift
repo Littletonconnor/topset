@@ -57,6 +57,10 @@ struct SupabaseSignInTests {
         "user":{"id":"8d1b2f6a-3c4e-4f5a-9b7c-1d2e3f4a5b6c","email":"dana@example.com"}}
         """
 
+    /// An address that never answers: signing in starts a sync, and a test must not reach the real server.
+    static let backend = Backend(
+        api: "https://api.invalid", auth: "https://auth.invalid/auth/v1", publishableKey: "sb_publishable_test")
+
     let sync: SyncService
     let vault = MemoryVault()
 
@@ -67,7 +71,7 @@ struct SupabaseSignInTests {
     }
 
     func signIn(_ transport: any HTTPTransport) throws -> SupabaseSignIn {
-        let backend = try #require(Backend.production)
+        let backend = try #require(Self.backend)
         return SupabaseSignIn(backend: backend, sync: sync, vault: vault, transport: transport)
     }
 

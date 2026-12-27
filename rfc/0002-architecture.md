@@ -72,7 +72,7 @@ From the bottom up:
 - **`AppFeature`**: tabs, navigation, deep links and the list of every screen. Imports the features and `Health`.
 - **Entry points**: the app target and the widget extension in the Xcode project. They contain only the `@main` type and assets, and import `AppFeature` or the targets a widget needs.
 
-`Contracts` and `Training` are kept free of Apple-only frameworks on purpose: they are the targets a cloud agent on Linux can build and test, so the more logic lives there, the more of a Swift change is proven without a Mac.
+`Contracts` and `Training` are kept free of Apple-only frameworks on purpose: a cloud agent on Linux tests them as they run on a phone, while the other targets compile there against stand-ins for Apple's frameworks (`apps/ios/StandIns`). The more logic lives here, the more of a Swift change is fully proven without a Mac.
 
 #### API: folders under `apps/api/src`
 

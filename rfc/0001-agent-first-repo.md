@@ -26,12 +26,12 @@ Benchmarks of code generation consistently score JavaScript and TypeScript among
 
 ### Two toolchains, two machines
 
-TypeScript builds and tests anywhere. The iPhone app builds only on a Mac with Xcode, and cloud agents run on Linux. A rule that is only checked on a Mac is not checked for a change a cloud agent makes, unless continuous integration (CI) runs it. The definition of done has to name one command that means the same thing wherever it runs, and say which of its steps a Mac must finish.
+TypeScript builds and tests anywhere. The iPhone app ships only from a Mac with Xcode, and cloud agents run on Linux. A rule that is only checked on a Mac is not checked for a change a cloud agent makes, unless continuous integration (CI) runs it. The definition of done has to name one command that means the same thing wherever it runs, and say which of its steps a Mac must finish.
 
 ## Goals
 
 1. **Mistakes fail before review.** Every convention is enforced by a check at the lowest layer of the pyramid that can express it, in both languages. Only judgment calls are left to prose.
-2. **One command defines done.** A change is finished when `pnpm verify` passes with no errors and no warnings. On Linux it runs every TypeScript step and the Swift targets that build on Linux; on a Mac or in macOS CI it also builds and tests the app. A pull request merges only when both are green.
+2. **One command defines done.** A change is finished when `pnpm verify` passes with no errors and no warnings. On Linux it runs every TypeScript step and compiles and tests the whole app against stand-ins for Apple's frameworks; on a Mac or in macOS CI it also builds and tests the app. A pull request merges only when both are green.
 3. **Feedback arrives during the edit.** Checks report on an edited file within seconds, so a mistake is fixed in the same step that made it.
 4. **Checks cannot be switched off from the code.** There are no disable comments in either language, no TypeScript `@ts-` directives or assertions other than `as const`, and no Swift force operators or unchecked concurrency escapes. Every exception is a named override in one config file.
 5. **Repeated mistakes stop repeating.** A mistake corrected twice gets a check that fails on it, so the prose layer shrinks over time.
@@ -100,7 +100,7 @@ Two further decisions cut across every layer and get their own RFCs. [RFC 0008: 
 - **A `pre-push` hook compares.** It refuses a branch whose tip does not have the recorded tree, and says to run `pnpm verify`. `pnpm install` turns it on in every clone by pointing git's `core.hooksPath` at `scripts/hooks` [[15]](#sources). It is a git hook, not an agent hook, so it holds for every person and tool that pushes.
 - **Every step runs.** `verify` carries on after a failure, in the root steps and across packages (Turborepo's `--continue=always` [[16]](#sources)), and ends with one line per step, so one run shows all the work left.
 
-`git push --no-verify` skips the hook and is not used. CI runs `verify` again as the check of record. A run on Linux still proves only the Swift targets that build there.
+`git push --no-verify` skips the hook and is not used. CI runs `verify` again as the check of record. A run on Linux compiles all the Swift but not against Apple's own frameworks, so macOS CI still proves how the app looks and behaves.
 
 ## Research
 
@@ -145,4 +145,4 @@ Source 11 was read through its abstract and project page; its benchmark is small
 
 - **Strict rules add friction to small changes.** Mitigated by error messages that state the fix.
 - **False positives erode trust in checks.** Mature programs disable checks above 10% effective false positives [4]. A rule that misfires gets a narrower selector or a named override in the same change.
-- **The Mac is a bottleneck.** Some checks cannot run on Linux. A cloud agent's Swift change is proven only when macOS CI finishes. If that feedback is too slow to be useful, the fix is to move more code into targets that build on Linux, not to weaken the check.
+- **The Mac is a bottleneck.** Some checks cannot run on Linux. `apps/ios/StandIns` declares the Apple APIs the app uses, so Linux compiles every target and runs most tests, and a cloud agent learns of most mistakes before pushing. Pictures, SwiftData on disk and the Xcode project still wait for macOS CI.

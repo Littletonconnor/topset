@@ -139,7 +139,7 @@ Sources 3 and 13 are self-reported by the teams involved. Source 14 was read thr
 
 ## Tradeoffs and risks
 
-- **Swift tests for `Store` and the features need a Mac.** SwiftData is Apple-only, so those tests run in macOS CI for a cloud agent's change. Keeping logic in `Training` and `Contracts` keeps most of it testable on Linux.
+- **Swift tests for `Store` and the features run twice.** On Linux they use stand-ins for Apple's frameworks, with SwiftData in memory, so a cloud agent sees most failures before pushing. macOS CI runs them against the real ones, along with the few that `apps/ios/StandIns/mac-only-tests.txt` lists.
 - **Shared fixtures make a math change a two-language change.** That is deliberate: the app and the server must agree.
 - **UI tests are slow and the flakiest layer.** They are kept to the sweep and a handful of journeys, and anything they could check lower is checked lower.
 

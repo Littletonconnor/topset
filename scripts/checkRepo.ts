@@ -7,6 +7,7 @@ import { checkAgents } from "./src/agents.ts";
 import { checkChangedWords } from "./src/changedWords.ts";
 import { commandChecker } from "./src/commands.ts";
 import { checkDeployWatch } from "./src/deployWatch.ts";
+import { MAC_ONLY_TESTS, checkMacOnlyTests, parseMacOnlyTests } from "./src/linuxKit.ts";
 import { checkDisableComments } from "./src/disableComments.ts";
 import {
   PACKAGE_SWIFT,
@@ -51,9 +52,11 @@ import { checkSwiftDiagnostics } from "./src/swiftDiagnostics.ts";
 import { checkSwiftImports } from "./src/swiftImports.ts";
 import { checkSwiftSettings } from "./src/swiftSettings.ts";
 import { readSources } from "./src/swiftSource.ts";
+import { checkDrawingWork, findDrawingWork } from "./src/swiftDrawing.ts";
 import { checkSwiftExclusive } from "./src/swiftExclusive.ts";
 import { checkSwiftLinks } from "./src/swiftLinks.ts";
 import { checkSwiftHidden } from "./src/swiftHidden.ts";
+import { checkStoredCodables } from "./src/swiftStored.ts";
 import { checkSwiftStyles } from "./src/swiftStyles.ts";
 import { checkSwiftSwitches } from "./src/swiftSwitches.ts";
 import { checkSwiftUnknown } from "./src/swiftUnknown.ts";
@@ -68,6 +71,8 @@ const targets = repo.exists(PACKAGE_SWIFT) ? parsePackageSwift(repo.read(PACKAGE
 
 const swiftSources = readSources(repo.files, repo.read);
 
+const drawing = findDrawingWork(swiftSources);
+
 const ratchetsPath = `${root}${RATCHETS_FILE}`;
 const ratchets = parseRatchets(readFileSync(ratchetsPath, "utf8"));
 const overrides = {
@@ -75,8 +80,13 @@ const overrides = {
   swiftLintOverrides: countSwiftLintOverrides(
     repo.files.filter((file) => file.endsWith(".swiftlint.yml")).map((file) => repo.read(file)),
   ),
+  drawingWork: drawing.length,
 };
-if (overrides.lintOverrides < ratchets.lintOverrides || overrides.swiftLintOverrides < ratchets.swiftLintOverrides) {
+if (
+  overrides.lintOverrides < ratchets.lintOverrides ||
+  overrides.swiftLintOverrides < ratchets.swiftLintOverrides ||
+  overrides.drawingWork < ratchets.drawingWork
+) {
   writeFileSync(ratchetsPath, `${JSON.stringify(tightened(ratchets, overrides, {}), null, 2)}\n`);
 }
 const rootManifest: unknown = JSON.parse(repo.read("package.json"));
@@ -130,6 +140,9 @@ process.exitCode = report("check:repo", [
   ...checkSwiftExclusive(swiftSources),
   ...checkSwiftLinks(swiftSources),
   ...checkSwiftUnknown(swiftSources),
+  ...checkDrawingWork(ratchets.drawingWork, drawing, wordChange.changed),
+  ...checkStoredCodables(swiftSources),
+  ...checkMacOnlyTests(parseMacOnlyTests(repo.read(MAC_ONLY_TESTS)), repo.files, repo.read),
   ...checkChangedWords(repo.files, repo.read, wordChange),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),

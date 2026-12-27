@@ -42,6 +42,8 @@ const SWIFT_HOMES = [
   // The generated API types and their test, which only Linux builds (apps/ios/scripts/linux.sh).
   "apps/ios/Packages/APITypes/Sources/",
   "apps/ios/Packages/APITypes/Tests/",
+  // Apple's frameworks as Linux sees them, so the whole app compiles there (scripts/src/linuxKit.ts).
+  "apps/ios/StandIns/Sources/",
 ];
 
 function topLevel(file: string): string | null {
@@ -121,7 +123,7 @@ function swiftHome(file: string): string | null {
   if (SWIFT_HOMES.some((home) => file.startsWith(home))) {
     return null;
   }
-  return "Swift lives in TopsetKit's Sources/ or Tests/, or in an Xcode target folder. scripts/openapi/Package.swift pins the API generator.";
+  return "Swift lives in TopsetKit's Sources/ or Tests/, or in an Xcode target folder. StandIns/ declares Apple's frameworks for Linux, and scripts/openapi/Package.swift pins the API generator.";
 }
 
 function homeFor(file: string, all: ReadonlySet<string>): string | null {

@@ -172,20 +172,20 @@ struct DiagnosticsTests {
     }
 
     @Test("a note costs well under a millisecond, so the 50 ms log-a-set path can afford one")
-    func noteCost() {
-        let received = Received()
-        Diagnostics.install(
-            Diagnostics.Sink(issue: { _ in }, note: { note in received.notes.withLock { $0.append(note) } }))
+    func noteCost() throws {
+        let received = Received.installed()
         defer { Diagnostics.install(nil) }
 
-        let count = 1_000
-        let elapsed = ContinuousClock().measure {
-            for _ in 0..<count {
-                Diagnostics.note("set logged", area: "workout", ["via": .name("row"), "rest_seconds": 120])
+        let runs = (0..<5).map { _ in
+            ContinuousClock().measure {
+                for _ in 0..<1_000 {
+                    Diagnostics.note("set logged", area: "workout", ["via": .name("row"), "rest_seconds": 120])
+                }
             }
         }
-        #expect(received.notes.withLock { $0.count } == count)
-        #expect(elapsed / count < .microseconds(100), "a note took \(elapsed / count)")
+        #expect(received.notes.withLock { $0.count } == 5_000)
+        let fastest = try #require(runs.min()) / 1_000
+        #expect(fastest < .microseconds(100), "a note took \(fastest)")
     }
 }
 

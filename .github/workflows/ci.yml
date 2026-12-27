@@ -3,9 +3,10 @@ name: CI
 # Runs `pnpm verify`, the repository's definition of done, on every pull
 # request and on every push to main, as two jobs side by side: the TypeScript
 # packages against Postgres, and the Swift checks that run on Linux (format,
-# SwiftLint, the generated Swift API files and the Linux-safe targets' tests)
-# in the `swift` Docker image. Together they run every step of `pnpm verify`;
-# the iOS app itself builds in the macOS workflow (ios.yml).
+# SwiftLint, the generated Swift API files, and the whole iPhone app compiled
+# and tested against stand-ins for Apple's frameworks) in the `swift` Docker
+# image. Together they run every step of `pnpm verify`; the macOS workflow
+# (ios.yml) builds the app with Apple's own frameworks.
 
 on:
   pull_request:
@@ -95,7 +96,7 @@ jobs:
 
   swift:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
 
@@ -121,16 +122,25 @@ jobs:
           path: scripts/openapi/.build
           key: openapi-generator-${{ runner.os }}-${{ hashFiles('scripts/openapi/Package.resolved', '.swift-version') }}
 
-      # scripts/linux.sh's build folder, so unchanged targets and their dependencies are not compiled again.
-      - uses: actions/cache@v6
+      # The package linux.sh writes and builds, sources included: their dates tell Swift which files it
+      # already compiled. Main saves it and pull requests only read it, because at some 3 GB before
+      # packing, a copy per pull request would push every other cache out of GitHub's 10 GB.
+      - uses: actions/cache/restore@v6
         with:
-          path: apps/ios/build/linux/.build
-          key: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-${{ github.sha }}
-          restore-keys: swift-linux-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-
+          path: apps/ios/build/kit
+          key: swift-kit-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-${{ github.sha }}
+          restore-keys: swift-kit-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-
 
       - run: pnpm install --frozen-lockfile
 
       - run: node scripts/swift.ts format:check
 
-      # SwiftLint, the generated Swift API types, and the Linux-safe targets' tests; the Xcode steps skip on Linux.
+      # SwiftLint, the generated Swift API types, then the whole app compiled and tested against stand-ins
+      # for Apple's frameworks (apps/ios/StandIns/README.md); the Xcode steps skip on Linux.
       - run: pnpm --filter @topset/ios verify
+
+      - uses: actions/cache/save@v6
+        if: github.ref == 'refs/heads/main'
+        with:
+          path: apps/ios/build/kit
+          key: swift-kit-${{ hashFiles('.swift-version', 'apps/ios/scripts/linux.sh') }}-${{ github.sha }}

@@ -14,6 +14,8 @@ excluded:
   - apps/ios/Packages/TopsetKit/.build
   - "apps/ios/Packages/TopsetKit/Sources/*/Generated"
   - "apps/ios/Packages/APITypes/Sources/*/Generated"
+  # Apple's own names and shapes, which break rules about ours.
+  - apps/ios/StandIns
 
 only_rules:
   # Escape hatches the compiler accepts.
@@ -131,6 +133,13 @@ custom_rules:
     included:
       - "apps/ios/Packages/TopsetKit/Tests/"
     message: "DemoSeed lives on the main actor, and only a Mac says that this suite doesn't. Write @MainActor above @Suite."
+    severity: error
+  speed_by_fastest:
+    name: "Speed test on one run"
+    regex: "#expect\\((?!fastest|try #require\\((?:\\w+\\.min\\(\\)|fastest)\\))[^<\\n]*<=? \\.(milli|micro)seconds\\("
+    included:
+      - "apps/ios/Packages/TopsetKit/Tests/"
+    message: "A shared Mac pauses a test at any time, so one run, a median or the slowest fails for no reason. Time it at least five times and compare the fastest: let fastest = try #require(times.min())."
     severity: error
   raw_animation:
     name: "Animation outside the motion tokens"

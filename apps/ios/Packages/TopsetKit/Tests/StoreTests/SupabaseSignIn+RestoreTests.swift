@@ -28,7 +28,7 @@ struct SupabaseSignInRestoreTests {
     }
 
     func signIn(_ transport: any HTTPTransport) throws -> SupabaseSignIn {
-        let backend = try #require(Backend.production)
+        let backend = try #require(SupabaseSignInTests.backend)
         return SupabaseSignIn(backend: backend, sync: sync, vault: vault, transport: transport)
     }
 

@@ -62,21 +62,30 @@ test("a package's test count may rise, never fall", () => {
 });
 
 test("tightening keeps the lowest override count and the highest test counts", () => {
-  const recorded = { lintOverrides: 4, swiftLintOverrides: 2, tests: { "@topset/a": 10, "@topset/b": 5 } };
-  const lower = { lintOverrides: 3, swiftLintOverrides: 1 };
+  const recorded = {
+    lintOverrides: 4,
+    swiftLintOverrides: 2,
+    drawingWork: 5,
+    tests: { "@topset/a": 10, "@topset/b": 5 },
+  };
+  const lower = { lintOverrides: 3, swiftLintOverrides: 1, drawingWork: 5 };
   expect(tightened(recorded, lower, { "@topset/a": 12, "@topset/b": 5, "@topset/c": 1 })).toEqual({
     lintOverrides: 3,
     swiftLintOverrides: 1,
+    drawingWork: 5,
     tests: { "@topset/a": 12, "@topset/b": 5, "@topset/c": 1 },
   });
-  const higher = tightened(recorded, { lintOverrides: 6, swiftLintOverrides: 5 }, { "@topset/a": 8 });
+  const higher = tightened(recorded, { lintOverrides: 6, swiftLintOverrides: 5, drawingWork: 5 }, { "@topset/a": 8 });
   expect([higher.lintOverrides, higher.swiftLintOverrides]).toEqual([4, 2]);
 });
 
 test("parses the ratchets file and refuses any other shape", () => {
-  expect(parseRatchets('{"lintOverrides": 2, "swiftLintOverrides": 1, "tests": {"@topset/a": 3}}')).toEqual({
+  expect(
+    parseRatchets('{"lintOverrides": 2, "swiftLintOverrides": 1, "drawingWork": 5, "tests": {"@topset/a": 3}}'),
+  ).toEqual({
     lintOverrides: 2,
     swiftLintOverrides: 1,
+    drawingWork: 5,
     tests: { "@topset/a": 3 },
   });
   expect(() => parseRatchets('{"tests": {}}')).toThrow("scripts/ratchets.json must be");
