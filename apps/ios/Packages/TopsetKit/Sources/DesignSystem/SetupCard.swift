@@ -69,6 +69,7 @@ public struct SetupCard<Picture: View>: View {
         Button(action: onHide) {
             Image(systemName: "xmark")
                 .font(.system(size: 12, weight: .bold))
+                .inFixedShape()
                 .foregroundStyle(TrailLight.day.ink)
                 .frame(width: 30, height: 30)
                 .background(.white.opacity(0.62), in: .circle)
