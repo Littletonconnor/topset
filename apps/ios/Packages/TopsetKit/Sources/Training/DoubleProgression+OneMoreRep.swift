@@ -2,11 +2,10 @@
 // 7, 6, 6, then 7, 7, 6.
 
 extension DoubleProgression {
-    /// The set to add a rep to, from 0: the first one behind the best, else set 1.
+    /// The set to add a rep to, from 0: the first of those with the fewest, so 18, 15, 14 brings up set 3.
     static func setToGrow(_ sets: [SetInput]) -> Int {
         let reps = repsOf(sets)
-        let best = reps.max() ?? 0
-        return reps.firstIndex { $0 < best } ?? 0
+        return reps.min().flatMap { reps.firstIndex(of: $0) } ?? 0
     }
 
     /// A lift done for reps alone, or one whose next load is a big step.

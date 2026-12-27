@@ -6,14 +6,10 @@ import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
 import { clip } from "./voice.ts";
 
-/** The set to add a rep to, from 0: the first one behind the best, else set 1. */
+/** The set to add a rep to, from 0: the first of those with the fewest, so 18, 15, 14 brings up set 3. */
 export function setToGrow(sets: readonly SetInput[]): number {
   const reps = repsOf(sets);
-  const best = Math.max(...reps);
-  return Math.max(
-    0,
-    reps.findIndex((r) => r < best),
-  );
+  return reps.indexOf(Math.min(...reps));
 }
 
 /** A lift done for reps alone, or one whose next load is a big step. */
