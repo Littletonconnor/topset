@@ -117,5 +117,86 @@ struct AppTabs: View {
         .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)
         .readsHealth(through: health)
+        .onAppear {
+            PerfProbe.mark("home_ready")
+            var watch = Stopwatch()
+            // A workout left running when the app was closed opens again.
+            workout = WorkoutLog(context: context).workoutToResume()
+            if workout == nil { WorkoutActivity.end() }
+            let resumeMs = watch.lap()
+            if workout != nil {
+                Diagnostics.timing("workout resumed", area: "workout", Wait(ms: resumeMs, budget: Budget.openWorkout))
+            }
+            sync.schedule()
+            WidgetRefresh.start(in: context)
+            openTour()
+            // Runs with the first frame; both hangs seen on a phone came within a second or two of it.
+            Diagnostics.note(
+                "tabs opened", area: "launch",
+                ["resume_ms": .double(resumeMs), "total_ms": .double(watch.total)])
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            switch phase {
+            case .active:
+                closeForgotten()
+                freshenNow()
+                WorkoutActivity.clearRestOver()
+                runs.reopen()
+                // After the first frame: it reads the database, and launch must not wait for it.
+                Task { await catchUpProgram() }
+                Task { await bringInShared() }
+                Task { await refreshHealth() }
+            case .background:
+                WidgetRefresh.start(in: context)
+                // Never at launch: reminders only need to be right once the app is out of sight.
+                WorkoutReminders.update(in: context)
+                WeeklySummary.schedule(in: context)
+                BackgroundSync.flush(sync)
+            default: break
+            }
+        }
+        .task(id: scenePhase) {
+            // Back in the app: read what the AI sent meanwhile, then keep reading while it's open.
+            if scenePhase == .active { await sync.keepFresh() }
+        }
+        .task(id: selection) { await readRunHealth() }
+        .task {
+            // Open past midnight, the tabs turn to the new day.
+            for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged) { freshenNow() }
+        }
+        .onOpenURL { url in openURL(url) }
+        // At once too: Start workout can set it before the tabs are on screen.
+        .onChange(of: notifications?.link, initial: true) {
+            guard let link = notifications?.link else { return }
+            notifications?.link = nil
+            open(link)
+        }
+        .onChange(of: workout?.id) {
+            if workout != nil {
+                minimized = nil
+                WorkoutReminders.dropLater()
+            } else {
+                workoutClosed()
+                freshenNow()
+            }
+            bringInPending()
+        }
+        .onChange(of: minimized?.status) { dropFinishedElsewhere() }
+        .onChange(of: sheet) { bringInPending() }
+        .onChange(of: runs.cameBack, initial: true) { openReturnedRun() }
+        .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
+        .onChange(of: watch?.finishes) { putWorkoutAway() }
+        .onDisappear { liveSession.end() }
+        .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
+    }
+
+    private var addFriendsLink: AddFriendsLink {
+        AddFriendsLink { AnyView(AddFriendsSheet(sync: sync) { sheet = .signIn }) }
+    }
+
+    var accessoryBar: WorkoutAccessoryBar {
+        WorkoutAccessoryBar(
+            workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
+            onOpenRun: { runShown = true })
     }
 }
