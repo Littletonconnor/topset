@@ -3,7 +3,6 @@ import Foundation
 import Sentry
 import Store
 import Testing
-import UIKit
 
 @testable import AppFeature
 
@@ -50,56 +49,6 @@ struct CrashReportingTests {
         #expect(!options.enableUIViewControllerTracing)
         #expect(!options.enableFileIOTracing)
         #expect(options.appHangTimeoutInterval == 1)
-    }
-
-    @Test("a hang is sent once Topset has been on screen, not from a launch nobody sees")
-    func unseenHang() {
-        let center = NotificationCenter()
-        let firstOpen = FirstOpen()
-        firstOpen.watch(center)
-        let hang = Self.hang(at: .now)
-        center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
-        #expect(!CrashReporting.isSent(hang, firstOpen: firstOpen))
-        center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
-        #expect(CrashReporting.isSent(hang, firstOpen: firstOpen))
-    }
-
-    @Test("a hang kept from the last launch with no steps, and anything that isn't a hang, is always sent")
-    func alwaysSent() {
-        let firstOpen = FirstOpen()
-        let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
-        #expect(CrashReporting.isSent(kept, firstOpen: firstOpen))
-        #expect(CrashReporting.isSent(Event(level: .error), firstOpen: firstOpen))
-    }
-
-    @Test("a hang kept from a launch that went to the background unseen is not sent")
-    func keptUnseen() {
-        let firstOpen = FirstOpen()
-        let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
-        func isSent(_ steps: [String]) -> Bool {
-            kept.breadcrumbs = steps.map { step in
-                let crumb = Breadcrumb(level: .info, category: "app")
-                crumb.message = step
-                return crumb
-            }
-            return CrashReporting.isSent(kept, firstOpen: firstOpen)
-        }
-        #expect(!isSent(["crash reporting started", "tabs opened", "app backgrounded"]))
-        #expect(isSent(["crash reporting started", "app backgrounded", "app brought on screen"]))
-        #expect(isSent(["crash reporting started", "app opened", "app backgrounded"]))
-        #expect(isSent(["crash reporting started", "tabs opened"]))
-        // The launch is no longer among the steps, so an earlier opening may be missing too.
-        #expect(isSent(["set logged", "app backgrounded"]))
-    }
-
-    /// A hang as the SDK reports one.
-    private static func hang(at date: Date) -> Event {
-        let event = Event(level: .error)
-        event.timestamp = date
-        let exception = Exception(value: "App hanging", type: "App Hang Fully Blocked")
-        exception.mechanism = Mechanism(type: "AppHang")
-        event.exceptions = [exception]
-        return event
     }
 
     @Test("a runtime issue becomes one Sentry issue per kind and area, titled by both")

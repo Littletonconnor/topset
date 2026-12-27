@@ -58,20 +58,23 @@ public final class OutboxEntry {
         /// Record id: the program's id.
         case leaveProgram = "leave_program"
 
-        /// Sends go in this order, oldest first within each: an exercise before
+        /// Sends go in this order, oldest first within each: the profile before
+        /// everything, because the server keeps every other record under it and a
+        /// new lifter's gym is saved in the same moment; an exercise before
         /// the program naming it, and a decision before the program upload that
         /// carries the version it wrote, so the server writes it under the
         /// phone's id instead of seeing a stranger.
         var order: Int {
             switch self {
-            case .putExercise, .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
+            case .putProfile: 0
+            case .putExercise, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
                 .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression, .putFriendSharing,
                 .removeFriend, .blockFriend, .reportFriend, .declineChallenge,
                 .pauseChallenge, .leaveChallenge, .playChallenge, .putPhoto, .deletePhoto:
-                0
-            case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 1
-            case .putProgram, .deleteProgram, .deleteExercise: 2
-            case .putProgramLink, .joinProgram, .leaveProgram: 3
+                1
+            case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 2
+            case .putProgram, .deleteProgram, .deleteExercise: 3
+            case .putProgramLink, .joinProgram, .leaveProgram: 4
             }
         }
     }

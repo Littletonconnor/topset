@@ -9,23 +9,21 @@ import { addAiNote } from "../src/services/addNote.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { proposeSessionAdjustment } from "../src/services/proposeAdjustment.ts";
 import { connectAi } from "./aiConnection.ts";
+import { SEED_NOW } from "./database.ts";
 import type { SweepContext } from "./sweepCases.ts";
 
 const write = () => ({ reason: "Sweep: every endpoint answers", idempotency_key: randomBytes(8).toString("hex") });
 
-const DAY_MS = 86_400_000;
-
-/** A pending session adjustment for the next day, drafted by a new connection. The tests run in any order, and the
- * minutes they pass can carry the clock over midnight. */
+/** A pending session adjustment for today's planned day, drafted by a new connection. */
 export async function pendingAdjustment(ctx: SweepContext): Promise<ProposalID> {
   const caller = await connectAi(ctx.deps, ctx.athleteId);
   const input = ProposeSessionAdjustmentInput.parse({
-    date: new Date(ctx.deps.now().getTime() + DAY_MS).toISOString().slice(0, 10),
-    day_key: "lower-a",
+    date: "2026-12-15",
     changes: [{ op: "scale_load", pct: -10 }],
     ...write(),
   });
-  const out = await proposeSessionAdjustment(ctx.deps, caller, input);
+  // Drafted at the seed's own time: a sweep that runs long moves its clock past the day.
+  const out = await proposeSessionAdjustment({ ...ctx.deps, now: () => SEED_NOW }, caller, input);
   if (isFailure(out)) {
     throw new Error(`Sweep setup could not draft an adjustment: ${out.error.message}`);
   }

@@ -4,6 +4,7 @@ import Foundation
 import SwiftData
 import Synchronization
 import Testing
+import Training
 
 @testable import Store
 
@@ -45,6 +46,27 @@ private final class RecordingTransport: HTTPTransport {
 }
 
 extension SyncEngineTests {
+    @Test("a new lifter's profile goes before the gym and settings saved with it, whichever was queued first")
+    func profileFirst() async throws {
+        let context = container.mainContext
+        let athlete = Profile(context: context).create(
+            name: "Sam", account: .none, goal: .strength, experience: .new)
+        for entry in try context.fetch(FetchDescriptor<OutboxEntry>()) { context.delete(entry) }
+        try context.save()
+        let gym = try #require(athlete.gyms.first)
+        let preferences = try #require(athlete.preferences)
+        Outbox.enqueue(.putGym, recordID: gym.id, in: context)
+        Outbox.enqueue(.putSettings, recordID: preferences.id, in: context)
+        Outbox.enqueue(.putProfile, recordID: athlete.id, in: context)
+        try context.save()
+
+        let transport = RecordingTransport()
+        let api = TopsetAPI(baseURL: URL(filePath: "/"), token: "dev", transport: transport)
+        _ = await SyncEngine(modelContainer: container).drain(using: api, athleteID: AthleteID())
+        #expect(transport.sent.count == 3)
+        #expect(transport.sent.first == "PUT v1/me")
+    }
+
     @Test("an exercise goes before the decision, and the decision before the program it changed")
     func order() async throws {
         let context = container.mainContext

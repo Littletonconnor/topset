@@ -5,6 +5,7 @@
 import { Hono } from "hono";
 import type { Context } from "hono";
 import { pingDatabase } from "../services/health.ts";
+import { isMissingProfile } from "../services/missingProfile.ts";
 import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -50,6 +51,11 @@ export function createHttpApp(options: HttpOptions) {
   app.use(requestLog(logger));
 
   app.onError((err, c) => {
+    if (isMissingProfile(err)) {
+      // The profile is on its way from the same phone, and a 5xx is what every app build sends again soon.
+      logger.log("warn", "write before profile", { method: c.req.method, route: routeOf(c) });
+      return c.json({ error: "profile_missing", message: "Send the profile first, then this again." }, 503);
+    }
     logger.log("error", "unhandled", { method: c.req.method, route: routeOf(c), err });
     return c.json({ error: "internal", message: "Something went wrong on Topset's side." }, 500);
   });
