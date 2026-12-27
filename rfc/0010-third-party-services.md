@@ -80,6 +80,8 @@ Supabase offers three ways in: a direct connection, which is IPv6 only unless th
 
 The API is a long-running container, so it keeps a small pool of its own (the Postgres driver's pool, a handful of connections) and connects through the session-mode pooler. Session mode works over IPv4 from any host and keeps prepared statements, which the query layer uses. Transaction mode is for serverless functions that open a connection per request, which this API does not do.
 
+Every connection to the hosted database is encrypted. The driver sends queries and rows in the clear unless told otherwise, so `apps/api/src/db/encryption.ts` requires TLS for any database that is not on the same machine, and a connection the server will not encrypt fails. It does not check the server's certificate; that would need Supabase's certificate kept in the repository.
+
 ### 3. Isolation lives in the service layer, and the data API is shut
 
 Every table has an `athlete_id` column, and every service function takes the signed-in athlete as its first argument and filters by it ([RFC 0002](0002-architecture.md): only `services/` touches `db/`). Because one service layer serves both the app's routes and the MCP tools, one rule covers both.
