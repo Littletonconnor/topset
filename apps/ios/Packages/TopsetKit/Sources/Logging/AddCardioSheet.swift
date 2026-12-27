@@ -22,7 +22,7 @@ public struct AddCardioSheet: View {
     @State private var kind: CardioActivity
     @State private var picking = false
     @State private var distanceText = ""
-    /// The time as the field shows it, "42:10".
+    /// The time's digits as typed, "4210".
     @State private var timeTyped = ""
     @State private var heartRateText = ""
     @State private var effort: String?
@@ -180,20 +180,12 @@ extension AddCardioSheet {
 
     private var timeRow: some View {
         LabeledContent {
-            TextField("Time", text: $timeTyped, prompt: Text(verbatim: "0:00"))
-                .keyboardType(.numberPad)
-                .multilineTextAlignment(.trailing)
-                .monospacedDigit()
-                .focused($focus, equals: .time)
-                // Digits fill m:ss from the right, the way the set keypad takes a time. Put back after
-                // each key: a binding that rewrites what was typed leaves the field showing "4210".
-                .onChange(of: timeTyped) { _, typed in
-                    let text = TimeDigits.text(TimeDigits.typed(typed))
-                    if text != typed { timeTyped = text }
-                }
+            TimeField(typed: $timeTyped).focused($focus, equals: .time)
         } label: {
             Text("Time")
         }
+        .contentShape(.rect)
+        .onTapGesture { focus = .time }
     }
 
     private var heartRateRow: some View {

@@ -42,6 +42,7 @@
 #                                  pictures, words and logs go to build/month.
 #                                  Needs Node, pnpm install and a Postgres
 #                                  named by TEST_DATABASE_ADMIN_URL
+#                                  (month.yml plays it on Sunday nights)
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -853,6 +854,16 @@ PY
     ui_tests LiveMonthTests month || status=$?
     kill "$server" 2>/dev/null || true
     print_month "$folder"
+    # The run's page on GitHub opens with what went wrong, in plain words.
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+      if grep -q '^PROBLEM' "$folder/month.log"; then
+        sed -n 's/^PROBLEM /- /p' "$folder/month.log" >>"$GITHUB_STEP_SUMMARY"
+      elif [[ $status -eq 0 ]]; then
+        echo "Four weeks played and nothing went wrong." >>"$GITHUB_STEP_SUMMARY"
+      else
+        echo "The month never got going. The log says why." >>"$GITHUB_STEP_SUMMARY"
+      fi
+    fi
     exit $status
     ;;
   flows)

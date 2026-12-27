@@ -38,6 +38,14 @@ struct MonthScreen {
         nodes = found
     }
 
+    /// All of it as text, to tell whether anything changed.
+    var picture: String {
+        nodes.map { node in
+            "\(node.label)|\(node.value)|\(Int(node.frame.minX)),\(Int(node.frame.minY))|\(node.isSelected)|\(node.isEnabled)"
+        }
+        .joined(separator: "\n")
+    }
+
     var words: String { nodes.filter { $0.kind == .staticText }.map(\.label).joined(separator: "|") }
 
     private static let controls: Set<XCUIElement.ElementType> = [
@@ -77,8 +85,10 @@ struct MonthScreen {
     /// The keypad's own Log, beside the key that hides it. Not there until there is something to log.
     var keypadLog: Node? {
         guard let hide = button("Hide keypad") else { return nil }
+        // Left of Hide: a set's own check can lie at the same height, under the keypad.
         return nodes.last {
             $0.kind == .button && $0.isEnabled && $0.label.hasPrefix("Log") && abs($0.point.y - hide.point.y) < 12
+                && $0.frame.maxX <= hide.frame.minX
         }
     }
 

@@ -11,6 +11,9 @@ struct StackPainter {
     let isAhead: Bool
     /// Stacks still to come, whose plates show faintly.
     var ahead: Set<Int> = []
+    /// Words stand over the stacks: each pin ends at its own plates, and the sun sits low at the right,
+    /// so neither is behind a word.
+    var hasWords = false
     /// Plates at the top of a stack that weren't there before, by stack: gold, as any new best is.
     var added: [Int: Int] = [:]
     /// Plates taken off the top of a stack, by stack: only their outline is left.
@@ -46,6 +49,11 @@ struct StackPainter {
 
     /// Rises as the block fills, and stays under the words.
     private var sun: CGRect {
+        if hasWords {
+            let radius = size.height * 0.17
+            return CGRect(
+                x: size.width * 0.9 - radius, y: size.height * 0.7 - radius, width: radius * 2, height: radius * 2)
+        }
         let all = CGFloat(max(shape.weeks * shape.planned, 1))
         let filled = min(CGFloat(done.reduce(0, +)) / all, 1)
         let radius = size.height * 0.28
@@ -69,6 +77,9 @@ struct StackPainter {
         let middle = shape.across(week)
         let count = min(done.indices.contains(week - 1) ? done[week - 1] : 0, shape.planned)
         let isFull = count >= shape.planned
+        let standing = count + (gone[week] ?? 0)
+        if hasWords && standing == 0 { return }
+        let top = hasWords ? shape.pinTop(over: standing) : shape.top
         let wide = shape.plate.width
         context.fill(
             Path(
@@ -81,7 +92,7 @@ struct StackPainter {
         ]
         context.fill(
             Path(
-                roundedRect: CGRect(x: middle - 2, y: shape.top, width: 4, height: shape.ground - shape.top),
+                roundedRect: CGRect(x: middle - 2, y: top, width: 4, height: shape.ground - top),
                 cornerRadius: 2),
             with: .linearGradient(
                 Gradient(colors: isFull ? inks : inks.map { $0.mix(with: light.line, by: 0.4) }),
@@ -92,7 +103,7 @@ struct StackPainter {
                 isFaint: isAhead || ahead.contains(week),
                 isAdded: place >= count - (added[week] ?? 0), in: context)
         }
-        for place in count..<(count + (gone[week] ?? 0)) {
+        for place in count..<standing {
             outline(shape.plate(week: week, place: place, easy: easy.contains(week)), in: context)
         }
     }

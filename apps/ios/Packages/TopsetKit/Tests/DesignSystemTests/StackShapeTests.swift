@@ -30,4 +30,13 @@ struct StackShapeTests {
         #expect(light.width < full.width)
         #expect(abs(light.midX - full.midX) < 0.001)
     }
+
+    @Test("a day's name stands clear of its pin and under the words at the top", arguments: 1...6)
+    func names(lifts: Int) {
+        let shape = StackShape(size: CGSize(width: 358, height: 256), weeks: 7, planned: 6)
+        #expect(shape.pinTop(over: 6) == shape.top)
+        // Half a line of text is 8 points.
+        #expect(shape.tagHeight(over: lifts) + 8 < shape.pinTop(over: lifts))
+        #expect(shape.tagHeight(over: lifts) - 8 > 66)
+    }
 }

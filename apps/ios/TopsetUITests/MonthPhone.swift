@@ -3,8 +3,8 @@ import XCTest
 /// The phone LiveMonthTests lives with: Topset on a clock the test sets and a
 /// signal it turns down, a camera, and taps that go by what is on screen. The
 /// clock and the signal are files in `folder` that the app's clock library and
-/// apps/api/test/liveMonthServer.ts read. A tap that finds nothing keeps a
-/// "missing" picture and the month goes on, so one run shows everything wrong.
+/// apps/api/test/liveMonthServer.ts read. A tap that finds nothing, or
+/// does nothing, is a problem that fails the month at its end.
 @MainActor
 final class MonthPhone {
     enum Signal: String { case good, bad, none }
@@ -15,6 +15,10 @@ final class MonthPhone {
     private(set) var day = 1
     /// Pictures kept so far, which numbers them.
     var shots = 0
+    /// Everything that went wrong, in the order it did.
+    var problems: [String] = []
+    /// Workouts finished and runs added, which the server should end up with.
+    var saved = 0
     private var ahead: TimeInterval = 0
 
     init?(environment: [String: String] = ProcessInfo.processInfo.environment) {

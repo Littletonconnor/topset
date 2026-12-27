@@ -113,7 +113,7 @@ function oneStep(file: SwiftFile, at: { type: string; step: Step }, all: Package
 }
 
 /** The one type a member says it holds or returns. */
-function heldType(member: Declared, within: string, all: Package): End {
+export function heldType(member: Declared, within: string, all: Package): End {
   const [ref, ...others] = member.refs;
   const type = ref === undefined || others.length > 0 ? null : typePath(ref, within, all);
   return type === null ? null : { type };

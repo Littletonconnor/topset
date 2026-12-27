@@ -4,7 +4,8 @@ import XCTest
 /// time and an app that iOS ends.
 extension LiveMonthTests {
     /// Adds a run nothing recorded. `time` is typed as digits: 13000 is 1:30:00.
-    @MainActor func addRun(_ phone: MonthPhone, miles: String, time: String) {
+    /// `pace` is the mile time they make, which shows whether every digit was taken.
+    @MainActor func addRun(_ phone: MonthPhone, miles: String, time: String, pace: String = "10:00") {
         phone.tap("More", within: 3)
         phone.tap("Cardio", within: 3)
         Launch.settle(1)
@@ -19,7 +20,11 @@ extension LiveMonthTests {
         phone.app.typeText(time)
         Launch.settle(0.6)
         phone.keep("run-typed")
+        if !phone.look().nodes.contains(where: { $0.label.hasPrefix(pace) }) {
+            phone.problem("\(miles) mi typed with \(time) doesn’t read \(pace) a mile", keeping: "run-mistyped")
+        }
         phone.tap("Save", within: 3)
+        phone.saved += 1
         Launch.settle(2)
         phone.keepPage("run-saved", screens: 2)
         phone.tap("Done", within: 2, optional: true)
@@ -40,19 +45,21 @@ extension LiveMonthTests {
     @MainActor private func choose(_ phone: MonthPhone, among titles: [String], named name: String) {
         let row = phone.find { node in node.label.contains("?") && titles.contains { node.label.hasPrefix($0) } }
         defer { phone.scrollUp() }
-        guard let row else { return phone.log("nothing to choose for \(name)") }
+        guard let row else {
+            return phone.problem("Today asks nothing about \(name)", keeping: "missing-\(name)")
+        }
         phone.log("asks \(row.label)")
         // Left of the pill, where a tap opens every choice.
-        phone.tap(at: CGPoint(x: row.frame.minX + 90, y: row.frame.midY))
-        Launch.settle(1.2)
+        phone.press(row, at: CGPoint(x: row.frame.minX + 90, y: row.frame.midY))
         phone.keep("\(name)-choices")
-        for title in ["Swap", "Move", "Add", "Skip", "Change"] {
-            let button = phone.look().nodes.last { $0.kind == .button && $0.label == title }
-            guard let button else { continue }
-            phone.tap(at: button.point)
-            break
+        let answers = [
+            "Swap", "Move", "Add", "Skip", "Move every week", "Swap every week", "Do fewer sets",
+        ]
+        if let button = phone.look().nodes.last(where: { $0.kind == .button && answers.contains($0.label) }) {
+            phone.press(button)
+        } else {
+            phone.problem("the sheet about \(name) has no answer to tap", keeping: "\(name)-no-answer")
         }
-        Launch.settle(1)
         phone.keep("\(name)-done")
         // The toast with Undo leaves before the next tap.
         Launch.settle(5)

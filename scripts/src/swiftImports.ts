@@ -13,14 +13,17 @@
 //    import declare,
 // 5. compares a member with a case of its type (`exercise.scheme == .topBackoff`)
 //    when that type's module isn't imported, even where another type with the
-//    same case is, or
-// 6. uses one of the Apple members below without Apple's module.
+//    same case is,
+// 6. makes a value with `.init(…)` for a member (`figure: .init("1")`) whose
+//    type is in a module it doesn't import (swiftInits.ts), or
+// 7. uses one of the Apple members below without Apple's module.
 //
 // It has no types to go by, so it can miss one; the Mac build still decides.
 // When it is wrong, the name is one Apple also declares: add it to APPLE_NAMES.
 import { APPLE_MEMBERS, APPLE_NAMES, APPLE_TYPES } from "./appleNames.ts";
 import { SWIFT_LAYERS } from "./layers.ts";
 import type { Problem } from "./problem.ts";
+import { refusedInits } from "./swiftInits.ts";
 import { refusedComparisons, refusedOnPaths } from "./swiftPaths.ts";
 import { KIT_CODE, canUse } from "./swiftSource.ts";
 import type { Declared, Package, Sources, SwiftFile } from "./swiftSource.ts";
@@ -149,7 +152,7 @@ function missingImports(file: SwiftFile, all: Package): Problem[] {
     ...unknownNames(file, { used, all }),
     ...unknownTypes(file, { used, all }),
     ...unimportedNames(file, all),
-    ...[...refusedOnPaths(file, all), ...refusedComparisons(file, all)]
+    ...[...refusedOnPaths(file, all), ...refusedComparisons(file, all), ...refusedInits(file, all)]
       .filter((member) => isMissing(file, member))
       .map((member) => ({ module: member.module, use: `${member.owner}.${member.name}` })),
     ...appleMembers(file),

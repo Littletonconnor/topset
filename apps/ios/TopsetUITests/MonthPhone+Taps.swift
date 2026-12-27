@@ -13,8 +13,7 @@ extension MonthPhone {
         repeat {
             let screen = look()
             if let found = screen.control(words) {
-                tap(at: uncovered(found).point)
-                Launch.settle(0.9)
+                press(uncovered(found))
                 return true
             }
             if below, scrolls < 6 {
@@ -23,30 +22,31 @@ extension MonthPhone {
             }
             Launch.settle(0.4)
         } while Date() < end || (below && scrolls < 6)
-        if !optional {
-            log("MISSING \(words)")
-            keep("missing-\(TourCamera.slug(words))")
-        }
+        if !optional { problem("nothing on screen says “\(words)”", keeping: "missing-\(TourCamera.slug(words))") }
         return false
     }
 
-    /// Waits for `words` to show; keeps a "missing" picture when they never do.
-    func waitFor(_ words: String, within seconds: Double = 25) -> Bool {
+    /// Waits for `words` to show; a problem when they never do.
+    func waitFor(_ words: String, within seconds: Double = 25, optional: Bool = false) -> Bool {
         let end = Date().addingTimeInterval(seconds)
         repeat {
             if look().says(words) { return true }
             Launch.settle(0.5)
         } while Date() < end
-        log("NEVER SHOWED \(words)")
-        keep("missing-\(TourCamera.slug(words))")
+        if !optional { problem("“\(words)” never showed", keeping: "missing-\(TourCamera.slug(words))") }
         return false
     }
 
     /// Scrolls down the page until a control passes `test`, and clear of the bars; nil when none does.
+    /// Opens the rest of a list Today keeps short on the way.
     func find(_ test: (MonthScreen.Node) -> Bool) -> MonthScreen.Node? {
-        for _ in 0..<4 {
+        for _ in 0..<6 {
             if let node = look().nodes.last(where: { $0.kind == .button && $0.isEnabled && test($0) }) {
                 return uncovered(node)
+            }
+            if let more = look().nodes.last(where: { $0.label.wholeMatch(of: /Show \d+ more/) != nil }) {
+                press(uncovered(more))
+                continue
             }
             scrollDown()
         }

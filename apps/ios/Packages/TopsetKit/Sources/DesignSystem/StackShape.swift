@@ -28,7 +28,10 @@ struct StackShape: Equatable {
     }
 
     /// A pin's top: a little above a full stack.
-    var top: CGFloat { ground - 3 - plate.height * CGFloat(planned) - 5 }
+    var top: CGFloat { pinTop(over: planned) }
+
+    /// The top of a pin only as tall as the plates on it.
+    func pinTop(over plates: Int) -> CGFloat { stackTop(plates) - 5 }
 
     /// A plate on a week's pin, `place` 0 at the foot. An easy week's is smaller.
     func plate(week: Int, place: Int, easy: Bool) -> CGRect {
@@ -38,11 +41,11 @@ struct StackShape: Equatable {
             height: max(plate.height - 1.4, 1))
     }
 
-    /// The middle of a word over a stack: on its top plate, or on the ground with none.
-    func tagHeight(over plates: Int) -> CGFloat { stackTop(plates) - 12 }
+    /// The middle of a word over a stack, clear of its pin.
+    func tagHeight(over plates: Int) -> CGFloat { pinTop(over: plates) - 10 }
 
     /// The middle of a runner on the ground, or on top of the day's plates and its word.
-    func runnerHeight(over plates: Int) -> CGFloat { stackTop(plates) - (plates == 0 ? 18 : 44) }
+    func runnerHeight(over plates: Int) -> CGFloat { stackTop(plates) - (plates == 0 ? 18 : 47) }
 
     private func stackTop(_ plates: Int) -> CGFloat { ground - 3 - plate.height * CGFloat(min(plates, planned)) }
 }

@@ -97,7 +97,7 @@ public struct WeekStacks: View {
                 Canvas { context, _ in
                     StackPainter(
                         shape: shape, done: pegs.map(\.lifts), easy: [], isAhead: false,
-                        ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }),
+                        ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }), hasWords: true,
                         gone: Dictionary(uniqueKeysWithValues: pegs.indices.map { ($0 + 1, pegs[$0].gone) }),
                         light: light
                     )

@@ -1,0 +1,62 @@
+name: Month
+
+# Plays four weeks in the real app against the real API every Sunday night: a
+# new lifter signs up, trains, misses a day, runs, gets a sore shoulder and
+# loses signal (LiveMonthTests). It fails when a step isn't there, a tap does
+# nothing or the server is missing a workout, and lists each on the run's page.
+# A failed run emails the repo's owner. It is no check on pull requests: it takes
+# a Mac over an hour, so only a change to the month itself plays it there.
+
+on:
+  schedule:
+    # Monday 06:00 UTC: Sunday 10 PM Pacific in winter, 11 PM in summer.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/month.yml
+      - apps/ios/TopsetUITests/LiveMonth*
+      - apps/ios/TopsetUITests/Month*
+      - apps/api/test/liveMonth*
+
+concurrency:
+  group: month-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  month:
+    runs-on: xcode-27
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Start Postgres
+        run: |
+          ls /opt/homebrew/opt | grep -i postgres || brew install postgresql@17
+          bin=$(ls -d /opt/homebrew/opt/postgresql@*/bin | tail -1)
+          "$bin/initdb" -D "$RUNNER_TEMP/pg" -U topset --auth=trust --no-locale -E UTF8 >/dev/null
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w start
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Live the month
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://topset@localhost:5432/postgres
+          SIMULATOR: iphone \d+ pro$
+        run: |
+          export DEVELOPER_DIR="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
+          apps/ios/scripts/xcode.sh month
