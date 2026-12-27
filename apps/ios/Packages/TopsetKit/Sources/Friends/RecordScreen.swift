@@ -61,7 +61,7 @@ struct RecordScreen: View {
 
     private func hidden(_ board: RecordBoard) -> String {
         board.isCardio
-            ? String(localized: "Keeps workouts private") : String(localized: "Keeps weights private")
+            ? String(localized: "Keeps workouts private") : String(localized: "Keeps lifts private")
     }
 
     @ViewBuilder

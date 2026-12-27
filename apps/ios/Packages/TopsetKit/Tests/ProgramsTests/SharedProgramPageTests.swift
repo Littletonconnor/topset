@@ -27,7 +27,7 @@ struct SharedProgramPageTests {
     @Test("weights are named before the tap that shares them")
     func sharing() {
         #expect(SharedProgramPage.sharing(shared(), weights: true).contains("workouts and weights"))
-        #expect(SharedProgramPage.sharing(shared(), weights: false).contains("weights off"))
+        #expect(SharedProgramPage.sharing(shared(), weights: false).contains("lifts left out"))
     }
 
     @Test("the friend's pin is full, whatever they have done, beside an empty one")

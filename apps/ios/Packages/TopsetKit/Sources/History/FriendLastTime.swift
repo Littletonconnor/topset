@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// The day a friend last did the lift, while they keep weights private. With
+/// The day a friend last did the lift, while their weights are yet to show. With
 /// weights the card is `NextTimeCard`, as the lifter's own is.
 struct FriendLastTime: View {
     let date: Date

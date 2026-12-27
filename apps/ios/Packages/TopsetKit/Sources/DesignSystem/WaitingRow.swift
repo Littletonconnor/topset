@@ -15,8 +15,10 @@ public struct WaitingItem: Identifiable {
     /// A question's no; its two answers are then whole buttons under it.
     let decline: Decline?
     let open: () -> Void
-    /// What a tap on a question's words opens, when there is more to choose than its two answers.
+    /// What a tap on the words opens, when there is more to choose than the buttons.
     let more: (() -> Void)?
+    /// Called once the whole row has been on screen.
+    let onSeen: (() -> Void)?
 
     /// A no that is worth a tap of its own: "No", and what it does.
     public struct Decline {
@@ -32,7 +34,7 @@ public struct WaitingItem: Identifiable {
     /// - Parameter mark: who or what it is from, drawn at `WaitingRow.mark` points square.
     public init(
         id: String, title: String, detail: String, button: String, mark: some View, decline: Decline? = nil,
-        more: (() -> Void)? = nil, open: @escaping () -> Void
+        more: (() -> Void)? = nil, onSeen: (() -> Void)? = nil, open: @escaping () -> Void
     ) {
         self.id = id
         self.title = title
@@ -40,6 +42,7 @@ public struct WaitingItem: Identifiable {
         self.button = button
         self.open = open
         self.more = more
+        self.onSeen = onSeen
         self.mark = AnyView(mark)
         self.decline = decline
     }
@@ -56,7 +59,7 @@ public struct WaitingItem: Identifiable {
 }
 
 /// A `WaitingItem` as a row: its mark, what it is, one line under it and one
-/// pill. Tapping anywhere on the row does what the pill does. A yes or no
+/// pill. Tapping anywhere on the row does what the pill does, unless there is more to open. A yes or no
 /// question is taller, with its two answers as whole buttons under it.
 public struct WaitingRow: View {
     /// The mark's side, so every row's words line up.
@@ -73,6 +76,15 @@ public struct WaitingRow: View {
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     public var body: some View {
+        if let onSeen = item.onSeen {
+            content.onScrollVisibilityChange(threshold: 0.95) { if $0 { onSeen() } }
+        } else {
+            content
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if item.decline == nil { row } else { question }
     }
 
@@ -142,9 +154,12 @@ public struct WaitingRow: View {
         .padding(.trailing, Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
-        .onTapGesture(perform: item.open)
+        .onTapGesture(perform: item.more ?? item.open)
         // One element: the row reads as its text, and its button is its action.
         .accessibilityElement(children: .combine)
+        .accessibilityActions {
+            if let more = item.more { Button("All choices", action: more) }
+        }
     }
 }
 

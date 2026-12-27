@@ -135,7 +135,7 @@ enum RecapText {
     }
 
     /// One friend's row: "10 of 12 days · Back Squat +14 lb · 3 new bests"; what they don't share
-    /// is left out, and a friend who keeps weights private is "Stronger".
+    /// is left out, and a friend whose weights are yet to show is "Stronger".
     static func row(_ person: FriendsMonthRecord.Person) -> String {
         let days = person.days.map { days in
             person.planned.map { "\(days) of \($0) days" } ?? (days == 0 ? "No workouts" : Self.days(days))

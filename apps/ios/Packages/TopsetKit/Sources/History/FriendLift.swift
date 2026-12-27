@@ -8,14 +8,14 @@ import Training
 nonisolated struct FriendLift: Hashable, Sendable {
     let theirs: LiftDots
     /// Every workout of the last 6 months as the lifter's own are kept, so the page and the list
-    /// read the same way; nil while weights are private.
+    /// read the same way; nil while weights are yet to show.
     let history: ExerciseHistory?
-    /// The same workouts while weights are private, newest first; empty when weights show.
+    /// The same workouts while weights are yet to show, newest first; empty when weights show.
     let days: [PrivateDay]
     /// Nil before a set heavy enough to tell.
     let level: LiftLevel.Level?
 
-    /// One workout from a friend who keeps weights private.
+    /// One workout from a friend whose weights are yet to show.
     nonisolated struct PrivateDay: Hashable, Sendable, Identifiable {
         /// The day, "2026-12-18".
         let id: String

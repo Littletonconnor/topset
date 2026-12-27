@@ -104,58 +104,61 @@ struct FriendsBookTests {
         FriendSharingRecord(days: true, workouts: true, strength: true, weights: false)
     }
 
-    @Test("a lifter with friends and weights off is asked once, and a yes turns them on")
-    func asksForWeights() throws {
+    @Test("a lifter with weights still off is told, and OK shows them")
+    func tellsAboutWeights() throws {
         let state = try seededState()
-        #expect(!state.asksForWeights, "not before the server has said what they share")
+        #expect(!state.tellsAboutWeights, "not before the server has said what they share")
         state.apply(weightsOff)
-        #expect(state.asksForWeights)
-        #expect(!state.sharesWeightsOnAdding, "a yes would show the friends already there too")
-        book.answerWeights(true, at: now)
-        #expect(!state.asksForWeights)
+        #expect(state.tellsAboutWeights)
+        book.shareWeights(at: now)
+        #expect(!state.tellsAboutWeights)
         #expect(state.sharing.weights)
         #expect(outbox.map(\.kind) == [.putFriendSharing])
     }
 
-    @Test("a no is remembered and sends nothing")
-    func declinesWeights() throws {
+    @Test("weights stay off until a day after the lifter was told")
+    func sharesOnceTold() throws {
         let state = try seededState()
         state.apply(weightsOff)
-        book.answerWeights(false, at: now)
-        #expect(!state.asksForWeights)
+        #expect(!book.shareWeightsOnceTold(at: now), "never before they were told")
+        book.toldAboutWeights(at: now)
+        book.toldAboutWeights(at: now.addingTimeInterval(20 * 3600))
+        #expect(!book.shareWeightsOnceTold(at: now.addingTimeInterval(23 * 3600)))
         #expect(!state.sharing.weights)
         #expect(outbox.isEmpty)
+        #expect(book.shareWeightsOnceTold(at: now.addingTimeInterval(24 * 3600)), "from the first time they saw it")
+        #expect(state.sharing.weights)
+        #expect(state.weightsToldAt == nil, "so weights turned off in an older app are told of again")
     }
 
-    @Test("turning weights off by hand is an answer; moving another switch isn't")
-    func switchAnswers() throws {
+    @Test("moving another switch doesn't show weights")
+    func otherSwitch() throws {
         let state = try seededState()
+        state.apply(weightsOff)
         var sharing = weightsOff
         sharing.days = false
-        state.apply(weightsOff)
         book.setSharing(sharing, at: now)
-        #expect(state.asksForWeights)
-        sharing.weights = true
-        book.setSharing(sharing, at: now)
-        sharing.weights = false
-        book.setSharing(sharing, at: now)
-        #expect(!state.asksForWeights)
+        #expect(state.tellsAboutWeights)
+        #expect(!state.sharing.weights)
     }
 
-    @Test("someone who keeps strength private isn't asked for weights")
+    @Test("someone who keeps strength private isn't told, and stays private")
     func strengthOff() throws {
         let state = try seededState()
         state.apply(FriendSharingRecord(days: true, workouts: true, strength: false, weights: false))
-        #expect(!state.asksForWeights)
+        #expect(!state.tellsAboutWeights)
+        #expect(!FriendsState.nextFriendSeesWeights(state))
+        book.shareWeights(at: now)
+        #expect(!state.sharing.weights)
     }
 
-    @Test("a first friend turns weights on for a lifter who never chose")
+    @Test("with no friends yet, the sheet that adds one says it instead")
     func firstFriend() throws {
         let state = try seededState()
         state.apply(weightsOff)
         book.remove("ath_alex", at: now)
-        #expect(state.sharesWeightsOnAdding)
-        book.answerWeights(false, at: now)
-        #expect(!state.sharesWeightsOnAdding)
+        #expect(!state.tellsAboutWeights)
+        #expect(state.holdsWeightsBack)
+        #expect(FriendsState.nextFriendSeesWeights(state))
     }
 }

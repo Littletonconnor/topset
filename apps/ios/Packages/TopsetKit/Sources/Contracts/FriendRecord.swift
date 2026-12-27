@@ -164,7 +164,7 @@ public struct StrengthRowRecord: Codable, Hashable, Sendable {
     public var level: String?
     /// Percent the est. max rose in 12 weeks.
     public var gainPct: Double?
-    /// The same in pounds; nil from a friend who keeps weights private, and in a copy saved before it was sent.
+    /// The same in pounds; nil from a friend whose weights are yet to show, and in a copy saved before it was sent.
     public var gainLb: Double?
 
     public init(

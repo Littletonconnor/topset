@@ -33,21 +33,39 @@ public struct FriendsBook {
     /// Sets what every friend sees.
     public func setSharing(_ sharing: FriendSharingRecord, at date: Date = .now) {
         let state = state() ?? insertState(at: date)
-        if sharing.weights != state.sharing.weights { state.weightsAnswered = true }
+        if sharing.weights { state.weightsToldAt = nil }
         state.apply(sharing)
         Outbox.enqueue(.putFriendSharing, recordID: "me", in: context, at: date)
         commit("friends.sharing")
     }
 
-    /// Answers whether friends see weights, so it is never asked again.
-    public func answerWeights(_ share: Bool, at date: Date = .now) {
-        guard let state = state() else { return }
-        state.weightsAnswered = true
+    /// Shows friends the weights of someone who has been told they will see them.
+    public func shareWeights(at date: Date = .now) {
+        guard let state = state(), state.holdsWeightsBack else { return }
         var sharing = state.sharing
-        guard share, !sharing.weights else { return commit("friends.weights") }
         sharing.weights = true
         setSharing(sharing, at: date)
     }
+
+    /// Notes that the lifter has seen that friends will see their weights.
+    public func toldAboutWeights(at date: Date = .now) {
+        guard let state = state(), state.tellsAboutWeights, state.weightsToldAt == nil else { return }
+        state.weightsToldAt = date
+        commit("friends.weights-told")
+    }
+
+    /// Shares weights a day after the lifter was told, whether or not they tapped OK.
+    ///
+    /// - Returns: Whether there is a change to send.
+    public func shareWeightsOnceTold(at date: Date = .now) -> Bool {
+        guard let state = state(), state.tellsAboutWeights, let told = state.weightsToldAt,
+            date.timeIntervalSince(told) >= Self.weightsNotice
+        else { return false }
+        shareWeights(at: date)
+        return true
+    }
+
+    private static let weightsNotice: TimeInterval = 24 * 3600
 
     /// Notes that the lifter saw the page for a record they took, so it shows once.
     public func sawRecord(_ id: String) {

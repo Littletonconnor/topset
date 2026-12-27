@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// One workout of the program lift by lift: the lifter's top sets beside each friend's, a gold star on a new
-/// best. A friend who keeps their weights private shows a check for each lift done.
+/// best. A friend whose weights are yet to show shows a check for each lift done.
 struct TogetherDayScreen: View {
     let dayKey: String
     let week: TogetherWeek
