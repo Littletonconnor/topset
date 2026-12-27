@@ -13,11 +13,15 @@ import type { SweepContext } from "./sweepCases.ts";
 
 const write = () => ({ reason: "Sweep: every endpoint answers", idempotency_key: randomBytes(8).toString("hex") });
 
-/** A pending session adjustment for today's planned day, drafted by a new connection. */
+const DAY_MS = 86_400_000;
+
+/** A pending session adjustment for the next day, drafted by a new connection. The tests run in any order, and the
+ * minutes they pass can carry the clock over midnight. */
 export async function pendingAdjustment(ctx: SweepContext): Promise<ProposalID> {
   const caller = await connectAi(ctx.deps, ctx.athleteId);
   const input = ProposeSessionAdjustmentInput.parse({
-    date: "2026-12-15",
+    date: new Date(ctx.deps.now().getTime() + DAY_MS).toISOString().slice(0, 10),
+    day_key: "lower-a",
     changes: [{ op: "scale_load", pct: -10 }],
     ...write(),
   });
