@@ -5,10 +5,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Cardio, laid out as a lift's page is: this week's number in the sky over a
-/// bar for each week, then what matters most, then the latest. All of it together adds up in time and leads
-/// to each kind; runs, walks, rides and every machine, class or swim have this
-/// same page of their own. It loads off the main thread and draws at once.
+/// Cardio: the lifter large on a trail with the span's number in the sky, then a
+/// card for each chart, all of them over the one span the switch picks, then
+/// what the time went into and the latest. Runs, walks, rides and every machine, class or
+/// swim have this same page of their own. It loads off the main thread, every span at once.
 struct CardioScreen: View {
     /// Where the History tab pushes it.
     struct Route: Hashable {}
@@ -16,7 +16,12 @@ struct CardioScreen: View {
     /// Nil for all of it, which is the one kind's page for a lifter with only one.
     var kind: CardioGroup?
 
+    /// The span picked last, on every cardio page. No dot in it: `@AppStorage` misses changes to a key that has one.
+    static let spanKey = "cardioSpan"
+
     @Environment(\.modelContext) private var context
+    @Environment(\.stepsAccess) private var stepsAccess
+    @AppStorage(spanKey) private var span = CardioSpan.week
     /// Nil until loaded.
     @State private var page: CardioPage?
     /// The note pinned to the last one ("Seat 7").
@@ -24,16 +29,20 @@ struct CardioScreen: View {
     @State private var opened: RunDay?
     @State private var openedKind: CardioGroup?
     @State private var showsAll = false
+    /// Whether iOS would still show Health's sheet, so the page can ask for steps.
+    @State private var asksForSteps = false
 
     var body: some View {
         let light = TrailLight(at: .now)
         let isEmpty = page?.runs.isEmpty == true
         SkyPage(title: title, light: light) { place in
-            CardioSkyScene(
-                exerciseID: page?.runs.first?.exerciseID ?? kind?.exerciseID ?? RunExercises.outdoor, sky: page?.sky,
-                title: title, emptyNote: isEmpty ? emptyNote : nil, place: place, light: light)
+            CardioScene(
+                exerciseID: page?.runs.first?.exerciseID ?? kind?.exerciseID ?? RunExercises.outdoor, title: title,
+                headline: page?.trends[span]?.headline, emptyNote: isEmpty ? emptyNote : nil, place: place,
+                light: light)
         } rest: {
             if let page {
+                trends(page)
                 if isEmpty { firstTime } else { sections(page) }
             }
         }
@@ -48,10 +57,38 @@ struct CardioScreen: View {
 
     private var title: String { (page?.kind ?? kind)?.title ?? String(localized: "Cardio") }
 
+    /// The switch and what it changes. No switch before there is anything to look back on.
+    @ViewBuilder
+    private func trends(_ page: CardioPage) -> some View {
+        let trend = page.trends[span]
+        if let pinned { PinnedNote(text: pinned) }
+        if page.trends.values.contains(where: { !$0.charts.isEmpty }) {
+            Picker("How far back", selection: $span) {
+                ForEach(CardioSpan.allCases) { Text(verbatim: $0.title).tag($0) }
+            }
+            .pickerStyle(.segmented)
+        }
+        if asksForSteps { stepsCard }
+        ForEach(trend?.charts ?? []) { CardioChartCard(chart: $0) }
+        if let kinds = trend?.kinds, !kinds.isEmpty { CardioGroupRows(kinds: kinds) { openedKind = $0 } }
+    }
+
+    private var stepsCard: some View {
+        EmptyCard(
+            systemImage: "shoeprints.fill", title: "See your steps here",
+            message: "By day, month and year, from Apple Health. They stay on your iPhone."
+        ) {
+            CardButton("Allow steps") {
+                Task {
+                    await stepsAccess?.ask()
+                    await load()
+                }
+            }
+        }
+    }
+
     @ViewBuilder
     private func sections(_ page: CardioPage) -> some View {
-        if let pinned { PinnedNote(text: pinned) }
-        if !page.kinds.isEmpty { CardioGroupRows(kinds: page.kinds) { openedKind = $0 } }
         if !page.figures.isEmpty { CardioFigures(figures: page.figures) }
         Text(verbatim: page.listTitle).font(.topsetTitle3).foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
@@ -78,12 +115,16 @@ struct CardioScreen: View {
 
     private func load() async {
         let all = await RunQuery.loadCardio(from: context.container)
-        let fresh = await CardioPage.make(all, kind: kind, unit: RunUnit(.current), now: .now)
+        // A kind's own page is about that kind alone.
+        let steps = kind == nil ? await StepDaysFile().load() : [:]
+        let fresh = await CardioPage.make(all, steps: steps, kind: kind, unit: RunUnit(.current))
+        let asks = kind == nil && steps.isEmpty ? await stepsAccess?.needsAsking() ?? false : false
         guard !Task.isCancelled else { return }
         pinned =
             fresh.kind == nil
             ? nil
             : fresh.runs.first.flatMap { Profile(context: context).current()?.pinnedNote(for: $0.exerciseID) }
         page = fresh
+        asksForSteps = asks
     }
 }

@@ -22,7 +22,7 @@ public final class HealthService {
     /// Set once the lifter has been asked, so reads never start unasked.
     static let askedKey = "health.asked"
     /// Days read on each refresh: readiness's 30-day baseline, today, and a margin.
-    static let days = 35
+    nonisolated static let days = 35
 
     /// True once the lifter has seen Health's own permission sheet.
     public private(set) var hasAsked: Bool
@@ -49,7 +49,8 @@ public final class HealthService {
     public var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
     static var readTypes: Set<HKObjectType> {
-        runReadTypes.union(WorkoutExport.distanceTypes.map { $0 as HKObjectType }).union([HKSeriesType.workoutRoute()])
+        runReadTypes.union(WorkoutExport.distanceTypes.map { $0 as HKObjectType })
+            .union([HKSeriesType.workoutRoute(), HKQuantityType(.stepCount)])
     }
 
     /// What Topset asked for when it read only runs and walks. A lifter who
@@ -119,6 +120,8 @@ public final class HealthService {
         let runs = await importRuns(since: now.addingTimeInterval(-Double(Self.days) * 86_400), now: now)
         await exportWorkouts(since: now.addingTimeInterval(-7 * 86_400))
         await exportBody()
+        // Last: the first read goes back years, and nothing else should wait for it.
+        await readSteps(now: now)
         return changed + runs
     }
 

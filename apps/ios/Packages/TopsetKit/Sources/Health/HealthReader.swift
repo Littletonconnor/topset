@@ -95,7 +95,7 @@ struct HealthReader {
     }
 
     /// The samples of one type in the span, leaving out Topset's own when asked.
-    private static func samples(
+    static func samples(
         _ type: HKQuantityType, in span: DateInterval, skippingTopset: Bool = false
     ) -> HKSamplePredicate<HKQuantitySample> {
         var predicates = [HKQuery.predicateForSamples(withStart: span.start, end: span.end)]
@@ -113,19 +113,24 @@ struct HealthReader {
         in span: DateInterval,
         value: (HKStatistics) -> (MetricKind, Double, Date)?
     ) async -> [MetricRecord] {
-        let query = HKStatisticsCollectionQueryDescriptor(
-            predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
-        let collection: HKStatisticsCollection
-        do {
-            collection = try await query.result(for: store)
-        } catch {
-            Diagnostics.report(error, area: "health.daily")
-            return []
-        }
-        return collection.statistics().compactMap { statistics in
+        await buckets(samples, options: options, in: span).compactMap { statistics in
             guard let (kind, number, measured) = value(statistics) else { return nil }
             let day = LocalDate.string(for: statistics.startDate, calendar: calendar)
             return MetricRecord(type: kind, value: number, measuredAt: measured, localDate: day)
+        }
+    }
+
+    /// Health's own sums or averages, one for each calendar day of the span.
+    func buckets(
+        _ samples: HKSamplePredicate<HKQuantitySample>, options: HKStatisticsOptions, in span: DateInterval
+    ) async -> [HKStatistics] {
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
+        do {
+            return try await query.result(for: store).statistics()
+        } catch {
+            Diagnostics.report(error, area: "health.daily")
+            return []
         }
     }
 

@@ -44,6 +44,13 @@ nonisolated enum CardioMeasure: Hashable, Sendable {
         }
     }
 
+    /// Beside a line of a chart: "4 mi", "40 min" or "9.4 h".
+    func axis(_ amount: Double) -> String {
+        guard self == .time else { return text(amount) }
+        guard amount >= 7200 else { return String(localized: "\(Int((amount / 60).rounded())) min") }
+        return String(localized: "\((amount / 3600).formatted(.number.precision(.fractionLength(0...1)))) h")
+    }
+
     /// "8.7 mi" or "2 h 21 min".
     func text(_ amount: Double) -> String {
         switch self {
