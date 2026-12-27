@@ -71,7 +71,9 @@ struct RaceCard: View {
     /// The same for the part of a card below its words.
     private static func pictureUnderWords(_ kind: Race.Kind) -> CGFloat { isTrail(kind) ? 104 : 120 }
 
-    private static func isTrail(_ kind: Race.Kind) -> Bool { kind == .distance || kind == .relay }
+    private static func isTrail(_ kind: Race.Kind) -> Bool {
+        kind == .distance || kind == .relay || kind == .firstMiles
+    }
 }
 
 /// A challenge's page, pushed from its card.

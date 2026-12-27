@@ -12,7 +12,19 @@ const AHEAD_MAX = 56;
 /** Strength shows over weeks, so one lift takes two at least. */
 const DUEL_DAYS_MIN = 14;
 /** The fewest days other kinds take: a card needs a weekend and a sun a few nights. */
-const DAYS_MIN: Partial<Record<ChallengeSpec["kind"], number>> = { ball: 2, bingo: 7, sun: 5, relay: 2, match: 7 };
+const DAYS_MIN: Partial<Record<ChallengeSpec["kind"], number>> = {
+  ball: 2,
+  bingo: 7,
+  sun: 5,
+  relay: 2,
+  match: 7,
+  push_ups: 1,
+  most_reps: 1,
+  deck: 1,
+  hang: 1,
+  fastest_mile: 1,
+  first_miles: 1,
+};
 /** Kinds a friend or several can be asked to, which can run on any days. */
 const DATED_KINDS: ReadonlySet<ChallengeSpec["kind"]> = new Set([
   "week",
@@ -24,6 +36,12 @@ const DATED_KINDS: ReadonlySet<ChallengeSpec["kind"]> = new Set([
   "sun",
   "relay",
   "match",
+  "push_ups",
+  "most_reps",
+  "deck",
+  "hang",
+  "fastest_mile",
+  "first_miles",
 ]);
 
 const refused = (message: string, fix: string): Failure => failure("not_allowed", { message, fix });

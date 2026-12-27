@@ -4,6 +4,7 @@
 // in a row wins, and with no row by the end, the most squares.
 import { counts } from "./gameEfforts.ts";
 import type { Effort } from "./gameEfforts.ts";
+import { dealt } from "./dealt.ts";
 import { addDays, daysBetween } from "./weeks.ts";
 
 const MINUTE = 60;
@@ -54,23 +55,9 @@ const LINES: readonly (readonly [number, number, number])[] = [
   [2, 4, 6],
 ];
 
-/** A number from a string, and the next one from a number: the same card for the same challenge every time. */
-const seedOf = (text: string) =>
-  text
-    .split("")
-    .reduce((hash, letter) => Math.imul(hash ^ (letter.codePointAt(0) ?? 0), 16_777_619) >>> 0, 2_166_136_261);
-const nextOf = (seed: number) => (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
-
 /** The card for a challenge, from its id. */
 export function bingoCard(challengeId: string): BingoSquare[] {
-  const left = [...POOL];
-  const card: BingoSquare[] = [];
-  let seed = seedOf(challengeId);
-  while (card.length < 8) {
-    seed = nextOf(seed);
-    // The high bits: the low ones of this generator repeat.
-    card.push(...left.splice((seed >>> 8) % left.length, 1));
-  }
+  const card = dealt(POOL, challengeId, 8);
   return [...card.slice(0, 4), "workout", ...card.slice(4)];
 }
 

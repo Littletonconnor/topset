@@ -11,6 +11,7 @@ import type { Failure } from "./failures.ts";
 import { INVITE_DAYS, spanOf } from "./friendChallengeDates.ts";
 import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
 import { groupGoal } from "./friendMilesGoal.ts";
+import { optionProblem, optionsOf } from "./friendChallengeOptions.ts";
 import { datesProblem } from "./friendChallengePicked.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
 import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeRunning.ts";
@@ -27,7 +28,15 @@ const RUN = { min: 1, max: 29 };
 /** With one friend or several. */
 const RIVALS = { min: 1, max: 9 };
 const GAMES = { ball: RIVALS, bingo: RIVALS, sun: RIVALS, relay: RIVALS, match: RIVALS };
-const RACES = { week: RIVALS, duel: RIVALS, miles: RIVALS, minutes: RIVALS, ...GAMES };
+const FEATS = {
+  push_ups: RIVALS,
+  most_reps: RIVALS,
+  deck: RIVALS,
+  hang: RIVALS,
+  fastest_mile: RIVALS,
+  first_miles: RIVALS,
+};
+const RACES = { week: RIVALS, duel: RIVALS, miles: RIVALS, minutes: RIVALS, ...GAMES, ...FEATS };
 const FRIENDS = { ...RACES, both: PAIR, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
 
 function shapeProblem(spec: ChallengeSpec): Failure | null {
@@ -38,7 +47,7 @@ function shapeProblem(spec: ChallengeSpec): Failure | null {
   if (spec.kind === "duel" && (spec.exercise_id === null || (spec.weeks === null && spec.starts !== "dates"))) {
     return invalid("A challenge on one lift needs the lift, and 4 or 8 weeks or its dates.");
   }
-  return null;
+  return optionProblem(spec);
 }
 
 /** Why the spec can't start, or null. */
@@ -70,7 +79,8 @@ async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pro
   if (spec.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
     return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to start another.");
   }
-  if (spec.kind === "duel" && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
+  const onLift = spec.kind === "duel" || spec.kind === "most_reps";
+  if (onLift && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
     return refused(
       "A challenge on one lift needs weight and reps.",
       "Pick a barbell, dumbbell, machine or cable lift.",
@@ -103,16 +113,15 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       ...meta,
       id: spec.id,
       kind: spec.kind,
-      exerciseId: spec.kind === "duel" ? spec.exercise_id : null,
       startsOn,
       endsOn,
       starts: spec.starts,
       invitedUntil: new Date(deps.now().getTime() + INVITE_DAYS * 86_400_000),
       rematchOf: spec.rematch_of,
-      goalM:
-        spec.kind === "miles_goal"
-          ? (spec.goal_m ?? (await groupGoal(deps, caller, { friendIds: spec.friend_ids, startsOn })))
-          : null,
+      ...optionsOf(spec),
+      ...(spec.kind === "miles_goal" && {
+        goalM: spec.goal_m ?? (await groupGoal(deps, caller, { friendIds: spec.friend_ids, startsOn })),
+      }),
       even: spec.kind === "miles" && spec.even,
       headStart: spec.kind === "miles" && spec.head_start,
       playingFor: spec.playing_for,

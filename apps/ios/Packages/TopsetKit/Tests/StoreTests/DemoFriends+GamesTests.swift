@@ -17,7 +17,13 @@ struct DemoFriendsGamesTests {
         let state = try #require(try context.fetch(FetchDescriptor<FriendsState>()).first)
         let running = state.challenges.running
         // Soonest ending first, then by id, as `FriendsState.apply` stores them.
-        #expect(running.map(\.kind) == [.ball, .bingo, .relay, .sun, .match, .match])
+        #expect(
+            running.map(\.kind) == [
+                .ball, .bingo, .deck, .fastestMile, .hang, .mostReps, .pushUps, .relay, .sun, .match, .firstMiles,
+                .match,
+            ])
+        let deck = try #require(running.first { $0.kind == .deck }?.deck)
+        #expect(deck.count == 26 && Set(deck).count == 26, "every card once")
         #expect(running.first?.ball?.canThrow == true && running[1].card?.count == 9)
         #expect(state.challenges.past.count == 2)
     }

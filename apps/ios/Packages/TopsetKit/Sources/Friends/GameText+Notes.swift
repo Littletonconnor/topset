@@ -13,7 +13,7 @@ extension GameText {
         case .sun: race.game.sun.map(sun) ?? how(race)
         case .relay: relay(race)
         case .match: match(race, now: now)
-        case .workouts, .lift, .distance, .minutes: ""
+        default: ""
         }
     }
 
@@ -43,7 +43,7 @@ extension GameText {
                 localized:
                     "Someone calls a bodyweight set. Do your share of it in two days or take a letter. Spell LIFT and you’re out."
             )
-        case .workouts, .lift, .distance, .minutes: RaceText.rule(race.kind)
+        default: RaceText.rule(race.kind)
         }
     }
 

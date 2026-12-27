@@ -112,6 +112,8 @@ function challengeOf(
     invited_by: challenge.athleteId,
     can_pause: state === "running" && mine?.state === "joined" && !challenge.several,
     goal_m: challenge.goalM,
+    target: challenge.target,
+    load_lb: challenge.loadLb,
     even: challenge.even,
     head_start: challenge.headStart,
     playing_for: challenge.playingFor,
@@ -122,6 +124,8 @@ function challengeOf(
     card: challenge.card,
     sun: null,
     match: null,
+    first: null,
+    deck: null,
     ...game?.now,
   };
 }

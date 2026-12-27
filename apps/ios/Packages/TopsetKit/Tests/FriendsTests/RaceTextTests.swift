@@ -61,9 +61,6 @@ struct RaceTextTests {
         #expect(RaceText.title(race, today: "2026-12-24") == "You’re 25 min ahead")
         #expect(RaceText.figure(race.me, kind: .minutes) == "95 min")
         #expect(RaceText.detail(race, today: "2026-12-24") == "All cardio with Riley · 3 days left")
-        #expect(
-            RaceText.invite(race, today: "2026-12-24")
-                == "Most minutes of cardio by Sunday, any kind. You’re 25 min ahead.")
     }
 
     @Test("the headline on distance agrees with the two distances under it")
@@ -100,11 +97,10 @@ struct RaceTextTests {
         #expect(RaceText.detail(on, today: "2026-12-20") == "Tug of war · Starts Monday")
     }
 
-    @Test("an invite says what wins it")
+    @Test("an invite says who it is between and until when")
     func invites() {
-        #expect(
-            RaceText.invite(race((20, 52), (29, 45)), today: "2026-12-24")
-                == "Whoever does more of their own plan by Sunday wins. Riley’s pulling ahead.")
+        #expect(RaceText.invited(race((20, 52), (29, 45)), today: "2026-12-24") == "1 v 1 · Ends Sunday")
+        #expect(RaceText.invited(race((0, 52), (0, 45)), today: "2026-12-20") == "1 v 1 · Starts Monday")
         #expect(RaceText.terms(race((20, 52), (29, 45)), today: "2026-12-24") == "Tug of war, by Sunday")
         #expect(RaceText.terms(lift(0, 0), today: "2026-12-24").hasSuffix(", by Jan 17"))
         #expect(RaceText.when(race((0, 52), (0, 45)), today: "2026-12-20") == "from Dec 21 to Dec 27")

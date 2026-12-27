@@ -47,7 +47,7 @@ struct GamePanel: View {
         case .relay: if race.isMyTurn { cardio }
         case .match: match
         case .bingo: if race.bingoWantsCardio { cardio } else { workout }
-        case .workouts, .lift, .distance, .minutes: EmptyView()
+        default: EmptyView()
         }
     }
 

@@ -2,7 +2,21 @@
 import type { MemberResult, ResultKind } from "./challengeScore.ts";
 
 /** The kinds one of two lifters wins. */
-const PAIR_RACES: ReadonlySet<ResultKind> = new Set(["week", "duel", "miles", "minutes", "ball", "bingo", "match"]);
+const PAIR_RACES: ReadonlySet<ResultKind> = new Set([
+  "week",
+  "duel",
+  "miles",
+  "minutes",
+  "ball",
+  "bingo",
+  "match",
+  "push_ups",
+  "most_reps",
+  "deck",
+  "hang",
+  "fastest_mile",
+  "first_miles",
+]);
 
 export interface HeadToHead {
   readonly won: number;

@@ -65,14 +65,15 @@ export const CHALLENGE_ROUTES: readonly Route[] = [
     operationId: "playChallenge",
     method: "post",
     path: "/v1/friends/challenges/{challengeId}/play",
-    summary: "Throws the ball on, calls a set in Match me, or answers a call. Idempotent.",
+    summary: "Throws the ball on, calls or answers a set in Match me, or adds push-ups, a hang or a deck. Idempotent.",
     pathParams: { challengeId: "ChallengeID" },
     body: "ChallengePlay",
     responses: {
       200: { description: "The challenge, after the play.", body: "Challenge" },
       400: { description: "Not a ChallengePlay.", body: "HttpError" },
       409: {
-        description: "It isn't this lifter's turn, or they haven't trained since the ball came.",
+        description:
+          "It isn't this lifter's turn, they haven't trained since the ball came, or someone got there first.",
         body: "HttpError",
       },
       ...notMember,

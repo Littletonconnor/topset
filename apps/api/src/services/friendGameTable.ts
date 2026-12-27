@@ -24,15 +24,15 @@ export type GameSide = Partial<
     | "answer"
     | "bests"
   >
-> & { readonly score: number };
+> & { /** Null before their first go. */ readonly score: number | null };
 
 export interface Game {
   /** Where it stands as a whole. */
-  readonly now: Partial<Pick<Challenge, "ball" | "card" | "sun" | "match">>;
+  readonly now: Partial<Pick<Challenge, "ball" | "card" | "sun" | "match" | "first" | "deck">>;
   readonly sides: ReadonlyMap<AthleteID, GameSide>;
   /** Everyone's outcome were it to end now. */
   readonly outcomes: ReadonlyMap<AthleteID, Outcome>;
-  /** The day it ended before its last: the sun went down, the baton reached the flag, or one was left in. */
+  /** The day it ended before its last: the sun went down, the baton reached the flag, someone got there first, or one was left in. */
   readonly endedOn: string | null;
 }
 
@@ -50,6 +50,10 @@ export interface GameTable {
   /** Everyone still in it, in the order they joined. */
   readonly people: readonly Playing[];
 }
+
+/** Where someone lives, for the day something they did fell on. */
+export const zoneOf = (world: Pick<ChallengeWorld, "people">, id: AthleteID): string =>
+  world.people.get(id)?.tz ?? "UTC";
 
 /** Something about each person, by id. */
 export const each = <T>(people: readonly Playing[], of: (playing: Playing, index: number) => T) =>

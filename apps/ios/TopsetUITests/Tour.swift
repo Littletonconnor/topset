@@ -116,7 +116,7 @@ enum Tour {
             friend("friends-add", ["Friends", "Add", "Add friends"]),
             friend("friends-sharing", ["Friends", "Add", "Add friends", "What friends see"]),
             friend("races-start", ["Friends", "Add", "New challenge"]),
-            friend("races-pick-lift", ["Friends", "Add", "New challenge", "Raise the bar", "Pick a lift"]),
+            friend("races-pick-lift", ["Friends", "Add", "New challenge", "Raise the bar", "Lift"]),
             friend("races-workouts", ["Friends", "Riley’s pulling ahead"]),
             friend("races-lift", ["Friends", "Your bar’s higher"]), friend("races-invite", ["Friends", "Answer"]),
             friend("races-distance", ["Friends", "You’re 1.3 mi ahead"]),

@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Foundation
 import Store
@@ -15,6 +16,7 @@ struct RacePage: View {
     let start: RaceStarts
     /// Makes a play in a game.
     let play: MakePlay
+    let count: CountGo
 
     @Environment(\.liveBarShown) private var liveBarShown
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -42,7 +44,13 @@ struct RacePage: View {
                 .trailInk(light)
                 .padding(.horizontal, Space.s4)
         }
-        .picturePanel(covered: $covered) { Card { panel(scrolls: true) } }
+        .picturePanel(covered: $covered) {
+            if race.kind.isFeat {
+                FeatPanel(race: race, start: start, count: count, inPanel: true)
+            } else {
+                Card { panel(scrolls: true) }
+            }
+        }
     }
 
     /// Words this large leave no sky for a picture between them.
@@ -54,7 +62,11 @@ struct RacePage: View {
                     .frame(height: 200)
                     .cardSurface()
                     .clipShape(.rect(cornerRadius: Radius.xl))
-                Card { panel(scrolls: false) }
+                if race.kind.isFeat {
+                    FeatPanel(race: race, start: start, count: count)
+                } else {
+                    Card { panel(scrolls: false) }
+                }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -87,7 +99,7 @@ struct RacePage: View {
         case .lift: CardButton("Start workout", systemImage: "play.fill", action: start.workout)
         case .distance: CardButton("Start a walk or run", systemImage: "figure.walk", action: start.cardio)
         case .minutes: CardButton("Start cardio", systemImage: "figure.mixed.cardio", action: start.cardio)
-        case .ball, .bingo, .sun, .relay, .match: EmptyView()
+        default: EmptyView()
         }
     }
 
@@ -104,6 +116,7 @@ struct RacePage: View {
         case .distance: return String(localized: "Walks and runs count the same.")
         case .minutes: return String(localized: "Every kind of cardio counts.")
         case .ball, .bingo, .sun, .relay, .match: return GameText.note(race)
+        case .pushUps, .mostReps, .deck, .hang, .mile, .firstMiles: return FeatText.note(race) ?? ""
         }
     }
 }

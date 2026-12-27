@@ -35,7 +35,16 @@ extension GuideTopic {
     private static var racing: [GuideTopic] {
         [
             GuideTopic(
-                id: "race-workouts", symbol: "flag.checkered", lift: "back-squat",
+                id: "race-first", symbol: "flag.checkered", lift: "push-up", title: "Challenge a friend",
+                text:
+                    "Pick 1 v 1 or Group, then tap a picture for its three steps. Push-ups, a dead hang, a deck of cards, reps at one weight or a mile: the name says how you win.",
+                place: "Today › Friends › +",
+                picture: .rows([
+                    GuideRow(lead: .person("You"), title: "You", trail: .value("64 push-ups")),
+                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("51 push-ups")),
+                ])),
+            GuideTopic(
+                id: "race-workouts", symbol: "figure.strengthtraining.functional", lift: "back-squat",
                 title: "Pull a rope with friends",
                 text:
                     "Every set you finish pulls the rope your way, counted as a share of your own plan, so 3 days a week against 5 is even. Sets past your plan don't pull. With several friends you pull in two sides.",
@@ -75,7 +84,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "race-several", symbol: "person.3", lift: "sled-push", title: "Challenge several friends",
                 text:
-                    "Tap up to nine faces when you start one. It begins with the first yes, and the rest have 3 days to join. Everyone level at the top wins.",
+                    "Tap Group when you start one, then up to nine faces. It begins with the first yes, and the rest have 3 days to join. Everyone level at the top wins.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("Maya"), title: "1st · Maya", trail: .value("140 min")),

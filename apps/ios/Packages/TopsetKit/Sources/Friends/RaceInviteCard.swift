@@ -3,8 +3,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// A friend's invite: where everyone stands, what wins it, who else was
-/// asked, and one answer. A sheet from its row on Today and on Friends.
+/// A friend's invite: what it is and until when in its picture, who asked, how
+/// it goes in three steps, and one answer. A sheet from its row on Today and on Friends.
 struct RaceInviteCard: View {
     let race: Race
     let sync: SyncService
@@ -14,30 +14,53 @@ struct RaceInviteCard: View {
     @State private var joining = false
     @State private var refusal: String?
 
+    private static let picture: CGFloat = 140
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            RacePicture(kind: race.kind, sides: race.sides, game: race.game)
-                .frame(height: 150)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: Space.s3) {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: RaceText.headline(race)).font(.topsetTitle3).foregroundStyle(Palette.ink)
-                    Text(verbatim: refusal ?? RaceText.invite(race, today: LocalDate.string(for: .now)))
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
+        VStack(spacing: Space.s4) {
+            hero
+            Text(verbatim: RaceText.headline(race))
+                .font(.topsetTitle2)
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            Card {
+                VStack(alignment: .leading, spacing: Space.s3) {
+                    RaceSteps(kind: race.kind, aim: race.game.aim, isGroup: !race.more.isEmpty)
                     if let prize = race.playingFor { PlayedFor(prize) }
                 }
-                .accessibilityElement(children: .combine)
-                if !race.more.isEmpty { RacePeople(rows: RaceText.answers(race)) }
-                ButtonPair {
-                    CardButton(joining ? "Joining" : "I’m in", action: join).disabled(joining)
-                    CardButton("Not now", .gray, action: onDecline)
-                }
             }
-            .padding(Space.s4)
+            if !race.more.isEmpty { Card { RacePeople(rows: RaceText.answers(race)) } }
+            if let refusal {
+                Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
+            }
+            ButtonPair {
+                CardButton("Not now", .gray, action: onDecline)
+                CardButton(joining ? "Joining" : "I’m in", action: join).disabled(joining)
+            }
+        }
+    }
+
+    private var hero: some View {
+        let light = TrailLight(at: .now)
+        return VStack(spacing: Space.s1) {
+            Text(verbatim: RaceText.name(race)).font(.topsetTitle2)
+            Text(verbatim: RaceText.invited(race, today: LocalDate.string(for: .now))).font(.topsetBody)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .trailInk(light)
+        .frame(maxWidth: .infinity)
+        .padding([.horizontal, .top], Space.s4)
+        .padding(.bottom, Self.picture)
+        .background {
+            RacePicture(
+                kind: race.kind, sides: race.sides, game: race.game, place: .underWords(height: Self.picture),
+                light: light)
         }
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
+        .accessibilityElement(children: .combine)
     }
 
     private func join() {

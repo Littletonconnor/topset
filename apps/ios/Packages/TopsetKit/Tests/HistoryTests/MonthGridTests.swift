@@ -36,17 +36,43 @@ struct MonthGridTests {
         }
     }
 
-    @Test("History pages from the first workout's month to this one")
-    func months() {
-        let months = HistoryMonths.list(from: date(10, 9), to: date(12, 11), calendar: calendar)
-        #expect(months.count == 3)
-        #expect(months.first == HistoryMonths.start(of: date(10, 1), calendar: calendar))
-        #expect(months.last == HistoryMonths.start(of: date(12, 11), calendar: calendar))
+    private func month(_ year: Int, _ month: Int) -> Date {
+        calendar.date(from: DateComponents(year: year, month: month, day: 1)) ?? .distantPast
     }
 
-    @Test("With no workouts, or one dated ahead, History shows just this month")
-    func oneMonth() {
-        #expect(HistoryMonths.list(from: nil, to: date(12, 11), calendar: calendar).count == 1)
-        #expect(HistoryMonths.list(from: date(12, 30), to: date(12, 11), calendar: calendar).count == 1)
+    @Test("A lifter whose first workout is this month still pages a year each way")
+    func newLifter() {
+        for first in [nil, date(12, 3), date(12, 30)] {
+            let months = HistoryMonths.list(from: first, around: date(12, 27), calendar: calendar)
+            #expect(months.count == 25)
+            #expect(months.first == month(2025, 12))
+            #expect(months.contains(month(2026, 12)))
+            #expect(months.last == month(2027, 12))
+        }
+    }
+
+    @Test("Workouts older than a year keep every month back to the first")
+    func longHistory() {
+        let first = calendar.date(from: DateComponents(year: 2023, month: 5, day: 31)) ?? .distantPast
+        let months = HistoryMonths.list(from: first, around: date(12, 31), calendar: calendar)
+        #expect(months.first == month(2023, 5))
+        #expect(months.last == month(2027, 12))
+        #expect(months == months.sorted())
+        #expect(Set(months).count == 43 + 1 + 12)
+    }
+
+    @Test("Months away count back to this one, across a year's end")
+    func away() {
+        let now = date(12, 27)
+        #expect(HistoryMonths.away(month(2026, 12), from: now, calendar: calendar) == 0)
+        #expect(HistoryMonths.away(month(2025, 11), from: now, calendar: calendar) == 13)
+        #expect(HistoryMonths.away(month(2027, 1), from: now, calendar: calendar) == -1)
+    }
+
+    @Test("The pager opens on this month, wherever it falls in the row")
+    func position() {
+        #expect(HistoryMonths.position(of: 12, in: 25) == 0.5)
+        #expect(HistoryMonths.position(of: 24, in: 25) == 1)
+        #expect(HistoryMonths.position(of: 0, in: 1) == 0)
     }
 }

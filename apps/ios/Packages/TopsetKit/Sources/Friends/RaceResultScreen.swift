@@ -66,6 +66,9 @@ public struct RaceResultScreen: View {
             kind: result.kind, sides: result.sides, game: result.game, ready: ready, light: .dusk, covered: panelHeight
         ) {
             RaceWords(title: result.title, detail: result.detail)
+                // The scoreboard is a picture, so its numbers are read here.
+                .accessibilityValue(
+                    Text(verbatim: hasBoard(result) ? FeatText.spoken(result.sides, kind: result.kind) : ""))
         }
         .overlay(alignment: .bottom) {
             panel(result)
@@ -78,10 +81,16 @@ public struct RaceResultScreen: View {
         }
     }
 
+    private func hasBoard(_ result: RaceResult) -> Bool {
+        FeatPicture.hasBoard(result.kind, sides: result.sides, game: result.game)
+    }
+
     private func panel(_ result: RaceResult) -> some View {
         Card {
             VStack(spacing: Space.s3) {
-                RaceStandings(kind: result.kind, sides: result.sides, inPanel: true, hasTeams: result.hasTeams)
+                if !hasBoard(result) {
+                    RaceStandings(kind: result.kind, sides: result.sides, inPanel: true, hasTeams: result.hasTeams)
+                }
                 if let wins = result.wins {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
@@ -118,16 +127,14 @@ public struct RaceResultScreen: View {
     /// The same again from today, one tap.
     private func race(_ result: RaceResult) {
         again = .sending
-        let dates = result.again
-        Task {
-            let answer = await sync.startChallenge(
-                ChallengeSpecRecord(
-                    id: "chl_\(ULID.make())", kind: result.kind.challenge, friendIDs: friends.map(\.id),
-                    exerciseID: result.kind == .lift ? result.exerciseID : nil,
-                    starts: .dates, startsOn: dates.startsOn, endsOn: dates.endsOn,
-                    // A rematch is the same people; without someone it is a new challenge.
-                    rematchOf: friends.count == result.others.count ? result.challengeID : nil,
-                    headStart: result.hadHeadStart, playingFor: result.playingFor))
+        var spec = ChallengeSpecRecord(
+            result.kind, aim: result.game.aim, friends: friends.map(\.id), dates: result.again)
+        // A rematch is the same people; without someone it is a new challenge.
+        spec.rematchOf = friends.count == result.others.count ? result.challengeID : nil
+        spec.headStart = result.hadHeadStart
+        spec.playingFor = result.playingFor
+        Task { [spec] in
+            let answer = await sync.startChallenge(spec)
             refusal = RaceText.refusal(answer)
             again = refusal == nil ? .sent : .offered
         }

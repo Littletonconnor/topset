@@ -74,12 +74,12 @@ extension GuideScript {
         case .choose:
             (
                 String(localized: "Challenge a friend"),
-                String(localized: "The pictures show how you both stand. Tap Walks and runs to see who goes furthest.")
+                String(localized: "Pick one friend or a group, then something to do. Tap First to 100 push-ups.")
             )
         case .send:
             (
-                String(localized: "Furthest by Sunday wins"),
-                String(localized: "Walking counts the same as running. Now send it.")
+                String(localized: "First to 100 wins"),
+                String(localized: "Three steps, and your friend sees the same ones. Now send it.")
             )
         case .done:
             (

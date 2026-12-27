@@ -5,7 +5,7 @@ import Store
 
 /// A challenge between the lifter and a friend, or several: a tug of war each side pulls with
 /// how much of its own plan is done, who gains most on one lift, who walks and runs furthest,
-/// who does the most minutes of any cardio, or one of the games. The server scores them all.
+/// who does the most minutes of any cardio, one thing to do best or first, or one of the games. The server scores them all.
 struct Race: Identifiable, Equatable {
     /// Where it stands: the lifter owes an answer, every friend does, or it is on.
     enum Stage { case asked, sent, on }
@@ -32,6 +32,10 @@ struct Race: Identifiable, Equatable {
         var headStart: Double = 0
         /// What they have done in a game.
         var play = RacePlay()
+        /// Push-ups, reps or seconds in a challenge on one thing; nil before their first go.
+        var best: Int?
+        /// They got there first.
+        var isFirst = false
         /// They have said yes.
         var isIn = true
 
@@ -108,6 +112,10 @@ extension Race {
             (side.team, side.headStart) = (member.side, member.headStartM ?? 0)
             side.isIn = member.state == .joined
             if kind.isGame { side = side.playing(member) }
+            if kind.isFeat {
+                side.best = member.score.flatMap { $0 > 0 ? Int($0) : nil }
+                side.isFirst = challenge.first?.id == member.athleteID
+            }
             if let color = colors[member.athleteID] { side.color = color }
             return side
         }
@@ -157,7 +165,7 @@ extension Race.Side {
         guard !ready else { return self }
         var side = self
         (side.done, side.metres, side.minutes, side.sets, side.gain) = (0, 0, 0, nil, 0)
-        (side.play.squares, side.play.line) = ([], [])
+        (side.play.squares, side.play.line, side.best) = ([], [], nil)
         return side
     }
 

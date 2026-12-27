@@ -5,7 +5,7 @@ import Store
 /// What challenges say, apart from the views so each line is tested.
 enum RaceText {
     /// "Tug of war", "Raise the bar", "Pass the ball".
-    static func name(_ kind: Race.Kind) -> String {
+    static func name(_ kind: Race.Kind, aim: RaceAim = RaceAim()) -> String {
         switch kind {
         case .workouts: String(localized: "Tug of war")
         case .lift: String(localized: "Raise the bar")
@@ -16,12 +16,14 @@ enum RaceText {
         case .sun: ChallengeText.game(.sun)
         case .relay: ChallengeText.game(.relay)
         case .match: ChallengeText.game(.match)
+        case .pushUps, .mostReps, .deck, .hang, .mile, .firstMiles: FeatText.name(kind, aim: aim)
         }
     }
 
     /// What it is on: the lift by its own name, "Bench Press", or the kind's.
     static func name(_ race: Race) -> String {
-        race.kind == .lift ? race.exerciseID.map { Catalog.name($0) } ?? name(race.kind) : name(race.kind)
+        race.kind == .lift
+            ? race.exerciseID.map { Catalog.name($0) } ?? name(race.kind) : name(race.kind, aim: race.game.aim)
     }
 
     /// "Most of your plan wins", "Biggest gain wins", "Furthest wins", "Most minutes wins".
@@ -36,6 +38,7 @@ enum RaceText {
         case .sun: String(localized: "Everyone wins, or no one")
         case .relay: String(localized: "Finish it together")
         case .match: String(localized: "Copy it, or take a letter")
+        case .pushUps, .mostReps, .deck, .hang, .mile, .firstMiles: FeatText.rule(kind)
         }
     }
 
@@ -51,7 +54,7 @@ enum RaceText {
             case .lift: ((race.me.gain * 10).rounded(), (race.friend.gain * 10).rounded())
             case .distance: (FriendsText.gap(race.me.along, past: race.friend.along), 0)
             case .minutes: (Double(race.me.minutes), Double(race.friend.minutes))
-            case .ball, .bingo, .sun, .relay, .match: (0, 0)
+            default: (0, 0)
             }
         return abs(mine - theirs) < 0.001 ? .level : mine > theirs ? .me : .friend
     }
@@ -67,6 +70,7 @@ enum RaceText {
     /// several friends, whose side pulls ahead or the lifter's place: "You’re 2nd of 4".
     static func standing(_ race: Race) -> String {
         guard !race.kind.isGame else { return GameText.headline(race) }
+        guard !race.kind.isFeat else { return FeatText.headline(race) }
         guard race.more.isEmpty || race.hasTeams else { return place(race) }
         return switch lead(race) {
         case .level: level(race)
@@ -143,6 +147,7 @@ enum RaceText {
         case .distance: FriendsText.distance(side.along, tenths: true)
         case .minutes: FriendsText.minutes(side.minutes)
         case .ball, .bingo, .sun, .relay, .match: GameText.figure(side, kind: kind)
+        case .pushUps, .mostReps, .deck, .hang, .mile, .firstMiles: FeatText.figure(side, kind: kind)
         }
     }
 

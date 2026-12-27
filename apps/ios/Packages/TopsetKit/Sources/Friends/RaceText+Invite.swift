@@ -1,6 +1,6 @@
 import Foundation
 
-/// What an invite says: what it is on, until when and what wins it.
+/// What an invite says: what it is on, until when and who is in it.
 extension RaceText {
     /// In an invite's row: "Walks and runs, by Sunday", "Bench Press, from Jan 4 to Jan 31".
     static func terms(_ race: Race, today: String) -> String {
@@ -16,37 +16,6 @@ extension RaceText {
         return race.from == race.to
             ? String(localized: "on \(ChallengeText.day(race.from, from: today))")
             : String(localized: "from \(ChallengeText.day(race.from)) to \(ChallengeText.day(race.to))")
-    }
-
-    /// In the invite itself: "Whoever does more of their own plan by Sunday wins. You’re level."
-    static func invite(_ race: Race, today: String) -> String {
-        guard !race.kind.isGame else {
-            return race.more.isEmpty ? GameText.how(race) : "\(GameText.how(race)) \(joining(race))"
-        }
-        let days = when(race, today: today)
-        let what: String
-        switch race.kind {
-        case .workouts:
-            what =
-                race.hasTeams
-                ? String(localized: "Two sides. The one that does more of its plans \(days) wins.")
-                : String(localized: "Whoever does more of their own plan \(days) wins.")
-        case .distance: what = String(localized: "Furthest \(days), walks and runs.")
-        case .ball, .bingo, .sun, .relay, .match: what = GameText.how(race)
-        case .minutes: what = String(localized: "Most minutes of cardio \(days), any kind.")
-        case .lift:
-            return String(
-                localized:
-                    "Biggest gain on \(name(race)) \(days). It counts in percent, so your weights stay yours.")
-        }
-        guard race.more.isEmpty else { return "\(what) \(joining(race))" }
-        return race.from > today ? what : "\(what) \(standing(race))."
-    }
-
-    /// When one with several friends starts, for someone who hasn't answered.
-    private static func joining(_ race: Race) -> String {
-        race.more.contains(where: \.isIn)
-            ? String(localized: "It’s already on.") : String(localized: "It starts with the first yes.")
     }
 
     /// Beside each name in an invite with several friends: "Started it", "Is in", "Hasn’t answered".

@@ -28,6 +28,8 @@ enum ChallengeRowText {
         case .sun: return "\(ChallengeText.game(.sun))\(with)"
         case .relay: return "\(ChallengeText.game(.relay))\(with)"
         case .match: return "\(ChallengeText.game(.match))\(with)"
+        case .pushUps, .mostReps, .deck, .hang, .fastestMile, .firstMiles:
+            return "\(FeatText.name(challenge))\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(ChallengeText.duel(challenge.exerciseID))\(with)"
         case .league: return "12-week race\(with)"
@@ -109,6 +111,8 @@ enum ChallengeRowText {
         case .sun: RaceText.rule(.sun)
         case .relay: RaceText.rule(.relay)
         case .match: RaceText.rule(.match)
+        case .pushUps, .mostReps, .deck, .hang, .fastestMile, .firstMiles:
+            Race.Kind(kind).map(RaceText.rule) ?? ""
         }
     }
 

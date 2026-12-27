@@ -1,7 +1,8 @@
 // What a challenge answer leaves out for an older app. One from before cardio
 // minutes reads a list whole or not at all, so a kind or trophy it doesn't know
 // would empty its Friends screen; one from before challenges with several
-// friends would show only the first of them, and one from before the games knows neither them nor their trophies. An app that knows them says so in a header.
+// friends would show only the first of them, and one from before the games, or before the feats such as
+// first to 100 push-ups, knows neither them nor their trophies. An app that knows them says so in a header.
 import type { Context } from "hono";
 import type { TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { Challenges } from "@topset/schema/challenges.ts";
@@ -10,7 +11,7 @@ import type { HttpEnv } from "./context.ts";
 
 export const KNOWS_HEADER = "X-Topset-Knows";
 
-const knows = (c: Context<HttpEnv>, what: "minutes" | "several" | "games"): boolean =>
+const knows = (c: Context<HttpEnv>, what: "minutes" | "several" | "games" | "feats"): boolean =>
   (c.req.header(KNOWS_HEADER) ?? "").split(",").some((name) => name.trim() === what);
 
 const GAME_TROPHIES: ReadonlySet<string> = new Set([
@@ -21,15 +22,33 @@ const GAME_TROPHIES: ReadonlySet<string> = new Set([
   "match_won",
 ]);
 
+/** Challenges named after the feat that wins them. */
+const FEATS: ReadonlySet<string> = new Set(["push_ups", "most_reps", "deck", "hang", "fastest_mile", "first_miles"]);
+
+function knownKind(c: Context<HttpEnv>): (kind: string) => boolean {
+  const [minutes, games, feats] = [knows(c, "minutes"), knows(c, "games"), knows(c, "feats")];
+  return (kind) => {
+    if (FEATS.has(kind)) {
+      return feats;
+    }
+    return isGame(kind) ? games : minutes || kind !== "minutes";
+  };
+}
+
 export function knownTrophies(c: Context<HttpEnv>, trophies: readonly TrophyCount[]): TrophyCount[] {
-  const [minutes, games] = [knows(c, "minutes"), knows(c, "games")];
-  return trophies.filter(({ kind }) => (minutes || kind !== "cardio_won") && (games || !GAME_TROPHIES.has(kind)));
+  const [minutes, games, feats] = [knows(c, "minutes"), knows(c, "games"), knows(c, "feats")];
+  return trophies.filter(({ kind }) => {
+    if (FEATS.has(kind.replace(/_won$/u, ""))) {
+      return feats;
+    }
+    return GAME_TROPHIES.has(kind) ? games : minutes || kind !== "cardio_won";
+  });
 }
 
 export function knownChallenges(c: Context<HttpEnv>, all: Challenges): Challenges {
-  const [minutes, several, games] = [knows(c, "minutes"), knows(c, "several"), knows(c, "games")];
+  const [several, isKnown] = [knows(c, "several"), knownKind(c)];
   const known = (challenge: { kind: string; several: boolean }) =>
-    (minutes || challenge.kind !== "minutes") && (several || !challenge.several) && (games || !isGame(challenge.kind));
+    isKnown(challenge.kind) && (several || !challenge.several);
   return {
     invites: all.invites.filter(known),
     running: all.running.filter(known),

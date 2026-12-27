@@ -1,6 +1,5 @@
 // Challenge scoring. Plan points for showing up as
-// planned, a lift duel's gain paced by level, who won, a season's points, the
-// trophies a result earns and the record between two lifters. The server runs
+// planned, a lift duel's gain paced by level, who won and a season's points. The server runs
 // it; the phone shows the result. New bests score nothing: an honest RPE and a
 // deload taken on schedule never cost points.
 import { epleyRir } from "./e1rm.ts";
@@ -120,20 +119,19 @@ export const goalReached = (trained: number, planned: number): boolean => planne
 
 type LiftResult = "week" | "duel" | "league_week" | "season" | "goal" | "both";
 /** Kinds with rules of their own, each in its own file. */
-export type GameKind = "ball" | "bingo" | "sun" | "relay" | "match";
+export type GameKind =
+  | "ball"
+  | "bingo"
+  | "sun"
+  | "relay"
+  | "match"
+  | "push_ups"
+  | "most_reps"
+  | "deck"
+  | "hang"
+  | "fastest_mile"
+  | "first_miles";
 export type ResultKind = LiftResult | GameKind | "miles" | "miles_goal" | "miles_week" | "miles_race" | "minutes";
-type LiftTrophy =
-  | "week_won"
-  | "duel_won"
-  | "league_week"
-  | "season_champion"
-  | "goal_reached"
-  | "rematch_won"
-  | "plan_kept"
-  | "week_together";
-type GameTrophy = "ball_won" | "bingo_won" | "sun_kept" | "relay_finished" | "match_won";
-export type TrophyKind = LiftTrophy | GameTrophy | "miles_won" | "miles_goal_reached" | "miles_race_won" | "cardio_won";
-
 export interface MemberResult {
   readonly kind: ResultKind;
   /** For a goal, won means reached and lost means missed. */
@@ -144,47 +142,3 @@ export interface MemberResult {
   readonly trained?: number | null;
   readonly planned?: number | null;
 }
-
-/** What each result kind earns; a miles race's weeks earn nothing, only the race does. */
-const TROPHY: Readonly<Record<ResultKind, TrophyKind | null>> = {
-  week: "week_won",
-  duel: "duel_won",
-  league_week: "league_week",
-  season: "season_champion",
-  goal: "goal_reached",
-  both: "week_together",
-  miles: "miles_won",
-  miles_goal: "miles_goal_reached",
-  miles_week: null,
-  miles_race: "miles_race_won",
-  minutes: "cardio_won",
-  ball: "ball_won",
-  bingo: "bingo_won",
-  sun: "sun_kept",
-  relay: "relay_finished",
-  match: "match_won",
-};
-
-/** Every planned day of a week or a league week trained, win or lose; days past the plan add nothing. */
-export function planKept(result: MemberResult): boolean {
-  const { trained, planned } = result;
-  const weekly = result.kind === "week" || result.kind === "league_week" || result.kind === "both";
-  return weekly && typeof trained === "number" && typeof planned === "number" && planned > 0 && trained >= planned;
-}
-
-/**
- * The trophies one member's result earns, Plan kept first. A tie earns no win,
- * except equal points at a league's top.
- */
-export function trophiesOf(result: MemberResult): TrophyKind[] {
-  const kept: TrophyKind[] = planKept(result) ? ["plan_kept"] : [];
-  const earned = result.outcome === "won" || (result.kind === "league_week" && result.outcome === "tied");
-  const trophy = TROPHY[result.kind];
-  if (!earned || trophy === null) {
-    return kept;
-  }
-  return result.rematch && !TOGETHER.has(result.kind) ? [...kept, trophy, "rematch_won"] : [...kept, trophy];
-}
-
-/** The kinds won or lost together, where a rematch beats nobody. */
-const TOGETHER: ReadonlySet<ResultKind> = new Set(["both", "sun", "relay"]);

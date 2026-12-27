@@ -52,7 +52,7 @@ struct ChallengesSection: View {
                     Text("Challenge your friends").font(.topsetTitle3).foregroundStyle(Palette.ink)
                         .accessibilityAddTraits(.isHeader)
                     Text(
-                        "Pull a rope with every set you finish, pass a ball on with each workout, or see who goes furthest."
+                        "Race to 100 push-ups, see who hangs from a bar the longest, or who runs the fastest mile."
                     )
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
