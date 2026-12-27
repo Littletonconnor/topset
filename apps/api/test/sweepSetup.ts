@@ -9,6 +9,7 @@ import { addAiNote } from "../src/services/addNote.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { proposeSessionAdjustment } from "../src/services/proposeAdjustment.ts";
 import { connectAi } from "./aiConnection.ts";
+import { SEED_NOW } from "./database.ts";
 import type { SweepContext } from "./sweepCases.ts";
 
 const write = () => ({ reason: "Sweep: every endpoint answers", idempotency_key: randomBytes(8).toString("hex") });
@@ -21,7 +22,8 @@ export async function pendingAdjustment(ctx: SweepContext): Promise<ProposalID> 
     changes: [{ op: "scale_load", pct: -10 }],
     ...write(),
   });
-  const out = await proposeSessionAdjustment(ctx.deps, caller, input);
+  // Drafted at the seed's own time: a sweep that runs long moves its clock past the day.
+  const out = await proposeSessionAdjustment({ ...ctx.deps, now: () => SEED_NOW }, caller, input);
   if (isFailure(out)) {
     throw new Error(`Sweep setup could not draft an adjustment: ${out.error.message}`);
   }
