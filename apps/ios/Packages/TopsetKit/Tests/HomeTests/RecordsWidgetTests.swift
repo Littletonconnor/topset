@@ -76,7 +76,7 @@ struct RecordsWidgetTests {
         let since = data.now.addingTimeInterval(-30 * 86_400)
         data.latestRecord?.gain = HomeData.Gain(pounds: 10, since: since)
         let day = since.formatted(.dateTime.month(.abbreviated).day())
-        #expect(RecordsWidget(data: data).detail == "\(loadLabel(10)) up since \(day)")
+        #expect(RecordsWidget(data: data).detail == "Up \(loadLabel(10)) since \(day)")
         data.latestRecord = HomeData.Record(
             exerciseID: "back-squat", name: "Back squat", setText: "255 × 6 @ 7", date: data.now)
         #expect(RecordsWidget(data: data).label == "New best today")

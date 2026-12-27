@@ -66,7 +66,7 @@ extension EnvironmentValues {
 #Preview {
     VStack(spacing: Space.s3) {
         PictureCard(height: 176, foot: 64, aside: 160, ink: TrailLight.day.ink) {
-            PictureWords("New best · Back Squat", [.init("305 × 5")], detail: "10 up since Nov 19")
+            PictureWords("New best · Back Squat", [.init("305 × 5")], detail: "Up 10 lb since Nov 19")
         } picture: {
             LiftScene("back-squat", light: .day, across: 0.77)
         }
