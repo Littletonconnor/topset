@@ -18,11 +18,11 @@ extension DemoFriends {
             (205, 195), (295, 275), (185, 170), (125, 125), (245, nil), (160, 165),
         ]
         return zip(Self.lifts[Self.riley.id] ?? [], zip(figures, weights)).map { id, row in
-            let (figure, lifted) = row
+            let (figure, moved) = row
             var json: JSON = ["exercise_id": id, "last_date": ago(figure.ago)]
             if let gain = figure.gain { json["gain_pct"] = gain }
-            var weight: JSON = ["load_lb": lifted.load]
-            if let was = lifted.was {
+            var weight: JSON = ["load_lb": moved.load]
+            if let was = moved.was {
                 weight["was"] = ["load_lb": was, "since": ago(70), "whole_month": false] as JSON
             }
             json["weight"] = weight
