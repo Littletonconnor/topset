@@ -21,6 +21,7 @@ public final class Event: NSObject {
     public var fingerprint: [String]?
     public var extra: [String: Any]?
     public var exceptions: [Exception]?
+    public var breadcrumbs: [Breadcrumb]?
     public var timestamp: Date?
     public init(level: SentryLevel = .error) { self.level = level }
 }

@@ -162,7 +162,8 @@ extension View {
     nonisolated public func draggable<V: View, T: Transferable>(
         _ payload: @autoclosure @escaping () -> T, @ViewBuilder preview: () -> V
     ) -> some View { Modified(self) }
-    nonisolated public func dropDestination<T: Transferable>(
+    // A closure without `return` gets the newer one below, whose answer is thrown away: a Mac says so.
+    @_disfavoredOverload nonisolated public func dropDestination<T: Transferable>(
         for type: T.Type = T.self, action: @escaping ([T], CGPoint) -> Bool,
         isTargeted: @escaping (Bool) -> Void = { _ in }
     ) -> some View { Modified(self) }

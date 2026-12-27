@@ -36,7 +36,9 @@ public struct AxisMarks: AxisContent {
     ) {}
 }
 public struct AxisGridLine: AxisMark { public init(centered: Bool? = nil, stroke: StrokeStyle? = nil) {} }
-public struct AxisTick: AxisMark { public init(centered: Bool? = nil, length: CGFloat? = nil, stroke: StrokeStyle? = nil) {} }
+public struct AxisTick: AxisMark {
+    public init(centered: Bool? = nil, length: CGFloat? = nil, stroke: StrokeStyle? = nil) {}
+}
 public struct AxisValueLabel: AxisMark {
     public init<F: FormatStyle>(format: F) where F.FormatOutput == String {}
     public init(

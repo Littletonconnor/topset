@@ -1,4 +1,3 @@
-
 @MainActor @preconcurrency public protocol Scene {
     associatedtype Body: Scene
     @SceneBuilder var body: Body { get }

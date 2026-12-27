@@ -19,6 +19,8 @@ If the API is real, add its declaration to the module's folder under `Sources/`.
 - **Say what Apple's documentation says.** A declaration that allows more than Apple does lets a broken build through, and one that allows less refuses good code. When a macOS build finds an error Linux missed, correct the declaration in the same change.
 - **Be stricter on purpose** only where Apple's declaration lets a crash through, with a comment. `UIColor(dynamicProvider:)` takes a `@Sendable` closure here, because iOS calls it off the main thread and a closure tied to the main thread crashes the app.
 
+Names are Apple's, not ours, so SwiftLint skips this folder and its own [`.swift-format`](.swift-format) turns off the naming rules.
+
 ## Tests that need a Mac
 
 [`mac-only-tests.txt`](mac-only-tests.txt) lists each test Linux skips and the framework it needs, such as a drawn picture or a database file on disk. The list fails `pnpm check:repo` when a test in it no longer exists. Tests that measure the speed of the app's screens and storage are skipped without a line, because the stand-ins' speed says nothing about Apple's.

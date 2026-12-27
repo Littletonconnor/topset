@@ -7,7 +7,8 @@ import Glibc
 private let secondsAhead = (getenv("TOPSET_DAYS_AHEAD").flatMap { Int(String(cString: $0)) } ?? 0) * 86_400
 
 private typealias ReadClock = @convention(c) (clockid_t, UnsafeMutablePointer<timespec>?) -> Int32
-private let systemClock = unsafeBitCast(dlsym(UnsafeMutableRawPointer(bitPattern: -1), "clock_gettime"), to: ReadClock.self)
+private let systemClock = unsafeBitCast(
+    dlsym(UnsafeMutableRawPointer(bitPattern: -1), "clock_gettime"), to: ReadClock.self)
 
 @_cdecl("clock_gettime")
 public func readClock(_ clock: clockid_t, _ time: UnsafeMutablePointer<timespec>?) -> Int32 {

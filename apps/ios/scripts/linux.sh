@@ -51,13 +51,15 @@ case "${1:-all}" in
 esac
 run+=(--package-path "$scratch" -Xswiftc -diagnostic-style=llvm)
 
-# Errors name the app's own files, not their copies.
+# Errors name the app's own files, not their copies. Of some 4,000 tests, only the failures are printed.
 app_paths() {
   sed -E \
     -e "s#$scratch/StandIns/#apps/ios/StandIns/Sources/#g" \
     -e "s#$scratch/Sources/(Topset[A-Za-z]*)/#apps/ios/\\1/#g" \
     -e "s#$scratch/#apps/ios/Packages/TopsetKit/#g" \
-    -e "/no rule to process file .*xcassets/d"
+    -e "/no rule to process file .*xcassets/d" \
+    -e "/^(◇|✔) (Suite|Test (case|\")) ?/d" \
+    -e "/^(◇|✔) Test [A-Za-z]+\(.*(started|passed after .* seconds)\.$/d"
 }
 
 if command -v swift >/dev/null 2>&1 && swift --version 2>/dev/null | grep -q "Swift version $version "; then
