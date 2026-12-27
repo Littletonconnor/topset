@@ -84,7 +84,7 @@ struct ValleyPainter {
             let start = way.mineFrom > 0 ? trail.depth(way.mineFrom) : trail.edge
             context.fill(ribbon(from: start, to: trail.depth(mine), half: 9), with: .color(Palette.accent))
         }
-        let end = way.finish.map { trail.depth($0) } ?? 0.985
+        let end = way.dotsEnd(past: trail.furthest).map { trail.depth($0) } ?? 0.985
         for depth in stride(from: lead + 0.022, to: end, by: 0.021) {
             let point = trail.point(depth)
             let across = 4.4 * trail.scale(depth) + 0.6

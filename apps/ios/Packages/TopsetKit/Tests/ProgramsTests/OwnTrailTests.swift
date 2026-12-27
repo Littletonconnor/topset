@@ -7,11 +7,18 @@ import Testing
 @MainActor
 @Suite("Your own trail")
 struct OwnTrailTests {
-    @Test("the pin goes as far as the minutes do, and stops beside the flag")
-    func along() {
+    @Test("the pin goes as far as the minutes do, and stays short of the flag until the target is met")
+    func short() {
         #expect(OwnTrail(minutes: 45, target: 90).along == 45)
-        #expect(OwnTrail(minutes: 90, target: 90).along < 90)
-        #expect(OwnTrail(minutes: 200, target: 90).along == OwnTrail(minutes: 90, target: 90).along)
+        #expect(OwnTrail(minutes: 89, target: 90).along < 90)
+    }
+
+    @Test("a week that made it is past the flag, and further past the more it does", arguments: [90, 91, 123, 200])
+    func past(minutes: Int) {
+        let along = OwnTrail(minutes: minutes, target: 90).along
+        #expect(along > 90)
+        #expect(along >= Double(minutes))
+        #expect(OwnTrail(minutes: 300, target: 90).along > along)
     }
 
     @Test("a week that made it is at dusk, whatever the hour")
