@@ -21,7 +21,7 @@ extension WholeAppTests {
                 ("weeks", [], "1 week behind Maya"),
                 ("weeks", ["1, Maya"], "Weeks finished"),
                 ("bests", [], "2 to catch Riley"),
-                ("bests", ["See all"], "Overhead Press"),
+                ("bests", ["See all new bests"], "Overhead Press"),
             ]
             for page in pages {
                 let app = try OpenApp("friends", on: "leaderboard-\(page.view)")
@@ -55,7 +55,7 @@ extension WholeAppTests {
             for (row, button, says) in waiting {
                 let app = try OpenApp("friends", on: "home")
                 await app.reading.settle(limit: 20)
-                app.reading.buttons.last { $0.words == "See all" }?.tap()
+                app.reading.buttons.first { $0.words == "See all" }?.tap()
                 await app.reading.settle(limit: 20)
                 #expect(app.reading.words.contains { $0.contains(row) })
                 app.reading.buttons.last { $0.words == button || $0.words.contains(row) }?.tap()

@@ -71,7 +71,7 @@ struct LeaderBests: View {
                     BestRows(bests: Array(leaders.latest.prefix(Self.first)))
                     if leaders.latest.count > Self.first {
                         Divider().padding(.leading, Space.s4)
-                        SeeAllRow(title: String(localized: "See all"), route: LatestBestsRoute())
+                        SeeAllRow(title: String(localized: "See all new bests"), route: LatestBestsRoute())
                     }
                 }
                 .cardSurface()

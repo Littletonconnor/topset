@@ -32,7 +32,7 @@ extension DemoSeed {
         if let challenges = scenario == .games ? demo.games : demo.challenges { state.apply(challenges) }
         if let runs = demo.runs { state.apply(runs) }
         state.apply(demo.lastMonth)
-        if scenario == .friends { state.apply(demo.lastWeeksLeaderboard) }
+        state.apply(demo.lastWeeksLeaderboard)
         state.apply(demo.leaderboard)
         state.apply(FriendLinkRecord(code: "DEM0SAM123", url: "https://mcp.gettopset.app/f/DEM0SAM123"))
         if let page = demo.rileyPage { context.insert(FriendPageState(page, at: now)) }
