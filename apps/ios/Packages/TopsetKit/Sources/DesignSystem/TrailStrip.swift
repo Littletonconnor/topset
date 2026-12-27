@@ -110,8 +110,8 @@ private struct TrailPainter {
         let furthest = shape.furthest > 0 ? shape.across(shape.furthest) : -6
         let ahead = StrokeStyle(lineWidth: 3.2, lineCap: .round, dash: [0.1, 8.4])
         context.stroke(
-            line(from: furthest + 7, to: way.finish.map(shape.across) ?? width + 10), with: .color(.white),
-            style: ahead)
+            line(from: furthest + 7, to: way.dotsEnd(past: shape.furthest).map(shape.across) ?? width + 10),
+            with: .color(.white), style: ahead)
         guard shape.furthest > 0 else { return }
         let round = { (line: CGFloat) in StrokeStyle(lineWidth: line, lineCap: .round, lineJoin: .round) }
         var raised = context
