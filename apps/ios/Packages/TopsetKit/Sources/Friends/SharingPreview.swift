@@ -58,14 +58,12 @@ struct SharingPreview: View {
                 exerciseID: "barbell-bench-press", topSet: .init(loadLb: 135, reps: 8, rpe: 8), newBest: false)
     }
 
-    /// "Bench Press 135 lb × 8", with the weight only while friends see it.
+    /// "Bench Press 135 lb × 8", or what is left with Strength off.
     static func line(_ sharing: FriendSharingRecord, lift: FriendLiftRecord, unit: WeightUnit) -> String {
         guard sharing.strength else {
             return sharing.days
                 ? String(localized: "Lifts kept private") : String(localized: "Friends see only your name")
         }
-        var shown = lift
-        if !sharing.weights { shown.topSet = nil }
-        return FriendNews.best(shown, unit: unit)
+        return FriendNews.best(lift, unit: unit)
     }
 }

@@ -57,7 +57,7 @@ extension GuideTopic {
                 id: "race-lift", symbol: "chart.line.uptrend.xyaxis", lift: "barbell-bench-press",
                 title: "Raise the bar on one lift",
                 text:
-                    "Pick a lift you both train, for two weeks or more. Your bar goes up a hole for each half percent your est. max gains, and the highest wins. It shows percent, so your weights stay yours.",
+                    "Pick a lift you both train, for two weeks or more. Your bar goes up a hole for each half percent your est. max gains, and the highest wins. It counts percent, so a lighter bar can beat a heavier one.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("+3.2%")),

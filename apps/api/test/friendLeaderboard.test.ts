@@ -63,19 +63,21 @@ describe("records", () => {
 });
 
 describe("what a friend keeps private", () => {
-  it("leaves out weights, days and bests, and says who keeps them", async () => {
+  it("leaves out weights yet to show, and says who keeps their lifts and days private", async () => {
     const { ana, ben } = await threeFriends(database);
     await putFriendSharing(database.deps, ben, { days: true, workouts: true, strength: true, weights: false });
     const noWeights = await board(ana);
     const bench = noWeights.records.find((r) => r.exercise_id === "barbell-bench-press");
     expect(holders(bench)).not.toContain(ben.athleteId);
-    expect(bench?.private).toEqual([ben.athleteId]);
+    expect(bench?.private).toEqual([]);
     expect(noWeights.bests.length).toBeGreaterThan(0);
     expect(noWeights.bests.some((b) => b.athlete_id === ben.athleteId)).toBe(false);
     expect(noWeights.people.find((p) => p.athlete_id === ben.athleteId)?.new_bests).not.toBeNull();
 
     await putFriendSharing(database.deps, ben, { days: false, workouts: false, strength: false, weights: false });
-    const nothing = (await board(ana)).people.find((p) => p.athlete_id === ben.athleteId);
+    const off = await board(ana);
+    expect(off.records.find((r) => r.kind === "lift")?.private).toEqual([ben.athleteId]);
+    const nothing = off.people.find((p) => p.athlete_id === ben.athleteId);
     expect(nothing).toMatchObject({ weeks: null, new_bests: null });
   });
 });

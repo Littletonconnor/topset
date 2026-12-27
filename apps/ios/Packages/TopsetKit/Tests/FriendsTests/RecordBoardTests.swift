@@ -22,7 +22,7 @@ struct RecordBoardTests {
         #expect(try LeaderboardSample.board(.pullUps, [("Sam", 11)]).rival == nil)
     }
 
-    @Test("a friend who keeps weights private is named and never ranked")
+    @Test("a friend who keeps lifts private is named and never ranked")
     func hidden() throws {
         let board = try LeaderboardSample.board(
             .lift, [("Sam", 300)], exerciseID: "deadlift", hidden: ["Maya"])

@@ -151,10 +151,10 @@ public struct SharedProgramSheet: View {
         borrowed = []
         let friends = FriendsBook(context: context)
         // Read before the friend is on the phone: what the page said is what happens.
-        let turnsOnWeights = !shared.full && friends.state()?.sharesWeightsOnAdding == true
+        let turnsOnWeights = !shared.full && friends.state()?.holdsWeightsBack == true
         ProgramBook(context: context).startTogether(
             draft.plan, from: shared, code: shared.full ? nil : code, startOn: date)
-        if turnsOnWeights { friends.answerWeights(true) }
+        if turnsOnWeights { friends.shareWeights() }
         sync.schedule(after: .zero)
         done()
     }

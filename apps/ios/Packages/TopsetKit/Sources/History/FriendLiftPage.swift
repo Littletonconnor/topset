@@ -6,7 +6,7 @@ import SwiftUI
 
 /// A friend's lift, laid out as the lifter's own page is: the dots in the sky,
 /// last time, their level, how to do it and every workout, all of it the friend's.
-/// In words for how it moved while they keep weights private.
+/// In words for how it moved while their weights are yet to show.
 struct FriendLiftPage: View {
     let exerciseID: String
     let friend: FriendRecord
@@ -77,9 +77,9 @@ struct FriendLiftPage: View {
         .task(id: Asked(friendID: friend.athleteID, period: period, readAt: stored.first?.updatedAt)) { await load() }
     }
 
-    /// Where their weights come from, while they are off.
+    /// Why there are no weights yet: their owner is told before they show.
     private var weightsNote: String {
-        String(localized: "Weights show once \(friend.firstName) turns them on in What friends see.")
+        String(localized: "Weights show once \(friend.firstName) opens the latest Topset.")
     }
 
     private func links(_ lift: FriendLift) -> some View {

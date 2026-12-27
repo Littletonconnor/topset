@@ -1,7 +1,7 @@
 import Contracts
 import Foundation
 
-/// Friends on the bench press: Maya shares weights, Riley doesn't, and Jo just started.
+/// Friends on the bench press: Maya and Riley for months, and Jo just started.
 extension DemoFriends {
     static let bench = "barbell-bench-press"
 
@@ -11,12 +11,20 @@ extension DemoFriends {
         maya.id: [bench], jo.id: [bench],
     ]
 
-    /// Riley's lifts as rows of the list on their page, with weights off.
+    /// Riley's lifts as rows of the list on their page.
     var rileyLifts: [JSON] {
-        let figures: [(ago: Int, gain: Double?)] = [(0, 2.6), (2, 3.1), (3, 4.5), (4, 0), (6, nil), (9, -1.2)]
+        let figures: [(ago: Int, gain: Double?, load: Double, was: Double?)] = [
+            (0, 2.6, 205, 195), (2, 3.1, 295, 275), (3, 4.5, 185, 170), (4, 0, 125, 125), (6, nil, 245, nil),
+            (9, -1.2, 160, 165),
+        ]
         return zip(Self.lifts[Self.riley.id] ?? [], figures).map { id, figure in
             var json: JSON = ["exercise_id": id, "last_date": ago(figure.ago)]
             if let gain = figure.gain { json["gain_pct"] = gain }
+            var weight: JSON = ["load_lb": figure.load]
+            if let was = figure.was {
+                weight["was"] = ["load_lb": was, "since": ago(70), "whole_month": false] as JSON
+            }
+            json["weight"] = weight
             return json
         }
     }
@@ -25,7 +33,7 @@ extension DemoFriends {
         read([
             "exercise_id": Self.bench,
             "friends": [
-                lift(Self.maya, ("intermediate", 6.1), days: Self.climb(from: 115, to: 135), weights: true),
+                lift(Self.maya, ("intermediate", 6.1), days: Self.climb(from: 115, to: 135)),
                 lift(Self.riley, ("advanced", 2.6), days: Self.climb(from: 190, to: 205)),
                 lift(Self.jo, nil, days: [(9, 95), (2, 100)]),
             ],
@@ -42,24 +50,18 @@ extension DemoFriends {
     }
 
     private func lift(
-        _ person: Person, _ strength: (level: String, gain: Double)?, days: [(ago: Int, load: Double)],
-        weights: Bool = false
+        _ person: Person, _ strength: (level: String, gain: Double)?, days: [(ago: Int, load: Double)]
     ) -> JSON {
         let first = days.first?.load ?? 1
         let read = days.map { day -> JSON in
-            var json: JSON = [
+            let sets: [JSON] = [5, 5, 4].map { ["load_lb": day.load, "reps": $0, "rpe": 8] }
+            return [
                 "local_date": ago(day.ago), "gain_pct": ((day.load / first - 1) * 1000).rounded() / 10,
+                "e1rm_lb": (day.load * 1.23).rounded(), "top_set": sets[0], "sets": sets,
             ]
-            if weights {
-                json["e1rm_lb"] = (day.load * 1.23).rounded()
-                let sets: [JSON] = [5, 5, 4].map { ["load_lb": day.load, "reps": $0, "rpe": 8] }
-                json["top_set"] = sets[0]
-                json["sets"] = sets
-            }
-            return json
         }
         var json: JSON = [
-            "athlete_id": person.id, "display_name": person.name, "weights": weights,
+            "athlete_id": person.id, "display_name": person.name, "weights": true,
             "times": days.count { $0.ago < 28 }, "days": read,
         ]
         if let strength {

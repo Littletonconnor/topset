@@ -137,7 +137,7 @@ public struct AddFriendsSheet: View {
 
     /// What whoever adds you will see, said before the link goes out.
     static func linkNote(_ sharing: FriendSharingRecord?) -> String {
-        sharing.map { $0.weights && $0.strength } ?? true
+        sharing?.strength ?? true
             ? String(
                 localized:
                     "Anyone with your link can add you. Friends see your workouts and weights. Choose what they see below."

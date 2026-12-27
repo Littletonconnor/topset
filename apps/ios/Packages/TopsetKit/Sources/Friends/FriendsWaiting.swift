@@ -6,7 +6,7 @@ import SwiftUI
 
 /// What friends are waiting on the lifter for, handed to Today's Waiting on
 /// you list as rows: a challenge that just ended, a record taken from a friend, a challenge to answer, a friend
-/// asking whether they ran together, and once, whether to show friends their
+/// asking whether they ran together, and once, that friends will see their
 /// weights. Home draws the list; what each row opens is here.
 public struct FriendsWaiting: View {
     private let sync: SyncService
@@ -19,7 +19,7 @@ public struct FriendsWaiting: View {
     /// A record just taken from a friend, and the one whose page is open.
     @State private var taken: RecordTaken?
     @State private var showing: RecordTaken?
-    /// What friends see, opened from the question about weights.
+    /// What friends see, opened from the row about weights.
     @State private var showsSharing = false
     @State private var own = OwnWeek()
     @Environment(\.modelContext) private var context
@@ -35,6 +35,7 @@ public struct FriendsWaiting: View {
     public var body: some View {
         waiting.onChange(of: states.first?.version, initial: true) {
             taken = states.first.flatMap { RecordTaken.unseen($0) }
+            if FriendsBook(context: context).shareWeightsOnceTold() { sync.schedule() }
         }
     }
 
@@ -65,7 +66,7 @@ public struct FriendsWaiting: View {
         let asks = state.runsTogether.asks
         let result = FriendsHome.unseen(
             challenges, seen: state.seenResults, today: LocalDate.string(for: .now))
-        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.asksForWeights
+        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
         else { return [] }
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
@@ -75,15 +76,10 @@ public struct FriendsWaiting: View {
         if let taken { rows.append(.record(taken) { showing = taken }) }
         for race in races { rows.append(.challenge(race) { answering = race }) }
         for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
-        if state.asksForWeights {
-            rows.append(.weights(state.tab, more: { showsSharing = true }) { answerWeights($0) })
+        if state.tellsAboutWeights {
+            rows.append(.weights(FriendsBook(context: context), sync: sync) { showsSharing = true })
         }
         return rows
-    }
-
-    private func answerWeights(_ share: Bool) {
-        FriendsBook(context: context).answerWeights(share)
-        sync.schedule()
     }
 
     private func item(_ result: ChallengeResultRecord, colors: [String: PlateColor]) -> WaitingItem {
@@ -117,28 +113,20 @@ extension WaitingItem {
             open: open)
     }
 
-    /// "Show Justin your weights?", asked once of a lifter whose friends don't see weights.
-    /// A tap on the row opens What friends see, so only the button itself shares.
-    static func weights(
-        _ tab: FriendsTabRecord, more: @escaping () -> Void, answer: @escaping (Bool) -> Void
-    ) -> WaitingItem {
+    /// Tells a lifter whose weights are still off that friends will see them. A tap on the words opens
+    /// What friends see; OK shares them now, and otherwise they show a day after this was on screen.
+    static func weights(_ book: FriendsBook, sync: SyncService, more: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "friends-weights", title: weightsQuestion(tab),
+            id: "friends-weights", title: String(localized: "Friends will see your weights"),
             detail: String(localized: "Every set’s weight and reps, past workouts too"),
-            button: String(localized: "Show"),
+            button: String(localized: "OK"),
             mark: Image(systemName: "dumbbell").font(.topsetSymbolCard).foregroundStyle(Palette.ink2)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge),
-            decline: .init(String(localized: "No")) { answer(false) }, more: more
-        ) { answer(true) }
-    }
-
-    /// Names the friend while there is only one; the answer covers everyone.
-    static func weightsQuestion(_ tab: FriendsTabRecord) -> String {
-        let friends = tab.people.filter { !$0.me }
-        guard friends.count == 1, let friend = friends.first else {
-            return String(localized: "Show friends your weights?")
+            more: more, onSeen: { book.toldAboutWeights() }
+        ) {
+            book.shareWeights()
+            sync.schedule()
         }
-        return String(localized: "Show \(FriendsText.firstName(friend.displayName)) your weights?")
     }
 
     /// "Maya challenged you", on Today and at the top of Friends: who, what it is on and until when.

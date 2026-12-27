@@ -12,7 +12,7 @@ struct SessionRows: View {
     struct Row: Hashable, Identifiable {
         let id: String
         let date: Date
-        /// Nil for a friend who keeps weights private.
+        /// Nil for a friend whose weights are yet to show.
         let line: SetLine?
         /// Nil when there is nothing to compare by.
         let change: SessionChange?
@@ -89,7 +89,7 @@ struct SessionRows: View {
         }
     }
 
-    /// The workouts of a friend who keeps weights private: the same rows without the sets.
+    /// The workouts of a friend whose weights are yet to show: the same rows without the sets.
     static func rows(_ days: [FriendLift.PrivateDay]) -> [Row] {
         days.enumerated().map { index, day in
             Row(

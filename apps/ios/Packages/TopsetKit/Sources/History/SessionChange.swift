@@ -84,7 +84,7 @@ nonisolated enum SessionChange: Hashable, Sendable {
             ? .up(String(localized: "\(size) less help")) : .down(String(localized: "\(size) more help"))
     }
 
-    /// How a friend's strength moved while they keep weights private, in words: a percent says little without its weight.
+    /// How a friend's strength moved while their weights are yet to show, in words: a percent says little without its weight.
     /// - Parameters:
     ///   - now: percent gained since their first workout, to a tenth.
     ///   - before: the same at the workout before; nil on the first.

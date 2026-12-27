@@ -117,11 +117,11 @@ public struct FriendInviteSheet: View {
         sharesWeights
             ? String(
                 localized:
-                    "They’ll see your workouts and weights, and you’ll see what they share. Change yours any time in What friends see."
+                    "You’ll see each other’s workouts and weights. Choose what friends see any time in What friends see."
             )
             : String(
                 localized:
-                    "They’ll see what you chose in What friends see, with your weights off, and you’ll see what they share."
+                    "They’ll see what you chose in What friends see, and you’ll see what they share."
             )
     }
 
@@ -155,7 +155,7 @@ public struct FriendInviteSheet: View {
         adding = true
         failed = false
         // Read before the friend is on the phone: what the sheet said is what happens.
-        let turnsOnWeights = states.first?.sharesWeightsOnAdding ?? false
+        let turnsOnWeights = states.first?.holdsWeightsBack ?? false
         let friend = await sync.acceptFriend(code: code)
         adding = false
         guard friend != nil else {
@@ -163,7 +163,7 @@ public struct FriendInviteSheet: View {
             return
         }
         if turnsOnWeights {
-            FriendsBook(context: context).answerWeights(true)
+            FriendsBook(context: context).shareWeights()
             sync.schedule()
         }
         done()
