@@ -33,7 +33,7 @@ struct RaceTextTests {
     func workouts() {
         #expect(RaceText.standing(race((20, 52), (29, 45))) == "Riley’s pulling ahead")
         #expect(RaceText.standing(race((40, 52), (29, 45))) == "You’re pulling ahead")
-        #expect(RaceText.standing(race((10, 20), (20, 40))) == "You’re level")
+        #expect(RaceText.standing(race((10, 20), (20, 40))) == "You’re tied")
         #expect(RaceText.standing(race((52, 52), (45, 45))) == "You both finished your plans")
         #expect(RaceText.left(race((31, 52), (29, 45)).me) == "21 sets to go")
         #expect(RaceText.left(race((52, 52), (29, 45)).me) == nil)
@@ -44,7 +44,7 @@ struct RaceTextTests {
     func gains() {
         #expect(RaceText.standing(lift(3.2, 1.9)) == "Your bar’s higher")
         #expect(RaceText.standing(lift(1.9, 3.2)) == "Riley’s bar is higher")
-        #expect(RaceText.standing(lift(3.21, 3.19)) == "You’re level")
+        #expect(RaceText.standing(lift(3.21, 3.19)) == "You’re tied")
         #expect(RaceText.figure(lift(3.2, 1.9).me, kind: .lift) == "+3.2%")
         #expect(RaceText.gain(0) == "0%")
         #expect(RaceText.gain(-1.4) == "−1.4%")
@@ -55,7 +55,7 @@ struct RaceTextTests {
         var race = Race(
             id: "chl_3", kind: .minutes, stage: .on, me: .init(id: "me", name: "Sam", me: true, color: .blue),
             friend: .init(id: "r", name: "Riley Chen", me: false, color: .red), from: "2026-12-21", to: "2026-12-27")
-        #expect(RaceText.standing(race) == "You’re level")
+        #expect(RaceText.standing(race) == "You’re tied")
         (race.me.minutes, race.friend.minutes) = (95, 70)
         #expect(RaceText.standing(race) == "You’re 25 min ahead")
         #expect(RaceText.title(race, today: "2026-12-24") == "You’re 25 min ahead")
@@ -75,7 +75,7 @@ struct RaceTextTests {
         #expect(RaceText.figure(race.friend, kind: .distance) == "6.4 \(symbol.rawValue)")
         #expect(RaceText.standing(race) == "You’re 3.2 \(symbol.rawValue) behind")
         (race.me.metres, race.friend.metres) = (metres(3.16), metres(3.24))
-        #expect(RaceText.standing(race) == "You’re level")
+        #expect(RaceText.standing(race) == "You’re tied")
         (race.me.metres, race.friend.metres) = (metres(24.4), metres(23.6))
         #expect(RaceText.figure(race.me, kind: .distance) == "24.4 \(symbol.rawValue)")
         #expect(RaceText.standing(race) == "You’re 0.8 \(symbol.rawValue) ahead")
@@ -86,6 +86,10 @@ struct RaceTextTests {
         #expect(RaceText.headline(race((20, 52), (29, 45))) == "Riley’s pulling ahead")
         #expect(RaceText.headline(race((20, 52), (29, 45), stage: .sent)) == "Waiting for Riley")
         #expect(RaceText.headline(race((20, 52), (29, 45), stage: .asked)) == "Riley challenged you")
+        let sent = race((0, 52), (0, 45), stage: .sent)
+        #expect(RaceText.detail(sent, today: "2026-12-21") == "Tug of war · Starts once they answer")
+        #expect(RaceText.start(sent, today: "2026-12-21") == "Starts the day Riley says yes, and runs for 7 days.")
+        #expect(RaceText.start(sent, today: "2026-12-20") == "Starts Monday if Riley says yes.")
     }
 
     @Test("a card says where it stands, what it is on and how long is left")

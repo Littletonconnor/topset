@@ -73,7 +73,7 @@ enum FeatText {
         let name = race.friend.firstName
         switch (race.me.best, race.friend.best) {
         case (let mine?, let theirs?):
-            guard mine != theirs else { return String(localized: "You’re level") }
+            guard mine != theirs else { return String(localized: "You’re tied") }
             let apart = apart(abs(mine - theirs), kind: race.kind)
             return (mine < theirs) == race.kind.isTimed
                 ? String(localized: "You’re \(apart) ahead") : String(localized: "\(apart) to catch \(name)")

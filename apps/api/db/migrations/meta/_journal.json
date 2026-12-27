@@ -243,8 +243,15 @@
     {
       "idx": 34,
       "version": "7",
-      "when": 1798405489234,
-      "tag": "0034_basics_answered",
+      "when": 1798405105172,
+      "tag": "0034_condemned_silver_sable",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798406542250,
+      "tag": "0035_basics_answered",
       "breakpoints": true
     }
   ]

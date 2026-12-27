@@ -41448,6 +41448,8 @@ extension Components {
             package var startsOn: Swift.String
             /// - Remark: Generated from `#/components/schemas/Challenge/ends_on`.
             package var endsOn: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Challenge/answer_by`.
+            package var answerBy: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Challenge/state`.
             @frozen package enum StatePayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case invited = "invited"
@@ -41619,6 +41621,7 @@ extension Components {
             ///   - exerciseId:
             ///   - startsOn:
             ///   - endsOn:
+            ///   - answerBy:
             ///   - state:
             ///   - invitedBy:
             ///   - canPause:
@@ -41643,6 +41646,7 @@ extension Components {
                 exerciseId: Swift.String? = nil,
                 startsOn: Swift.String,
                 endsOn: Swift.String,
+                answerBy: Swift.String? = nil,
                 state: Components.Schemas.Challenge.StatePayload,
                 invitedBy: Components.Schemas.AthleteID,
                 canPause: Swift.Bool,
@@ -41667,6 +41671,7 @@ extension Components {
                 self.exerciseId = exerciseId
                 self.startsOn = startsOn
                 self.endsOn = endsOn
+                self.answerBy = answerBy
                 self.state = state
                 self.invitedBy = invitedBy
                 self.canPause = canPause
@@ -41692,6 +41697,7 @@ extension Components {
                 case exerciseId = "exercise_id"
                 case startsOn = "starts_on"
                 case endsOn = "ends_on"
+                case answerBy = "answer_by"
                 case state
                 case invitedBy = "invited_by"
                 case canPause = "can_pause"
@@ -41732,6 +41738,10 @@ extension Components {
                 self.endsOn = try container.decode(
                     Swift.String.self,
                     forKey: .endsOn
+                )
+                self.answerBy = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .answerBy
                 )
                 self.state = try container.decode(
                     Components.Schemas.Challenge.StatePayload.self,
@@ -41811,6 +41821,7 @@ extension Components {
                     "exercise_id",
                     "starts_on",
                     "ends_on",
+                    "answer_by",
                     "state",
                     "invited_by",
                     "can_pause",

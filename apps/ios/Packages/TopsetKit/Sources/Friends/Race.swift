@@ -66,6 +66,8 @@ struct Race: Identifiable, Equatable {
     /// "2026-12-21" and "2026-12-27".
     let from: String
     let to: String
+    /// The day it begins with whoever is in, if someone hasn't answered by then; nil once it is on.
+    var answerBy: String?
     /// Everyone else in it, when it was started with several friends.
     var more: [Side] = []
     /// Asked, and not answered yet, in one that is on already.
@@ -86,7 +88,7 @@ extension Race {
     init?(_ challenge: ChallengeRecord, week: FriendsWeek) {
         let several = challenge.several
         let isOn = challenge.state == .running
-        // One with several friends starts with the first yes, so some may still owe an answer.
+        // One from before challenges waited for everyone can be on with someone still to answer.
         let others = challenge.members.filter { !$0.me && (!several || !isOn || $0.state == .joined) }
         guard let kind = Kind(challenge.kind), let mine = challenge.members.first(where: \.me),
             let theirs = others.first(where: { $0.athleteID == challenge.invitedBy }) ?? others.first
@@ -98,6 +100,7 @@ extension Race {
         stage = isOn ? .on : mine.state == .invited ? .asked : .sent
         from = challenge.startsOn
         to = challenge.endsOn
+        answerBy = challenge.answerBy
         // Only a challenge over this week starts with what is on this week's bar and trail.
         let live = week.isWhole(from: challenge.startsOn, to: challenge.endsOn)
         let own = week.ownTotal(from: challenge.startsOn, to: challenge.endsOn)
@@ -117,7 +120,8 @@ extension Race {
                 side.isFirst = challenge.first?.id == member.athleteID
             }
             if let color = colors[member.athleteID] { side.color = color }
-            return side
+            // Nobody has done anything in it until it is on.
+            return side.arriving(isOn)
         }
         me = side(mine)
         friend = side(theirs)

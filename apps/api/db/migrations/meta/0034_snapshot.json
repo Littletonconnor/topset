@@ -1,5 +1,5 @@
 {
-  "id": "f07cf85f-c5e7-4e23-91b6-1f15063af81f",
+  "id": "f91ef60e-a0e2-4013-b16b-ae077ef7faff",
   "prevId": "2e60173b-e7fd-4c30-958b-9c50f2d168b0",
   "version": "7",
   "dialect": "postgresql",
@@ -88,13 +88,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
-        },
-        "basics_answered": {
-          "name": "basics_answered",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
         },
         "goal_note": {
           "name": "goal_note",
@@ -875,6 +868,19 @@
           "type": "timestamp (3) with time zone",
           "primaryKey": false,
           "notNull": true
+        },
+        "begun_at": {
+          "name": "begun_at",
+          "type": "timestamp (3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "days_fixed": {
+          "name": "days_fixed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "rematch_of": {
           "name": "rematch_of",

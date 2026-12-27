@@ -55,9 +55,13 @@ export const challenges = topset
       exerciseId: text("exercise_id"),
       startsOn: date("starts_on", { mode: "string" }).notNull(),
       endsOn: date("ends_on", { mode: "string" }).notNull(),
-      /** How the start was picked, so accepting can move a waiting one; "dates" never move. */
+      /** How the start was picked, which says where a late one moves to when it begins. */
       starts: text("starts", { enum: ["this_week", "now", "monday", "dates"] }).notNull(),
       invitedUntil: instant("invited_until").notNull(),
+      /** When everyone had answered or the invite ran out, which begins it; null while it waits, and always for leagues and goals. */
+      begunAt: instant("begun_at"),
+      /** Its days never move: it was picked to count from a day already gone. */
+      daysFixed: boolean("days_fixed").notNull().default(false),
       rematchOf: text("rematch_of").$type<ChallengeID>(),
       /** Ended with no result, for illness or injury, by this member. */
       pausedBy: text("paused_by").$type<AthleteID>(),

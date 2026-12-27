@@ -116,6 +116,7 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       startsOn,
       endsOn,
       starts: spec.starts,
+      daysFixed: spec.starts === "dates" && startsOn < today,
       invitedUntil: new Date(deps.now().getTime() + INVITE_DAYS * 86_400_000),
       rematchOf: spec.rematch_of,
       ...optionsOf(spec),

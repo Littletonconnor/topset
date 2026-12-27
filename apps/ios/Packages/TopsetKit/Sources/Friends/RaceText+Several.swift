@@ -39,12 +39,12 @@ extension RaceText {
                 : ([first] + others.map(\.firstName)).formatted(.list(type: .and))
     }
 
-    /// "You’re 2nd of 4", "You’re tied for 1st of 4", "You’re all level".
+    /// "You’re 2nd of 4", "You’re tied for 1st of 4", "You’re all tied".
     static func place(_ race: Race) -> String {
         let placed = Race.placed(race.sides, kind: race.kind)
         let mine = placed.first { $0.side.me }?.place ?? 1
         let level = placed.count { $0.place == mine }
-        if level == placed.count { return String(localized: "You’re all level") }
+        if level == placed.count { return String(localized: "You’re all tied") }
         let place = ordinal(mine)
         return level > 1
             ? String(localized: "You’re tied for \(place) of \(placed.count)")

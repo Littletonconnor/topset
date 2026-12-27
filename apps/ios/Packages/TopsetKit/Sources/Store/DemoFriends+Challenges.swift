@@ -3,7 +3,7 @@ import Foundation
 import Training
 
 /// The demo lifter's challenges: one on workouts, one on one lift, one on walks
-/// and runs, one on all cardio with three friends, one asked for, one waiting on a friend with both at the start, two older Weeks together, one of them unanswered, and results from the last weeks.
+/// and runs, one on all cardio with two friends, one asked for, one waiting on two of three friends with everyone at the start, two older Weeks together, one of them unanswered, and results from the last weeks.
 extension DemoFriends {
     var challenges: ChallengesRecord? {
         read([
@@ -14,9 +14,7 @@ extension DemoFriends {
                         member(Self.sam, state: "invited", ["metres": 10_300.0]),
                         member(Self.maya, ["metres": 14_800.0]),
                     ]),
-                challenge(
-                    "waiting", "miles", (7, 13, Self.sam),
-                    [member(Self.sam), member(Self.alexandra, state: "invited")]),
+                waiting,
                 challenge(
                     "together-asked", "both", (0, 6, Self.sam),
                     [member(Self.sam, ["trained": 2, "planned": 4]), member(Self.theo, state: "invited")]),
@@ -26,6 +24,21 @@ extension DemoFriends {
             "past": [lastWeekWon, workoutsLost, duelLost],
             "trophies": trophies,
         ])
+    }
+
+    /// Jo is in; it starts once the other two have answered, or in two days.
+    private var waiting: JSON {
+        challenge(
+            "waiting", "miles", (0, 6, Self.sam),
+            [
+                member(Self.sam), member(Self.jo), member(Self.alexandra, state: "invited"),
+                member(Self.theo, state: "invited"),
+            ]
+        ).merging([
+            "several": true, "starts_on": ago(0),
+            "ends_on": ago(-6),
+            "answer_by": ago(-2),
+        ]) { $1 }
     }
 
     // MARK: Running
@@ -57,15 +70,14 @@ extension DemoFriends {
             [member(Self.sam, ["metres": 10_300.0]), member(Self.jo, ["metres": 8200.0])])
     }
 
-    /// Second of three, with Theo still to answer.
+    /// Second of three.
     private var cardioRace: JSON {
         challenge(
             "cardio", "minutes", (0, 6, Self.maya),
             [
                 member(Self.sam, ["score": 95]), member(Self.maya, ["score": 140]), member(Self.priya, ["score": 60]),
-                member(Self.theo, state: "invited"),
             ]
-        ).merging(["state": "running", "can_pause": false, "several": true]) { $1 }
+        ).merging(["can_pause": false, "several": true]) { $1 }
     }
 
     private var together: JSON {
