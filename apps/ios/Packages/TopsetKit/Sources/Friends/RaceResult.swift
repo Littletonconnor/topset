@@ -61,13 +61,17 @@ struct RaceResult: Equatable, Identifiable {
             side.gain = member.gainPct ?? 0
             (side.team, side.headStart) = (member.side, member.headStartM ?? 0)
             side.play = RacePlay(member)
+            if kind.isFeat {
+                side.best = member.score > 0 ? Int(member.score) : nil
+                side.isFirst = member.outcome == .won && side.isThere(kind, aim: RaceAim(result))
+            }
             return side
         }
         me = side(mine)
         friend = side(theirs)
         more = others.dropFirst().map(side)
         playingFor = result.playingFor
-        game = kind.isGame ? RaceGame(result) : RaceGame()
+        game = RaceGame(result)
         guard !kind.isGame else {
             title = GameText.title(result)
             detail = ChallengeText.what(result)
@@ -81,8 +85,13 @@ struct RaceResult: Equatable, Identifiable {
             wins = nil
             return
         }
-        title = Self.title(result.outcome, kind: kind, me: me, friend: friend)
-        detail = Self.detail(result.outcome, kind: kind, me: me, friend: friend)
+        title =
+            kind.isFeat
+            ? FeatText.title(result.outcome, winner: result.outcome == .won ? me : friend)
+            : Self.title(result.outcome, kind: kind, me: me, friend: friend)
+        detail =
+            kind.isFeat
+            ? RaceText.name(kind, aim: game.aim) : Self.detail(result.outcome, kind: kind, me: me, friend: friend)
         // One with several friends that only two finished is nobody's record.
         wins = several || result.outcome == .tied ? nil : Self.wins(result, over: friend, past: past)
     }

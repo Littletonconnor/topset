@@ -7,7 +7,7 @@ struct RaceShelf: View {
     let title: LocalizedStringKey
     let kinds: [Race.Kind]
     let sides: [Race.Side]
-    @Binding var picked: Race.Kind
+    let onOpen: (Race.Kind) -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -18,7 +18,9 @@ struct RaceShelf: View {
                 VStack(spacing: Space.s4) { choices(width: nil) }.padding(.horizontal, Space.s4)
             } else {
                 ScrollView(.horizontal) {
-                    HStack(alignment: .top, spacing: Space.s3) { choices(width: 214) }
+                    HStack(alignment: .top, spacing: Space.s3) { choices(width: 224) }
+                        // Every tile is as tall as the tallest.
+                        .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, Space.s4)
                 }
                 .scrollIndicators(.hidden)
@@ -28,61 +30,49 @@ struct RaceShelf: View {
 
     private func choices(width: CGFloat?) -> some View {
         ForEach(kinds, id: \.self) { kind in
-            RaceChoice(kind: kind, sides: sides, picked: picked == kind) {
-                Motion.animate(.tap) { picked = kind }
-            }
-            .frame(width: width)
+            RaceChoice(kind: kind, sides: sides) { onOpen(kind) }.frame(width: width)
         }
     }
 }
 
-/// What a challenge is: its picture with everyone picked as they stand this week, or
-/// at the start for one lift and all cardio, since a friend's show once it is on. A game's shows how it goes.
+/// What a challenge is, in one picture with its name and what you do in the
+/// sky. It opens how it goes.
 struct RaceChoice: View {
     let kind: Race.Kind
     let sides: [Race.Side]
-    let picked: Bool
     let action: () -> Void
 
+    private static let picture: CGFloat = 146
+
     var body: some View {
+        let light = TrailLight(at: .now)
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 0) {
-                picture
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: RaceText.name(kind)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: RaceText.rule(kind)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                .multilineTextAlignment(.leading)
-                .maxLines(2)
-                .padding(.horizontal, Space.s4)
-                .padding(.vertical, Space.s3)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: RaceText.name(kind)).font(.topsetHeadline)
+                Text(verbatim: RaceText.hint(kind)).font(.topsetFootnote)
             }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .trailInk(light)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding([.horizontal, .top], Space.s4)
+            // The tallest words on the shelf set the height of every tile.
+            .frame(maxHeight: .infinity, alignment: .top)
+            .padding(.bottom, Self.picture)
+            .background {
+                RacePicture(
+                    kind: kind, sides: sides, ready: kind == .workouts || kind == .distance || kind == .firstMiles,
+                    place: .underWords(height: Self.picture), light: light, faceSize: 30)
+            }
             .cardSurface()
             .clipShape(.rect(cornerRadius: Radius.xl))
-            .overlay {
-                if picked { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.accent, lineWidth: 3) }
-            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .practiceRing(kind == .distance ? .race : nil, in: .rect(cornerRadius: Radius.xl))
+        .practiceRing(kind == .pushUps ? .race : nil, in: .rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(RaceText.name(kind)). \(RaceText.rule(kind))"))
-        .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
-    }
-
-    private var picture: some View {
-        RacePicture(kind: kind, sides: sides, ready: kind == .workouts || kind == .distance)
-            .frame(height: 150)
-            .overlay(alignment: .topTrailing) {
-                if picked {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.topsetTitle2)
-                        .inFixedShape()
-                        .foregroundStyle(Palette.onAccent, Palette.accent)
-                        .padding(Space.s3)
-                }
-            }
+        .accessibilityLabel(Text(verbatim: "\(RaceText.name(kind)). \(RaceText.hint(kind))"))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction(.default, action)
     }
 }

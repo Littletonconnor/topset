@@ -5,6 +5,7 @@ import SwiftUI
 /// bottom. A marker, never tappable.
 public struct StepNumber: View {
     private let text: String
+    private let symbol: String?
     private let quiet: Bool
     private let size: CGFloat
     /// Grows with the text beside it, up to 1.6 times, so the number keeps up
@@ -14,6 +15,7 @@ public struct StepNumber: View {
     /// - Parameter quiet: grey instead of blue.
     public init(_ number: Int, quiet: Bool = false) {
         self.text = "\(number)"
+        self.symbol = nil
         self.quiet = quiet
         self.size = 26
     }
@@ -21,13 +23,21 @@ public struct StepNumber: View {
     /// A superset's letter, "A". Smaller, to sit beside a lift's name.
     public init(letter: String, quiet: Bool = false, size: CGFloat = 22) {
         self.text = letter
+        self.symbol = nil
         self.quiet = quiet
         self.size = size
     }
 
+    private init(symbol: String) {
+        (self.text, self.symbol, self.quiet, self.size) = ("", symbol, false, 26)
+    }
+
+    /// A flag, for the last step: how it is won.
+    public static var finish: StepNumber { StepNumber(symbol: "flag.fill") }
+
     public var body: some View {
         let side = size * min(max(textScale, 1), 1.6)
-        return Text(verbatim: text)
+        return (symbol.map { Text(Image(systemName: $0)) } ?? Text(verbatim: text))
             .font(.system(size: side * 0.58, weight: .bold).monospacedDigit())
             .foregroundStyle(quiet ? Palette.ink2 : Palette.onAccent)
             .frame(width: side, height: side)

@@ -22,8 +22,8 @@ struct GamePicture: View {
                 place: place)
         case .sun: sun
         case .relay: relay
-        case .match, .workouts, .lift, .distance, .minutes:
-            BodyweightSet((game.match?.move ?? .pushUp).rawValue, light: light, place: place)
+        default:
+            ScoredMove((game.match?.move ?? .pushUp).rawValue, light: light, place: place)
         }
     }
 

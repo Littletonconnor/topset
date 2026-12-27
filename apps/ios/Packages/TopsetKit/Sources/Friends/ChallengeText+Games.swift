@@ -11,8 +11,7 @@ extension ChallengeText {
         case .sun: String(localized: "Keep the sun up")
         case .relay: String(localized: "Relay")
         case .match: String(localized: "Match me")
-        case .week, .duel, .season, .goal, .miles, .leagueWeek, .milesGoal, .milesWeek, .milesRace, .both, .minutes:
-            ""
+        default: ""
         }
     }
 

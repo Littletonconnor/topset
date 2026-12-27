@@ -26,7 +26,7 @@ extension TopsetAPITests {
         #expect(request.httpMethod == "PUT")
         #expect(request.url?.path() == "/v1/friends/challenges/chl_1")
         #expect(
-            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several,games",
+            request.value(forHTTPHeaderField: "X-Topset-Knows") == "minutes,several,games,feats",
             "or the server leaves out all cardio and challenges with several friends")
     }
 
@@ -41,6 +41,15 @@ extension TopsetAPITests {
         #expect(try await api.playChallenge("chl_1", .toss(to: "ath_2")).kind == .ball)
         let request = try #require(transport.sent.withLock { $0.first })
         #expect(request.httpMethod == "POST")
+        #expect(request.url?.path() == "/v1/friends/challenges/chl_1/play")
+    }
+
+    @Test("a go is POSTed too, and one that no longer counts is done with")
+    func sendGo() async throws {
+        let transport = StubTransport(status: 409, body: #"{"error":"not_allowed"}"#)
+        let api = TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: transport)
+        try await api.sendGo(ChallengeGo(.add, amount: 20), in: "chl_1")
+        let request = try #require(transport.sent.withLock { $0.first })
         #expect(request.url?.path() == "/v1/friends/challenges/chl_1/play")
     }
 

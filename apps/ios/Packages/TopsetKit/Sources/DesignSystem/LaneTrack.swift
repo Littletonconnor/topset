@@ -129,20 +129,12 @@ private struct LanePainter {
         ])
     }
 
-    private var clay: [Color] {
-        switch light {
-        case .day: [TrailLight.color(0xE07A55), TrailLight.color(0xB9482F)]
-        case .dusk: [TrailLight.color(0xD9577A), TrailLight.color(0x8A2C5E)]
-        case .night: [TrailLight.color(0x4A6FC4), TrailLight.color(0x243C84)]
-        }
-    }
-
     func ground(in context: GraphicsContext) {
         let (lanes, whole) = (CGFloat(shape.lanes), shape.edge...shape.end)
         context.fill(Self.band(shape, lanes: -0.05...lanes + 0.05, minutes: whole), with: .color(.white))
         context.fill(
             Self.band(shape, lanes: 0...lanes, minutes: whole),
-            with: LandPainter.down(clay, from: shape.point(0, shape.end).y, to: shape.room.size.height))
+            with: LandPainter.down(light.clay, from: shape.point(0, shape.end).y, to: shape.room.size.height))
     }
 
     func lines(in context: GraphicsContext) {

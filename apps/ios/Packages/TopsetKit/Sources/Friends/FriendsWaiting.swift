@@ -124,7 +124,7 @@ extension WaitingItem {
     }
 }
 
-/// The invite itself: where everyone stands, and I'm in or Not now.
+/// The invite itself: what it is, how it goes, and I'm in or Not now.
 /// Either answer closes it.
 struct RaceInviteSheet: View {
     let race: Race
@@ -154,7 +154,7 @@ struct RaceInviteSheet: View {
                 }
             }
         }
-        .presentationDetents(typeSize.isAccessibilitySize || !race.more.isEmpty ? [.large] : [.medium])
+        .presentationDetents(typeSize.isAccessibilitySize || !race.more.isEmpty ? [.large] : [.fraction(0.75), .large])
         .onChange(of: isAsked) { _, asked in
             if !asked { dismiss() }
         }

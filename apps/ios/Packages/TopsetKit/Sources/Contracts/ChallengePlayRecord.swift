@@ -93,6 +93,23 @@ public struct MatchRecord: Codable, Hashable, Sendable {
     }
 }
 
+/// Who got to the target first, and when.
+public struct FirstThereRecord: Codable, Hashable, Sendable {
+    public var id: String
+    public var at: Date
+}
+
+/// A card in the deck: its suit says what to do and its reps how many.
+public struct PlayingCardRecord: Codable, Hashable, Sendable {
+    public enum Suit: String, Codable, Hashable, Sendable, CaseIterable { case hearts, spades, diamonds, clubs }
+
+    public var suit: Suit
+    /// 1 for an ace, 11 to 13 for a jack, queen and king.
+    public var rank: Int
+    /// The number on it, 10 for a face card and 11 for an ace.
+    public var reps: Int
+}
+
 /// POST /v1/friends/challenges/{id}/play's body. Sending the same play again changes nothing.
 public enum ChallengePlayRecord: Encodable, Hashable, Sendable {
     /// Throws the ball to a friend, once the lifter has trained.
@@ -103,8 +120,10 @@ public enum ChallengePlayRecord: Encodable, Hashable, Sendable {
     case match(round: Int)
     /// The lifter takes the letter instead.
     case letter(round: Int)
+    /// What the lifter just did in a challenge counted on trust, or takes it back.
+    case go(ChallengeGo)
 
-    enum CodingKeys: String, CodingKey { case kind, to, round, move, amount }
+    enum CodingKeys: String, CodingKey { case kind, to, round, move, amount, reps, seconds, at }
 
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
@@ -123,6 +142,14 @@ public enum ChallengePlayRecord: Encodable, Hashable, Sendable {
         case .letter(let round):
             try container.encode("letter", forKey: .kind)
             try container.encode(round, forKey: .round)
+        case .go(let go):
+            try container.encode(go.kind.rawValue, forKey: .kind)
+            try container.encode(go.at, forKey: .at)
+            switch go.kind {
+            case .add: try container.encode(go.amount, forKey: .reps)
+            case .hang, .deck: try container.encode(go.amount, forKey: .seconds)
+            case .undo: break
+            }
         }
     }
 }

@@ -15,7 +15,7 @@ enum GameText {
         case .sun: race.game.sun.map(sun) ?? RaceText.name(race.kind)
         case .relay: relay(race)
         case .match: match(race)
-        case .workouts, .lift, .distance, .minutes: RaceText.standing(race)
+        default: RaceText.standing(race)
         }
     }
 
@@ -93,7 +93,7 @@ enum GameText {
             return count == 0
                 ? String(localized: "No letters")
                 : count == 1 ? String(localized: "1 letter") : String(localized: "\(count) letters")
-        case .workouts, .lift, .distance, .minutes: return RaceText.figure(side, kind: kind)
+        default: return RaceText.figure(side, kind: kind)
         }
     }
 

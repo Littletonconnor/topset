@@ -17,7 +17,7 @@ extension Tour {
     private static let guideTaps = [
         tapped("log", ["Log set 1"]), tapped("rate", ["Add RPE"]), tapped("weight", ["Barbell Bench Press"]),
         tapped("swap", ["More for"], name: "menu"), tapped("swap", ["More for", "Swap"]),
-        tapped("race", ["Walks and runs"]), tapped("draft", ["Accept"]),
+        tapped("race", ["First to 100 push-ups"]), tapped("draft", ["Accept"]),
     ]
 
     private static func tapped(_ page: String, _ path: [String], name: String = "tapped") -> Start {
@@ -28,7 +28,7 @@ extension Tour {
     private static let topics = [
         "log-set", "rate-set", "fix-set", "rest", "warm-up", "order", "swap", "supersets", "lock-screen", "siri",
         "how-to", "program", "weights", "change-day", "missed-day", "undo", "find-lift", "look-back", "pinned", "body",
-        "run", "add-friend", "bar-and-trail", "race-workouts", "race-lift", "race-distance", "race-games",
+        "run", "add-friend", "bar-and-trail", "race-first", "race-workouts", "race-lift", "race-distance", "race-games",
         "end-challenge",
         "trophies", "connect-ai", "review-draft", "offline", "import", "export", "gym", "health", "wearables",
     ]

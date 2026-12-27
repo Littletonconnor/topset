@@ -65,6 +65,12 @@ extension Race.Side {
         case .sun: Double(done)
         case .relay: metres
         case .match: Double(RacePlay.mostLetters - play.letters)
+        // Whoever got there first won it, however far anyone goes after.
+        case .firstMiles: isFirst ? .greatestFiniteMagnitude : metres
+        case .pushUps: isFirst ? .greatestFiniteMagnitude : Double(best ?? 0)
+        case .mostReps, .hang: Double(best ?? 0)
+        // The fewest seconds first, and nobody ahead of someone who has had a go.
+        case .deck, .mile: best.map { 100_000 / Double($0) } ?? 0
         }
     }
 }

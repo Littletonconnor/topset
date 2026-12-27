@@ -6,12 +6,18 @@ import Foundation
 
 /// A week, a lift duel, a weekly league, a goal together, a miles duel, a miles goal, a miles race,
 /// Week together, a week two people play on the same side, a week of cardio minutes, or one of the
-/// games: a ball passed on, a bingo card, a sun kept up together, a relay, or sets matched.
+/// games: a ball passed on, a bingo card, a sun kept up together, a relay, or sets matched. Then the
+/// ones named by their rule: first to so many push-ups or miles, the most reps at a weight, a deck of
+/// cards, the longest hang and the fastest mile.
 public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
     case week, duel, league, goal, miles
     case milesGoal = "miles_goal"
     case milesRace = "miles_race"
-    case both, minutes, ball, bingo, sun, relay, match
+    case both, minutes, ball, bingo, sun, relay, match, deck, hang
+    case pushUps = "push_ups"
+    case mostReps = "most_reps"
+    case fastestMile = "fastest_mile"
+    case firstMiles = "first_miles"
 
     /// Week together is between two people; the rest take more.
     public var isPair: Bool { friends == 1...1 }
@@ -20,91 +26,12 @@ public enum ChallengeKind: String, Codable, Hashable, Sendable, CaseIterable {
     public var friends: ClosedRange<Int> {
         switch self {
         case .both: 1...1
-        case .week, .duel, .miles, .minutes, .ball, .bingo, .sun, .relay, .match: 1...9
+        case .week, .duel, .miles, .minutes, .ball, .bingo, .sun, .relay, .match, .pushUps, .mostReps, .deck, .hang,
+            .fastestMile, .firstMiles:
+            1...9
         case .league, .goal: 2...11
         case .milesGoal, .milesRace: 1...29
         }
-    }
-}
-
-/// PUT /v1/friends/challenges/{id}'s body.
-public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
-    public enum Starts: String, Codable, Hashable, Sendable {
-        /// Counting everything since Monday.
-        case thisWeek = "this_week"
-        case now, monday
-        /// From `startsOn` to `endsOn`, as the lifter picked them.
-        case dates
-    }
-
-    /// "chl_" and a ULID, made on the phone so a resend starts nothing new.
-    public var id: String
-    public var kind: ChallengeKind
-    public var friendIDs: [String]
-    public var exerciseID: String?
-    public var weeks: Int?
-    public var starts: Starts
-    /// "2026-12-25" and "2026-12-31", for one that starts on dates.
-    public var startsOn: String?
-    public var endsOn: String?
-    public var rematchOf: String?
-    /// A miles goal's distance in metres; nil lets the server suggest one.
-    public var goalM: Double?
-    /// A miles duel judged against each runner's usual week.
-    public var even: Bool
-    /// A miles duel where whoever usually covers less starts ahead.
-    public var headStart: Bool
-    /// "Coffee": what it is played for, in a few words; nil for nothing.
-    public var playingFor: String?
-
-    public init(
-        id: String, kind: ChallengeKind, friendIDs: [String], exerciseID: String? = nil, weeks: Int? = nil,
-        starts: Starts, startsOn: String? = nil, endsOn: String? = nil, rematchOf: String? = nil,
-        goalM: Double? = nil, even: Bool = false, headStart: Bool = false, playingFor: String? = nil
-    ) {
-        self.id = id
-        self.kind = kind
-        self.friendIDs = friendIDs
-        self.exerciseID = exerciseID
-        self.weeks = weeks
-        self.starts = starts
-        self.startsOn = startsOn
-        self.endsOn = endsOn
-        self.rematchOf = rematchOf
-        self.goalM = goalM
-        self.even = even
-        self.headStart = headStart
-        self.playingFor = playingFor
-    }
-
-    enum CodingKeys: String, CodingKey {
-        case id, kind, weeks, starts, even
-        case startsOn = "starts_on"
-        case endsOn = "ends_on"
-        case goalM = "goal_m"
-        case friendIDs = "friend_ids"
-        case exerciseID = "exercise_id"
-        case rematchOf = "rematch_of"
-        case headStart = "head_start"
-        case playingFor = "playing_for"
-    }
-
-    // Every key is sent, nil ones as null, as the contract requires.
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id, forKey: .id)
-        try container.encode(kind, forKey: .kind)
-        try container.encode(friendIDs, forKey: .friendIDs)
-        try container.encode(exerciseID, forKey: .exerciseID)
-        try container.encode(weeks, forKey: .weeks)
-        try container.encode(starts, forKey: .starts)
-        try container.encode(startsOn, forKey: .startsOn)
-        try container.encode(endsOn, forKey: .endsOn)
-        try container.encode(rematchOf, forKey: .rematchOf)
-        try container.encode(goalM, forKey: .goalM)
-        try container.encode(even, forKey: .even)
-        try container.encode(headStart, forKey: .headStart)
-        try container.encode(playingFor, forKey: .playingFor)
     }
 }
 
@@ -122,8 +49,12 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
     public var invitedBy: String
     public var canPause: Bool
     public var members: [ChallengeMemberRecord]
-    /// A miles goal's distance in metres.
+    /// The distance in metres of a miles goal, or of first to a distance.
     public var goalM: Double?
+    /// Push-ups to get to, or the cards in the deck.
+    public var target: Int?
+    /// The weight most reps are done at.
+    public var loadLb: Double?
     /// A league's last finished week and its top three.
     public var lastWeek: LastWeekRecord?
     /// Started with more than one friend: each leaves on their own.
@@ -138,9 +69,14 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
     public var card: [BingoSquare]?
     public var sun: SunRecord?
     public var match: MatchRecord?
+    /// Who got to the target first; nil until someone does.
+    public var first: FirstThereRecord?
+    /// The deck everyone turns over, in its order.
+    public var deck: [PlayingCardRecord]?
 
     enum CodingKeys: String, CodingKey {
-        case id, kind, state, members, several, ball, card, sun, match
+        case id, kind, state, members, several, ball, card, sun, match, target, first, deck
+        case loadLb = "load_lb"
         case headStart = "head_start"
         case playingFor = "playing_for"
         case goalM = "goal_m"
@@ -175,38 +111,11 @@ extension ChallengeRecord {
         card = try values.decodeIfPresent([BingoSquare].self, forKey: .card)
         sun = try values.decodeIfPresent(SunRecord.self, forKey: .sun)
         match = try values.decodeIfPresent(MatchRecord.self, forKey: .match)
+        target = try values.decodeIfPresent(Int.self, forKey: .target)
+        loadLb = try values.decodeIfPresent(Double.self, forKey: .loadLb)
+        first = try values.decodeIfPresent(FirstThereRecord.self, forKey: .first)
+        deck = try values.decodeIfPresent([PlayingCardRecord].self, forKey: .deck)
     }
 }
 
 public enum ChallengeOutcome: String, Codable, Hashable, Sendable { case won, lost, tied }
-
-public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
-    case weekWon = "week_won"
-    case duelWon = "duel_won"
-    case leagueWeek = "league_week"
-    case seasonChampion = "season_champion"
-    case goalReached = "goal_reached"
-    case rematchWon = "rematch_won"
-    case milesWon = "miles_won"
-    case milesGoalReached = "miles_goal_reached"
-    case milesRaceWon = "miles_race_won"
-    /// Every planned day of a challenge week trained, win or lose.
-    case planKept = "plan_kept"
-    /// Both of you trained your whole plan in a week together.
-    case weekTogether = "week_together"
-    case cardioWon = "cardio_won"
-    case ballWon = "ball_won"
-    case bingoWon = "bingo_won"
-    /// Everyone kept the sun up to the end.
-    case sunKept = "sun_kept"
-    /// Everyone's leg was done in time.
-    case relayFinished = "relay_finished"
-    case matchWon = "match_won"
-}
-
-public struct TrophyCountRecord: Codable, Hashable, Sendable, Identifiable {
-    public var kind: TrophyKind
-    public var count: Int
-
-    public var id: TrophyKind { kind }
-}
