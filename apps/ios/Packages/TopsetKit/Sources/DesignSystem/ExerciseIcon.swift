@@ -50,7 +50,7 @@ enum ExerciseIconMap {
     static let bundle = Bundle.module
     fileprivate nonisolated static let drawings: [String: String] = read("ExerciseIconMap")
     /// The lifter's own exercises, registered at launch and as they are made.
-    static var registered: [String: String] = [:]
+    fileprivate static var registered: [String: String] = [:]
 
     /// Every drawing the catalog uses, plus the fallback.
     static let allDrawings = Set(drawings.values).union(["other"])

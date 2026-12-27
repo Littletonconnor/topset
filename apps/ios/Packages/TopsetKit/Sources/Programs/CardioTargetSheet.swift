@@ -72,7 +72,7 @@ struct CardioTargetSheet: View {
             Image(systemName: symbol)
                 .font(.topsetTitle3)
                 .foregroundStyle(Palette.accentText)
-                .frame(width: 56, height: 56)
+                .frame(width: 56, height: 56).inFixedShape()
                 .background(Palette.fillControl, in: .circle)
                 .contentShape(.circle)
         }

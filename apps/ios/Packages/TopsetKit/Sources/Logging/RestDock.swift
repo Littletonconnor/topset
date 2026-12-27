@@ -186,11 +186,13 @@ extension RestDock {
                     .minimumScaleFactor(0.75)
             }
         }
-        .lineLimit(1)
+        .lineLimit(1).minimumScaleFactor(0.75)
     }
 
     private func accessibilityText(_ seconds: Int) -> String {
-        let left = String(localized: "Rest, \(seconds) seconds left")
+        let left =
+            seconds == 1
+            ? String(localized: "Rest, 1 second left") : String(localized: "Rest, \(seconds) seconds left")
         guard let upNext else { return left }
         return "\(left), \(String(localized: "then")) \(upNext.lift), \(upNext.set)"
     }

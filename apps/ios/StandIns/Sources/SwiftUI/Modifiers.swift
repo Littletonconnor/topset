@@ -53,11 +53,11 @@ extension View {
     nonisolated public func safeAreaInset<V: View>(
         edge: VerticalEdge, alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil,
         @ViewBuilder content: () -> V
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, with: [content()]) }
     nonisolated public func safeAreaBar<V: View>(
         edge: VerticalEdge, alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil,
         @ViewBuilder content: () -> V
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, with: [content()]) }
     nonisolated public func zIndex(_ value: Double) -> some View { Modified(self) }
     nonisolated public func coordinateSpace(_ name: NamedCoordinateSpace) -> some View { Modified(self) }
     nonisolated public func onGeometryChange<T: Equatable & Sendable>(
@@ -81,7 +81,7 @@ extension View {
     nonisolated public func tint<S: ShapeStyle>(_ tint: S?) -> some View { Modified(self) }
     nonisolated public func background<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V)
         -> some View
-    { Modified(self) }
+    { Modified(self, with: [content()]) }
     nonisolated public func background(ignoresSafeAreaEdges edges: Edge.Set = .all) -> some View { Modified(self) }
     nonisolated public func background<S: ShapeStyle>(_ style: S, ignoresSafeAreaEdges edges: Edge.Set = .all)
         -> some View
@@ -90,7 +90,7 @@ extension View {
         _ style: S, in shape: T, fillStyle: FillStyle = FillStyle()
     ) -> some View { Modified(self) }
     nonisolated public func overlay<V: View>(alignment: Alignment = .center, @ViewBuilder content: () -> V) -> some View
-    { Modified(self) }
+    { Modified(self, with: [content()]) }
     nonisolated public func overlay<S: ShapeStyle>(_ style: S, ignoresSafeAreaEdges edges: Edge.Set = .all) -> some View
     { Modified(self) }
     nonisolated public func overlay<S: ShapeStyle, T: Shape>(
@@ -98,10 +98,10 @@ extension View {
     ) -> some View { Modified(self) }
     @_disfavoredOverload nonisolated public func overlay<V: View>(_ overlay: V, alignment: Alignment = .center)
         -> some View
-    { Modified(self) }
+    { Modified(self, with: [overlay]) }
     @_disfavoredOverload nonisolated public func background<V: View>(_ background: V, alignment: Alignment = .center)
         -> some View
-    { Modified(self) }
+    { Modified(self, with: [background]) }
     nonisolated public func clipShape<S: Shape>(_ shape: S, style: FillStyle = FillStyle()) -> some View {
         Modified(self)
     }
@@ -175,7 +175,9 @@ extension View {
     nonisolated public func minimumScaleFactor(_ factor: CGFloat) -> some View { Modified(self) }
     nonisolated public func allowsTightening(_ flag: Bool) -> some View { Modified(self) }
     nonisolated public func truncationMode(_ mode: Text.TruncationMode) -> some View { Modified(self) }
-    nonisolated public func dynamicTypeSize(_ size: DynamicTypeSize) -> some View { Modified(self) }
+    nonisolated public func dynamicTypeSize(_ size: DynamicTypeSize) -> some View {
+        Modified(self, .sets { $0.dynamicTypeSize = size })
+    }
     nonisolated public func dynamicTypeSize<T: RangeExpression>(_ range: T) -> some View
     where T.Bound == DynamicTypeSize { Modified(self) }
     nonisolated public func imageScale(_ scale: Image.Scale) -> some View { Modified(self) }
@@ -211,9 +213,11 @@ extension View {
     nonisolated public func id<ID: Hashable>(_ id: ID) -> some View { Modified(self) }
     nonisolated public func badge(_ count: Int) -> some View { Modified(self) }
     nonisolated public func badge(_ label: Text?) -> some View { Modified(self) }
-    nonisolated public func badge(_ key: LocalizedStringKey) -> some View { Modified(self) }
+    nonisolated public func badge(_ key: LocalizedStringKey) -> some View { Modified(self, with: [Text(key)]) }
     @_disfavoredOverload nonisolated public func badge(_ label: some StringProtocol) -> some View { Modified(self) }
-    nonisolated public func disabled(_ disabled: Bool) -> some View { Modified(self) }
+    nonisolated public func disabled(_ disabled: Bool) -> some View {
+        Modified(self, .sets { $0.isEnabled = $0.isEnabled && !disabled })
+    }
     nonisolated public func allowsHitTesting(_ enabled: Bool) -> some View { Modified(self) }
     nonisolated public func selectionDisabled(_ isDisabled: Bool = true) -> some View { Modified(self) }
     nonisolated public func keyboardType(_ type: UIKeyboardType) -> some View { Modified(self) }
@@ -256,14 +260,20 @@ extension View {
     { Modified(self) }
 
     // Life.
-    nonisolated public func onAppear(perform action: (() -> Void)? = nil) -> some View { Modified(self) }
+    nonisolated public func onAppear(perform action: (() -> Void)? = nil) -> some View {
+        Modified(self, .appears(action ?? {}))
+    }
     nonisolated public func onDisappear(perform action: (() -> Void)? = nil) -> some View { Modified(self) }
     nonisolated public func onChange<V: Equatable>(
         of value: V, initial: Bool = false, _ action: @escaping (V, V) -> Void
-    ) -> some View { Modified(self) }
+    ) -> some View {
+        Modified(
+            self,
+            .watches(value, isInitial: initial, isSame: { $0 as? V == value }) { action($0 as? V ?? value, value) })
+    }
     nonisolated public func onChange<V: Equatable>(of value: V, initial: Bool = false, _ action: @escaping () -> Void)
         -> some View
-    { Modified(self) }
+    { Modified(self, .watches(value, isInitial: initial, isSame: { $0 as? V == value }) { _ in action() }) }
     @available(*, deprecated, message: "Use `onChange` with a two or zero parameter action closure instead.")
     @_disfavoredOverload nonisolated public func onChange<V: Equatable>(
         of value: V, perform action: @escaping (V) -> Void
@@ -271,11 +281,11 @@ extension View {
     nonisolated public func task(
         priority: TaskPriority = .userInitiated,
         @_inheritActorContext _ action: sending @escaping @isolated(any) () async -> Void
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .starts(id: nil, isSame: { _ in true }, action)) }
     nonisolated public func task<T: Equatable>(
         id value: T, priority: TaskPriority = .userInitiated,
         @_inheritActorContext _ action: sending @escaping @isolated(any) () async -> Void
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .starts(id: value, isSame: { $0 as? T == value }, action)) }
     nonisolated public func onReceive<P: StandInPublisher>(_ publisher: P, perform action: @escaping (P.Output) -> Void)
         -> some View
     { Modified(self) }

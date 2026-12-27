@@ -30,6 +30,7 @@ On Linux, the Swift tools run in the Docker image for the version in [`.swift-ve
 - **Swift imports:** each Swift file imports the modules whose members it uses. It answers in a second, before anything compiles.
 - **Swift the Mac would refuse:** a file uses only what is public, or its own; a switch names every case; and a call passes what its function takes. These read text, not types, so they find most of these mistakes in a second; the compiler in `pnpm swift:test` finds the rest.
 - **Work while a screen draws:** sorting, searching, formatting or reading the database in a SwiftUI `body` is counted, and the count may only fall.
+- **Counts of one:** a number beside a plural word with no singular in sight ("1 workouts") is counted, and the count may only fall.
 - **Records that can't be saved:** a SwiftData property whose type writes its own `encode(to:)` crashes on save, so it is refused.
 - **No quiet exceptions:** no comments that disable a lint rule, and no growth in the number of lint overrides.
 - **Versions:** dependencies are pinned, and the Swift and Xcode versions match.

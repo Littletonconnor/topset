@@ -82,6 +82,28 @@ struct SessionMergeTests {
         #expect(merged.exercises[1].sets[0].reps == 12)
     }
 
+    @Test("a set taken back after a save whose answer was lost goes, whether the server heard of it or not")
+    func answerLost() {
+        let sent = logging(at: 5, reps: 5)
+        func merge(theirs: SessionRecord) -> SessionRecord {
+            SessionMerge(base: theirs.heard(of: [sent], agreed: base), mine: base, theirs: theirs).merged
+        }
+        #expect(merge(theirs: sent).trained == base.trained)
+        #expect(merge(theirs: base).trained == base.trained)
+        // Still here and not on the server: it was never heard, so it isn't taken for deleted.
+        let unheard = base.heard(of: [sent], agreed: base)
+        #expect(SessionMerge(base: unheard, mine: sent, theirs: base).merged.trained == sent.trained)
+        // Sent twice, heard once: the correction that wasn't heard is still this phone's to make.
+        var corrected = sent
+        corrected.exercises[0].sets[3].reps = 9
+        let heard = sent.heard(of: [sent, corrected], agreed: base)
+        #expect(SessionMerge(base: heard, mine: corrected, theirs: sent).merged.trained == corrected.trained)
+        #expect(sent.heard(of: [corrected], agreed: sent)?.trained == sent.trained)
+        // The first save of all, with nothing agreed before it.
+        #expect(sent.heard(of: [sent], agreed: nil)?.trained == sent.trained)
+        #expect(base.heard(of: [], agreed: nil) == nil)
+    }
+
     @Test("the same set corrected on both phones keeps one phone's numbers whole")
     func sameSet() {
         var mine = base

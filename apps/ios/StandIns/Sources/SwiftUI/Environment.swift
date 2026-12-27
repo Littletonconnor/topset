@@ -16,19 +16,40 @@ public struct PreviewTrait: Sendable {
     public static func fixedLayout(width: CGFloat, height: CGFloat) -> PreviewTrait { PreviewTrait() }
 }
 
-@propertyWrapper public struct Environment<Value>: DynamicProperty {
-    private let read: () -> Value
-    public init(_ keyPath: KeyPath<EnvironmentValues, Value>) { read = { EnvironmentValues()[keyPath: keyPath] } }
-    public init(_ type: Value.Type) where Value: AnyObject & Observable { read = { fatalError() } }
-    public init<T: AnyObject & Observable>(_ type: T.Type) where Value == T? { read = { nil } }
-    public var wrappedValue: Value { read() }
+@propertyWrapper public struct Environment<Value>: DynamicProperty, ReadsEnvironment {
+    private let values = Box(EnvironmentValues())
+    private let read: (EnvironmentValues) -> Value
+    public init(_ keyPath: KeyPath<EnvironmentValues, Value>) { read = { $0[keyPath: keyPath] } }
+    public init(_ type: Value.Type) where Value: AnyObject & Observable {
+        read = {
+            guard let object = $0.objects[ObjectIdentifier(type)] as? Value else {
+                fatalError("No \(type) in the environment: a parent sets it with .environment(_:)")
+            }
+            return object
+        }
+    }
+    public init<T: AnyObject & Observable>(_ type: T.Type) where Value == T? {
+        read = { $0.objects[ObjectIdentifier(type)] as? T }
+    }
+    public var wrappedValue: Value { read(values.value) }
+    public func take(_ values: EnvironmentValues) { self.values.value = values }
 }
 extension Environment: @unchecked Sendable where Value: Sendable {}
 
-@MainActor public struct DismissAction { public func callAsFunction() {} }
-@MainActor public struct DismissSearchAction { public func callAsFunction() {} }
+@MainActor public struct DismissAction {
+    var close: () -> Void = {}
+    nonisolated init() {}
+    public func callAsFunction() { close() }
+}
+@MainActor public struct DismissSearchAction {
+    nonisolated init() {}
+    public func callAsFunction() {}
+}
 @MainActor public struct RefreshAction { public func callAsFunction() async {} }
-@MainActor public struct RequestReviewAction { public func callAsFunction() {} }
+@MainActor public struct RequestReviewAction {
+    nonisolated init() {}
+    public func callAsFunction() {}
+}
 @MainActor public struct OpenURLAction {
     public struct Result: Sendable {
         public static let handled = Result(), discarded = Result(), systemAction = Result()
@@ -59,21 +80,23 @@ public enum DynamicTypeSize: Hashable, Comparable, CaseIterable, Sendable {
 
 public struct EnvironmentValues {
     private var values: [ObjectIdentifier: Any] = [:]
+    /// Observable objects, by type.
+    var objects: [ObjectIdentifier: AnyObject] = [:]
     public init() {}
     public subscript<K: EnvironmentKey>(key: K.Type) -> K.Value {
         get { values[ObjectIdentifier(key)] as? K.Value ?? key.defaultValue }
         set { values[ObjectIdentifier(key)] = newValue }
     }
-    public var dismiss: DismissAction { fatalError() }
+    public internal(set) var dismiss = DismissAction()
     public var isPresented: Bool { false }
     public var isSearching: Bool { false }
-    public var dismissSearch: DismissSearchAction { fatalError() }
+    public var dismissSearch: DismissSearchAction { DismissSearchAction() }
     public var openURL: OpenURLAction {
         get { OpenURLAction() }
         set {}
     }
     public var refresh: RefreshAction? { nil }
-    public var requestReview: RequestReviewAction { fatalError() }
+    public var requestReview: RequestReviewAction { RequestReviewAction() }
     public var colorScheme = ColorScheme.light
     public var colorSchemeContrast: ColorSchemeContrast { .standard }
     public var dynamicTypeSize = DynamicTypeSize.large
@@ -108,12 +131,14 @@ public protocol PreferenceKey {
 
 extension View {
     nonisolated public func environment<V>(_ keyPath: WritableKeyPath<EnvironmentValues, V>, _ value: V) -> some View {
-        Modified(self)
+        Modified(self, .sets { $0[keyPath: keyPath] = value })
     }
-    nonisolated public func environment<T: AnyObject & Observable>(_ object: T?) -> some View { Modified(self) }
+    nonisolated public func environment<T: AnyObject & Observable>(_ object: T?) -> some View {
+        Modified(self, .sets { $0.objects[ObjectIdentifier(T.self)] = object })
+    }
     nonisolated public func transformEnvironment<V>(
         _ keyPath: WritableKeyPath<EnvironmentValues, V>, transform: @escaping (inout V) -> Void
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .sets { transform(&$0[keyPath: keyPath]) }) }
     nonisolated public func preference<K: PreferenceKey>(key: K.Type = K.self, value: K.Value) -> some View {
         Modified(self)
     }

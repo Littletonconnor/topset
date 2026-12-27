@@ -11,7 +11,7 @@ struct Takeaway: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
             Image(systemName: "arrow.up.right").font(.topsetCallout.weight(.bold)).foregroundStyle(Palette.statusUp)
-                .opacity(up ? 1 : 0).frame(width: 16).accessibilityHidden(true)
+                .opacity(up ? 1 : 0).frame(width: 16).inFixedShape().accessibilityHidden(true)
             Text(verbatim: text).font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }

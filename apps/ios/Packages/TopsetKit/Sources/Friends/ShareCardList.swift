@@ -63,7 +63,7 @@ struct ShareCardList: View {
                     VStack(alignment: .leading, spacing: 0) {
                         ForEach(fitted.shown, id: \.exerciseID) { tight($0, height: height, type: type) }
                         if fitted.more > 0 {
-                            Text(verbatim: "\(fitted.more) more lifts")
+                            Text(verbatim: fitted.more == 1 ? "1 more lift" : "\(fitted.more) more lifts")
                                 .font(.topsetPicture(type))
                                 .foregroundStyle(Palette.ink2)
                                 .frame(height: height)

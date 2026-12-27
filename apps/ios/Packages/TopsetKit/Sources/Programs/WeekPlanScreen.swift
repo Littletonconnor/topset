@@ -124,7 +124,7 @@ struct DayRow: View {
             Text(verbatim: day.weekday?.short ?? place.map { "\($0)" } ?? "Any")
                 .font(.topsetLabel)
                 .foregroundStyle(Palette.ink2)
-                .lineLimit(1)
+                .maxLines(1)
                 .frame(minWidth: dayWidth, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)

@@ -8,6 +8,9 @@ import { z } from "zod";
  */
 export const Lb = z.number().min(0).max(2000);
 
+/** A whole number the database keeps: a bigger one would be a server error, not an answer the sender can fix. */
+export const StoredCount = z.number().int().min(0).max(2_147_483_647);
+
 /** A signed change in pounds, such as an e1RM delta. */
 export const LbDelta = z.number();
 

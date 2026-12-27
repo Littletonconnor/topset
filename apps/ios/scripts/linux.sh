@@ -44,12 +44,16 @@ hint() {
 }
 trap '[[ $? -eq 0 ]] || hint' EXIT
 
+# Reads and taps through every screen, in a process of its own (StandIns/Tests).
+whole_app="^WholeAppTests\\.WholeAppTests"
+
 case "${1:-all}" in
   target) run=(swift build --target "${2:?name a target, such as Home}") ;;
-  test) run=(swift test "${skip[@]}" --filter "^${2:?name a test target, such as HomeTests}\\.") ;;
-  *) run=(swift test "${skip[@]}") ;;
+  test) run=(swift test "${skip[@]}" --skip "$whole_app" --filter "^${2:?name a test target, such as HomeTests}\\.") ;;
+  *) run=(swift test "${skip[@]}" --skip "$whole_app") ;;
 esac
-run+=(--package-path "$scratch" -Xswiftc -diagnostic-style=llvm)
+options=(--package-path "$scratch" -Xswiftc -diagnostic-style=llvm)
+run+=("${options[@]}")
 
 # Errors name the app's own files and the modules it imports, not their copies. Of some 4,000 tests, only the failures are printed.
 app_paths() {
@@ -77,7 +81,7 @@ elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   done
   [[ ${#proxy[@]} -gt 0 ]] && proxy+=(--network host)
   kit() {
-    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e TOPSET_DAYS_AHEAD "${proxy[@]}" \
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e TOPSET_DAYS_AHEAD -e TAP_TRAIL "${proxy[@]}" \
       -v "$repo:$repo" -w "$repo" "swift:$version-noble" "$@" 2>&1 | app_paths
   }
 else
@@ -86,6 +90,20 @@ else
 fi
 
 kit "${run[@]}"
+if [[ $# -eq 0 || "$*" == "test WholeAppTests" ]]; then
+  # Side by side: each is a process, so none changes another's lifter.
+  parts=()
+  for part in EveryScreen TapAround SameEverywhere; do
+    # On a Monday every demo lifter with a program has a workout for screens to agree on.
+    ahead=${TOPSET_DAYS_AHEAD:-0}
+    [[ $part == SameEverywhere ]] && ahead=$(((8 - $(date +%u)) % 7))
+    TOPSET_DAYS_AHEAD=$ahead kit swift test --filter "$whole_app/$part/" "${options[@]}" --skip-build --ignore-lock &
+    parts+=("$!")
+  done
+  failed=0
+  for part in "${parts[@]}"; do wait "$part" || failed=1; done
+  [[ $failed -eq 0 ]]
+fi
 
 # A test that only fails at a week's edge or in a new month passes today and
 # breaks main later, so the tests also run on the coming Sunday and on the last

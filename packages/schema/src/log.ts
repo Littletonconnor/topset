@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { rowMeta } from "./attribution.ts";
 import { ExerciseID, ProgramID, ProposalID, SessionExerciseID, SessionID, SetID, VersionID } from "./ids.ts";
-import { DayKey, Instant, Lb, LocalDate, NoteBody, Range, Rpe, SlotKey, TimeZone } from "./primitives.ts";
+import { DayKey, Instant, Lb, LocalDate, NoteBody, Range, Rpe, SlotKey, StoredCount, TimeZone } from "./primitives.ts";
 
 /**
  * failure: a rep was missed. mini: more reps after a short pause at the same
@@ -25,7 +25,7 @@ export const LoggedSet = z.object({
   id: SetID,
   ...rowMeta,
   /** Order within the exercise, warm-ups first. */
-  position: z.number().int().min(1),
+  position: StoredCount.min(1),
   type: SetType.default("working"),
   amrap: z.boolean().default(false),
   /** External load. Added load for BW+ sets; assistance for assisted sets. */
@@ -34,7 +34,7 @@ export const LoggedSet = z.object({
   reps: z.number().int().min(0).max(100).nullable(),
   /** Only when left and right are logged apart. */
   side: z.enum(["left", "right"]).nullable(),
-  duration_s: z.number().int().min(1).nullable(),
+  duration_s: StoredCount.min(1).nullable(),
   distance_m: z.number().min(0).nullable(),
   /** null = not logged. */
   rpe: Rpe.nullable(),
@@ -44,7 +44,7 @@ export const LoggedSet = z.object({
   /** The pre-filled target, so "as prescribed" and "nudged" can be told apart. */
   planned: z.object({ load_lb: Lb.nullable(), reps: z.number().int().min(0).nullable() }).nullable(),
   /** Each edit also writes a ChangeEvent with before and after. */
-  edit_count: z.number().int().min(0).default(0),
+  edit_count: StoredCount.default(0),
 });
 
 /** One split of a run: a whole mile or km, the last one shorter. */
@@ -94,7 +94,7 @@ export const SessionExercise = z.object({
   exercise_id: ExerciseID,
   /** The prescription it fulfilled. null if added on the fly. */
   slot_key: SlotKey.nullable(),
-  position: z.number().int().min(1),
+  position: StoredCount.min(1),
   superset: z.string().length(1).nullable(),
   prescribed: PrescriptionSnapshot.nullable(),
   /** As long as the phone lets a lifter write, so no note keeps a workout from saving. */
@@ -115,7 +115,7 @@ export const Session = z.object({
   program_id: ProgramID.nullable(),
   version_id: VersionID.nullable(),
   day_key: DayKey.nullable(),
-  week: z.number().int().min(1).nullable(),
+  week: StoredCount.min(1).nullable(),
   status: z.enum(["in_progress", "completed", "discarded"]),
   /** Stored with tz so Monday's workout stays Monday after travel. */
   local_date: LocalDate,
@@ -123,7 +123,7 @@ export const Session = z.object({
   started_at: Instant.nullable(),
   ended_at: Instant.nullable(),
   /** Total paused time. Duration = ended_at − started_at − paused_s. */
-  paused_s: z.number().int().min(0).default(0),
+  paused_s: StoredCount.default(0),
   source: z.enum(["app", "watch", "agent", "import", "health"]),
   /** An accepted one-off session Proposal. */
   adjustment_id: ProposalID.nullable(),

@@ -167,14 +167,16 @@ extension CoordinateSpaceProtocol where Self == GlobalCoordinateSpace {
 }
 
 public struct GeometryProxy: Sendable {
-    public var size: CGSize { .zero }
+    /// A page on the smallest iPhone.
+    public var size: CGSize { CGSize(width: 375, height: 667) }
     public var safeAreaInsets: EdgeInsets { EdgeInsets() }
     public func frame(in space: some CoordinateSpaceProtocol) -> CGRect { .zero }
     public func bounds(of space: NamedCoordinateSpace) -> CGRect? { nil }
     public subscript<T>(anchor: Anchor<T>) -> T { fatalError() }
 }
 public struct GeometryReader<Content: View>: PrimitiveView {
-    nonisolated public init(@ViewBuilder content: @escaping (GeometryProxy) -> Content) {}
+    nonisolated(unsafe) public let parts: [any View]
+    public init(@ViewBuilder content: @escaping (GeometryProxy) -> Content) { parts = [content(GeometryProxy())] }
 }
 
 public protocol VectorArithmetic: AdditiveArithmetic {

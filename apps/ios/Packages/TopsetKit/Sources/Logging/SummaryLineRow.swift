@@ -38,7 +38,7 @@ struct SummarySymbol: View {
         Image(systemName: name)
             .font(.topsetFootnote.weight(.bold))
             .foregroundStyle(tint)
-            .frame(width: 30, height: 30)
+            .frame(width: 30, height: 30).inFixedShape()
             .background(tint.opacity(0.16), in: .circle)
             .accessibilityHidden(true)
     }

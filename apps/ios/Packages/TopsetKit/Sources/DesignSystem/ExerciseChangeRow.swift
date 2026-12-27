@@ -43,7 +43,7 @@ public struct ExerciseChangeRow: View {
                         .font(.topsetCallout.weight(.semibold))
                         .strikethrough(kind == .removed, color: Palette.ink2)
                         .foregroundStyle(kind == .removed ? Palette.ink2 : Palette.ink)
-                        .lineLimit(1)
+                        .maxLines(1)
                     if let tag {
                         Text(verbatim: tag)
                             .font(.topsetMicro)
@@ -103,7 +103,7 @@ public struct ExerciseChangeRow: View {
         return Image(systemName: symbol)
             .font(.system(size: 11, weight: .bold))
             .foregroundStyle(kind == .changed ? Palette.bg : .white)
-            .frame(width: 22, height: 22)
+            .frame(width: 22, height: 22).inFixedShape()
             .background(fill, in: .circle)
             .overlay(Circle().stroke(Palette.surface1, lineWidth: 2.5))
             .accessibilityHidden(true)

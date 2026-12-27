@@ -63,8 +63,7 @@ private struct WeekRowDisc: View {
         let size = min(diameter, 48)
         Text(verbatim: day.letter)
             .font(.topsetBody.weight(.semibold))
-            .minimumScaleFactor(0.7)
-            .lineLimit(1)
+            .lineLimit(1).minimumScaleFactor(0.7)
             .foregroundStyle(colour)
             .frame(width: size, height: size)
             .background { Circle().fill(fill) }

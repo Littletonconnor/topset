@@ -14,6 +14,7 @@ import type { Caller, Deps } from "../services/caller.ts";
 import { failure, isFailure } from "../services/failures.ts";
 import type { Failure } from "../services/failures.ts";
 import { readLimited } from "../services/readLimit.ts";
+import { storableText } from "../storableText.ts";
 
 export interface BoundTool {
   readonly contract: ToolContract;
@@ -108,7 +109,7 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
       if (!mayUse(context.caller, contract)) {
         return asError(missingScope(contract));
       }
-      const parsed = schemas.input.safeParse(args ?? {});
+      const parsed = schemas.input.safeParse(storableText(args ?? {}));
       if (!parsed.success) {
         return asError(invalidInput(parsed.error));
       }

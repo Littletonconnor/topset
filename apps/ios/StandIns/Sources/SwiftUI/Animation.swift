@@ -106,26 +106,30 @@ extension View {
         initialValue: Value, repeating: Bool = true,
         @ViewBuilder content: @escaping (PlaceholderContentView<Self>, Value) -> some View,
         @KeyframesBuilder<Value> keyframes: @escaping (Value) -> some Keyframes
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(content(PlaceholderContentView(parts: [self]), initialValue)) }
     public func keyframeAnimator<Value>(
         initialValue: Value, trigger: some Equatable,
         @ViewBuilder content: @escaping (PlaceholderContentView<Self>, Value) -> some View,
         @KeyframesBuilder<Value> keyframes: @escaping (Value) -> some Keyframes
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(content(PlaceholderContentView(parts: [self]), initialValue)) }
     public func phaseAnimator<Phase: Equatable>(
         _ phases: some Sequence<Phase>, trigger: some Equatable,
         @ViewBuilder content: @escaping (PlaceholderContentView<Self>, Phase) -> some View,
         animation: @escaping (Phase) -> Animation? = { _ in .default }
-    ) -> some View { Modified(self) }
+    ) -> some View {
+        Modified(Array(phases).first.map { content(PlaceholderContentView(parts: [self]), $0) })
+    }
     public func phaseAnimator<Phase: Equatable>(
         _ phases: some Sequence<Phase>,
         @ViewBuilder content: @escaping (PlaceholderContentView<Self>, Phase) -> some View,
         animation: @escaping (Phase) -> Animation? = { _ in .default }
-    ) -> some View { Modified(self) }
+    ) -> some View {
+        Modified(Array(phases).first.map { content(PlaceholderContentView(parts: [self]), $0) })
+    }
     nonisolated public func animation<V: Equatable>(_ animation: Animation?, value: V) -> some View { Modified(self) }
     nonisolated public func animation<V: View>(
         _ animation: Animation?, @ViewBuilder body: (PlaceholderContentView<Self>) -> V
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(body(PlaceholderContentView(parts: [self]))) }
     nonisolated public func transition(_ transition: AnyTransition) -> some View { Modified(self) }
     nonisolated public func transaction(_ transform: @escaping (inout Transaction) -> Void) -> some View {
         Modified(self)
@@ -165,4 +169,4 @@ extension NavigationTransition where Self == ZoomNavigationTransition {
 extension NavigationTransition where Self == AutomaticNavigationTransition {
     public static var automatic: Self { Self() }
 }
-public struct PlaceholderContentView<Value>: PrimitiveView {}
+public struct PlaceholderContentView<Value>: PrimitiveView { nonisolated(unsafe) public let parts: [any View] }

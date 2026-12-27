@@ -17,7 +17,7 @@ struct LiftResultRow: View {
                     Text(verbatim: next.name)
                         .font(.topsetHeadline)
                         .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
+                        .maxLines(1)
                     Spacer(minLength: Space.s2)
                     if best != nil { NewBestMark() }
                 }

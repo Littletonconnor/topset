@@ -13,6 +13,8 @@ export interface Ratchets {
   readonly swiftLintOverrides: number;
   /** Places the app sorts, formats or searches while SwiftUI draws (swiftDrawing.ts). Only goes down. */
   readonly drawingWork: number;
+  /** Numbers beside a plural with no singular near them (swiftCounts.ts). Only goes down. */
+  readonly bareCounts: number;
   /** Tests Vitest collects in each package. Only goes up. */
   readonly tests: Readonly<Record<string, number>>;
 }
@@ -29,10 +31,11 @@ export function parseRatchets(text: string): Ratchets {
     typeof value.lintOverrides !== "number" ||
     typeof value.swiftLintOverrides !== "number" ||
     typeof value.drawingWork !== "number" ||
+    typeof value.bareCounts !== "number" ||
     !isRecord(value.tests)
   ) {
     throw new Error(
-      `${RATCHETS_FILE} must be {"lintOverrides": number, "swiftLintOverrides": number, "drawingWork": number, "tests": {package: number}}.`,
+      `${RATCHETS_FILE} must be {"lintOverrides": number, "swiftLintOverrides": number, "drawingWork": number, "bareCounts": number, "tests": {package: number}}.`,
     );
   }
   const tests = Object.entries(value.tests).flatMap(([pkg, count]) =>
@@ -42,6 +45,7 @@ export function parseRatchets(text: string): Ratchets {
     lintOverrides: value.lintOverrides,
     swiftLintOverrides: value.swiftLintOverrides,
     drawingWork: value.drawingWork,
+    bareCounts: value.bareCounts,
     tests: Object.fromEntries(tests),
   };
 }
@@ -135,6 +139,7 @@ export function tightened(recorded: Ratchets, overrides: Overrides, tests: Ratch
     lintOverrides: Math.min(recorded.lintOverrides, overrides.lintOverrides),
     swiftLintOverrides: Math.min(recorded.swiftLintOverrides, overrides.swiftLintOverrides),
     drawingWork: Math.min(recorded.drawingWork, overrides.drawingWork),
+    bareCounts: Math.min(recorded.bareCounts, overrides.bareCounts),
     tests: merged,
   };
 }

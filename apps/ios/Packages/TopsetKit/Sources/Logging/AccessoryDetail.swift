@@ -28,6 +28,6 @@ struct AccessoryDetail: View {
         Text(verbatim: text)
             .font(.topsetFootnote).monospacedDigit()
             .foregroundStyle(Palette.ink2)
-            .lineLimit(1)
+            .maxLines(1)
     }
 }
