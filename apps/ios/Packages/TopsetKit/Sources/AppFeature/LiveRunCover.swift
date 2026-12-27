@@ -104,7 +104,8 @@ private struct LiveRunFlow: View {
                 runs.discard()
                 onClose()
             },
-            onDistance: tracker.activity.isTreadmill ? { tracker.setDistance($0) } : nil,
+            treadmill: tracker.activity.isTreadmill
+                ? TreadmillEdits(onDistance: { tracker.setDistance($0) }, onSpeed: { tracker.setSpeed($0) }) : nil,
             onPutAway: RunAccessoryBar.available ? onPutAway : nil,
             trail: hasTrail ? { AnyView(LiveTrail(metres: metres, covered: $0)) } : nil)
     }

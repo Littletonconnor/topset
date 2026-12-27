@@ -34,7 +34,7 @@ public struct RunTrack: Sendable {
     private var covered: [Double] = []
     public internal(set) var beats: [RunSplitter.Beat] = []
     public private(set) var pausedAt: Date?
-    private var pausedSeconds = 0.0
+    private(set) var pausedSeconds = 0.0
     private var last: Fix?
     /// Fixes in a row too far from `last` to be run. After a few, `last` was
     /// the bad one (a first fix off by a block), so the newest takes its place.
@@ -84,6 +84,7 @@ public struct RunTrack: Sendable {
 
     public mutating func pause(at date: Date) {
         guard pausedAt == nil else { return }
+        rollBelt(to: date)
         pausedAt = date
     }
 
@@ -161,22 +162,6 @@ public struct RunTrack: Sendable {
         covered.append(metres)
     }
 
-    /// Stretches or shrinks everything covered so far to `total` metres, and times the miles again.
-    mutating func rescale(to total: Double) {
-        guard metres > 0 else { return }
-        let ratio = total / metres
-        let before = samples
-        (metres, samples, covered) = (0, [], [])
-        lastSplitSeconds = nil
-        splitsDone = 0
-        splitStartedAt = 0
-        splitBoundary = unitMetres
-        for var sample in before {
-            sample.metres *= ratio
-            add(sample)
-        }
-    }
-
     /// Moves the last whole split on when a sample crosses a mile (or km),
     /// sharing the sample by time the way `RunSplitter` does.
     private mutating func noteSplits(_ sample: RunSplitter.Distance) {
@@ -199,10 +184,6 @@ public struct RunTrack: Sendable {
 
     public func splits(unitMetres: Double) -> [RunSplitter.Split] {
         RunSplitter.splits(samples, beats: beats, unitMetres: unitMetres)
-    }
-
-    func offset(_ date: Date) -> Double {
-        max(0, date.timeIntervalSince(startedAt) - pausedSeconds)
     }
 }
 
@@ -259,17 +240,31 @@ extension RunTrack {
     }
 }
 
-// Its clock.
+// Measuring what was covered again.
 extension RunTrack {
-    public var isPaused: Bool { pausedAt != nil }
+    /// Stretches or shrinks everything covered so far to `total` metres, and times the miles again.
+    mutating func rescale(to total: Double) {
+        guard metres > 0 else { return }
+        let ratio = total / metres
+        remeasure { $0.metres * ratio }
+    }
 
-    /// Where a clock counting up from zero would have started, for a timer the
-    /// system draws. It moves only when a pause ends.
-    public var clockStart: Date { startedAt.addingTimeInterval(pausedSeconds) }
+    /// Gives each stretch covered so far the metres `measure` says, and times the miles again.
+    mutating func remeasure(_ measure: (RunSplitter.Distance) -> Double) {
+        let before = samples
+        clearGround()
+        for var sample in before {
+            sample.metres = measure(sample)
+            add(sample)
+        }
+    }
 
-    /// Moving time at `date`: pauses so far, and the one running now, left out.
-    public func seconds(at date: Date) -> Double {
-        let end = pausedAt ?? date
-        return max(0, end.timeIntervalSince(startedAt) - pausedSeconds)
+    /// Forgets the ground covered so far, and the miles timed on it.
+    mutating func clearGround() {
+        (metres, samples, covered) = (0, [], [])
+        lastSplitSeconds = nil
+        splitsDone = 0
+        splitStartedAt = 0
+        splitBoundary = unitMetres
     }
 }

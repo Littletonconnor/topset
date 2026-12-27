@@ -93,7 +93,7 @@ kit "${run[@]}"
 if [[ $# -eq 0 || "$*" == "test WholeAppTests" ]]; then
   # Side by side: each is a process, so none changes another's lifter.
   parts=()
-  for part in EveryScreen TapAround SameEverywhere Leaderboard; do
+  for part in EveryScreen TapAround SameEverywhere Leaderboard BothLive; do
     # On a Monday every demo lifter with a program has a workout for screens to agree on.
     ahead=${TOPSET_DAYS_AHEAD:-0}
     [[ $part == SameEverywhere ]] && ahead=$(((8 - $(date +%u)) % 7))
