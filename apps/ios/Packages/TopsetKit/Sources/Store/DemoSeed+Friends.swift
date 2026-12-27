@@ -18,6 +18,7 @@ extension DemoSeed {
         context.insert(state)
         guard scenario != .firstFriend else {
             if let tab = demo.firstFriendTab { state.apply(tab, at: now) }
+            state.apply(demo.firstDayLeaderboard)
             // Friends since before weights went with every lift, so they are told first.
             state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: false))
             return

@@ -1,7 +1,7 @@
 import Contracts
-import DesignSystem
 import Testing
 
+@testable import DesignSystem
 @testable import Friends
 
 @Suite("The leaderboard's podium")
@@ -17,5 +17,19 @@ struct LeaderTrophiesTests {
         #expect(LeaderPodium.blocks(three.trophies).map(\.id) == ["Maya", "Jo", "Sam"])
         let two = Sample.leaders([Sample.leader("Sam", won: 1), Sample.leader("Jo", won: 3)])
         #expect(LeaderPodium.blocks(two.trophies).map(\.id) == ["Jo", "Sam"])
+    }
+
+    @Test("before anyone has won, everyone stands by the first trophy with the lifter first")
+    func first() {
+        let none = Sample.leaders([Sample.leader("Jo"), Sample.leader("Maya"), Sample.leader("Sam")])
+        #expect(LeaderPodium.everyone(none.trophies) == ["Sam", "Jo", "Maya"])
+    }
+
+    @Test("someone with none stands on the lowest block with no cup")
+    func without() {
+        let two = Sample.leaders([Sample.leader("Sam"), Sample.leader("Jo", won: 1)])
+        let mine = LeaderPodium.blocks(two.trophies).first { $0.id == "Sam" }
+        #expect(mine?.mark == nil)
+        #expect(mine?.place == 3)
     }
 }

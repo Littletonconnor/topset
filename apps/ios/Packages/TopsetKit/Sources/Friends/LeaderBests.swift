@@ -11,19 +11,20 @@ struct LeaderBests: View {
     /// Shown before See all.
     private static let first = 4
 
-    /// Everyone's new bests as gold plates.
+    /// Everyone's new bests as stacks of gold plates.
     struct Sky: View {
         let ranked: [Leaders.Ranked]
         let light: TrailLight
 
         var body: some View {
             LeaderHeadline(
+                measure: LeaderText.bestsMeasure,
                 title: LeaderGap(ranked).map { LeaderText.bests($0) } ?? String(localized: "Strength is private"),
-                detail: String(localized: "A gold plate for every new best"), light: light)
+                light: light)
             BestStacks(shown.map { BestStack(id: $0.id, count: $0.count) }, light: light) { id, size in
                 LeaderFace(person: ranked.first { $0.id == id }?.person, size: size)
             }
-            .frame(height: 320)
+            .frame(height: BestStack.height(most: shown.map(\.count).max() ?? 0))
             .overlay { openers }
         }
 
@@ -42,9 +43,7 @@ struct LeaderBests: View {
                 HStack(spacing: 0) {
                     ForEach(shown) { entry in
                         let words = Text(verbatim: "\(entry.place), \(entry.person.name)")
-                        let bests =
-                            entry.count == 1
-                            ? Text("1 new best") : Text("\(entry.count) new bests")
+                        let bests = Text(verbatim: LeaderText.bests(entry.count))
                         if entry.person.me {
                             Color.clear.accessibilityElement().accessibilityLabel(words).accessibilityValue(bests)
                         } else {
@@ -66,7 +65,7 @@ struct LeaderBests: View {
     var body: some View {
         if !leaders.latest.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
-                SectionLabel("Latest")
+                BestColumns()
                 VStack(spacing: 0) {
                     BestRows(bests: Array(leaders.latest.prefix(Self.first)))
                     if leaders.latest.count > Self.first {
@@ -76,6 +75,17 @@ struct LeaderBests: View {
                 }
                 .cardSurface()
             }
+        }
+    }
+}
+
+/// Over a card of new bests: what the figures in it are.
+private struct BestColumns: View {
+    var body: some View {
+        HStack {
+            SectionLabel("Latest")
+            Spacer(minLength: Space.s2)
+            SectionLabel("Est. max").padding(.trailing, Space.s4)
         }
     }
 }
@@ -121,10 +131,12 @@ struct LatestBestsScreen: View {
     var body: some View {
         LeadersReader { leaders in
             ScrollView {
-                LazyVStack(spacing: 0) { BestRows(bests: leaders.latest) }
-                    .cardSurface()
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s6)
+                VStack(spacing: Space.s3) {
+                    BestColumns()
+                    LazyVStack(spacing: 0) { BestRows(bests: leaders.latest) }.cardSurface()
+                }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
             }
         }
         .background(Palette.bg)

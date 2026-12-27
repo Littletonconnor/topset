@@ -3,7 +3,7 @@ import SwiftUI
 /// Someone's trophies on shelves, three to a shelf, with what each was won at
 /// under it and how many times beside it. It goes over a `Landscape`.
 public struct TrophyShelf: View {
-    /// One kind of trophy, however many times it was won; an outline with no mark while it is still to win.
+    /// One kind of trophy, however many times it was won; dark, with no mark, while it is still to win.
     public struct Cup: Identifiable, Equatable, Sendable {
         public let id: String
         let mark: TrophyCup.Mark?

@@ -48,6 +48,7 @@ struct TrophyWonPage: View {
                 .multilineTextAlignment(.center)
                 .accessibilityElement(children: .combine)
                 TrophyCup(won.mark).frame(height: typeSize.isAccessibilitySize ? 160 : 275)
+                    .anchorPreference(key: CupBounds.self, value: .bounds) { $0 }
             }
             .padding(.horizontal, Space.s5)
             .padding(.top, Space.s8)
@@ -55,13 +56,21 @@ struct TrophyWonPage: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .safeAreaInset(edge: .bottom) { foot }
-        .background {
-            Landscape(light: light, stage: .init(foot: 260, sun: .init(x: 0.5, y: 0.72), radius: 0.4))
-                .overlay { FallingPlates(hasFallen: hasFallen) }
-                .clearStatusBar(on: light)
-                .ignoresSafeArea()
+        .backgroundPreferenceValue(CupBounds.self) { cup in
+            GeometryReader { proxy in
+                Landscape(light: light, stage: stage(cup.map { proxy[$0] }))
+            }
+            .overlay { FallingPlates(hasFallen: hasFallen) }
+            .clearStatusBar(on: light)
+            .ignoresSafeArea()
         }
         .onAppear { hasFallen = true }
+    }
+
+    /// The plate straight behind the cup, however long the words over it are.
+    private func stage(_ cup: CGRect?) -> Landscape.Stage {
+        guard let cup else { return .init(foot: 260, sun: .init(x: 0.5, y: 0.6), radius: 0.4) }
+        return .init(foot: 260, behind: CGPoint(x: cup.midX, y: cup.midY), radius: cup.height * 0.6)
     }
 
     private var foot: some View {
@@ -87,4 +96,11 @@ struct TrophyWonPage: View {
         .padding(.bottom, Space.s2)
         .frame(maxWidth: .infinity)
     }
+}
+
+/// Where the cup is on the page, for the plate behind it.
+private nonisolated struct CupBounds: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) { value = value ?? nextValue() }
 }

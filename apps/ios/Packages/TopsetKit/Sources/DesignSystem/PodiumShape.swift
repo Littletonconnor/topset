@@ -3,7 +3,7 @@ import CoreGraphics
 /// Someone's block on a podium.
 public struct PodiumBlock: Identifiable, Equatable, Sendable {
     public let id: String
-    /// The cup on it; nil while they have none.
+    /// The cup on it; none while they have won nothing.
     let mark: TrophyCup.Mark?
     let count: Int
     /// 1 is the tallest block; two people level stand as high as each other.

@@ -51,7 +51,8 @@ private struct RecordTile: View {
     var body: some View {
         let figure = RecordText.figure(board.holder.entry.value, board.kind)
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: RecordText.name(board)).font(.topsetFootnote.weight(.semibold))
+            Text(verbatim: RecordText.title(board)).font(.topsetFootnote.weight(.semibold))
+                .fixedSize(horizontal: false, vertical: true)
             Text(verbatim: figure).font(.topsetTitle3).monospacedDigit()
             Spacer(minLength: 78)
             HStack(spacing: Space.s2) {
@@ -66,7 +67,7 @@ private struct RecordTile: View {
         .clipShape(.rect(cornerRadius: Radius.xl))
         .contentShape(.rect(cornerRadius: Radius.xl))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: RecordText.name(board)))
+        .accessibilityLabel(Text(verbatim: RecordText.title(board)))
         .accessibilityValue(Text(verbatim: "\(board.holder.person.name), \(figure)"))
     }
 

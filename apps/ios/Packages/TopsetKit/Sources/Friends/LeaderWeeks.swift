@@ -14,8 +14,9 @@ struct LeaderWeeks: View {
         let ranked = leaders.weeks
         VStack(spacing: Space.s4) {
             LeaderHeadline(
+                measure: LeaderText.weeksMeasure,
                 title: LeaderGap(ranked).map { LeaderText.weeks($0) } ?? String(localized: "Days are private"),
-                detail: String(localized: "A plate for each week you finished your plan"), light: light)
+                light: light)
             VStack(spacing: 0) {
                 WeekRack(
                     ranked.map { WeekRackBar(id: $0.id, color: $0.person.color, weeks: $0.person.weeks ?? []) },

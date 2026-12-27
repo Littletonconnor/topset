@@ -16,7 +16,7 @@ struct RecordScreen: View {
     var body: some View {
         LeadersReader { leaders in
             if let board = leaders.record(recordID) {
-                page(board, light: TrailLight(at: .now)).safeAreaBar(edge: .bottom) { button(board) }
+                page(board, me: leaders.me, light: TrailLight(at: .now)).safeAreaBar(edge: .bottom) { button(board) }
             }
         }
         .background(Palette.bg)
@@ -24,15 +24,20 @@ struct RecordScreen: View {
         .sheet(item: $starting) { RaceStartSheet(start: $0, sync: sync) }
     }
 
-    private func page(_ board: RecordBoard, light: TrailLight) -> some View {
+    private func page(_ board: RecordBoard, me: Leaders.Person?, light: TrailLight) -> some View {
         LeaderPage(title: RecordText.name(board), light: light, backdrop: .lift(board.picture)) {
-            LeaderHeadline(title: RecordText.headline(board), detail: RecordText.title(board), light: light)
-                .padding(.bottom, 214)
+            LeaderHeadline(measure: RecordText.measure(board), title: RecordText.headline(board), light: light)
+                .padding(.bottom, LeaderHeadline.overLifter)
         } rest: {
             VStack(spacing: 0) {
                 ForEach(board.rows) { row in
                     if row.id != board.rows.first?.id { Divider().padding(.leading, 88) }
                     line(row, board)
+                }
+                if board.mine == nil, let me {
+                    Divider().padding(.leading, 88)
+                    LeaderRow(place: nil, person: me, detail: String(localized: "Not set yet")) {}
+                        .accessibilityElement(children: .combine)
                 }
                 ForEach(board.hidden) { person in
                     Divider().padding(.leading, 88)

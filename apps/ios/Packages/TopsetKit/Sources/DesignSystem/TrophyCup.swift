@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A trophy for a challenge won: a steel cup on a dark plinth with the
 /// challenge's own plate on its front. Steel, because gold is a new best's.
-/// Without a plate it is only an outline, for a trophy still to win. It fills
+/// Without a plate it stands dark against the light, for a trophy still to win. It fills
 /// the frame it is given and says nothing to VoiceOver: the words beside it do.
 public struct TrophyCup: View {
     /// The plate on a cup's front: what it was won at.
@@ -15,6 +15,9 @@ public struct TrophyCup: View {
             self.symbol = symbol
             self.color = color
         }
+
+        /// The first trophy, before anyone knows which challenge it comes from.
+        public static let open = Mark("flag.checkered", color: .teal)
     }
 
     private let mark: Mark?
@@ -34,7 +37,7 @@ public struct TrophyCup: View {
                 var context = context
                 context.concatenate(CupPainter.fit(size))
                 let painter = CupPainter()
-                if mark == nil { painter.outline(in: context) } else { painter.paint(in: context) }
+                if mark == nil { painter.shaded(in: context) } else { painter.paint(in: context) }
             }
             if let mark {
                 TrophyPlate(mark.symbol, color: mark.color, size: CupPainter.plate.width * fit.a)
@@ -55,6 +58,9 @@ struct CupPainter {
     private static let steel = [0xDCE6EC, 0xFFFFFF, 0xDCE6EC, 0x9FB3BF, 0x5F7884].map { TrailLight.color($0) }
     private static let stops: [CGFloat] = [0, 0.2, 0.46, 0.8, 1]
     private static let cream = TrailLight.color(0xFFF6D8)
+    /// The plinth, and the whole of a cup still to win.
+    private static let dark = [0x2F6472, 0x1C4552, 0x0F2733].map { TrailLight.color($0) }
+    private static let handles = StrokeStyle(lineWidth: 7.5, lineCap: .round)
 
     /// Takes the cup's own points into a frame, standing on its foot in the middle.
     static func fit(_ frame: CGSize) -> CGAffineTransform {
@@ -71,35 +77,43 @@ struct CupPainter {
         context.fill(bowl, with: steel)
         context.stroke(
             shine, with: .color(.white.opacity(0.6)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-        context.fill(Path(roundedRect: CGRect(x: 22, y: 12, width: 76, height: 11), cornerRadius: 5.5), with: steel)
+        context.fill(lip, with: steel)
         context.fill(
             Path(roundedRect: CGRect(x: 26, y: 14, width: 40, height: 3), cornerRadius: 1.5),
             with: .color(.white.opacity(0.65)))
-        context.fill(
-            Path(roundedRect: CGRect(x: 40, y: 108, width: 40, height: 8), cornerRadius: 3),
-            with: across(from: 40, to: 80))
+        context.fill(collar, with: across(from: 40, to: 80))
         plinth(in: context)
     }
 
-    /// One still to win.
-    func outline(in context: GraphicsContext) {
-        let cup = Path { path in
-            path.move(to: CGPoint(x: 28, y: 20))
-            path.addLine(to: CGPoint(x: 92, y: 20))
-            path.addCurve(
-                to: CGPoint(x: 67, y: 90), control1: CGPoint(x: 93, y: 54), control2: CGPoint(x: 86, y: 82))
-            for (x, y) in [(67, 104), (77, 104), (77, 116), (43, 116), (43, 104), (53, 104), (53, 90)] {
-                path.addLine(to: CGPoint(x: x, y: y))
-            }
-            path.addCurve(
-                to: CGPoint(x: 28, y: 20), control1: CGPoint(x: 34, y: 82), control2: CGPoint(x: 27, y: 54))
-            path.closeSubpath()
-        }
-        context.fill(cup, with: .color(.white.opacity(0.55)))
-        let dashes = StrokeStyle(lineWidth: 2.6, lineJoin: .round, dash: [7, 5])
-        for line in [cup, handle(left: true), handle(left: false)] {
-            context.stroke(line, with: .color(TrailLight.color(0x3E7F8A)), style: dashes)
-        }
+    /// One still to win: the same cup standing dark against the light, a bright edge on the side it comes from,
+    /// and an empty place where its plate goes.
+    func shaded(in context: GraphicsContext) {
+        var edge = context
+        edge.translateBy(x: -1.8, y: -1.6)
+        whole(.color(Self.cream), in: edge)
+        whole(
+            .linearGradient(
+                Gradient(colors: Self.dark), startPoint: CGPoint(x: 14, y: 0), endPoint: CGPoint(x: 106, y: 0)),
+            in: context)
+        let place = Path(ellipseIn: Self.plate)
+        context.fill(place, with: .color(.white.opacity(0.1)))
+        context.stroke(place, with: .color(Self.cream.opacity(0.45)), lineWidth: 1.6)
+        context.fill(
+            Path(ellipseIn: CGRect(center: Self.plate.center, radius: 4)), with: .color(Self.cream.opacity(0.45)))
+    }
+
+    /// Every part of it in one ink.
+    private func whole(_ ink: GraphicsContext.Shading, in context: GraphicsContext) {
+        for side in [true, false] { context.stroke(handle(left: side), with: ink, style: Self.handles) }
+        for part in [stem, bowl, lip, collar, foot] { context.fill(part, with: ink) }
+    }
+
+    private var lip: Path { Path(roundedRect: CGRect(x: 22, y: 12, width: 76, height: 11), cornerRadius: 5.5) }
+    private var collar: Path { Path(roundedRect: CGRect(x: 40, y: 108, width: 40, height: 8), cornerRadius: 3) }
+    private var foot: Path {
+        LandPainter.shape([
+            CGPoint(x: 34, y: 116), CGPoint(x: 86, y: 116), CGPoint(x: 91.5, y: 149.5), CGPoint(x: 28.5, y: 149.5),
+        ])
     }
 
     private var bowl: Path {
@@ -130,13 +144,12 @@ struct CupPainter {
     }
 
     private func handles(in context: GraphicsContext) {
-        let style = StrokeStyle(lineWidth: 7.5, lineCap: .round)
         context.stroke(
             handle(left: true),
             with: .linearGradient(
                 Gradient(colors: [Self.steel[1], Self.steel[0], Self.steel[3]]), startPoint: CGPoint(x: 12, y: 31),
-                endPoint: CGPoint(x: 38, y: 68)), style: style)
-        context.stroke(handle(left: false), with: .color(Self.steel[3]), style: style)
+                endPoint: CGPoint(x: 38, y: 68)), style: Self.handles)
+        context.stroke(handle(left: false), with: .color(Self.steel[3]), style: Self.handles)
     }
 
     private func handle(left: Bool) -> Path {
@@ -151,13 +164,10 @@ struct CupPainter {
     }
 
     private func plinth(in context: GraphicsContext) {
-        let block = LandPainter.shape([
-            CGPoint(x: 34, y: 116), CGPoint(x: 86, y: 116), CGPoint(x: 91.5, y: 149.5), CGPoint(x: 28.5, y: 149.5),
-        ])
         context.fill(
-            block,
+            foot,
             with: .linearGradient(
-                Gradient(colors: [0x2F6472, 0x1C4552, 0x0F2733].map { TrailLight.color($0) }),
+                Gradient(colors: Self.dark),
                 startPoint: CGPoint(x: 29, y: 0), endPoint: CGPoint(x: 91, y: 0)))
         LitEdge(from: CGPoint(x: 35, y: 117.5), to: CGPoint(x: 85, y: 117.5), width: 2.4).paint(Self.cream, in: context)
         LitEdge(from: CGPoint(x: 34, y: 120), to: CGPoint(x: 30.5, y: 145), width: 1.8, opacity: 0.55)
