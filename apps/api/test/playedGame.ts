@@ -1,7 +1,7 @@
 // A game between three friends for the tests to play: Ana starts it, Ben then
 // Cy join, and each can log a workout or read where it stands at any moment.
 import type { Challenge, ChallengeSpec } from "@topset/schema/challenges.ts";
-import { AthleteID, ChallengeID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
+import { AthleteID, ChallengeID, ExerciseID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { expect } from "vitest";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { userCaller } from "../src/services/caller.ts";
@@ -83,6 +83,45 @@ export async function lift(database: Database, who: Caller, iso: string): Promis
     }
   }
   expect(await saveSession(at(database, ended), who, session)).toBeNull();
+}
+
+/** A workout on Wednesday 16 December of one exercise with one set. */
+export async function logSet(
+  database: Database,
+  who: Caller,
+  logged: { exercise: string; load_lb?: number; reps?: number; distance_m?: number; duration_s?: number },
+): Promise<void> {
+  const { exercise, ...set } = logged;
+  const [first] = await listSessions(at(database, "2026-12-15T12:00:00Z"), who, {
+    from: "2026-12-01",
+    to: "2026-12-31",
+  });
+  const [entry] = first?.exercises ?? [];
+  const [blankSet] = entry?.sets ?? [];
+  if (first === undefined || entry === undefined || blankSet === undefined) {
+    throw new Error("week3 seeds sessions");
+  }
+  const times = {
+    local_date: "2026-12-16",
+    started_at: "2026-12-16T15:00:00.000Z",
+    ended_at: "2026-12-16T16:00:00.000Z",
+  };
+  const blank = { load_lb: null, reps: null, rpe: null, distance_m: null, duration_s: null };
+  const session = {
+    ...structuredClone(first),
+    ...times,
+    id: newId("ses", SessionID),
+    paused_s: 0,
+    exercises: [
+      {
+        ...structuredClone(entry),
+        id: newId("sex", SessionExerciseID),
+        exercise_id: ExerciseID.parse(exercise),
+        sets: [{ ...structuredClone(blankSet), type: "working" as const, id: newId("set", SetID), ...blank, ...set }],
+      },
+    ],
+  };
+  expect(await saveSession(at(database, times.ended_at), who, session)).toBeNull();
 }
 
 /** How it looks to someone at a moment. */

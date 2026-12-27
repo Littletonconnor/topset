@@ -228,7 +228,7 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/decline`.
     /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/decline/post(declineChallenge)`.
     func declineChallenge(_ input: Operations.DeclineChallenge.Input) async throws -> Operations.DeclineChallenge.Output
-    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    /// Throws the ball on, calls or answers a set in Match me, or adds push-ups, a hang or a deck. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/play`.
     /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)`.
@@ -953,7 +953,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    /// Throws the ball on, calls or answers a set in Match me, or adds push-ups, a hang or a deck. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/play`.
     /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)`.
@@ -13731,7 +13731,7 @@ package enum Operations {
             }
         }
     }
-    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    /// Throws the ball on, calls or answers a set in Match me, or adds push-ups, a hang or a deck. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/friends/challenges/{challengeId}/play`.
     /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)`.
@@ -14069,7 +14069,7 @@ package enum Operations {
                     self.body = body
                 }
             }
-            /// It isn't this lifter's turn, or they haven't trained since the ball came.
+            /// It isn't this lifter's turn, they haven't trained since the ball came, or someone got there first.
             ///
             /// - Remark: Generated from `#/paths//v1/friends/challenges/{challengeId}/play/post(playChallenge)/responses/409`.
             ///
@@ -39895,16 +39895,319 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/FirstThere`.
+        package struct FirstThere: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FirstThere/id`.
+            package var id: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/FirstThere/at`.
+            package var at: Foundation.Date
+            /// Creates a new `FirstThere`.
+            ///
+            /// - Parameters:
+            ///   - id:
+            ///   - at:
+            package init(
+                id: Components.Schemas.AthleteID,
+                at: Foundation.Date
+            ) {
+                self.id = id
+                self.at = at
+            }
+            package enum CodingKeys: String, CodingKey {
+                case id
+                case at
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.id = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .id
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "id",
+                    "at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PlayingCard`.
+        package struct PlayingCard: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PlayingCard/suit`.
+            @frozen package enum SuitPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case hearts = "hearts"
+                case spades = "spades"
+                case diamonds = "diamonds"
+                case clubs = "clubs"
+            }
+            /// - Remark: Generated from `#/components/schemas/PlayingCard/suit`.
+            package var suit: Components.Schemas.PlayingCard.SuitPayload
+            /// - Remark: Generated from `#/components/schemas/PlayingCard/rank`.
+            package var rank: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PlayingCard/reps`.
+            package var reps: Swift.Int
+            /// Creates a new `PlayingCard`.
+            ///
+            /// - Parameters:
+            ///   - suit:
+            ///   - rank:
+            ///   - reps:
+            package init(
+                suit: Components.Schemas.PlayingCard.SuitPayload,
+                rank: Swift.Int,
+                reps: Swift.Int
+            ) {
+                self.suit = suit
+                self.rank = rank
+                self.reps = reps
+            }
+            package enum CodingKeys: String, CodingKey {
+                case suit
+                case rank
+                case reps
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.suit = try container.decode(
+                    Components.Schemas.PlayingCard.SuitPayload.self,
+                    forKey: .suit
+                )
+                self.rank = try container.decode(
+                    Swift.Int.self,
+                    forKey: .rank
+                )
+                self.reps = try container.decode(
+                    Swift.Int.self,
+                    forKey: .reps
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "suit",
+                    "rank",
+                    "reps"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/PushUpsDone`.
+        package struct PushUpsDone: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PushUpsDone/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case add = "add"
+            }
+            /// - Remark: Generated from `#/components/schemas/PushUpsDone/kind`.
+            package var kind: Components.Schemas.PushUpsDone.KindPayload
+            /// - Remark: Generated from `#/components/schemas/PushUpsDone/reps`.
+            package var reps: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PushUpsDone/at`.
+            package var at: Foundation.Date
+            /// Creates a new `PushUpsDone`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - reps:
+            ///   - at:
+            package init(
+                kind: Components.Schemas.PushUpsDone.KindPayload,
+                reps: Swift.Int,
+                at: Foundation.Date
+            ) {
+                self.kind = kind
+                self.reps = reps
+                self.at = at
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case reps
+                case at
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.PushUpsDone.KindPayload.self,
+                    forKey: .kind
+                )
+                self.reps = try container.decode(
+                    Swift.Int.self,
+                    forKey: .reps
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "reps",
+                    "at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/HangDone`.
+        package struct HangDone: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/HangDone/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case hang = "hang"
+            }
+            /// - Remark: Generated from `#/components/schemas/HangDone/kind`.
+            package var kind: Components.Schemas.HangDone.KindPayload
+            /// - Remark: Generated from `#/components/schemas/HangDone/seconds`.
+            package var seconds: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/HangDone/at`.
+            package var at: Foundation.Date
+            /// Creates a new `HangDone`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - seconds:
+            ///   - at:
+            package init(
+                kind: Components.Schemas.HangDone.KindPayload,
+                seconds: Swift.Int,
+                at: Foundation.Date
+            ) {
+                self.kind = kind
+                self.seconds = seconds
+                self.at = at
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case seconds
+                case at
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.HangDone.KindPayload.self,
+                    forKey: .kind
+                )
+                self.seconds = try container.decode(
+                    Swift.Int.self,
+                    forKey: .seconds
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "seconds",
+                    "at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/DeckDone`.
+        package struct DeckDone: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/DeckDone/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case deck = "deck"
+            }
+            /// - Remark: Generated from `#/components/schemas/DeckDone/kind`.
+            package var kind: Components.Schemas.DeckDone.KindPayload
+            /// - Remark: Generated from `#/components/schemas/DeckDone/seconds`.
+            package var seconds: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/DeckDone/at`.
+            package var at: Foundation.Date
+            /// Creates a new `DeckDone`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - seconds:
+            ///   - at:
+            package init(
+                kind: Components.Schemas.DeckDone.KindPayload,
+                seconds: Swift.Int,
+                at: Foundation.Date
+            ) {
+                self.kind = kind
+                self.seconds = seconds
+                self.at = at
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case seconds
+                case at
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.DeckDone.KindPayload.self,
+                    forKey: .kind
+                )
+                self.seconds = try container.decode(
+                    Swift.Int.self,
+                    forKey: .seconds
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "seconds",
+                    "at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/TakeBack`.
+        package struct TakeBack: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/TakeBack/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case undo = "undo"
+            }
+            /// - Remark: Generated from `#/components/schemas/TakeBack/kind`.
+            package var kind: Components.Schemas.TakeBack.KindPayload
+            /// - Remark: Generated from `#/components/schemas/TakeBack/at`.
+            package var at: Foundation.Date
+            /// Creates a new `TakeBack`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - at:
+            package init(
+                kind: Components.Schemas.TakeBack.KindPayload,
+                at: Foundation.Date
+            ) {
+                self.kind = kind
+                self.at = at
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case at
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.TakeBack.KindPayload.self,
+                    forKey: .kind
+                )
+                self.at = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .at
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "at"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ChallengePlay`.
         @frozen package enum ChallengePlay: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/PushUpsDone`.
+            case add(Components.Schemas.PushUpsDone)
             /// - Remark: Generated from `#/components/schemas/ChallengePlay/MatchCall`.
             case call(Components.Schemas.MatchCall)
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/DeckDone`.
+            case deck(Components.Schemas.DeckDone)
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/HangDone`.
+            case hang(Components.Schemas.HangDone)
             /// - Remark: Generated from `#/components/schemas/ChallengePlay/LetterTaken`.
             case letter(Components.Schemas.LetterTaken)
             /// - Remark: Generated from `#/components/schemas/ChallengePlay/MatchDone`.
             case match(Components.Schemas.MatchDone)
             /// - Remark: Generated from `#/components/schemas/ChallengePlay/BallThrow`.
             case _throw(Components.Schemas.BallThrow)
+            /// - Remark: Generated from `#/components/schemas/ChallengePlay/TakeBack`.
+            case undo(Components.Schemas.TakeBack)
             package enum CodingKeys: String, CodingKey {
                 case kind
             }
@@ -39915,14 +40218,22 @@ extension Components {
                     forKey: .kind
                 )
                 switch discriminator {
+                case "add":
+                    self = .add(try .init(from: decoder))
                 case "call":
                     self = .call(try .init(from: decoder))
+                case "deck":
+                    self = .deck(try .init(from: decoder))
+                case "hang":
+                    self = .hang(try .init(from: decoder))
                 case "letter":
                     self = .letter(try .init(from: decoder))
                 case "match":
                     self = .match(try .init(from: decoder))
                 case "throw":
                     self = ._throw(try .init(from: decoder))
+                case "undo":
+                    self = .undo(try .init(from: decoder))
                 default:
                     throw Swift.DecodingError.unknownOneOfDiscriminator(
                         discriminatorKey: CodingKeys.kind,
@@ -39933,13 +40244,21 @@ extension Components {
             }
             package func encode(to encoder: any Swift.Encoder) throws {
                 switch self {
+                case let .add(value):
+                    try value.encode(to: encoder)
                 case let .call(value):
+                    try value.encode(to: encoder)
+                case let .deck(value):
+                    try value.encode(to: encoder)
+                case let .hang(value):
                     try value.encode(to: encoder)
                 case let .letter(value):
                     try value.encode(to: encoder)
                 case let .match(value):
                     try value.encode(to: encoder)
                 case let ._throw(value):
+                    try value.encode(to: encoder)
+                case let .undo(value):
                     try value.encode(to: encoder)
                 }
             }
@@ -39960,6 +40279,12 @@ extension Components {
             case sun = "sun"
             case relay = "relay"
             case match = "match"
+            case pushUps = "push_ups"
+            case mostReps = "most_reps"
+            case deck = "deck"
+            case hang = "hang"
+            case fastestMile = "fastest_mile"
+            case firstMiles = "first_miles"
         }
         /// - Remark: Generated from `#/components/schemas/ChallengeSpec`.
         package struct ChallengeSpec: Codable, Hashable, Sendable {
@@ -39992,6 +40317,10 @@ extension Components {
             package var even: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/head_start`.
             package var headStart: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/target`.
+            package var target: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeSpec/load_lb`.
+            package var loadLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/ChallengeSpec/playing_for`.
             package var playingFor: Swift.String?
             /// Creates a new `ChallengeSpec`.
@@ -40008,6 +40337,8 @@ extension Components {
             ///   - goalM:
             ///   - even:
             ///   - headStart:
+            ///   - target:
+            ///   - loadLb:
             ///   - playingFor:
             package init(
                 id: Components.Schemas.ChallengeID,
@@ -40021,6 +40352,8 @@ extension Components {
                 goalM: Swift.Double? = nil,
                 even: Swift.Bool,
                 headStart: Swift.Bool,
+                target: Swift.Int? = nil,
+                loadLb: Components.Schemas.Lb? = nil,
                 playingFor: Swift.String? = nil
             ) {
                 self.id = id
@@ -40034,6 +40367,8 @@ extension Components {
                 self.goalM = goalM
                 self.even = even
                 self.headStart = headStart
+                self.target = target
+                self.loadLb = loadLb
                 self.playingFor = playingFor
             }
             package enum CodingKeys: String, CodingKey {
@@ -40048,6 +40383,8 @@ extension Components {
                 case goalM = "goal_m"
                 case even
                 case headStart = "head_start"
+                case target
+                case loadLb = "load_lb"
                 case playingFor = "playing_for"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -40096,6 +40433,14 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .headStart
                 )
+                self.target = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .target
+                )
+                self.loadLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
+                )
                 self.playingFor = try container.decodeIfPresent(
                     Swift.String.self,
                     forKey: .playingFor
@@ -40112,6 +40457,8 @@ extension Components {
                     "goal_m",
                     "even",
                     "head_start",
+                    "target",
+                    "load_lb",
                     "playing_for"
                 ])
             }
@@ -40516,6 +40863,10 @@ extension Components {
             package var canPause: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Challenge/goal_m`.
             package var goalM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/Challenge/target`.
+            package var target: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/Challenge/load_lb`.
+            package var loadLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/Challenge/even`.
             package var even: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Challenge/head_start`.
@@ -40658,6 +41009,10 @@ extension Components {
             package var sun: Components.Schemas.SunNow?
             /// - Remark: Generated from `#/components/schemas/Challenge/match`.
             package var match: Components.Schemas.MatchNow?
+            /// - Remark: Generated from `#/components/schemas/Challenge/first`.
+            package var first: Components.Schemas.FirstThere?
+            /// - Remark: Generated from `#/components/schemas/Challenge/deck`.
+            package var deck: [Components.Schemas.PlayingCard]?
             /// Creates a new `Challenge`.
             ///
             /// - Parameters:
@@ -40670,6 +41025,8 @@ extension Components {
             ///   - invitedBy:
             ///   - canPause:
             ///   - goalM:
+            ///   - target:
+            ///   - loadLb:
             ///   - even:
             ///   - headStart:
             ///   - playingFor:
@@ -40680,6 +41037,8 @@ extension Components {
             ///   - card:
             ///   - sun:
             ///   - match:
+            ///   - first:
+            ///   - deck:
             package init(
                 id: Components.Schemas.ChallengeID,
                 kind: Components.Schemas.ChallengeKind,
@@ -40690,6 +41049,8 @@ extension Components {
                 invitedBy: Components.Schemas.AthleteID,
                 canPause: Swift.Bool,
                 goalM: Swift.Double? = nil,
+                target: Swift.Int? = nil,
+                loadLb: Components.Schemas.Lb? = nil,
                 even: Swift.Bool,
                 headStart: Swift.Bool,
                 playingFor: Swift.String? = nil,
@@ -40699,7 +41060,9 @@ extension Components {
                 ball: Components.Schemas.BallNow? = nil,
                 card: [Components.Schemas.BingoSquare]? = nil,
                 sun: Components.Schemas.SunNow? = nil,
-                match: Components.Schemas.MatchNow? = nil
+                match: Components.Schemas.MatchNow? = nil,
+                first: Components.Schemas.FirstThere? = nil,
+                deck: [Components.Schemas.PlayingCard]? = nil
             ) {
                 self.id = id
                 self.kind = kind
@@ -40710,6 +41073,8 @@ extension Components {
                 self.invitedBy = invitedBy
                 self.canPause = canPause
                 self.goalM = goalM
+                self.target = target
+                self.loadLb = loadLb
                 self.even = even
                 self.headStart = headStart
                 self.playingFor = playingFor
@@ -40720,6 +41085,8 @@ extension Components {
                 self.card = card
                 self.sun = sun
                 self.match = match
+                self.first = first
+                self.deck = deck
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -40731,6 +41098,8 @@ extension Components {
                 case invitedBy = "invited_by"
                 case canPause = "can_pause"
                 case goalM = "goal_m"
+                case target
+                case loadLb = "load_lb"
                 case even
                 case headStart = "head_start"
                 case playingFor = "playing_for"
@@ -40741,6 +41110,8 @@ extension Components {
                 case card
                 case sun
                 case match
+                case first
+                case deck
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -40779,6 +41150,14 @@ extension Components {
                 self.goalM = try container.decodeIfPresent(
                     Swift.Double.self,
                     forKey: .goalM
+                )
+                self.target = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .target
+                )
+                self.loadLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
                 )
                 self.even = try container.decode(
                     Swift.Bool.self,
@@ -40820,6 +41199,14 @@ extension Components {
                     Components.Schemas.MatchNow.self,
                     forKey: .match
                 )
+                self.first = try container.decodeIfPresent(
+                    Components.Schemas.FirstThere.self,
+                    forKey: .first
+                )
+                self.deck = try container.decodeIfPresent(
+                    [Components.Schemas.PlayingCard].self,
+                    forKey: .deck
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "kind",
@@ -40830,6 +41217,8 @@ extension Components {
                     "invited_by",
                     "can_pause",
                     "goal_m",
+                    "target",
+                    "load_lb",
                     "even",
                     "head_start",
                     "playing_for",
@@ -40839,7 +41228,9 @@ extension Components {
                     "ball",
                     "card",
                     "sun",
-                    "match"
+                    "match",
+                    "first",
+                    "deck"
                 ])
             }
         }
@@ -40868,6 +41259,12 @@ extension Components {
             case sunKept = "sun_kept"
             case relayFinished = "relay_finished"
             case matchWon = "match_won"
+            case pushUpsWon = "push_ups_won"
+            case mostRepsWon = "most_reps_won"
+            case deckWon = "deck_won"
+            case hangWon = "hang_won"
+            case fastestMileWon = "fastest_mile_won"
+            case firstMilesWon = "first_miles_won"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -41192,6 +41589,12 @@ extension Components {
                 case sun = "sun"
                 case relay = "relay"
                 case match = "match"
+                case pushUps = "push_ups"
+                case mostReps = "most_reps"
+                case deck = "deck"
+                case hang = "hang"
+                case fastestMile = "fastest_mile"
+                case firstMiles = "first_miles"
             }
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/kind`.
             package var kind: Components.Schemas.ChallengeResult.KindPayload
@@ -41209,6 +41612,12 @@ extension Components {
             package var several: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/playing_for`.
             package var playingFor: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/goal_m`.
+            package var goalM: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/target`.
+            package var target: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/ChallengeResult/load_lb`.
+            package var loadLb: Components.Schemas.Lb?
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/card`.
             package var card: [Components.Schemas.BingoSquare]?
             /// - Remark: Generated from `#/components/schemas/ChallengeResult/members`.
@@ -41225,6 +41634,9 @@ extension Components {
             ///   - trophies:
             ///   - several:
             ///   - playingFor:
+            ///   - goalM:
+            ///   - target:
+            ///   - loadLb:
             ///   - card:
             ///   - members:
             package init(
@@ -41237,6 +41649,9 @@ extension Components {
                 trophies: [Components.Schemas.TrophyKind],
                 several: Swift.Bool,
                 playingFor: Swift.String? = nil,
+                goalM: Swift.Double? = nil,
+                target: Swift.Int? = nil,
+                loadLb: Components.Schemas.Lb? = nil,
                 card: [Components.Schemas.BingoSquare]? = nil,
                 members: [Components.Schemas.ResultMember]
             ) {
@@ -41249,6 +41664,9 @@ extension Components {
                 self.trophies = trophies
                 self.several = several
                 self.playingFor = playingFor
+                self.goalM = goalM
+                self.target = target
+                self.loadLb = loadLb
                 self.card = card
                 self.members = members
             }
@@ -41262,6 +41680,9 @@ extension Components {
                 case trophies
                 case several
                 case playingFor = "playing_for"
+                case goalM = "goal_m"
+                case target
+                case loadLb = "load_lb"
                 case card
                 case members
             }
@@ -41303,6 +41724,18 @@ extension Components {
                     Swift.String.self,
                     forKey: .playingFor
                 )
+                self.goalM = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .goalM
+                )
+                self.target = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .target
+                )
+                self.loadLb = try container.decodeIfPresent(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
+                )
                 self.card = try container.decodeIfPresent(
                     [Components.Schemas.BingoSquare].self,
                     forKey: .card
@@ -41321,6 +41754,9 @@ extension Components {
                     "trophies",
                     "several",
                     "playing_for",
+                    "goal_m",
+                    "target",
+                    "load_lb",
                     "card",
                     "members"
                 ])

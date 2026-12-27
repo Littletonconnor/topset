@@ -53,6 +53,8 @@ async function racing(): Promise<{ ana: Caller; ben: Caller }> {
     ends_on: null,
     rematch_of: null,
     goal_m: null,
+    target: null,
+    load_lb: null,
     even: false,
     head_start: false,
     playing_for: null,

@@ -60,6 +60,18 @@ export const MatchNow = z.object({
   due_at: Instant.nullable(),
 });
 
+/** Who got to the target first, and when. */
+export const FirstThere = z.object({ id: AthleteID, at: Instant });
+
+/** A card in the deck: its suit says what to do and its reps how many. */
+export const PlayingCard = z.object({
+  suit: z.enum(["hearts", "spades", "diamonds", "clubs"]),
+  /** 1 for an ace, 11 to 13 for a jack, queen and king. */
+  rank: z.number().int().min(1).max(13),
+  /** The number on it, 10 for a face card and 11 for an ace. */
+  reps: z.number().int().min(2).max(11),
+});
+
 const bingoSquares = z.array(z.number().int().min(0).max(8)).nullable().default(null);
 
 /** What a game shows about each person; null for every other kind and before it starts. */
@@ -107,12 +119,38 @@ export const MatchDone = z.object({ kind: z.literal("match"), round: z.number().
 /** The lifter takes the letter instead. */
 export const LetterTaken = z.object({ kind: z.literal("letter"), round: z.number().int().min(1) });
 
+/** When a lifter finished a go, by their phone: it tells their goes apart, so one sent twice counts once. */
+const goAt = Instant;
+
+/** Push-ups just done, toward the target. */
+export const PushUpsDone = z.object({ kind: z.literal("add"), reps: z.number().int().min(1).max(500), at: goAt });
+
+/** A hang just timed. */
+export const HangDone = z.object({ kind: z.literal("hang"), seconds: z.number().int().min(1).max(3600), at: goAt });
+
+/** The whole deck, just timed. */
+export const DeckDone = z.object({ kind: z.literal("deck"), seconds: z.number().int().min(1).max(86_400), at: goAt });
+
+/** Takes back the lifter's own push-ups, hang or deck from that moment. */
+export const TakeBack = z.object({ kind: z.literal("undo"), at: goAt });
+
 /** One play in a game. Sending the same one again changes nothing. */
-export const ChallengePlay = z.discriminatedUnion("kind", [BallThrow, MatchCall, MatchDone, LetterTaken]);
+export const ChallengePlay = z.discriminatedUnion("kind", [
+  BallThrow,
+  MatchCall,
+  MatchDone,
+  LetterTaken,
+  PushUpsDone,
+  HangDone,
+  DeckDone,
+  TakeBack,
+]);
 
 export type BingoSquare = z.infer<typeof BingoSquare>;
 export type MatchMove = z.infer<typeof MatchMove>;
 export type BallNow = z.infer<typeof BallNow>;
 export type SunNow = z.infer<typeof SunNow>;
 export type MatchNow = z.infer<typeof MatchNow>;
+export type FirstThere = z.infer<typeof FirstThere>;
+export type PlayingCard = z.infer<typeof PlayingCard>;
 export type ChallengePlay = z.infer<typeof ChallengePlay>;

@@ -1,6 +1,6 @@
 // Where a game between friends stands, for its screen and for its result: the
-// ball, the bingo card, the sun, the relay and Match me, each worked out from
-// what its people logged and the plays they made. A game reads the same loaded
+// ball, the bingo card, the sun, the relay, Match me, the first to a number and
+// the best single go, each worked out from what its people logged and the plays they made. A game reads the same loaded
 // world as every other challenge, so it costs no extra queries.
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { bingoRank, bingoStanding } from "@topset/training/bingo.ts";
@@ -10,11 +10,25 @@ import type { ChallengeRow, ChallengeWorld } from "./friendChallengeLoad.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { each, ranked } from "./friendGameTable.ts";
 import type { Game, GameTable, Playing } from "./friendGameTable.ts";
+import { playDeck, playFastestMile, playHang, playMostReps } from "./friendBestGames.ts";
+import { playFirstMiles, playPushUps } from "./friendFirstGames.ts";
 import { playMatch } from "./friendMatch.ts";
 import { byJoining } from "./friendSides.ts";
 import { playRelay, playSun } from "./friendTogetherGames.ts";
 
-const GAMES: ReadonlySet<string> = new Set<GameKind>(["ball", "bingo", "sun", "relay", "match"]);
+const GAMES: ReadonlySet<string> = new Set<GameKind>([
+  "ball",
+  "bingo",
+  "sun",
+  "relay",
+  "match",
+  "push_ups",
+  "most_reps",
+  "deck",
+  "hang",
+  "fastest_mile",
+  "first_miles",
+]);
 export const isGame = (kind: string): kind is GameKind => GAMES.has(kind);
 
 function playBall(table: GameTable): Game {
@@ -68,6 +82,12 @@ const PLAY: Readonly<Record<GameKind, (table: GameTable) => Game>> = {
   sun: playSun,
   relay: playRelay,
   match: playMatch,
+  push_ups: playPushUps,
+  most_reps: playMostReps,
+  deck: playDeck,
+  hang: playHang,
+  fastest_mile: playFastestMile,
+  first_miles: playFirstMiles,
 };
 
 /** Where a game stands now; null for the kinds that aren't games. */
@@ -90,8 +110,10 @@ export function gameOf(
     return [{ member, lifter, efforts }];
   });
   const game = PLAY[challenge.kind]({ world, challenge, now, people });
-  // Someone who can still join could keep it going.
+  // Someone who can still join could keep it going, unless it is already won.
   const isOpen =
-    challenge.invitedUntil > now && world.members.some((m) => m.challengeId === challenge.id && m.state === "invited");
+    (game.now.first ?? null) === null &&
+    challenge.invitedUntil > now &&
+    world.members.some((m) => m.challengeId === challenge.id && m.state === "invited");
   return isOpen ? { ...game, endedOn: null } : game;
 }

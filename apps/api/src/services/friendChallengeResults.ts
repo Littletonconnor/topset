@@ -3,7 +3,8 @@
 // the result. Trophies read stored rows.
 import type { TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { goalReached, groupOutcomes, outcomes, seasonPoints, trophiesOf } from "@topset/training/challengeScore.ts";
+import { goalReached, groupOutcomes, outcomes, seasonPoints } from "@topset/training/challengeScore.ts";
+import { trophiesOf } from "@topset/training/challengeTrophies.ts";
 import { milesGoalReached } from "@topset/training/milesScore.ts";
 import { tugPull } from "@topset/training/tugOfWar.ts";
 import type { Outcome } from "@topset/training/challengeScore.ts";

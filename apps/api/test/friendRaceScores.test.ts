@@ -33,6 +33,8 @@ const challenge: ChallengeRow = {
   endsOn: week.to,
   rematchOf: null,
   goalM: null,
+  target: null,
+  loadLb: null,
   even: false,
   headStart: false,
   playingFor: null,

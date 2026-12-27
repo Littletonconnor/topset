@@ -92,7 +92,7 @@ enum Route: Sendable {
     case acceptChallenge(challengeId: String)
     /// Says no to an invite, silently. Idempotent.
     case declineChallenge(challengeId: String)
-    /// Throws the ball on, calls a set in Match me, or answers a call. Idempotent.
+    /// Throws the ball on, calls or answers a set in Match me, or adds push-ups, a hang or a deck. Idempotent.
     case playChallenge(challengeId: String)
     /// Ends a running challenge with no result, for illness or injury. Once per member.
     case pauseChallenge(challengeId: String)
