@@ -21,6 +21,7 @@ struct ChallengeRecordTests {
         #expect(record.running.first?.kind == .duel)
         #expect(record.running.first?.members.first?.level == "advanced")
         #expect(record.running.first?.members.first?.baton == false, "a copy saved before relays still reads")
+        #expect(record.running.first?.answerBy == nil, "a copy saved before one waited for everyone still reads")
         #expect(record.past.first?.kind == .leagueWeek)
         #expect(record.running.first?.several == false, "a copy saved before several friends still reads")
         #expect(record.past.first?.id == "chl_0:league_week:2026-12-07")

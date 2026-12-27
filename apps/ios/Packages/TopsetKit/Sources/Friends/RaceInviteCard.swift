@@ -30,7 +30,7 @@ struct RaceInviteCard: View {
                     if let prize = race.playingFor { PlayedFor(prize) }
                 }
             }
-            if !race.more.isEmpty { Card { RacePeople(rows: RaceText.answers(race)) } }
+            if !race.more.isEmpty { Card { RaceAnswers(race: race) } }
             if let refusal {
                 Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
             }

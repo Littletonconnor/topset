@@ -71,7 +71,10 @@ struct RacePicture: View {
 
     @ViewBuilder
     private func face(_ id: String, _ size: CGFloat) -> some View {
-        if let side = sides.first(where: { $0.id == id }) { RaceFace(side: side, size: size) }
+        // Whoever hasn't answered is there, but not in it yet.
+        if let side = sides.first(where: { $0.id == id }) {
+            RaceFace(side: side, size: size).opacity(side.isIn ? 1 : 0.45)
+        }
     }
 }
 

@@ -45,7 +45,7 @@ struct RacePage: View {
                 .padding(.horizontal, Space.s4)
         }
         .picturePanel(covered: $covered) {
-            if race.kind.isFeat {
+            if race.kind.isFeat, race.stage == .on {
                 FeatPanel(race: race, start: start, count: count, inPanel: true)
             } else {
                 Card { panel(scrolls: true) }
@@ -62,7 +62,7 @@ struct RacePage: View {
                     .frame(height: 200)
                     .cardSurface()
                     .clipShape(.rect(cornerRadius: Radius.xl))
-                if race.kind.isFeat {
+                if race.kind.isFeat, race.stage == .on {
                     FeatPanel(race: race, start: start, count: count)
                 } else {
                     Card { panel(scrolls: false) }
@@ -76,7 +76,12 @@ struct RacePage: View {
     /// - Parameter scrolls: whether a long list scrolls inside the panel.
     @ViewBuilder
     private func panel(scrolls: Bool) -> some View {
-        if race.kind.isGame {
+        if race.stage != .on {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                RaceAnswers(race: race, inPanel: scrolls)
+                if let prize = race.playingFor { PlayedFor(prize) }
+            }
+        } else if race.kind.isGame {
             GamePanel(race: race, catcher: $catcher, play: play, start: start, inPanel: scrolls)
         } else {
             VStack(alignment: .leading, spacing: Space.s3) {

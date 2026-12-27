@@ -44,7 +44,7 @@ struct RaceSeveralTests {
         ]
     }
 
-    @Test("it is on with whoever said yes, led by who started it, and the rest are waited for")
+    @Test("one on from before it waited for everyone shows who is in it, led by who started it, then who can join")
     func members() throws {
         let race = try #require(race(four))
         #expect(race.stage == .on && race.several)
@@ -55,7 +55,7 @@ struct RaceSeveralTests {
         #expect(race.gap == 45.0 / 140, "from whoever is closest")
     }
 
-    @Test("everyone has a place, level people share one, and it is said once")
+    @Test("everyone has a place, people who are tied share one, and it is said once")
     func places() throws {
         var race = try #require(race(four))
         #expect(RaceText.standing(race) == "You’re 2nd of 3")
@@ -68,7 +68,7 @@ struct RaceSeveralTests {
         race.friend.minutes = 95
         #expect(RaceText.standing(race) == "You’re tied for 1st of 3")
         race.more[0].minutes = 95
-        #expect(RaceText.standing(race) == "You’re all level")
+        #expect(RaceText.standing(race) == "You’re all tied")
     }
 
     @Test("with one friend left in it, it reads as one between two")
@@ -87,8 +87,34 @@ struct RaceSeveralTests {
         let race = try #require(race(asked, state: .invited))
         #expect(race.stage == .asked)
         #expect(RaceText.headline(race).hasPrefix("Maya challenged you, Jo"))
-        #expect(RaceText.answers(race).map(\.detail) == ["Started it", "Hasn’t answered", "Is in"])
-        #expect(RaceText.invited(race, today: today).hasPrefix("Group of 4 · "))
+        #expect(RaceText.answers(race).map(\.detail) == ["Started it", "Is in", "Hasn’t answered"])
+        #expect(RaceText.invited(race, today: today) == "Group of 4 · Ends Sunday")
+        // Jo's answer decides the day it starts, so its last day isn't known yet.
+        #expect(RaceText.invited(race, today: monday) == "Group of 4 · 7 days")
+        #expect(RaceText.terms(race, today: monday) == "All cardio, for 7 days")
+    }
+
+    @Test("until everyone has answered it names who it waits for and when it starts, and nobody has a score")
+    func waits() throws {
+        var race = try #require(race(four, state: .invited))
+        #expect(race.stage == .sent)
+        #expect(race.sides.map(\.minutes) == [0, 0, 0, 0])
+        #expect(RaceText.title(race, today: today) == "Waiting for Theo")
+        #expect(RaceText.detail(race, today: today) == "All cardio · Starts once everyone answers")
+        let rows = RaceText.answers(race)
+        #expect(rows.map(\.side.id) == ["me", "maya", "jo", "theo"])
+        #expect(rows.map(\.detail) == ["Is in", "Is in", "Is in", "Hasn’t answered"])
+        race.answerBy = "2026-12-25"
+        #expect(
+            RaceText.start(race, today: monday)
+                == "Starts the day everyone has answered, or Friday with whoever’s in, and runs for 7 days.")
+        #expect(
+            RaceText.start(race, today: today)
+                == "Starts once everyone has answered, or Friday with whoever’s in. Training since Dec 21 counts.")
+        #expect(RaceText.start(race, today: "2026-12-20").hasPrefix("Starts Monday, or once everyone has answered"))
+        race.answerBy = "2026-12-20"
+        #expect(
+            RaceText.start(race, today: "2026-12-19") == "Starts Monday with everyone who says yes by Sunday.")
     }
 
     @Test("three names at most, then how many")
@@ -134,6 +160,6 @@ struct RaceSeveralTests {
         let shared = try #require(result(.won, [("Maya", 95, .won), ("Sam", 95, .won), ("Jo", 60, .lost)]))
         #expect(shared.title == "You and Maya won" && shared.detail == "1st of 3")
         let none = try #require(result(.tied, [("Maya", 0, .tied), ("Sam", 0, .tied), ("Jo", 0, .tied)]))
-        #expect(none.title == "It’s a tie" && none.detail == "All 3 of you finished level")
+        #expect(none.title == "It’s a tie" && none.detail == "All 3 of you tied")
     }
 }

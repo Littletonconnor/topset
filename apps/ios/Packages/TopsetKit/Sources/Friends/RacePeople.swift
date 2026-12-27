@@ -1,4 +1,5 @@
 import DesignSystem
+import Store
 import SwiftUI
 
 /// What everyone has done: two side by side, both ends of a rope, or several from
@@ -66,8 +67,7 @@ private struct RaceEndRow: View {
     }
 }
 
-/// The people on a challenge's page: how they stand once it is on, or who has
-/// answered while several friends are still being waited for.
+/// The people on the page of a challenge that is on, and how they stand.
 struct RacePagePeople: View {
     let race: Race
     var inPanel = false
@@ -75,11 +75,25 @@ struct RacePagePeople: View {
     var body: some View {
         if race.kind.isGame, race.kind != .match || !race.hasStarted {
             RacePeople(rows: GameText.rows(race), inPanel: inPanel)
-        } else if race.stage == .on || race.more.isEmpty {
+        } else {
             RaceStandings(
                 kind: race.kind, sides: race.sides, waiting: race.waiting, inPanel: inPanel, hasTeams: race.hasTeams)
-        } else {
+        }
+    }
+}
+
+/// One that still waits: who is in and who hasn't answered, then when it starts.
+struct RaceAnswers: View {
+    let race: Race
+    var inPanel = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Space.s3) {
             RacePeople(rows: RaceText.answers(race), inPanel: inPanel)
+            Text(verbatim: RaceText.start(race, today: LocalDate.string(for: .now)))
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

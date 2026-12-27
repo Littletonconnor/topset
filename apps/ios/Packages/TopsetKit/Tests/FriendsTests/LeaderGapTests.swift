@@ -19,7 +19,7 @@ struct LeaderGapTests {
         #expect(above.id == "Maya")
     }
 
-    @Test("says by how much the lifter leads, or that they are level")
+    @Test("says by how much the lifter leads, or that they are tied")
     func ahead() {
         guard case .ahead(3, let next)? = gap([("Sam", 5), ("Jo", 2)]) else {
             Issue.record("not ahead")

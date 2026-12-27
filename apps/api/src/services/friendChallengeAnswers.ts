@@ -1,15 +1,14 @@
 // Answering a challenge: accept, decline silently, pause once for illness or
 // injury (which ends it with no result), and leave a league, a goal or one
-// with several friends. The first yes to one that starts now moves its start to
-// the day it was accepted, unless the lifter picked its dates, and fixes a duel's starts.
+// with several friends. A yes fixes a duel's start; the challenge begins once
+// everyone has answered (friendChallengeBegin.ts).
 import { and, eq, ne } from "drizzle-orm";
 import type { ChallengeID } from "@topset/schema/ids.ts";
-import { daysBetween } from "@topset/training/weeks.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { firstDay, lastDay } from "./friendChallengeDates.ts";
+import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
 import { betweenTwo, rivalKind } from "./friendChallengePast.ts";
 import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeRunning.ts";
 import { fixStarts } from "./friendFixStarts.ts";
@@ -43,14 +42,15 @@ type Found = NonNullable<Awaited<ReturnType<typeof membership>>>;
 /** Why the invite can't be accepted now, or null. */
 async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today: string }): Promise<Failure | null> {
   const { challenge, today, others } = found;
-  if (challenge.invitedUntil <= deps.now() || challenge.pausedBy !== null || challenge.endsOn < today) {
+  const { startsOn: from, endsOn: to } = daysOn(challenge, today);
+  if (challenge.invitedUntil <= deps.now() || challenge.pausedBy !== null || to < today) {
     return refused("This invite ran out.", "Start a new challenge with them.");
   }
   const asked = {
     friends: others.map((m) => m.athleteId),
     kind: challenge.kind,
     except: challenge.id,
-    span: { from: challenge.startsOn, to: challenge.endsOn },
+    span: { from, to },
   };
   if (rivalKind(challenge) && (await alreadyRunning(deps, caller, asked))) {
     return refused("You already have one of these on those days.", "Finish it first.");
@@ -61,22 +61,16 @@ async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today:
   return null;
 }
 
-/** When it starts with this yes, and whose starts are fixed with the caller's: nobody's once two are in it. */
-function startOf({ challenge, others }: Found, today: string): Starting {
+/** Whose starts this yes fixes: the caller's, and with the first yes the one who asked. */
+function startOf(caller: Caller, { challenge, others }: Found, today: string): Starting {
   const joined = others.filter((m) => m.state === "joined").map((m) => m.athleteId);
-  if (joined.length > 1) {
-    return { challenge, startsOn: challenge.startsOn, others: [] };
-  }
-  const { starts } = challenge;
-  const late = rivalKind(challenge) && challenge.startsOn < today;
-  const startsOn = late && starts !== "dates" ? firstDay(challenge.kind, starts, today) : challenge.startsOn;
-  return { challenge, startsOn, others: joined };
+  const { startsOn } = daysOn(challenge, today);
+  return { challenge, startsOn, who: [caller.athleteId, ...(joined.length > 1 ? [] : joined)] };
 }
 
 /**
- * Joins. Accepting twice changes nothing. The first yes starts it: a late
- * start moves to today, or to the next Monday, but picked dates stay. Whoever says yes to several
- * friends after that joins what is already under way.
+ * Joins. Accepting twice changes nothing. The last answer begins it, for
+ * everyone who said yes.
  */
 export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeID): Promise<Failure | null> {
   const found = await membership(deps, caller, id);
@@ -86,24 +80,14 @@ export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeI
   if (found.member.state !== "invited") {
     return null;
   }
-  const { challenge } = found;
   const today = await todayOf(deps, caller);
   const problem = await acceptProblem(deps, caller, { ...found, today });
   if (problem !== null) {
     return problem;
   }
-  const starting = startOf(found, today);
-  const { startsOn } = starting;
-  const notFixed = await fixStarts(deps, caller, starting);
+  const notFixed = await fixStarts(deps, caller, startOf(caller, found, today));
   if (notFixed !== null) {
     return notFixed;
-  }
-  if (startsOn !== challenge.startsOn) {
-    const weeks = Math.round((daysBetween(challenge.startsOn, challenge.endsOn) + 1) / 7);
-    await deps.db
-      .update(challenges)
-      .set({ startsOn, endsOn: lastDay(challenge.kind, startsOn, weeks) })
-      .where(eq(challenges.id, id));
   }
   await deps.db
     .update(challengeMembers)
@@ -130,6 +114,10 @@ export async function declineChallenge(deps: Deps, caller: Caller, id: Challenge
 const end = async (deps: Deps, caller: Caller, id: ChallengeID) =>
   deps.db.update(challenges).set({ pausedBy: caller.athleteId, updatedAt: deps.now() }).where(eq(challenges.id, id));
 
+/** Whether its last day has gone by; one still waiting hasn't had its days yet. */
+const hasEnded = async (deps: Deps, caller: Caller, challenge: Found["challenge"]) =>
+  !isWaiting(challenge) && challenge.endsOn < (await todayOf(deps, caller));
+
 /** Ends the challenge for everyone with no result, once. */
 export async function pauseChallenge(deps: Deps, caller: Caller, id: ChallengeID): Promise<Failure | null> {
   const found = await membership(deps, caller, id);
@@ -139,7 +127,7 @@ export async function pauseChallenge(deps: Deps, caller: Caller, id: ChallengeID
   if (found.challenge.several) {
     return refused("A challenge with several friends goes on without you.", "Leave it instead.");
   }
-  if (found.challenge.pausedBy !== null || found.challenge.endsOn < (await todayOf(deps, caller))) {
+  if (found.challenge.pausedBy !== null || (await hasEnded(deps, caller, found.challenge))) {
     return refused("This challenge has already ended.", "Start a rematch when you're ready.");
   }
   await end(deps, caller, id);
@@ -164,7 +152,7 @@ export async function leaveChallenge(deps: Deps, caller: Caller, id: ChallengeID
     return null;
   }
   const leftOn = await todayOf(deps, caller);
-  if (found.challenge.several && found.challenge.endsOn < leftOn) {
+  if (found.challenge.several && (await hasEnded(deps, caller, found.challenge))) {
     return refused("This challenge has already ended.", "See how it went on Friends.");
   }
   await deps.db

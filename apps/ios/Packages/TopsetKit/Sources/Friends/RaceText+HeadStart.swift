@@ -25,7 +25,7 @@ extension RaceText {
         let starts = headStarts(people, days: days)
         let (mine, theirs) = (starts[me.athleteID] ?? 0, starts[friend.athleteID] ?? 0)
         guard isShown(max(mine, theirs)) else {
-            return String(localized: "You and \(name) cover about the same in a week, so you’d start level.")
+            return String(localized: "You and \(name) cover about the same in a week, so you’d start together.")
         }
         let who =
             mine > 0
