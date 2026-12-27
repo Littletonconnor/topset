@@ -26,6 +26,7 @@ import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { knownTrophies } from "./friendChallengeKinds.ts";
+import { automaticChallengeRoutes } from "./automaticChallenges.ts";
 import { challengeRoutes } from "./friendChallenges.ts";
 import { clubRoutes } from "./clubs.ts";
 import { friendPhotoRoutes } from "./friendPhotos.ts";
@@ -133,6 +134,7 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .use(lifterOnly)
     .get("/", async (c) => c.json(await friendsTab(deps, c.get("caller"))))
     .route("/", challengeRoutes(options))
+    .route("/", automaticChallengeRoutes(options))
     .route("/", friendMonthRoutes(options))
     .route("/", friendLeaderboardRoutes(options))
     .route("/", friendLiftRoutes(options))

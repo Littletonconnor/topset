@@ -88,6 +88,27 @@ export const FRIEND_ROUTES: readonly Route[] = [
     responses: { 200: { description: "The leaderboard.", body: "FriendLeaderboard" }, ...lifterOnly },
   },
   {
+    operationId: "getAutomaticChallenges",
+    method: "get",
+    path: "/v1/friends/automatic",
+    summary: "The challenges that start themselves every week or month: which are on, and where everyone stands.",
+    responses: { 200: { description: "All five.", body: "AutomaticChallenges" }, ...lifterOnly },
+  },
+  {
+    operationId: "putAutomaticChallenge",
+    method: "put",
+    path: "/v1/friends/automatic/{kind}",
+    summary: "Turns a challenge that starts itself on or off. Idempotent.",
+    pathParams: { kind: "AutomaticKind" },
+    body: "AutomaticSwitch",
+    responses: {
+      204: { description: "Stored." },
+      400: { description: "Not an AutomaticSwitch.", body: "HttpError" },
+      404: { description: "No such challenge.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
     operationId: "getFriendSharing",
     method: "get",
     path: "/v1/friends/sharing",

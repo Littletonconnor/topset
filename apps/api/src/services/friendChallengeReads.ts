@@ -1,6 +1,7 @@
 // The lifter's challenges: invites, running challenges
 // with scores so far, past results for a year and the trophy case.
 import type { Challenge, ChallengeMember, Challenges } from "@topset/schema/challenges.ts";
+import { monthsWon, withMonths } from "./automaticTrophies.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
 import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
@@ -144,7 +145,7 @@ function challengeOf(
 
 /** Invites, running challenges, past results and the reader's trophies. */
 export async function getChallenges(deps: Deps, caller: Caller): Promise<Challenges> {
-  const { view, results } = await challengeView(deps, caller);
+  const [{ view, results }, months] = await Promise.all([challengeView(deps, caller), monthsWon(deps, caller, [])]);
   const placed = view.world.challenges.flatMap((challenge) => {
     const state = standing(view, challenge, results);
     return state === null ? [] : [challengeOf(view, challenge, { state, results })];
@@ -153,6 +154,6 @@ export async function getChallenges(deps: Deps, caller: Caller): Promise<Challen
     invites: placed.filter((c) => c.state === "invited").toSorted(byStart),
     running: placed.filter((c) => c.state === "running").toSorted(byStart),
     past: pastOf(view, results),
-    trophies: trophyCase(results.filter((r) => r.athleteId === caller.athleteId)),
+    trophies: withMonths(trophyCase(results.filter((r) => r.athleteId === caller.athleteId)), months, caller.athleteId),
   };
 }

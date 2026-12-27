@@ -253,6 +253,13 @@
       "when": 1798406542250,
       "tag": "0035_basics_answered",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798415212588,
+      "tag": "0036_talented_ultimates",
+      "breakpoints": true
     }
   ]
 }
