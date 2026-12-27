@@ -13,6 +13,8 @@ struct RaceHowPage: View {
     let sides: [Race.Side]
     /// The lifts everyone in it trains, for Raise the bar.
     let lifts: [SharedLiftRecord]
+    /// The lift it was opened for, on until another is picked if they share it.
+    let wanted: String?
     let sync: SyncService
     let onSent: () -> Void
 
@@ -27,13 +29,14 @@ struct RaceHowPage: View {
 
     init(
         kind: Race.Kind, people: [FriendRecord], colors: [String: PlateColor], sides: [Race.Side],
-        lifts: [SharedLiftRecord], sync: SyncService, onSent: @escaping () -> Void
+        lifts: [SharedLiftRecord], wanted: String? = nil, sync: SyncService, onSent: @escaping () -> Void
     ) {
         self.kind = kind
         self.people = people
         self.colors = colors
         self.sides = sides
         self.lifts = lifts
+        self.wanted = wanted
         self.sync = sync
         self.onSent = onSent
         _aim = State(initialValue: .usual(kind))
@@ -46,7 +49,7 @@ struct RaceHowPage: View {
     /// Raise the bar is on the first lift they share until another is picked.
     private var chosen: RaceAim {
         guard kind == .lift, aim.exerciseID == nil else { return aim }
-        return RaceAim(exerciseID: lifts.first?.exerciseID)
+        return RaceAim(exerciseID: (lifts.first { $0.exerciseID == wanted } ?? lifts.first)?.exerciseID)
     }
 
     var body: some View {

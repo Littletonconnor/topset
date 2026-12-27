@@ -1,0 +1,97 @@
+import DesignSystem
+import SwiftUI
+
+/// A page that opens with its headline over a picture of the land, from the
+/// very top of the screen, and goes on under it.
+struct LeaderPage<Sky: View, Rest: View>: View {
+    /// What the bar says.
+    let title: String
+    let light: TrailLight
+    let stage: Landscape.Stage
+    /// The ground goes on under the picture to the end of the page.
+    var isAllLand = false
+    /// The headline and what stands on the land.
+    @ViewBuilder let sky: () -> Sky
+    @ViewBuilder let rest: () -> Rest
+
+    @State private var isScrolled = false
+
+    var body: some View {
+        GeometryReader { proxy in
+            let top = proxy.safeAreaInsets.top
+            ScrollView {
+                VStack(spacing: 0) {
+                    VStack(spacing: Space.s4) { sky() }
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, top + Space.s2)
+                        .background { Landscape(light: light, stage: stage) }
+                    VStack(alignment: .leading, spacing: Space.s5) { rest() }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, Space.s4)
+                        .padding(.vertical, Space.s4)
+                }
+            }
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > 24
+            } action: { _, scrolled in
+                isScrolled = scrolled
+            }
+            .overlay(alignment: .top) { bar(height: top) }
+            // The sky runs up behind the bar, so the system's own edge would sit over it from the start.
+            .scrollEdgeEffectHidden(true, for: .top)
+            .clearStatusBar(on: light)
+            .ignoresSafeArea(edges: .top)
+        }
+        .background(isAllLand ? light.ground : Palette.bg)
+        .navigationTitle(Text(verbatim: title))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(isScrolled ? Palette.ink : light.ink)
+                    .maxLines(1)
+            }
+        }
+    }
+
+    /// Behind the title and the buttons once the page scrolls under them.
+    private func bar(height: CGFloat) -> some View {
+        Rectangle().fill(.bar)
+            .frame(height: height)
+            .opacity(isScrolled ? 1 : 0)
+            .motion(.fade, value: isScrolled)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The first thing a leaderboard page says, over its sky.
+struct LeaderHeadline: View {
+    let title: String
+    let detail: String
+    let light: TrailLight
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(verbatim: title).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
+            Text(verbatim: detail).font(.topsetCallout)
+        }
+        .foregroundStyle(light.ink)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Space.s4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The one blue button at the foot of a leaderboard page.
+struct LeaderButton: View {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        PrimaryButton(title, systemImage: systemImage, detail: nil, action: action)
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
+    }
+}

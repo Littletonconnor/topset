@@ -1,0 +1,107 @@
+import SwiftUI
+
+/// Everyone's weeks on one rack: a bar each with a plate for every week they
+/// finished their plan, so a gap is a week that got away. Faces stand at one
+/// end and the count at the other. It says nothing to VoiceOver: the page reads each bar.
+public struct WeekRack<Face: View>: View {
+    private let bars: [WeekRackBar]
+    private let light: TrailLight
+    private let face: (String, CGFloat) -> Face
+
+    /// How tall the rack is for this many people.
+    public static func height(bars: Int) -> CGFloat { WeekRackShape(width: 0, bars: bars, weeks: 1).height }
+
+    /// - Parameters:
+    ///   - bars: whoever has the most weeks first.
+    ///   - face: a person's round picture at the size it's given.
+    public init(_ bars: [WeekRackBar], light: TrailLight, @ViewBuilder face: @escaping (String, CGFloat) -> Face) {
+        self.bars = bars
+        self.light = light
+        self.face = face
+    }
+
+    public var body: some View {
+        GeometryReader { proxy in
+            let shape = WeekRackShape(
+                width: proxy.size.width, bars: bars.count, weeks: bars.first?.weeks.count ?? 0)
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    let painter = WeekRackPainter(shape: shape, light: light)
+                    painter.posts(in: context)
+                    for (index, bar) in bars.enumerated() { painter.bar(bar, at: index, in: context) }
+                }
+                ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
+                    face(bar.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
+                        .position(x: 36, y: shape.middle(index))
+                    count(bar.count).position(x: shape.width - 24, y: shape.middle(index))
+                }
+            }
+        }
+        .frame(height: Self.height(bars: bars.count))
+        .accessibilityHidden(true)
+    }
+
+    private func count(_ weeks: Int) -> some View {
+        Text(verbatim: "\(weeks)")
+            .font(.topsetTitle3)
+            .monospacedDigit()
+            .foregroundStyle(TrailLight.day.ink)
+            .dynamicTypeSize(...DynamicTypeSize.large)
+            .frame(width: 36, height: 30)
+            .background(.white.opacity(0.88), in: .capsule)
+    }
+}
+
+/// Draws the posts, and a bar with its plates.
+private struct WeekRackPainter {
+    let shape: WeekRackShape
+    let light: TrailLight
+
+    func posts(in context: GraphicsContext) {
+        for middle in shape.posts {
+            let post = CGRect(x: middle - 6.5, y: 0, width: 13, height: shape.height)
+            context.fill(
+                Path(roundedRect: post, cornerRadius: 5),
+                with: .linearGradient(
+                    Gradient(colors: light.stand), startPoint: post.origin,
+                    endPoint: CGPoint(x: post.maxX, y: post.minY)))
+            context.fill(
+                Path(roundedRect: CGRect(x: post.minX, y: 1, width: 1.6, height: post.height - 2), cornerRadius: 0.8),
+                with: .color(light.rim))
+        }
+    }
+
+    func bar(_ bar: WeekRackBar, at index: Int, in context: GraphicsContext) {
+        let middle = shape.middle(index)
+        let (from, to) = (shape.steel.lowerBound, shape.steel.upperBound)
+        steel(CGRect(x: from, y: middle - 3, width: to - from, height: 6), in: context)
+        steel(CGRect(x: from, y: middle - 10, width: 8, height: 20), in: context)
+        for (week, done) in bar.weeks.enumerated() where done {
+            let plate = shape.plate(bar: index, week: week)
+            let outline = Path(roundedRect: plate, cornerRadius: min(4.5, plate.width * 0.3))
+            context.fill(outline, with: .color(bar.color.fill))
+            context.fill(
+                outline,
+                with: LandPainter.down(
+                    [.white.opacity(0.42), .white.opacity(0.06), .black.opacity(0.02), .black.opacity(0.34)],
+                    from: plate.minY, to: plate.maxY))
+        }
+    }
+
+    private func steel(_ part: CGRect, in context: GraphicsContext) {
+        context.fill(
+            Path(roundedRect: part, cornerRadius: 3),
+            with: LandPainter.down(
+                [light.steel.bright, light.steel.face, light.steel.dark], from: part.minY, to: part.maxY))
+    }
+}
+
+#Preview {
+    WeekRack(
+        [
+            WeekRackBar(id: "M", color: .green, weeks: (0..<13).map { $0 != 5 }),
+            WeekRackBar(id: "Y", color: .blue, weeks: (0..<13).map { $0 % 4 != 3 }),
+        ], light: .day
+    ) { id, size in FriendFace(id: id, name: id, size: size, color: .green) }
+    .background { Landscape(light: .day, stage: .init(foot: 0)) }
+}

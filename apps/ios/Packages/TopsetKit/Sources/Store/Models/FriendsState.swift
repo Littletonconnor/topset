@@ -31,6 +31,10 @@ public final class FriendsState {
     var runsData: Data?
     /// `FriendsMonthRecord` as JSON; nil before the first read, or without friends.
     var monthData: Data?
+    /// `FriendLeaderboardRecord` as JSON; nil before the first read, or without friends.
+    var leaderboardData: Data?
+    /// Records the lifter took from a friend and hasn't seen the page for, by record id.
+    public internal(set) var takenRecords: [String] = []
     /// A `PhotoChoice` raw value.
     private var photoChoiceRaw: String = "undecided"
     /// Showing friends their weights was asked, or the lifter moved the switch themselves.
@@ -144,6 +148,38 @@ public final class FriendsState {
     func apply(_ month: FriendsMonthRecord?) {
         take(
             month.flatMap { value in Diagnostics.attempt { try WireFormat.encoder().encode(value) } }, at: \.monthData)
+    }
+
+    /// Everyone's trophies, records, weeks and new bests, best first where they rank.
+    public var leaderboard: FriendLeaderboardRecord? {
+        leaderboardData.flatMap { data in
+            Diagnostics.attempt { try WireFormat.decoder().decode(FriendLeaderboardRecord.self, from: data) }
+        }
+    }
+
+    func apply(_ leaderboard: FriendLeaderboardRecord?) {
+        let latest = leaderboard.flatMap { value in
+            Diagnostics.attempt { try WireFormat.encoder().encode(value) }
+        }
+        guard latest != leaderboardData else { return }
+        let old = self.leaderboard
+        // A record a friend has since taken back is no news.
+        let held = Set(
+            (leaderboard?.records ?? []).filter { $0.entries.first?.athleteID == Self.me(leaderboard) }.map(\.id))
+        let news = old.flatMap { leaderboard?.taken(since: $0) } ?? []
+        takenRecords = takenRecords.filter { held.contains($0) && !news.contains($0) } + news
+        leaderboardData = latest
+        version &+= 1
+    }
+
+    /// The page for a record they took has been read, so whatever shows it lets go.
+    func sawRecord(_ id: String) {
+        takenRecords.removeAll { $0 == id }
+        version &+= 1
+    }
+
+    private static func me(_ leaderboard: FriendLeaderboardRecord?) -> String? {
+        leaderboard?.people.first(where: \.me)?.athleteID
     }
 
     func apply(_ runs: RunsTogetherRecord) {

@@ -55,7 +55,7 @@ public struct FriendsHomeSection: View {
             ? kept
             : FriendsHome(
                 key: key, tab: state.tab, challenges: state.challenges, today: today,
-                own: own, sharesDays: state.sharing.days)
+                own: own, sharesDays: state.sharing.days, leaders: Leaders(state))
     }
 
     public var body: some View {

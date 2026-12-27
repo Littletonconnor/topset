@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// Friends, pushed from its card on Today once the lifter has a friend: what
-/// waits for an answer, the challenges that are on, each friend's last three months
+/// waits for an answer, the way into the leaderboard, the challenges that are on, each friend's last three months
 /// with their newest workout, and past challenges. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
@@ -23,6 +23,11 @@ public struct FriendsScreen: View {
     /// Each friend's three months in dots.
     @State private var dots: [String: DotWeeks] = [:]
     @State private var starting: RaceStart?
+    @State private var leaders: Leaders?
+    /// A record just taken from a friend.
+    @State private var taken: RecordTaken?
+    /// The record whose page is open.
+    @State private var showing: RecordTaken?
     /// The invite being answered.
     @State private var answering: Race?
     /// What friends see, opened from the question about weights.
@@ -71,12 +76,15 @@ public struct FriendsScreen: View {
         .sheet(item: $starting) { start in RaceStartSheet(start: start, sync: sync, onSignIn: onSignIn) }
         .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
         .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
+        .fullScreenCover(item: $showing) { RecordTakenScreen(taken: $0) }
         .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
     }
 
     private func readOwn() {
         own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty)
         together = TogetherWeek.read(in: context)
+        leaders = Leaders(states.first)
+        taken = states.first.flatMap { RecordTaken.unseen($0) }
         dots = DotWeeks.all(states.first?.tab.people ?? [], monday: FriendsWeek.monday())
     }
 
@@ -91,7 +99,7 @@ public struct FriendsScreen: View {
         let asked = races.filter { $0.stage == .asked }
         let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
         // What waits for the lifter comes first.
-        if !asked.isEmpty || result != nil || state.asksForWeights {
+        if !asked.isEmpty || result != nil || taken != nil || state.asksForWeights {
             VStack(spacing: Space.s3) {
                 ForEach(asked) { race in
                     WaitingRow(.challenge(race) { answering = race }).cardSurface()
@@ -99,6 +107,7 @@ public struct FriendsScreen: View {
                 if let result {
                     RaceResultRow(result: result, colors: week.colors) { revealing = RaceResultRoute(id: result.id) }
                 }
+                if let taken { WaitingRow(.record(taken) { showing = taken }).cardSurface() }
                 if state.asksForWeights {
                     WaitingRow(
                         .weights(tab, more: { showsSharing = true }) { share in
@@ -109,6 +118,7 @@ public struct FriendsScreen: View {
                 }
             }
         }
+        if let leaders { LeaderboardCard(leaders: leaders) }
         RanWithAsksSection(asks: state.runsTogether.asks, colors: week.colors, sync: sync)
         if let together { TogetherCard(week: together) }
         ChallengesSection(

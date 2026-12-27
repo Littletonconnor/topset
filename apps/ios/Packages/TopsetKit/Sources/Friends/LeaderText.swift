@@ -1,0 +1,98 @@
+import Contracts
+import DesignSystem
+import Foundation
+
+/// Every line the leaderboard says, kept apart from its views so each wording is tested.
+enum LeaderText {
+    // MARK: Trophies
+
+    /// "2 to catch Maya", "You’re 2 ahead of Maya".
+    static func trophies(_ gap: LeaderGap) -> String {
+        switch gap {
+        case .open: String(localized: "Win the first trophy")
+        case .ahead(let count, let next): String(localized: "You’re \(count) ahead of \(next.name)")
+        case .level(let other): level(other)
+        case .behind(let count, let above): String(localized: "\(count) to catch \(above.name)")
+        case .others(let lead): String(localized: "\(lead.person.name) has the most")
+        }
+    }
+
+    /// The same on a card with only the leaderboard's name over it: "2 trophies to catch Maya".
+    static func trophiesInFull(_ gap: LeaderGap) -> String {
+        switch gap {
+        case .open, .level, .others: trophies(gap)
+        case .ahead(let count, let next): String(localized: "You’re \(trophies(count)) ahead of \(next.name)")
+        case .behind(let count, let above): String(localized: "\(trophies(count)) to catch \(above.name)")
+        }
+    }
+
+    /// "1 trophy", "7 trophies".
+    static func trophies(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 trophy") : String(localized: "\(count) trophies")
+    }
+
+    /// "1 challenge won", "9 challenges won".
+    static func won(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 challenge won") : String(localized: "\(count) challenges won")
+    }
+
+    static func shelf(_ person: Leaders.Person) -> String {
+        person.me ? String(localized: "Your trophies") : String(localized: "\(person.name)’s trophies")
+    }
+
+    /// "Your first trophy", "Your 7th trophy".
+    static func newest(_ count: Int) -> String {
+        count <= 1
+            ? String(localized: "Your first trophy")
+            : String(localized: "Your \(ordinals.string(from: count as NSNumber) ?? "\(count)") trophy")
+    }
+
+    /// "7th", "21st".
+    private static let ordinals: NumberFormatter = {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .ordinal
+        return formatter
+    }()
+
+    // MARK: Weeks and new bests
+
+    static func weeks(_ gap: LeaderGap) -> String {
+        switch gap {
+        case .open: String(localized: "Finish this week to go first")
+        case .ahead(let count, let next): String(localized: "\(weeks(count)) ahead of \(next.name)")
+        case .level(let other): level(other)
+        case .behind(let count, let above): String(localized: "\(weeks(count)) behind \(above.name)")
+        case .others(let lead): String(localized: "\(lead.person.name) leads with \(weeks(lead.count))")
+        }
+    }
+
+    /// "1 week", "12 weeks".
+    static func weeks(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 week") : String(localized: "\(count) weeks")
+    }
+
+    static func bests(_ gap: LeaderGap) -> String {
+        switch gap {
+        case .open: String(localized: "Set the first new best")
+        case .others(let lead): String(localized: "\(lead.person.name) leads with \(lead.count)")
+        default: trophies(gap)
+        }
+    }
+
+    private static func level(_ other: Leaders.Person) -> String {
+        String(localized: "You and \(other.name) are level")
+    }
+
+    /// "Riley keeps days private", under a ranking they aren't in; nil when everyone is.
+    static func hidden(_ people: [Leaders.Person], _ what: String) -> String? {
+        FriendsText.everyone(people.map(\.name)).map {
+            people.count == 1
+                ? String(localized: "\($0) keeps \(what) private") : String(localized: "\($0) keep \(what) private")
+        }
+    }
+
+    /// Under a new best: "Maya, today".
+    static func who(_ best: Leaders.Best, now: Date = .now) -> String {
+        "\(best.person.name), \(FriendsText.when(best.record.localDate, now: now))"
+    }
+}

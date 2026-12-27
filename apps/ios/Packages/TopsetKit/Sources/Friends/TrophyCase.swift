@@ -2,8 +2,8 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// A trophy case: each kind won as a plate, with how many times. In plate
-/// colours, never gold. Friends see only the trophy and its count, never
+/// A trophy case: a cup for each kind of challenge won and a plate for what is given along the way,
+/// with how many times. In steel and plate colours, never gold. Friends see only the trophy and its count, never
 /// who it was won against; in your own case a trophy opens its story.
 struct TrophyCase: View {
     let trophies: [TrophyCountRecord]
@@ -48,11 +48,10 @@ struct TrophyCase: View {
 
     private func tile(_ trophy: TrophyCountRecord) -> some View {
         VStack(spacing: Space.s1) {
-            TrophyPlate(
-                ChallengeText.trophySymbol(trophy.kind), color: ChallengeText.trophyColor(trophy.kind), size: 68
-            )
-            .padding(.bottom, Space.s1)
-            Text(verbatim: ChallengeText.trophyName(trophy.kind))
+            TrophyPicture(kind: trophy.kind, width: 68)
+                .frame(height: 68 * TrophyCup.tall, alignment: .bottom)
+                .padding(.bottom, Space.s1)
+            Text(verbatim: trophy.kind.shortName)
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
@@ -64,5 +63,19 @@ struct TrophyCase: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A cup for a challenge won, or the plate for a trophy given along the way.
+struct TrophyPicture: View {
+    let kind: TrophyKind
+    let width: CGFloat
+
+    var body: some View {
+        if kind.isCup {
+            TrophyCup(kind.mark).frame(width: width, height: width * TrophyCup.tall)
+        } else {
+            TrophyPlate(ChallengeText.trophySymbol(kind), color: ChallengeText.trophyColor(kind), size: width)
+        }
     }
 }

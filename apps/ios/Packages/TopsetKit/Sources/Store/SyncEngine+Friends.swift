@@ -73,6 +73,7 @@ extension SyncEngine {
         async let clubs = api.clubs()
         async let runs = api.runsTogether()
         await pullMonth(into: state, using: api)
+        await pullLeaderboard(into: state, using: api)
         await pullPhotos(into: state, using: api)
         let latestSharing = try await sharing
         if !waiting(.putFriendSharing) { state.apply(latestSharing) }
@@ -122,6 +123,29 @@ extension SyncEngine {
             Self.log.error("Friends month read failed: \(String(describing: error), privacy: .public)")
             Diagnostics.report(error, area: "friends.month")
         }
+    }
+
+    /// The leaderboard, best effort as last month's awards are.
+    private func pullLeaderboard(into state: FriendsState, using api: TopsetAPI) async {
+        guard state.hasFriends else {
+            state.apply(nil as FriendLeaderboardRecord?)
+            return
+        }
+        do {
+            state.apply(try await api.friendLeaderboard())
+        } catch {
+            Self.log.error("Leaderboard read failed: \(String(describing: error), privacy: .public)")
+            Diagnostics.report(error, area: "friends.leaderboard")
+        }
+    }
+
+    /// Reads the leaderboard as its page opens, so a workout just finished is on it.
+    func pullLeaderboard(using api: TopsetAPI) async throws {
+        let leaderboard = try await api.friendLeaderboard()
+        let state = friendsState()
+        guard state.hasFriends else { return }
+        state.apply(leaderboard)
+        save()
     }
 
     /// Adds the link's owner, then reads the tab so the new friend is on it.

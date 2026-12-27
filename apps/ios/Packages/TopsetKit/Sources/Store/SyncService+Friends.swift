@@ -60,6 +60,13 @@ extension SyncService {
         }
     }
 
+    /// Reads the leaderboard into the phone; the page shows the last copy meanwhile.
+    public func refreshLeaderboard() async {
+        _ = await friendsRequest(area: "friends.leaderboard") { api in
+            try await self.engine.pullLeaderboard(using: api)
+        }
+    }
+
     /// Reads friends' last 6 months on a lift into the phone, when there is a friend to show.
     public func refreshFriendLifts(_ exerciseID: String, now: Date = .now) async -> FriendLiftsRead {
         let outcome = await friendsRequest(area: "friends.lifts") { api in

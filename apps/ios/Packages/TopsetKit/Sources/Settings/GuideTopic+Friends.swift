@@ -98,14 +98,14 @@ extension GuideTopic {
                 place: "The challenge › ⋯",
                 picture: .rows([GuideRow(lead: .symbol("xmark"), title: "End challenge")])),
             GuideTopic(
-                id: "trophies", symbol: "trophy", lift: "snatch", title: "See your trophies",
-                text: "Every challenge you win is kept with its result.",
-                place: "Today › Friends › Past challenges",
+                id: "trophies", symbol: "trophy", lift: "snatch", title: "See who leads",
+                text:
+                    "Every challenge you win gives you a trophy. The leaderboard shows who has the most, who holds each record, and who finishes their plan most weeks.",
+                place: "Today › Friends › Leaderboard",
                 picture: .rows([
-                    GuideRow(lead: .symbol("trophy"), title: "Tug of war won", detail: "With Maya"),
-                    GuideRow(
-                        lead: .symbol("trophy"), title: "\(ChallengeArrival.distanceTitle) challenge won",
-                        detail: "With Ana"),
+                    GuideRow(lead: .person("Maya"), title: "1st · Maya", trail: .value("9 trophies")),
+                    GuideRow(lead: .person("You"), title: "2nd · You", trail: .value("7 trophies")),
+                    GuideRow(lead: .person("Ana"), title: "3rd · Ana", trail: .value("5 trophies")),
                 ])),
         ]
     }

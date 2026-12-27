@@ -22,26 +22,35 @@ struct TrophyStoryTextTests {
             ])
     }
 
-    @Test("lists each win newest first, and the first when every win is on the phone")
+    @Test("lists each win newest first, with who it was against and the day")
     func wins() {
         let past = [
             week(to: "2026-12-06", trophies: [.weekWon]), week(to: "2026-12-13", trophies: []),
             week(to: "2026-12-20", trophies: [.planKept, .weekWon]),
         ]
         let story = TrophyStoryText(kind: .weekWon, count: 2, past: past, calendar: calendar)
-        #expect(story.title == "Tug of war won")
-        #expect(story.line.hasPrefix("2 times · first on "))
+        #expect(story.title == "Tug of war")
+        #expect(story.line == "Won twice")
         #expect(story.wins.map(\.id) == [past[2].id, past[0].id])
-        #expect(story.wins.first?.what == "Tug of war with Alex")
-        #expect(story.wins.first?.score == "300 points")
+        #expect(story.wins.first?.what == "Beat Alex")
+        #expect(story.wins.first?.day == "Dec 20")
     }
 
-    @Test("with wins older than the phone keeps, it gives the count alone")
+    @Test("counts wins older than the phone keeps")
     func older() {
         let story = TrophyStoryText(
             kind: .weekWon, count: 5, past: [week(to: "2026-12-20", trophies: [.weekWon])], calendar: calendar)
-        #expect(story.line == "5 times")
+        #expect(story.line == "Won 5 times")
         #expect(story.wins.count == 1)
+    }
+
+    @Test("a trophy given along the way is earned, and says which challenge it came from")
+    func alongTheWay() {
+        let story = TrophyStoryText(
+            kind: .planKept, count: 1, past: [week(to: "2026-12-20", trophies: [.planKept])], calendar: calendar)
+        #expect(story.title == "Plan kept")
+        #expect(story.line == "Earned once")
+        #expect(story.wins.first?.what == "Tug of war with Alex")
     }
 
     @Test("the case lists every trophy once, showing up first")
