@@ -348,6 +348,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/friends/leaderboard`.
     /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)`.
     func getFriendLeaderboard(_ input: Operations.GetFriendLeaderboard.Input) async throws -> Operations.GetFriendLeaderboard.Output
+    /// The challenges that start themselves every week or month: which are on, and where everyone stands.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/automatic`.
+    /// - Remark: Generated from `#/paths//v1/friends/automatic/get(getAutomaticChallenges)`.
+    func getAutomaticChallenges(_ input: Operations.GetAutomaticChallenges.Input) async throws -> Operations.GetAutomaticChallenges.Output
+    /// Turns a challenge that starts itself on or off. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/automatic/{kind}`.
+    /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)`.
+    func putAutomaticChallenge(_ input: Operations.PutAutomaticChallenge.Input) async throws -> Operations.PutAutomaticChallenge.Output
     /// What friends see of the lifter.
     ///
     /// - Remark: HTTP `GET /v1/friends/sharing`.
@@ -1241,6 +1251,28 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)`.
     package func getFriendLeaderboard(headers: Operations.GetFriendLeaderboard.Input.Headers = .init()) async throws -> Operations.GetFriendLeaderboard.Output {
         try await getFriendLeaderboard(Operations.GetFriendLeaderboard.Input(headers: headers))
+    }
+    /// The challenges that start themselves every week or month: which are on, and where everyone stands.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/automatic`.
+    /// - Remark: Generated from `#/paths//v1/friends/automatic/get(getAutomaticChallenges)`.
+    package func getAutomaticChallenges(headers: Operations.GetAutomaticChallenges.Input.Headers = .init()) async throws -> Operations.GetAutomaticChallenges.Output {
+        try await getAutomaticChallenges(Operations.GetAutomaticChallenges.Input(headers: headers))
+    }
+    /// Turns a challenge that starts itself on or off. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/automatic/{kind}`.
+    /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)`.
+    package func putAutomaticChallenge(
+        path: Operations.PutAutomaticChallenge.Input.Path,
+        headers: Operations.PutAutomaticChallenge.Input.Headers = .init(),
+        body: Operations.PutAutomaticChallenge.Input.Body
+    ) async throws -> Operations.PutAutomaticChallenge.Output {
+        try await putAutomaticChallenge(Operations.PutAutomaticChallenge.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
     }
     /// What friends see of the lifter.
     ///
@@ -20802,6 +20834,543 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The challenges that start themselves every week or month: which are on, and where everyone stands.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/automatic`.
+    /// - Remark: Generated from `#/paths//v1/friends/automatic/get(getAutomaticChallenges)`.
+    package enum GetAutomaticChallenges {
+        package static let id: Swift.String = "getAutomaticChallenges"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetAutomaticChallenges.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetAutomaticChallenges.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetAutomaticChallenges.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.GetAutomaticChallenges.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.AutomaticChallenges)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.AutomaticChallenges {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetAutomaticChallenges.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetAutomaticChallenges.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// All five.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/get(getAutomaticChallenges)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetAutomaticChallenges.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetAutomaticChallenges.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetAutomaticChallenges.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetAutomaticChallenges.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/get(getAutomaticChallenges)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetAutomaticChallenges.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetAutomaticChallenges.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetAutomaticChallenges.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetAutomaticChallenges.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/get(getAutomaticChallenges)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetAutomaticChallenges.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetAutomaticChallenges.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Turns a challenge that starts itself on or off. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/automatic/{kind}`.
+    /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)`.
+    package enum PutAutomaticChallenge {
+        package static let id: Swift.String = "putAutomaticChallenge"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/path/kind`.
+                package var kind: Components.Schemas.AutomaticKind
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - kind:
+                package init(kind: Components.Schemas.AutomaticKind) {
+                    self.kind = kind
+                }
+            }
+            package var path: Operations.PutAutomaticChallenge.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutAutomaticChallenge.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutAutomaticChallenge.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutAutomaticChallenge.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.AutomaticSwitch)
+            }
+            package var body: Operations.PutAutomaticChallenge.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutAutomaticChallenge.Input.Path,
+                headers: Operations.PutAutomaticChallenge.Input.Headers = .init(),
+                body: Operations.PutAutomaticChallenge.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutAutomaticChallenge.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutAutomaticChallenge.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutAutomaticChallenge.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutAutomaticChallenge.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not an AutomaticSwitch.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutAutomaticChallenge.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutAutomaticChallenge.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutAutomaticChallenge.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutAutomaticChallenge.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutAutomaticChallenge.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutAutomaticChallenge.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutAutomaticChallenge.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutAutomaticChallenge.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutAutomaticChallenge.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutAutomaticChallenge.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/automatic/{kind}/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutAutomaticChallenge.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutAutomaticChallenge.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such challenge.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/automatic/{kind}/put(putAutomaticChallenge)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PutAutomaticChallenge.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PutAutomaticChallenge.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
                             response: self
                         )
                     }
@@ -41874,6 +42443,8 @@ extension Components {
             case hangWon = "hang_won"
             case fastestMileWon = "fastest_mile_won"
             case firstMilesWon = "first_miles_won"
+            case planWon = "plan_won"
+            case bestsWon = "bests_won"
         }
         /// - Remark: Generated from `#/components/schemas/TrophyCount`.
         package struct TrophyCount: Codable, Hashable, Sendable {
@@ -42428,6 +42999,399 @@ extension Components {
                     "running",
                     "past",
                     "trophies"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticKind`.
+        @frozen package enum AutomaticKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case plan = "plan"
+            case miles = "miles"
+            case minutes = "minutes"
+            case fastestMile = "fastest_mile"
+            case newBests = "new_bests"
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticStanding`.
+        package struct AutomaticStanding: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/me`.
+            package var me: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/place`.
+            package var place: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/score`.
+            package var score: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/planned`.
+            package var planned: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/AutomaticStanding/weeks_won`.
+            package var weeksWon: Swift.Int
+            /// Creates a new `AutomaticStanding`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - me:
+            ///   - place:
+            ///   - score:
+            ///   - planned:
+            ///   - weeksWon:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                me: Swift.Bool,
+                place: Swift.Int? = nil,
+                score: Swift.Double? = nil,
+                planned: Swift.Int? = nil,
+                weeksWon: Swift.Int
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.me = me
+                self.place = place
+                self.score = score
+                self.planned = planned
+                self.weeksWon = weeksWon
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case me
+                case place
+                case score
+                case planned
+                case weeksWon = "weeks_won"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.me = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .me
+                )
+                self.place = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .place
+                )
+                self.score = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .score
+                )
+                self.planned = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .planned
+                )
+                self.weeksWon = try container.decode(
+                    Swift.Int.self,
+                    forKey: .weeksWon
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "me",
+                    "place",
+                    "score",
+                    "planned",
+                    "weeks_won"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticPeriod`.
+        package struct AutomaticPeriod: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AutomaticPeriod/from`.
+            package var from: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AutomaticPeriod/to`.
+            package var to: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AutomaticPeriod/standings`.
+            package var standings: [Components.Schemas.AutomaticStanding]
+            /// Creates a new `AutomaticPeriod`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - to:
+            ///   - standings:
+            package init(
+                from: Swift.String,
+                to: Swift.String,
+                standings: [Components.Schemas.AutomaticStanding]
+            ) {
+                self.from = from
+                self.to = to
+                self.standings = standings
+            }
+            package enum CodingKeys: String, CodingKey {
+                case from
+                case to
+                case standings
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.from = try container.decode(
+                    Swift.String.self,
+                    forKey: .from
+                )
+                self.to = try container.decode(
+                    Swift.String.self,
+                    forKey: .to
+                )
+                self.standings = try container.decode(
+                    [Components.Schemas.AutomaticStanding].self,
+                    forKey: .standings
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "from",
+                    "to",
+                    "standings"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticChallenge`.
+        package struct AutomaticChallenge: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/kind`.
+            package var kind: Components.Schemas.AutomaticKind
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/every`.
+            @frozen package enum EveryPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case week = "week"
+                case month = "month"
+            }
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/every`.
+            package var every: Components.Schemas.AutomaticChallenge.EveryPayload
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/on`.
+            package var on: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/answered`.
+            package var answered: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/starts_on`.
+            package var startsOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/friends`.
+            package var friends: [Components.Schemas.AthleteID]
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/now`.
+            package var now: Components.Schemas.AutomaticPeriod?
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenge/last`.
+            package var last: Components.Schemas.AutomaticPeriod?
+            /// Creates a new `AutomaticChallenge`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - every:
+            ///   - on:
+            ///   - answered:
+            ///   - startsOn:
+            ///   - friends:
+            ///   - now:
+            ///   - last:
+            package init(
+                kind: Components.Schemas.AutomaticKind,
+                every: Components.Schemas.AutomaticChallenge.EveryPayload,
+                on: Swift.Bool,
+                answered: Swift.Bool,
+                startsOn: Swift.String? = nil,
+                friends: [Components.Schemas.AthleteID],
+                now: Components.Schemas.AutomaticPeriod? = nil,
+                last: Components.Schemas.AutomaticPeriod? = nil
+            ) {
+                self.kind = kind
+                self.every = every
+                self.on = on
+                self.answered = answered
+                self.startsOn = startsOn
+                self.friends = friends
+                self.now = now
+                self.last = last
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case every
+                case on
+                case answered
+                case startsOn = "starts_on"
+                case friends
+                case now
+                case last
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.AutomaticKind.self,
+                    forKey: .kind
+                )
+                self.every = try container.decode(
+                    Components.Schemas.AutomaticChallenge.EveryPayload.self,
+                    forKey: .every
+                )
+                self.on = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .on
+                )
+                self.answered = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .answered
+                )
+                self.startsOn = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .startsOn
+                )
+                self.friends = try container.decode(
+                    [Components.Schemas.AthleteID].self,
+                    forKey: .friends
+                )
+                self.now = try container.decodeIfPresent(
+                    Components.Schemas.AutomaticPeriod.self,
+                    forKey: .now
+                )
+                self.last = try container.decodeIfPresent(
+                    Components.Schemas.AutomaticPeriod.self,
+                    forKey: .last
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "every",
+                    "on",
+                    "answered",
+                    "starts_on",
+                    "friends",
+                    "now",
+                    "last"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticWin`.
+        package struct AutomaticWin: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AutomaticWin/kind`.
+            package var kind: Components.Schemas.AutomaticKind
+            /// - Remark: Generated from `#/components/schemas/AutomaticWin/month`.
+            package var month: Swift.String
+            /// - Remark: Generated from `#/components/schemas/AutomaticWin/weeks_won`.
+            package var weeksWon: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/AutomaticWin/weeks`.
+            package var weeks: Swift.Int?
+            /// - Remark: Generated from `#/components/schemas/AutomaticWin/score`.
+            package var score: Swift.Double?
+            /// Creates a new `AutomaticWin`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - month:
+            ///   - weeksWon:
+            ///   - weeks:
+            ///   - score:
+            package init(
+                kind: Components.Schemas.AutomaticKind,
+                month: Swift.String,
+                weeksWon: Swift.Int? = nil,
+                weeks: Swift.Int? = nil,
+                score: Swift.Double? = nil
+            ) {
+                self.kind = kind
+                self.month = month
+                self.weeksWon = weeksWon
+                self.weeks = weeks
+                self.score = score
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case month
+                case weeksWon = "weeks_won"
+                case weeks
+                case score
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.AutomaticKind.self,
+                    forKey: .kind
+                )
+                self.month = try container.decode(
+                    Swift.String.self,
+                    forKey: .month
+                )
+                self.weeksWon = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .weeksWon
+                )
+                self.weeks = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .weeks
+                )
+                self.score = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .score
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "month",
+                    "weeks_won",
+                    "weeks",
+                    "score"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticChallenges`.
+        package struct AutomaticChallenges: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenges/challenges`.
+            package var challenges: [Components.Schemas.AutomaticChallenge]
+            /// - Remark: Generated from `#/components/schemas/AutomaticChallenges/wins`.
+            package var wins: [Components.Schemas.AutomaticWin]
+            /// Creates a new `AutomaticChallenges`.
+            ///
+            /// - Parameters:
+            ///   - challenges:
+            ///   - wins:
+            package init(
+                challenges: [Components.Schemas.AutomaticChallenge],
+                wins: [Components.Schemas.AutomaticWin]
+            ) {
+                self.challenges = challenges
+                self.wins = wins
+            }
+            package enum CodingKeys: String, CodingKey {
+                case challenges
+                case wins
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.challenges = try container.decode(
+                    [Components.Schemas.AutomaticChallenge].self,
+                    forKey: .challenges
+                )
+                self.wins = try container.decode(
+                    [Components.Schemas.AutomaticWin].self,
+                    forKey: .wins
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "challenges",
+                    "wins"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/AutomaticSwitch`.
+        package struct AutomaticSwitch: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/AutomaticSwitch/on`.
+            package var on: Swift.Bool
+            /// Creates a new `AutomaticSwitch`.
+            ///
+            /// - Parameters:
+            ///   - on:
+            package init(on: Swift.Bool) {
+                self.on = on
+            }
+            package enum CodingKeys: String, CodingKey {
+                case on
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.on = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .on
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "on"
                 ])
             }
         }

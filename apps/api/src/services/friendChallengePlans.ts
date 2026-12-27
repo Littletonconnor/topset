@@ -51,7 +51,7 @@ function usualSets(lifter: Lifter, before: string): number {
 }
 
 /** Working sets for one week: the program's, or the days planned at the lifter's usual sets a workout. */
-function setsPlanFor(lifter: Lifter, week: Week): number {
+export function setsPlanFor(lifter: Lifter, week: Pick<Week, "from" | "to">): number {
   return programmedSetsIn(lifter.plan, week) ?? Math.round(planFor(lifter, week) * usualSets(lifter, week.from));
 }
 

@@ -5,6 +5,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
+import { automaticChallenges, automaticMonths } from "../db/automaticChallenges.ts";
 import { challengePlays } from "../db/challengePlays.ts";
 import { challengeResults } from "../db/challengeResults.ts";
 import { challengeMembers, challengePlans, challenges } from "../db/challenges.ts";
@@ -70,6 +71,8 @@ export const TRAINING_TABLES: readonly Owned[] = [
 
 /** What makes the account: kept by Delete all data, removed with the account, athletes last. */
 export const ACCOUNT_TABLES: readonly Owned[] = [
+  automaticMonths,
+  automaticChallenges,
   challengeResults,
   challengePlays,
   challengePlans,

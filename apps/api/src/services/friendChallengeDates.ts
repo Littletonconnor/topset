@@ -100,11 +100,15 @@ export function periodsOf(challenge: { kind: ChallengeKind; startsOn: string; en
 /** Whether a period is one week of a longer challenge, so it is the one running "this week". */
 export const isWholeSpan = (period: Period): boolean => period.kind === "season" || period.kind === "miles_race";
 
-/** Whether every member's last day of the period ended at least 12 hours ago. */
-export function isDue(period: Period, timeZones: readonly string[], now: Date): boolean {
+/** Whether a day ended at least 12 hours ago in every one of the time zones. */
+export function settledBy(day: string, timeZones: readonly string[], now: Date): boolean {
   const settled = new Date(now.getTime() - SETTLE_MS);
-  return timeZones.every((tz) => localDate(settled, tz) > period.to);
+  return timeZones.every((tz) => localDate(settled, tz) > day);
 }
+
+/** Whether every member's last day of the period ended at least 12 hours ago. */
+export const isDue = (period: Period, timeZones: readonly string[], now: Date): boolean =>
+  settledBy(period.to, timeZones, now);
 
 /** The weeks a span touches, each cut to the span: what one frozen plan covers. */
 export function weeksIn(span: { from: string; to: string }): { weekOf: string; from: string; to: string }[] {

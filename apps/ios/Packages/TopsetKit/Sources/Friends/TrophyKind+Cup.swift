@@ -25,6 +25,8 @@ extension TrophyKind {
         case .milesGoalReached: String(localized: "\(ChallengeArrival.distanceTitle) goal")
         case .weekTogether: String(localized: "Week together")
         case .goalReached: String(localized: "Goal reached")
+        case .planWon: String(localized: "Finish your plan")
+        case .bestsWon: String(localized: "Most new bests")
         case .planKept, .rematchWon, .leagueWeek: ChallengeText.trophyName(self)
         default: race.map { RaceText.name($0) } ?? ""
         }
@@ -49,7 +51,7 @@ extension TrophyKind {
         case .fastestMileWon: .mile
         case .firstMilesWon: .firstMiles
         case .planKept, .rematchWon, .leagueWeek, .seasonChampion, .milesRaceWon, .milesGoalReached, .weekTogether,
-            .goalReached:
+            .goalReached, .planWon, .bestsWon:
             nil
         }
     }

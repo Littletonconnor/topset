@@ -29,6 +29,9 @@ public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case hangWon = "hang_won"
     case fastestMileWon = "fastest_mile_won"
     case firstMilesWon = "first_miles_won"
+    /// Won by the month, by a challenge that starts itself.
+    case planWon = "plan_won"
+    case bestsWon = "bests_won"
 }
 
 public struct TrophyCountRecord: Codable, Hashable, Sendable, Identifiable {
