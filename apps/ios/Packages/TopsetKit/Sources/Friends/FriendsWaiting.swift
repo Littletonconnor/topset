@@ -122,11 +122,11 @@ extension WaitingItem {
             button: String(localized: "OK"),
             mark: Image(systemName: "dumbbell").font(.topsetSymbolCard).foregroundStyle(Palette.ink2)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge),
-            more: more, onSeen: { book.toldAboutWeights() }
-        ) {
-            book.shareWeights()
-            sync.schedule()
-        }
+            more: more, onSeen: { book.toldAboutWeights() },
+            open: {
+                book.shareWeights()
+                sync.schedule()
+            })
     }
 
     /// "Maya challenged you", on Today and at the top of Friends: who, what it is on and until when.

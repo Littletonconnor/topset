@@ -13,15 +13,16 @@ extension DemoFriends {
 
     /// Riley's lifts as rows of the list on their page.
     var rileyLifts: [JSON] {
-        let figures: [(ago: Int, gain: Double?, load: Double, was: Double?)] = [
-            (0, 2.6, 205, 195), (2, 3.1, 295, 275), (3, 4.5, 185, 170), (4, 0, 125, 125), (6, nil, 245, nil),
-            (9, -1.2, 160, 165),
+        let figures: [(ago: Int, gain: Double?)] = [(0, 2.6), (2, 3.1), (3, 4.5), (4, 0), (6, nil), (9, -1.2)]
+        let weights: [(load: Double, was: Double?)] = [
+            (205, 195), (295, 275), (185, 170), (125, 125), (245, nil), (160, 165),
         ]
-        return zip(Self.lifts[Self.riley.id] ?? [], figures).map { id, figure in
+        return zip(Self.lifts[Self.riley.id] ?? [], zip(figures, weights)).map { id, row in
+            let (figure, lifted) = row
             var json: JSON = ["exercise_id": id, "last_date": ago(figure.ago)]
             if let gain = figure.gain { json["gain_pct"] = gain }
-            var weight: JSON = ["load_lb": figure.load]
-            if let was = figure.was {
+            var weight: JSON = ["load_lb": lifted.load]
+            if let was = lifted.was {
                 weight["was"] = ["load_lb": was, "since": ago(70), "whole_month": false] as JSON
             }
             json["weight"] = weight
