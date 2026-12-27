@@ -3,14 +3,17 @@ import Store
 import SwiftUI
 import Training
 
-/// The lifter alone on a trail to a flag, as far along as their minutes this week.
+/// The lifter alone on a trail to a flag, as far along as their minutes this
+/// week: short of it until the target is met, and past it from then on.
 struct OwnTrail: Equatable {
     let minutes: Int
     let target: Int
 
     private static let me = "me"
-    /// Where the pin stops, so it stands beside the flag and never over it.
-    private static let beside = 0.94
+    /// The furthest a week still short of its target goes, so the pin stands before the flag and never over it.
+    private static let before = 0.94
+    /// The least a week that made it goes, so the flag is in plain sight behind the pin.
+    private static let past = 1.2
 
     private var isThere: Bool { CardioTarget.toGo(minutes, of: target) == 0 }
 
@@ -18,7 +21,10 @@ struct OwnTrail: Equatable {
     func light(at date: Date) -> TrailLight { isThere ? .dusk : TrailLight(at: date) }
 
     /// How far along the pin stands, in minutes.
-    var along: Double { min(Double(minutes), Double(target) * Self.beside) }
+    var along: Double {
+        let (walked, flag) = (Double(minutes), Double(target))
+        return isThere ? max(walked, flag * Self.past) : min(walked, flag * Self.before)
+    }
 
     func strip(at date: Date) -> some View {
         TrailStrip(
