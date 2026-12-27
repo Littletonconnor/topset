@@ -8,6 +8,7 @@ import Training
 public struct RunAccessory: View {
     private let track: RunTrack
     private let activity: CardioActivity
+    private let style: LiveAccessoryStyle
     private let onOpen: () -> Void
     private let onPause: () -> Void
     private let onResume: () -> Void
@@ -15,11 +16,12 @@ public struct RunAccessory: View {
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
     public init(
-        track: RunTrack, activity: CardioActivity, onOpen: @escaping () -> Void, onPause: @escaping () -> Void,
-        onResume: @escaping () -> Void
+        track: RunTrack, activity: CardioActivity, style: LiveAccessoryStyle = .bar, onOpen: @escaping () -> Void,
+        onPause: @escaping () -> Void, onResume: @escaping () -> Void
     ) {
         self.track = track
         self.activity = activity
+        self.style = style
         self.onOpen = onOpen
         self.onPause = onPause
         self.onResume = onResume
@@ -29,12 +31,10 @@ public struct RunAccessory: View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
             HStack(spacing: Space.s3) {
                 Button(action: onOpen) {
-                    HStack(spacing: Space.s3) {
-                        Image(systemName: activity.symbol).foregroundStyle(Palette.accentText)
-                        Text(verbatim: timeText(track.seconds(at: timeline.date)))
-                            .font(.system(.headline, weight: .semibold)).monospacedDigit()
-                        AccessoryDetail(detail, inline: placement == .inline)
-                    }
+                    AccessoryFace(
+                        symbol: activity.symbol, clock: timeText(track.seconds(at: timeline.date)), detail: detail,
+                        style: style, inline: placement == .inline
+                    )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(.rect)
                 }

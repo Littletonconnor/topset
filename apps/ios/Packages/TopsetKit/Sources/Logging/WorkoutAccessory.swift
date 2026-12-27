@@ -12,15 +12,19 @@ import SwiftUI
 public struct WorkoutAccessory: View {
     private let workout: Workout
     private let athlete: Athlete?
+    private let style: LiveAccessoryStyle
     private let onOpen: () -> Void
 
     @Environment(\.modelContext) private var context
     /// Inline beside a shrunken tab bar, it keeps the clock, and the line of detail only when all of it fits.
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
-    public init(workout: Workout, athlete: Athlete?, onOpen: @escaping () -> Void) {
+    public init(
+        workout: Workout, athlete: Athlete?, style: LiveAccessoryStyle = .bar, onOpen: @escaping () -> Void
+    ) {
         self.workout = workout
         self.athlete = athlete
+        self.style = style
         self.onOpen = onOpen
     }
 
@@ -28,30 +32,19 @@ public struct WorkoutAccessory: View {
         // Worked out when the workout changes, not on every tick of the clock.
         let next = nextFigure
         return TimelineView(.periodic(from: .now, by: 1)) { timeline in
-            let now = timeline.date
+            let clock = WorkoutClock(workout, at: timeline.date)
             HStack(spacing: Space.s3) {
                 Button(action: onOpen) {
-                    HStack(spacing: Space.s3) {
-                        if let ends = workout.restEndsAt, ends > now {
-                            let seconds = Int(ends.timeIntervalSince(now).rounded(.up))
-                            Image(systemName: "timer").foregroundStyle(Palette.accentText)
-                            Text(verbatim: RestDock.clock(seconds))
-                                .font(.system(.headline, weight: .semibold)).monospacedDigit()
-                                .foregroundStyle(seconds <= RestDock.hotSeconds ? Palette.accentText : Palette.ink)
-                            detail(next.map { String(localized: "Rest, then \($0)") } ?? String(localized: "Rest"))
-                        } else {
-                            Image(systemName: "figure.strengthtraining.traditional").foregroundStyle(Palette.accentText)
-                            Text(verbatim: Self.elapsed(Int(now.timeIntervalSince(workout.startedAt))))
-                                .font(.system(.headline, weight: .semibold)).monospacedDigit()
-                            detail(next.map { String(localized: "Next · \($0)") } ?? workout.name)
-                        }
-                    }
+                    AccessoryFace(
+                        symbol: clock.symbol, clock: clock.text, isHot: clock.isHot,
+                        detail: detail(next, resting: clock.isResting), style: style, inline: placement == .inline
+                    )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint("Opens the workout")
-                if let ends = workout.restEndsAt, ends > now {
+                if clock.isResting {
                     Button(action: skip) {
                         Text("Skip")
                             .font(.system(.callout, weight: .semibold))
@@ -67,20 +60,15 @@ public struct WorkoutAccessory: View {
         }
     }
 
-    /// "42:10", then "1:02:10", the way the workout's own clock counts.
-    static func elapsed(_ seconds: Int) -> String {
-        let seconds = max(0, seconds)
-        guard seconds >= 3600 else { return RestDock.clock(seconds) }
-        let past = RestDock.clock(seconds % 3600)
-        return "\(seconds / 3600):\(past.count < 5 ? "0" : "")\(past)"
-    }
-
     /// "Back Squat · 240 × 4", or nil once every set is logged.
     private var nextFigure: String? {
         WorkoutProgress(workout).current.map { "\($0.exercise?.name ?? "") · \(WorkoutProgress.figure(of: $0))" }
     }
 
-    private func detail(_ text: String) -> some View { AccessoryDetail(text, inline: placement == .inline) }
+    private func detail(_ next: String?, resting: Bool) -> String {
+        guard let next else { return resting ? String(localized: "Rest") : workout.name }
+        return resting ? String(localized: "Rest, then \(next)") : String(localized: "Next · \(next)")
+    }
 
     private func skip() {
         WorkoutLog(context: context).endRest(of: workout)
