@@ -5,7 +5,9 @@ name: iOS retry
 # the run failed, so main and pull requests showed red for code that was never
 # built, and an upload had to be asked for again by hand. A build, a test or an
 # upload that really failed is left alone. The photo sets (the flows job) go
-# back in the queue the same way once build-and-test has had its Mac.
+# back in the queue the same way once build-and-test has had its Mac. An upload
+# that testflight-auto.yml started never wakes this, so testflight.yml asks again
+# for itself.
 #
 # workflow_run always runs the copy of this file on main, and it checks out no
 # code, so a pull request cannot use its token.
