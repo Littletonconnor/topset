@@ -165,6 +165,11 @@ public struct RunTrack: Sendable {
     mutating func rescale(to total: Double) {
         guard metres > 0 else { return }
         let ratio = total / metres
+        remeasure { $0.metres * ratio }
+    }
+
+    /// Gives each stretch covered so far the metres `measure` says, and times the miles again.
+    mutating func remeasure(_ measure: (RunSplitter.Distance) -> Double) {
         let before = samples
         (metres, samples, covered) = (0, [], [])
         lastSplitSeconds = nil
@@ -172,7 +177,7 @@ public struct RunTrack: Sendable {
         splitStartedAt = 0
         splitBoundary = unitMetres
         for var sample in before {
-            sample.metres *= ratio
+            sample.metres = measure(sample)
             add(sample)
         }
     }
