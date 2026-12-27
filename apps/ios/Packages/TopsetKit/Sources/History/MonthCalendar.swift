@@ -23,8 +23,10 @@ struct MonthCalendar: View {
     var planned: Set<String> = []
     /// The count under the month's name; nil hides it (a month with no workouts).
     var summary: MonthSummary?
-    /// A month before this one to move to; false on the first month with workouts.
+    /// A month before this one to move to.
     var hasEarlier = true
+    /// A month after this one to move to.
+    var hasLater = true
     let onMove: (Int) -> Void
     let onSelect: (MonthGrid.Cell) -> Void
 
@@ -138,11 +140,6 @@ struct MonthCalendar: View {
         return (weekday - calendar.firstWeekday + 7) % 7
     }
 
-    /// Months between this one and the month shown; 0 on this month.
-    var monthsAway: Int {
-        let calendar = Calendar.current
-        let shown = calendar.dateComponents([.year, .month], from: grid.interval.start)
-        let now = calendar.dateComponents([.year, .month], from: .now)
-        return max(0, ((now.year ?? 0) - (shown.year ?? 0)) * 12 + (now.month ?? 0) - (shown.month ?? 0))
-    }
+    /// Months from the one shown forward to this one: 0 on this month, negative on a month ahead.
+    var monthsAway: Int { HistoryMonths.away(grid.interval.start, from: .now) }
 }

@@ -21,6 +21,8 @@ struct MonthView: View {
     let isNew: Bool
     /// A month before this one to move to.
     let hasEarlier: Bool
+    /// A month after this one to move to.
+    let hasLater: Bool
     let onMove: (Int) -> Void
     let onAgain: (Workout) -> Void
     /// A past workout's share card and Edit sets.
@@ -49,12 +51,13 @@ struct MonthView: View {
     @State private var hasFirstMonth = false
 
     init(
-        month: Date, isNew: Bool, hasEarlier: Bool, onMove: @escaping (Int) -> Void,
+        month: Date, isNew: Bool, hasEarlier: Bool, hasLater: Bool, onMove: @escaping (Int) -> Void,
         onAgain: @escaping (Workout) -> Void, links: PastWorkoutLinks
     ) {
         grid = MonthGrid(month: month)
         self.isNew = isNew
         self.hasEarlier = hasEarlier
+        self.hasLater = hasLater
         self.onMove = onMove
         self.onAgain = onAgain
         self.links = links
@@ -66,7 +69,7 @@ struct MonthView: View {
         VStack(spacing: Space.s4) {
             MonthCalendar(
                 grid: grid, trained: trained, rested: offDays.restKeys, planned: planned, summary: summary,
-                hasEarlier: hasEarlier, onMove: onMove
+                hasEarlier: hasEarlier, hasLater: hasLater, onMove: onMove
             ) { cell in
                 if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
             }
@@ -170,11 +173,11 @@ struct MonthView: View {
         onAgain(workout)
     }
 
-    /// Nothing under a month with workouts. A new lifter reads what will
-    /// show here; a month with none says so in one line.
+    /// Nothing under a month with workouts, or one still ahead. A new lifter
+    /// reads what will show here; a month with none says so in one line.
     @ViewBuilder
     private var footer: some View {
-        if isNew {
+        if isNew, grid.interval.contains(.now) {
             VStack(spacing: Space.s1) {
                 Text("Nothing logged yet").font(.topsetHeadline).foregroundStyle(Palette.ink)
                 Text("Workouts you finish show on this calendar.")
@@ -183,7 +186,7 @@ struct MonthView: View {
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
             .padding(.top, Space.s2)
-        } else if workouts.isEmpty {
+        } else if workouts.isEmpty, grid.interval.start <= .now {
             Text("No workouts in \(grid.interval.start.formatted(.dateTime.month(.wide)))")
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.ink)

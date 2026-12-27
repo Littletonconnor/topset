@@ -5,7 +5,7 @@ import SwiftUI
 
 /// History's calendar, pushed from the calendar button: the month with the
 /// days you trained in it; tap a day for what you lifted, then a lift for its
-/// page. Swipe for the month before or after.
+/// page. Swipe or tap an arrow for the month before or after.
 struct HistoryCalendar: View {
     /// Where the History tab pushes it.
     struct Route: Hashable {
@@ -17,7 +17,7 @@ struct HistoryCalendar: View {
     @State private var page: Date? = HistoryMonths.start(of: .now)
     /// The latest finished workout, to tell a new lifter from a month off.
     @Query private var latest: [Workout]
-    /// The first finished workout, where the months start.
+    /// The first finished workout, which the months reach back to.
     @Query private var earliest: [Workout]
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
@@ -52,9 +52,9 @@ struct HistoryCalendar: View {
         .navigationTitle("Calendar")
     }
 
-    /// Every month from the first workout's to this one.
+    /// The months either side of this one, back to the first workout's.
     private var months: [Date] {
-        HistoryMonths.list(from: earliest.first?.startedAt, to: .now)
+        HistoryMonths.list(from: earliest.first?.startedAt, around: .now)
     }
 
     /// The months side by side, the way Photos and Weather page: the month
@@ -62,12 +62,14 @@ struct HistoryCalendar: View {
     /// go. It spans the screen, so a month slides off its edge, not the card's.
     private var pager: some View {
         let months = self.months
+        let current = months.firstIndex(of: HistoryMonths.start(of: .now)) ?? 0
+        let opening = UnitPoint(x: HistoryMonths.position(of: current, in: months.count), y: 0)
         return ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: 0) {
                 ForEach(months, id: \.self) { start in
                     MonthView(
-                        month: start, isNew: latest.isEmpty, hasEarlier: start != months.first, onMove: move,
-                        onAgain: onAgain, links: links
+                        month: start, isNew: latest.isEmpty, hasEarlier: start != months.first,
+                        hasLater: start != months.last, onMove: move, onAgain: onAgain, links: links
                     )
                     .padding(.horizontal, Space.s4)
                     .containerRelativeFrame(.horizontal)
@@ -77,16 +79,16 @@ struct HistoryCalendar: View {
         }
         .scrollTargetBehavior(.paging)
         .scrollIndicators(.hidden)
-        .defaultScrollAnchor(.trailing)
+        .defaultScrollAnchor(opening)
         .scrollPosition(id: $page)
         .cue(.selection, trigger: page)
     }
 
-    /// Moves by whole months, never past this one or before the first. The
-    /// month next door slides in, as a swipe would; Today, further off, jumps.
+    /// Moves by whole months, never past the first or last. The month next
+    /// door slides in, as a swipe would; Today, further off, jumps.
     private func move(_ by: Int) {
         let months = self.months
-        let shown = months.firstIndex(of: page ?? HistoryMonths.start(of: .now)) ?? months.count - 1
+        guard let shown = months.firstIndex(of: page ?? HistoryMonths.start(of: .now)) else { return }
         let target = min(max(shown + by, 0), months.count - 1)
         guard target != shown, months.indices.contains(target) else { return }
         if abs(target - shown) == 1 {

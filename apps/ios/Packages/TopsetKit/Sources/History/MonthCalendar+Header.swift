@@ -17,7 +17,7 @@ extension MonthCalendar {
                 .accessibilityAddTraits(.isHeader)
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             HStack(spacing: 0) {
-                if monthsAway > 0 {
+                if monthsAway != 0 {
                     Button(action: { onMove(monthsAway) }, label: { Text("Today") })
                         .font(.topsetBody.weight(.semibold))
                         .frame(minHeight: HitTarget.min)
@@ -26,7 +26,7 @@ extension MonthCalendar {
                 Button(action: { onMove(-1) }, label: { arrow("Previous month", systemImage: "chevron.left") })
                     .disabled(!hasEarlier)
                 Button(action: { onMove(1) }, label: { arrow("Next month", systemImage: "chevron.right") })
-                    .disabled(monthsAway == 0)
+                    .disabled(!hasLater)
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
@@ -44,7 +44,7 @@ extension MonthCalendar {
     }
 
     /// A month arrow, a full touch target around the small chevron. The
-    /// borderless style tints it and greys it out on this month.
+    /// borderless style tints it and greys it out at the last month either way.
     func arrow(_ title: LocalizedStringKey, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
