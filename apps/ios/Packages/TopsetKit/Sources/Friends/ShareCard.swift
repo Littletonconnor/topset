@@ -45,7 +45,7 @@ struct ShareCard: View {
                 StackBars(size: 21, tint: Palette.ink, still: true)
             }
         }
-        .lineLimit(1)
+        .lineLimit(1).inFixedShape()
         .monospacedDigit()
         .foregroundStyle(Palette.ink)
         .padding(.horizontal, size.margin.width)

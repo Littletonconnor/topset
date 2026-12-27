@@ -57,8 +57,8 @@ struct ProgramDayRow: View {
     private var detailText: some View {
         if let brief, !typeSize.isAccessibilitySize {
             ViewThatFits(in: .horizontal) {
-                Text(verbatim: detail).lineLimit(1)
-                Text(verbatim: brief).lineLimit(1)
+                Text(verbatim: detail).maxLines(1)
+                Text(verbatim: brief).maxLines(1)
             }
         } else {
             Text(verbatim: detail).maxLines(1)

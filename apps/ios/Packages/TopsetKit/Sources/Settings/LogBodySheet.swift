@@ -62,11 +62,15 @@ struct LogBodySheet: View {
                 }
             }
             .onAppear {
-                text = last(primary).map { BodyText.number(primary, $0) } ?? ""
+                text = prefill
                 focus = primary
             }
         }
+        .interactiveDismissDisabled(isChanged)
     }
+
+    private var prefill: String { last(primary).map { BodyText.number(primary, $0) } ?? "" }
+    private var isChanged: Bool { text != prefill || extraText.values.contains { !$0.isEmpty } }
 
     /// The big number, prefilled with the last value so typing replaces it.
     private var bigNumber: some View {

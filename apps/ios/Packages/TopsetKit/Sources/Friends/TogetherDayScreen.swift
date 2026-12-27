@@ -59,7 +59,7 @@ struct TogetherDayScreen: View {
                         Text(verbatim: side.doneOn.map { TogetherDayScreen.when($0) } ?? String(localized: "To do"))
                             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
-                    .lineLimit(1)
+                    .maxLines(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)

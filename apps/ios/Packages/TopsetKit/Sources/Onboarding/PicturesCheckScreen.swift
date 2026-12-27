@@ -131,7 +131,7 @@ private struct PictureLiftRow: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.s3) {
                 name
                 Spacer(minLength: 0)
-                sets.lineLimit(1)
+                sets.maxLines(1)
             }
             VStack(alignment: .leading, spacing: 2) {
                 name

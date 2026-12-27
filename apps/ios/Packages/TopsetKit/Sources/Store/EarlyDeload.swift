@@ -36,7 +36,11 @@ public struct EarlyDeload: Hashable, Sendable {
     }
 
     /// "3 lifts stalled this week", where there is no room for their names.
-    public var count: String { String(localized: "\(names.count) lifts stalled this week") }
+    public var count: String {
+        names.count == 1
+            ? String(localized: "1 lift stalled this week")
+            : String(localized: "\(names.count) lifts stalled this week")
+    }
 
     /// What the lighter week is, and when.
     public var detail: String {

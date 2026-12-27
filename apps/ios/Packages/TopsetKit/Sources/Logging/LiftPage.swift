@@ -93,7 +93,7 @@ struct LiftPage: View {
         Button(action: pinned.edit) {
             HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
                 Image(systemName: "pin").font(.topsetFootnote).foregroundStyle(Palette.ink3)
-                Text(verbatim: pinned.text).multilineTextAlignment(.leading).lineLimit(2)
+                Text(verbatim: pinned.text).multilineTextAlignment(.leading).maxLines(2)
             }
             .font(.topsetCallout)
             .foregroundStyle(Palette.ink2)

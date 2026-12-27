@@ -55,15 +55,29 @@ final class Box<Value>: @unchecked Sendable {
     init(_ value: Value) { self.value = value }
 }
 
-@propertyWrapper public struct State<Value>: DynamicProperty {
-    private let box: Box<Value>
-    public init(wrappedValue: Value) { box = Box(wrappedValue) }
-    public init(initialValue: Value) { box = Box(initialValue) }
-    public var wrappedValue: Value {
-        get { box.value }
-        nonmutating set { box.value = newValue }
+/// Where a view's state is: its own box, or the one it kept from the last draw.
+final class Place<Value>: KeepsState, @unchecked Sendable {
+    private var held: Box<Value>
+    init(_ value: Value) { held = Box(value) }
+    var box: AnyObject { held }
+    var value: Value {
+        get { held.value }
+        set { held.value = newValue }
     }
-    public var projectedValue: Binding<Value> { Binding(read: { box.value }, write: { box.value = $0 }) }
+    func keep(_ box: AnyObject) { if let box = box as? Box<Value> { held = box } }
+}
+
+@propertyWrapper public struct State<Value>: DynamicProperty, KeepsState {
+    private let place: Place<Value>
+    var box: AnyObject { place.box }
+    func keep(_ box: AnyObject) { place.keep(box) }
+    public init(wrappedValue: Value) { place = Place(wrappedValue) }
+    public init(initialValue: Value) { place = Place(initialValue) }
+    public var wrappedValue: Value {
+        get { place.value }
+        nonmutating set { place.value = newValue }
+    }
+    public var projectedValue: Binding<Value> { Binding(read: { place.value }, write: { place.value = $0 }) }
 }
 extension State where Value: ExpressibleByNilLiteral { public init() { self.init(wrappedValue: nil) } }
 extension State: Sendable where Value: Sendable {}
@@ -79,87 +93,89 @@ extension State: Sendable where Value: Sendable {}
     }
 }
 
-@propertyWrapper public struct AppStorage<Value>: DynamicProperty {
-    private let box: Box<Value>
-    private init(box: Box<Value>) { self.box = box }
+@propertyWrapper public struct AppStorage<Value>: DynamicProperty, KeepsState {
+    private let place: Place<Value>
+    var box: AnyObject { place.box }
+    func keep(_ box: AnyObject) { place.keep(box) }
+    private init(place: Place<Value>) { self.place = place }
     public var wrappedValue: Value {
-        get { box.value }
-        nonmutating set { box.value = newValue }
+        get { place.value }
+        nonmutating set { place.value = newValue }
     }
-    public var projectedValue: Binding<Value> { Binding(read: { box.value }, write: { box.value = $0 }) }
+    public var projectedValue: Binding<Value> { Binding(read: { place.value }, write: { place.value = $0 }) }
 }
 extension AppStorage {
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil) where Value == Bool {
-        self.init(box: Box(wrappedValue))
+        self.init(place: Place(wrappedValue))
     }
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil) where Value == Int {
-        self.init(box: Box(wrappedValue))
+        self.init(place: Place(wrappedValue))
     }
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil) where Value == Double {
-        self.init(box: Box(wrappedValue))
+        self.init(place: Place(wrappedValue))
     }
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil) where Value == String {
-        self.init(box: Box(wrappedValue))
+        self.init(place: Place(wrappedValue))
     }
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil) where Value == Data {
-        self.init(box: Box(wrappedValue))
+        self.init(place: Place(wrappedValue))
     }
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil)
-    where Value: RawRepresentable, Value.RawValue == String { self.init(box: Box(wrappedValue)) }
+    where Value: RawRepresentable, Value.RawValue == String { self.init(place: Place(wrappedValue)) }
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil)
-    where Value: RawRepresentable, Value.RawValue == Int { self.init(box: Box(wrappedValue)) }
+    where Value: RawRepresentable, Value.RawValue == Int { self.init(place: Place(wrappedValue)) }
 }
 extension AppStorage where Value: ExpressibleByNilLiteral {
-    public init(_ key: String, store: UserDefaults? = nil) where Value == Bool? { self.init(box: Box(nil)) }
-    public init(_ key: String, store: UserDefaults? = nil) where Value == Int? { self.init(box: Box(nil)) }
-    public init(_ key: String, store: UserDefaults? = nil) where Value == Double? { self.init(box: Box(nil)) }
-    public init(_ key: String, store: UserDefaults? = nil) where Value == String? { self.init(box: Box(nil)) }
-    public init(_ key: String, store: UserDefaults? = nil) where Value == Data? { self.init(box: Box(nil)) }
+    public init(_ key: String, store: UserDefaults? = nil) where Value == Bool? { self.init(place: Place(nil)) }
+    public init(_ key: String, store: UserDefaults? = nil) where Value == Int? { self.init(place: Place(nil)) }
+    public init(_ key: String, store: UserDefaults? = nil) where Value == Double? { self.init(place: Place(nil)) }
+    public init(_ key: String, store: UserDefaults? = nil) where Value == String? { self.init(place: Place(nil)) }
+    public init(_ key: String, store: UserDefaults? = nil) where Value == Data? { self.init(place: Place(nil)) }
 }
 
 @propertyWrapper public struct FocusState<Value: Hashable>: DynamicProperty {
     @propertyWrapper public struct Binding {
-        let box: Box<Value>
+        let place: Place<Value>
         public var wrappedValue: Value {
-            get { box.value }
-            nonmutating set { box.value = newValue }
+            get { place.value }
+            nonmutating set { place.value = newValue }
         }
         public var projectedValue: Binding { self }
     }
-    private let box: Box<Value>
-    public init() where Value == Bool { box = Box(false) }
-    public init<T>() where Value == T?, T: Hashable { box = Box(nil) }
+    private let place: Place<Value>
+    public init() where Value == Bool { place = Place(false) }
+    public init<T>() where Value == T?, T: Hashable { place = Place(nil) }
     public var wrappedValue: Value {
-        get { box.value }
-        nonmutating set { box.value = newValue }
+        get { place.value }
+        nonmutating set { place.value = newValue }
     }
-    public var projectedValue: FocusState<Value>.Binding { Binding(box: box) }
+    public var projectedValue: FocusState<Value>.Binding { Binding(place: place) }
 }
 
 @propertyWrapper public struct AccessibilityFocusState<Value: Hashable>: DynamicProperty {
     @propertyWrapper public struct Binding {
-        let box: Box<Value>
+        let place: Place<Value>
         public var wrappedValue: Value {
-            get { box.value }
-            nonmutating set { box.value = newValue }
+            get { place.value }
+            nonmutating set { place.value = newValue }
         }
         public var projectedValue: Binding { self }
     }
-    private let box: Box<Value>
-    public init() where Value == Bool { box = Box(false) }
-    public init<T>() where Value == T?, T: Hashable { box = Box(nil) }
+    private let place: Place<Value>
+    public init() where Value == Bool { place = Place(false) }
+    public init<T>() where Value == T?, T: Hashable { place = Place(nil) }
     public var wrappedValue: Value {
-        get { box.value }
-        nonmutating set { box.value = newValue }
+        get { place.value }
+        nonmutating set { place.value = newValue }
     }
-    public var projectedValue: AccessibilityFocusState<Value>.Binding { Binding(box: box) }
+    public var projectedValue: AccessibilityFocusState<Value>.Binding { Binding(place: place) }
 }
 
 @propertyWrapper public struct GestureState<Value>: DynamicProperty {
-    let box: Box<Value>
-    public init(wrappedValue: Value) { box = Box(wrappedValue) }
-    public init(initialValue: Value) { box = Box(initialValue) }
-    public var wrappedValue: Value { box.value }
+    let place: Place<Value>
+    public init(wrappedValue: Value) { place = Place(wrappedValue) }
+    public init(initialValue: Value) { place = Place(initialValue) }
+    public var wrappedValue: Value { place.value }
     public var projectedValue: GestureState<Value> { self }
 }
 

@@ -54,7 +54,7 @@ struct SummaryMoment: View {
         return Image(systemName: symbol)
             .font(.topsetSymbolEmpty.weight(.semibold))
             .foregroundStyle(tint)
-            .frame(width: 76, height: 76)
+            .frame(width: 76, height: 76).inFixedShape()
             .background(kind == .milestone ? Palette.track : tint.opacity(0.16), in: .circle)
             .accessibilityHidden(true)
     }

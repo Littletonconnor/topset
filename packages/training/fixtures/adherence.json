@@ -708,6 +708,31 @@
    }
   },
   {
+   "name": "no plan and one set",
+   "planned": [],
+   "as_of": "2026-11-29",
+   "from": "2026-11-23",
+   "to": "2026-11-29",
+   "sessions": [
+    {
+     "local_date": "2026-11-23",
+     "status": "completed",
+     "day_key": "legs-a",
+     "exercises": [{ "exercise_id": "x", "sets": [{ "type": "working", "load_lb": 300, "reps": 5, "rpe": 8 }] }]
+    }
+   ],
+   "why": "One is not many",
+   "expected": {
+    "sessions_done": 1,
+    "sessions_planned": 0,
+    "sets_done": 1,
+    "sets_planned": 0,
+    "pct": null,
+    "display": "1 set",
+    "missed": []
+   }
+  },
+  {
    "name": "half up: 1 of 8",
    "planned": [
     {

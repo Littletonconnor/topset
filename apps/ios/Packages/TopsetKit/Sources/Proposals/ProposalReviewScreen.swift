@@ -18,6 +18,7 @@ public struct ProposalReviewScreen: View {
     @Environment(\.openURL) var openURL
     @Environment(\.practice) var practice
     @Query private var proposals: [Proposal]
+    @Query(ProgramQuery.all()) private var programs: [Program]
     @State var failure: String?
     @State var decided = 0
     @State var rejecting = false
@@ -57,10 +58,11 @@ public struct ProposalReviewScreen: View {
 
     private func content(_ proposal: Proposal, record: ProposalRecord) -> some View {
         let book = ProgramBook(context: context)
-        let preview = book.preview(proposal)
+        let running = programs.first { $0.status == .active }?.current?.plan
+        let preview = ProgramBook.preview(proposal, running: running)
         let draft = DraftReview(
             proposal: proposal, record: record, before: preview.before, after: preview.after,
-            running: book.activeProgram()?.current?.plan)
+            running: running)
         return ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header(

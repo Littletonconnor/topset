@@ -93,7 +93,7 @@ extension View {
         -> some View
     { Modified(self) }
     nonisolated public func onTapGesture(count: Int = 1, perform action: @escaping () -> Void) -> some View {
-        Modified(self)
+        Modified(self, .taps(action))
     }
     nonisolated public func onTapGesture(
         count: Int = 1, coordinateSpace: some CoordinateSpaceProtocol = .local,

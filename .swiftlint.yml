@@ -15,7 +15,7 @@ excluded:
   - "apps/ios/Packages/TopsetKit/Sources/*/Generated"
   - "apps/ios/Packages/APITypes/Sources/*/Generated"
   # Apple's own names and shapes, which break rules about ours.
-  - apps/ios/StandIns
+  - apps/ios/StandIns/Sources
 
 only_rules:
   # Escape hatches the compiler accepts.
@@ -140,6 +140,86 @@ custom_rules:
     included:
       - "apps/ios/Packages/TopsetKit/Tests/"
     message: "A shared Mac pauses a test at any time, so one run, a median or the slowest fails for no reason. Time it at least five times and compare the fastest: let fastest = try #require(times.min())."
+    severity: error
+  notification_answer_async:
+    name: "Notification answered off the main thread"
+    regex: "func userNotificationCenter\\([^{]*didReceive[^{]*\\)\\s*async"
+    message: "iOS runs the async form's ending off the main thread, and the app crashes when someone taps a notification. Take the completion handler and call it on the main actor."
+    severity: error
+  sort_through_relationship:
+    name: "Sort that reaches through a relationship"
+    regex: "SortDescriptor\\(\\\\(\\w+)?\\.\\w+\\?\\."
+    message: "SwiftData compiles this and crashes when it runs. Store the date on the row itself, or sort what the fetch returns."
+    severity: error
+  closure_off_main:
+    name: "Closure Apple calls off the main thread"
+    regex: "(?<!extension )\\bUIColor\\s*\\{(?!\\s*@Sendable)|\\bUIColor\\(dynamicProvider:|\\bbeginBackgroundTask\\([^)\\n]*\\)\\s*\\{(?!\\s*@Sendable)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "This file's closures belong to the main actor, and Apple calls this one from another thread, which crashes. Write { @Sendable ... in."
+    severity: error
+  lines_grow_with_text:
+    name: "Line limit that cuts large text"
+    regex: "\\.lineLimit\\(\\s*[1-9]\\d*\\s*\\)(?!\\s*\\.(minimumScaleFactor|inFixedShape|dynamicTypeSize|fixedSize)\\()"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(?!Widgets|Activities|Watch|DesignSystem/View\\+LargeText)"
+    message: "At the accessibility text sizes one line cuts a name to a few letters. Use .maxLines(n), which lets go of the limit there. Words in a fixed shape: .lineLimit(1).inFixedShape()."
+    severity: error
+  symbol_in_fixed_frame:
+    name: "Symbol that outgrows its frame"
+    regex: "Image\\(systemName:[^\\n]*\\)(?:\\s*\\.(?!inFixedShape|dynamicTypeSize|resizable|frame)\\w+(?:\\((?:[^()]|\\([^()]*\\))*\\))?)*\\s*\\.frame\\(width: \\d+(?:, height: \\d+)?\\)(?!\\s*\\.(inFixedShape|dynamicTypeSize)\\()"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(?!Watch|Widgets|Activities)"
+    message: "The symbol grows with the lifter's text size and the frame doesn't, so it spills over what is beside it. End with .inFixedShape()."
+    severity: error
+  answers_again:
+    name: "Button that works once"
+    regex: "guard !(\\w+) else \\{ return \\}\\s*\\1 = true(?![\\s\\S]*\\b\\1 = false)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(Home|Logging|Onboarding|Programs|History|Settings|Friends|Proposals)/"
+    message: "Nothing sets this back to false, so after Back or a cancelled step the button does nothing. Reset it when the screen appears again or the work ends."
+    severity: error
+  sheet_keeps_edits:
+    name: "Sheet that loses edits to a swipe"
+    regex: "\\A(?![\\s\\S]*interactiveDismissDisabled)[\\s\\S]*role: \\.confirm\\)\\s*\\{\\n"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "A swipe down closes this sheet and loses what was typed. Add .interactiveDismissDisabled(isChanged) beside its detents."
+    severity: error
+  one_kilogram:
+    name: "Pounds in a kilogram, written again"
+    regex: "^(?!\\s*//)[^\\n]*(\\b2\\.20\\d+\\b|\\b0\\.4535\\d*\\b)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(?!Training/WeightUnit)"
+    message: "Rounded differently in two places, a load comes back as another load. Convert with WeightUnit."
+    severity: error
+  rest_from_setting:
+    name: "Rest that ignores the setting"
+    regex: "\\b(rest|restSeconds|restS|\\w+Rest)\\s*\\?\\?\\s*\\d\\d"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "The lifter sets how long they rest. Read it from their settings, never a number written here."
+    severity: error
+  date_formatter:
+    name: "Date formatter made by hand"
+    regex: "\\bDateFormatter\\(\\)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(?!HistoryFiles/)"
+    message: "Making one takes longer than drawing the row it is for, and it misses the lifter's own format. Use date.formatted(...)."
+    severity: error
+  week_turns_over:
+    name: "Week read once"
+    regex: "\\A(?![\\s\\S]*NSCalendarDayChanged)[\\s\\S]*\\.onAppear\\s*\\{[^}]*\\bcurrentWeek\\("
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "Left open overnight, the screen keeps showing last week. Read it again on .NSCalendarDayChanged."
+    severity: error
+  shared_value_private:
+    name: "Shared value anyone can change"
+    regex: "(?<!private )(?<!private\\(set\\) )\\bstatic var \\w+(: [^={\\n]+)? = "
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/"
+    message: "A value every file can change is stale in one of them. Make it private and give it functions, or static let."
     severity: error
   raw_animation:
     name: "Animation outside the motion tokens"
