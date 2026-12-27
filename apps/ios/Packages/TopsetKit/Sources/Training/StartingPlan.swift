@@ -58,7 +58,7 @@ public enum StartingPlan {
 
     /// "3 × 6–8": sets and reps as the voice writes them.
     public static func display(sets: Int, reps: Bounds?) -> String {
-        guard let reps else { return "\(sets) sets" }
+        guard let reps else { return sets == 1 ? "1 set" : "\(sets) sets" }
         let range =
             reps.min == reps.max ? decimalText(reps.min) : "\(decimalText(reps.min))–\(decimalText(reps.max))"
         return "\(sets) × \(range)"

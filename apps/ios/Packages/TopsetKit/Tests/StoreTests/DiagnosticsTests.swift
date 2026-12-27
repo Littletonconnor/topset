@@ -129,8 +129,9 @@ struct DiagnosticsTests {
         #expect(Diagnostics.attempt { try JSONDecoder().decode([Int].self, from: numbers) } == [1, 2])
         #expect(Diagnostics.attempt { try JSONDecoder().decode([String].self, from: numbers) } == nil)
 
-        let issues = received.issues.withLock { $0.filter { $0.kind == "DecodingError" } }
-        #expect(issues.map(\.area) == ["diagnostics-tests"])
+        // Other suites sync at the same time, and their unreadable answers land here too.
+        let issues = received.issues.withLock { $0.filter { $0.area == "diagnostics-tests" } }
+        #expect(issues.map(\.kind) == ["DecodingError"])
     }
 
     @Test("a file's area is its component, then what the extension does")

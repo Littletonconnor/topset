@@ -112,7 +112,7 @@ struct SetKeypad: View {
             Image(systemName: "keyboard.chevron.compact.down")
                 .font(.body.weight(.semibold))
                 .foregroundStyle(Palette.ink)
-                .frame(width: 50, height: 50)
+                .frame(width: 50, height: 50).inFixedShape()
                 .background(Palette.fillControl, in: .circle)
                 .contentShape(.circle)
         }
@@ -127,7 +127,7 @@ struct SetKeypad: View {
             Image(systemName: systemImage)
                 .font(.body.weight(.semibold))
                 .foregroundStyle(field == nil ? Palette.ink3 : Palette.ink)
-                .frame(width: 50, height: 50)
+                .frame(width: 50, height: 50).inFixedShape()
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

@@ -53,21 +53,25 @@ extension View {
         Modified(self)
     }
     nonisolated public func accessibilityHidden(_ hidden: Bool) -> some View { Modified(self) }
-    nonisolated public func accessibilityLabel(_ label: Text) -> some View { Modified(self) }
-    nonisolated public func accessibilityLabel(_ label: LocalizedStringKey) -> some View { Modified(self) }
+    nonisolated public func accessibilityLabel(_ label: Text) -> some View { Modified(self, .labels([label])) }
+    nonisolated public func accessibilityLabel(_ label: LocalizedStringKey) -> some View {
+        Modified(self, .labels([Text(label)]))
+    }
     @_disfavoredOverload nonisolated public func accessibilityLabel(_ label: LocalizedStringResource) -> some View {
-        Modified(self)
+        Modified(self, .labels([Text(label)]))
     }
     @_disfavoredOverload nonisolated public func accessibilityLabel(_ label: some StringProtocol) -> some View {
-        Modified(self)
+        Modified(self, .labels([Text(label)]))
     }
     nonisolated public func accessibilityLabel<V: View>(@ViewBuilder content: (PlaceholderContentView<Self>) -> V)
         -> some View
     { Modified(self) }
-    nonisolated public func accessibilityValue(_ value: Text) -> some View { Modified(self) }
-    nonisolated public func accessibilityValue(_ value: LocalizedStringKey) -> some View { Modified(self) }
+    nonisolated public func accessibilityValue(_ value: Text) -> some View { Modified(self, with: [value]) }
+    nonisolated public func accessibilityValue(_ value: LocalizedStringKey) -> some View {
+        Modified(self, with: [Text(value)])
+    }
     @_disfavoredOverload nonisolated public func accessibilityValue(_ value: some StringProtocol) -> some View {
-        Modified(self)
+        Modified(self, with: [Text(value)])
     }
     nonisolated public func accessibilityHint(_ hint: Text) -> some View { Modified(self) }
     nonisolated public func accessibilityHint(_ hint: LocalizedStringKey) -> some View { Modified(self) }

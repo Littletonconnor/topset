@@ -14,13 +14,21 @@ import Training
 
 /// One account's workouts as the API keeps them: a save made on an older
 /// revision is refused with 412.
-private final class Account: HTTPTransport {
+final class Account: HTTPTransport {
     private struct Kept {
         var sessions: [String: SessionRecord] = [:]
         var refusals = 0
     }
 
     private let kept = Mutex(Kept())
+
+    /// What the network does to the next request; it works when there is none.
+    enum Trouble { case offline, answerLost }
+
+    private let trouble = Mutex<@Sendable () -> Trouble?>({ nil })
+
+    /// Asks `next` before every request what goes wrong with it.
+    func fail(_ next: @escaping @Sendable () -> Trouble?) { trouble.withLock { $0 = next } }
 
     var refusals: Int { kept.withLock { $0.refusals } }
 
@@ -36,8 +44,11 @@ private final class Account: HTTPTransport {
     }
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let trouble = trouble.withLock { $0 }()
+        if trouble == .offline { throw URLError(.notConnectedToInternet) }
         let url = request.url ?? URL(filePath: "/")
         let (status, body) = try answer(request, id: url.lastPathComponent, base: url.query() ?? "")
+        if trouble == .answerLost { throw URLError(.networkConnectionLost) }
         let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
         guard let response else { throw APIError.notHTTP }
         return (body, response)
@@ -67,42 +78,6 @@ private final class Account: HTTPTransport {
 @MainActor
 @Suite("Sync engine: one workout on two phones")
 struct SyncEngineWorkoutsTests {
-    @MainActor
-    struct Phone {
-        let container: ModelContainer
-        let engine: SyncEngine
-        let log: WorkoutLog
-
-        init() throws {
-            container = try TopsetStore.makeContainer(inMemory: true)
-            engine = SyncEngine(modelContainer: container)
-            log = WorkoutLog(context: container.mainContext)
-        }
-
-        var workout: Workout? {
-            (try? container.mainContext.fetch(FetchDescriptor<Workout>()))?.first
-        }
-
-        var queued: Int {
-            (try? container.mainContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? -1
-        }
-
-        /// The reps of each logged set, lift by lift.
-        var reps: [[Int]] {
-            workout?.orderedExercises.map { $0.orderedSets.filter(\.isLogged).compactMap(\.reps) }
-                .filter { !$0.isEmpty } ?? []
-        }
-
-        /// Logs the lift's next planned set, or one more when none is left.
-        func logSet(reps: Int, lift: Int = 0, at date: Date) throws {
-            let exercise = try #require(workout?.orderedExercises[lift])
-            if !exercise.orderedSets.contains(where: { !$0.isLogged }) { log.addSet(to: exercise) }
-            let set = try #require(exercise.orderedSets.first { !$0.isLogged })
-            log.update(set, loadLb: 185, reps: reps)
-            log.log(set, via: .row, restSeconds: 0, at: date)
-        }
-    }
-
     private let account = Account()
     private let athlete = AthleteID()
     private let start = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down) - 1800)

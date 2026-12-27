@@ -24,7 +24,7 @@ public struct ChangeRow: View {
             Image(systemName: symbol)
                 .font(.topsetFootnote.weight(.bold))
                 .foregroundStyle(style == .removed ? Palette.ink3 : Palette.accentText)
-                .frame(width: 20)
+                .frame(width: 20).inFixedShape()
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 if let from {

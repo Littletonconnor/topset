@@ -1,24 +1,42 @@
+/// What closing a sheet does, by its own button or a swipe.
+nonisolated private func closing(_ isPresented: Binding<Bool>, _ onDismiss: (() -> Void)? = nil) -> () -> Void {
+    {
+        isPresented.wrappedValue = false
+        onDismiss?()
+    }
+}
+nonisolated private func closing<Item>(_ item: Binding<Item?>, _ onDismiss: (() -> Void)? = nil) -> () -> Void {
+    {
+        item.wrappedValue = nil
+        onDismiss?()
+    }
+}
+
 extension View {
     nonisolated public func sheet<Content: View>(
         isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content
-    ) -> some View { Modified(self) }
+    ) -> some View {
+        Modified(self, .shows(closing(isPresented, onDismiss)) { isPresented.wrappedValue ? content() : nil })
+    }
     nonisolated public func sheet<Item: Identifiable, Content: View>(
         item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .shows(closing(item, onDismiss)) { item.wrappedValue.map { content($0) } }) }
     nonisolated public func fullScreenCover<Content: View>(
         isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content
-    ) -> some View { Modified(self) }
+    ) -> some View {
+        Modified(self, .shows(closing(isPresented, onDismiss)) { isPresented.wrappedValue ? content() : nil })
+    }
     nonisolated public func fullScreenCover<Item: Identifiable, Content: View>(
         item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .shows(closing(item, onDismiss)) { item.wrappedValue.map { content($0) } }) }
     nonisolated public func popover<Content: View>(
         isPresented: Binding<Bool>, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds), arrowEdge: Edge? = nil,
         @ViewBuilder content: @escaping () -> Content
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .shows(closing(isPresented)) { isPresented.wrappedValue ? content() : nil }) }
     nonisolated public func popover<Item: Identifiable, Content: View>(
         item: Binding<Item?>, attachmentAnchor: PopoverAttachmentAnchor = .rect(.bounds), arrowEdge: Edge? = nil,
         @ViewBuilder content: @escaping (Item) -> Content
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .shows(closing(item)) { item.wrappedValue.map { content($0) } }) }
     nonisolated public func presentationDetents(_ detents: Set<PresentationDetent>) -> some View { Modified(self) }
     nonisolated public func presentationDetents(
         _ detents: Set<PresentationDetent>, selection: Binding<PresentationDetent>
@@ -36,105 +54,107 @@ extension View {
     nonisolated public func presentationContentInteraction(_ behavior: PresentationContentInteraction) -> some View {
         Modified(self)
     }
-    nonisolated public func interactiveDismissDisabled(_ isDisabled: Bool = true) -> some View { Modified(self) }
+    nonisolated public func interactiveDismissDisabled(_ isDisabled: Bool = true) -> some View {
+        Modified(self, .holds(isDisabled))
+    }
     nonisolated public func confirmationDialog<A: View>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         @ViewBuilder actions: () -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions()])) }
     nonisolated public func confirmationDialog<A: View>(
         _ title: Text, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         @ViewBuilder actions: () -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [title, actions()])) }
     @_disfavoredOverload nonisolated public func confirmationDialog<A: View>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         @ViewBuilder actions: () -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions()])) }
     nonisolated public func confirmationDialog<A: View, M: View>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions(), message()])) }
     nonisolated public func confirmationDialog<A: View, M: View>(
         _ title: Text, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [title, actions(), message()])) }
     @_disfavoredOverload nonisolated public func confirmationDialog<A: View, M: View>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions(), message()])) }
     nonisolated public func confirmationDialog<A: View, T>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         presenting data: T?, @ViewBuilder actions: (T) -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0)] } ?? [])) }
     nonisolated public func confirmationDialog<A: View, T>(
         _ title: Text, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, presenting data: T?,
         @ViewBuilder actions: (T) -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [title, actions($0)] } ?? [])) }
     @_disfavoredOverload nonisolated public func confirmationDialog<A: View, T>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         presenting data: T?, @ViewBuilder actions: (T) -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0)] } ?? [])) }
     nonisolated public func confirmationDialog<A: View, M: View, T>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         presenting data: T?, @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0), message($0)] } ?? [])) }
     nonisolated public func confirmationDialog<A: View, M: View, T>(
         _ title: Text, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic, presenting data: T?,
         @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [title, actions($0), message($0)] } ?? [])) }
     @_disfavoredOverload nonisolated public func confirmationDialog<A: View, M: View, T>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, titleVisibility: Visibility = .automatic,
         presenting data: T?, @ViewBuilder actions: (T) -> A, @ViewBuilder message: (T) -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0), message($0)] } ?? [])) }
     nonisolated public func alert<A: View>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions()])) }
     nonisolated public func alert<A: View>(_ title: Text, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A)
         -> some View
-    { Modified(self) }
+    { Modified(self, .asks(isPresented, [title, actions()])) }
     @_disfavoredOverload nonisolated public func alert<A: View>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions()])) }
     nonisolated public func alert<A: View, M: View>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A,
         @ViewBuilder message: () -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions(), message()])) }
     nonisolated public func alert<A: View, M: View>(
         _ title: Text, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A, @ViewBuilder message: () -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [title, actions(), message()])) }
     @_disfavoredOverload nonisolated public func alert<A: View, M: View>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, @ViewBuilder actions: () -> A,
         @ViewBuilder message: () -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, [Text(title), actions(), message()])) }
     nonisolated public func alert<A: View, M: View, T>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, presenting data: T?, @ViewBuilder actions: (T) -> A,
         @ViewBuilder message: (T) -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0), message($0)] } ?? [])) }
     nonisolated public func alert<A: View, T>(
         _ title: LocalizedStringKey, isPresented: Binding<Bool>, presenting data: T?, @ViewBuilder actions: (T) -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0)] } ?? [])) }
     nonisolated public func alert<A: View, M: View, T>(
         _ title: Text, isPresented: Binding<Bool>, presenting data: T?, @ViewBuilder actions: (T) -> A,
         @ViewBuilder message: (T) -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [title, actions($0), message($0)] } ?? [])) }
     nonisolated public func alert<A: View, T>(
         _ title: Text, isPresented: Binding<Bool>, presenting data: T?, @ViewBuilder actions: (T) -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [title, actions($0)] } ?? [])) }
     @_disfavoredOverload nonisolated public func alert<A: View, M: View, T>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, presenting data: T?, @ViewBuilder actions: (T) -> A,
         @ViewBuilder message: (T) -> M
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0), message($0)] } ?? [])) }
     @_disfavoredOverload nonisolated public func alert<A: View, T>(
         _ title: some StringProtocol, isPresented: Binding<Bool>, presenting data: T?, @ViewBuilder actions: (T) -> A
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, .asks(isPresented, data.map { [Text(title), actions($0)] } ?? [])) }
     nonisolated public func contextMenu<MenuItems: View>(@ViewBuilder menuItems: () -> MenuItems) -> some View {
-        Modified(self)
+        Modified(self, with: [menuItems()])
     }
     nonisolated public func contextMenu<M: View, P: View>(
         @ViewBuilder menuItems: () -> M, @ViewBuilder preview: () -> P
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, with: [menuItems(), preview()]) }
     nonisolated public func swipeActions<T: View>(
         edge: HorizontalEdge = .trailing, allowsFullSwipe: Bool = true, @ViewBuilder content: () -> T
-    ) -> some View { Modified(self) }
+    ) -> some View { Modified(self, with: [content()]) }
     nonisolated public func swipeActionsContainer() -> some View { Modified(self) }
     nonisolated public func fileImporter(
         isPresented: Binding<Bool>, allowedContentTypes: [UTType],

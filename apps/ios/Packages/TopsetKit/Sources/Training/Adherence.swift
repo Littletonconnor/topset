@@ -64,7 +64,7 @@ public struct Adherence: Codable, Hashable, Sendable {
             let done = Int(roundHalfUp(logged.reduce(0) { $0 + Self.sessionSets($1) }))
             self.init(
                 sessionsDone: logged.count, sessionsPlanned: 0, setsDone: done, setsPlanned: 0, pct: nil,
-                display: "\(done) sets", missed: [])
+                display: done == 1 ? "1 set" : "\(done) sets", missed: [])
             return
         }
         let matched = Self.match(plan, logged.filter { $0.dayKey != nil }, weekFrom: weekFrom)
@@ -83,7 +83,7 @@ public struct Adherence: Codable, Hashable, Sendable {
             setsDone: whole,
             setsPlanned: setsPlanned,
             pct: pct,
-            display: pct.map { "\(whole) of \(setsPlanned) sets (\($0)%)" } ?? "\(whole) sets",
+            display: pct.map { "\(whole) of \(setsPlanned) sets (\($0)%)" } ?? (whole == 1 ? "1 set" : "\(whole) sets"),
             missed: due.filter { matched[$0] == nil }.map { plan[$0].name }
         )
     }

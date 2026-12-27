@@ -22,7 +22,7 @@ Run from the repo root. Node comes from `.nvmrc` and pnpm from
   the generated files, the Swift API types, client and tokens included.
 - `pnpm format`: oxfmt and swift-format over the whole repo (120 columns).
 - `pnpm lint:swift` and `pnpm swift:test`: SwiftLint, and the whole app compiled
-  and tested on Linux with stand-ins for Apple's frameworks (`apps/ios/StandIns/README.md`). Both use the `swift` Docker
+  and tested on Linux with stand-ins for Apple's frameworks, every screen opened and tapped (`apps/ios/StandIns/README.md`). Both use the `swift` Docker
   image named by `.swift-version`; `verify` runs them.
 - `pnpm db:reset --seed week3` and `pnpm dev`: local Postgres in Docker and
   the API on port 8787. API tests need that Postgres running.

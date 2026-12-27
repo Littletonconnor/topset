@@ -72,7 +72,7 @@ public struct MoreMenu<Content: View>: View {
                 VStack(spacing: Space.s1) {
                     Image(systemName: Self.systemImage)
                         .font(.body.weight(.semibold))
-                        .frame(width: 36, height: 36)
+                        .frame(width: 36, height: 36).inFixedShape()
                         .background(Palette.fillControl, in: .circle)
                     Text("Options").font(.topsetFootnote.weight(.semibold))
                 }

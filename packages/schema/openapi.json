@@ -7125,7 +7125,6 @@
             "type": "boolean"
           },
           "show_last_time": {
-            "default": true,
             "type": "boolean"
           },
           "keep_awake": {
@@ -7148,7 +7147,6 @@
             ]
           },
           "sounds": {
-            "default": true,
             "type": "boolean"
           },
           "notify": {
@@ -7158,7 +7156,6 @@
             "type": "boolean"
           },
           "units": {
-            "default": "lb",
             "$ref": "#/components/schemas/WeightUnit"
           }
         },
@@ -7171,14 +7168,11 @@
           "default_progression",
           "steps_lb",
           "suggest_warmups",
-          "show_last_time",
           "keep_awake",
           "appearance",
           "haptics",
-          "sounds",
           "notify",
-          "live_activity",
-          "units"
+          "live_activity"
         ],
         "additionalProperties": false
       },
@@ -9696,7 +9690,7 @@
           "position": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 2147483647
           },
           "type": {
             "default": "working",
@@ -9733,7 +9727,7 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 2147483647
           },
           "distance_m": {
             "type": [
@@ -9779,7 +9773,7 @@
             "default": 0,
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 2147483647
           }
         },
         "required": [
@@ -9878,7 +9872,7 @@
           "position": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 2147483647
           },
           "superset": {
             "type": [
@@ -10085,7 +10079,7 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 9007199254740991
+            "maximum": 2147483647
           },
           "status": {
             "type": "string",
@@ -10122,7 +10116,7 @@
             "default": 0,
             "type": "integer",
             "minimum": 0,
-            "maximum": 9007199254740991
+            "maximum": 2147483647
           },
           "source": {
             "type": "string",

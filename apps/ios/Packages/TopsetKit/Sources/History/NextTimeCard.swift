@@ -65,7 +65,9 @@ struct NextTimeCard: View {
         }
         guard let reps = reps(stats, opening: opening) else { return nil }
         let text = range(reps)
-        guard let load = opening?.loadLb ?? stats.nextLoadLb, load > 0 else { return "\(text) reps" }
+        guard let load = opening?.loadLb ?? stats.nextLoadLb, load > 0 else {
+            return text == "1" ? "1 rep" : "\(text) reps"
+        }
         return "\(loadText(load)) × \(text)"
     }
 
@@ -76,7 +78,10 @@ struct NextTimeCard: View {
         guard let reps = opening?.reps else { return (String(localized: "A light weight"), how) }
         let text = range(reps)
         guard let load = opening?.loadLb, load > 0 else {
-            return (String(localized: "\(text) reps"), String(localized: "Start light. \(how)"))
+            return (
+                text == "1" ? String(localized: "1 rep") : String(localized: "\(text) reps"),
+                String(localized: "Start light. \(how)")
+            )
         }
         return ("\(loadText(load)) × \(text)", opening?.because ?? "")
     }

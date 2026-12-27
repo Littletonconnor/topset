@@ -67,7 +67,7 @@ private struct DraftDayCard: View {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: Catalog.name(prescription.exerciseID))
                             .font(.topsetCallout).foregroundStyle(Palette.ink)
-                            .lineLimit(2)
+                            .maxLines(2)
                         ForEach(PlanText.weekLines(prescription), id: \.self) { line in
                             Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                         }

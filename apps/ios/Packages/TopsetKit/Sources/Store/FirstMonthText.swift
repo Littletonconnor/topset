@@ -18,7 +18,11 @@ public enum FirstMonthText {
         }
     }
 
-    private static func done(_ month: FirstMonth) -> String { String(localized: "\(month.workouts) workouts done") }
+    private static func done(_ month: FirstMonth) -> String { String(localized: "\(workouts(month)) done") }
+
+    private static func workouts(_ month: FirstMonth) -> String {
+        month.workouts == 1 ? String(localized: "1 workout") : String(localized: "\(month.workouts) workouts")
+    }
 
     /// "10 reps both times.", under the headline.
     public static func subhead(_ lift: FirstMonth.Lift) -> String {
@@ -83,10 +87,10 @@ public enum FirstMonthText {
     public static func subtitle(_ month: FirstMonth, today: String) -> String {
         guard month.span.isOffered(on: today) else {
             return String(
-                localized: "\(month.workouts) workouts, \(day(month.span.from)) to \(day(month.span.through))")
+                localized: "\(workouts(month)), \(day(month.span.from)) to \(day(month.span.through))")
         }
         let since = LocalDate.date(from: month.span.from)?.formatted(.dateTime.month(.wide).day()) ?? ""
-        return String(localized: "\(month.workouts) workouts since \(since)")
+        return String(localized: "\(workouts(month)) since \(since)")
     }
 
     private static func count(_ reps: Int) -> String {

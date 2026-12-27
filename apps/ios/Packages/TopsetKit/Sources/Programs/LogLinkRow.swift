@@ -19,7 +19,7 @@ struct LogLinkRow: View {
                 Image(systemName: symbol)
                     .font(.topsetSymbolRow)
                     .foregroundStyle(Palette.ink2)
-                    .frame(width: 36, height: 36)
+                    .frame(width: 36, height: 36).inFixedShape()
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 2) {

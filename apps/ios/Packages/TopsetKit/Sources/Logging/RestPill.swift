@@ -30,7 +30,7 @@ struct RestPill: View {
         .glassEffectID(RestDock.glassID, in: glass)
         .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, Space.s4)
-        .accessibilityLabel("Rest, \(seconds) seconds left")
+        .accessibilityLabel(seconds == 1 ? "Rest, 1 second left" : "Rest, \(seconds) seconds left")
         .accessibilityHint("Shows the rest bar")
     }
 }

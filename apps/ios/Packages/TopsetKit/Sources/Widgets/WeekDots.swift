@@ -32,7 +32,11 @@ struct WeekDots: View {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(Text(verbatim: "\(week.trained.filter(\.self).count) days trained this week"))
+        .accessibilityLabel(Text(verbatim: Self.spoken(week.trained.filter(\.self).count)))
+    }
+
+    private static func spoken(_ days: Int) -> String {
+        days == 1 ? "1 day trained this week" : "\(days) days trained this week"
     }
 
     @ViewBuilder private func dot(_ index: Int) -> some View {

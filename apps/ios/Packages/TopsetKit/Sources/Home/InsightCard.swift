@@ -54,7 +54,7 @@ struct InsightCard: View {
             Image(systemName: record.kind.systemImage)
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(Palette.onAccent)
-                .frame(width: 18, height: 18)
+                .frame(width: 18, height: 18).inFixedShape()
                 .background(record.kind.tint, in: .rect(cornerRadius: 5, style: .continuous))
                 .accessibilityHidden(true)
             Text(record.kind.title).foregroundStyle(record.kind.tint)
