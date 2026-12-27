@@ -11,17 +11,17 @@ import Training
 /// lifts and its one blue button, in view without scrolling. Before there is
 /// anything to start, Get set up stands above them. Under Today's card, three
 /// titled sections, always in this order: Waiting on you, everything that
-/// needs an answer; Your progress, this week's news and the numbers the lifter
-/// pinned, three rows with the rest behind See all; and Friends, last. A
+/// needs an answer; Friends; and Your progress, last, this week's news and the
+/// numbers the lifter pinned, three cards with the rest behind See all. A
 /// section with nothing to say isn't there, so Home is complete with no AI, no
-/// Health and no history. While a workout runs, the workout bar above the tabs
+/// friends, no Health and no history. While a workout runs, the workout bar above the tabs
 /// takes the place of Today's card.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
     /// Workouts back so far while a signed-in account's history restores; nil otherwise.
     let restoredSoFar: Int?
-    /// Friends, the last section. `AppFeature` builds it, since features never
+    /// Friends, above Your progress. `AppFeature` builds it, since features never
     /// import each other.
     let friends: () -> AnyView
     /// Hands Home's list what friends are waiting on the lifter for: a challenge to
@@ -166,8 +166,8 @@ public struct HomeScreen: View {
             waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
             if !starterLeads { starter }
             if built {
-                progress
                 friends()
+                progress
             }
         }
         .padding(.horizontal, Space.s4)
