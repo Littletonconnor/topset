@@ -25797,6 +25797,8 @@ extension Components {
             package var experience: Components.Schemas.Athlete.ExperiencePayload
             /// - Remark: Generated from `#/components/schemas/Athlete/goal`.
             package var goal: Components.Schemas.Goal
+            /// - Remark: Generated from `#/components/schemas/Athlete/basics_answered`.
+            package var basicsAnswered: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Athlete/goal_note`.
             package var goalNote: Swift.String?
             /// - Remark: Generated from `#/components/schemas/Athlete/schedule`.
@@ -25910,6 +25912,7 @@ extension Components {
             ///   - tz:
             ///   - experience:
             ///   - goal:
+            ///   - basicsAnswered:
             ///   - goalNote:
             ///   - schedule:
             ///   - constraints:
@@ -25930,6 +25933,7 @@ extension Components {
                 tz: Swift.String,
                 experience: Components.Schemas.Athlete.ExperiencePayload,
                 goal: Components.Schemas.Goal,
+                basicsAnswered: Swift.Bool,
                 goalNote: Swift.String? = nil,
                 schedule: Components.Schemas.Athlete.SchedulePayload,
                 constraints: [Components.Schemas.Constraint],
@@ -25950,6 +25954,7 @@ extension Components {
                 self.tz = tz
                 self.experience = experience
                 self.goal = goal
+                self.basicsAnswered = basicsAnswered
                 self.goalNote = goalNote
                 self.schedule = schedule
                 self.constraints = constraints
@@ -25971,6 +25976,7 @@ extension Components {
                 case tz
                 case experience
                 case goal
+                case basicsAnswered = "basics_answered"
                 case goalNote = "goal_note"
                 case schedule
                 case constraints
@@ -26029,6 +26035,10 @@ extension Components {
                     Components.Schemas.Goal.self,
                     forKey: .goal
                 )
+                self.basicsAnswered = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .basicsAnswered
+                )
                 self.goalNote = try container.decodeIfPresent(
                     Swift.String.self,
                     forKey: .goalNote
@@ -26070,6 +26080,7 @@ extension Components {
                     "tz",
                     "experience",
                     "goal",
+                    "basics_answered",
                     "goal_note",
                     "schedule",
                     "constraints",
@@ -26939,6 +26950,8 @@ extension Components {
             package var experience: Components.Schemas.AthleteProfile.ExperiencePayload
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/goal`.
             package var goal: Components.Schemas.Goal
+            /// - Remark: Generated from `#/components/schemas/AthleteProfile/basics_answered`.
+            package var basicsAnswered: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/goal_note`.
             package var goalNote: Swift.String?
             /// - Remark: Generated from `#/components/schemas/AthleteProfile/schedule`.
@@ -27044,6 +27057,7 @@ extension Components {
             ///   - tz:
             ///   - experience:
             ///   - goal:
+            ///   - basicsAnswered:
             ///   - goalNote:
             ///   - schedule:
             ///   - constraints:
@@ -27056,6 +27070,7 @@ extension Components {
                 tz: Swift.String,
                 experience: Components.Schemas.AthleteProfile.ExperiencePayload,
                 goal: Components.Schemas.Goal,
+                basicsAnswered: Swift.Bool? = nil,
                 goalNote: Swift.String? = nil,
                 schedule: Components.Schemas.AthleteProfile.SchedulePayload,
                 constraints: [Components.Schemas.Constraint],
@@ -27068,6 +27083,7 @@ extension Components {
                 self.tz = tz
                 self.experience = experience
                 self.goal = goal
+                self.basicsAnswered = basicsAnswered
                 self.goalNote = goalNote
                 self.schedule = schedule
                 self.constraints = constraints
@@ -27081,6 +27097,7 @@ extension Components {
                 case tz
                 case experience
                 case goal
+                case basicsAnswered = "basics_answered"
                 case goalNote = "goal_note"
                 case schedule
                 case constraints
@@ -27106,6 +27123,10 @@ extension Components {
                 self.goal = try container.decode(
                     Components.Schemas.Goal.self,
                     forKey: .goal
+                )
+                self.basicsAnswered = try container.decodeIfPresent(
+                    Swift.Bool.self,
+                    forKey: .basicsAnswered
                 )
                 self.goalNote = try container.decodeIfPresent(
                     Swift.String.self,
@@ -27140,6 +27161,7 @@ extension Components {
                     "tz",
                     "experience",
                     "goal",
+                    "basics_answered",
                     "goal_note",
                     "schedule",
                     "constraints",

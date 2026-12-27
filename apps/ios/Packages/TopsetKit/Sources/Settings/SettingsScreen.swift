@@ -162,7 +162,7 @@ public struct SettingsScreen: View {
         case .account:
             accountScreen(athlete)
         case .feedback: FeedbackScreen(version: version)
-        case .about: AboutScreen(athlete: athlete, version: version)
+        case .about: AboutScreen(version: version)
         }
     }
 

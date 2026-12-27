@@ -15,6 +15,8 @@ const GOAL_WORDS = { strength: "strength", muscle: "muscle", general: "general f
 const NO_NAME = "No name given: write to the lifter as you, never by a name.";
 const NO_DAYS =
   "No training days set: ask which days suit them, or use any_days so the program fits whichever days they train.";
+const NO_BASICS =
+  "Goal and experience not given yet; the values here are placeholders. Ask what they train for and how long they have lifted before planning.";
 const EXPERIENCE_WORDS = { new: "New lifter", intermediate: "Intermediate", advanced: "Advanced" } as const;
 
 /** "182 lb (Dec 14)", dated when it came from a weigh-in. */
@@ -40,10 +42,16 @@ export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.inpu
   const bodyweight = weighed?.value ?? athlete.bodyweight_lb;
   const days = athlete.schedule.days.length;
   const week = days === 0 ? "training days not set" : `${plural(days, "day")} a week`;
-  const headline =
-    `${EXPERIENCE_WORDS[athlete.experience]}, training for ${GOAL_WORDS[athlete.goal]}, ` +
-    `${week}, ${athlete.schedule.session_minutes} min.`;
-  const caveats = [...(isUnnamed(athlete) ? [NO_NAME] : []), ...(days === 0 ? [NO_DAYS] : []), ...setupCaveats(setup)];
+  const basics = athlete.basics_answered
+    ? `${EXPERIENCE_WORDS[athlete.experience]}, training for ${GOAL_WORDS[athlete.goal]}`
+    : "Goal and experience not given yet";
+  const headline = `${basics}, ${week}, ${athlete.schedule.session_minutes} min.`;
+  const caveats = [
+    ...(isUnnamed(athlete) ? [NO_NAME] : []),
+    ...(athlete.basics_answered ? [] : [NO_BASICS]),
+    ...(days === 0 ? [NO_DAYS] : []),
+    ...setupCaveats(setup),
+  ];
   return {
     ...envelope(context, { headline, caveats }),
     athlete: {

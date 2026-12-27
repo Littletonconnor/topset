@@ -50,7 +50,7 @@ struct SupabaseSignInRestoreTests {
         await signIn.restore(retryAfter: [])
         let athlete = try #require(Profile(context: sync.container.mainContext).current())
         #expect(athlete.id == "ath_4D3CQPMF2E9XD9PZ0X5RZMMPVC")
-        #expect(athlete.setupStep == nil)
+        #expect(athlete.basicsAnswered)
         #expect(athlete.email == "dana@example.com")
         #expect(athlete.gyms.map(\.name) == ["Garage"])
         #expect(sync.configuration != nil)

@@ -33,7 +33,8 @@ struct ProfileHeader: View {
                 }
                 Text(
                     verbatim: SettingsScreen.profileSummary(
-                        goal: athlete.goal, experience: athlete.experience, days: athlete.trainingDays.count)
+                        goal: athlete.basicsAnswered ? athlete.goal : nil,
+                        experience: athlete.basicsAnswered ? athlete.experience : nil, days: athlete.trainingDays.count)
                 )
                 .font(.topsetFootnote)
                 .foregroundStyle(plain ? Palette.ink2 : light.ink)

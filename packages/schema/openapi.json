@@ -6434,6 +6434,10 @@
           "goal": {
             "$ref": "#/components/schemas/Goal"
           },
+          "basics_answered": {
+            "default": true,
+            "type": "boolean"
+          },
           "goal_note": {
             "type": [
               "string",
@@ -6529,6 +6533,7 @@
           "tz",
           "experience",
           "goal",
+          "basics_answered",
           "goal_note",
           "schedule",
           "constraints",
@@ -7022,6 +7027,9 @@
           },
           "goal": {
             "$ref": "#/components/schemas/Goal"
+          },
+          "basics_answered": {
+            "type": "boolean"
           },
           "goal_note": {
             "type": [

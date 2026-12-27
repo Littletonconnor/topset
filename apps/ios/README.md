@@ -15,20 +15,21 @@ pnpm ios:run --seed week3
 
 This builds the app and opens it in the iPhone Simulator with a sample lifter. It needs no account, server or Apple developer membership. To work in Xcode, open `apps/ios/Topset.xcworkspace`.
 
-Leave out `--seed` to start from onboarding, or choose another lifter:
+Leave out `--seed` to start from Welcome, or choose another lifter:
 
-| Seed          | The lifter                                               |
-| ------------- | -------------------------------------------------------- |
-| `week3`       | Three weeks into a program, with an AI's draft to review |
-| `first-day`   | Setup just finished, nothing logged                      |
-| `mid-workout` | A workout in progress                                    |
-| `every-kind`  | A workout holding every kind of lift, nothing logged     |
-| `kilograms`   | `week3`, read in kilograms                               |
-| `layoff`      | Back after five weeks away                               |
-| `no-program`  | Three weeks logged without a program or an AI            |
-| `year`        | A year of training                                       |
-| `runner`      | Lifting, with 12 weeks of runs, walks and spin classes   |
-| `friends`     | `week3`, with friends and races                          |
+| Seed             | The lifter                                               |
+| ---------------- | -------------------------------------------------------- |
+| `week3`          | Three weeks into a program, with an AI's draft to review |
+| `just-signed-up` | A new account, nothing answered or logged                |
+| `first-day`      | A program that starts today, nothing logged              |
+| `mid-workout`    | A workout in progress                                    |
+| `every-kind`     | A workout holding every kind of lift, nothing logged     |
+| `kilograms`      | `week3`, read in kilograms                               |
+| `layoff`         | Back after five weeks away                               |
+| `no-program`     | Three weeks logged without a program or an AI            |
+| `year`           | A year of training                                       |
+| `runner`         | Lifting, with 12 weeks of runs, walks and spin classes   |
+| `friends`        | `week3`, with friends and races                          |
 
 The full list is in [`DemoSeed.swift`](Packages/TopsetKit/Sources/Store/DemoSeed.swift).
 

@@ -15,23 +15,19 @@ struct QuickStartTests {
         container = try TopsetStore.makeContainer(inMemory: true)
     }
 
-    private func lifter(setupDone: Bool) {
-        let athlete = Profile(context: container.mainContext).create(
-            name: "Sam", account: .none, goal: .strength,
-            experience: .intermediate)
-        if setupDone { athlete.setupStep = nil }
+    private func signUp() {
+        Profile(context: container.mainContext).create(
+            name: "Sam", account: .none, goal: .strength, experience: .intermediate)
     }
 
-    @Test("starts nothing until setup is done")
+    @Test("starts nothing until someone has signed up")
     func setup() {
-        #expect(QuickStart.start(in: container.mainContext) == nil)
-        lifter(setupDone: false)
         #expect(QuickStart.start(in: container.mainContext) == nil)
     }
 
     @Test("starts one workout, however often it's asked")
     func once() throws {
-        lifter(setupDone: true)
+        signUp()
         let first = try #require(QuickStart.start(in: container.mainContext))
         #expect(QuickStart.start(in: container.mainContext)?.id == first.id)
         #expect(WorkoutLog(context: container.mainContext).activeWorkout()?.id == first.id)

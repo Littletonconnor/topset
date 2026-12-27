@@ -52,6 +52,8 @@ struct SettingsScreenTests {
         #expect(
             SettingsScreen.profileSummary(goal: .general, experience: .advanced, days: 0)
                 == "General fitness · 3+ years")
+        #expect(
+            SettingsScreen.profileSummary(goal: nil, experience: nil, days: 0) == "Add your goal and experience")
     }
 
     @Test("the training row reads the rule and when RPE is asked")

@@ -19,7 +19,7 @@ final class ProgramFinder {
     /// The latest fit asked for: an earlier one that finishes later is dropped.
     @ObservationIgnored private var latest = 0
 
-    /// Whether to ask how many days: setup or Settings gave fewer than two, and
+    /// Whether to ask how many days: Settings gave fewer than two, and
     /// the answer doesn't set them.
     func needsDays(_ want: ReadyPrograms.Want, athlete: Athlete?) -> Bool {
         want != .lessTime && (athlete?.trainingDays.count ?? 0) < 2

@@ -116,6 +116,9 @@ extension ComponentGallery {
                 }
             }
             setupCard(
+                "Set your goal", "Your goal and experience set your reps and how fast weights go up",
+                .goal, .day)
+            setupCard(
                 "Lifted before?", "Export from Strong, Hevy, Fitbod or MacroFactor, then import it here", .oldWorkouts,
                 .day)
             setupCard("Practice logging a set", "One made-up bench workout", .practice(set: "135 × 10"), .dusk)

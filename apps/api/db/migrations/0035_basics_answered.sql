@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."athletes" ADD COLUMN "basics_answered" boolean DEFAULT true NOT NULL;

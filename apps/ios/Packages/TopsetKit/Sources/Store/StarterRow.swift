@@ -1,11 +1,12 @@
 import Foundation
 
-/// What Get set up on Today offers a new lifter, in place of asking it all
-/// during setup. Each leaves once it's done or hidden, and all but the friend
+/// What Get set up on Today offers a new lifter, as signing up asks none of it. Each leaves once it's done or hidden, and all but the friend
 /// once the lifter has trained a few times.
 public enum StarterRow: String, CaseIterable, Sendable {
     /// Send a friend the invite link.
     case friends
+    /// What they train for and how long they have lifted.
+    case about
     /// Bring workouts from another app.
     case history
     /// The guide's practice pages.
@@ -23,13 +24,16 @@ public enum StarterRow: String, CaseIterable, Sendable {
         var broughtIn: Bool
         /// Under a year of lifting, so there is no other app to bring workouts from.
         var isNew: Bool
+        /// They have said what they train for and how long they have lifted.
+        var basicsAnswered: Bool
         var hasFriends: Bool
         var hasAI: Bool
 
-        public init(logged: Int, broughtIn: Bool, isNew: Bool, hasFriends: Bool, hasAI: Bool) {
+        public init(logged: Int, broughtIn: Bool, isNew: Bool, basicsAnswered: Bool, hasFriends: Bool, hasAI: Bool) {
             self.logged = logged
             self.broughtIn = broughtIn
             self.isNew = isNew
+            self.basicsAnswered = basicsAnswered
             self.hasFriends = hasFriends
             self.hasAI = hasAI
         }
@@ -49,6 +53,7 @@ public enum StarterRow: String, CaseIterable, Sendable {
             guard !done.contains(row.rawValue) else { return false }
             return switch row {
             case .friends: !lifter.hasFriends
+            case .about: !isSettled && !lifter.basicsAnswered
             case .history: !isSettled && !lifter.isNew && !lifter.broughtIn
             case .practice: lifter.logged == 0
             case .gym: !isSettled

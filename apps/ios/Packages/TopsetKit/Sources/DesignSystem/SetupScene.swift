@@ -5,6 +5,8 @@ import SwiftUI
 /// its words only gains sky. It says nothing to VoiceOver: the words do.
 public struct SetupScene: View {
     public enum Kind: Equatable, Sendable {
+        /// A deadlift with "Strength" picked.
+        case goal
         /// Another app's export on its way into Topset.
         case oldWorkouts
         /// A bench press with its set to check off, "135 × 10".
@@ -36,11 +38,16 @@ public struct SetupScene: View {
 
     @ViewBuilder private var picture: some View {
         switch kind {
+        case .goal:
+            LiftScene("deadlift", light: light, across: 0.72, share: 0.6, tallest: Self.tallest)
+                .overlay(alignment: .bottomLeading) {
+                    checked(String(localized: "Strength")).padding(Space.s4)
+                }
         case .oldWorkouts:
             land.overlay { ExportHandOff() }
         case .practice(let set):
             LiftScene("barbell-bench-press", light: light, across: 0.62, share: 0.6, tallest: Self.tallest)
-                .overlay(alignment: .bottomLeading) { setToCheck(set).padding(Space.s4) }
+                .overlay(alignment: .bottomLeading) { checked(set).padding(Space.s4) }
         case .gym(let metric):
             land.overlay(alignment: .bottomTrailing) {
                 WeightBar(plates: [WeightPlate(metric ? 20 : 45, metric: metric)], leading: 8)
@@ -76,9 +83,10 @@ public struct SetupScene: View {
         }
     }
 
-    private func setToCheck(_ set: String) -> some View {
+    /// Words with a check beside them, on a slip.
+    private func checked(_ words: String) -> some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: set).font(.topsetTitle3).foregroundStyle(TrailLight.day.ink)
+            Text(verbatim: words).font(.topsetTitle3).foregroundStyle(TrailLight.day.ink)
             DoneCheck(size: 36)
         }
         .inFixedShape()

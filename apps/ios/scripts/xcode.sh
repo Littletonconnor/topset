@@ -26,7 +26,7 @@
 #                                  job log for `pnpm ios:shots`
 #   scripts/xcode.sh journey [Tests...]
 #                                  tap a new lifter's first day through, from
-#                                  About you to History, with no AI
+#                                  Welcome to History, with no AI
 #                                  (FirstWeekJourneyTests), open every ⋯
 #                                  menu (MenuPlacementTests), check Today's
 #                                  Start is in view (TodayStartTests) and
@@ -679,9 +679,9 @@ case "${1:-}" in
     # Debug builds open the screen named by -TopsetScreen (Store/ScreenTour).
     # Sign-in screens need an empty phone; the rest use the week3 lifter.
     # The workout goes last, because a running workout reopens on launch.
-    signed_out=(welcome signin-email signin-code signin-about)
+    signed_out=(welcome signin-email signin-code)
     seeded=(
-      setup-about_you setup-first_program health gym import connect
+      about-you health gym import connect
       home home-short programs programs-program review programs-build programs-ask programs-coach programs-find reports
       changelog history history-calendar history-day exercise
       you settings-profile settings-units settings-training settings-connections
@@ -714,7 +714,7 @@ case "${1:-}" in
     # App Review often tests it. Skipped with a note when this Xcode has no
     # such simulator.
     ipad=(
-      welcome setup-about_you health connect home programs programs-program review
+      welcome about-you health connect home programs programs-program review
       history history-day exercise you settings-connections workout workout-keypad
     )
     extra_pass() {

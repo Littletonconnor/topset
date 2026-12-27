@@ -4,8 +4,8 @@ import SwiftData
 import Training
 import os
 
-/// The lifter's own record, their preferences and gyms: made at the end of
-/// onboarding's required questions on sensible defaults, then edited from Settings. Every write saves at once.
+/// The lifter's own record, their preferences and gyms: made as they sign up,
+/// on sensible defaults, then edited from Today and Settings. Every write saves at once.
 @MainActor
 public struct Profile {
     let context: ModelContext
@@ -24,16 +24,13 @@ public struct Profile {
         return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
-    /// Makes the lifter's record from sign-in and the two required answers.
+    /// Makes the lifter's record from sign-in alone; `answer` adds what they
+    /// train for and how long they have lifted. A lifter already here stays as they are.
     @discardableResult
-    public func create(name: String, account: Account, goal: Goal, experience: Experience) -> Athlete {
-        if let existing = current() {
-            existing.goal = goal
-            existing.experience = experience
-            if !name.isEmpty { existing.displayName = name }
-            save()
-            return existing
-        }
+    public func create(
+        name: String, account: Account, goal: Goal? = nil, experience: Experience? = nil
+    ) -> Athlete {
+        if let existing = current() { return existing }
         let athlete = Athlete(
             id: account.athleteID ?? AthleteID(),
             displayName: String(name.trimmingCharacters(in: .whitespaces).prefix(40)),
@@ -70,19 +67,16 @@ public struct Profile {
         return made
     }
 
-    // MARK: Setup
+    // MARK: The basics
 
-    /// Moves onboarding past a step.
-    /// After the last step, setup is finished and the tabs open.
-    public func finish(_ step: SetupStep, for athlete: Athlete) {
-        athlete.setupStep = step.next
+    /// What the lifter trains for and how long they have lifted: from About
+    /// you on Today, or the first time a program is found for them.
+    public func answer(goal: Goal, experience: Experience, for athlete: Athlete) {
+        athlete.goal = goal
+        athlete.experience = experience
+        athlete.basicsAnswered = true
         save()
-    }
-
-    /// Show the welcome again: setup reopens on its two questions. Nothing is deleted.
-    public func replaySetup(for athlete: Athlete) {
-        athlete.setupStep = .aboutYou
-        save()
+        Diagnostics.note("basics answered", area: "onboarding")
     }
 
     // MARK: Gyms

@@ -4,7 +4,7 @@ import SwiftData
 import Training
 
 /// The lifter on this phone: who they are and how the app should behave for
-/// them. One row; it exists once onboarding's two required answers are in.
+/// them. One row; it exists once they have signed in, or started without an account.
 /// Sent to PUT /v1/me so their AI reads the same week, goal and limits.
 /// Stored fields are generated from `AthleteProfile` in packages/schema/src/athlete.ts.
 extension Athlete {
@@ -15,25 +15,26 @@ extension Athlete {
         case device
     }
 
-    /// A new lifter with their first program still to pick, under the server's id for their
+    /// A new lifter, under the server's id for their
     /// account, or a new "ath_" ULID made on the phone when there is none.
+    /// Signing up asks neither goal nor experience; both hold defaults until they answer.
     public convenience init(
         id: AthleteID = AthleteID(),
         displayName: String,
         email: String?,
         appleUserID: String?,
         signIn: SignIn,
-        goal: Goal,
-        experience: Experience
+        goal: Goal? = nil,
+        experience: Experience? = nil
     ) {
         self.init(id: id.rawValue)
         self.displayName = displayName
         self.email = email
         self.appleUserID = appleUserID
         signInRaw = signIn.rawValue
-        goalRaw = goal.rawValue
-        experienceRaw = experience.rawValue
-        setupStepRaw = SetupStep.firstProgram.rawValue
+        basicsAnswered = goal != nil && experience != nil
+        if let goal { goalRaw = goal.rawValue }
+        if let experience { experienceRaw = experience.rawValue }
     }
 
     public var signIn: SignIn { SignIn(rawValue: signInRaw) ?? .email }
@@ -88,13 +89,6 @@ extension Athlete {
     public func pin(_ note: String?, to exerciseID: String) {
         let text = note?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         exerciseNotes[exerciseID] = text.isEmpty ? nil : String(text.prefix(280))
-    }
-
-    /// The onboarding step to reopen on, or nil once setup is finished. A
-    /// step an older version asked reopens on the first program.
-    public var setupStep: SetupStep? {
-        get { setupStepRaw.map { SetupStep(rawValue: $0) ?? .firstProgram } }
-        set { setupStepRaw = newValue?.rawValue }
     }
 
     /// The gym suggested weights snap to: the default, else the first.

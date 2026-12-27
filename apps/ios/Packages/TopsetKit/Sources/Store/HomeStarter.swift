@@ -31,7 +31,7 @@ public enum HomeStarter {
         public init() {}
     }
 
-    /// Fewer than 12 workouts is a beginner; said advanced in setup and at least 36 is advanced.
+    /// Fewer than 12 workouts is a beginner; a lifter who said advanced with at least 36 is advanced.
     public static func stage(experience: Experience, workouts: Int) -> Stage {
         if experience == .new || workouts < 12 { return .beginner }
         return experience == .advanced && workouts >= 36 ? .advanced : .building

@@ -9,7 +9,7 @@ import Training
 extension NewProgramSheet {
     var shelves: some View {
         ReadyLibraryScreen(
-            input: ReadyProgram.Input(athlete: athletes.first), shownID: finder.ready?.program.id, onPick: change)
+            input: ReadyProgram.Input(athlete: athletes.first), shownID: finder.ready?.program.id, onPick: pick)
     }
 
     @ViewBuilder
@@ -28,13 +28,41 @@ extension NewProgramSheet {
         }
     }
 
-    /// The first question answered. The second waits only when the lifter's
-    /// days aren't known and the program doesn't set them.
+    /// The first question answered. How long they have lifted comes next, once
+    /// ever; where and how many days only when the lifter's days aren't known
+    /// and the program doesn't set them.
     func answer(_ want: ReadyPrograms.Want) {
-        if finder.needsDays(want, athlete: athletes.first) {
+        if athletes.first?.basicsAnswered == false {
+            path.append(.experience(.want(want)))
+        } else if finder.needsDays(want, athlete: athletes.first) {
             path.append(.whereAndHowOften(want))
         } else {
             find(want)
+        }
+    }
+
+    /// A program tapped on a shelf, after how long they have lifted when that isn't known.
+    func pick(_ program: ReadyPrograms.Program) {
+        if athletes.first?.basicsAnswered == false {
+            path.append(.experience(.program(program.id)))
+        } else {
+            change(to: program)
+        }
+    }
+
+    /// How long they have lifted, answered: with what they picked, that is all
+    /// About you asks, so Today stops asking.
+    func answer(_ experience: Experience, to asked: Asked) {
+        let program: ReadyPrograms.Program? =
+            switch asked {
+            case .want(let want): ReadyProgram.asked(want)
+            case .program(let id): ReadyProgram.all.first { $0.id == id }
+            }
+        guard let program, let athlete = athletes.first else { return }
+        Profile(context: context).answer(goal: program.goal, experience: experience, for: athlete)
+        switch asked {
+        case .want(let want): answer(want)
+        case .program: change(to: program)
         }
     }
 
@@ -54,7 +82,7 @@ extension NewProgramSheet {
             // Back may have been tapped while it was fitted.
             if path.last == .readyLibrary {
                 path.removeLast()
-            } else if start == .readyMade, path.isEmpty {
+            } else if start == .readyMade, path.isEmpty || path == [.experience(.program(program.id))] {
                 path.append(.ready)
             }
         }

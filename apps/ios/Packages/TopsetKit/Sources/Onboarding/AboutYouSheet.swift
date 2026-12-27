@@ -1,20 +1,36 @@
 import DesignSystem
+import Store
+import SwiftData
 import SwiftUI
 import Training
 
-/// Onboarding's two required questions, both in view above Continue: what they
-/// train for and how long they have lifted. Together they set starting rep
-/// ranges and how fast weights go up. The optional name comes last.
-struct AboutYouScreen: View {
-    let onContinue: (AboutYouForm) -> Void
+/// About you, from Get set up on Today: what the lifter trains for and how
+/// long they have lifted, both in view above Save. Together they set starting
+/// rep ranges and how fast weights go up. The optional name comes last.
+public struct AboutYouSheet: View {
+    private let athlete: Athlete
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
     @State private var form: AboutYouForm
 
-    init(form: AboutYouForm, onContinue: @escaping (AboutYouForm) -> Void) {
-        self.onContinue = onContinue
-        _form = State(initialValue: form)
+    public init(athlete: Athlete) {
+        self.athlete = athlete
+        _form = State(initialValue: AboutYouForm(athlete))
     }
 
-    var body: some View {
+    public var body: some View {
+        NavigationStack {
+            page
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { dismiss() }
+                    }
+                }
+        }
+    }
+
+    private var page: some View {
         Form {
             SetupTitle(
                 title: Text("About you"),
@@ -57,10 +73,13 @@ struct AboutYouScreen: View {
         .background(Palette.bg)
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton("Continue") { onContinue(form) }
-                .disabled(!form.canContinue)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
+            PrimaryButton("Save") {
+                form.save(to: athlete, in: Profile(context: context))
+                dismiss()
+            }
+            .disabled(!form.canSave)
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
         }
         .cue(.selection, trigger: form.goal)
         .cue(.selection, trigger: form.experience)
@@ -68,7 +87,8 @@ struct AboutYouScreen: View {
 }
 
 #Preview {
-    NavigationStack {
-        AboutYouScreen(form: AboutYouForm(name: "Connor")) { _ in }
+    Color.clear.sheet(isPresented: .constant(true)) {
+        AboutYouSheet(athlete: Athlete(displayName: "Sam", email: nil, appleUserID: nil, signIn: .device))
     }
+    .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
 }

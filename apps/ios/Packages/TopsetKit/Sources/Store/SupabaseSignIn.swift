@@ -87,10 +87,10 @@ public final class SupabaseSignIn: SignInService {
     }
 
     /// Keeps the session, then reads what the account already holds. A
-    /// returning lifter comes back with their profile, settings and gyms, so
-    /// setup is skipped; their workouts follow. When the account can't be
-    /// read, the session is dropped and sign-in fails, rather than setup
-    /// running again and replacing the profile on the server.
+    /// returning lifter comes back with their profile, settings and gyms,
+    /// and their workouts follow. When the account can't be
+    /// read, the session is dropped and sign-in fails, rather than a new
+    /// profile replacing the one on the server.
     private func keep(_ session: AuthSession, via method: Athlete.SignIn) async throws(SignInError) {
         guard let id = AthleteID(accountID: session.userID) else { throw .failed }
         await signingOut?.value

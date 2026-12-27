@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Nothing running or starting: two questions lead to a program, and a workout
+/// Nothing running or starting: a few questions lead to a program, and a workout
 /// can start without one. The other ways to a program are in the + menu. At
 /// the largest text sizes the picture goes, so both buttons fit.
 struct EmptyProgramCard: View {
@@ -18,7 +18,7 @@ struct EmptyProgramCard: View {
             VStack(alignment: .leading, spacing: Space.s3) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Get a program that fits").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                    Text("Two questions, then every lift, set and rep.")
+                    Text("A few questions, then every lift, set and rep.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .fixedSize(horizontal: false, vertical: true)

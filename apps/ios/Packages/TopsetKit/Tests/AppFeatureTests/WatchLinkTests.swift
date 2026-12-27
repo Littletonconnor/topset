@@ -19,7 +19,7 @@ struct WatchLinkTests {
         container = try TopsetStore.makeContainer(inMemory: true)
         Profile(context: container.mainContext).create(
             name: "Sam", account: .none, goal: .strength, experience: .new
-        ).setupStep = nil
+        )
     }
 
     private func link() throws -> WatchLink {

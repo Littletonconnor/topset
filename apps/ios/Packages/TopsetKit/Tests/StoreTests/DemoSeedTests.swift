@@ -28,11 +28,11 @@ struct DemoSeedTests {
         try context.fetch(FetchDescriptor<Workout>())
     }
 
-    @Test("every scenario leaves a lifter with setup done", arguments: DemoSeed.Scenario.allCases)
+    @Test("every scenario leaves a lifter on the phone", arguments: DemoSeed.Scenario.allCases)
     func everyScenarioSetsUpALifter(_ scenario: DemoSeed.Scenario) throws {
         seed(scenario)
         let athlete = try #require(Profile(context: context).current())
-        #expect(athlete.setupStep == nil)
+        #expect(athlete.basicsAnswered == (scenario != .justSignedUp))
     }
 
     @Test("a name that isn't a scenario leaves the phone empty")

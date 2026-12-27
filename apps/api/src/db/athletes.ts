@@ -1,5 +1,5 @@
 // The lifter. One row per account; every other table's athlete_id points here.
-import { check, doublePrecision, integer, jsonb, text, uuid } from "drizzle-orm/pg-core";
+import { boolean, check, doublePrecision, integer, jsonb, text, uuid } from "drizzle-orm/pg-core";
 import type { Constraint, ExerciseNote } from "@topset/schema/athlete.ts";
 import { sql } from "drizzle-orm";
 import type { Weekday } from "@topset/schema/primitives.ts";
@@ -19,6 +19,8 @@ export const athletes = topset
       tz: text("tz").notNull(),
       experience: text("experience", { enum: ["new", "intermediate", "advanced"] }).notNull(),
       goal: text("goal", { enum: ["strength", "muscle", "general"] }).notNull(),
+      /** False while experience and goal are defaults the lifter hasn't answered. */
+      basicsAnswered: boolean("basics_answered").notNull().default(true),
       goalNote: text("goal_note"),
       schedule: jsonb("schedule").$type<{ days: Weekday[]; session_minutes: number }>().notNull(),
       constraints: jsonb("constraints").$type<Constraint[]>().notNull().default([]),

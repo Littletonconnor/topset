@@ -4,7 +4,7 @@ import Training
 
 /// Profile › Goal: what they train for, one of three. Picking one goes back.
 struct GoalScreen: View {
-    @Binding var goal: Goal
+    @Binding var goal: Goal?
 
     @Environment(\.dismiss) private var dismiss
 

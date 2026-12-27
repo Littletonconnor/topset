@@ -30,13 +30,12 @@ enum Tour {
         Start(name: "welcome", screen: nil, seeded: false),
         Start(name: "signin-email", screen: "signin-email", seeded: false),
         Start(name: "signin-code", screen: "signin-code", seeded: false),
-        Start(name: "signin-about", screen: "signin-about", seeded: false),
     ]
 
-    /// Setup's two pages, then what Topset asks later in their place.
-    static let setup =
-        ["about_you", "first_program"].map { Start(name: "setup-\($0)", screen: "setup-\($0)") }
-        + ["health", "gym", "import", "connect"].map { (page: String) in Start(name: "setup-\(page)", screen: page) }
+    /// What Topset asks once it helps, as signing up asks nothing.
+    static let setup = ["about-you", "health", "gym", "import", "connect"].map { (page: String) in
+        Start(name: "setup-\(page)", screen: page)
+    }
 
     /// The Today tab.
     static let today = [Start(name: "home", screen: "home")]
@@ -59,6 +58,7 @@ enum Tour {
     /// AI, a workout under way, back after a layoff, kilograms, a year in, and a runner. The no-AI states
     /// come first and get their taps too.
     static let states = [
+        Start(name: "home-just-signed-up", screen: "home", seed: "just-signed-up"),
         Start(name: "home-no-program", screen: "home", seed: "no-program"),
         Start(name: "home-first-day", screen: "home", seed: "first-day"),
         Start(name: "programs-no-program", screen: "programs", seed: "no-program"),
@@ -188,7 +188,7 @@ enum Tour {
             [
                 "welcome", "signin-code", "programs-program", "programs-build", "review", "programs-week", "changelog",
                 "history-calendar", "history-day", "exercise", "settings-profile", "settings-connections",
-                "settings-appearance", "settings-data", "setup-about_you", "setup-health", "setup-first_program",
+                "settings-appearance", "settings-data", "setup-about-you", "setup-health",
                 "program-day", "program-edit", "programs-all", "you-body",
             ].contains($0.name)
         }.map { start in

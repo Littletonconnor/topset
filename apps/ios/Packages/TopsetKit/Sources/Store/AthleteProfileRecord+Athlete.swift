@@ -4,7 +4,7 @@ import Training
 
 extension AthleteProfileRecord {
     /// What PUT /v1/me sends for the lifter on this phone. The contract needs a
-    /// name and a session length, which setup lets the lifter skip, so those
+    /// name and a session length, which signing up doesn't ask, so those
     /// fall back to "Lifter" and an hour.
     init(athlete: Athlete) {
         let name = athlete.displayName.trimmingCharacters(in: .whitespaces)
@@ -13,6 +13,7 @@ extension AthleteProfileRecord {
             tz: athlete.tz,
             experience: athlete.experience.rawValue,
             goal: athlete.goal.rawValue,
+            basicsAnswered: athlete.basicsAnswered,
             goalNote: athlete.goalNote.flatMap { $0.isEmpty ? nil : String($0.prefix(280)) },
             schedule: Schedule(
                 days: athlete.trainingDays.map(\.rawValue),

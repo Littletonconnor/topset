@@ -18,10 +18,9 @@ public struct ReturningLifter: Sendable {
 }
 
 /// Signing in to an account that already has a profile: the lifter, their
-/// settings and gyms come back from the server, and setup is skipped.
+/// settings and gyms come back from the server.
 extension Profile {
-    /// Writes a returning lifter onto the phone with setup finished, so the
-    /// tabs open. A signed-in lifter already on this phone stays as they are.
+    /// Writes a returning lifter onto the phone, so the tabs open. A signed-in lifter already on this phone stays as they are.
     /// One who started without an account takes the account's profile,
     /// settings and gyms in place of this phone's, and keeps every workout.
     /// What came from the server isn't sent back; a setting or gym it lacked
@@ -43,7 +42,6 @@ extension Profile {
         athlete.email = account.email
         athlete.appleUserID = account.appleUserID
         athlete.signInRaw = signIn.rawValue
-        athlete.setupStep = nil
         if let settings = restored.settings {
             athlete.preferences = Preferences(restoring: settings)
         }
@@ -68,6 +66,7 @@ extension Athlete {
         tz = record.tz
         experienceRaw = record.experience
         goalRaw = record.goal
+        basicsAnswered = record.basicsAnswered
         goalNote = record.goalNote
         trainingDaysRaw = record.schedule.days
         sessionMinutes = record.schedule.sessionMinutes

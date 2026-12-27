@@ -6,14 +6,16 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// New program: answer two questions and get a ready-made one, build
+/// New program: answer a few questions and get a ready-made one, build
 /// it yourself in three steps (basics, your week, review), copy one you've had
 /// into the same steps, or ask your AI. It starts at the last step; closed before
 /// that, it is kept for later (`KeptPlan`).
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
     enum Step: Hashable {
-        /// Find my program's second question, when Topset doesn't know the days.
+        /// How long they have lifted, the first time a program is found for them.
+        case experience(Asked)
+        /// Find my program's next question, when Topset doesn't know the days.
         case whereAndHowOften(ReadyPrograms.Want)
         /// The ready-made program the answers lead to, one of its days, and the rest of the library.
         case ready
@@ -25,6 +27,13 @@ struct NewProgramSheet: View {
         case week
         case day(String)
         case review
+    }
+
+    /// What was tapped before the question about experience, to go on with once it's answered.
+    enum Asked: Hashable {
+        case want(ReadyPrograms.Want)
+        /// A ready-made program on a shelf, by id.
+        case program(String)
     }
 
     let start: ProgramStart
@@ -95,14 +104,16 @@ struct NewProgramSheet: View {
 
     @ViewBuilder
     private func destination(_ step: Step, draft: PlanDraft?) -> some View {
-        if case .whereAndHowOften(let want) = step {
+        if case .experience(let asked) = step {
+            ExperienceScreen { answer($0, to: asked) }
+        } else if case .whereAndHowOften(let want) = step {
             WhereAndHowOftenScreen(want: want, place: TrainingPlace(athletes.first)) { count, place in
                 if let athlete = athletes.first { place.save(for: athlete, in: Profile(context: context)) }
                 find(want, days: count)
             }
         } else if let draft {
             switch step {
-            case .whereAndHowOften: EmptyView()
+            case .experience, .whereAndHowOften: EmptyView()
             case .ready: readyScreen(draft)
             case .readyDay(let key):
                 if let input = finder.fitted { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
@@ -170,7 +181,9 @@ struct NewProgramSheet: View {
             draft = blank
         }
     }
+}
 
+extension NewProgramSheet {
     private func copy(_ program: Program) {
         draft = PlanDraft.copy(
             of: program, experience: athletes.first?.experience ?? .intermediate, startingLoad: startingLoad)

@@ -2,28 +2,32 @@ import Foundation
 import Store
 import Training
 
-/// The two required answers and the optional name. Nothing is preselected for a
-/// new lifter: they pick both before Continue enables.
+/// What About you asks: the goal and the experience, with the optional name.
+/// Nothing is preselected until the lifter has answered: they pick both before Save enables.
 struct AboutYouForm: Equatable {
     var name: String
     var goal: Goal?
     var experience: Experience?
 
-    init(name: String = "") {
-        self.name = name
-    }
-
-    /// The answers already given, for the welcome again.
+    @MainActor
     init(_ athlete: Athlete) {
         name = athlete.displayName
-        goal = athlete.goal
-        experience = athlete.experience
+        goal = athlete.basicsAnswered ? athlete.goal : nil
+        experience = athlete.basicsAnswered ? athlete.experience : nil
     }
 
-    var canContinue: Bool { goal != nil && experience != nil }
+    var canSave: Bool { goal != nil && experience != nil }
 
     /// The name as saved: trimmed, at most 40 characters.
     var savedName: String {
         String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+    }
+
+    /// Writes the answers to the lifter's profile, once there are both.
+    @MainActor
+    func save(to athlete: Athlete, in profile: Profile) {
+        guard let goal, let experience else { return }
+        athlete.displayName = savedName
+        profile.answer(goal: goal, experience: experience, for: athlete)
     }
 }

@@ -4,7 +4,7 @@ import SwiftUI
 import Training
 
 /// Focus and length: muscles to bring up and how long the block runs, for a
-/// lifter who wants more say than the two questions give. No AI needed.
+/// lifter who wants more say than the questions give. No AI needed.
 struct ReadyAdjustScreen: View {
     @Binding var block: BlockChoices
     let choices: [BlockChoices.Focus]

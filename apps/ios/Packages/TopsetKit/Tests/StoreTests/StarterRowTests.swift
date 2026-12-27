@@ -8,12 +8,13 @@ import Testing
 struct StarterRowTests {
     /// The cards for a lifter with a few years behind them on their first day here, but for `change`.
     private func shown(_ done: String = "", _ change: (inout StarterRow.Lifter) -> Void = { _ in }) -> [StarterRow] {
-        var lifter = StarterRow.Lifter(logged: 0, broughtIn: false, isNew: false, hasFriends: false, hasAI: false)
+        var lifter = StarterRow.Lifter(
+            logged: 0, broughtIn: false, isNew: false, basicsAnswered: true, hasFriends: false, hasAI: false)
         change(&lifter)
         return StarterRow.shown(done: done, lifter: lifter)
     }
 
-    @Test("before the first workout it offers everything setup no longer asks, a friend first")
+    @Test("before the first workout it offers everything signing up doesn't ask, a friend first")
     func everything() {
         #expect(shown() == [.friends, .history, .practice, .gym, .ai])
     }
@@ -21,6 +22,19 @@ struct StarterRowTests {
     @Test("someone in their first year has no other app to bring workouts from")
     func newLifter() {
         #expect(shown("", { $0.isNew = true }) == [.friends, .practice, .gym, .ai])
+    }
+
+    @Test("what they train for comes right after a friend, until they have said or settled in")
+    func about() {
+        #expect(shown("", { $0.basicsAnswered = false }) == [.friends, .about, .history, .practice, .gym, .ai])
+        #expect(
+            !shown(
+                "",
+                {
+                    $0.basicsAnswered = false
+                    $0.logged = 4
+                }
+            ).contains(.about))
     }
 
     @Test("each leaves once it is done")
