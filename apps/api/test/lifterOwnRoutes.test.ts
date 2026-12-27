@@ -1,6 +1,7 @@
 // What a lifter adds that Topset doesn't list, through the phone's routes: a
 // workout with their own exercise is measured by how that exercise is tracked,
 // and their gym keeps equipment in their own words.
+import { randomUUID } from "node:crypto";
 import type { GymSpec } from "@topset/schema/athlete.ts";
 import { Gym } from "@topset/schema/athlete.ts";
 import { GymID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
@@ -13,11 +14,14 @@ import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { newId } from "../src/services/ids.ts";
 import { getSetup } from "../src/services/setup.ts";
+import type { Logger } from "../src/log.ts";
+import { supabaseVerifier } from "../src/services/supabaseTokens.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 import { customExercise } from "./programUploads.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
+import { ISSUER, fakeIssuer } from "./supabaseIssuer.ts";
 
 let database: TestDatabase;
 let served: Served;
@@ -61,17 +65,44 @@ it("a timed exercise of the lifter's own keeps its seconds as time", async () =>
   expect(saved.exercises[0]?.sets[0]).toMatchObject({ duration_s: 45, reps: null });
 });
 
-it("a gym keeps the lifter's own equipment when an old phone leaves it out, and an AI reads it", async () => {
-  const spec: GymSpec = {
-    id: newId("gym", GymID),
-    name: "Barn",
-    is_default: true,
-    bar_lb: 45,
-    plates_lb: [45, 25],
-    dumbbells: { min_lb: 5, max_lb: 50, step_lb: 5 },
-    machine_step_lb: 5,
-    equipment: ["barbell"],
+const barn = (): GymSpec => ({
+  id: newId("gym", GymID),
+  name: "Barn",
+  is_default: true,
+  bar_lb: 45,
+  plates_lb: [45, 25],
+  dumbbells: { min_lb: 5, max_lb: 50, step_lb: 5 },
+  machine_step_lb: 5,
+  equipment: ["barbell"],
+});
+
+it("a gym that arrives before its lifter's profile is asked for again, without an error report", async () => {
+  // A real sign-in: the dev token only knows lifters who have a profile.
+  const issuer = await fakeIssuer();
+  const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+  const lines: { level: string; msg: string }[] = [];
+  const logger: Logger = {
+    log: (level, msg) => {
+      lines.push({ level, msg });
+    },
   };
+  const live = await serveApp(database.deps, logger, { signIn: { mode: "supabase", verify } });
+  const token = await issuer.sign({ sub: randomUUID() });
+  const spec = barn();
+  const reply = await fetch(`${live.url}/v1/gyms/${spec.id}`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(spec),
+  });
+  await live.close();
+  expect(reply.status).toBe(503);
+  expect(await reply.json()).toMatchObject({ error: "profile_missing" });
+  expect(lines).toContainEqual({ level: "warn", msg: "write before profile" });
+  expect(lines.filter(({ level }) => level === "error")).toEqual([]);
+});
+
+it("a gym keeps the lifter's own equipment when an old phone leaves it out, and an AI reads it", async () => {
+  const spec = barn();
   const named = { ...spec, own_equipment: ["Tractor pull rig"] };
   expect((await call("PUT", `/v1/gyms/${spec.id}`, named)).status).toBe(204);
   expect((await call("PUT", `/v1/gyms/${spec.id}`, spec)).status).toBe(204);

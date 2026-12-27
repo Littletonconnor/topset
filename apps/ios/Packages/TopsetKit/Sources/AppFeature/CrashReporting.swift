@@ -107,6 +107,10 @@ enum CrashReporting {
         return event
     }
 
+    /// Taps must answer within a frame, so a main thread blocked for a
+    /// second is already a bug worth a report; the SDK's default waits two.
+    nonisolated static let hangSeconds: TimeInterval = 1
+
     /// The settings reporting starts with, or nil when there is no key.
     static func options(dsn: String, environment: String = environment) -> Options? {
         guard !dsn.isEmpty else { return nil }
@@ -135,9 +139,7 @@ enum CrashReporting {
         // On by default; named here because they are why reporting exists.
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
-        // Taps must answer within a frame, so a main thread blocked for a
-        // second is already a bug worth a report; the default waits two.
-        options.appHangTimeoutInterval = 1
+        options.appHangTimeoutInterval = hangSeconds
         options.enableWatchdogTerminationTracking = true
         // The SDK calls this off the main thread.
         options.beforeSend = { @Sendable event in CrashReporting.isSent(event) ? event : nil }

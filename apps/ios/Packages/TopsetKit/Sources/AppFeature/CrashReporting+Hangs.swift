@@ -16,7 +16,19 @@ extension CrashReporting {
     nonisolated static func isSent(_ event: Event, firstOpen: FirstOpen = firstOpen) -> Bool {
         guard event.exceptions?.first?.mechanism?.type == "AppHang" else { return true }
         if let happened = event.timestamp, happened < firstOpen.launchedAt { return !wasUnseen(event) }
-        return firstOpen.hasOpened
+        guard let openedAt = firstOpen.openedAt else { return false }
+        return !beganUnseen(event, openedAt: openedAt)
+    }
+
+    /// Whether a hang was already being counted when a launch nobody saw first came on screen. iOS holds such an app
+    /// still until it is opened, and the SDK counts the frames missed since as a hang. A lifter can only have waited
+    /// from the opening on, which is under the second a hang takes to be one.
+    nonisolated private static func beganUnseen(_ event: Event, openedAt: Date) -> Bool {
+        let steps = (event.breadcrumbs ?? []).compactMap(\.message)
+        guard let happened = event.timestamp, let opened = steps.firstIndex(of: "app brought on screen"),
+            steps[..<opened].contains("app backgrounded")
+        else { return false }
+        return happened < openedAt.addingTimeInterval(hangSeconds)
     }
 
     /// Whether the event's steps, all of them from the launch on, show an app that went to the background without ever
@@ -33,14 +45,16 @@ extension CrashReporting {
 /// hang holding it.
 nonisolated final class FirstOpen: NSObject, Sendable {
     let launchedAt: Date
-    private let opened = Mutex(false)
+    private let opened: Mutex<Date?>
 
-    init(launchedAt: Date = .now) {
+    init(launchedAt: Date = .now, openedAt: Date? = nil) {
         self.launchedAt = launchedAt
+        opened = Mutex(openedAt)
         super.init()
     }
 
-    var hasOpened: Bool { opened.withLock { $0 } }
+    /// When the app first came on screen; nil while it hasn't.
+    var openedAt: Date? { opened.withLock { $0 } }
 
     @MainActor
     func watch(_ center: NotificationCenter = .default) {
@@ -50,8 +64,9 @@ nonisolated final class FirstOpen: NSObject, Sendable {
 
     @objc private func open() {
         let isFirst = opened.withLock { opened in
-            defer { opened = true }
-            return !opened
+            guard opened == nil else { return false }
+            opened = .now
+            return true
         }
         // Noted before the screen is drawn, so a hang while it draws has it among its steps.
         if isFirst { Diagnostics.note("app brought on screen", area: "app") }
