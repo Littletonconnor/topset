@@ -92,6 +92,14 @@ public struct BestStacks<Face: View>: View {
     }
 }
 
+extension Landscape.Stage {
+    /// The plate behind the middle of the tallest stack.
+    public static func stacks(most: Int) -> Self {
+        let tall = BestStack.height(most: most) - BestStack.foot
+        return .init(foot: BestStack.foot, up: BestStack.foot + tall / 2, radius: min(tall / 2, 96))
+    }
+}
+
 /// Where the stacks go in their picture.
 struct BestStacksShape: Equatable {
     let size: CGSize
@@ -150,5 +158,5 @@ struct BestStacksShape: Equatable {
         id, size in FriendFace(id: id, name: id, size: size, color: .purple)
     }
     .frame(height: 320)
-    .background { Landscape(light: .day, stage: .init(foot: BestStacksShape.foot)) }
+    .background { Landscape(light: .day, stage: .stacks(most: 9)) }
 }

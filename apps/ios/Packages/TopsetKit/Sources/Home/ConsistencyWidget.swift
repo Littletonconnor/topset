@@ -34,7 +34,7 @@ struct ConsistencyWidget: View {
     }
 }
 
-/// A month's plates at the foot of a card, for Days trained, your month's
+/// A month's plates on the trailing side of a card, for Days trained, your month's
 /// challenge and a month's recap.
 struct MonthPicture: View {
     let month: MonthDays

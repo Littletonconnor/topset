@@ -10,8 +10,6 @@ import SwiftUI
 struct RanWithAskCard: View {
     let ask: RanWithAskRecord
     let color: PlateColor?
-    /// Yes is solid blue; the rest of a list's are tinted.
-    let leads: Bool
     let sync: SyncService
 
     @State private var answering = false
@@ -32,7 +30,7 @@ struct RanWithAskCard: View {
             .accessibilityElement(children: .combine)
             ButtonPair {
                 CardButton("Not me", .gray) { answer(yes: false) }
-                CardButton(answering ? "Saving" : "Yes", leads ? .filled : .tinted) { answer(yes: true) }
+                CardButton(answering ? "Saving" : "Yes", .filled) { answer(yes: true) }
             }
             .disabled(answering)
             Text(verbatim: refusal ?? RanWithText.yesDetail(ask)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -51,7 +49,7 @@ struct RanWithAskCard: View {
     }
 }
 
-/// The question on its own, from its row on Today. Either answer closes it.
+/// The question on its own, from its row on Today or Friends. Either answer closes it.
 struct RanWithAskSheet: View {
     let ask: RanWithAskRecord
     let sync: SyncService
@@ -72,7 +70,7 @@ struct RanWithAskSheet: View {
                             .frame(height: 130)
                             .clipShape(.rect(cornerRadius: Radius.xl))
                     }
-                    RanWithAskCard(ask: ask, color: nil, leads: true, sync: sync)
+                    RanWithAskCard(ask: ask, color: nil, sync: sync)
                 }
                 .padding(.horizontal, Space.s4)
             }

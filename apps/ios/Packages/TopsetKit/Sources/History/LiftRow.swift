@@ -57,12 +57,12 @@ struct LiftRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// What moved since last time, and the new best's star.
+    /// What moved since last time, over the new best.
     private var moved: some View {
         VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: Space.s1) {
             if let change { ChangeLabel(change: change) }
             // Shown from `isBest` at once; only a loaded First takes it away.
-            if (change ?? .same).marksRecord(isBest) { NewBestMark(.star) }
+            if (change ?? .same).marksRecord(isBest) { NewBestMark() }
         }
         .padding(.top, 2)
         .motion(.fade, value: change)

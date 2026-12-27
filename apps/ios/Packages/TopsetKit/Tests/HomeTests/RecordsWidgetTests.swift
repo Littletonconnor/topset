@@ -76,7 +76,7 @@ struct RecordsWidgetTests {
         let since = data.now.addingTimeInterval(-30 * 86_400)
         data.latestRecord?.gain = HomeData.Gain(pounds: 10, since: since)
         let day = since.formatted(.dateTime.month(.abbreviated).day())
-        #expect(RecordsWidget(data: data).detail == "\(loadLabel(10)) up since \(day)")
+        #expect(RecordsWidget(data: data).detail == "Up \(loadLabel(10)) since \(day)")
         data.latestRecord = HomeData.Record(
             exerciseID: "back-squat", name: "Back squat", setText: "255 × 6 @ 7", date: data.now)
         #expect(RecordsWidget(data: data).label == "New best today")
@@ -84,16 +84,16 @@ struct RecordsWidgetTests {
     }
 
     @MainActor
-    @Test("body weight says which way and since when, never a bare minus sign")
-    func bodyweightVerdict() throws {
-        let since = try #require(Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 28)))
-        let down = try #require(BodyweightWidget.verdict([184, 183, 181.9], since: since))
-        #expect(down.tone == .neutral)
-        #expect(down.words.hasPrefix("Down "))
-        #expect(down.words.contains("since"))
-        #expect(!down.words.contains("−"))
-        #expect(BodyweightWidget.verdict([184, 184.2, 184.5], since: nil) == .neutral("Steady"))
-        #expect(BodyweightWidget.verdict([184, 183], since: since) == nil)
+    @Test("body weight says it is the 7-day average and which way it went, as Body does")
+    func bodyweightDetail() throws {
+        let new = try #require(BodyTrend.of([BodyEntry(localDate: "2026-12-20", value: 184)]))
+        #expect(BodyweightWidget.detail(new) == "7-day average")
+        let down = try #require(
+            BodyTrend.of([
+                BodyEntry(localDate: "2026-11-22", value: 184), BodyEntry(localDate: "2026-12-19", value: 182),
+                BodyEntry(localDate: "2026-12-20", value: 183),
+            ]))
+        #expect(BodyweightWidget.detail(down) == "7-day average\nDown 1.5 lb in 4 weeks")
     }
 
     @MainActor

@@ -36,8 +36,6 @@ struct LiftsList: View {
 
     /// How far back from the last workout Recent reaches.
     static let recentDays = 14
-    /// The window each lift's latest figure comes from.
-    static let months = 6
 
     var body: some View {
         if stats.isEmpty {
@@ -85,10 +83,14 @@ struct LiftsList: View {
                 // Coming back to History with nothing saved since keeps what it shows.
                 let mark = PhoneMark(LocalDate.string(for: .now))
                 guard mark != liftsMark else { return }
-                let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
+                let start = Calendar.current.date(byAdding: .month, value: -LiftNumber.months, to: .now) ?? .distantPast
                 let trends = await LiftTrendQuery.load(since: start, from: context.container)
-                strength = StrengthAnswer(Array(trends.values), now: .now)
-                standings = await LiftListRow.Standing.all(trends, now: .now)
+                let read = await LiftListRow.Standing.all(trends, now: .now)
+                strength = StrengthAnswer(
+                    trends.values.compactMap { trend in
+                        read[trend.exerciseID].map { StrengthAnswer.Lift(trend: trend, number: $0.number) }
+                    }, now: .now)
+                standings = read
                 if !Task.isCancelled { liftsMark = mark }
             }
             .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {

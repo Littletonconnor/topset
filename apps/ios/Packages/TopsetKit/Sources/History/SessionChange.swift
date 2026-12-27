@@ -93,7 +93,7 @@ nonisolated enum SessionChange: Hashable, Sendable {
         // To a tenth, as the server sends them, so the last decimals never read as a change.
         let moved = ((now - before) * 10).rounded()
         if moved == 0 { return .same }
-        return moved > 0 ? .up(LiftDots.strengthText(moved)) : .down(LiftDots.strengthText(moved))
+        return moved > 0 ? .up(LiftMeasure.strengthText(moved)) : .down(LiftMeasure.strengthText(moved))
     }
 
     private static func reps(_ change: Int) -> SessionChange {

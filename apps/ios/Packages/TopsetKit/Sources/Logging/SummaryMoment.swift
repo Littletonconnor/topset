@@ -43,7 +43,7 @@ struct SummaryMoment: View {
         switch kind {
         case .best:
             symbol = "star.fill"
-            tint = Palette.record
+            tint = Palette.recordShape
         case .gain:
             symbol = "arrow.up"
             tint = Palette.statusUp

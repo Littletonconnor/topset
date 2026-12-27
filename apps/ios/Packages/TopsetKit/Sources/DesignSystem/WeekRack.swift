@@ -54,6 +54,14 @@ public struct WeekRack<Face: View>: View {
     }
 }
 
+extension Landscape.Stage {
+    /// The plate behind the middle of a rack that stands on the ground.
+    public static func rack(bars: Int, foot: CGFloat) -> Self {
+        let tall = WeekRackShape(width: 0, bars: bars, weeks: 1).height
+        return .init(foot: foot, up: foot + tall / 2, radius: min(tall / 2, 96))
+    }
+}
+
 /// Draws the posts, and a bar with its plates.
 private struct WeekRackPainter {
     let shape: WeekRackShape

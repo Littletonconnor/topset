@@ -21,7 +21,7 @@ struct BesideScreen: View {
                     backdrop: .land(
                         LeaderGap(pair) == .open
                             ? .firstTrophy(.page, foot: 60, under: Space.s5)
-                            : .init(foot: 60, sun: .init(x: 0.5, y: 0.6)))
+                            : .podium(.page, foot: 60, under: Space.s5))
                 ) {
                     LeaderPodium(ranked: pair, size: .page, light: light)
                         .padding(.top, 52)
@@ -47,25 +47,45 @@ struct BesideScreen: View {
     @ViewBuilder
     private func lines(_ leaders: Leaders, me: Leaders.Person, friend: Leaders.Person) -> some View {
         let all = BesideLine.all(leaders, me: me, friend: friend)
-        section("Last 3 months", all.filter { $0.part == .training }, friend)
-        section("Lifts you both do", all.filter { $0.part == .lifts }, friend)
-        section("Cardio", all.filter { $0.part == .cardio }, friend)
+        section("Last 3 months", all.filter { $0.part == .training }, me, friend)
+        section("Lifts you both do", all.filter { $0.part == .lifts }, me, friend)
+        section("Cardio", all.filter { $0.part == .cardio }, me, friend)
     }
 
     @ViewBuilder
-    private func section(_ title: LocalizedStringKey, _ lines: [BesideLine], _ friend: Leaders.Person) -> some View {
+    private func section(
+        _ title: LocalizedStringKey, _ lines: [BesideLine], _ me: Leaders.Person, _ friend: Leaders.Person
+    ) -> some View {
         if !lines.isEmpty {
             VStack(alignment: .leading, spacing: Space.s3) {
                 SectionLabel(title)
                 VStack(spacing: 0) {
+                    names(me, friend)
                     ForEach(lines) { line in
-                        if line.id != lines.first?.id { Divider().padding(.leading, Space.s4) }
+                        Divider().padding(.leading, Space.s4)
                         row(line, friend)
                     }
                 }
                 .cardSurface()
             }
         }
+    }
+
+    /// Whose figures each side holds. VoiceOver reads both names on every row instead.
+    private func names(_ me: Leaders.Person, _ friend: Leaders.Person) -> some View {
+        HStack(spacing: Space.s2) {
+            LeaderFace(person: me, size: 28)
+            Text("You")
+            Spacer(minLength: Space.s4)
+            Text(verbatim: friend.name)
+            LeaderFace(person: friend, size: 28)
+        }
+        .font(.topsetHeadline)
+        .foregroundStyle(Palette.ink)
+        .maxLines(1)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s2)
+        .accessibilityHidden(true)
     }
 
     private func row(_ line: BesideLine, _ friend: Leaders.Person) -> some View {

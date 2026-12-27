@@ -81,12 +81,10 @@ nonisolated extension HomeData {
         lastNight = LastNight(days, today: LocalDate.string(for: now))
         sleepWeek = Self.sleepWeek(days, now: now)
         sleepNights = days.count { $0.kind == .sleepMin }
-        let lastWeighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12)
-        weighIns = lastWeighIns.map(\.value)
-        weighInsSince = lastWeighIns.first.flatMap { LocalDate.date(from: $0.localDate) }
         bodyweights = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.map {
             BodyEntry(localDate: $0.localDate, value: $0.value)
         }
+        bodyTrend = BodyTrend.of(bodyweights)
     }
 
     /// Nil with no night recorded in the last seven.
@@ -103,10 +101,13 @@ nonisolated extension HomeData {
             latestDay: newest == nights.count - 1 ? nil : mornings[newest].formatted(.dateTime.weekday(.wide)))
     }
 
-    /// The lifter's own goals, each against the lift's est. max or the last weigh-in.
+    /// The lifter's own goals, each against the lift's est. max or the 7-day average of body weight.
     static func goals(_ goals: [LifterGoal], lifts: [String: Lift], bodyweights: [BodyEntry]) -> [GoalProgress] {
-        let weighed: [GoalProgress.Point] = bodyweights.compactMap { entry in
-            LocalDate.date(from: entry.localDate).map { GoalProgress.Point(date: $0, pounds: entry.value) }
+        let weighed: [GoalProgress.Point] = bodyweights.indices.compactMap { index in
+            guard let date = LocalDate.date(from: bodyweights[index].localDate),
+                let average = BodyTrend.average7d(sorted: bodyweights[...index])
+            else { return nil }
+            return GoalProgress.Point(date: date, pounds: average)
         }
         return goals.filter { $0.status != .removed && !$0.isBlockGoal }.map { goal in
             let isBodyweight = goal.exerciseID == nil
@@ -114,7 +115,7 @@ nonisolated extension HomeData {
             let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Body weight")
             var progress = GoalProgress(
                 id: goal.id, name: name, isBodyweight: isBodyweight,
-                currentLb: isBodyweight ? bodyweights.last?.value : lift?.e1rmLb, targetLb: goal.loadLb,
+                currentLb: isBodyweight ? weighed.last?.pounds : lift?.e1rmLb, targetLb: goal.loadLb,
                 reached: goal.status == .reached)
             progress.exerciseID = goal.exerciseID
             progress.change = GoalProgress.change(

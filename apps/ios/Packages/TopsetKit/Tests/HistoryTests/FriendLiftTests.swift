@@ -47,7 +47,7 @@ struct FriendLiftTests {
         #expect(lift.theirs.dots.map(\.value) == [0, 5, 10])
         #expect(lift.history == nil)
         #expect(SkyWords(lift.theirs).number == "Stronger")
-        #expect(SkyWords(lift.theirs).change == .note(ExerciseScreen.since(date(21))))
+        #expect(SkyWords(lift.theirs).change == .note(LiftGain.sinceText(date(21))))
         #expect(SkyWords(lift.theirs).unit == nil)
     }
 

@@ -48,12 +48,21 @@ private struct RecordTile: View {
     let board: RecordBoard
     let light: TrailLight
 
+    /// From the tile's bottom to the middle of the bar on it.
+    private static let bar: CGFloat = 84
+
     var body: some View {
         let figure = RecordText.figure(board.holder.entry.value, board.kind)
+        let words = RecordText.tile(board)
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: RecordText.title(board)).font(.topsetFootnote.weight(.semibold))
-                .fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: figure).font(.topsetTitle3).monospacedDigit()
+            // One line, so the figures of two tiles side by side line up.
+            Text(verbatim: words.name).font(.topsetFootnote.weight(.semibold)).maxLines(1)
+            HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
+                Text(verbatim: figure).font(.topsetTitle3).monospacedDigit().layoutPriority(1)
+                if let note = words.note { Text(verbatim: note).font(.topsetFootnote) }
+            }
+            .maxLines(1)
+            .minimumScaleFactor(0.7)
             Spacer(minLength: 78)
             HStack(spacing: Space.s2) {
                 LeaderFace(person: board.holder.person, size: 34).overlay { Circle().stroke(.white, lineWidth: 2) }
@@ -75,10 +84,11 @@ private struct RecordTile: View {
     @ViewBuilder
     private var picture: some View {
         if board.kind == .mostAdded {
-            Landscape(light: light, stage: .init(foot: 40, sun: .init(x: 0.5, y: 0.7), radius: 0.32))
-                .overlay {
+            Landscape(light: light, stage: .init(foot: 40, up: Self.bar, radius: 54))
+                .overlay(alignment: .bottom) {
                     FrontBar(plates: RecordRow.plates(board.holder.entry.value, onTop: true)).frame(height: 54)
                         .padding(.horizontal, Space.s2)
+                        .padding(.bottom, Self.bar - 27)
                 }
         } else {
             LiftScene(board.picture, light: light, across: 0.7, share: 0.56)

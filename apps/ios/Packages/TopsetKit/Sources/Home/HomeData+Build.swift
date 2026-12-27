@@ -79,7 +79,7 @@ nonisolated extension HomeData {
                 startsOn: started ? nil : calendar.firstDay)
             countProgram(inputs, now: now)
         }
-        lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets)
+        lifts = Self.lifts(inputs.workouts, sets: inputs.loggedSets, now: now)
         liftRanking = Self.ranking(inputs.workouts, lifts: lifts)
         (volume, volumeBehindFirst) = Self.volumes(inputs, week: volumeIsLastWeek ? lastWeek : thisWeek, now: now)
         var record = Self.latestRecord(inputs.stats)
@@ -104,8 +104,10 @@ nonisolated extension HomeData {
         }
     }
 
-    /// Each lift's estimated max per session, oldest first.
-    static func lifts(_ workouts: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]]) -> [String: Lift] {
+    /// Each lift's estimated max per session and the weight its page leads with, oldest first.
+    static func lifts(
+        _ workouts: [Workout], sets logged: [PersistentIdentifier: [WorkoutSet]], now: Date
+    ) -> [String: Lift] {
         var sessions: [String: [(id: String, date: Date, sets: [SetInput])]] = [:]
         var names: [String: String] = [:]
         for workout in workouts {
@@ -122,11 +124,13 @@ nonisolated extension HomeData {
             let points = history.sessions.reversed().compactMap { session in session.e1rmLb.map { (session.date, $0) } }
             guard let last = points.last else { return }
             let steps = history.steps(since: .distantPast)
-            result[entry.key] = Lift(
+            var lift = Lift(
                 exerciseID: entry.key, name: names[entry.key] ?? Catalog.name(entry.key),
                 e1rmLb: steps.last?.trendLb ?? last.1,
                 points: points.map(\.1), trend: steps.map(\.trendLb), trendDates: steps.map(\.date), asOf: last.0,
                 dates: points.map(\.0))
+            lift.read(history, now: now)
+            result[entry.key] = lift
         }
     }
 

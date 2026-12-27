@@ -48,7 +48,7 @@ public struct SplitBars: View {
                             .overlay(alignment: .leading) {
                                 GeometryReader { proxy in
                                     Capsule()
-                                        .fill(row.isBest ? Palette.record : Palette.accent)
+                                        .fill(row.isBest ? Palette.recordShape : Palette.accent)
                                         .frame(width: proxy.size.width * row.share)
                                 }
                             }

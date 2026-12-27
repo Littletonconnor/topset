@@ -1,4 +1,5 @@
 import Foundation
+import Store
 import Training
 
 /// What the sky over a lift's page says: the weight now and how it moved, or
@@ -32,7 +33,7 @@ nonisolated struct SkyWords: Equatable, Sendable {
         }
     }
 
-    private static func unit(_ measure: LiftDots.Measure, _ value: Double) -> String? {
+    private static func unit(_ measure: LiftMeasure, _ value: Double) -> String? {
         let unit = measure.unit(value)
         return switch measure {
         case .added: unit.map { String(localized: "\($0) added") }

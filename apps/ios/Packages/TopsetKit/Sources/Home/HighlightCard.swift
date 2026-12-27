@@ -45,7 +45,7 @@ struct HighlightCard: View {
     HighlightCard(
         news: HomeHighlight(
             id: "strength-back-squat", label: "Back Squat", figure: .init("Up 11"),
-            detail: "Est. max 283 · 12 weeks", picture: .lift("back-squat", points: [272, 274, 274, 278, 283]),
+            detail: "Since October, now 283", picture: .lift("back-squat", points: [272, 274, 274, 278, 283]),
             route: .exercise(id: "back-squat"))
     )
     .padding()

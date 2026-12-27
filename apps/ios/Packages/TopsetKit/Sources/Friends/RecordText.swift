@@ -39,6 +39,16 @@ enum RecordText {
     /// Over a record's headline: "Bench press, est. max, last 3 months".
     static func measure(_ board: RecordBoard) -> String { String(localized: "\(title(board)), last 3 months") }
 
+    /// On a tile: the record on one line, and what its figure is beside the figure.
+    static func tile(_ board: RecordBoard) -> (name: String, note: String?) {
+        switch board.kind {
+        case .lift: (name(board), String(localized: "est. max"))
+        case .pullUps: (name(board), String(localized: "in one set"))
+        case .mostAdded: (String(localized: "Most added"), String(localized: "est. max"))
+        case .fastestMile, .longestOuting: (name(board), nil)
+        }
+    }
+
     /// The record and what its figure is: "Bench press, est. max".
     static func title(_ board: RecordBoard) -> String {
         switch board.kind {

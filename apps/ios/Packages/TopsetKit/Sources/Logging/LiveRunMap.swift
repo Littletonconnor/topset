@@ -40,7 +40,7 @@ struct LiveRunMap: View {
     }
 }
 
-/// The third page: distance, mile time and time in a glass bar over the map.
+/// The third page: distance, mile time and time in a bar over the map, solid so they read over any street.
 struct LiveRunMapBar: View {
     let reading: LiveRunReading
     /// Where the bar starts on the screen, so the route stays clear of it.
@@ -52,14 +52,14 @@ struct LiveRunMapBar: View {
             figure("\(reading.distanceText) \(reading.unitText)", label: Text("Distance"))
             Spacer()
             figure(
-                (reading.recentPace ?? reading.avgPace).map(timeText) ?? "",
+                (reading.recentPace ?? reading.avgPace).map(timeText) ?? "–:––",
                 label: Text(mile ? "Mile time now" : "Km time now"))
             Spacer()
             figure(timeText(reading.seconds), label: Text("Time"))
         }
         .padding(.horizontal, Space.s5)
         .padding(.vertical, Space.s3)
-        .glassEffect(.regular, in: .rect(cornerRadius: Radius.xl))
+        .cardSurface()
         .onGeometryChange(for: CGFloat.self) {
             $0.frame(in: .global).minY
         } action: {
