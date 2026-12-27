@@ -81,3 +81,16 @@ export function bestsOf(own: readonly LoggedSession[]): Map<MatchMove, number> {
   }
   return bests;
 }
+
+/** Reads the most reps of an exercise in a set with no weight added, warm-ups left out, from a day on; null when there is none. */
+export const unloadedRepsOf =
+  (own: readonly LoggedSession[]) =>
+  (exerciseId: string, from: string): number | null => {
+    const reps = own
+      .filter((session) => session.local_date >= from)
+      .flatMap((session) => session.exercises.filter((entry) => entry.exercise_id === exerciseId))
+      .flatMap((entry) => entry.sets)
+      .flatMap((set) => (set.type !== "warmup" && (set.load_lb ?? 0) === 0 && set.reps !== null ? [set.reps] : []));
+    const most = Math.max(0, ...reps);
+    return most === 0 ? null : most;
+  };

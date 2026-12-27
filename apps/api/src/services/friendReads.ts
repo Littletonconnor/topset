@@ -1,23 +1,20 @@
 // The Friends tab and a friend's page. Each friend's
 // figures pass through their own sharing switches here, the one place a
 // lifter's training reaches another lifter. MCP never calls this file.
-import { and, eq, inArray } from "drizzle-orm";
-import type { Friend, FriendSharing } from "@topset/schema/friends.ts";
+import type { Friend } from "@topset/schema/friends.ts";
 import type { FriendsTab } from "@topset/schema/friendsTab.ts";
 import type { FriendPage } from "@topset/schema/friendPage.ts";
-import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { DEFAULT_WEEK_METRES, USUAL_WEEKS, usualWeek } from "@topset/training/milesScore.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
-import { friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendRivalry.ts";
 import { duelStartLb } from "./friendDuelStarts.ts";
 import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { liftsToCompare, sharesLifts, trainedLifts } from "./friendLifts.ts";
-import { loadLifters } from "./friendLoad.ts";
-import { friendIdsOf, sharingOf } from "./friendships.ts";
+import { peopleOf } from "./friendPeople.ts";
+import { friendIdsOf } from "./friendships.ts";
 import { programTogether } from "./friendProgramWeek.ts";
 import { gainsOf, strengthOf } from "./friendStrength.ts";
 import type { Person } from "./friendStrength.ts";
@@ -34,38 +31,6 @@ const OWN_MAX = 5;
 const PAGE_WORKOUTS = 60;
 /** The weeks of dots on Friends: this one and the 12 before. */
 const DOT_WEEKS = 13;
-
-async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[]) {
-  const rows =
-    ids.length === 0
-      ? []
-      : await deps.db
-          .select({ id: friendships.friendId, at: friendships.createdAt })
-          .from(friendships)
-          .where(and(eq(friendships.athleteId, caller.athleteId), inArray(friendships.friendId, [...ids])));
-  return new Map(rows.map((row) => [row.id, row.at]));
-}
-
-/** The reader (who sees all of their own) and the given friends, each loaded once. */
-async function peopleOf(
-  deps: Deps,
-  caller: Caller,
-  scope: { friendIds: readonly AthleteID[]; recentDays?: number },
-): Promise<Person[]> {
-  const { friendIds } = scope;
-  const [lifters, sharing, since] = await Promise.all([
-    loadLifters(deps, caller, scope),
-    sharingOf(deps, caller, friendIds),
-    friendsSince(deps, caller, friendIds),
-  ]);
-  const everything: FriendSharing = { days: true, workouts: true, strength: true, weights: true };
-  return lifters.map((lifter) => ({
-    lifter,
-    me: lifter.id === caller.athleteId,
-    shares: lifter.id === caller.athleteId ? everything : (sharing.get(lifter.id) ?? DEFAULT_SHARING),
-    since: since.get(lifter.id) ?? null,
-  }));
-}
 
 /** The days with a lift in them that make this person's dots, the same days that fill their week. */
 function dotDays(lifter: Person["lifter"]): string[] {

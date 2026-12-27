@@ -73,6 +73,7 @@ const lifter = (sets: Record<string, number>): Lifter => ({
   cardio: [],
   efforts: () => [],
   bests: () => new Map(),
+  unloadedReps: () => null,
   planned: null,
   plan: { active: null, usualDays: 3 },
   recent: [],

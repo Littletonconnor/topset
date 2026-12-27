@@ -1,7 +1,6 @@
 // The route sweep's cases for the Friends routes. The sweep's lifter gets one
 // friend, a second week3 lifter, made once through the friend's link; cases
 // that end a friendship use a lifter who was never added.
-import { FriendsMonth } from "@topset/schema/friendMonth.ts";
 import { FriendPage } from "@topset/schema/friendPage.ts";
 import { Friend, FriendInvite, FriendLink, FriendSharing } from "@topset/schema/friends.ts";
 import { FriendsTab } from "@topset/schema/friendsTab.ts";
@@ -104,13 +103,6 @@ export const FRIEND_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
       const { code } = await friendOf(ctx);
       return new Request(`${ctx.url}/v1/friends/invites/${code}`, { method: "POST", headers: ctx.headers });
     },
-  },
-  "GET /v1/friends/month": {
-    budget: "mcp_read",
-    status: 200,
-    output: FriendsMonth,
-    signedIn: true,
-    make: (ctx) => new Request(`${ctx.url}/v1/friends/month`, { headers: ctx.headers }),
   },
   "GET /v1/friends/sharing": {
     budget: "mcp_read",

@@ -55,7 +55,8 @@ describe("a lifter who just signed in, before the phone has sent a profile", () 
   });
 });
 
-describe("one strange field at a time", () => {
+// In the order written: each posts to the one lifter, and Progress is full after three findings.
+describe("one strange field at a time", { shuffle: false }, () => {
   const written = signedIn.filter(([key]) => /^(?:PUT|POST) /.test(key));
   test.each(written)("%s never answers with a server error", async (_, route) => {
     const request = await route.make(ctx);

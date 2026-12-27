@@ -12,6 +12,7 @@ import type { BudgetId, SweepContext } from "./sweepCases.ts";
 import { CHALLENGE_ROUTE_CASES } from "./sweepChallengeRoutes.ts";
 import { CLUB_ROUTE_CASES } from "./sweepClubRoutes.ts";
 import { RAN_WITH_ROUTE_CASES } from "./sweepRanWithRoutes.ts";
+import { FRIEND_BOARD_ROUTE_CASES } from "./sweepFriendBoardRoutes.ts";
 import { FRIEND_PHOTO_ROUTE_CASES } from "./sweepFriendPhotoRoutes.ts";
 import { FRIEND_PROGRAM_ROUTE_CASES } from "./sweepFriendProgramRoutes.ts";
 import { FRIEND_ROUTE_CASES } from "./sweepFriendRoutes.ts";
@@ -187,6 +188,7 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
   ...FRIEND_ROUTE_CASES,
   ...FRIEND_PROGRAM_ROUTE_CASES,
   ...FRIEND_PHOTO_ROUTE_CASES,
+  ...FRIEND_BOARD_ROUTE_CASES,
   ...CHALLENGE_ROUTE_CASES,
   ...CLUB_ROUTE_CASES,
   ...RAN_WITH_ROUTE_CASES,

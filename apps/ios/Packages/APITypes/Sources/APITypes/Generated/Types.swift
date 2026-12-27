@@ -343,6 +343,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/friends/month`.
     /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)`.
     func getFriendsMonth(_ input: Operations.GetFriendsMonth.Input) async throws -> Operations.GetFriendsMonth.Output
+    /// The lifter and their friends: challenges won, records, weeks finished and new bests.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/leaderboard`.
+    /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)`.
+    func getFriendLeaderboard(_ input: Operations.GetFriendLeaderboard.Input) async throws -> Operations.GetFriendLeaderboard.Output
     /// What friends see of the lifter.
     ///
     /// - Remark: HTTP `GET /v1/friends/sharing`.
@@ -1229,6 +1234,13 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/friends/month/get(getFriendsMonth)`.
     package func getFriendsMonth(headers: Operations.GetFriendsMonth.Input.Headers = .init()) async throws -> Operations.GetFriendsMonth.Output {
         try await getFriendsMonth(Operations.GetFriendsMonth.Input(headers: headers))
+    }
+    /// The lifter and their friends: challenges won, records, weeks finished and new bests.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/leaderboard`.
+    /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)`.
+    package func getFriendLeaderboard(headers: Operations.GetFriendLeaderboard.Input.Headers = .init()) async throws -> Operations.GetFriendLeaderboard.Output {
+        try await getFriendLeaderboard(Operations.GetFriendLeaderboard.Input(headers: headers))
     }
     /// What friends see of the lifter.
     ///
@@ -20614,6 +20626,218 @@ package enum Operations {
             }
         }
     }
+    /// The lifter and their friends: challenges won, records, weeks finished and new bests.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/leaderboard`.
+    /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)`.
+    package enum GetFriendLeaderboard {
+        package static let id: Swift.String = "getFriendLeaderboard"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendLeaderboard.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendLeaderboard.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetFriendLeaderboard.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.GetFriendLeaderboard.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FriendLeaderboard)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FriendLeaderboard {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendLeaderboard.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendLeaderboard.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The leaderboard.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetFriendLeaderboard.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetFriendLeaderboard.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendLeaderboard.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendLeaderboard.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetFriendLeaderboard.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetFriendLeaderboard.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/leaderboard/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetFriendLeaderboard.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetFriendLeaderboard.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/leaderboard/get(getFriendLeaderboard)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetFriendLeaderboard.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetFriendLeaderboard.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
     /// What friends see of the lifter.
     ///
     /// - Remark: HTTP `GET /v1/friends/sharing`.
@@ -39477,6 +39701,358 @@ extension Components {
                     "month",
                     "people",
                     "awards"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Leader`.
+        package struct Leader: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Leader/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/Leader/display_name`.
+            package var displayName: Swift.String
+            /// - Remark: Generated from `#/components/schemas/Leader/me`.
+            package var me: Swift.Bool
+            /// - Remark: Generated from `#/components/schemas/Leader/trophies`.
+            package var trophies: [Components.Schemas.TrophyCount]
+            /// - Remark: Generated from `#/components/schemas/Leader/weeks`.
+            package var weeks: [Swift.Bool]?
+            /// - Remark: Generated from `#/components/schemas/Leader/new_bests`.
+            package var newBests: Swift.Int?
+            /// Creates a new `Leader`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            ///   - me:
+            ///   - trophies:
+            ///   - weeks:
+            ///   - newBests:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String,
+                me: Swift.Bool,
+                trophies: [Components.Schemas.TrophyCount],
+                weeks: [Swift.Bool]? = nil,
+                newBests: Swift.Int? = nil
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+                self.me = me
+                self.trophies = trophies
+                self.weeks = weeks
+                self.newBests = newBests
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+                case me
+                case trophies
+                case weeks
+                case newBests = "new_bests"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                self.me = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .me
+                )
+                self.trophies = try container.decode(
+                    [Components.Schemas.TrophyCount].self,
+                    forKey: .trophies
+                )
+                self.weeks = try container.decodeIfPresent(
+                    [Swift.Bool].self,
+                    forKey: .weeks
+                )
+                self.newBests = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .newBests
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name",
+                    "me",
+                    "trophies",
+                    "weeks",
+                    "new_bests"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LeaderRecordKind`.
+        @frozen package enum LeaderRecordKind: String, Codable, Hashable, Sendable, CaseIterable {
+            case lift = "lift"
+            case pullUps = "pull_ups"
+            case mostAdded = "most_added"
+            case fastestMile = "fastest_mile"
+            case longestOuting = "longest_outing"
+        }
+        /// - Remark: Generated from `#/components/schemas/RecordEntry`.
+        package struct RecordEntry: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/RecordEntry/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/RecordEntry/value`.
+            package var value: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/RecordEntry/set`.
+            package var set: Components.Schemas.FriendTopSet?
+            /// - Remark: Generated from `#/components/schemas/RecordEntry/exercise_id`.
+            package var exerciseId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/RecordEntry/local_date`.
+            package var localDate: Swift.String?
+            /// Creates a new `RecordEntry`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - value:
+            ///   - set:
+            ///   - exerciseId:
+            ///   - localDate:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                value: Swift.Double,
+                set: Components.Schemas.FriendTopSet? = nil,
+                exerciseId: Swift.String? = nil,
+                localDate: Swift.String? = nil
+            ) {
+                self.athleteId = athleteId
+                self.value = value
+                self.set = set
+                self.exerciseId = exerciseId
+                self.localDate = localDate
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case value
+                case set
+                case exerciseId = "exercise_id"
+                case localDate = "local_date"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.value = try container.decode(
+                    Swift.Double.self,
+                    forKey: .value
+                )
+                self.set = try container.decodeIfPresent(
+                    Components.Schemas.FriendTopSet.self,
+                    forKey: .set
+                )
+                self.exerciseId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.localDate = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "value",
+                    "set",
+                    "exercise_id",
+                    "local_date"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LeaderRecord`.
+        package struct LeaderRecord: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LeaderRecord/kind`.
+            package var kind: Components.Schemas.LeaderRecordKind
+            /// - Remark: Generated from `#/components/schemas/LeaderRecord/exercise_id`.
+            package var exerciseId: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/LeaderRecord/entries`.
+            package var entries: [Components.Schemas.RecordEntry]
+            /// - Remark: Generated from `#/components/schemas/LeaderRecord/private`.
+            package var _private: [Components.Schemas.AthleteID]
+            /// Creates a new `LeaderRecord`.
+            ///
+            /// - Parameters:
+            ///   - kind:
+            ///   - exerciseId:
+            ///   - entries:
+            ///   - _private:
+            package init(
+                kind: Components.Schemas.LeaderRecordKind,
+                exerciseId: Swift.String? = nil,
+                entries: [Components.Schemas.RecordEntry],
+                _private: [Components.Schemas.AthleteID]
+            ) {
+                self.kind = kind
+                self.exerciseId = exerciseId
+                self.entries = entries
+                self._private = _private
+            }
+            package enum CodingKeys: String, CodingKey {
+                case kind
+                case exerciseId = "exercise_id"
+                case entries
+                case _private = "private"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.kind = try container.decode(
+                    Components.Schemas.LeaderRecordKind.self,
+                    forKey: .kind
+                )
+                self.exerciseId = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.entries = try container.decode(
+                    [Components.Schemas.RecordEntry].self,
+                    forKey: .entries
+                )
+                self._private = try container.decode(
+                    [Components.Schemas.AthleteID].self,
+                    forKey: ._private
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "kind",
+                    "exercise_id",
+                    "entries",
+                    "private"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/LeaderBest`.
+        package struct LeaderBest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LeaderBest/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/LeaderBest/exercise_id`.
+            package var exerciseId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LeaderBest/local_date`.
+            package var localDate: Swift.String
+            /// - Remark: Generated from `#/components/schemas/LeaderBest/e1rm_lb`.
+            package var e1rmLb: Components.Schemas.Lb
+            /// - Remark: Generated from `#/components/schemas/LeaderBest/was_lb`.
+            package var wasLb: Components.Schemas.Lb
+            /// Creates a new `LeaderBest`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - exerciseId:
+            ///   - localDate:
+            ///   - e1rmLb:
+            ///   - wasLb:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                exerciseId: Swift.String,
+                localDate: Swift.String,
+                e1rmLb: Components.Schemas.Lb,
+                wasLb: Components.Schemas.Lb
+            ) {
+                self.athleteId = athleteId
+                self.exerciseId = exerciseId
+                self.localDate = localDate
+                self.e1rmLb = e1rmLb
+                self.wasLb = wasLb
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case exerciseId = "exercise_id"
+                case localDate = "local_date"
+                case e1rmLb = "e1rm_lb"
+                case wasLb = "was_lb"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.exerciseId = try container.decode(
+                    Swift.String.self,
+                    forKey: .exerciseId
+                )
+                self.localDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                self.e1rmLb = try container.decode(
+                    Components.Schemas.Lb.self,
+                    forKey: .e1rmLb
+                )
+                self.wasLb = try container.decode(
+                    Components.Schemas.Lb.self,
+                    forKey: .wasLb
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "exercise_id",
+                    "local_date",
+                    "e1rm_lb",
+                    "was_lb"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FriendLeaderboard`.
+        package struct FriendLeaderboard: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FriendLeaderboard/from`.
+            package var from: Swift.String
+            /// - Remark: Generated from `#/components/schemas/FriendLeaderboard/people`.
+            package var people: [Components.Schemas.Leader]
+            /// - Remark: Generated from `#/components/schemas/FriendLeaderboard/records`.
+            package var records: [Components.Schemas.LeaderRecord]
+            /// - Remark: Generated from `#/components/schemas/FriendLeaderboard/bests`.
+            package var bests: [Components.Schemas.LeaderBest]
+            /// Creates a new `FriendLeaderboard`.
+            ///
+            /// - Parameters:
+            ///   - from:
+            ///   - people:
+            ///   - records:
+            ///   - bests:
+            package init(
+                from: Swift.String,
+                people: [Components.Schemas.Leader],
+                records: [Components.Schemas.LeaderRecord],
+                bests: [Components.Schemas.LeaderBest]
+            ) {
+                self.from = from
+                self.people = people
+                self.records = records
+                self.bests = bests
+            }
+            package enum CodingKeys: String, CodingKey {
+                case from
+                case people
+                case records
+                case bests
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.from = try container.decode(
+                    Swift.String.self,
+                    forKey: .from
+                )
+                self.people = try container.decode(
+                    [Components.Schemas.Leader].self,
+                    forKey: .people
+                )
+                self.records = try container.decode(
+                    [Components.Schemas.LeaderRecord].self,
+                    forKey: .records
+                )
+                self.bests = try container.decode(
+                    [Components.Schemas.LeaderBest].self,
+                    forKey: .bests
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "from",
+                    "people",
+                    "records",
+                    "bests"
                 ])
             }
         }

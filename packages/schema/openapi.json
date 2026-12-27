@@ -4262,6 +4262,49 @@
         ]
       }
     },
+    "/v1/friends/leaderboard": {
+      "get": {
+        "operationId": "getFriendLeaderboard",
+        "summary": "The lifter and their friends: challenges won, records, weeks finished and new bests.",
+        "responses": {
+          "200": {
+            "description": "The leaderboard.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FriendLeaderboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/sharing": {
       "get": {
         "operationId": "getFriendSharing",
@@ -13317,6 +13360,196 @@
           "month",
           "people",
           "awards"
+        ],
+        "additionalProperties": false
+      },
+      "Leader": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "trophies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrophyCount"
+            }
+          },
+          "weeks": {
+            "minItems": 13,
+            "maxItems": 13,
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "boolean"
+            }
+          },
+          "new_bests": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "me",
+          "trophies",
+          "weeks",
+          "new_bests"
+        ],
+        "additionalProperties": false
+      },
+      "LeaderRecordKind": {
+        "type": "string",
+        "enum": [
+          "lift",
+          "pull_ups",
+          "most_added",
+          "fastest_mile",
+          "longest_outing"
+        ]
+      },
+      "RecordEntry": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "set": {
+            "$ref": "#/components/schemas/FriendTopSet"
+          },
+          "exercise_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "local_date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "value",
+          "exercise_id",
+          "local_date"
+        ],
+        "additionalProperties": false
+      },
+      "LeaderRecord": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LeaderRecordKind"
+          },
+          "exercise_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entries": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecordEntry"
+            }
+          },
+          "private": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "exercise_id",
+          "entries",
+          "private"
+        ],
+        "additionalProperties": false
+      },
+      "LeaderBest": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "exercise_id": {
+            "type": "string"
+          },
+          "local_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "e1rm_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "was_lb": {
+            "$ref": "#/components/schemas/Lb"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "exercise_id",
+          "local_date",
+          "e1rm_lb",
+          "was_lb"
+        ],
+        "additionalProperties": false
+      },
+      "FriendLeaderboard": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Leader"
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderRecord"
+            }
+          },
+          "bests": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeaderBest"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "people",
+          "records",
+          "bests"
         ],
         "additionalProperties": false
       },
