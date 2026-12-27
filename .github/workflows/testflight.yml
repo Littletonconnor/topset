@@ -29,6 +29,9 @@ on:
         description: The full commit to upload. Leave empty for the branch's newest.
       notes:
         description: The build's What to Test note. Leave empty to name the branch.
+      tries:
+        description: How many times GitHub has had no Mac for this upload. Leave at 0.
+        default: "0"
   push:
     tags: ["v[0-9]*.[0-9]*.[0-9]*"]
 
@@ -231,6 +234,54 @@ jobs:
         run: |
           gh api "repos/$REPO/issues/$PR/comments" \
             -f body="**Build $BUILD uploaded but did not become ready in TestFlight** for ${SHA:0:7}. [See the run]($RUN_URL)."
+
+  # Asks for the upload again when GitHub had no Mac for it. ios-retry.yml does
+  # this for uploads a person started, but GitHub tells no workflow about the end
+  # of a run that testflight-auto.yml started, so those have to ask for themselves.
+  again:
+    needs: [gate, upload]
+    if: >-
+      !cancelled() && needs.upload.result == 'cancelled' &&
+      github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Ask for the upload again
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          BRANCH: ${{ github.ref_name }}
+          SHA: ${{ needs.gate.outputs.sha }}
+          NOTES: ${{ inputs.notes }}
+          TRIES: ${{ inputs.tries || '0' }}
+        run: |
+          set -euo pipefail
+          # A dropped upload never ran a step. One that ran out of time did.
+          dropped=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.name == "upload" and .conclusion == "cancelled" and (.steps | length) == 0)] | length')
+          if [[ "$dropped" == "0" ]]; then
+            echo "The upload had a Mac, so the result stands."
+            exit 0
+          fi
+          # Each wait is 15 minutes, so ten tries ride out a few hours without Macs.
+          tries=$((TRIES + 1))
+          if (( tries >= 10 )); then
+            echo "::error::GitHub had no Mac for this upload $tries times in a row."
+            exit 1
+          fi
+          # A newer request holds this code too.
+          newest=$(gh api --method GET "repos/$REPO/actions/workflows/testflight.yml/runs" \
+            -f branch="$BRANCH" -f event=workflow_dispatch -f per_page=1 --jq '.workflow_runs[0].id')
+          if [[ "$newest" != "$RUN" ]]; then
+            echo "Run $newest is newer, so this one is left alone."
+            exit 0
+          fi
+          gh api --method POST "repos/$REPO/actions/workflows/testflight.yml/dispatches" \
+            -f ref="$BRANCH" -f "inputs[commit]=$SHA" -f "inputs[notes]=$NOTES" -f "inputs[tries]=$tries"
+          echo "No Mac was free. The upload has been asked for again."
 
   # Takes the `testflight` label off once the upload has finished or failed,
   # so adding it again uploads the pull request's newest commit.
