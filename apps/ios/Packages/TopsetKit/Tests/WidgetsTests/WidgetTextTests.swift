@@ -26,10 +26,11 @@ struct WidgetTextTests {
             unit: unit)
     }
 
-    @Test func countsSessionsAgainstThePlan() {
+    @Test func readsOutTheDaysLifted() {
         let week = WidgetSnapshot.Week(done: 2, target: 4, trained: [])
-        #expect(WidgetText.sessions(week) == "2 of 4")
-        #expect(WidgetText.sessions(WidgetSnapshot.Week(done: 3, target: nil, trained: [])) == "3")
+        #expect(WidgetText.spoken(week) == "2 of 4 days lifted this week")
+        let alone = WidgetSnapshot.Week(done: 1, target: nil, trained: [])
+        #expect(WidgetText.spoken(alone) == "1 day lifted this week")
     }
 
     @Test func namesTheDayOfTheNextSession() throws {
@@ -42,6 +43,10 @@ struct WidgetTextTests {
         monday.localDate = "2026-12-14"
         #expect(WidgetText.when(today, now: now, calendar: calendar) == "Today")
         #expect(WidgetText.when(monday, now: now, calendar: calendar) == "Monday")
+        // A week away, "Friday" would read as today.
+        var later = today
+        later.localDate = "2026-12-18"
+        #expect(WidgetText.when(later, now: now, calendar: calendar) == "Dec 18")
         #expect(LocalDateText.string(for: now, calendar: calendar) == "2026-12-11")
     }
 }

@@ -120,18 +120,20 @@ public enum AppNotifications {
 
     private static let queue = DispatchQueue(label: "app.topset.notifications", qos: .userInitiated)
 
-    /// Schedules (or takes back) Sunday 6 PM's summary with this week's numbers.
-    public static func scheduleWeekly(_ message: Message, enabled: Bool) {
-        center?.removePendingNotificationRequests(withIdentifiers: [weeklySummary])
-        guard enabled else { return }
+    /// Schedules the week's summary with its numbers so far, in place of the one set before.
+    static func scheduleWeekly(_ message: Message, at date: Date) {
+        dropWeekly()
         let content = content(of: message)
         // A summary can wait: no sound, no lit screen.
         content.interruptionLevel = .passive
         content.sound = nil
-        // Sunday is weekday 1 in the Gregorian calendar.
-        let when = DateComponents(hour: 18, minute: 0, weekday: 1)
+        let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: when, repeats: false)
         center?.add(UNNotificationRequest(identifier: weeklySummary, content: content, trigger: trigger))
+    }
+
+    static func dropWeekly() {
+        center?.removePendingNotificationRequests(withIdentifiers: [weeklySummary])
     }
 
     /// The notification center, only inside the app: elsewhere, such as the

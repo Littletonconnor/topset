@@ -58,7 +58,7 @@ struct CardioTargetSheet: View {
                 .accessibilityValue(Text(verbatim: minutes.formatted()))
                 .accessibilityAdjustableAction { move($0 == .increment ? CardioTarget.step : -CardioTarget.step) }
                 if let usual {
-                    Text("Your usual week is \(usual).").font(.topsetBody).foregroundStyle(Palette.ink2)
+                    Text("Your usual week is \(usual) minutes.").font(.topsetBody).foregroundStyle(Palette.ink2)
                 }
             }
             .frame(maxWidth: .infinity)

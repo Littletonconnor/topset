@@ -16,9 +16,10 @@ struct PracticeStart: Identifiable {
 struct PracticeCover: ViewModifier {
     let athlete: Athlete
     @Binding var start: PracticeStart?
+    let onDismiss: () -> Void
 
     func body(content: Content) -> some View {
-        content.fullScreenCover(item: $start) { start in
+        content.fullScreenCover(item: $start, onDismiss: onDismiss) { start in
             GuideFlow(athlete: athlete, start: start) { self.start = nil }
         }
     }

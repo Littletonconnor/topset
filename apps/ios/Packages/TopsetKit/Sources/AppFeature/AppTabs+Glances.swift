@@ -33,9 +33,13 @@ extension AppTabs {
     }
 
     /// The running program on its newest finished week, or this week before one has, from
-    /// Sunday's summary and links that once opened Reports.
+    /// Sunday's summary and links that once opened Reports. With no program, History has the week.
     func openLatestWeek() {
-        guard let program = ProgramBook(context: context).activeProgram() else { return }
+        guard let program = ProgramBook(context: context).activeProgram() else {
+            sheet = nil
+            selection = .history
+            return
+        }
         openWeek(CheckInBuilder.weeks(of: program).first ?? program.calendar?.currentWeek() ?? 1)
     }
 
@@ -55,19 +59,40 @@ extension AppTabs {
         switch link {
         case .workout: openRunningWorkout()
         case .run: showRun()
-        case .exercise(let id): sheet = .exercise(id)
-        case .proposal(let id): sheet = .review(id)
-        case .reports: openLatestWeek()
-        case .friend(let code): sheet = .friendInvite(code)
-        case .sharedProgram(let code): sheet = .sharedProgram(code)
-        case .challengeResult(let id): sheet = .challengeResult(id)
+        case .exercise(let id): openSheet(.exercise(id))
+        case .proposal(let id): openSheet(.review(id))
+        case .reports:
+            uncoverTabs()
+            openLatestWeek()
+        case .friend(let code): openSheet(.friendInvite(code))
+        case .sharedProgram(let code): openSheet(.sharedProgram(code))
+        case .challengeResult(let id): openSheet(.challengeResult(id))
         }
+    }
+
+    /// A link's sheet, at once or as soon as what covers the tabs has closed.
+    private func openSheet(_ next: AppSheet) {
+        guard workout != nil || runShown || practice != nil else {
+            sheet = next
+            return
+        }
+        sheetAfterCover = next
+        uncoverTabs()
+    }
+
+    /// Puts the workout or a run under way in the bar above the tabs, and closes the practice pages. A run counting
+    /// down or on its summary stays until the lifter closes it.
+    private func uncoverTabs() {
+        practice = nil
+        if workout != nil { minimizeWorkout() }
+        if RunAccessoryBar.available, let run = runs.current, run.tracker != nil, run.saved == nil { runShown = false }
     }
 
     /// The running workout over whatever is open, or Today when none runs. A
     /// sheet closes first, and a live run keeps the screen with the workout in the bar.
     private func openRunningWorkout() {
         guard let running = WorkoutLog(context: context).activeWorkout() else {
+            sheet = nil
             selection = .home
             return
         }

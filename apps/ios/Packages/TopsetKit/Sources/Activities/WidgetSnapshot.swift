@@ -47,8 +47,9 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
 
     /// This calendar week, from the calendar's first weekday.
     public nonisolated struct Week: Codable, Hashable, Sendable {
+        /// The days with a lifting workout.
         public var done: Int
-        /// The program's sessions this week; nil without a program.
+        /// The program's days this week; nil without a program.
         public var target: Int?
         /// One flag per day of the week, in order: trained or not.
         public var trained: [Bool]
@@ -58,7 +59,7 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var start: Date?
         /// "Deadlift today", "Upper on Friday": the next planned workout.
         public var next: String?
-        /// Each day trained by its last workout's name, oldest first: the plates on the week's bar.
+        /// Each day lifted by its last workout's name, oldest first: the plates on the week's bar.
         public var plates: [String]?
 
         public init(

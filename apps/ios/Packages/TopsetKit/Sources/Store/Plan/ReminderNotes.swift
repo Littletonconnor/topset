@@ -17,7 +17,7 @@ public enum ReminderNotes {
         guard let athlete = Profile(context: context).current(), let preferences = athlete.preferences,
             preferences.notifyReminder
         else { return [] }
-        let trainedToday = hasTrained(on: now, in: context)
+        let trainedToday = hasLifted(on: now, in: context)
         let book = ProgramBook(context: context)
         let running = book.activeProgram().flatMap { book.running($0, now: now) }
         let waiting = book.waitingProgram().flatMap { book.running($0, now: now) }
@@ -34,10 +34,12 @@ public enum ReminderNotes {
             again: running == nil && waiting == nil ? comeback?.days.first : nil)
     }
 
+    /// Whether today's lifting is done. A morning run leaves the evening's workout to remind of.
     @MainActor
-    public static func hasTrained(on now: Date, in context: ModelContext) -> Bool {
+    public static func hasLifted(on now: Date, in context: ModelContext) -> Bool {
         let today = DateInterval(start: Calendar.current.startOfDay(for: now), end: now)
-        return (Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed(in: today)) } ?? 0) > 0
+        return (Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: today)) } ?? []).contains(
+            where: \.hasLift)
     }
 
     /// The lifter's usual start, when Today should ask whether to remind them

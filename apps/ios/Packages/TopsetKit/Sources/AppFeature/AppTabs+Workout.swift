@@ -18,13 +18,13 @@ extension AppTabs {
             case .ask(let plan):
                 AnyView(
                     AskAISheet(topic: .workout(plan, exerciseID: nil)) {
-                        connectAfterWorkout = true
+                        sheetAfterCover = .connectAI
                         minimizeWorkout()
                     })
             case .askSession(let date):
                 AnyView(
                     AskAISheet(topic: .session(date: date)) {
-                        connectAfterWorkout = true
+                        sheetAfterCover = .connectAI
                         minimizeWorkout()
                     })
             case .editFromNowOn(let plan, let slotKey):
@@ -112,7 +112,7 @@ extension AppTabs {
     func afterWorkoutCover() {
         zoomSource = nil
         openWaitingRun()
-        openConnectAfterWorkout()
+        openSheetAfterCover()
         offerHealth()
     }
 
@@ -132,11 +132,11 @@ extension AppTabs {
         await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
     }
 
-    /// Connect your AI, once the workout has closed after Ask your AI found none.
-    func openConnectAfterWorkout() {
-        guard connectAfterWorkout, !runShown else { return }
-        connectAfterWorkout = false
-        sheet = .connectAI
+    /// The sheet that waited for the workout, the run or the practice pages to close.
+    func openSheetAfterCover() {
+        guard let waiting = sheetAfterCover, workout == nil, !runShown, practice == nil else { return }
+        sheetAfterCover = nil
+        sheet = waiting
     }
 
     /// Do this again from History: a new workout with the past one's lifts,

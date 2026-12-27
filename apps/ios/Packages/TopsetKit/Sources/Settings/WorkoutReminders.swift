@@ -17,7 +17,7 @@ public enum WorkoutReminders {
 
     /// Replaces the scheduled reminders with the ones due from now.
     public static func update(in context: ModelContext, now: Date = .now) {
-        if ReminderNotes.hasTrained(on: now, in: context) { dropLater() }
+        if ReminderNotes.hasLifted(on: now, in: context) { dropLater() }
         let due = ReminderNotes.due(in: context, now: now)
         guard due != scheduled, let center else { return }
         scheduled = due
