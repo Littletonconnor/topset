@@ -73,4 +73,19 @@ struct ChallengeRecordGoTests {
         #expect(mine(state.challenges.running.first) == 44)
         #expect(try context.fetchCount(FetchDescriptor<OutboxEntry>()) == 2, "the server hears of both, in order")
     }
+
+    @Test("two goes in the same second are both sent, as two")
+    func sameSecond() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let state = FriendsState(at: now)
+        context.insert(state)
+        state.apply(
+            ChallengesRecord(invites: [], running: [try challenge("push_ups", score: 44)], past: [], trophies: []))
+        let book = ChallengesBook(context: context)
+        for amount in [10, 10, 20] { book.count(ChallengeGo(.add, amount: amount, at: now), in: "chl_1") }
+        #expect(mine(state.challenges.running.first) == 84)
+        let sent = try context.fetch(FetchDescriptor<OutboxEntry>()).compactMap { ChallengeGo.read($0.recordID)?.go }
+        #expect(sent.count == 3 && Set(sent.map(\.at)).count == 3)
+    }
 }

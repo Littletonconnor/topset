@@ -39,12 +39,24 @@ public struct ChallengesBook {
     /// Counts push-ups just done, or a hang or a deck just timed, and hands back what to undo.
     @discardableResult
     public func count(_ go: ChallengeGo, in id: String) -> CountedGo {
+        let go = apart(go, in: id)
         let before = FriendsBook(context: context).state()?.challenges.running.first { $0.id == id }?
             .members.first(where: \.me)?.score
         update(id) { $0.count(go) }
         Outbox.enqueue(.playChallenge, recordID: go.key(for: id), in: context)
         commit("challenges.go")
         return CountedGo(challengeID: id, go: go, before: before)
+    }
+
+    /// The go at a second no waiting go has: the server tells goes apart by when they were done.
+    private func apart(_ go: ChallengeGo, in id: String) -> ChallengeGo {
+        let waiting = Diagnostics.attempt { try context.fetch(FetchDescriptor<OutboxEntry>()) } ?? []
+        let taken = Set(
+            waiting.filter { $0.kind == .playChallenge }.compactMap { ChallengeGo.read($0.recordID) }
+                .filter { $0.challengeID == id }.map(\.go.at))
+        var go = go
+        while taken.contains(go.at) { go.at += 1 }
+        return go
     }
 
     /// Takes a go back, here and on the server.
