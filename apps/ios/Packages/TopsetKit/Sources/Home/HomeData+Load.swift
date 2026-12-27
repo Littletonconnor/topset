@@ -36,6 +36,7 @@ nonisolated extension HomeData {
             workouts: workouts,
             loggedSets: WorkoutQuery.logged(sets),
             totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
+            loggedHere: read { try context.fetchCount(WorkoutQuery.loggedHere()) } ?? workouts.count,
             firstWorkoutAt: firstWorkoutAt,
             stats: stats,
             program: active,

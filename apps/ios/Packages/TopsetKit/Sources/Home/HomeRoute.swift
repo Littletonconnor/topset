@@ -22,6 +22,8 @@ public enum HomeRoute: Equatable, Sendable {
     case connectAI
     /// The guide's practice pages.
     case practice
+    /// The lifter's own invite link, to send to a friend.
+    case addFriends
     /// Bring workouts from another app.
     case importHistory
     /// The gym suggested weights snap to.

@@ -1,46 +1,74 @@
 import Foundation
 
-/// What Today offers a new lifter under the workout, in place of asking it all
-/// during setup. Each leaves once it's done, and all of them once the lifter
-/// has trained a few times or tapped Hide.
+/// What Get set up on Today offers a new lifter, in place of asking it all
+/// during setup. Each leaves once it's done or hidden, and all but the friend
+/// once the lifter has trained a few times.
 public enum StarterRow: String, CaseIterable, Sendable {
-    /// The guide's practice pages.
-    case practice
+    /// Send a friend the invite link.
+    case friends
     /// Bring workouts from another app.
     case history
+    /// The guide's practice pages.
+    case practice
     /// Their gym's plates, dumbbells and machines.
     case gym
     /// Connect the AI they already use.
     case ai
 
-    /// Which rows are finished with, by name, under one key.
+    /// What decides which of them still help.
+    public struct Lifter: Equatable, Sendable {
+        /// How many workouts they have finished in Topset.
+        var logged: Int
+        /// Workouts from another app are here.
+        var broughtIn: Bool
+        /// Under a year of lifting, so there is no other app to bring workouts from.
+        var isNew: Bool
+        var hasFriends: Bool
+        var hasAI: Bool
+
+        public init(logged: Int, broughtIn: Bool, isNew: Bool, hasFriends: Bool, hasAI: Bool) {
+            self.logged = logged
+            self.broughtIn = broughtIn
+            self.isNew = isNew
+            self.hasFriends = hasFriends
+            self.hasAI = hasAI
+        }
+    }
+
+    /// Which are finished with, by name, under one key.
     public static let doneKey = "today.starter.done"
     /// By now they know their way round.
     static let settledAfter = 4
 
-    /// The rows to show.
-    /// - Parameters:
-    ///   - done: what `doneKey` holds.
-    ///   - workouts: how many they have finished, brought in from another app or logged.
-    ///   - isNew: under a year of lifting, so there is no other app to bring workouts from.
-    public static func shown(done: String, workouts: Int, isNew: Bool, hasAI: Bool) -> [StarterRow] {
-        guard workouts < settledAfter else { return [] }
-        let done = Set(done.split(separator: ",").map(String.init))
+    /// The ones to show.
+    /// - Parameter done: what `doneKey` holds.
+    public static func shown(done: String, lifter: Lifter) -> [StarterRow] {
+        let done = names(done)
+        let isSettled = lifter.logged >= settledAfter
         return allCases.filter { row in
             guard !done.contains(row.rawValue) else { return false }
             return switch row {
-            case .practice: workouts == 0
-            case .history: !isNew
-            case .gym: true
-            case .ai: !hasAI
+            case .friends: !lifter.hasFriends
+            case .history: !isSettled && !lifter.isNew && !lifter.broughtIn
+            case .practice: lifter.logged == 0
+            case .gym: !isSettled
+            case .ai: !isSettled && !lifter.hasAI
             }
         }
     }
 
-    /// `done` with these rows added.
-    public static func adding(_ rows: [StarterRow], to done: String) -> String {
-        let added = Set(done.split(separator: ",").map(String.init)).union(rows.map(\.rawValue))
-        return added.sorted().joined(separator: ",")
+    /// `done` with this one added.
+    public static func adding(_ row: StarterRow, to done: String) -> String {
+        names(done).union([row.rawValue]).sorted().joined(separator: ",")
+    }
+
+    /// `done` without this one, for Undo.
+    public static func removing(_ row: StarterRow, from done: String) -> String {
+        names(done).subtracting([row.rawValue]).sorted().joined(separator: ",")
+    }
+
+    private static func names(_ done: String) -> Set<String> {
+        Set(done.split(separator: ",").map(String.init))
     }
 
     /// The account left this phone: whoever signs up next starts with all of them.

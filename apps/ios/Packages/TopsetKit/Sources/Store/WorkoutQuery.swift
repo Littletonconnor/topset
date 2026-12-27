@@ -13,6 +13,14 @@ public enum WorkoutQuery {
         )
     }
 
+    /// Finished workouts logged in Topset, leaving out those brought in from another app or Apple Health.
+    public static func loggedHere() -> FetchDescriptor<Workout> {
+        let status = Workout.Status.completed.rawValue
+        return FetchDescriptor<Workout>(
+            predicate: #Predicate { $0.statusRaw == status && $0.importID == nil && $0.healthSource == nil }
+        )
+    }
+
     /// The workout in progress, for @Query on Home and Programs: at most one row.
     public static func inProgress() -> FetchDescriptor<Workout> {
         let status = Workout.Status.inProgress.rawValue
