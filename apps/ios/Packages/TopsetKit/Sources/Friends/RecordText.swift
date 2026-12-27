@@ -44,7 +44,7 @@ enum RecordText {
         switch board.kind {
         case .lift: String(localized: "\(name(board)), est. max")
         case .pullUps: String(localized: "Pull-ups in one set")
-        case .mostAdded: String(localized: "Most added to an est. max")
+        case .mostAdded: String(localized: "Most added, est. max")
         case .fastestMile, .longestOuting: name(board)
         }
     }
