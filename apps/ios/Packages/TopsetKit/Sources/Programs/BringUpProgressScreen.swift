@@ -103,7 +103,8 @@ struct BringUpProgressScreen: View {
     private var choices: some View {
         VStack(spacing: 0) {
             NextChoiceRow(
-                title: String(localized: "Back to even"), detail: String(localized: "Every muscle gets its sets back"),
+                title: String(localized: "Even sets again"),
+                detail: String(localized: "Every muscle gets its sets back"),
                 isSelected: goesEven
             ) { goesEven = true }
             Divider().padding(.leading, Space.s4)
@@ -118,9 +119,9 @@ struct BringUpProgressScreen: View {
     @ViewBuilder
     private func dock(isDone: Bool) -> some View {
         if !isDone {
-            SecondaryButton("Go back to even now", action: onEven)
+            SecondaryButton("Even sets again", action: onEven)
         } else if goesEven {
-            PrimaryButton("Go back to even", action: onEven)
+            PrimaryButton("Even sets again", action: onEven)
         } else {
             PrimaryButton("Pick a muscle", action: onAnother)
         }

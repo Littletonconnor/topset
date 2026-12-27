@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import lintConfig from "../oxlint.config.ts";
 import { checkAgents } from "./src/agents.ts";
+import { checkChangedWords } from "./src/changedWords.ts";
 import { commandChecker } from "./src/commands.ts";
 import { checkDeployWatch } from "./src/deployWatch.ts";
 import { checkDisableComments } from "./src/disableComments.ts";
@@ -90,6 +91,10 @@ const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding:
 const start = git("merge-base", "HEAD", "origin/main").stdout.trim();
 const onMain = git("show", `${start || "origin/main"}:${BUDGETS_FILE}`);
 const mainBudgets = onMain.status === 0 ? parseBudgets(onMain.stdout) : [];
+const wordChange = {
+  changed: start === "" ? [] : git("diff", "--name-only", "--no-renames", start).stdout.split("\n").filter(Boolean),
+  before: (file: string) => git("show", `${start}:${file}`).stdout,
+};
 
 process.exitCode = report("check:repo", [
   ...checkLintOverrides(ratchets.lintOverrides, overrides.lintOverrides),
@@ -125,6 +130,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftExclusive(swiftSources),
   ...checkSwiftLinks(swiftSources),
   ...checkSwiftUnknown(swiftSources),
+  ...checkChangedWords(repo.files, repo.read, wordChange),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),

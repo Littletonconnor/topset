@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// You › Wearables › Connect a wearable: the lifter picks what they wear and
+/// You › Health and wearables › Connect a wearable: the lifter picks what they wear and
 /// reads the steps for that one alone.
 struct ConnectWearableSheet: View {
     @Environment(\.dismiss) private var dismiss

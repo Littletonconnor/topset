@@ -47,8 +47,10 @@ public struct PictureWords: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             if isNews { NewBestMark(.pill(label)) } else { top }
-            Text(number).foregroundStyle(ink ?? Palette.ink)
-                .maxLines(2).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
+            if !figures.isEmpty {
+                Text(number).foregroundStyle(ink ?? Palette.ink)
+                    .maxLines(2).minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.7)
+            }
             if let detail { line(detail) }
         }
         .multilineTextAlignment(.leading)

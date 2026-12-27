@@ -15,7 +15,7 @@ struct FriendsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             if let race = home.race {
-                RaceCard(race: race, today: home.today, fillsCard: true)
+                RaceCard(race: race, today: home.today)
             } else {
                 FriendFaces(week: home.week)
             }

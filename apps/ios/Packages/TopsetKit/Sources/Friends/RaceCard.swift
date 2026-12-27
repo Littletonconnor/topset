@@ -2,19 +2,17 @@ import DesignSystem
 import SwiftUI
 
 /// A challenge on Friends and on Today: its picture with everyone in it, who is
-/// winning and how long is left. It opens the challenge.
+/// winning and how long is left, in the sky. It opens the challenge.
 struct RaceCard: View {
     let race: Race
     let today: String
-    /// On Today the picture is the whole card, with its words in the sky.
-    var fillsCard = false
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         NavigationLink(value: RaceRoute(raceID: race.id)) {
             Group {
-                if fillsCard, !typeSize.isAccessibilitySize { wordsInTheSky } else { wordsBelow }
+                if typeSize.isAccessibilitySize { wordsAlone } else { wordsInTheSky }
             }
             .contentShape(.rect)
         }
@@ -47,32 +45,27 @@ struct RaceCard: View {
         }
     }
 
-    private var wordsBelow: some View {
-        VStack(spacing: 0) {
-            if !typeSize.isAccessibilitySize {
-                RacePicture(kind: race.kind, sides: race.sides, game: race.game, faceSize: 30)
-                    .frame(height: Self.height(race.kind))
+    /// The largest text sizes need the whole card.
+    private var wordsAlone: some View {
+        HStack(spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: RaceText.title(race, today: today))
+                    .font(.topsetHeadline)
+                    .foregroundStyle(Palette.ink)
+                Text(verbatim: RaceText.detail(race, today: today))
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
             }
-            HStack(spacing: Space.s3) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: RaceText.title(race, today: today))
-                        .font(.topsetHeadline)
-                        .foregroundStyle(Palette.ink)
-                    Text(verbatim: RaceText.detail(race, today: today))
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
-                }
-                .maxLines(2)
-                Spacer(minLength: Space.s2)
-                Chevron()
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.vertical, Space.s3)
-            .frame(minHeight: 64)
+            .maxLines(2)
+            Spacer(minLength: Space.s2)
+            Chevron()
         }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
+        .frame(minHeight: 64)
     }
 
-    /// The trail is a strip; the other pictures need height to read.
+    /// A past challenge's picture: the trail is a strip; the others need height to read.
     static func height(_ kind: Race.Kind) -> CGFloat { isTrail(kind) ? 112 : 150 }
 
     /// The same for the part of a card below its words.

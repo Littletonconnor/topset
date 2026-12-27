@@ -19,6 +19,8 @@ struct StrengthAnswer: Equatable {
     let exerciseID: String
     let change: Double
     let countsReps: Bool
+    /// `change` is an est. max's, not the weight on the bar's.
+    let isEstimate: Bool
 
     /// A lift done within this many days is one the lifter still trains.
     static let recentDays = 28
@@ -64,6 +66,7 @@ struct StrengthAnswer: Equatable {
         exerciseID = most.trend.exerciseID
         change = most.change
         countsReps = most.trend.climb == .reps
+        isEstimate = most.trend.climb == nil
     }
 
     /// From a lift's last session before a date to its latest one after it.
@@ -85,7 +88,7 @@ struct StrengthAnswer: Equatable {
         }
     }
 
-    /// "5 of 6 lifts up, Back Squat most, +13 lb", with what brings a lighter spell back.
+    /// "5 of 6 lifts up, Back Squat most, +13 lb est. max", with what brings a lighter spell back.
     func detail(name: String) -> String {
         let most = String(localized: "\(name) most, \(amount)")
         return switch verdict {
@@ -98,10 +101,13 @@ struct StrengthAnswer: Equatable {
         }
     }
 
-    /// "+13 lb", "−5 kg", "+2 reps".
+    /// "+13 lb est. max", "−5 kg", "+2 reps".
     private var amount: String {
         let sign = change < 0 ? "−" : "+"
-        guard countsReps else { return sign + loadLabel(abs(change), whole: true) }
+        guard countsReps else {
+            let load = sign + loadLabel(abs(change), whole: true)
+            return isEstimate ? String(localized: "\(load) est. max") : load
+        }
         let reps = Int(abs(change))
         return sign + (reps == 1 ? String(localized: "1 rep") : String(localized: "\(reps) reps"))
     }

@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Foundation
 import Store
@@ -14,11 +15,23 @@ enum StrengthText {
     /// "Intermediate".
     nonisolated static func levelName(_ level: LiftLevel.Level) -> String { level.rawValue.capitalized }
 
-    /// "6% in 12 weeks" for a gain of half a percent or more; nil otherwise,
-    /// so a flat or falling lift shows only its level.
-    static func gain(_ percent: Double?) -> String? {
+    /// "14 lb" for a gain in 12 weeks, or "Stronger" from a friend who keeps weights private. Nil under half a
+    /// percent, so a flat or falling lift shows only its level.
+    static func gain(_ percent: Double?, lb: Double?) -> String? {
         guard let percent, percent >= 0.5 else { return nil }
-        return String(localized: "\(Int(percent.rounded()))% in 12 weeks")
+        return gainInWeight(percent, lb: lb) ?? String(localized: "Stronger")
+    }
+
+    /// The same, nil without a weight to show.
+    static func gainInWeight(_ percent: Double?, lb: Double?) -> String? {
+        guard let percent, percent >= 0.5, let lb, loadText(lb, whole: true) != "0" else { return nil }
+        return loadLabel(lb, whole: true)
+    }
+
+    /// "14 lb stronger in 12 weeks".
+    static func spokenGain(_ row: StrengthRowRecord) -> String {
+        gainInWeight(row.gainPct, lb: row.gainLb).map { String(localized: "\($0) stronger in 12 weeks") }
+            ?? String(localized: "Stronger in 12 weeks")
     }
 
     /// The level on a lift's page, or what gives one, where a tap leads to the rest.
@@ -59,9 +72,8 @@ enum StrengthText {
     }
 
     private static func gains(_ own: OwnStrength.Lift?) -> Header {
-        if let gain = own?.gain, gain >= 0.5 {
-            return Header(
-                title: String(localized: "\(Int(gain.rounded()))% stronger"), detail: String(localized: "In 12 weeks"))
+        if let gain = gainInWeight(own?.gain, lb: own?.gainLb) {
+            return Header(title: String(localized: "\(gain) stronger"), detail: String(localized: "In 12 weeks"))
         }
         if let max = own?.bestE1RMLb {
             return Header(title: loadLabel(max, whole: true), detail: String(localized: "Est. max"))

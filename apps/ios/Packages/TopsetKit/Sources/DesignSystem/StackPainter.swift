@@ -122,15 +122,18 @@ struct StackPainter {
             context.fill(outline, with: .color(light.rim.opacity(0.45)))
             return
         }
+        Self.fill(outline, in: rect, isAdded ? Self.addedPlate : Self.plate, in: context)
+    }
+
+    /// The light on a plate lying flat.
+    static func fill(_ outline: Path, in rect: CGRect, _ inks: Gradient = Self.plate, in context: GraphicsContext) {
         context.fill(
             outline,
             with: .linearGradient(
-                isAdded ? Self.addedPlate : Self.plate, startPoint: CGPoint(x: rect.minX, y: rect.midY),
-                endPoint: CGPoint(x: rect.maxX, y: rect.midY)))
+                inks, startPoint: CGPoint(x: rect.minX, y: rect.midY), endPoint: CGPoint(x: rect.maxX, y: rect.midY)))
         context.fill(
             outline,
             with: .linearGradient(
-                Self.edges, startPoint: CGPoint(x: rect.midX, y: rect.minY),
-                endPoint: CGPoint(x: rect.midX, y: rect.maxY)))
+                edges, startPoint: CGPoint(x: rect.midX, y: rect.minY), endPoint: CGPoint(x: rect.midX, y: rect.maxY)))
     }
 }

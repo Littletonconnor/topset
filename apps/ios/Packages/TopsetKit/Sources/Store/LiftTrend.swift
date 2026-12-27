@@ -1,9 +1,9 @@
 import Foundation
 import Training
 
-/// One lift's line on History's Lifts list: its estimated 1RM (or a hold's,
+/// One lift over a window, for History's Lifts list: its estimated 1RM (or a hold's,
 /// carry's or cardio's own best) at each session in a window, oldest first,
-/// for the sparkline and the change over the window.
+/// for the answer over the list.
 public struct LiftTrend: Hashable, Sendable {
     public let exerciseID: String
     /// Est. max in pounds, best of three workouts, or seconds, pounds or metres for `best`.
@@ -16,6 +16,8 @@ public struct LiftTrend: Hashable, Sendable {
     public let scale: DistanceUnit
     /// When each of `values` was done.
     public var dates: [Date] = []
+    /// Every workout in the window, for the weight the lift's own page leads with.
+    public var history = ExerciseHistory(sessions: [])
 
     public var latest: Double? { values.last }
 
@@ -57,7 +59,7 @@ public struct LiftTrend: Hashable, Sendable {
             let history = ExerciseHistory(
                 entries.map { (id: $0.workoutID, date: $0.date, sets: $0.sets) }, traits: traits,
                 scale: known?.scale ?? .short, bodyweightLb: bodyweightLb)
-            // The line the lift's own page draws, the best of three workouts, so both show one number.
+            // The best of three workouts, so one easy day never reads as lost strength.
             let line =
                 history.best == nil
                 ? history.steps(since: .distantPast).map { (date: $0.date, value: $0.trendLb) }
@@ -68,12 +70,14 @@ public struct LiftTrend: Hashable, Sendable {
                     exerciseID: id, values: climb.points.map(\.value), best: nil, scale: history.scale)
                 trend.climb = climb.kind
                 trend.dates = climb.points.map(\.date)
+                trend.history = history
                 trends[id] = trend
                 continue
             }
             var trend = LiftTrend(
                 exerciseID: id, values: line.map(\.value), best: history.best, scale: history.scale)
             trend.dates = line.map(\.date)
+            trend.history = history
             trends[id] = trend
         }
         return trends

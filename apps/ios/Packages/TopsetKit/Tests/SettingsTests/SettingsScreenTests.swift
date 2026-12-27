@@ -57,7 +57,7 @@ struct SettingsScreenTests {
     @Test("the training row reads the rule and when RPE is asked")
     func trainingSummary() {
         let preferences = Preferences()
-        #expect(SettingsScreen.trainingSummary(preferences) == "Double progression · RPE on working sets")
+        #expect(SettingsScreen.trainingSummary(preferences) == "Add reps, then weight · RPE on working sets")
         preferences.progression = .fixed
         preferences.rpePrompt = .never
         #expect(SettingsScreen.trainingSummary(preferences) == "Fixed · no RPE")

@@ -72,7 +72,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "health", symbol: "heart", lift: "outdoor-run", title: "Connect Apple Health",
                 text: "Saves your workouts to Health and reads your body weight, sleep and heart rate.",
-                place: "You › Apple Health",
+                place: "You › Health and wearables",
                 picture: .rows([
                     GuideRow(
                         lead: .symbol("figure.strengthtraining.traditional"), title: "Workouts",
@@ -84,7 +84,7 @@ extension GuideTopic {
                 id: "wearables", symbol: "applewatch", lift: "outdoor-run", title: "Connect a wearable",
                 text:
                     "Turn on Apple Health in your wearable's own app. Your cardio, heart rate and sleep then come in by themselves.",
-                place: "You › Wearables",
+                place: "You › Health and wearables",
                 picture: .rows([
                     GuideRow(lead: .step(1), title: "Your wearable"),
                     GuideRow(lead: .step(2), title: "Apple Health"),

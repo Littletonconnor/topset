@@ -6,13 +6,13 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Apple Health: what Topset saves to Health, the latest of what it
-/// really reads from Health, and one way to change access. What the lifter
-/// wears is in You › Wearables, and which AI sees health data is on each AI's
-/// own connection screen, so this page is about Health alone.
+/// You › Health and wearables: what the lifter wears, the latest of what Topset
+/// really reads from Apple Health, what it saves there, and one way to change
+/// access. Which AI sees health data is on each AI's own connection screen.
 struct HealthScreen: View {
     let permissions: SystemPermissions
 
+    @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     /// Every live body entry, so weight shows Health's latest weigh-in however old.
     @Query(BodyQuery.entries()) private var bodyRows: [BodyMetric]
@@ -20,6 +20,10 @@ struct HealthScreen: View {
     @Query private var recovery: [BodyMetric]
     /// Until iOS has shown its sheet, the one access row asks; after, it opens Health.
     @State private var needsAsking = false
+    /// What has sent cardio, and its last workout.
+    @State private var sources: [String] = []
+    @State private var last: LastIn?
+    @State private var isConnecting = false
 
     init(permissions: SystemPermissions) {
         self.permissions = permissions
@@ -34,24 +38,45 @@ struct HealthScreen: View {
         Form {
             SceneSection(
                 SceneCard(
-                    "outdoor-run", title: needsAsking ? Text("Connect Apple Health") : Text("Training meets health"),
-                    detail: Text("Workouts go in. Weight, sleep and heart rate come back.")))
+                    last?.exerciseID ?? "outdoor-run",
+                    title: last.map { Text(verbatim: $0.title) }
+                        ?? (needsAsking ? Text("Connect Apple Health") : Text("Wear it and it counts")),
+                    detail: last.map { Text(verbatim: $0.detail) }
+                        ?? Text("Workouts go in. Cardio, weight, sleep and heart rate come back.")))
             // Nothing below happens until iOS has asked, so the ask leads.
             if needsAsking { access }
+            if !needsAsking || !sources.isEmpty { WearableSection(sources: sources) { connect() } }
+            if !rows.isEmpty { readings(rows) }
             Section(label: "Saved to Health") {
                 SettingsLabel(
                     "Workouts", detail: "Strength training and cardio, with time and distance",
                     symbol: "figure.strengthtraining.traditional")
                 SettingsLabel("Body", detail: "Weight, waist and body fat you log", symbol: "figure")
             }
-            if !rows.isEmpty { readings(rows) }
             if !needsAsking { access }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle("Apple Health")
+        .navigationTitle("Health and wearables")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $isConnecting) { ConnectWearableSheet() }
         .task { needsAsking = await permissions.healthNeedsAsking() }
+        .task {
+            let cardio = RunQuery.cardio(in: context).filter { $0.source != nil }
+            sources = Set(cardio.compactMap(\.source)).union(RunSources.skipped()).sorted()
+            last = cardio.first.map(LastIn.init)
+        }
+    }
+
+    /// Topset asks for Health first if it never has: the steps lead nowhere without it.
+    private func connect() {
+        Task {
+            if await permissions.healthNeedsAsking() {
+                await permissions.requestHealth()
+                needsAsking = await permissions.healthNeedsAsking()
+            }
+            isConnecting = true
+        }
     }
 
     /// Only what Health really gave Topset: a measure with no reading takes no

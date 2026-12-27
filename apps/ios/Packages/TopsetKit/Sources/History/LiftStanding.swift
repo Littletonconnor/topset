@@ -43,7 +43,7 @@ struct LiftStanding: Equatable, Identifiable {
         rows = Self.rows(
             StrengthRowRecord(
                 athleteID: me?.athleteID ?? Self.alone, displayName: me?.displayName ?? details.name, me: true,
-                level: level, gainPct: own?.gain),
+                level: level, gainPct: own?.gain, gainLb: own?.gainLb),
             sent: Self.board(id, tab: tab))
     }
 
@@ -68,7 +68,10 @@ struct LiftStanding: Equatable, Identifiable {
     private static func rows(_ me: StrengthRowRecord, sent: [StrengthRowRecord]) -> [StrengthRowRecord] {
         var mine = me
         // An older history can be on the server alone.
-        mine.gainPct = me.gainPct ?? sent.first(where: \.me)?.gainPct
+        if me.gainPct == nil, let saved = sent.first(where: \.me) {
+            mine.gainPct = saved.gainPct
+            mine.gainLb = saved.gainLb
+        }
         return [mine] + sent.filter { !$0.me }
     }
 

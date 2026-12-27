@@ -5,7 +5,7 @@ import { AthleteID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { userCaller } from "../src/services/caller.ts";
 import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
-import { awardsOf, friendsMonth, lastMonth } from "../src/services/friendMonth.ts";
+import { awardsOf, friendsMonth, lastMonth, topLift } from "../src/services/friendMonth.ts";
 import { putFriendSharing } from "../src/services/friendships.ts";
 import { newId } from "../src/services/ids.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
@@ -35,6 +35,7 @@ const person = (name: string, figures: Partial<MonthPerson>): MonthPerson => ({
   days: null,
   planned: null,
   strength_pct: null,
+  top_lift: null,
   new_bests: null,
   ...figures,
 });
@@ -78,7 +79,19 @@ describe("friends in the month", () => {
     expect(friend?.planned).toBeNull();
     expect(friend?.strength_pct).toBeNull();
     expect(friend?.new_bests).toBeNull();
+    expect(friend?.top_lift).toBeNull();
     await putFriendSharing(database.deps, ben, { days: false, workouts: true, strength: true, weights: false });
     expect((await friendsMonth(database.deps, ana)).people[1]?.new_bests).not.toBeNull();
+  });
+});
+
+describe("the lift that rose most in the month", () => {
+  it("is the weighted lift that rose most for its size, in pounds, and none when nothing rose", () => {
+    const squat = { id: "back-squat", now: 330, before: 318 };
+    const bench = { id: "barbell-bench-press", now: 212, before: 200 };
+    // Its weight counts the lifter's own, which nobody shares.
+    const pullUp = { id: "pull-up", now: 260, before: 200 };
+    expect(topLift([squat, bench, pullUp])).toEqual({ exercise_id: "barbell-bench-press", gain_lb: 12 });
+    expect(topLift([{ ...squat, now: 318 }, pullUp])).toBeNull();
   });
 });

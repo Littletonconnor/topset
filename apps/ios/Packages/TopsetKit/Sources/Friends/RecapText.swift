@@ -20,20 +20,20 @@ enum RecapText {
         }
     }
 
-    /// The bars over a recap's weeks or months: "Nov 2" for a week, "N" for a month.
-    static func bars(_ recap: TrainingRecap) -> [RecapBars.Bar] {
+    /// The stacks for a recap's weeks or months: "Nov 2" for a week, "N" for a month.
+    static func stacks(_ recap: TrainingRecap) -> [RecapStacks.Stack] {
         recap.parts.map { part in
             let label =
                 switch recap.period {
                 case .month: part.start.formatted(.dateTime.month(.abbreviated).day())
                 case .year: part.start.formatted(.dateTime.month(.narrow))
                 }
-            return RecapBars.Bar(label: label, value: part.days)
+            return RecapStacks.Stack(label: label, days: part.days)
         }
     }
 
-    /// What VoiceOver reads for the bars: "Days trained each week: Nov 1, 1. Nov 2, 3."
-    static func barsSpoken(_ recap: TrainingRecap) -> String {
+    /// What VoiceOver reads for the stacks: "Days trained each week: Nov 1, 1. Nov 2, 3."
+    static func stacksSpoken(_ recap: TrainingRecap) -> String {
         let each =
             switch recap.period {
             case .month: "Days trained each week"
@@ -119,7 +119,7 @@ enum RecapText {
         return names.isEmpty ? nil : names.formatted(.list(type: .and))
     }
 
-    /// The figure that won it, for the winner shown first: "12 of 12 days", "+3.4% est. max", "5 new bests".
+    /// The figure that won it, for the winner shown first: "12 of 12 days", "Back Squat +14 lb", "5 new bests".
     static func winningFigure(_ kind: FriendsMonthRecord.AwardKind, in month: FriendsMonthRecord) -> String? {
         let id = month.awards.first { $0.kind == kind }?.athleteID
         guard let person = month.people.first(where: { $0.athleteID == id }) else { return nil }
@@ -128,25 +128,28 @@ enum RecapText {
             guard let days = person.days else { return nil }
             return person.planned.map { "\(days) of \($0) days" } ?? Self.days(days)
         case .strength:
-            return person.strengthPct.map { "+\(percent($0)) est. max" }
+            return person.topLift.flatMap { gain($0) }
         case .bests:
             return person.newBests.map { $0 == 1 ? "1 new best" : "\($0) new bests" }
         }
     }
 
-    /// One friend's row: "10 of 12 days · +2.1% · 3 new bests"; what they don't share is left out.
+    /// One friend's row: "10 of 12 days · Back Squat +14 lb · 3 new bests"; what they don't share
+    /// is left out, and a friend who keeps weights private is "Stronger".
     static func row(_ person: FriendsMonthRecord.Person) -> String {
         let days = person.days.map { days in
             person.planned.map { "\(days) of \($0) days" } ?? (days == 0 ? "No workouts" : Self.days(days))
         }
-        let strength = person.strengthPct.map { $0 >= 0 ? "+\(percent($0))" : "−\(percent(-$0))" }
+        let isStronger = (person.strengthPct ?? 0) >= 0.5
+        let strength = person.topLift.flatMap { gain($0) } ?? (isStronger ? String(localized: "Stronger") : nil)
         let bests = person.newBests.flatMap { $0 == 0 ? nil : ($0 == 1 ? "1 new best" : "\($0) new bests") }
         let parts = [days, strength, bests].compactMap { $0 }
         return parts.isEmpty ? "Keeps their month private" : parts.joined(separator: " · ")
     }
 
-    /// "3.4%", "12%": a tenth under 10, whole above.
-    static func percent(_ value: Double) -> String {
-        value < 10 ? "\(value.formatted(.number.precision(.fractionLength(0...1))))%" : "\(Int(value.rounded()))%"
+    /// "Back Squat +14 lb": the lift whose est. max rose most; nil when that rounds to nothing.
+    static func gain(_ lift: FriendsMonthRecord.TopLift, unit: WeightUnit = .current) -> String? {
+        guard loadText(lift.gainLb, unit: unit, whole: true) != "0" else { return nil }
+        return "\(Catalog.name(lift.exerciseID)) +\(loadLabel(lift.gainLb, unit: unit, whole: true))"
     }
 }

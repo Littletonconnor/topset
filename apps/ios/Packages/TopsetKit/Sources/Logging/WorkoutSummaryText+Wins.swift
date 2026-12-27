@@ -104,8 +104,8 @@ extension WorkoutSummaryText {
     /// Empty on a day with neither: the sets are counted under the title already.
     static func wentWell(_ result: WorkoutResult) -> [Line] {
         var lines: [Line] = []
-        if result.skippedLifts == 0, let done = allPlannedDone(result.nextTimes) {
-            lines.append(Line(kind: .done, title: "Every planned set done", detail: "\(done) of \(done)"))
+        if result.skippedLifts == 0, allPlannedDone(result.nextTimes) {
+            lines.append(Line(kind: .done, title: "Every planned set done"))
         }
         let named = result.bests.isEmpty ? result.lead?.name : nil
         let gains = result.nextTimes.compactMap(\.versusLastTime).filter { $0.name != named }
@@ -209,12 +209,10 @@ extension WorkoutSummaryText {
     }
 
     /// The working sets counted, when every lift with a plan got all of its sets.
-    private static func allPlannedDone(_ nextTimes: [WorkoutResult.NextTime]) -> Int? {
+    private static func allPlannedDone(_ nextTimes: [WorkoutResult.NextTime]) -> Bool {
         let planned = nextTimes.filter { $0.plannedSets != nil }
-        guard !planned.isEmpty else { return nil }
-        let done = planned.map { next in next.sets.filter { $0.type.isWork }.count }
-        guard zip(planned, done).allSatisfy({ $1 >= ($0.plannedSets ?? 0) }) else { return nil }
-        return done.reduce(0, +)
+        return !planned.isEmpty
+            && planned.allSatisfy { next in next.sets.filter { $0.type.isWork }.count >= (next.plannedSets ?? 0) }
     }
 
     /// "225 × 6, 5 lb more than last time."

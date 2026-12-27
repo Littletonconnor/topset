@@ -13,18 +13,10 @@ struct DataScreen: View {
     /// Deletes every workout and program, on the server and then this phone. Nil when done.
     let onDeleteAll: () async -> SyncService.DeleteFailure?
 
-    @Environment(\.modelContext) private var context
-    @State private var workouts = 0
     @Query(HistoryImporter.history) private var batches: [ImportBatch]
 
     var body: some View {
         Form {
-            SceneSection(
-                SceneCard(
-                    "trap-bar-deadlift",
-                    title: workouts == 0
-                        ? Text("Your training is yours") : Text("^[\(workouts) workout](inflect: true), all yours"),
-                    detail: Text("Take every set and note with you, any time.")))
             Section {
                 NavigationLink(value: SettingsPage.sync) {
                     SettingsLabel("Sync", verbatimDetail: syncDetail, symbol: "externaldrive.badge.checkmark")
@@ -54,7 +46,6 @@ struct DataScreen: View {
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .onAppear { workouts = WorkoutQuery.count(in: context) }
         .navigationTitle("Your data")
         .navigationBarTitleDisplayMode(.inline)
     }

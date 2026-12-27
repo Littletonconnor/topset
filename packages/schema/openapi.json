@@ -12444,13 +12444,21 @@
               "number",
               "null"
             ]
+          },
+          "gain_lb": {
+            "default": null,
+            "type": [
+              "number",
+              "null"
+            ]
           }
         },
         "required": [
           "athlete_id",
           "display_name",
           "me",
-          "gain_pct"
+          "gain_pct",
+          "gain_lb"
         ],
         "additionalProperties": false
       },
@@ -13193,6 +13201,27 @@
               "null"
             ]
           },
+          "top_lift": {
+            "default": null,
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "exercise_id": {
+                "$ref": "#/components/schemas/CatalogExerciseID"
+              },
+              "gain_lb": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "exercise_id",
+              "gain_lb"
+            ],
+            "additionalProperties": false
+          },
           "new_bests": {
             "type": [
               "integer",
@@ -13209,6 +13238,7 @@
           "days",
           "planned",
           "strength_pct",
+          "top_lift",
           "new_bests"
         ],
         "additionalProperties": false

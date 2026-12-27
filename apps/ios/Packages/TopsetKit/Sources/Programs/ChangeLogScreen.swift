@@ -34,14 +34,12 @@ public struct ChangeLogScreen: View {
     public var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
-                SceneCard(
-                    programs.first?.current?.plan.leadLift ?? "barbell-row", title: Text("Every version is kept"),
-                    detail: Text("Who made it, and why. Undo any of them."))
                 if let data {
                     if data.isEmpty { empty } else { sections(data) }
                 }
             }
             .padding(.horizontal, Space.s5)
+            .padding(.top, Space.s4)
             .padding(.bottom, Space.s8)
         }
         .background(Palette.bg)

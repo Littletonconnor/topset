@@ -107,7 +107,7 @@ public struct WhatsNextScreen: View {
         } else {
             VStack(spacing: Space.s2) {
                 PrimaryButton("Find my program") { onNew(.forMe) }
-                SecondaryButton("Build your own") { onNew(.build) }
+                SecondaryButton("Build it yourself") { onNew(.build) }
             }
         }
     }

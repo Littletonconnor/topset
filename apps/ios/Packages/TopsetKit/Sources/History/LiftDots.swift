@@ -141,7 +141,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
     static var emptyNote: String { String(localized: "Pick a longer range to see your workouts.") }
 
     /// Weight when the latest full workout carried some, else reps; a hold's, carry's or sprint's own best.
-    private static func measure(_ history: ExerciseHistory, bodyweight: Bool) -> Measure {
+    static func measure(_ history: ExerciseHistory, bodyweight: Bool) -> Measure {
         switch history.best {
         case .longestHold: return .hold
         case .heaviestCarry: return .weight
@@ -159,7 +159,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
     }
 
     /// The day's heaviest working weight, least help, most reps or longest hold; nil when the day logged none.
-    private static func value(_ session: ExerciseHistory.Session, _ measure: Measure, best: MeasureBest?) -> Double? {
+    static func value(_ session: ExerciseHistory.Session, _ measure: Measure, best: MeasureBest?) -> Double? {
         if best != nil {
             return session.measure.map { value in
                 switch measure {

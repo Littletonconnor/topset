@@ -106,8 +106,7 @@ public struct SettingsScreen: View {
         }
         Section(label: "Connections") {
             row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
-            row(.wearables, "Wearables", detail: "Cardio, heart rate and sleep", symbol: "applewatch")
-            row(.health, "Apple Health", detail: "What Topset saves and reads", symbol: "heart")
+            row(.health, "Health and wearables", detail: "Cardio, heart rate, sleep and weight", symbol: "applewatch")
         }
         Section(label: "App") {
             row(.notifications, "Notifications", detail: Self.notificationsSummary(athlete.preferences), symbol: "bell")
@@ -149,7 +148,6 @@ public struct SettingsScreen: View {
             ConnectionLookup(id: id) { onRoute(.changeLog) }
         case .body, .measurement, .photos: BodyPages(page: page, permissions: permissions)
         case .health: HealthScreen(permissions: permissions)
-        case .wearables: WearablesScreen(permissions: permissions)
         case .notifications:
             NotificationsScreen(preferences: preferences(of: athlete), permissions: permissions)
         case .sounds: SoundsScreen(preferences: preferences(of: athlete))

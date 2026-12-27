@@ -10,6 +10,7 @@ struct LiftStrengthTests {
         let days: [LiftStrength.Day]
         let levelSet: LiftStrength.LevelSet?
         let gainPct: Double?
+        let gainLb: Double?
     }
 
     struct Fixture: Decodable, Sendable { let cases: [Case] }
@@ -23,5 +24,6 @@ struct LiftStrengthTests {
     func figures(_ testCase: Case) {
         #expect(LiftStrength.levelSet(testCase.days, today: testCase.today) == testCase.levelSet, "\(testCase.name)")
         #expect(LiftStrength.gainPercent(testCase.days, today: testCase.today) == testCase.gainPct, "\(testCase.name)")
+        #expect(LiftStrength.gainPounds(testCase.days, today: testCase.today) == testCase.gainLb, "\(testCase.name)")
     }
 }

@@ -41,6 +41,6 @@ struct CardioRecordTests {
         let rows = [9.0, 8].enumerated().map {
             RunSummary.piece("rowing-machine", "2026-12-0\($0.offset + 1)", minutes: $0.element, miles: 1.25)
         }
-        #expect(held(by: rows[1], among: rows.reversed()).map(\.title) == ["Fastest session"])
+        #expect(held(by: rows[1], among: rows.reversed()).map(\.title) == ["Fastest workout"])
     }
 }

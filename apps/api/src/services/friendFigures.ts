@@ -9,7 +9,7 @@ import type { Effort } from "@topset/training/gameEfforts.ts";
 import type { MatchMove } from "@topset/training/matchMe.ts";
 import type { Exposure, LiftHistory, WorkSet } from "@topset/training/exposures.ts";
 import { LEVEL_LIFTS, liftLevel } from "@topset/training/liftLevel.ts";
-import { GAIN_DAYS, gainPct, levelSet } from "@topset/training/liftStrength.ts";
+import { GAIN_DAYS, gainLb, gainPct, levelSet } from "@topset/training/liftStrength.ts";
 import { isRpe } from "@topset/training/rpe.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import type { CardioDay } from "./friendOutings.ts";
@@ -95,6 +95,10 @@ export const topSetOf = (set: Exposure["top_set"]): FriendTopSet | null => (set 
 /** Percent the lift's est. max rose over 12 weeks, to a tenth. */
 export const gainOf = (lifter: Lifter, liftId: string): number | null =>
   gainPct(lifter.history.get(liftId) ?? [], lifter.today);
+
+/** The same in pounds, for the lifter and friends they share weights with. */
+export const gainLbOf = (lifter: Lifter, liftId: string): number | null =>
+  gainLb(lifter.history.get(liftId) ?? [], lifter.today);
 
 /** The lift's level; null without women's or men's standards chosen, a body weight, or a qualifying set. */
 export function levelOf(lifter: Lifter, liftId: string): LiftLevelName | null {

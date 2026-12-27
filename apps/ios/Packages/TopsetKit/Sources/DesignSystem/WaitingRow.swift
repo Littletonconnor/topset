@@ -7,15 +7,15 @@ public struct WaitingItem: Identifiable {
     public let id: String
     public let title: String
     public let detail: String
-    /// The pill's one word: "See", "Review", "Answer".
+    /// The button's one word: "See", "Review", "Answer".
     public let button: String
     let mark: AnyView
-    /// A picture beside the question, in place of the mark; its answers are then two whole buttons.
+    /// A picture beside the question, in place of the mark.
     var picture: AnyView?
-    /// A plain no beside a question's pill.
+    /// A question's no; its two answers are then whole buttons under it.
     let decline: Decline?
     let open: () -> Void
-    /// What a tap on the row opens, when its pill does the thing at once.
+    /// What a tap on a question's words opens, when there is more to choose than its two answers.
     let more: (() -> Void)?
 
     /// A no that is worth a tap of its own: "No", and what it does.
@@ -56,8 +56,8 @@ public struct WaitingItem: Identifiable {
 }
 
 /// A `WaitingItem` as a row: its mark, what it is, one line under it and one
-/// pill. Tapping anywhere on the row does what the pill does, or opens every
-/// choice when the pill answers at once. A question with a picture is taller, with its two answers under it.
+/// pill. Tapping anywhere on the row does what the pill does. A yes or no
+/// question is taller, with its two answers as whole buttons under it.
 public struct WaitingRow: View {
     /// The mark's side, so every row's words line up.
     public static let mark: CGFloat = 36
@@ -73,22 +73,21 @@ public struct WaitingRow: View {
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     public var body: some View {
-        if let picture = item.picture { question(picture) } else { row }
+        if item.decline == nil { row } else { question }
     }
 
-    /// The words beside the picture, and the two answers under them. Only the buttons answer.
-    private func question(_ picture: AnyView) -> some View {
+    /// The words with their mark or picture, and the two answers under them. A tap on the words opens every choice,
+    /// when there are more than the two.
+    private var question: some View {
         VStack(alignment: .leading, spacing: Space.s4) {
-            SideBySide {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text(verbatim: item.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: item.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            asked
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+                .onTapGesture { item.more?() }
+                .accessibilityElement(children: .combine)
+                .accessibilityActions {
+                    if let more = item.more { Button("All choices", action: more) }
                 }
-                .fixedSize(horizontal: false, vertical: true)
-            } trailing: {
-                picture
-            }
-            .accessibilityElement(children: .combine)
             ButtonPair {
                 if let decline = item.decline {
                     CardButton(verbatim: decline.title, .gray, action: decline.action)
@@ -100,37 +99,52 @@ public struct WaitingRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    @ViewBuilder
+    private var asked: some View {
+        if let picture = item.picture {
+            SideBySide {
+                words(spacing: Space.s1)
+            } trailing: {
+                picture
+            }
+        } else {
+            marked
+        }
+    }
+
+    private var marked: some View {
+        HStack(spacing: Space.s3) {
+            item.mark.frame(width: Self.mark, height: Self.mark).accessibilityHidden(true)
+            words(spacing: 2)
+        }
+    }
+
+    private func words(spacing: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: spacing) {
+            Text(verbatim: item.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+            Text(verbatim: item.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
     private var row: some View {
         let layout =
             stacked
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s3))
             : AnyLayout(HStackLayout(spacing: Space.s3))
         return layout {
-            HStack(spacing: Space.s3) {
-                item.mark.frame(width: Self.mark, height: Self.mark).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: item.title).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
-                    Text(verbatim: item.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
+            marked.maxLines(2)
             if !stacked { Spacer(minLength: Space.s2) }
-            HStack(spacing: Space.s2) {
-                Button(item.button, action: item.open).buttonStyle(.pillProminent)
-                if let decline = item.decline { Button(decline.title, action: decline.action).buttonStyle(.pill) }
-            }
+            Button(item.button, action: item.open).buttonStyle(.pillProminent)
         }
         .padding(.vertical, stacked ? Space.s4 : Space.s2)
         .padding(.leading, Space.s4)
         .padding(.trailing, Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
-        .onTapGesture(perform: item.more ?? item.open)
-        // One element: the row reads as its text, and its buttons are its actions.
+        .onTapGesture(perform: item.open)
+        // One element: the row reads as its text, and its button is its action.
         .accessibilityElement(children: .combine)
-        .accessibilityActions {
-            if let more = item.more { Button("All choices", action: more) }
-        }
     }
 }
 

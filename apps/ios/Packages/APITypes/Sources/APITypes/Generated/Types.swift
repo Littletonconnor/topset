@@ -37684,6 +37684,8 @@ extension Components {
             package var level: Components.Schemas.LiftLevelName?
             /// - Remark: Generated from `#/components/schemas/StrengthRow/gain_pct`.
             package var gainPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/StrengthRow/gain_lb`.
+            package var gainLb: Swift.Double?
             /// Creates a new `StrengthRow`.
             ///
             /// - Parameters:
@@ -37692,18 +37694,21 @@ extension Components {
             ///   - me:
             ///   - level:
             ///   - gainPct:
+            ///   - gainLb:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
                 me: Swift.Bool,
                 level: Components.Schemas.LiftLevelName? = nil,
-                gainPct: Swift.Double? = nil
+                gainPct: Swift.Double? = nil,
+                gainLb: Swift.Double? = nil
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
                 self.me = me
                 self.level = level
                 self.gainPct = gainPct
+                self.gainLb = gainLb
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
@@ -37711,6 +37716,7 @@ extension Components {
                 case me
                 case level
                 case gainPct = "gain_pct"
+                case gainLb = "gain_lb"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -37734,12 +37740,17 @@ extension Components {
                     Swift.Double.self,
                     forKey: .gainPct
                 )
+                self.gainLb = try container.decodeIfPresent(
+                    Swift.Double.self,
+                    forKey: .gainLb
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
                     "me",
                     "level",
-                    "gain_pct"
+                    "gain_pct",
+                    "gain_lb"
                 ])
             }
         }
@@ -39156,6 +39167,46 @@ extension Components {
             package var planned: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/MonthPerson/strength_pct`.
             package var strengthPct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/top_lift`.
+            package struct TopLiftPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/MonthPerson/top_lift/exercise_id`.
+                package var exerciseId: Components.Schemas.CatalogExerciseID
+                /// - Remark: Generated from `#/components/schemas/MonthPerson/top_lift/gain_lb`.
+                package var gainLb: Swift.Double
+                /// Creates a new `TopLiftPayload`.
+                ///
+                /// - Parameters:
+                ///   - exerciseId:
+                ///   - gainLb:
+                package init(
+                    exerciseId: Components.Schemas.CatalogExerciseID,
+                    gainLb: Swift.Double
+                ) {
+                    self.exerciseId = exerciseId
+                    self.gainLb = gainLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case exerciseId = "exercise_id"
+                    case gainLb = "gain_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.exerciseId = try container.decode(
+                        Components.Schemas.CatalogExerciseID.self,
+                        forKey: .exerciseId
+                    )
+                    self.gainLb = try container.decode(
+                        Swift.Double.self,
+                        forKey: .gainLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "exercise_id",
+                        "gain_lb"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/MonthPerson/top_lift`.
+            package var topLift: Components.Schemas.MonthPerson.TopLiftPayload?
             /// - Remark: Generated from `#/components/schemas/MonthPerson/new_bests`.
             package var newBests: Swift.Int?
             /// Creates a new `MonthPerson`.
@@ -39167,6 +39218,7 @@ extension Components {
             ///   - days:
             ///   - planned:
             ///   - strengthPct:
+            ///   - topLift:
             ///   - newBests:
             package init(
                 athleteId: Components.Schemas.AthleteID,
@@ -39175,6 +39227,7 @@ extension Components {
                 days: Swift.Int? = nil,
                 planned: Swift.Int? = nil,
                 strengthPct: Swift.Double? = nil,
+                topLift: Components.Schemas.MonthPerson.TopLiftPayload? = nil,
                 newBests: Swift.Int? = nil
             ) {
                 self.athleteId = athleteId
@@ -39183,6 +39236,7 @@ extension Components {
                 self.days = days
                 self.planned = planned
                 self.strengthPct = strengthPct
+                self.topLift = topLift
                 self.newBests = newBests
             }
             package enum CodingKeys: String, CodingKey {
@@ -39192,6 +39246,7 @@ extension Components {
                 case days
                 case planned
                 case strengthPct = "strength_pct"
+                case topLift = "top_lift"
                 case newBests = "new_bests"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -39220,6 +39275,10 @@ extension Components {
                     Swift.Double.self,
                     forKey: .strengthPct
                 )
+                self.topLift = try container.decodeIfPresent(
+                    Components.Schemas.MonthPerson.TopLiftPayload.self,
+                    forKey: .topLift
+                )
                 self.newBests = try container.decodeIfPresent(
                     Swift.Int.self,
                     forKey: .newBests
@@ -39231,6 +39290,7 @@ extension Components {
                     "days",
                     "planned",
                     "strength_pct",
+                    "top_lift",
                     "new_bests"
                 ])
             }

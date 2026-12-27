@@ -43,7 +43,11 @@ struct StrengthTextTests {
         func header(_ change: (inout OwnStrength.Lift) -> Void) -> StrengthText.Header {
             StrengthText.header(LiftStandingTests.standing(LiftStandingTests.lift("leg-press", change)))
         }
-        #expect(header { $0.gain = 9.2 } == .init(title: "9% stronger", detail: "In 12 weeks"))
+        let up = header {
+            $0.gain = 9.2
+            $0.gainLb = 31.4
+        }
+        #expect(up == .init(title: "31 lb stronger", detail: "In 12 weeks"))
         #expect(header { $0.bestE1RMLb = 400 } == .init(title: "400 lb", detail: "Est. max"))
     }
 
@@ -54,10 +58,12 @@ struct StrengthTextTests {
         #expect(StrengthText.row(LiftStandingTests.standing(nil)) == "One set to go")
     }
 
-    @Test("only a gain of half a percent or more shows, rounded")
+    @Test("a gain of half a percent or more shows in weight, or in a word from a friend who keeps weights private")
     func gain() {
-        #expect(StrengthText.gain(6.4) == "6% in 12 weeks")
-        #expect(StrengthText.gain(0.4) == nil && StrengthText.gain(-2) == nil && StrengthText.gain(nil) == nil)
+        #expect(StrengthText.gain(6.4, lb: 14.2) == "14 lb")
+        #expect(StrengthText.gain(6.4, lb: nil) == "Stronger")
+        #expect(StrengthText.gain(0.4, lb: 1) == nil && StrengthText.gain(-2, lb: -5) == nil)
+        #expect(StrengthText.gain(nil, lb: nil) == nil)
     }
 
     @Test("the question about a set names its day once that isn't today")

@@ -94,8 +94,7 @@ struct VersionScreen: View {
         .sheet(isPresented: $confirming) {
             if let action = action(version) {
                 UndoSheet(
-                    lift: version.plan.leadLift ?? "back-squat", title: action.sheetTitle, steps: action.steps,
-                    confirm: action.confirm
+                    title: action.sheetTitle, steps: action.steps, confirm: action.confirm
                 ) {
                     confirming = false
                     perform(version)

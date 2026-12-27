@@ -82,7 +82,7 @@ struct StarterSection: View {
 
     static func detail(_ row: StarterRow) -> String {
         switch row {
-        case .practice: String(localized: "One minute on a made-up bench workout")
+        case .practice: String(localized: "Log a made-up bench workout")
         case .history: String(localized: "From MacroFactor, Strong, Hevy, Fitbod or a file")
         case .gym: String(localized: "Weights round to the plates and dumbbells you have")
         case .ai: String(localized: "Claude, ChatGPT and others can read your log and draft programs")

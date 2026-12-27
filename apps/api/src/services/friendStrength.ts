@@ -1,11 +1,11 @@
 // The Friends tab's strength boards: each lift a friend
-// trains, with levels and gains, never weights. Only lifters
+// trains, with levels and gains, in pounds only from friends who share weights. Only lifters
 // who share their strength are on a board.
 import type { FriendSharing, StrengthBoard, StrengthRow } from "@topset/schema/friends.ts";
 import { LEVEL_LIFTS } from "@topset/training/liftLevel.ts";
 import type { Lifter } from "./friendFigures.ts";
-import { gainOf, levelOf, liftsLogged } from "./friendFigures.ts";
-import { liftsToCompare } from "./friendLifts.ts";
+import { gainLbOf, gainOf, levelOf, liftsLogged } from "./friendFigures.ts";
+import { liftsToCompare, showsLoad } from "./friendLifts.ts";
 
 /** One lifter as the Friends tab shows them, and what they share. */
 export interface Person {
@@ -23,6 +23,7 @@ const rowsOf = (people: readonly Person[], exerciseId: string): StrengthRow[] =>
     me: person.me,
     level: levelOf(person.lifter, exerciseId),
     gain_pct: gainOf(person.lifter, exerciseId),
+    gain_lb: (person.me || person.shares.weights) && showsLoad(exerciseId) ? gainLbOf(person.lifter, exerciseId) : null,
   }));
 
 /** Each lift with the people on it, for the lifts someone other than the reader trains. */

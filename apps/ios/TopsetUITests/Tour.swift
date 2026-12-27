@@ -99,8 +99,8 @@ enum Tour {
             Start(name: "review-edit-first", screen: "review", path: ["Edit first"]),
             Start(name: "you-body", screen: "you", path: ["Body"]),
             Start(name: "you-friends", screen: "you", path: ["Friends"]),
-            Start(name: "you-wearables", screen: "you", path: ["Wearables"]),
-            Start(name: "you-wearables-connect", screen: "you", path: ["Wearables", "Connect a wearable"]),
+            Start(name: "you-wearables", screen: "you", path: ["Health and wearables"]),
+            Start(name: "you-wearables-connect", screen: "you", path: ["Health and wearables", "Connect a wearable"]),
         ] + weight
 
     /// Every friends screen and sheet: Friends, a friend, the rack on a lift's page, every kind

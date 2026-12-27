@@ -6,6 +6,22 @@ import Foundation
 
 /// Friends in last calendar month, with three awards.
 public struct FriendsMonthRecord: Codable, Hashable, Sendable {
+    /// The lift that rose most, and by how much.
+    public struct TopLift: Codable, Hashable, Sendable {
+        public var exerciseID: String
+        public var gainLb: Double
+
+        public init(exerciseID: String, gainLb: Double) {
+            self.exerciseID = exerciseID
+            self.gainLb = gainLb
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case exerciseID = "exercise_id"
+            case gainLb = "gain_lb"
+        }
+    }
+
     /// One lifter's month; nil where that friend doesn't share it.
     public struct Person: Codable, Hashable, Sendable, Identifiable {
         public var athleteID: String
@@ -15,12 +31,14 @@ public struct FriendsMonthRecord: Codable, Hashable, Sendable {
         public var planned: Int?
         /// Mean percent their lifts' est. max moved, to a tenth.
         public var strengthPct: Double?
+        /// Nil from a friend who keeps weights private, and in a copy saved before it was sent.
+        public var topLift: TopLift?
         public var newBests: Int?
         public var id: String { athleteID }
 
         public init(
             athleteID: String, displayName: String, me: Bool, days: Int?, planned: Int?, strengthPct: Double?,
-            newBests: Int?
+            topLift: TopLift? = nil, newBests: Int?
         ) {
             self.athleteID = athleteID
             self.displayName = displayName
@@ -28,6 +46,7 @@ public struct FriendsMonthRecord: Codable, Hashable, Sendable {
             self.days = days
             self.planned = planned
             self.strengthPct = strengthPct
+            self.topLift = topLift
             self.newBests = newBests
         }
 
@@ -36,6 +55,7 @@ public struct FriendsMonthRecord: Codable, Hashable, Sendable {
             case athleteID = "athlete_id"
             case displayName = "display_name"
             case strengthPct = "strength_pct"
+            case topLift = "top_lift"
             case newBests = "new_bests"
         }
     }

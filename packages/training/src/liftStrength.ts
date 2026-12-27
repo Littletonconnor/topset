@@ -56,9 +56,21 @@ const best = (days: readonly StrengthDay[], from: string, to: string): number | 
     null,
   );
 
-/** Percent the est. max rose over 12 weeks, to a tenth: the last 4 weeks' best over the best of the 4 weeks before the 12. */
-export function gainPct(days: readonly StrengthDay[], today: string): number | null {
+/** Both ends of the 12 weeks: the last 4 weeks' best, and the best of the 4 weeks before the 12. */
+function ends(days: readonly StrengthDay[], today: string): { now: number; before: number } | null {
   const now = best(days, addDays(today, 1 - GAIN_SPAN), today);
-  const then = best(days, addDays(today, 1 - GAIN_SPAN - GAIN_DAYS), addDays(today, -GAIN_DAYS));
-  return now === null || then === null || then <= 0 ? null : Math.round((now / then - 1) * 1000) / 10;
+  const before = best(days, addDays(today, 1 - GAIN_SPAN - GAIN_DAYS), addDays(today, -GAIN_DAYS));
+  return now === null || before === null || before <= 0 ? null : { now, before };
+}
+
+/** Percent the est. max rose over 12 weeks, to a tenth. */
+export function gainPct(days: readonly StrengthDay[], today: string): number | null {
+  const span = ends(days, today);
+  return span === null ? null : Math.round((span.now / span.before - 1) * 1000) / 10;
+}
+
+/** The same in pounds, to a tenth. */
+export function gainLb(days: readonly StrengthDay[], today: string): number | null {
+  const span = ends(days, today);
+  return span === null ? null : Math.round((span.now - span.before) * 10) / 10;
 }

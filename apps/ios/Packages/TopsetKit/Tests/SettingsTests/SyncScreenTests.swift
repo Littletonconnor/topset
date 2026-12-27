@@ -38,7 +38,7 @@ struct SyncScreenTests {
 
     @Test("a row says what the change is and how it is going")
     func rows() {
-        #expect(SyncScreen.detail(for: item(.refused)) == "Workout · the server didn’t accept it")
+        #expect(SyncScreen.detail(for: item(.refused)) == "Workout · didn’t go through")
         #expect(SyncScreen.detail(for: item(.sending, kind: nil)).hasPrefix("Changed "))
         #expect(SyncScreen.value(for: .offline) == "Waiting")
         #expect(SyncScreen.value(for: .refused) == nil)

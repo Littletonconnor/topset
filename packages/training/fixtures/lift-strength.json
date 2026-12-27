@@ -28,7 +28,8 @@
         "e1rm_lb": 150,
         "local_date": "2026-12-20"
       },
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "a set with no RPE never earns a level",
@@ -47,7 +48,8 @@
         }
       ],
       "level_set": null,
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "RPE 7 is too easy to tell, and so is an 11-rep set",
@@ -71,7 +73,8 @@
         }
       ],
       "level_set": null,
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "ten reps at RPE 8 is the edge that counts",
@@ -96,7 +99,8 @@
         "e1rm_lb": 140,
         "local_date": "2026-12-20"
       },
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "the earlier set holds on a tie",
@@ -132,7 +136,8 @@
         "e1rm_lb": 150,
         "local_date": "2026-12-10"
       },
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "182 days ago counts, 183 doesn't",
@@ -168,7 +173,8 @@
         "e1rm_lb": 140,
         "local_date": "2026-06-25"
       },
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "up 5% in 12 weeks",
@@ -198,7 +204,8 @@
         }
       ],
       "level_set": null,
-      "gain_pct": 5
+      "gain_pct": 5,
+      "gain_lb": 10
     },
     {
       "name": "both ends of the window at their edges",
@@ -239,7 +246,8 @@
         }
       ],
       "level_set": null,
-      "gain_pct": 5
+      "gain_pct": 5,
+      "gain_lb": 6
     },
     {
       "name": "a day between the two ends counts for neither",
@@ -269,7 +277,8 @@
         }
       ],
       "level_set": null,
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "weaker than 12 weeks ago",
@@ -299,14 +308,16 @@
         }
       ],
       "level_set": null,
-      "gain_pct": -4.5
+      "gain_pct": -4.5,
+      "gain_lb": -9
     },
     {
       "name": "nothing logged",
       "today": "2026-12-24",
       "days": [],
       "level_set": null,
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     },
     {
       "name": "a day after today is left out",
@@ -325,7 +336,8 @@
         }
       ],
       "level_set": null,
-      "gain_pct": null
+      "gain_pct": null,
+      "gain_lb": null
     }
   ]
 }

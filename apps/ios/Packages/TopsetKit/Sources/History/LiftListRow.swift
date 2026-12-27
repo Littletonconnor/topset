@@ -5,27 +5,26 @@ import SwiftUI
 import Training
 
 /// One lift: its drawing and name over how far it has come, "↑ 22 lb since
-/// October", and its figure on the right, the number to read down the list. At
+/// October", and its figure on the right, the number its own page leads with. At
 /// the largest sizes the figure moves under the name.
 struct LiftListRow: View {
-    /// "332 lb" over "Est. max".
+    /// "225 lb" over "Weight".
     struct Figure: Equatable {
         let value: String
         let caption: String
     }
 
     let stat: ExerciseStats
-    let trend: LiftTrend?
-    /// How far it has come; nil with one workout, or none lately, when the day it was last done says more.
-    let gain: LiftGain?
-    /// The list's trends have been read. Until then the line under the name only keeps its place.
+    /// Nil for a lift not done in the list's window.
+    let standing: Standing?
+    /// The list's lifts have been read. Until then the line under the name only keeps its place.
     let isRead: Bool
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let large = typeSize.isAccessibilitySize
-        let figure = Self.figure(stat, trend: trend)
+        let figure = isRead ? Self.figure(stat, number: standing?.number) : nil
         HStack(spacing: Space.s3) {
             ExerciseIcon(stat.exerciseID, size: 44)
             VStack(alignment: .leading, spacing: 2) {
@@ -47,7 +46,7 @@ struct LiftListRow: View {
     /// "↑ 22 lb since October" with the gain in green, "Same since October", or the day it was last done.
     private var progress: Text {
         guard isRead else { return Text(verbatim: " ") }
-        guard let gain else { return Text(verbatim: Self.day(stat.lastPerformedAt, now: .now)) }
+        guard let gain = standing?.gain else { return Text(verbatim: Self.day(stat.lastPerformedAt, now: .now)) }
         guard let gained = gain.gained else { return Text(verbatim: gain.words) }
         let size = Text("\(Image(systemName: "arrow.up")) \(gained)")
             .fontWeight(.semibold).foregroundStyle(Palette.statusUp)
@@ -61,22 +60,19 @@ struct LiftListRow: View {
         }
     }
 
-    /// "127 lb" as "Est. max", "205 lb" as "Top set", "12" as "Most reps", "1:05" as "Longest hold", or "25 × 15" as "Best set".
-    static func figure(_ stat: ExerciseStats, trend: LiftTrend?) -> Figure? {
-        if let trend, let latest = trend.latest {
-            if let best = trend.best {
-                return Figure(value: best.text(latest, scale: trend.scale), caption: best.title)
-            }
-            return switch trend.climb {
-            case nil: Figure(value: loadLabel(latest, whole: true), caption: String(localized: "Est. max"))
-            case .topSet: Figure(value: loadLabel(latest, whole: true), caption: String(localized: "Top set"))
-            case .reps: Figure(value: decimalText(latest), caption: String(localized: "Most reps"))
-            }
+    /// "225 lb" as "Weight", "12" as "Most reps", "1:05" as "Longest hold": what the lift's page leads with. A lift
+    /// left alone longer than the list looks back has its best, "225 × 8" as "Best set".
+    static func figure(_ stat: ExerciseStats, number: LiftNumber?) -> Figure? {
+        if let number, let now = number.now {
+            let measure = number.measure
+            // The caption says reps already.
+            let value = measure == .reps ? measure.number(now) : LiftDots.text(now, measure)
+            return Figure(value: value, caption: measure.title)
         }
-        if let best = stat.bestE1RMLb {
-            return Figure(value: loadLabel(best, whole: true), caption: String(localized: "Est. max"))
+        if let set = stat.bestSet { return Figure(value: set, caption: String(localized: "Best set")) }
+        return stat.bestE1RMLb.map {
+            Figure(value: loadLabel($0, whole: true), caption: String(localized: "Est. max"))
         }
-        return stat.bestSet.map { Figure(value: $0, caption: String(localized: "Best set")) }
     }
 
     /// "Today", "Yesterday", the weekday within the last week ("Fri"), else
@@ -94,6 +90,25 @@ struct LiftListRow: View {
             return sameYear
                 ? date.formatted(.dateTime.month(.abbreviated).day())
                 : date.formatted(.dateTime.month(.abbreviated).day().year())
+        }
+    }
+}
+
+extension LiftListRow {
+    /// Where a lift is and how far it has come, worked out once for the list.
+    nonisolated struct Standing: Equatable, Sendable {
+        let number: LiftNumber
+        /// Nil with one workout, or none lately, when the day it was last done says more.
+        let gain: LiftGain?
+
+        /// Every lift's, off the main actor.
+        @concurrent
+        static func all(_ trends: [String: LiftTrend], now: Date) async -> [String: Standing] {
+            trends.mapValues { trend in
+                let isBodyweight = Catalog.exercise(trend.exerciseID)?.loadingType == .bodyweight
+                let number = LiftNumber(trend.history, bodyweight: isBodyweight)
+                return Standing(number: number, gain: LiftGain(number, now: now))
+            }
         }
     }
 }

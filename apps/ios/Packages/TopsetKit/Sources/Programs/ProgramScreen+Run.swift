@@ -62,7 +62,7 @@ extension ProgramScreen {
                 HStack(spacing: Space.s3) {
                     RowIcon("clock.arrow.circlepath")
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Every version").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        Text("Change log").font(.topsetHeadline).foregroundStyle(Palette.ink)
                         Text(verbatim: versionsLine).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                     Spacer(minLength: 0)

@@ -45,6 +45,15 @@ it("shows a friend's gain on a lift without levels, and no level on it", async (
   expect(others).toEqual([]);
   expect(row).toMatchObject({ display_name: "Ben", me: false, level: null });
   expect(row?.gain_pct).toBeGreaterThan(0);
+  expect(row?.gain_lb).toBeGreaterThan(0);
+});
+
+it("sends a friend's gain in pounds only while they share weights", async () => {
+  const { ana, ben } = await pair();
+  await putFriendSharing(database.deps, ben, { days: true, workouts: true, strength: true, weights: false });
+  const [row] = (await friendsTab(database.deps, ana)).gains[0]?.rows ?? [];
+  expect(row?.gain_pct).toBeGreaterThan(0);
+  expect(row?.gain_lb).toBeNull();
 });
 
 it("has nothing to show for a friend who started two weeks ago, or one who hides their strength", async () => {

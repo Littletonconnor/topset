@@ -22,16 +22,9 @@ struct BodyScreen: View {
     var body: some View {
         let weight = BodyQuery.days(.bodyweightLb, in: rows)
         Form {
-            // The scale is the picture once there is a goal.
-            if goal == nil || weight.isEmpty {
-                SceneSection(
-                    SceneCard(
-                        "bodyweight-squat",
-                        title: weight.isEmpty
-                            ? Text("Weigh in, then watch the trend") : Text("Watch the trend, not the day"),
-                        detail: weight.isEmpty ? nil : Text("Weighed on ^[\(weight.count) day](inflect: true)")))
-            }
             if weight.isEmpty {
+                // The lifter's own scale is the picture once there is a weigh-in.
+                SceneSection(SceneCard("bodyweight-squat", title: Text("Weigh in, then watch the trend")))
                 firstWeighIn
             } else if let goal, let trend = BodyQuery.trend(weight), let newest = weight.first {
                 WeightGoalSections(
@@ -68,17 +61,14 @@ struct BodyScreen: View {
         }
     }
 
-    /// One card: the 7-day average, its chart once there are two days, then
+    /// The scale with the 7-day average, its chart once there are two days, then
     /// every weigh-in, so even a first one can be opened and changed.
     @ViewBuilder
     private func weightSections(_ days: [BodyQuery.Day]) -> some View {
         Section(label: "Weight") {
             if let trend = BodyQuery.trend(days), let newest = days.first {
-                VStack(alignment: .leading, spacing: Space.s4) {
-                    BodyHero(kind: .bodyweightLb, trend: trend, lastLogged: newest.measuredAt)
-                    if days.count > 1 { BodyChart(kind: .bodyweightLb, days: days) }
-                }
-                .padding(.vertical, Space.s2)
+                WeightHero(trend: trend, lastLogged: newest.measuredAt).listRowInsets(EdgeInsets())
+                if days.count > 1 { BodyChart(kind: .bodyweightLb, days: days).padding(.vertical, Space.s2) }
             }
             Button {
                 isPicking = true
