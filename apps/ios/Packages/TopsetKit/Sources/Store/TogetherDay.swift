@@ -18,7 +18,7 @@ public struct TogetherDay: Equatable, Sendable {
 
     /// One person's top set on one lift.
     public struct Figure: Equatable, Sendable {
-        /// "185 × 5 @ 8"; nil when they did it and keep their weights private.
+        /// "185 × 5 @ 8"; nil when they did it and have weights yet to show.
         public let set: String?
         public let isBest: Bool
     }

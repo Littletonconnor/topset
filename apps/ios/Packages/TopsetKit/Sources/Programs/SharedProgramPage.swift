@@ -150,7 +150,7 @@ extension SharedProgramPage {
             )
             : String(
                 localized:
-                    "Starting makes you friends: \(shared.firstName) sees your workouts, with your weights off. Change that any time in What friends see."
+                    "Starting makes you friends: \(shared.firstName) sees your workouts, with your lifts left out. Change that any time in What friends see."
             )
     }
 

@@ -31,7 +31,7 @@ public struct FriendsMonthRecord: Codable, Hashable, Sendable {
         public var planned: Int?
         /// Mean percent their lifts' est. max moved, to a tenth.
         public var strengthPct: Double?
-        /// Nil from a friend who keeps weights private, and in a copy saved before it was sent.
+        /// Nil from a friend whose weights are yet to show, and in a copy saved before it was sent.
         public var topLift: TopLift?
         public var newBests: Int?
         public var id: String { athleteID }

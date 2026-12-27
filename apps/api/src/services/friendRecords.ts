@@ -1,7 +1,7 @@
 // Who holds each record among friends over the leaderboard's weeks: the main
 // lifts by est. max, pull-ups, the most added to a lift, the fastest mile and
-// the longest run or walk. A friend's strength figures need both Strength and
-// Weights on, and a mile or a distance needs Days, as everywhere else.
+// the longest run or walk. A friend's strength figures need Strength
+// on and their weights showing, and a mile or a distance needs Days, as everywhere else.
 import type { LeaderBest, LeaderRecord, RecordEntry } from "@topset/schema/friendLeaderboard.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
@@ -61,11 +61,13 @@ interface Ranking {
   readonly kind: LeaderRecord["kind"];
   readonly exerciseId: string | null;
   readonly shares: (person: Person) => boolean;
+  /** Whether they chose to keep it private, as opposed to having nothing to show yet. */
+  readonly hides: (person: Person) => boolean;
   readonly best: (person: Person) => Best | null;
 }
 
 /** One record, or nothing when nobody holds it. */
-function ranked(people: readonly Person[], { kind, exerciseId, shares, best }: Ranking): LeaderRecord[] {
+function ranked(people: readonly Person[], { kind, exerciseId, shares, hides, best }: Ranking): LeaderRecord[] {
   const entries = people.filter(shares).flatMap((person) => {
     const own = best(person);
     return own === null ? [] : [{ athlete_id: person.lifter.id, ...own }];
@@ -78,7 +80,7 @@ function ranked(people: readonly Person[], { kind, exerciseId, shares, best }: R
           kind,
           exercise_id: exerciseId,
           entries: entries.toSorted((a, b) => way * (a.value - b.value)),
-          private: people.filter((person) => !shares(person)).map((person) => person.lifter.id),
+          private: people.filter(hides).map((person) => person.lifter.id),
         },
       ];
 }
@@ -89,8 +91,8 @@ export function recordsOf(
   scope: { from: string; runs: ReadonlyMap<AthleteID, readonly RunInput[]> },
 ): LeaderRecord[] {
   const { from, runs } = scope;
-  const strength = { exerciseId: null, shares: sharesWeights };
-  const cardio = { exerciseId: null, shares: sharesCardio };
+  const strength = { exerciseId: null, shares: sharesWeights, hides: ({ shares }: Person) => !shares.strength };
+  const cardio = { exerciseId: null, shares: sharesCardio, hides: (person: Person) => !sharesCardio(person) };
   const lift = (exerciseId: string): Ranking => ({
     ...strength,
     kind: "lift",

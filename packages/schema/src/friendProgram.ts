@@ -40,7 +40,7 @@ export const PartnerWorkout = z.object({
   session_id: SessionID,
   day_key: DayKey,
   local_date: LocalDate,
-  /** In the order done; empty while they keep their strength private, and no sets while they keep weights private. */
+  /** In the order done; empty while they keep their strength private, and no sets while their weights are yet to show. */
   lifts: z.array(FriendLift),
 });
 

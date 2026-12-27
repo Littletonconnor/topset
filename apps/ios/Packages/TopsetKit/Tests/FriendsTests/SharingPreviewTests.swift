@@ -16,13 +16,13 @@ struct SharingPreviewTests {
             unit: .pounds)
     }
 
-    @Test("a weight shows only while friends see weights")
+    @Test("the weight always comes with the lift")
     func weights() {
         #expect(line(weights: true) == "Back Squat 225 lb × 5")
-        #expect(line(weights: false) == "Back Squat")
+        #expect(line(weights: false) == "Back Squat 225 lb × 5")
     }
 
-    @Test("with strength off no lift is left, whatever Weights says")
+    @Test("with strength off no lift is left")
     func off() {
         #expect(line(days: true, strength: false, weights: true) == "Lifts kept private")
         #expect(line(strength: false, weights: true) == "Friends see only your name")
@@ -31,8 +31,9 @@ struct SharingPreviewTests {
     @Test("turning Strength or Days on shares workouts again after an older app switched workouts off")
     func strengthBringsWorkouts() {
         var old = FriendSharingRecord(days: true, workouts: false, strength: false, weights: false)
-        #expect(!FriendSharingScreen.switched(old, \.weights, on: true).workouts)
+        #expect(!FriendSharingScreen.switched(old, \.days, on: true).weights)
         #expect(FriendSharingScreen.switched(old, \.strength, on: true).workouts)
+        #expect(FriendSharingScreen.switched(old, \.strength, on: true).weights)
         old.days = false
         #expect(FriendSharingScreen.switched(old, \.days, on: true).workouts)
     }

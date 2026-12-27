@@ -22,8 +22,9 @@ export const FriendInvite = z.object({
 });
 
 /**
- * What every friend may see, for all friends at once. The app has a switch for each but workouts,
- * which goes with days and strength. Someone who turned it off in an older app stays hidden until
+ * What every friend may see, for all friends at once. The app has a switch for days and strength.
+ * Weights go with strength: they are off only for someone who had them off while there was a switch,
+ * until the app has told them friends will see them. Workouts go with days and strength. Someone who turned it off in an older app stays hidden until
  * they turn Strength on again, because showing what they hid is theirs to choose.
  */
 export const FriendSharing = z.object({

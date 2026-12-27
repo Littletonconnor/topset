@@ -44,7 +44,7 @@ export const LeaderRecord = z.object({
   exercise_id: z.string().nullable(),
   /** The best first. Never empty: a record nobody holds isn't sent. */
   entries: z.array(RecordEntry).min(1),
-  /** Friends who keep the figure private. */
+  /** Friends who keep the figure private. Someone whose weights are yet to show is left out, as with no entry. */
   private: z.array(AthleteID),
 });
 

@@ -37,8 +37,8 @@ public final class FriendsState {
     public internal(set) var takenRecords: [String] = []
     /// A `PhotoChoice` raw value.
     private var photoChoiceRaw: String = "undecided"
-    /// Showing friends their weights was asked, or the lifter moved the switch themselves.
-    public internal(set) var weightsAnswered: Bool = false
+    /// When the lifter was first told that friends will see their weights; nil before, and once friends do.
+    var weightsToldAt: Date?
     /// Goes up by one whenever the tab, the challenges or the monthly groups
     /// are written, so a screen can keep what it worked out from them until then.
     public private(set) var version: Int = 0
@@ -77,23 +77,20 @@ public final class FriendsState {
     /// The switches as the server last sent them or the lifter set them; nil before either.
     public var knownSharing: FriendSharingRecord? { sharingData == nil ? nil : sharing }
 
-    /// Friends made while weights started off see percentages, so the lifter is asked once.
-    public var asksForWeights: Bool { hasFriends && canTurnOnWeights }
+    /// Weights go to friends with every lift. Someone who kept them off while there was a switch for it is
+    /// told before theirs show.
+    public var tellsAboutWeights: Bool { hasFriends && holdsWeightsBack }
 
-    /// Adding a first friend shares weights, as the sheet says, for a lifter who never chose. With friends
-    /// already there they are asked instead, because a yes shows those friends too.
-    public var sharesWeightsOnAdding: Bool { !hasFriends && canTurnOnWeights }
-
-    /// Whether the next friend added will see the lifter's weights. Until the phone has read the switches it
-    /// is yes, because that is how a new account starts.
-    public static func nextFriendSeesWeights(_ state: FriendsState?) -> Bool {
-        guard let state, let known = state.knownSharing else { return true }
-        return state.sharesWeightsOnAdding || (known.strength && known.weights)
+    /// The lifter shares their lifts, but not yet the weights that go with them.
+    public var holdsWeightsBack: Bool {
+        guard let known = knownSharing else { return false }
+        return known.strength && !known.weights
     }
 
-    private var canTurnOnWeights: Bool {
-        guard !weightsAnswered, let known = knownSharing else { return false }
-        return known.strength && !known.weights
+    /// Whether the next friend added will see the lifter's lifts, and so their weights. Until the phone has
+    /// read the switches it is yes, because that is how a new account starts.
+    public static func nextFriendSeesWeights(_ state: FriendsState?) -> Bool {
+        state?.knownSharing?.strength ?? true
     }
 
     public var link: FriendLinkRecord? {

@@ -44,8 +44,8 @@ struct RaceLiftPicker: View {
                     .cardSurface()
                     Text(
                         several
-                            ? "You all start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
-                            : "You both start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
+                            ? "You all start at zero. The biggest gain in est. max wins, in percent, so a lighter bar can beat a heavier one."
+                            : "You both start at zero. The biggest gain in est. max wins, in percent, so a lighter bar can beat a heavier one."
                     )
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)

@@ -2,7 +2,7 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// What friends see as a sheet of its own, from the question about weights on Today and Friends.
+/// What friends see as a sheet of its own, from the row about weights on Today and Friends.
 struct FriendSharingSheet: View {
     let sync: SyncService
 

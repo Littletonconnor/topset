@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "26 December 2026";
+const UPDATED = "27 December 2026";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -27,7 +27,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
 <li><b>Crash, error and usage reports:</b> what went wrong in the app or on the server, how long things took, which screens and features were used, the app version and iPhone model. Once you sign in they carry the account number Topset made for you, so we can find what went wrong when you write to us. They never include your email, your name, your training or your Health readings.</li>
 </ul>
-<p>Friends you add see your workouts, with the weight and reps of your sets. You choose what they see in What friends see, and can turn any of it off.</p>
+<p>Friends you add see your workouts, with the weight and reps of your sets. The weights always come with the lifts. In What friends see you can turn off your lifts, the days you trained and your photo, and you can remove a friend at any time.</p>
 <p>A program you send to a friend opens for anyone who has its link. It shows the program and your first name, never your weights, notes or workouts. Stop training it together and the link stops working.</p>
 <p>Your profile photo is optional. While Profile photo is on in What friends see, Topset keeps a small copy on its server and shows it only to friends you added. Turn that off, or remove the photo, and the copy is deleted.</p>
 <p>Progress photos stay on your iPhone and never sync. Neither kind of photo goes in an export, and no AI can see them.</p>

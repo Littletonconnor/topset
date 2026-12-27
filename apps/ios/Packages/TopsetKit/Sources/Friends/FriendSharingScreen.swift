@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What friends see: your card as they see it, over four switches, the same for every friend. With
-/// Weights off a friend sees levels and gains but not the loads behind them.
+/// What friends see: your card as they see it, over three switches, the same for every friend. The
+/// weights go with the lifts, so Strength covers both.
 /// A switch saves on the phone at once and syncs behind it.
 struct FriendSharingScreen: View {
     let sync: SyncService
@@ -30,8 +30,8 @@ struct FriendSharingScreen: View {
                 photoToggle
                 toggle("Days trained", detail: "Each workout’s name and day, for the last 3 months", \.days)
                 toggle(
-                    "Strength", detail: "The lifts in each workout, and your level and progress in percent", \.strength)
-                toggle("Weights", detail: "The weight and reps of your sets on each lift, past workouts too", \.weights)
+                    "Strength", detail: "The lifts in each workout, the weight and reps of every set, and your level",
+                    \.strength)
             } footer: {
                 Text(
                     "The same for every friend. Your body weight, age and notes are never shared, and no AI ever reads your friends’ training."
@@ -79,13 +79,15 @@ struct FriendSharingScreen: View {
     }
 
     /// The switches with one of them moved. Turning Days or Strength on also turns on the workouts an
-    /// older version of the app had a switch for, so they are never kept off with no way back.
+    /// older version of the app had a switch for, so they are never kept off with no way back, and Strength
+    /// brings the weights its words name.
     static func switched(
         _ sharing: FriendSharingRecord, _ key: WritableKeyPath<FriendSharingRecord, Bool>, on: Bool
     ) -> FriendSharingRecord {
         var changed = sharing
         changed[keyPath: key] = on
         if (changed.strength && !sharing.strength) || (changed.days && !sharing.days) { changed.workouts = true }
+        if changed.strength && !sharing.strength { changed.weights = true }
         return changed
     }
 

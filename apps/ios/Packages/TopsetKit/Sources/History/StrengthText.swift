@@ -15,7 +15,7 @@ enum StrengthText {
     /// "Intermediate".
     nonisolated static func levelName(_ level: LiftLevel.Level) -> String { level.rawValue.capitalized }
 
-    /// "14 lb" for a gain in 12 weeks, or "Stronger" from a friend who keeps weights private. Nil under half a
+    /// "14 lb" for a gain in 12 weeks, or "Stronger" from a friend whose weights are yet to show. Nil under half a
     /// percent, so a flat or falling lift shows only its level.
     static func gain(_ percent: Double?, lb: Double?) -> String? {
         guard let percent, percent >= 0.5 else { return nil }

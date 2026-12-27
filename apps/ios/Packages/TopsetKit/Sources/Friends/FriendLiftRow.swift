@@ -80,8 +80,8 @@ struct FriendLiftRow: View {
 }
 
 extension FriendLiftRow {
-    /// "225 lb" over "Weight", as in the lifter's own list, or "Stronger" over "In 12 weeks" from a friend who
-    /// keeps weights private.
+    /// "225 lb" over "Weight", as in the lifter's own list, or "Stronger" over "In 12 weeks" from a friend
+    /// whose weights are yet to show.
     struct Figure: Equatable {
         let value: String
         let caption: String

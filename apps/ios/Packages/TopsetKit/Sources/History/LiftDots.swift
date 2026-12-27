@@ -16,7 +16,7 @@ nonisolated struct LiftDots: Hashable, Sendable {
         case help
         /// Most reps in a set, where no weight is logged.
         case reps
-        /// Percent the est. max moved from the range's first workout, for a friend who keeps weights private.
+        /// Percent the est. max moved from the range's first workout, for a friend whose weights are yet to show.
         /// It only places the dot: the page says it in words.
         case gain
         /// Seconds, for the day's longest hold.

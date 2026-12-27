@@ -30,7 +30,7 @@ public struct FriendsScreen: View {
     @State private var showing: RecordTaken?
     /// The invite being answered.
     @State private var answering: Race?
-    /// What friends see, opened from the question about weights.
+    /// What friends see, opened from the row about weights.
     @State private var showsSharing = false
     /// The result whose page is open.
     @State private var revealing: RaceResultRoute?
@@ -99,7 +99,9 @@ public struct FriendsScreen: View {
         let asked = races.filter { $0.stage == .asked }
         let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
         // What waits for the lifter comes first.
-        if !asked.isEmpty || result != nil || taken != nil || state.asksForWeights || !state.runsTogether.asks.isEmpty {
+        if !asked.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
+            || !state.runsTogether.asks.isEmpty
+        {
             TitledSection("Waiting on you") {
                 VStack(spacing: Space.s3) {
                     ForEach(asked) { race in
@@ -111,12 +113,9 @@ public struct FriendsScreen: View {
                         }
                     }
                     if let taken { WaitingRow(.record(taken) { showing = taken }).cardSurface() }
-                    if state.asksForWeights {
+                    if state.tellsAboutWeights {
                         WaitingRow(
-                            .weights(tab, more: { showsSharing = true }) { share in
-                                FriendsBook(context: context).answerWeights(share)
-                                sync.schedule()
-                            }
+                            .weights(FriendsBook(context: context), sync: sync) { showsSharing = true }
                         ).cardSurface()
                     }
                     RanWithAsks(asks: state.runsTogether.asks, colors: week.colors, sync: sync)

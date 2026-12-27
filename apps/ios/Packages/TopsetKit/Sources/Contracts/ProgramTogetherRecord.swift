@@ -90,7 +90,7 @@ public struct PartnerWorkoutRecord: Codable, Hashable, Sendable {
     public var dayKey: String
     /// "2026-12-26".
     public var localDate: String
-    /// In the order done: empty while they keep their strength private, with no sets while they keep weights private.
+    /// In the order done: empty while they keep their strength private, with no sets while their weights are yet to show.
     public var lifts: [FriendLiftRecord]
 
     public init(sessionID: String, dayKey: String, localDate: String, lifts: [FriendLiftRecord]) {

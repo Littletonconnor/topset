@@ -58,7 +58,7 @@ struct StrengthTextTests {
         #expect(StrengthText.row(LiftStandingTests.standing(nil)) == "One set to go")
     }
 
-    @Test("a gain of half a percent or more shows in weight, or in a word from a friend who keeps weights private")
+    @Test("a gain of half a percent or more shows in weight, or in a word from a friend whose weights are yet to show")
     func gain() {
         #expect(StrengthText.gain(6.4, lb: 14.2) == "14 lb")
         #expect(StrengthText.gain(6.4, lb: nil) == "Stronger")
