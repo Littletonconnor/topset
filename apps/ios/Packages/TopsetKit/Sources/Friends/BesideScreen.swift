@@ -17,7 +17,7 @@ struct BesideScreen: View {
             if let me = leaders.me, let friend = leaders.person(friendID) {
                 LeaderPage(
                     title: String(localized: "You and \(friend.name)"), light: light,
-                    stage: .init(foot: 60, sun: .init(x: 0.5, y: 0.6))
+                    backdrop: .land(.init(foot: 60, sun: .init(x: 0.5, y: 0.6)))
                 ) {
                     LeaderPodium(
                         ranked: leaders.trophies.filter { $0.person.me || $0.id == friendID }.paired(), size: .page,
