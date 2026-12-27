@@ -16,6 +16,20 @@ export const SharedLift = z.object({
   can_race: z.boolean().default(false),
 });
 
+/** The weight a lift's page leads with, the best of the last three workouts, and where it was before. */
+export const LiftWeight = z.object({
+  load_lb: Lb,
+  /** Null with one workout, none in 4 weeks, or while the friend keeps their days private. */
+  was: z
+    .object({
+      load_lb: Lb,
+      /** The first of the month it is read at the end of, or the lift's first day. */
+      since: LocalDate,
+      whole_month: z.boolean(),
+    })
+    .nullable(),
+});
+
 /** One of a friend's lifts, as a row of the list on their page. */
 export const TrainedLift = z.object({
   exercise_id: z.string(),
@@ -23,6 +37,8 @@ export const TrainedLift = z.object({
   last_date: LocalDate.nullable(),
   /** The latest est. max, only when the friend shares weights. */
   e1rm_lb: Lb.nullable(),
+  /** Only when the friend shares weights; null for a lift done with none. */
+  weight: LiftWeight.nullable().default(null),
   /** Percent the est. max rose in 12 weeks; null with no set 12 weeks ago. */
   gain_pct: z.number().nullable(),
 });
@@ -49,5 +65,6 @@ export const FriendPage = z.object({
     .default(null),
 });
 
+export type LiftWeight = z.infer<typeof LiftWeight>;
 export type TrainedLift = z.infer<typeof TrainedLift>;
 export type FriendPage = z.infer<typeof FriendPage>;

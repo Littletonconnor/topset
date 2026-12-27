@@ -41,16 +41,44 @@ public struct TrainedLiftRecord: Codable, Hashable, Sendable {
     public var exerciseID: String
     /// "2026-12-18", only when the friend shares days.
     public var lastDate: String?
-    /// The latest est. max, only when the friend shares weights.
-    public var e1rmLb: Double?
+    /// Only when the friend shares weights; nil too for a lift done with none, and in a copy saved before it.
+    public var weight: Weight?
     /// Percent the est. max rose in 12 weeks; nil with no set 12 weeks ago.
     public var gainPct: Double?
 
     enum CodingKeys: String, CodingKey {
+        case weight
         case exerciseID = "exercise_id"
         case lastDate = "last_date"
-        case e1rmLb = "e1rm_lb"
         case gainPct = "gain_pct"
+    }
+}
+
+extension TrainedLiftRecord {
+    /// The weight the lift's page leads with, and where it was before.
+    public struct Weight: Codable, Hashable, Sendable {
+        public var loadLb: Double
+        /// Nil with one workout, none lately, or while the friend keeps their days private.
+        public var was: Start?
+
+        enum CodingKeys: String, CodingKey {
+            case was
+            case loadLb = "load_lb"
+        }
+    }
+
+    /// The weight a gain counts from.
+    public struct Start: Codable, Hashable, Sendable {
+        public var loadLb: Double
+        /// "2026-10-01" for all of October, or the lift's first day.
+        public var since: String
+        public var wholeMonth: Bool
+
+        enum CodingKeys: String, CodingKey {
+            case since
+            case loadLb = "load_lb"
+            case wholeMonth = "whole_month"
+        }
     }
 }
 
