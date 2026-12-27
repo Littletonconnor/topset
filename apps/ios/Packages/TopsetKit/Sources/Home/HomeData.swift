@@ -109,6 +109,8 @@ nonisolated struct HomeData: Equatable, Sendable {
     /// A program on any days: this program week's days done, in order, and the days left in it.
     var anyDays: AnyDaysWeek?
     var workouts = 0
+    /// Those logged in Topset, not brought in from another app or Apple Health.
+    var loggedHere = 0
     var firstWorkoutAt: Date?
     var lifts: [String: Lift] = [:]
     /// Every lift with an est. max, the most-trained in the window first.

@@ -36,4 +36,19 @@ struct HomeDataLoadTests {
         #expect(try latest() == [now.addingTimeInterval(30)])
         #expect(today.deletedAt == nil)
     }
+
+    @Test("workouts from another app or Apple Health count as finished, never as logged here")
+    func loggedHere() throws {
+        let context = container.mainContext
+        for source in [nil, "import", "health"] as [String?] {
+            let workout = Workout(name: "Push", startedAt: now)
+            workout.status = .completed
+            if source == "import" { workout.importID = "imp_1" }
+            if source == "health" { workout.healthSource = "Strava" }
+            context.insert(workout)
+        }
+        try context.save()
+        #expect(try context.fetchCount(WorkoutQuery.completed()) == 3)
+        #expect(try context.fetchCount(WorkoutQuery.loggedHere()) == 1)
+    }
 }

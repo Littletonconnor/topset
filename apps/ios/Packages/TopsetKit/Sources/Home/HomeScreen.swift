@@ -8,7 +8,8 @@ import Training
 
 /// Home (the Today tab), as a summary like Apple's Health: this week's
 /// days at the top, lifted against planned; Today's card with the day's
-/// lifts and its one blue button, in view without scrolling. Under it, three
+/// lifts and its one blue button, in view without scrolling. Before there is
+/// anything to start, Get set up stands above them. Under Today's card, three
 /// titled sections, always in this order: Waiting on you, everything that
 /// needs an answer; Your progress, this week's news and the numbers the lifter
 /// pinned, three rows with the rest behind See all; and Friends, last. A
@@ -41,6 +42,7 @@ public struct HomeScreen: View {
     @Query var layouts: [HomeLayoutState]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
     @Query var athletes: [Athlete]
+    @Query var friendsStates: [FriendsState]
     /// The day Topset last added a widget on its own: at most one a day.
     @AppStorage("home.autoAddedOn") var autoAddedOn = ""
     /// Your month's challenge size, picked from its row's menu.
@@ -119,7 +121,7 @@ public struct HomeScreen: View {
     @AppStorage(WeightGoal.changedAtKey) var weightChangedAt = 0.0
     /// Set when a lift goes on hold or comes back, so its row leaves.
     @AppStorage(SoreLift.changedAtKey) var soreChangedAt = 0.0
-    /// What a new lifter has done of Today's offers under the workout.
+    /// Which of Get set up's cards a new lifter has done or hidden.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
     /// The recaps opened so far, whose cards have left Your progress.
     @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
@@ -150,6 +152,7 @@ public struct HomeScreen: View {
     /// Today's cards, top to bottom, exactly the phone's width.
     private var page: some View {
         VStack(alignment: .leading, spacing: Space.s5) {
+            if starterLeads { starter }
             if built {
                 WeekStrip(week: week) { onRoute(.calendar) }
             }
@@ -161,7 +164,7 @@ public struct HomeScreen: View {
             // first sight whatever check-ins and drafts wait below it.
             if built, running.isEmpty { mainCard }
             waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
-            starter
+            if !starterLeads { starter }
             if built {
                 progress
                 friends()

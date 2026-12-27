@@ -12,6 +12,8 @@ nonisolated extension HomeData {
         /// The workouts' logged sets by exercise, from one read.
         var loggedSets: [PersistentIdentifier: [WorkoutSet]]
         var totalWorkouts: Int
+        /// How many of them were logged in Topset.
+        var loggedHere = 0
         var firstWorkoutAt: Date?
         var stats: [ExerciseStats]
         var program: Store.Program?
@@ -32,6 +34,7 @@ nonisolated extension HomeData {
     init(_ inputs: Inputs, now: Date) {
         self.now = now
         workouts = inputs.totalWorkouts
+        loggedHere = inputs.loggedHere
         firstWorkoutAt = inputs.firstWorkoutAt
         liftedOn = Set(inputs.workouts.map(\.localDate))
         cardioOnly = liftedOn.subtracting(inputs.workouts.lazy.filter(\.hasLift).map(\.localDate))

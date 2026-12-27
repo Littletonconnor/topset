@@ -1,97 +1,109 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
-/// What setup no longer asks, offered under a new lifter's workout for when it
-/// helps them: practice, workouts from another app, their gym and their AI. A
-/// row leaves once it's done, and Hide puts the rest away for good; each is
-/// still in You.
+/// Get set up: what a new lifter may want to do the first time they open the
+/// app, as a shelf of cards to swipe. Each is a picture of what it does, and
+/// ✕ hides it for good; all of it is still in You.
 struct StarterSection: View {
     let rows: [StarterRow]
+    /// The lifter's name, for their face on the friend's card.
+    let name: String
     let onRoute: (HomeRoute) -> Void
-    /// These rows are finished with.
-    let onDone: ([StarterRow]) -> Void
+    /// Opening this one was enough.
+    let onDone: (StarterRow) -> Void
+    let onHide: (StarterRow) -> Void
+
+    @Environment(\.skyTime) private var skyTime
+
+    /// Narrow enough that the next card shows at the edge.
+    private static let width: CGFloat = 290
 
     var body: some View {
-        TitledSection("When you're ready", action: ("Hide", { onDone(rows) })) {
-            VStack(spacing: 0) {
-                ForEach(rows, id: \.self) { row in
-                    if row != rows.first {
-                        Divider().overlay(Palette.separator).padding(.leading, Space.s4 + Self.icon + Space.s3)
+        let light = TrailLight(at: skyTime ?? .now)
+        TitledSection("Get set up") {
+            ScrollView(.horizontal) {
+                HStack(spacing: Space.s3) {
+                    ForEach(rows, id: \.self) { row in
+                        card(row, light: light)
+                            // The last one left fills the page.
+                            .containerRelativeFrame(.horizontal) { page, _ in
+                                rows.count == 1 ? page : min(page, Self.width)
+                            }
                     }
-                    Button {
-                        open(row)
-                    } label: {
-                        label(row)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("starter-\(row.rawValue)")
                 }
+                // Every card is as tall as the one with the most words.
+                .fixedSize(horizontal: false, vertical: true)
+                .scrollTargetLayout()
             }
-            .cardSurface()
+            .scrollTargetBehavior(.viewAligned)
+            .scrollIndicators(.hidden)
+            .scrollClipDisabled()
         }
     }
 
-    private static let icon: CGFloat = 30
-
-    private func label(_ row: StarterRow) -> some View {
-        HStack(spacing: Space.s3) {
-            RowIcon(Self.symbol(row)).frame(width: Self.icon).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: Self.title(row)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: Self.detail(row)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+    private func card(_ row: StarterRow, light: TrailLight) -> some View {
+        SetupCard(
+            Self.title(row), detail: Self.detail(row), light: light, onOpen: { open(row) }, onHide: { onHide(row) }
+        ) {
+            switch row {
+            case .friends:
+                BallPass(isOpen: true, light: light) { _, size in
+                    FriendFace(id: "me", name: name, me: true, size: size, color: .blue)
+                }
+            case .history: SetupScene(.oldWorkouts, light: light)
+            case .practice: SetupScene(.practice(set: Self.practiceSet()), light: light)
+            case .gym: SetupScene(.gym(metric: WeightUnit.current == .kilograms), light: light)
+            case .ai: SetupScene(.ai, light: light)
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: Space.s2)
-            Chevron()
         }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .contentShape(.rect)
+        .accessibilityIdentifier("starter-\(row.rawValue)")
     }
 
     private func open(_ row: StarterRow) {
         switch row {
-        case .practice: onRoute(.practice)
+        case .friends: onRoute(.addFriends)
         case .history: onRoute(.importHistory)
+        case .practice: onRoute(.practice)
         case .gym: onRoute(.gym)
         case .ai: onRoute(.connectAI)
         }
-        // Looking is enough for these two. Old workouts and an AI leave once they are here.
-        if row == .practice || row == .gym { onDone([row]) }
+        // Looking is enough for these two. The rest leave once a friend, old workouts or an AI are here.
+        if row == .practice || row == .gym { onDone(row) }
     }
 
-    static func symbol(_ row: StarterRow) -> String {
-        switch row {
-        case .practice: "hand.tap"
-        case .history: "square.and.arrow.down"
-        case .gym: "dumbbell"
-        case .ai: "sparkles"
-        }
+    /// The first set the practice pages ask for: "135 × 10", or 60 in kilograms.
+    static func practiceSet(unit: WeightUnit = .current) -> String {
+        "\(loadText(unit == .pounds ? 135 : unit.toPounds(60), unit: unit)) × 10"
     }
 
     static func title(_ row: StarterRow) -> String {
         switch row {
+        case .friends: String(localized: "Train with a friend")
+        case .history: String(localized: "Lifted before?")
         case .practice: String(localized: "Practice logging a set")
-        case .history: String(localized: "Bring your old workouts")
-        case .gym: String(localized: "Check your gym")
+        case .gym: String(localized: "Set up your gym")
         case .ai: String(localized: "Connect your AI")
         }
     }
 
     static func detail(_ row: StarterRow) -> String {
         switch row {
-        case .practice: String(localized: "Log a made-up bench workout")
-        case .history: String(localized: "From MacroFactor, Strong, Hevy, Fitbod or a file")
-        case .gym: String(localized: "Weights round to the plates and dumbbells you have")
-        case .ai: String(localized: "Claude, ChatGPT and others can read your log and draft programs")
+        case .friends: String(localized: "Send a link, then race each week")
+        case .history:
+            String(localized: "Export from Strong, Hevy, Fitbod or MacroFactor, then import it here")
+        case .practice: String(localized: "One made-up bench workout")
+        case .gym: String(localized: "Get weights you can load with the plates and dumbbells you have")
+        case .ai: String(localized: "Claude or ChatGPT can read your log and suggest changes")
         }
     }
 }
 
 #Preview {
-    StarterSection(rows: StarterRow.allCases, onRoute: { _ in }, onDone: { _ in })
-        .padding()
-        .background(Palette.bg)
+    ScrollView {
+        StarterSection(rows: StarterRow.allCases, name: "Sam", onRoute: { _ in }, onDone: { _ in }, onHide: { _ in })
+            .padding()
+    }
+    .background(Palette.bg)
 }

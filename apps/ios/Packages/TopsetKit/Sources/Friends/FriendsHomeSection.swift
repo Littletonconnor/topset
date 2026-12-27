@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends on Today, its last section, in place of a Friends tab. Before the first friend, one
-/// invite row that ✕ hides for good (You › Friends stays); from the first
+/// Friends on Today, its last section, in place of a Friends tab. Before the first friend
+/// it isn't there: Get set up, higher on Today, has the invite. From the first
 /// friend on, the closest challenge, or everyone's faces while none is on, with See all to the
 /// Friends screen. What a friend is waiting for sits higher on
 /// Today, in `FriendsWaiting`.
@@ -18,9 +18,7 @@ public struct FriendsHomeSection: View {
 
     @Query private var states: [FriendsState]
     @Query private var finished: [Workout]
-    @AppStorage("friends.homeInvite.closed") private var inviteClosed = false
     @Environment(\.modelContext) private var context
-    @State private var adding = false
     /// The lifter's own training this week, read when a workout is saved.
     @State private var own = OwnWeek()
     @State private var kept = FriendsHome.empty
@@ -43,7 +41,7 @@ public struct FriendsHomeSection: View {
         self.onStartDay = onStartDay
         self.onSignIn = onSignIn
         var finished = WorkoutQuery.completed()
-        finished.fetchLimit = FriendsHome.workoutsBeforeInvite
+        finished.fetchLimit = 1
         _finished = Query(finished)
     }
 
@@ -68,7 +66,6 @@ public struct FriendsHomeSection: View {
                     sync: sync, onSignIn: onSignIn, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout,
                     onStartDay: onStartDay)
             )
-            .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
             .onChange(of: home, initial: true) { _, now in kept = now }
             .onChange(of: finished.first?.updatedAt, initial: true) { readOwn() }
             .onChange(of: today) { readOwn() }
@@ -91,10 +88,6 @@ public struct FriendsHomeSection: View {
                     .accessibilityInputLabels(["See all", "Friends"])
             } content: {
                 FriendsCard(home: home)
-            }
-        } else if FriendsHome.showsInvite(hasFriends: false, closed: inviteClosed, finished: finished.count) {
-            TitledSection("Friends") {
-                FriendsInviteRow(onInvite: { adding = true }, onClose: { inviteClosed = true })
             }
         }
     }

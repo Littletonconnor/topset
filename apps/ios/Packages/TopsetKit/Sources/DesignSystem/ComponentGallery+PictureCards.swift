@@ -102,3 +102,41 @@ extension ComponentGallery {
         .frame(width: 198, height: 164)
     }
 }
+
+/// Get set up's cards, each with its picture.
+extension ComponentGallery {
+    @MainActor static var setupCards: some View {
+        VStack(spacing: Space.s3) {
+            SetupCard(
+                "Train with a friend", detail: "Send a link, then race each week", light: .day, onOpen: still,
+                onHide: still
+            ) {
+                BallPass(isOpen: true, light: .day, settled: true) { _, size in
+                    Circle().fill(Palette.plateBlue).frame(width: size, height: size)
+                }
+            }
+            setupCard(
+                "Lifted before?", "Export from Strong, Hevy, Fitbod or MacroFactor, then import it here", .oldWorkouts,
+                .day)
+            setupCard("Practice logging a set", "One made-up bench workout", .practice(set: "135 × 10"), .dusk)
+            setupCard(
+                "Set up your gym", "Get weights you can load with the plates and dumbbells you have",
+                .gym(metric: false), .day)
+            setupCard(
+                "Connect your AI", "Claude or ChatGPT can read your log and suggest changes", .ai, .night)
+        }
+        .frame(width: 290)
+    }
+
+    /// The gallery is a picture: its buttons do nothing.
+    @MainActor private static func still() {}
+
+    @MainActor
+    private static func setupCard(
+        _ title: String, _ detail: String, _ picture: SetupScene.Kind, _ light: TrailLight
+    ) -> some View {
+        SetupCard(title, detail: detail, light: light, onOpen: still, onHide: still) {
+            SetupScene(picture, light: light)
+        }
+    }
+}
