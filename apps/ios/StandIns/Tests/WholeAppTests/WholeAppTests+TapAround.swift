@@ -57,7 +57,8 @@ extension WholeAppTests {
 
         private func step(_ name: String, _ trail: inout [String]) {
             trail.append(String(name.prefix(60)))
-            if ProcessInfo.processInfo.environment["TAP_TRAIL"] != nil { print("tap:", trail.last ?? "") }
+            guard ProcessInfo.processInfo.environment["TAP_TRAIL"] != nil else { return }
+            FileHandle.standardError.write(Data("tap: \(trail.last ?? "")\n".utf8))
         }
     }
 }

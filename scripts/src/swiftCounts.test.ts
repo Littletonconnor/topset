@@ -22,6 +22,7 @@ describe("findBareCounts", () => {
     days == 1 ? "1 day" : "\\(days) days"
 }`),
     ).toEqual([]);
+    expect(find(`far == "1" ? "1 mile" : "\\(far) miles"`)).toEqual([]);
     expect(find(`let line = "\\(done) of \\(planned) workouts"`)).toEqual([]);
     expect(find(`// "\\(count) reps"`)).toEqual([]);
     expect(find(`Text("\\(name) sets the pace")`, FILE.replace("RecapText", "ComponentGallery"))).toEqual([]);

@@ -102,6 +102,7 @@ public struct LazyHStack<Content: View>: PrimitiveView {
         alignment: VerticalAlignment = .center, spacing: CGFloat? = nil, pinnedViews: PinnedScrollableViews = [],
         @ViewBuilder content: () -> Content
     ) { parts = [content()] }
+    public func read(by reader: ScreenReading, at place: String) { reader.read(pages: parts, at: place) }
 }
 public struct GridItem: Sendable {
     public enum Size: Sendable {
@@ -174,7 +175,7 @@ extension ForEach: View, PrimitiveView, DynamicViewContent where Content: View {
     }
     public func read(by reader: ScreenReading, at place: String) {
         var seen: Set<AnyHashable> = []
-        for row in rows() {
+        for row in reader.onScreen(rows()) {
             if !seen.insert(row.id).inserted { reader.saw(twin: row.id) }
             reader.read([row.view], at: "\(place)[\(row.id)]")
         }

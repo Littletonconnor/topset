@@ -94,12 +94,10 @@ const appFolder = (folder: string) => ({
   name: basename(folder),
   dependencies: importsIn(filesIn(folder).map(readText).join("\n")).filter((module) => targets.has(module)),
 });
-const manifest = linuxManifest(
-  packageSwift,
-  modules,
-  FOLDERS.map((name) => appFolder(join(out, "Sources", name))),
-  appFolder(join(ios, LINUX_TESTS)),
-);
+const manifest = linuxManifest(packageSwift, modules, {
+  folders: FOLDERS.map((name) => appFolder(join(out, "Sources", name))),
+  tests: appFolder(join(ios, LINUX_TESTS)),
+});
 writeChanged(join(out, "Package.swift"), Buffer.from(manifest));
 
 const tests = join(kit, "Tests");

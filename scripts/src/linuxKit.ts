@@ -68,8 +68,7 @@ function folderTarget({ name, dependencies: uses }: AppFolder): string {
 export function linuxManifest(
   kit: string,
   standIns: readonly StandIn[],
-  folders: readonly AppFolder[],
-  tests: AppFolder,
+  { folders, tests }: { readonly folders: readonly AppFolder[]; readonly tests: AppFolder },
 ): string {
   const names = new Set(standIns.map(({ name }) => name));
   const [version = "", ...rest] = kit.replace(SENTRY_BINARY, "").split("\n");

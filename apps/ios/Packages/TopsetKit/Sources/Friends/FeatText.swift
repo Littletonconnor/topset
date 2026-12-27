@@ -18,8 +18,8 @@ enum FeatText {
         case .mile: return String(localized: "Fastest mile")
         case .firstMiles:
             let far = RaceAim.distance(aim.metres ?? usual.metres ?? 0, unit: unit)
-            return unit == .pounds
-                ? String(localized: "First to \(far) miles") : String(localized: "First to \(far) km")
+            if unit == .kilograms { return String(localized: "First to \(far) km") }
+            return far == "1" ? String(localized: "First to 1 mile") : String(localized: "First to \(far) miles")
         default: return ""
         }
     }

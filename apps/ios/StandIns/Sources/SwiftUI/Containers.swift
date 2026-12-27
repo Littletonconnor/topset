@@ -183,7 +183,7 @@ extension TabContent {
     public static func buildExpression<C: TabContent>(_ content: C) -> C where C.TabValue == Value { content }
     public static func buildBlock<each C: TabContent>(_ content: repeat each C) -> Tabs<Value> {
         var pages: [TabPage] = []
-        repeat pages += (each content).pages
+        repeat pages.append(contentsOf: (each content).pages)
         return Tabs(pages: pages)
     }
     public static func buildIf(_ content: (some TabContent)?) -> Tabs<Value> { Tabs(pages: content?.pages ?? []) }

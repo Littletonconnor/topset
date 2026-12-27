@@ -16,7 +16,7 @@ const COUNTED = new RegExp(
   "g",
 );
 /** A test for one, or a floor above it, close enough to be about this number. */
-const SINGULAR = /[!=]= ?1\b|\bcase \.?\.?1\b|[<>]=? ?[12]\b|\binflect: true|\bcounted\(/;
+const SINGULAR = /[!=]= ?"?1\b|\bcase \.?\.?1\b|[<>]=? ?[12]\b|\binflect: true|\bcounted\(/;
 const COMMENT = /^\s*\/\//;
 /** Previews, seeds and logs, which no lifter reads. */
 const NOT_READ = /\/(?:ComponentGallery|DemoSeed)[^/]*\.swift$/;

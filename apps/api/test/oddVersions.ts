@@ -13,7 +13,7 @@ const STRINGS: Readonly<Record<string, string>> = {
   "an invisible character": String.raw`"Seat 4\u0000 pin 6"`,
   "half an emoji": String.raw`"Seat \ud83d"`,
   "far too long": JSON.stringify("a".repeat(5000)),
-  "nothing": '""',
+  nothing: '""',
   "a date that isn't one": '"2026-02-31"',
 };
 const NUMBERS: Readonly<Record<string, string>> = {
@@ -22,7 +22,7 @@ const NUMBERS: Readonly<Record<string, string>> = {
   "past what the database holds": "99999999999",
   "past every number": "1e999",
 };
-const ANY: Readonly<Record<string, string>> = { "null": "null", "a list": "[]" };
+const ANY: Readonly<Record<string, string>> = { null: "null", "a list": "[]" };
 
 type Path = readonly (string | number)[];
 

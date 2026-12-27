@@ -15,13 +15,17 @@ nonisolated private func closing<Item>(_ item: Binding<Item?>, _ onDismiss: (() 
 extension View {
     nonisolated public func sheet<Content: View>(
         isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content
-    ) -> some View { Modified(self, .shows(closing(isPresented, onDismiss)) { isPresented.wrappedValue ? content() : nil }) }
+    ) -> some View {
+        Modified(self, .shows(closing(isPresented, onDismiss)) { isPresented.wrappedValue ? content() : nil })
+    }
     nonisolated public func sheet<Item: Identifiable, Content: View>(
         item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content
     ) -> some View { Modified(self, .shows(closing(item, onDismiss)) { item.wrappedValue.map { content($0) } }) }
     nonisolated public func fullScreenCover<Content: View>(
         isPresented: Binding<Bool>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping () -> Content
-    ) -> some View { Modified(self, .shows(closing(isPresented, onDismiss)) { isPresented.wrappedValue ? content() : nil }) }
+    ) -> some View {
+        Modified(self, .shows(closing(isPresented, onDismiss)) { isPresented.wrappedValue ? content() : nil })
+    }
     nonisolated public func fullScreenCover<Item: Identifiable, Content: View>(
         item: Binding<Item?>, onDismiss: (() -> Void)? = nil, @ViewBuilder content: @escaping (Item) -> Content
     ) -> some View { Modified(self, .shows(closing(item, onDismiss)) { item.wrappedValue.map { content($0) } }) }

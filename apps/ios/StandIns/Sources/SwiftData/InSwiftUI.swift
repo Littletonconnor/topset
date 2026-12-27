@@ -15,11 +15,13 @@ extension EnvironmentValues {
 }
 extension View {
     nonisolated public func modelContainer(_ container: ModelContainer) -> some View {
-        Modified(self, .sets { values in
-            nonisolated(unsafe) var main: ModelContext?
-            MainActor.assumeIsolated { main = container.mainContext }
-            if let main { values.modelContext = main }
-        })
+        Modified(
+            self,
+            .sets { values in
+                nonisolated(unsafe) var main: ModelContext?
+                MainActor.assumeIsolated { main = container.mainContext }
+                if let main { values.modelContext = main }
+            })
     }
     nonisolated public func modelContainer(
         for types: any PersistentModel.Type, inMemory: Bool = false, isAutosaveEnabled: Bool = true,

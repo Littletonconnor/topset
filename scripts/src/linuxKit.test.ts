@@ -46,11 +46,13 @@ let package = Package(
       { name: "SwiftUI", code: "import UIKit\nimport Foundation\n// uses StandInMacros" },
       { name: "UIKit", code: "import Foundation" },
     ],
-    [
-      { name: "Topset", dependencies: ["AppFeature"] },
-      { name: "TopsetUITests", dependencies: [] },
-    ],
-    { name: "WholeAppTests", dependencies: ["AppFeature"] },
+    {
+      folders: [
+        { name: "Topset", dependencies: ["AppFeature"] },
+        { name: "TopsetUITests", dependencies: [] },
+      ],
+      tests: { name: "WholeAppTests", dependencies: ["AppFeature"] },
+    },
   );
 
   it("keeps the app's own targets under the tools version, without the prebuilt framework", () => {

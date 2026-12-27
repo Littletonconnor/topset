@@ -51,7 +51,7 @@ final class OpenApp {
     /// Everything wrong with the screen as it stands, one line each. Empty is a good screen.
     func problems() async -> [String] {
         var found: [String] = []
-        if !(await reading.settle(limit: 20)) { 
+        if !(await reading.settle(limit: 20)) {
             found.append("never stops redrawing: \(reading.changed.prefix(4) + reading.acted.prefix(4)) keep changing")
         }
         for (view, reads) in reading.readsWhileDrawing.sorted(by: { $0.key < $1.key }) {

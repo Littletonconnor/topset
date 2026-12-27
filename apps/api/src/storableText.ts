@@ -5,7 +5,7 @@
 /** The same value with its text made fit to store: no NUL, and half an emoji as the replacement character. */
 export function storableText(value: unknown): unknown {
   if (typeof value === "string") {
-    return value.replaceAll("\0", "").replaceAll(/\p{Surrogate}/gu, "\ufffd");
+    return value.replaceAll("\0", "").replaceAll(/\p{Surrogate}/gu, "\uFFFD");
   }
   if (Array.isArray(value)) {
     return value.map(storableText);

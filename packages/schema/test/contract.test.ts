@@ -27,7 +27,7 @@ describe("change ops are patches", () => {
 });
 
 /** Defaults on rows that only the phone that made them sends again, so no older app wipes another's. */
-const DEFAULTS_THAT_WIPE_NOTHING: readonly string[] = [
+const DEFAULTS_THAT_WIPE_NOTHING: ReadonlySet<string> = new Set([
   "Session.paused_s",
   "ProgramUpload.resumes",
   "CustomExerciseSpec.distance_unit",
@@ -37,7 +37,9 @@ const DEFAULTS_THAT_WIPE_NOTHING: readonly string[] = [
   "ChallengeSpec.even",
   "ChallengeSpec.head_start",
   "ChallengeSpec.playing_for",
-];
+  "ChallengeSpec.target",
+  "ChallengeSpec.load_lb",
+]);
 
 describe("bodies that replace a stored row", () => {
   test("no field has a default, because an older app leaves the field out and the default wipes what is stored", () => {
@@ -48,7 +50,7 @@ describe("bodies that replace a stored row", () => {
       return fields.filter(([, field]) => field instanceof z.ZodDefault).map(([field]) => `${name}.${field}`);
     });
     expect(
-      defaults.filter((field) => !DEFAULTS_THAT_WIPE_NOTHING.includes(field)),
+      defaults.filter((field) => !DEFAULTS_THAT_WIPE_NOTHING.has(field)),
       "Write .optional() here and keep the stored value in the service when the field is missing.",
     ).toEqual([]);
   });

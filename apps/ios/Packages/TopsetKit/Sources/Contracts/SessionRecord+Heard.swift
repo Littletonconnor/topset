@@ -10,7 +10,8 @@ extension SessionRecord {
         let held = Dictionary(exercises.flatMap(\.sets).map { ($0.id, $0) }) { first, _ in first }
         var base = agreed
         // A set the server has as it was agreed, or as one of the saves had it, was heard no later than that.
-        var settled = Set((agreed?.exercises.flatMap(\.sets) ?? []).filter { held[$0.id]?.trained == $0.trained }.map(\.id))
+        var settled = Set(
+            (agreed?.exercises.flatMap(\.sets) ?? []).filter { held[$0.id]?.trained == $0.trained }.map(\.id))
         for sent in unanswered {
             var known = base ?? sent.withoutLifts
             var isHeard = false

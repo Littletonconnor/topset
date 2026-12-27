@@ -74,44 +74,6 @@ final class Account: HTTPTransport {
     }
 }
 
-/// One phone of the account, with its own database.
-@MainActor
-struct Phone {
-    let container: ModelContainer
-    let engine: SyncEngine
-    let log: WorkoutLog
-
-    init() throws {
-        container = try TopsetStore.makeContainer(inMemory: true)
-        engine = SyncEngine(modelContainer: container)
-        log = WorkoutLog(context: container.mainContext)
-    }
-
-    var workout: Workout? {
-        (try? container.mainContext.fetch(FetchDescriptor<Workout>()))?.first
-    }
-
-    var queued: Int {
-        (try? container.mainContext.fetchCount(FetchDescriptor<OutboxEntry>())) ?? -1
-    }
-
-    /// The reps of each logged set, lift by lift.
-    var reps: [[Int]] {
-        workout?.orderedExercises.map { $0.orderedSets.filter(\.isLogged).compactMap(\.reps) }
-            .filter { !$0.isEmpty } ?? []
-    }
-
-    /// Logs the lift's next planned set, or one more when none is left.
-    @discardableResult func logSet(reps: Int, lift: Int = 0, at date: Date) throws -> WorkoutSet {
-        let exercise = try #require(workout?.orderedExercises[lift])
-        if !exercise.orderedSets.contains(where: { !$0.isLogged }) { log.addSet(to: exercise) }
-        let set = try #require(exercise.orderedSets.first { !$0.isLogged })
-        log.update(set, loadLb: 185, reps: reps)
-        log.log(set, via: .row, restSeconds: 0, at: date)
-        return set
-    }
-}
-
 /// Two phones signed in to one account, both holding the same workout.
 @MainActor
 @Suite("Sync engine: one workout on two phones")

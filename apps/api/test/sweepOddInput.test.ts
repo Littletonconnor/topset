@@ -60,7 +60,7 @@ describe("one strange field at a time", () => {
   test.each(written)("%s never answers with a server error", async (_, route) => {
     const request = await route.make(ctx);
     const text = await request.clone().text();
-    if (!request.headers.get("content-type")?.includes("json") || text === "") {
+    if (request.headers.get("content-type")?.includes("json") !== true || text === "") {
       return;
     }
     const broke = await breaking(oddVersions(JSON.parse(text)), async (body) => {

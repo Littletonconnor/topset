@@ -52,6 +52,8 @@
     public private(set) var acted: [String] = []
     /// The app's view being read.
     private var viewing = ""
+    /// Inside a row of pages, before the pages themselves.
+    private var isPaging = false
     /// Links tapped, whose pages are open.
     private var opened: Set<String> = []
     /// The sheet being read has typing in it that a swipe would lose.
@@ -74,7 +76,9 @@
             due = []
             if now.isEmpty, last == words { return true }
             changed = words.difference(from: last ?? []).insertions.map {
-                switch $0 { case .insert(_, let word, _), .remove(_, let word, _): word }
+                switch $0 {
+                case .insert(_, let word, _), .remove(_, let word, _): word
+                }
             }
             last = words
             for action in now { action() }
@@ -171,13 +175,29 @@
         if !text.isEmpty { words.append(text) }
     }
 
+    /// Pages side by side, of which the phone draws the one it is on and little more.
+    func read(pages parts: [any View], at place: String) {
+        let outer = isPaging
+        isPaging = true
+        read(parts, at: place)
+        isPaging = outer
+    }
+
+    /// A list's rows, or of pages the first, the last and the middle one, where a calendar opens.
+    func onScreen<Row>(_ rows: [Row]) -> [Row] {
+        guard isPaging, rows.count > 3 else { return rows }
+        isPaging = false
+        return [rows[0], rows[rows.count / 2], rows[rows.count - 1]]
+    }
+
     func saw(twin id: AnyHashable) { twins[viewing, default: []].insert(id) }
 
     func saw(button parts: [any View], _ action: @escaping () -> Void, at place: String) {
         let first = words.count
         read(parts, at: place)
         buttons.append(
-            Tappable(words: words[first...].joined(separator: " "), isEnabled: environment.isEnabled, view: viewing,
+            Tappable(
+                words: words[first...].joined(separator: " "), isEnabled: environment.isEnabled, view: viewing,
                 action: action))
     }
 
@@ -198,7 +218,8 @@
             }
         guard let view else { return }
         read(view, closedBy: { [weak self] in self?.opened.remove(place) }, at: "\(place)/page")
-        buttons.append(Tappable(words: "Back", isEnabled: true, view: viewing) { [weak self] in self?.opened.remove(place) })
+        buttons.append(
+            Tappable(words: "Back", isEnabled: true, view: viewing) { [weak self] in self?.opened.remove(place) })
     }
 
     /// Reads what covers the screen. One opened from it covers it in turn.
@@ -250,7 +271,9 @@
             holds = false
             inFront {
                 read(page, closedBy: close, at: "\(place).shown")
-                if !holds { buttons.append(Tappable(words: "Swipe down", isEnabled: true, view: viewing, action: close)) }
+                if !holds {
+                    buttons.append(Tappable(words: "Swipe down", isEnabled: true, view: viewing, action: close))
+                }
             }
             holds = outer
         case .holds(let isHeld):
@@ -292,7 +315,10 @@
             read([content], at: place)
         case .appears(let action):
             read([content], at: place)
-            if appeared.insert(place).inserted { due.append(action); acted.append(viewing) }
+            if appeared.insert(place).inserted {
+                due.append(action)
+                acted.append(viewing)
+            }
         case .starts(let id, let isSame, let action):
             read([content], at: place)
             let before = watched.updateValue(id as Any, forKey: place)
@@ -304,7 +330,10 @@
             read([content], at: place)
             let before = watched.updateValue(value, forKey: place)
             if let before {
-                if !isSame(before) { due.append { action(before) }; acted.append(viewing) }
+                if !isSame(before) {
+                    due.append { action(before) }
+                    acted.append(viewing)
+                }
             } else if isInitial {
                 due.append { action(value) }
             }

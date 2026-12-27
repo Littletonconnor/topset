@@ -17,7 +17,9 @@ enum WordCheck {
             found.append("shows a value as code")
         }
         if text.firstMatch(of: #/\d\.\d{3,}/#) != nil { found.append("has a number that isn't rounded") }
-        if text.firstMatch(of: #/(?:^|[^\d-])\d+-\d+(?![\d-])/#) != nil { found.append("has a hyphen in a range: use –") }
+        if text.firstMatch(of: #/(?:^|[^\d-])\d+-\d+(?![\d-])/#) != nil {
+            found.append("has a hyphen in a range: use –")
+        }
         return found
     }
 

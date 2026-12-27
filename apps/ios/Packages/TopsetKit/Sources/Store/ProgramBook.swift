@@ -76,7 +76,9 @@ public struct ProgramBook {
             keyed.days = PlanKeys.assigningKeys(spec.days)
             return (nil, keyed)
         case .programChange(let change):
-            return (running, running.flatMap { version in Diagnostics.attempt { try version.applying(change.changes) } })
+            return (
+                running, running.flatMap { version in Diagnostics.attempt { try version.applying(change.changes) } }
+            )
         case .sessionAdjustment:
             return (nil, nil)
         }
