@@ -26,8 +26,6 @@ public actor SyncEngine {
     var pulledFriendDetailsAt: Date?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
-    /// Workouts sent whose answer never came, by id: the server may hold them or not.
-    var unanswered: [String: [SessionRecord]] = [:]
     /// Workouts this pass sent, which it needn't read back.
     var sentWorkouts: Set<String> = []
     /// Workouts missing their program day were looked for this launch.

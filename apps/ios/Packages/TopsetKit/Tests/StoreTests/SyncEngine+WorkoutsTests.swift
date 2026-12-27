@@ -81,7 +81,7 @@ struct SyncEngineWorkoutsTests {
     private let account = Account()
     private let athlete = AthleteID()
     private let start = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down) - 1800)
-    private let first: Phone
+    private var first: Phone
     private let second: Phone
 
     init() throws {
@@ -153,6 +153,26 @@ struct SyncEngineWorkoutsTests {
         await sync(first)
         #expect(first.reps == [[6]])
         #expect(first.queued == 0)
+    }
+
+    @Test("a set sent without an answer, taken back after the app closed, stays gone; trying again keeps one copy")
+    mutating func answerLostThenClosed() async throws {
+        try await bothRunning()
+        let set = try first.logSet(reps: 7, at: start.addingTimeInterval(120))
+        account.fail { .answerLost }
+        await sync(first)
+        account.fail { .offline }
+        for hours in 1...3 { await sync(first, at: .now.addingTimeInterval(Double(hours) * 3600)) }
+        #expect(first.unanswered == 1)
+
+        first.relaunch()
+        first.log.unlog(set)
+        account.fail { nil }
+        await sync(first, at: .now.addingTimeInterval(86_400))
+        #expect(first.reps == [[8]])
+        let id = try #require(first.workout?.id)
+        #expect(account.session(id)?.exercises.flatMap(\.sets).compactMap(\.reps) == [8])
+        #expect(first.unanswered == 0)
     }
 
     @Test("a lift added on the other phone arrives after the ones done so far")

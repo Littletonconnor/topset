@@ -70,9 +70,11 @@ describe("one strange field at a time", () => {
   });
 
   test.each(Object.entries(TOOL_CASES))("MCP tool %s never fails with a server error", async (name, tool) => {
+    await sweep.clearHome();
+    await sweep.clearLimits();
     const prepared = (await tool.prepare?.(ctx)) ?? {};
     const broke = await breaking(oddVersions(tool.arguments(ctx, prepared)), async (body) => {
-      sweep.passMinute();
+      await sweep.clearLimits();
       await mcp.callTool({ name, arguments: JSON.parse(body) as Record<string, unknown> });
     });
     expect(broke).toEqual([]);

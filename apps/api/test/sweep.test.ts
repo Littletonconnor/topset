@@ -120,7 +120,7 @@ test.each(Object.entries(TOOL_CASES))("MCP tool %s answers in its output schema,
     throw new Error(`${name} is not in @topset/schema's TOOLS.`);
   }
   if (!contract.readOnly) {
-    sweep.passMinute();
+    await sweep.clearLimits();
   }
   const prepared = (await tool.prepare?.(ctx)) ?? {};
   const durations = await measure(async () => {

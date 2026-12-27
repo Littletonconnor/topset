@@ -37,7 +37,7 @@ struct WorkoutLogTakeInTests {
 @MainActor
 private struct Story {
     let account = Account()
-    let phones: [Phone]
+    var phones: [Phone]
     /// The reps of every set that should be there in the end.
     private(set) var expected: Set<Int> = [1]
     private(set) var trail: [String] = []
@@ -81,7 +81,7 @@ private struct Story {
         let who = dice.roll(2)
         let phone = phones[who]
         now += 60
-        switch dice.roll(7) {
+        switch dice.roll(8) {
         case 0, 1, 2:
             try phone.logSet(reps: reps, at: start.addingTimeInterval(Double(reps) * 60))
             mine[who].append(reps)
@@ -99,6 +99,9 @@ private struct Story {
             if dice.roll(2) == 0 { phone.log.unlog(set) } else { _ = phone.log.delete(set) }
             expected.remove(old)
             trail.append("phone \(who) takes back \(old)")
+        case 5:
+            phones[who].relaunch()
+            trail.append("phone \(who) closes and opens the app")
         default:
             await sync(phone)
             trail.append("phone \(who) syncs")
@@ -123,13 +126,20 @@ private struct Story {
 @MainActor
 struct Phone {
     let container: ModelContainer
-    let engine: SyncEngine
+    private(set) var engine: SyncEngine
     let log: WorkoutLog
 
     init() throws {
         container = try TopsetStore.makeContainer(inMemory: true)
         engine = SyncEngine(modelContainer: container)
         log = WorkoutLog(context: container.mainContext)
+    }
+
+    /// Closes the app and opens it again: only what the database holds is left.
+    mutating func relaunch() { engine = SyncEngine(modelContainer: container) }
+
+    var unanswered: Int {
+        (try? container.mainContext.fetchCount(FetchDescriptor<UnansweredSave>())) ?? -1
     }
 
     var workout: Workout? {
