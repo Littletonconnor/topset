@@ -60,6 +60,8 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
     public var tz: String
     public var experience: String
     public var goal: String
+    /// False while experience and goal are defaults the lifter hasn't answered. A server from before it sends none.
+    public var basicsAnswered: Bool
     public var goalNote: String?
     public var schedule: Schedule
     public var constraints: [Constraint]
@@ -69,14 +71,16 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
     public var sex: String?
 
     public init(
-        displayName: String, tz: String, experience: String, goal: String, goalNote: String?, schedule: Schedule,
-        constraints: [Constraint], exerciseNotes: [ExerciseNote] = [], bodyweightLb: Double?, birthYear: Int?,
+        displayName: String, tz: String, experience: String, goal: String, basicsAnswered: Bool = true,
+        goalNote: String?, schedule: Schedule, constraints: [Constraint], exerciseNotes: [ExerciseNote] = [],
+        bodyweightLb: Double?, birthYear: Int?,
         sex: String?
     ) {
         self.displayName = displayName
         self.tz = tz
         self.experience = experience
         self.goal = goal
+        self.basicsAnswered = basicsAnswered
         self.goalNote = goalNote
         self.schedule = schedule
         self.constraints = constraints
@@ -89,10 +93,27 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
     enum CodingKeys: String, CodingKey {
         case tz, experience, goal, schedule, constraints, sex
         case displayName = "display_name"
+        case basicsAnswered = "basics_answered"
         case goalNote = "goal_note"
         case exerciseNotes = "exercise_notes"
         case bodyweightLb = "bodyweight_lb"
         case birthYear = "birth_year"
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        displayName = try container.decode(String.self, forKey: .displayName)
+        tz = try container.decode(String.self, forKey: .tz)
+        experience = try container.decode(String.self, forKey: .experience)
+        goal = try container.decode(String.self, forKey: .goal)
+        basicsAnswered = try container.decodeIfPresent(Bool.self, forKey: .basicsAnswered) ?? true
+        goalNote = try container.decodeIfPresent(String.self, forKey: .goalNote)
+        schedule = try container.decode(Schedule.self, forKey: .schedule)
+        constraints = try container.decode([Constraint].self, forKey: .constraints)
+        exerciseNotes = try container.decode([ExerciseNote].self, forKey: .exerciseNotes)
+        bodyweightLb = try container.decodeIfPresent(Double.self, forKey: .bodyweightLb)
+        birthYear = try container.decodeIfPresent(Int.self, forKey: .birthYear)
+        sex = try container.decodeIfPresent(String.self, forKey: .sex)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -101,6 +122,7 @@ public struct AthleteProfileRecord: Codable, Hashable, Sendable {
         try container.encode(tz, forKey: .tz)
         try container.encode(experience, forKey: .experience)
         try container.encode(goal, forKey: .goal)
+        try container.encode(basicsAnswered, forKey: .basicsAnswered)
         try container.encode(goalNote, forKey: .goalNote)
         try container.encode(schedule, forKey: .schedule)
         try container.encode(constraints, forKey: .constraints)

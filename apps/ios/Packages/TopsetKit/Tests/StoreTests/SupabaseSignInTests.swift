@@ -144,14 +144,14 @@ struct SupabaseSignInTests {
         "equipment":["barbell","squat_rack"]}]}
         """
 
-    @Test("a returning lifter comes back with their profile and gyms, and skips setup")
+    @Test("a returning lifter comes back with their profile and gyms, their goal and experience answered")
     func welcomeBack() async throws {
         let transport = Answer(body: Self.session, api: ["/v1/me": (200, Self.profile), "/v1/gyms": (200, Self.gyms)])
         let signIn = try signIn(transport)
         try await signIn.verify(code: "418207", email: "dana@example.com")
         let athlete = try #require(Profile(context: sync.container.mainContext).current())
         #expect(athlete.id == "ath_4D3CQPMF2E9XD9PZ0X5RZMMPVC")
-        #expect(athlete.setupStep == nil)
+        #expect(athlete.basicsAnswered)
         #expect(athlete.displayName == "Dana")
         #expect(athlete.experience == .advanced)
         #expect(athlete.trainingDays == [.mon, .thu])

@@ -15,6 +15,8 @@ public final class Athlete {
     var experienceRaw: String = "intermediate"
     /// `goal`
     var goalRaw: String = "general"
+    /// `basics_answered`
+    public var basicsAnswered: Bool = true
     /// `goal_note`
     public var goalNote: String? = nil
     /// `schedule.days`
@@ -37,8 +39,6 @@ public final class Athlete {
     public var appleUserID: String? = nil
     var signInRaw: String = "email"
     public var createdAt: Date = Date.now
-    /// The setup step to resume on; nil once setup is done.
-    var setupStepRaw: String? = nil
     @Relationship(deleteRule: .cascade, inverse: \Preferences.athlete)
     public var preferences: Preferences? = nil
     @Relationship(deleteRule: .cascade, inverse: \Gym.athlete)

@@ -239,6 +239,13 @@
       "when": 1798396149372,
       "tag": "0033_curvy_lilandra",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798405489234,
+      "tag": "0034_basics_answered",
+      "breakpoints": true
     }
   ]
 }

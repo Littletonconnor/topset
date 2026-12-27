@@ -65,6 +65,7 @@ extension AppSheet {
         case .connectAI: "connectAI"
         case .connectApp: "connectApp"
         case .signIn: "signIn"
+        case .aboutYou: "aboutYou"
         case .importHistory: "importHistory"
         case .importStopped: "importStopped"
         case .changeLog: "changeLog"

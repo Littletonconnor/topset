@@ -1,10 +1,10 @@
 import XCTest
 
 /// A new lifter's first day with no AI connected, tapped through the way a
-/// person would: the two required questions, Find my program, the first
+/// person would: Welcome, Find my program, the first
 /// workout with one set logged, iOS's two prompts where they come up, and
 /// History showing it. It
-/// starts on About you, as sign-in needs a real account. `pnpm ios:journey`
+/// starts without an account, as sign-in needs a real one. `pnpm ios:journey`
 /// runs it; a screenshot is kept at each stop.
 final class FirstWeekJourneyTests: XCTestCase {
     override func setUp() {
@@ -12,18 +12,16 @@ final class FirstWeekJourneyTests: XCTestCase {
     }
 
     @MainActor func testFirstDayWithoutAI() {
-        let app = Launch.app(Launch.Options(screen: "signin-about", seeded: false))
+        let app = Launch.app(Launch.Options(seeded: false))
 
-        // About you: a goal and how long they have lifted; the name stays empty.
-        tap(app, app.staticTexts["Muscle"].firstMatch, "the muscle goal")
-        tap(app, app.buttons["Under a year"], "the Under a year segment")
-        keep(app, "about-you")
-        tap(app, app.buttons["Continue"], "Continue on About you")
-
-        // Straight to the first program: nothing else is asked before lifting.
-        keep(app, "first-program")
-        tap(app, app.staticTexts["Find my program"].firstMatch, "Find my program")
+        // Welcome, then Today: nothing is asked before it.
+        keep(app, "welcome")
+        tap(app, app.buttons["Start without an account"], "Start without an account")
+        keep(app, "signed-up")
+        tap(app, app.buttons["Find my program"].firstMatch, "Find my program")
         tap(app, app.staticTexts["Muscle all over"].firstMatch, "Muscle all over")
+        keep(app, "how-long")
+        tap(app, app.staticTexts["Under a year"].firstMatch, "Under a year")
         keep(app, "where-and-how-often")
         let days = app.buttons.matching(NSPredicate(format: "label BEGINSWITH '3 days'")).firstMatch
         tap(app, days, "3 days")
@@ -71,15 +69,13 @@ final class FirstWeekJourneyTests: XCTestCase {
             "History still reads empty after the first workout")
     }
 
-    /// A lifter already at the rack: two questions, then a workout to log in.
+    /// A lifter already at the rack: Welcome, then a workout to log in.
     @MainActor func testStraightToAWorkout() {
-        let app = Launch.app(Launch.Options(screen: "signin-about", seeded: false))
-        tap(app, app.staticTexts["Strength"].firstMatch, "the strength goal")
-        tap(app, app.buttons["1–3 years"], "the 1–3 years segment")
-        tap(app, app.buttons["Continue"], "Continue on About you")
-        tap(app, app.buttons["Start an empty workout"], "Start an empty workout")
+        let app = Launch.app(Launch.Options(seeded: false))
+        tap(app, app.buttons["Start without an account"], "Start without an account")
+        tap(app, app.buttons["Empty workout"].firstMatch, "Empty workout")
         XCTAssertTrue(
-            app.buttons["Add an exercise"].waitForExistence(timeout: 10), "The workout didn't open after setup")
+            app.buttons["Add an exercise"].waitForExistence(timeout: 10), "The workout didn't open from Today")
         keep(app, "first-empty-workout")
     }
 

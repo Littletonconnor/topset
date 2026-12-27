@@ -1,5 +1,4 @@
 import Home
-import Onboarding
 import Programs
 import Proposals
 import Settings
@@ -22,6 +21,7 @@ extension AppTabs {
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
         case .practice: practice = PracticeStart(hasRace: false)
+        case .aboutYou: sheet = .aboutYou
         case .addFriends: sheet = .addFriends
         case .importHistory: sheet = .importHistory
         case .gym: sheet = .gym
@@ -96,25 +96,6 @@ extension AppTabs {
     func open(_ route: ProposalsRoute) {
         switch route {
         case .edit(let id): sheet = .editProposal(id)
-        }
-    }
-
-    /// Opens what onboarding's last step picked: a program to find or build,
-    /// Ask your AI, or a workout to log the first set in.
-    func openHandoff() {
-        guard let handoff else { return }
-        self.handoff = nil
-        switch handoff {
-        case .buildForMe, .buildProgram:
-            selection = .programs
-            programStart = handoff == .buildForMe ? .forMe : .build
-        case .askAI:
-            selection = .programs
-            programStart = .ask
-        case .workout:
-            open(HomeRoute.startWorkout)
-        case .home:
-            break
         }
     }
 }

@@ -52,6 +52,7 @@ struct StarterSection: View {
                 BallPass(isOpen: true, light: light) { _, size in
                     FriendFace(id: "me", name: name, me: true, size: size, color: .blue)
                 }
+            case .about: SetupScene(.goal, light: light)
             case .history: SetupScene(.oldWorkouts, light: light)
             case .practice: SetupScene(.practice(set: Self.practiceSet()), light: light)
             case .gym: SetupScene(.gym(metric: WeightUnit.current == .kilograms), light: light)
@@ -64,12 +65,14 @@ struct StarterSection: View {
     private func open(_ row: StarterRow) {
         switch row {
         case .friends: onRoute(.addFriends)
+        case .about: onRoute(.aboutYou)
         case .history: onRoute(.importHistory)
         case .practice: onRoute(.practice)
         case .gym: onRoute(.gym)
         case .ai: onRoute(.connectAI)
         }
-        // Looking is enough for these two. The rest leave once a friend, old workouts or an AI are here.
+        // Looking is enough for these two. The rest leave once they are answered, or a friend, old workouts
+        // or an AI are here.
         if row == .practice || row == .gym { onDone(row) }
     }
 
@@ -81,6 +84,7 @@ struct StarterSection: View {
     static func title(_ row: StarterRow) -> String {
         switch row {
         case .friends: String(localized: "Train with a friend")
+        case .about: String(localized: "Set your goal")
         case .history: String(localized: "Lifted before?")
         case .practice: String(localized: "Practice logging a set")
         case .gym: String(localized: "Set up your gym")
@@ -91,6 +95,7 @@ struct StarterSection: View {
     static func detail(_ row: StarterRow) -> String {
         switch row {
         case .friends: String(localized: "Send a link, then race each week")
+        case .about: String(localized: "Your goal and experience set your reps and how fast weights go up")
         case .history:
             String(localized: "Export from Strong, Hevy, Fitbod or MacroFactor, then import it here")
         case .practice: String(localized: "One made-up bench workout")

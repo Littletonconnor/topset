@@ -94,13 +94,11 @@ public enum ScreenTour {
 
     /// Makes the seeded lifter match the screen: appearance follows the
     /// launch's pinned appearance, or the simulator's, so light and dark
-    /// screenshots differ, and a `setup-<step>`
-    /// screen reopens setup on that step while every other screen has setup done.
+    /// screenshots differ.
     @MainActor
     public static func prepare(_ context: ModelContext) {
         guard current != nil, let athlete = Profile(context: context).current() else { return }
         Profile(context: context).preferences(of: athlete).appearance = appearance ?? .system
-        athlete.setupStep = page(in: "setup").flatMap(SetupStep.init(rawValue:))
         Diagnostics.attempt { try context.save() }
     }
 }

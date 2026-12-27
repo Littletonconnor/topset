@@ -54,6 +54,7 @@ extension AppTabs {
         switch screen {
         case "health": return .health
         case "gym": return .gym
+        case "about-you": return .aboutYou
         case "import": return .importHistory
         case "exercise": return .exercise("barbell-bench-press")
         case "changelog": return .changeLog

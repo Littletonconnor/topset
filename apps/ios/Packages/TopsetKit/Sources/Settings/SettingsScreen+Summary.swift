@@ -46,12 +46,13 @@ extension SettingsScreen {
         }
     }
 
-    /// "Strength · 1–3 years · 4 days a week", or without the goal where a title already says it.
-    static func profileSummary(goal: Goal?, experience: Experience, days: Int) -> String {
+    /// "Strength · 1–3 years · 4 days a week", or without the goal where a title already says it. Asks for
+    /// both until the lifter has given them.
+    static func profileSummary(goal: Goal?, experience: Experience?, days: Int) -> String {
         let parts =
-            [goal?.title, experience.title].compactMap(\.self)
+            [goal?.title, experience?.title].compactMap(\.self)
             + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
-        return parts.joined(separator: " · ")
+        return parts.isEmpty ? String(localized: "Add your goal and experience") : parts.joined(separator: " · ")
     }
 
     /// The Body row's detail: the latest weight and waist, or what to log first.

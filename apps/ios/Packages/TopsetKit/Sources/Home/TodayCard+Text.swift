@@ -96,7 +96,7 @@ extension TodayCard {
         switch today {
         case .noProgram:
             return String(
-                localized: "Answer two questions to get yours."
+                localized: "Answer a few questions to get yours."
             )
         case .back(let layoff, _):
             if layoff.isFirst { return nil }

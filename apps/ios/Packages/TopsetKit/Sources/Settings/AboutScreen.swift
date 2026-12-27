@@ -3,14 +3,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// You › About Topset: the version, how Topset works with AI, and the
-/// welcome again for anyone who skipped setup.
+/// You › About Topset: the version, and how Topset works with AI.
 struct AboutScreen: View {
-    let athlete: Athlete
     let version: String
 
-    @Environment(\.modelContext) private var context
-    @State private var confirmingReplay = false
     @State private var confirmingCrash = false
 
     var body: some View {
@@ -33,7 +29,6 @@ struct AboutScreen: View {
                         "Topset and AI", detail: "What your AI reads, proposes and never does", symbol: "sparkles")
                 }
             }
-            replaySection
             Section {
                 Link(destination: Self.privacyURL) { linkRow("Privacy") }
                 Link(destination: Self.termsURL) { linkRow("Terms") }
@@ -58,26 +53,6 @@ struct AboutScreen: View {
             Chevron()
         }
         .contentShape(.rect)
-    }
-
-    /// Show the welcome again, asking first on the button itself.
-    private var replaySection: some View {
-        Section {
-            Button("Show the welcome again") { confirmingReplay = true }
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.accentText)
-                .confirmationDialog(
-                    "Show the welcome again?", isPresented: $confirmingReplay, titleVisibility: .visible
-                ) {
-                    Button("Show setup") {
-                        Profile(context: context).replaySetup(for: athlete)
-                    }
-                } message: {
-                    Text("Your answers are filled in, and your training stays.")
-                }
-        } footer: {
-            Text("Your answers are filled in, and your training stays.")
-        }
     }
 
     /// TestFlight builds only: proves a crash reaches the report, with Topset's file and line.

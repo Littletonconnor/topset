@@ -11,6 +11,8 @@ import Training
 /// rules beside them are the server's `topset://methodology`.
 struct ProgramAsk: Hashable, Sendable {
     var experience: Experience
+    /// The lifter has said how long they have lifted; until then the AI asks.
+    var knowsExperience = true
     /// The lifter's own words: "bench 275 by summer".
     var goalNote: String?
     /// This block's goal, muscles to bring up, week, session, length and lifts.
@@ -37,6 +39,7 @@ struct ProgramAsk: Hashable, Sendable {
         self.init(
             experience: athlete?.experience ?? .intermediate, goalNote: athlete?.goalNote,
             block: block ?? BlockChoices(athlete: athlete))
+        knowsExperience = athlete?.basicsAnswered ?? true
     }
 
     /// Weekly sets a muscle starts the block at: 8 new or for general
@@ -59,10 +62,11 @@ struct ProgramAsk: Hashable, Sendable {
     }
 
     private var level: String {
-        switch experience {
-        case .new: "new to lifting"
-        case .intermediate: "an intermediate lifter"
-        case .advanced: "an advanced lifter"
+        guard knowsExperience else { return "ask me how long I've been lifting first, and adjust" }
+        return switch experience {
+        case .new: "I'm new to lifting"
+        case .intermediate: "I'm an intermediate lifter"
+        case .advanced: "I'm an advanced lifter"
         }
     }
 
@@ -131,7 +135,7 @@ struct ProgramAsk: Hashable, Sendable {
 
         Weekly hard sets, a helper set counting half, as validate_program counts them:
         \(Self.ranges)
-        Start each muscle near \(startingSets) (I'm \(level)), never over 20, at most 10 for one muscle in a \
+        Start each muscle near \(startingSets) (\(level)), never over 20, at most 10 for one muscle in a \
         workout, each muscle on 2 days or more.
 
         Reps: barbell compounds 6–10, other compounds 8–12, isolation 10–15, raises and calves 12–20. \

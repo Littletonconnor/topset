@@ -14,7 +14,7 @@ public enum DemoSeed {
     /// The launch argument's key, as `UserDefaults` reads it.
     public static let key = "TopsetSeed"
 
-    /// Every lifter a launch can name. Each one is set up, with setup done.
+    /// Every lifter a launch can name. Each one is past Welcome.
     public enum Scenario: String, CaseIterable, Sendable {
         /// Three weeks in: an upper/lower split twice a week, every lift up
         /// 5 lb a week, a 4-day program Claude built this week, and Claude's
@@ -47,7 +47,9 @@ public enum DemoSeed {
         case longRun = "long-run"
         /// Four weeks into lifting for the first time: Today opens their first month.
         case firstMonth = "first-month"
-        /// Setup just finished: a program that starts today, nothing logged.
+        /// An account made a moment ago and nothing else: Today offers a program and Get set up.
+        case justSignedUp = "just-signed-up"
+        /// First day with a program: it starts today, nothing logged.
         case firstDay = "first-day"
         /// week3 read in kilograms.
         case kilograms
@@ -93,12 +95,16 @@ public enum DemoSeed {
         let began = Date.now
         let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         let profile = Profile(context: context)
+        if scenario == .justSignedUp {
+            profile.create(name: "Sam", account: .none)
+            return
+        }
         let athlete = profile.create(
             name: "Sam", account: .init(email: nil, appleUserID: nil), goal: .strength, experience: .intermediate)
-        athlete.setupStep = nil
         // Health's page comes after a first workout, and these lifters are past theirs.
         profile.preferences(of: athlete).askedForHealth = true
         switch scenario {
+        case .justSignedUp: break
         case .week3, .kilograms, .midWorkout, .friends, .together, .fullBar, .games, .gaining, .sore:
             importHistory(csv(now: now), into: context, at: now)
             runClaudeProgram(startOn: weeks(-3, from: monday), in: context, at: now)

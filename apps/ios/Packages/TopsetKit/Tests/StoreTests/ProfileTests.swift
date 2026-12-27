@@ -20,26 +20,30 @@ struct ProfileTests {
             name: "Connor", account: .init(email: nil, appleUserID: "apple"), goal: .strength, experience: .new)
     }
 
-    @Test("a new athlete gets preferences, a commercial gym and their first program to pick")
+    @Test("a new athlete gets preferences and a commercial gym")
     func create() throws {
         let preferences = try #require(athlete.preferences)
         #expect(preferences.progression == .double)
         #expect(preferences.rpePrompt == .working)
         #expect(athlete.gyms.count == 1)
         #expect(athlete.defaultGym?.equipment.count == GymEquipment.allCases.count)
-        #expect(athlete.setupStep == .firstProgram)
     }
 
-    @Test("picking a first program ends setup, and the welcome again starts from the two questions")
-    func steps() {
-        profile.finish(.firstProgram, for: athlete)
-        #expect(athlete.setupStep == nil)
-        profile.replaySetup(for: athlete)
-        for step in SetupStep.allCases {
-            #expect(athlete.setupStep == step)
-            profile.finish(step, for: athlete)
-        }
-        #expect(athlete.setupStep == nil)
+    @Test("signing up answers nothing; the goal and experience count once they are given")
+    func basics() throws {
+        let other = try TopsetStore.makeContainer(inMemory: true)
+        let profile = Profile(context: other.mainContext)
+        let athlete = profile.create(name: "Sam", account: .none)
+        #expect(!athlete.basicsAnswered)
+        #expect(!AthleteProfileRecord(athlete: athlete).basicsAnswered)
+        profile.answer(goal: .strength, experience: .advanced, for: athlete)
+        #expect(athlete.basicsAnswered)
+        #expect(athlete.goal == .strength)
+        #expect(athlete.experience == .advanced)
+        // A second tap on the way in changes nothing.
+        #expect(profile.create(name: "Alex", account: .none) === athlete)
+        #expect(athlete.displayName == "Sam")
+        #expect(athlete.basicsAnswered)
     }
 
     @Test("training both places keeps a commercial default and adds a home gym")

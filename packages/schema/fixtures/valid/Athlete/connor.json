@@ -19,6 +19,7 @@
   "tz": "America/Chicago",
   "experience": "intermediate",
   "goal": "muscle",
+  "basics_answered": true,
   "goal_note": "Bench 275 and bigger shoulders by summer",
   "schedule": {
     "days": ["mon", "wed", "thu", "sat"],

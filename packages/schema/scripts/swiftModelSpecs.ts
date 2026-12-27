@@ -37,6 +37,8 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       tz: { default: "TimeZone.current.identifier" },
       experience: { default: '"intermediate"' },
       goal: { default: '"general"' },
+      // Lifters from before signing up stopped asking had to answer.
+      basics_answered: { default: "true" },
       "schedule.days": { name: "trainingDaysRaw" },
       // Optional on the phone: setup lets the lifter skip it.
       "schedule.session_minutes": { name: "sessionMinutes", type: "Int?", default: "nil" },
@@ -48,8 +50,6 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       "public var appleUserID: String? = nil",
       'var signInRaw: String = "email"',
       "public var createdAt: Date = Date.now",
-      "/// The setup step to resume on; nil once setup is done.",
-      "var setupStepRaw: String? = nil",
       String.raw`@Relationship(deleteRule: .cascade, inverse: \Preferences.athlete)`,
       "public var preferences: Preferences? = nil",
       String.raw`@Relationship(deleteRule: .cascade, inverse: \Gym.athlete)`,

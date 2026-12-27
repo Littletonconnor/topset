@@ -23,10 +23,10 @@ enum QuickStart {
     }
 
     /// Today's workout, started, or the one already running. Nil when there is
-    /// a choice to make on Today, or setup is still to finish.
+    /// a choice to make on Today, or nobody has signed in yet.
     @discardableResult
     static func start(in context: ModelContext, now: Date = .now) -> Workout? {
-        guard let athlete = Profile(context: context).current(), athlete.setupStep == nil else { return nil }
+        guard let athlete = Profile(context: context).current() else { return nil }
         let log = WorkoutLog(context: context)
         if let running = log.activeWorkout() { return running }
         return switch TodayStart.resolve(in: context, now: now) {
@@ -40,7 +40,7 @@ enum QuickStart {
     /// What `start` would start, for the Watch to name. Nil when the lifter
     /// chooses on the phone first, or the workout has no lifts yet to log.
     static func today(in context: ModelContext, now: Date = .now) -> PhoneState.Today? {
-        guard let athlete = Profile(context: context).current(), athlete.setupStep == nil else { return nil }
+        guard Profile(context: context).current() != nil else { return nil }
         let day: ProgramDay? =
             switch TodayStart.resolve(in: context, now: now) {
             case .day(let day): day

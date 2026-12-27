@@ -12,9 +12,8 @@ import SwiftUI
 import Training
 import UserNotifications
 
-/// The app's root: onboarding until setup is finished, then the tabs. Setup
-/// reopens on its unfinished step after a quit, and from About › Show the
-/// welcome again.
+/// The app's root: Welcome until there is a lifter on this phone, then the
+/// tabs. Signing in, or starting without an account, is all it takes.
 struct RootView: View {
     private let version: String
     private let sync: SyncService
@@ -25,8 +24,6 @@ struct RootView: View {
 
     @Environment(\.modelContext) private var context
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
-    /// Where onboarding's last step asked to go, for the tabs to open.
-    @State private var handoff: OnboardingResult?
     /// Set while the account or all data is deleted, so no screen reads a deleted row.
     @State private var deleting = false
 
@@ -51,7 +48,7 @@ struct RootView: View {
         Group {
             if deleting {
                 Palette.bg.ignoresSafeArea()
-            } else if let athlete = athletes.first, athlete.setupStep == nil {
+            } else if let athlete = athletes.first {
                 AppTabs(
                     athlete: athlete,
                     version: version,
@@ -60,17 +57,16 @@ struct RootView: View {
                     runs: runs,
                     permissions: permissions,
                     signIn: signIn,
-                    handoff: $handoff,
                     onLeave: { leave($0) }
                 )
                 .motionTransition(.fade)
             } else {
-                OnboardingFlow(resumeStep: athletes.first?.setupStep, signIn: signIn) { handoff = $0 }
+                OnboardingFlow(signIn: signIn)
                     .pageWidth()
                     .motionTransition(.fade)
             }
         }
-        .motion(.enter, value: athletes.first?.setupStep == nil && !athletes.isEmpty)
+        .motion(.enter, value: !athletes.isEmpty)
         .preferredColorScheme((ScreenTour.appearance ?? athletes.first?.preferences?.appearance)?.colorScheme)
         // Every haptic and sound reads You › Sounds and haptics from here.
         .environment(\.cueSettings, CueSettings(athletes.first?.preferences))

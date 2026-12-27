@@ -26,7 +26,6 @@ struct PracticeSeed {
             name: lifter.displayName,
             account: Profile.Account(email: nil, appleUserID: nil, athleteID: AthleteID(rawValue: Athlete.practiceID)),
             goal: lifter.goal, experience: lifter.experience)
-        athlete.setupStep = nil
         profile.setUnits(lifter.preferences?.units ?? .pounds, for: athlete)
         let preferences = profile.preferences(of: athlete)
         preferences.liveActivity = false

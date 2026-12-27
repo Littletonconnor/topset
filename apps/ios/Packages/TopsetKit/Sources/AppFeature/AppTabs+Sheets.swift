@@ -30,6 +30,7 @@ extension AppTabs {
             } else {
                 ConnectAIFlow()
             }
+        case .aboutYou: AboutYouSheet(athlete: athlete)
         case .importHistory: ImportHistoryFlow(onAdded: show)
         case .importStopped(let arrival): closable(ImportStoppedScreen(arrival) { self.sheet = nil })
         case .report(let id): closable(ReportLookupScreen(id: id))
@@ -163,6 +164,8 @@ enum AppSheet: Identifiable, Hashable {
     case signIn
     /// Connect your AI, opened on one app's steps.
     case connectApp(AIClient)
+    /// What the lifter trains for and how long they have lifted, from Today.
+    case aboutYou
     case importHistory
     /// A shared export that brought nothing in, and why.
     case importStopped(HistoryImporter.Arrival)

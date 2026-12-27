@@ -5,7 +5,6 @@ import Friends
 import Health
 import History
 import Logging
-import Onboarding
 import Programs
 import Proposals
 import Settings
@@ -28,8 +27,6 @@ struct AppTabs: View {
     let permissions: SystemPermissions
     /// For a lifter without an account: sign in from You, or before connecting an AI.
     let signIn: any SignInService
-    /// Where onboarding's last step asked to go; opened once, then cleared.
-    @Binding var handoff: OnboardingResult?
     /// Signs out, deletes the account or deletes all data: `RootView` closes the tabs first.
     let onLeave: (SettingsRoute) -> Void
 
@@ -131,7 +128,6 @@ struct AppTabs: View {
                 Diagnostics.timing("workout resumed", area: "workout", Wait(ms: resumeMs, budget: Budget.openWorkout))
             }
             sync.schedule()
-            openHandoff()
             WidgetRefresh.start(in: context)
             openTour()
             // Runs with the first frame; both hangs seen on a phone came within a second or two of it.

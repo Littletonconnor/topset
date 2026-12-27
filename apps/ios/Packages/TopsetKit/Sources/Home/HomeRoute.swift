@@ -22,6 +22,8 @@ public enum HomeRoute: Equatable, Sendable {
     case connectAI
     /// The guide's practice pages.
     case practice
+    /// What the lifter trains for and how long they have lifted.
+    case aboutYou
     /// The lifter's own invite link, to send to a friend.
     case addFriends
     /// Bring workouts from another app.
@@ -70,7 +72,7 @@ public enum HomeRoute: Equatable, Sendable {
     case newProgram(NewProgram)
 
     public enum NewProgram: Equatable, Sendable {
-        /// Find my program: two questions, then a ready-made one.
+        /// Find my program: a few questions, then a ready-made one.
         case forMe
         case ask
     }

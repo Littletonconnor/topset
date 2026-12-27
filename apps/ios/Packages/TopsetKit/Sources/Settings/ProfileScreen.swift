@@ -41,8 +41,8 @@ struct ProfileScreen: View {
             }
             goalSection
             Section(label: "Experience") {
-                Picker("Experience", selection: $athlete.experience) {
-                    ForEach(Experience.allCases, id: \.self) { Text($0.title).tag($0) }
+                Picker("Experience", selection: experience) {
+                    ForEach(Experience.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
@@ -56,8 +56,6 @@ struct ProfileScreen: View {
         .background(Palette.bg)
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: athlete.goal) { save() }
-        .onChange(of: athlete.experience) { save() }
         .onChange(of: athlete.birthYear) { save() }
         .onChange(of: athlete.sex) { save() }
         .onChange(of: athlete.sessionMinutes) { save() }
@@ -77,11 +75,15 @@ struct ProfileScreen: View {
     private var goalSection: some View {
         Section {
             NavigationLink {
-                GoalScreen(goal: $athlete.goal)
+                GoalScreen(goal: goal)
             } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: athlete.goal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: athlete.goal.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    if athlete.basicsAnswered {
+                        Text(verbatim: athlete.goal.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        Text(verbatim: athlete.goal.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    } else {
+                        Text("What are you training for?").foregroundStyle(Palette.ink)
+                    }
                 }
                 .padding(.vertical, 2)
             }
@@ -156,7 +158,9 @@ struct ProfileScreen: View {
             Text("New programs and swaps avoid lifts that load it. Every AI you connect reads it too.")
         }
     }
+}
 
+extension ProfileScreen {
     private func saveName() {
         athlete.displayName = String(athlete.displayName.trimmingCharacters(in: .whitespaces).prefix(40))
         save()
@@ -168,6 +172,25 @@ struct ProfileScreen: View {
 }
 
 extension ProfileScreen {
+    /// Nothing is picked until the lifter answers; either answer counts, with the other in view beside it.
+    private var goal: Binding<Goal?> {
+        Binding(
+            get: { athlete.basicsAnswered ? athlete.goal : nil },
+            set: { if let picked = $0 { answer(picked, athlete.experience) } }
+        )
+    }
+
+    private var experience: Binding<Experience?> {
+        Binding(
+            get: { athlete.basicsAnswered ? athlete.experience : nil },
+            set: { if let picked = $0 { answer(athlete.goal, picked) } }
+        )
+    }
+
+    private func answer(_ goal: Goal, _ experience: Experience) {
+        Profile(context: context).answer(goal: goal, experience: experience, for: athlete)
+    }
+
     private var goalNote: Binding<String> {
         Binding(
             get: { athlete.goalNote ?? "" },
@@ -187,9 +210,11 @@ extension ProfileScreen {
     fileprivate var scene: some View {
         SceneSection(
             SceneCard(
-                athlete.goal.liftID, title: Text(verbatim: athlete.goal.title),
+                athlete.goal.liftID,
+                title: athlete.basicsAnswered ? Text(verbatim: athlete.goal.title) : Text("About you"),
                 detail: Text(
                     verbatim: SettingsScreen.profileSummary(
-                        goal: nil, experience: athlete.experience, days: athlete.trainingDays.count))))
+                        goal: nil, experience: athlete.basicsAnswered ? athlete.experience : nil,
+                        days: athlete.trainingDays.count))))
     }
 }

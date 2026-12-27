@@ -47,7 +47,7 @@ extension SyncEngine {
         if waiting(.leaveProgram) { tab.together = nil }
         state.apply(tab, at: now)
         takeChallenges(try await challenges, into: state)
-        // The server makes the link on a profile, which goes up once setup's first questions are answered;
+        // The server makes the link on a profile, which goes up once the lifter signs in;
         // one still waiting to go up may not be there yet.
         if state.linkCode == nil, !waiting(.putProfile),
             try modelContext.fetchCount(FetchDescriptor<Athlete>()) > 0

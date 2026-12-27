@@ -39,6 +39,12 @@ export const Athlete = z.object({
   tz: TimeZone,
   experience: z.enum(["new", "intermediate", "advanced"]),
   goal: Goal,
+  /**
+   * False until the lifter says what they train for and how long they have
+   * lifted: signing up asks neither, and until then experience and goal hold
+   * defaults. Phones that asked at sign-up send none.
+   */
+  basics_answered: z.boolean().default(true),
   /** The lifter's own words: "bench 275 by summer". */
   goal_note: z.string().max(280).nullable(),
   schedule: z.object({
@@ -130,10 +136,11 @@ const META_KEYS = {
 
 /**
  * What the phone sends for the lifter: everything but the id, which comes from
- * sign-in. A phone from before pinned notes sends no exercise_notes, and the
- * saved ones stay as they are.
+ * sign-in. A phone from before pinned notes sends no exercise_notes, and one
+ * that asked the basics at sign-up no basics_answered; the saved ones stay.
  */
 export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS }).extend({
+  basics_answered: z.boolean().optional(),
   exercise_notes: ExerciseNotes.optional(),
 });
 
