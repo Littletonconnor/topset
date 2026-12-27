@@ -77,8 +77,8 @@ struct CatalogTests {
             let prefix = String(typed.prefix(length))
             return try #require((0..<5).map { _ in clock.measure { _ = Catalog.search(prefix) } }.min())
         }
-        let slowest = try #require(times.max())
-        #expect(slowest < .milliseconds(limit), "exercise_search took \(slowest), budget \(limit) ms")
+        let fastestEach = try #require(times.max())
+        #expect(fastestEach < .milliseconds(limit), "exercise_search took \(fastestEach), budget \(limit) ms")
     }
 
     @Test("a search of the equipment list stays inside the same budget")

@@ -80,8 +80,8 @@ struct ExerciseBookGuessTests {
             let prefix = String(typed.prefix(length))
             return try #require((0..<5).map { _ in clock.measure { _ = ExerciseBook.guess(for: prefix) } }.min())
         }
-        let slowest = try #require(times.max())
-        #expect(slowest < .milliseconds(limit), "new_exercise_guess took \(slowest), budget \(limit) ms")
+        let fastestEach = try #require(times.max())
+        #expect(fastestEach < .milliseconds(limit), "new_exercise_guess took \(fastestEach), budget \(limit) ms")
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.

@@ -19,20 +19,23 @@ public struct PhoneMark: Equatable, Sendable {
 
 /// Counts every save on this phone, from any context, and every settings
 /// change. It starts counting the first time a mark is taken, and lives as long as the app.
-private final class SaveCount: NSObject, Sendable {
+private final class SaveCount: Sendable {
     static let shared = SaveCount()
 
     private let count = Mutex(0)
+    private let observers = Mutex<[any NSObjectProtocol]>([])
 
     var value: Int { count.withLock { $0 } }
 
-    override private init() {
-        super.init()
+    private init() {
         for name in [ModelContext.didSave, UserDefaults.didChangeNotification] {
-            NotificationCenter.default.addObserver(self, selector: #selector(saved), name: name, object: nil)
+            // On whichever thread saved.
+            observers.withLock {
+                $0.append(
+                    NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { [weak self] _ in
+                        self?.count.withLock { $0 += 1 }
+                    })
+            }
         }
     }
-
-    /// On whichever thread saved.
-    @objc private func saved() { count.withLock { $0 += 1 } }
 }

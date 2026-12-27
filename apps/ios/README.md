@@ -60,7 +60,7 @@ A target may import only from the layers below it. The repository's checks enfor
 
 Only `Store` may import `APIClient`, so no screen can wait on a request.
 
-The foundation targets use no Apple-only frameworks, so they also build and test on Linux. `Training` is a port of [`packages/training`](../../packages/training) and runs the same fixtures.
+The foundation targets use no Apple-only frameworks, so they run on Linux exactly as they do on a phone. `Training` is a port of [`packages/training`](../../packages/training) and runs the same fixtures.
 
 ### Generated code
 
@@ -88,9 +88,9 @@ Run these from the repository root. Those marked Mac print a skip line on other 
 | `pnpm ios:sweep`   | Mac        | Open every screen with Apple's accessibility audit                          |
 | `pnpm ios:perf`    | Mac        | Measure the speed budgets in [`perf-budgets.json`](../../perf-budgets.json) |
 | `pnpm lint:swift`  | Mac, Linux | SwiftLint                                                                   |
-| `pnpm swift:test`  | Linux      | Test the foundation targets in Docker                                       |
+| `pnpm swift:test`  | Linux      | Compile and test the whole app in Docker                                    |
 
-A change to a target that uses Apple's frameworks is proven only on a Mac or by the iOS workflow in CI.
+On Linux, [stand-ins for Apple's frameworks](StandIns/README.md) let the real compiler check every target and run most tests. How a screen looks, and what Apple's frameworks do, is proven only on a Mac or by the iOS workflow in CI.
 
 ## Releases
 

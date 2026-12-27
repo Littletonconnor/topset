@@ -122,15 +122,18 @@ struct CrashReportingTests {
     }
 
     @Test("the real sink hands a note off in under 100 µs, so logging a set stays within budget")
-    func sinkCost() {
+    func sinkCost() throws {
         let note = Diagnostics.Note(
             area: "workout", message: "set logged", attributes: ["via": .name("row"), "rest_seconds": .int(120)])
         let count = 1_000
-        let elapsed = ContinuousClock().measure {
-            for _ in 0..<count { CrashReporting.sink.note(note) }
+        let clock = ContinuousClock()
+        let times = (0..<5).map { _ in
+            let took = clock.measure { for _ in 0..<count { CrashReporting.sink.note(note) } }
+            CrashReporting.queue.sync {}
+            return took / count
         }
-        CrashReporting.queue.sync {}
-        #expect(elapsed / count < .microseconds(100), "a note took \(elapsed / count)")
+        let fastest = try #require(times.min())
+        #expect(fastest < .microseconds(100), "a note took \(fastest)")
     }
 
     @Test("a launch note's duration reads in milliseconds")

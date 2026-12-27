@@ -41,17 +41,19 @@ function checkTypeScript(file: string, pkg: string): boolean[] {
   ];
 }
 
-const LINUX_TARGETS = /apps\/ios\/Packages\/TopsetKit\/(Sources|Tests)\/(Training|Contracts|APIClient)(Tests)?\//;
+/** The Swift target a file is in: a TopsetKit target, or an Xcode target named after its folder. */
+const SWIFT_TARGET = /apps\/ios\/(?:Packages\/TopsetKit\/(?:Sources|Tests)\/(\w+)|(Topset\w*))\//;
 
 function checkSwift(file: string): boolean[] {
   const results = [
     run("format", "node", { argv: ["scripts/swift.ts", "format:check", file], cwd: root }),
     run("lint", "node", { argv: ["scripts/swift.ts", "lint", file], cwd: root }),
   ];
-  if (LINUX_TARGETS.test(file)) {
-    results.push(run("Linux Swift tests", "apps/ios/scripts/linux.sh", { argv: [], cwd: root }));
-  } else {
-    process.stdout.write("check: this target imports Apple frameworks; pnpm ios:test builds it on a Mac.\n");
+  const match = SWIFT_TARGET.exec(file);
+  const target = match?.[1] ?? match?.[2];
+  if (target !== undefined) {
+    const mode = target.endsWith("Tests") && target !== "TopsetUITests" ? "test" : "target";
+    results.push(run(`Swift ${mode}`, "apps/ios/scripts/linux.sh", { argv: [mode, target], cwd: root }));
   }
   return results;
 }

@@ -1,0 +1,32 @@
+# Tests Linux skips: each needs an Apple framework that StandIns only declares. One a line, then the reason.
+# Tests that time the app's own work are skipped too, without a line here (scripts/src/linuxKit.ts).
+
+# SwiftData's file on disk. The stand-in keeps its models in memory.
+StoreTests.TopsetStoreTests/reopens a database file on disk
+StoreTests.TopsetStoreTests/setsAside a database file on disk
+StoreTests.TopsetStoreTests/leavesUnreadable a database file on disk
+LoggingTests.SetCheckTests/everyKindSurvives a database file on disk
+
+# Drawing. The stand-ins have no pixels.
+DesignSystemTests.ComponentGalleryTests SwiftUI drawing each component
+DesignSystemTests.LiftSceneTests/feet the pixels of each drawing
+DesignSystemTests.RackCrowdTests/everyone the outline of drawn text
+HomeTests.HomeScreenTests SwiftUI laying out a screen
+HistoryTests.FriendLiftScreenTests/asks SwiftUI showing a screen
+AppFeatureTests.SteadyTabTests SwiftUI showing a screen
+StoreTests.ProfilePhotoTests/savesSquare ImageIO, to scale a photo
+StoreTests.ProfilePhotoTests/smallStaysSmall ImageIO, to scale a photo
+StoreTests.ProfilePhotoTests/rejectsNonImage ImageIO, to scale a photo
+StoreTests.ProfilePhotoTests/removes ImageIO, to scale a photo
+StoreTests.ProfilePhotoTests/adopts ImageIO, to scale a photo
+
+# The rest of the phone.
+AppFeatureTests.AppTabTests/symbols Apple's SF Symbols
+AppFeatureTests.CrashReportingTests/unseenHang Objective-C selectors
+StoreTests.ProgressPhotosTests/excludedFromBackup iCloud backup settings on a file
+StoreTests.ProfilePhotoTests/excludedFromBackup iCloud backup settings on a file
+StoreTests.RunRouteFilesTests/notBackedUp iCloud backup settings on a file
+HistoryFilesTests.ZipArchiveTests/deflated Apple's Compression framework
+HistoryFilesTests.WorkbookTests/sheetNames Apple's Compression framework
+HistoryFilesTests.WorkbookTests/cells Apple's Compression framework
+HistoryFilesTests.HistoryFileWorkbookTests/macroFactorWorkbook Apple's Compression framework

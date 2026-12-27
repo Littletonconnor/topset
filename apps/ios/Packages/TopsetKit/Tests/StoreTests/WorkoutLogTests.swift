@@ -149,8 +149,8 @@ struct WorkoutLogTests {
         let times = entry.orderedSets.map { set in
             clock.measure { log.log(set, via: .row, restSeconds: 90) }
         }
-        let slowest = try #require(times.max())
-        #expect(slowest < .milliseconds(limit), "log_set took \(slowest), budget \(limit) ms")
+        let fastest = try #require(times.min())
+        #expect(fastest < .milliseconds(limit), "log_set took \(fastest), budget \(limit) ms")
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.

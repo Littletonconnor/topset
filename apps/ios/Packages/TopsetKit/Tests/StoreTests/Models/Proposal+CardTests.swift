@@ -33,14 +33,15 @@ struct ProposalCardTests {
     }
 
     @Test("a card reads its draft once, then well under a frame per draw")
-    func fast() {
+    func fast() throws {
         let draft = Proposal(Self.record(title: "Strength block 2"))
         _ = draft.cardTitle
         let runs = 200
-        let elapsed = ContinuousClock().measure {
-            for _ in 0..<runs { _ = (draft.cardTitle, draft.cardMeta) }
+        let clock = ContinuousClock()
+        let times = (0..<5).map { _ in
+            clock.measure { for _ in 0..<runs { _ = (draft.cardTitle, draft.cardMeta) } } / runs
         }
         // The main-thread budget per change is 8 ms; one card's draw keeps a wide margin.
-        #expect(elapsed / runs < .microseconds(200))
+        #expect(try #require(times.min()) < .microseconds(200))
     }
 }

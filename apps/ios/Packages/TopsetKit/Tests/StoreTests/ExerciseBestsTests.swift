@@ -63,14 +63,14 @@ struct ExerciseBestsTests {
         try seed(0..<20, load: load)
         let short = try fastestRebuild(log)
         try seed(20..<200, load: load)
-        let long = try fastestRebuild(log)
+        let fastest = try fastestRebuild(log)
         let stats = try #require(ExerciseStatsQuery.stats(for: "back-squat", in: container.mainContext))
         #expect(stats.bestSet?.hasPrefix("315") == true)
         // The main actor's share reads the latest few workouts only, so 200 cost what 20 do.
         // The budget's reason is in perf-budgets.json.
         let limit = try Self.budget("rebuild_stats")
-        #expect(long < .milliseconds(limit), "rebuild_stats took \(long), budget \(limit) ms")
-        #expect(long < short * 2 + .milliseconds(2), "200 workouts took \(long), 20 took \(short)")
+        #expect(fastest < .milliseconds(limit), "rebuild_stats took \(fastest), budget \(limit) ms")
+        #expect(fastest < short * 2 + .milliseconds(2), "200 workouts took \(fastest), 20 took \(short)")
     }
 
     /// The fastest of ten rebuilds after one untimed one: the shared runner pausing

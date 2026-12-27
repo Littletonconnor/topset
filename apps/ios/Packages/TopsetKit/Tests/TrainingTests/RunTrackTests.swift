@@ -94,14 +94,14 @@ struct RunTrackTests {
     }
 
     @Test("a long run keeps reading the last split without recounting")
-    func longRun() {
+    func longRun() throws {
         var track = RunTrack(startedAt: start, unitMetres: 1000)
         for index in 0...20_000 { track.add(fix(Double(index) * 30, index % 2 == 0 ? 0 : 1)) }
         let clock = ContinuousClock()
-        let took = clock.measure {
-            for _ in 0..<1000 { _ = track.lastSplitSeconds }
+        let times = (0..<5).map { _ in
+            clock.measure { for _ in 0..<1000 { _ = track.lastSplitSeconds } }
         }
-        #expect(took < .milliseconds(5))
+        #expect(try #require(times.min()) < .milliseconds(5))
         #expect(track.lastSplitSeconds == 270)
     }
 

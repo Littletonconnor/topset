@@ -1,19 +1,22 @@
 #!/usr/bin/env bash
-# Builds and tests the TopsetKit targets that need no Apple framework
-# (Training, Contracts, APIClient, WatchSync) with the Linux Swift toolchain, so a Swift
-# change to them is proven on Linux CI and by cloud agents, not only on a Mac.
-# And APITypes, the types generated from openapi.json: a schema they can't
-# decode fails here. The app doesn't use them, so no Mac build compiles them.
+# Compiles the whole iPhone app on Linux and runs its tests: every TopsetKit
+# target, the widgets, the Apple Watch app and the Xcode targets' own folders,
+# with the real Swift compiler and warnings as errors. So a Swift change is
+# proven in Linux CI and by cloud agents before a Mac sees it.
 #
-#   scripts/linux.sh
+#   scripts/linux.sh                  everything, then the tests again as if on other days
+#   scripts/linux.sh target <Target>  compile one target, such as Home
+#   scripts/linux.sh test <Target>    one test target, such as HomeTests
 #
-# TopsetKit's own manifest is iOS-only and its other targets import SwiftUI
-# and SwiftData, so this writes a scratch package in build/linux that links
-# those targets' folders and declares them with the same compiler
-# settings. Uses `swift` when the installed one is the version in the repo's
-# .swift-version, else that version's official `swift` Docker image, else
-# fails: a skipped test let `verify` pass on code nothing had run. Only a
-# Mac may skip.
+# Apple's frameworks are stand-ins (StandIns/README.md): declarations of what
+# the app uses, some working and some empty. The tests in
+# StandIns/mac-only-tests.txt need the real ones and are skipped. APITypes, the
+# types generated from openapi.json, builds here and nowhere else.
+#
+# scripts/linuxKit.ts writes the package into build/kit. Uses `swift` when the
+# installed one is the version in the repo's .swift-version, else that
+# version's official `swift` Docker image, else fails: a skipped test let
+# `verify` pass on code nothing had run. Only a Mac may skip.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -26,58 +29,39 @@ if [[ "$(uname)" == "Darwin" ]]; then
   exit 0
 fi
 
-kit="$ios/Packages/TopsetKit"
-scratch="$ios/build/linux"
+scratch="$ios/build/kit"
 # Keeps .build, so a second run (or CI's cached copy) compiles only what changed.
-rm -rf "$scratch/Sources" "$scratch/Tests" "$scratch/Package.swift"
-mkdir -p "$scratch/Sources" "$scratch/Tests"
-for target in Training Contracts APIClient WatchSync; do
-  ln -s "$kit/Sources/$target" "$scratch/Sources/$target"
-  ln -s "$kit/Tests/${target}Tests" "$scratch/Tests/${target}Tests"
-done
-ln -s "$ios/Packages/APITypes/Sources/APITypes" "$scratch/Sources/APITypes"
-ln -s "$ios/Packages/APITypes/Tests/APITypesTests" "$scratch/Tests/APITypesTests"
-
-# The settings come from TopsetKit's manifest, so the two cannot drift.
-settings=$(sed -n '/^let strictSettings/,/^]/p' "$kit/Package.swift")
-cat >"$scratch/Package.swift" <<EOF
-// swift-tools-version: 6.2
-// Written by apps/ios/scripts/linux.sh. Do not edit.
-import PackageDescription
-
-$settings
-
-let package = Package(
-    name: "TopsetKitLinux",
-    // The runtime the generated types are written against. Pinned exactly, and
-    // kept in step with the generator in scripts/openapi.
-    dependencies: [.package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4")],
-    targets: [
-        .target(name: "Training"),
-        .target(name: "Contracts"),
-        .target(name: "APIClient", dependencies: ["Contracts"]),
-        .target(name: "WatchSync", dependencies: ["Training", "Contracts"]),
-        .target(name: "APITypes", dependencies: [.product(name: "OpenAPIRuntime", package: "swift-openapi-runtime")]),
-        .testTarget(name: "TrainingTests", dependencies: ["Training"]),
-        .testTarget(name: "ContractsTests", dependencies: ["Contracts"]),
-        .testTarget(name: "APIClientTests", dependencies: ["APIClient", "Contracts"]),
-        .testTarget(name: "WatchSyncTests", dependencies: ["WatchSync", "Training"]),
-        .testTarget(name: "APITypesTests", dependencies: ["APITypes", "Contracts"]),
-    ]
-)
-
-for target in package.targets {
-    target.swiftSettings = (target.swiftSettings ?? []) + strictSettings
-}
-EOF
+mapfile -t mac_only < <(node "$repo/scripts/linuxKit.ts")
+skip=()
+for name in "${mac_only[@]}"; do skip+=(--skip "$name"); done
 
 # The simulated edge-case lifters' recorded year, from the TypeScript on this
 # commit, for TrainingTests to replay through the Swift port.
 node "$repo/packages/training/test/writeSimLifters.ts" "$ios/build/sim-lifters.json"
 
-run=(swift test --package-path "$scratch" -Xswiftc -warnings-as-errors)
+hint() {
+  echo "swift:test: if the error says an Apple API doesn't exist and it does, declare it (apps/ios/StandIns/README.md)." >&2
+}
+trap '[[ $? -eq 0 ]] || hint' EXIT
+
+case "${1:-all}" in
+  target) run=(swift build --target "${2:?name a target, such as Home}") ;;
+  test) run=(swift test "${skip[@]}" --filter "^${2:?name a test target, such as HomeTests}\\.") ;;
+  *) run=(swift test "${skip[@]}") ;;
+esac
+run+=(--package-path "$scratch" -Xswiftc -diagnostic-style=llvm)
+
+# Errors name the app's own files, not their copies.
+app_paths() {
+  sed -E \
+    -e "s#$scratch/StandIns/#apps/ios/StandIns/Sources/#g" \
+    -e "s#$scratch/Sources/(Topset[A-Za-z]*)/#apps/ios/\\1/#g" \
+    -e "s#$scratch/#apps/ios/Packages/TopsetKit/#g" \
+    -e "/no rule to process file .*xcassets/d"
+}
+
 if command -v swift >/dev/null 2>&1 && swift --version 2>/dev/null | grep -q "Swift version $version "; then
-  "${run[@]}"
+  kit() { "$@" 2>&1 | app_paths; }
 elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
   # Behind an HTTPS proxy, as in a cloud sandbox, the container shares the
   # host's network and proxy settings to fetch the package's dependencies.
@@ -89,10 +73,26 @@ elif command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1; then
     fi
   done
   [[ ${#proxy[@]} -gt 0 ]] && proxy+=(--network host)
-  docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp "${proxy[@]}" -v "$repo:$repo" -w "$repo" "swift:$version-noble" "${run[@]}"
-elif [[ "$(uname)" == Darwin && -z "${CI:-}" ]]; then
-  echo "swift:test: skipped, neither swift $version nor Docker is installed."
+  kit() {
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e TOPSET_DAYS_AHEAD "${proxy[@]}" \
+      -v "$repo:$repo" -w "$repo" "swift:$version-noble" "$@" 2>&1 | app_paths
+  }
 else
   echo "swift:test: needs swift $version or Docker, and neither is running. In a cloud session start Docker with \`setsid nohup dockerd >/tmp/dockerd.log 2>&1 &\`." >&2
   exit 1
+fi
+
+kit "${run[@]}"
+
+# A test that only fails at a week's edge or in a new month passes today and
+# breaks main later, so the tests also run on the coming Sunday and on the last
+# day of the month (StandIns/Sources/FoundationGaps/AnotherDay.swift).
+if [[ $# -eq 0 ]]; then
+  sunday=$((7 - $(date +%u)))
+  month_end=$(($(date -d "$(date +%Y-%m-01) +1 month -1 day" +%-d) - $(date +%-d)))
+  for days in $(printf '%s\n' "$sunday" "$month_end" | sort -un); do
+    [[ $days -eq 0 ]] && continue
+    echo "swift:test: again as if on $(date -d "+$days days" "+%A %-d %B")"
+    TOPSET_DAYS_AHEAD=$days kit "${run[@]}" --skip-build
+  done
 fi

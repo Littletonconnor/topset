@@ -8,10 +8,10 @@ cards, glass only on floating controls), quiet and native (RFC 0026). Layout and
 ## Done
 
 `pnpm verify` from the repo root runs this package's `verify`: SwiftLint, the
-generated-file check, the Linux-safe targets' tests (`scripts/linux.sh`), then
-on a Mac one build of the app and every TopsetKit test, then the tests on an
+generated-file check, the whole app compiled and tested against stand-ins for Apple's frameworks (`scripts/linux.sh`,
+`StandIns/README.md`), then on a Mac one build of the app and every TopsetKit test on an
 iPhone simulator, with warnings as errors. Without Xcode that step prints a
-skip line, so a change to a UI target is proven only by the iOS workflow in
+skip line, so how a screen looks and what Apple's frameworks do is proven only by the iOS workflow in
 macOS CI, which takes no screenshots. Run by hand (Actions › iOS › Run workflow),
 it uploads light and dark shots of every screen; `Packages/TopsetKit/Sources/Store/ScreenTour.swift`
 names them and `scripts/xcode.sh screenshots` takes them. The `flows` label on a pull request (or the same hand run) photographs every screen, scrolled through, and every screen one tap from it, plus the main ones on an iPhone Duo (`TopsetUITests/FlowTourTests.swift`, `scripts/xcode.sh flows`), printed into the `flows` jobs' logs. Add it only when Connor asks: a screen change is shown by redrawing its frame on the design canvas from the Swift, never by photographing the app. The `store` label does the same for the five App Store screenshots (`scripts/xcode.sh store`). `scripts/xcode.sh month` lives four weeks against the real API with a signal that drops (`TopsetUITests/LiveMonthTests.swift`), by hand only. The `testflight` label on a pull request uploads
@@ -20,10 +20,10 @@ its build to TestFlight (`.github/workflows/testflight.yml`); add it only when C
 - `pnpm --filter @topset/ios test`: one build of the app and every test, then
   the tests. The Topset scheme lists each test target (`check:repo`).
 - `pnpm --filter @topset/ios build`: the app alone.
-- `pnpm swift:test`: Training, Contracts and APIClient tests on Linux, in the
-  `swift` Docker image named by `.swift-version`.
-- `pnpm check <file.swift>`: swift-format and SwiftLint on one file, plus the
-  Linux tests when it is in a Linux-safe target.
+- `pnpm swift:test`: every target compiled and tested on Linux, in the
+  `swift` Docker image named by `.swift-version`. An Apple API it says is missing goes in `StandIns/Sources/`.
+- `pnpm check <file.swift>`: swift-format and SwiftLint on one file, then
+  its target compiled on Linux, or its test target run.
 
 ## Layout
 
@@ -42,7 +42,7 @@ its build to TestFlight (`.github/workflows/testflight.yml`); add it only when C
 
 Targets, bottom up. Imports only point down.
 
-- `Training`, `Contracts`, `APIClient`: plain Swift with no Apple-only frameworks, so they build and test on Linux too.
+- `Training`, `Contracts`, `APIClient`: plain Swift with no Apple-only frameworks, so they need no stand-ins on Linux.
   `Training` is the math from `packages/training` and runs its JSON fixtures; `Contracts` is the wire format from
   `packages/schema`; `APIClient` makes the HTTP calls.
 - `HistoryFiles`: reads other apps' exports, apart from `Store` so the share extension can without the database.
