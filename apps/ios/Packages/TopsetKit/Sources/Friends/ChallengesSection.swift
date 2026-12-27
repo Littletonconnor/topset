@@ -3,13 +3,15 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The challenges that are on: a card each, with everyone in its picture.
-/// With none on, what one is and the way to start. The kinds that came before
+/// Challenges on Friends: a card for each that is on, with everyone in its picture, Start beside the
+/// title and past challenges under them. With none on, what one is and the way to start. The kinds that came before
 /// these sit under them, by name, until they end.
 struct ChallengesSection: View {
     let races: [Race]
     let older: [ChallengeRecord]
     let groups: [ClubRecord]
+    /// A challenge has ended or a trophy is won, so past challenges has something in it.
+    let hasPast: Bool
     /// Each person's colour by athlete id.
     let colors: [String: PlateColor]
     /// "2026-12-24".
@@ -18,11 +20,42 @@ struct ChallengesSection: View {
     let onStart: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            if races.isEmpty { start }
-            ForEach(races) { RaceCard(race: $0, today: today) }
-            if !older.isEmpty || !groups.isEmpty { before }
+        TitledSection("Challenges") {
+            // With none on, the card under it has the button.
+            if !races.isEmpty {
+                Button("Start", action: onStart)
+                    .accessibilityLabel("Start a challenge")
+                    .accessibilityInputLabels(["Start", "Start a challenge"])
+            }
+        } content: {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                if races.isEmpty { start }
+                ForEach(races) { RaceCard(race: $0, today: today) }
+                if !older.isEmpty || !groups.isEmpty { before }
+                if hasPast { past }
+            }
         }
+    }
+
+    private var past: some View {
+        NavigationLink(value: PastRacesRoute()) {
+            HStack(spacing: Space.s3) {
+                Image(systemName: "trophy")
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink2)
+                    .inFixedShape()
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
+                Text("Past challenges").font(.topsetBody).foregroundStyle(Palette.ink)
+                Spacer(minLength: Space.s2)
+                Chevron()
+            }
+            .padding(.horizontal, Space.s4)
+            .frame(minHeight: 52)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .cardSurface()
     }
 
     private var before: some View {
@@ -48,15 +81,9 @@ struct ChallengesSection: View {
         VStack(alignment: .leading, spacing: 0) {
             TrainingTogether().frame(height: 150)
             VStack(alignment: .leading, spacing: Space.s3) {
-                VStack(alignment: .leading, spacing: Space.s1) {
-                    Text("Challenge your friends").font(.topsetTitle3).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(
-                        "Race to 100 push-ups, see who hangs from a bar the longest, or who runs the fastest mile."
-                    )
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                }
+                Text("Race to 100 push-ups, see who hangs from a bar the longest, or who runs the fastest mile.")
+                    .font(.topsetCallout)
+                    .foregroundStyle(Palette.ink)
                 CardButton("New challenge", action: onStart)
             }
             .padding(Space.s4)
@@ -65,6 +92,14 @@ struct ChallengesSection: View {
         .clipShape(.rect(cornerRadius: Radius.xl))
     }
 }
+
+extension ChallengesRecord {
+    /// Past challenges has a result or a trophy to show.
+    var hasPast: Bool { !past.isEmpty || !trophies.isEmpty }
+}
+
+/// Past challenges, pushed from the foot of Challenges.
+struct PastRacesRoute: Hashable {}
 
 /// A running club from before challenges: its name, how it is going, and a way out.
 private struct EndingRow: View {

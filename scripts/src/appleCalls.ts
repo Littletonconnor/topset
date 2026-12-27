@@ -82,6 +82,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "LazyVStack",
   "LineMark",
   "LinearGradient",
+  "Link",
   "List",
   "Locale",
   "LocalizedStringKey",

@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 
 /// Friends, pushed from its card on Today once the lifter has a friend: what
-/// waits for an answer, the way into the leaderboard, the challenges that are on, each friend's last three months
-/// with their newest workout, and past challenges. It reads the phone's copy,
+/// waits for an answer, the way into the leaderboard, then a titled section each for the challenges, the program
+/// they share, each friend's last three months with their newest workout, and the week's trail. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
@@ -99,44 +99,50 @@ public struct FriendsScreen: View {
         let asked = races.filter { $0.stage == .asked }
         let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
         // What waits for the lifter comes first.
-        if !asked.isEmpty || result != nil || taken != nil || state.asksForWeights {
-            VStack(spacing: Space.s3) {
-                ForEach(asked) { race in
-                    WaitingRow(.challenge(race) { answering = race }).cardSurface()
-                }
-                if let result {
-                    RaceResultRow(result: result, colors: week.colors) { revealing = RaceResultRoute(id: result.id) }
-                }
-                if let taken { WaitingRow(.record(taken) { showing = taken }).cardSurface() }
-                if state.asksForWeights {
-                    WaitingRow(
-                        .weights(tab, more: { showsSharing = true }) { share in
-                            FriendsBook(context: context).answerWeights(share)
-                            sync.schedule()
+        if !asked.isEmpty || result != nil || taken != nil || state.asksForWeights || !state.runsTogether.asks.isEmpty {
+            TitledSection("Waiting on you") {
+                VStack(spacing: Space.s3) {
+                    ForEach(asked) { race in
+                        WaitingRow(.challenge(race) { answering = race }).cardSurface()
+                    }
+                    if let result {
+                        RaceResultRow(result: result, colors: week.colors) {
+                            revealing = RaceResultRoute(id: result.id)
                         }
-                    ).cardSurface()
+                    }
+                    if let taken { WaitingRow(.record(taken) { showing = taken }).cardSurface() }
+                    if state.asksForWeights {
+                        WaitingRow(
+                            .weights(tab, more: { showsSharing = true }) { share in
+                                FriendsBook(context: context).answerWeights(share)
+                                sync.schedule()
+                            }
+                        ).cardSurface()
+                    }
+                    RanWithAsks(asks: state.runsTogether.asks, colors: week.colors, sync: sync)
                 }
             }
         }
         if let leaders { LeaderboardCard(leaders: leaders) }
-        RanWithAsksSection(asks: state.runsTogether.asks, colors: week.colors, sync: sync)
-        if let together { TogetherCard(week: together) }
         ChallengesSection(
             races: races.filter { $0.stage != .asked },
             older: (challenges.running + challenges.invites).filter { Race.Kind($0.kind) == nil },
-            groups: state.clubs.clubs.filter { $0.state == .joined }, colors: week.colors, today: today, sync: sync
+            groups: state.clubs.clubs.filter { $0.state == .joined }, hasPast: challenges.hasPast,
+            colors: week.colors, today: today, sync: sync
         ) { starting = RaceStart() }
+        if let together {
+            TitledSection("Training together") { TogetherCard(week: together) }
+        }
         FriendsMonths(week: week, dots: dots)
         // With a walks and runs challenge on, two of these faces are on a trail already.
         if week.showsTrail, !races.contains(where: { $0.kind == .distance && $0.stage == .on }) {
-            trail(week, people: tab.people)
+            TitledSection("This week’s trail") { trail(week, people: tab.people) }
         }
-        FriendsLinks(challenges: challenges)
     }
 
     private func trail(_ week: FriendsWeek, people: [FriendRecord]) -> some View {
         NavigationLink(value: TrailRoute()) {
-            WeekTrail(week: week, people: people, faceSize: 36, named: true)
+            WeekTrail(week: week, people: people, faceSize: 36)
                 .frame(height: 150)
                 .clipShape(.rect(cornerRadius: Radius.xl))
         }
