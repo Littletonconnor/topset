@@ -6,15 +6,6 @@ import Testing
 
 @Suite("Friends on Home")
 struct FriendsHomeTests {
-    @Test("the invite row waits for a second finished workout, and never returns once closed or with a friend")
-    func invite() {
-        #expect(!FriendsHome.showsInvite(hasFriends: false, closed: false, finished: 0))
-        #expect(!FriendsHome.showsInvite(hasFriends: false, closed: false, finished: 1))
-        #expect(FriendsHome.showsInvite(hasFriends: false, closed: false, finished: 2))
-        #expect(!FriendsHome.showsInvite(hasFriends: false, closed: true, finished: 2))
-        #expect(!FriendsHome.showsInvite(hasFriends: true, closed: false, finished: 2))
-    }
-
     private func challenge(
         _ id: String, state: ChallengeRecord.State, invitedMe: Bool,
         days: (from: String, to: String) = ("2026-12-14", "2026-12-20")

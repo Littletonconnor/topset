@@ -24,11 +24,12 @@ struct BallPassShape: Equatable {
     /// Narrow pictures shrink the people, so both stay in.
     var unit: CGFloat { min(size.height / 170, size.width / 290) }
     var ground: CGFloat { size.height * 0.935 }
-    /// The plate in the sky, between the two of them.
+    /// The plate in the sky, between the two of them. It is as large as they are, so a tall picture keeps
+    /// its sky for words.
     var plate: CGRect {
-        let radius = size.height * 0.4
+        let radius = 68 * unit
         return CGRect(
-            x: size.width / 2 - radius, y: size.height * 0.52 - radius, width: radius * 2, height: radius * 2)
+            x: size.width / 2 - radius, y: ground - 70.55 * unit - radius, width: radius * 2, height: radius * 2)
     }
     var faceSize: CGFloat { 34 * unit }
     var openFaceSize: CGFloat { 46 * unit }

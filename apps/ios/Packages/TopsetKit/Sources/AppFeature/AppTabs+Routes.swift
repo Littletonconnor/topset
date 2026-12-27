@@ -22,6 +22,7 @@ extension AppTabs {
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
         case .practice: practice = PracticeStart(hasRace: false)
+        case .addFriends: sheet = .addFriends
         case .importHistory: sheet = .importHistory
         case .gym: sheet = .gym
         case .report(let id): sheet = .report(id)

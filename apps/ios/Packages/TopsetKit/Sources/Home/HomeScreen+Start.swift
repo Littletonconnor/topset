@@ -27,16 +27,35 @@ extension HomeScreen {
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
 
-    /// Practice, old workouts, the gym and an AI, until a new lifter has settled in.
+    /// With nothing to start yet, Get set up opens Today. After that Today's card does, so its Start stays in view.
+    var starterLeads: Bool { today == .noProgram }
+
+    /// A friend, old workouts, practice, the gym and an AI, until a new lifter has settled in.
     @ViewBuilder var starter: some View {
         let rows = StarterRow.shown(
-            done: starterDone, workouts: data.workouts, isNew: athletes.first?.experience == .new,
-            hasAI: !connections.isEmpty)
+            done: starterDone,
+            lifter: .init(
+                logged: data.loggedHere, broughtIn: data.workouts > data.loggedHere,
+                isNew: athletes.first?.experience == .new, hasFriends: friendsStates.first?.hasFriends == true,
+                hasAI: !connections.isEmpty))
         // Not on the practice Today, nor while a returning lifter's workouts are on their way back: they aren't new.
         if built, running.isEmpty, restoredSoFar == nil, practice == nil, !rows.isEmpty {
-            StarterSection(rows: rows, onRoute: onRoute) { done in
-                Motion.animate(.layout) { starterDone = StarterRow.adding(done, to: starterDone) }
-            }
+            StarterSection(
+                rows: rows, name: athletes.first?.displayName ?? "", onRoute: onRoute, onDone: { finish($0) },
+                onHide: { hide($0) })
+        }
+    }
+
+    private func finish(_ row: StarterRow) {
+        Motion.animate(.layout) { starterDone = StarterRow.adding(row, to: starterDone) }
+    }
+
+    /// ✕ on a card: it goes for good, with an Undo.
+    private func hide(_ row: StarterRow) {
+        commitClearing()
+        finish(row)
+        toast = .undo(String(localized: "Hid \(StarterSection.title(row))")) {
+            Motion.animate(.layout) { starterDone = StarterRow.removing(row, from: starterDone) }
         }
     }
 

@@ -6,9 +6,6 @@ import Store
 /// challenges rather than on every redraw of Home (RFC 0008): the
 /// closest challenge, everyone's week for the row of faces, and the lifter's full bar.
 struct FriendsHome: Equatable {
-    /// Finished workouts before the invite row first shows: never on day one.
-    static let workoutsBeforeInvite = 2
-
     let key: Int
     /// The day the rows were worked out for, which their lines read.
     let today: String
@@ -37,12 +34,6 @@ struct FriendsHome: Equatable {
 
     private static func monday(of today: String) -> String {
         LocalDate.date(from: today).map { FriendsWeek.monday(of: $0) } ?? ""
-    }
-
-    /// The invite row shows before the first friend, from the second
-    /// finished workout, until the lifter closes it.
-    static func showsInvite(hasFriends: Bool, closed: Bool, finished: Int) -> Bool {
-        !hasFriends && !closed && finished >= workoutsBeforeInvite
     }
 
     /// Results this recent show on Today and Friends until opened; older ones only in Past challenges.
