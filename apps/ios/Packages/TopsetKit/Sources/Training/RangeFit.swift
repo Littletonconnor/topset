@@ -26,7 +26,8 @@ public enum RangeFit {
         public var because: String
     }
 
-    private struct Lifted {
+    /// A working set with a weight and reps to read.
+    struct Lifted {
         var loadLb: Double
         var reps: Int
         var rir: Double
@@ -37,6 +38,22 @@ public enum RangeFit {
     private static func strength(_ set: Lifted, aimToFailure: Double) -> Double {
         let over = max(0, Double(set.reps) + set.rir - max(E1RM.maxRepsToFailure, aimToFailure))
         return E1RM.epley(loadLb: set.loadLb, reps: set.reps - Int(over.rounded(.up)), rir: set.rir)
+    }
+
+    /// The set that shows the most strength, and its e1RM; nil with none to read.
+    static func bestSet(_ last: [SetInput], aimToFailure: Double) -> (set: Lifted, e1rmLb: Double)? {
+        let sets = last.compactMap { set -> Lifted? in
+            guard set.type != .warmup, !set.type.isPart, let load = set.loadLb, load > 0, let reps = set.reps, reps > 0
+            else { return nil }
+            return Lifted(loadLb: load, reps: reps, rir: set.rpe.map { 10 - $0 } ?? 0)
+        }
+        guard var best = sets.first else { return nil }
+        var e1rm = strength(best, aimToFailure: aimToFailure)
+        for set in sets.dropFirst() {
+            let next = strength(set, aimToFailure: aimToFailure)
+            if next > e1rm { (best, e1rm) = (set, next) }
+        }
+        return (best, e1rm)
     }
 
     /// The load for the aim: lighter unless that is a big kit step, heavier rounded down.
@@ -58,17 +75,7 @@ public enum RangeFit {
         let high = Int(target.reps.max)
         let rir = 10 - target.rpeMax
         let middle = (low + high + 1) / 2
-        let sets = last.compactMap { set -> Lifted? in
-            guard set.type != .warmup, !set.type.isPart, let load = set.loadLb, load > 0, let reps = set.reps, reps > 0
-            else { return nil }
-            return Lifted(loadLb: load, reps: reps, rir: set.rpe.map { 10 - $0 } ?? 0)
-        }
-        guard var best = sets.first else { return nil }
-        var e1rm = strength(best, aimToFailure: Double(middle) + rir)
-        for set in sets.dropFirst() {
-            let next = strength(set, aimToFailure: Double(middle) + rir)
-            if next > e1rm { (best, e1rm) = (set, next) }
-        }
+        guard let (best, e1rm) = bestSet(last, aimToFailure: Double(middle) + rir) else { return nil }
         func reps(at load: Double) -> Double { (30 * e1rm) / load - 30 - rir }
         let now = reps(at: loadLb)
         guard now < target.reps.min - toleranceReps || now > target.reps.max + toleranceReps else { return nil }
