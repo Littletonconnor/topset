@@ -37,7 +37,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "race-first", symbol: "flag.checkered", lift: "push-up", title: "Challenge a friend",
                 text:
-                    "Pick 1 v 1 or Group, then tap a picture for its three steps. Push-ups, a dead hang, a deck of cards, reps at one weight or a mile: the name says how you win.",
+                    "Tap one friend or several, then tap a picture for its three steps. Push-ups, a dead hang, a deck of cards, reps at one weight or a mile: the name says how you win.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("64 push-ups")),

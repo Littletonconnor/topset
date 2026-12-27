@@ -167,14 +167,14 @@ extension RaceText {
 
     // MARK: 1 v 1 or a group
 
-    /// Under the faces of a new one: "Just you and Maya", "4 of you", "You and Maya so far".
-    static func whoIsIn(_ names: [String], isGroup: Bool) -> String {
+    /// Under the faces of a new one, out of `all` their friends: "1 v 1 with Maya. Tap more for a group.", "Group of 4".
+    static func whoIsIn(_ names: [String], of all: Int) -> String {
         guard let first = names.first else {
-            return isGroup ? String(localized: "Pick two friends or more") : String(localized: "Pick a friend")
+            return all > 1 ? String(localized: "Pick one friend or more") : String(localized: "Pick a friend")
         }
-        guard isGroup else { return String(localized: "Just you and \(first)") }
-        return names.count == 1
-            ? String(localized: "You and \(first) so far") : String(localized: "\(names.count + 1) of you")
+        guard names.count == 1 else { return String(localized: "Group of \(names.count + 1)") }
+        return all > 1
+            ? String(localized: "1 v 1 with \(first). Tap more for a group.") : String(localized: "1 v 1 with \(first)")
     }
 
     /// Under its name before it starts: "1 v 1 with Maya", "Group · You, Maya, and Riley".

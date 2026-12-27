@@ -74,7 +74,7 @@ extension GuideScript {
         case .choose:
             (
                 String(localized: "Challenge a friend"),
-                String(localized: "Pick one friend or a group, then something to do. Tap First to 100 push-ups.")
+                String(localized: "Tap one friend or several, then something to do. Tap First to 100 push-ups.")
             )
         case .send:
             (
