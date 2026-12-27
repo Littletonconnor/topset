@@ -10,6 +10,12 @@ extension RunTracker {
         Diagnostics.note("treadmill distance set", area: "health", ["paused": .bool(track.isPaused)])
     }
 
+    /// The treadmill goes `speed` metres a second, off its display: the distance follows it without steps.
+    public func setSpeed(_ speed: Double) {
+        record(.speed(speed, at: .now))
+        Diagnostics.note("treadmill speed set", area: "health", ["paused": .bool(track.isPaused)])
+    }
+
     /// The treadmill's display said `metres` at the end: the stride moves toward what that makes each step.
     public func correct(to metres: Double) {
         learn(track.treadmillStretch(for: metres))

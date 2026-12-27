@@ -71,6 +71,8 @@ struct TreadmillGround: Sendable {
     var scale = 1.0
     /// The last distance typed from the treadmill's display, nil when none was.
     var typed: Double?
+    /// The belt's speed as the lifter set it: from then on it is the distance, and steps are only counted.
+    var set: BeltSpeed?
     /// Some ground went uncounted: a gap too long to fill, or one before the pace was known.
     /// A typed distance then says nothing about the stride.
     var lost = false
@@ -100,6 +102,14 @@ extension RunTrack {
             return
         }
         let taken = total - last.steps
+        if belt.set != nil {
+            if taken > 0 {
+                steps += taken
+                lastStepAt = date
+            }
+            lastStep = now
+            return
+        }
         // Nothing new: the gap goes on from the last real step.
         guard taken > 0 else { return }
         let span = now.at - last.at
@@ -134,6 +144,10 @@ extension RunTrack {
     /// Time passes with no steps: past `gapAfter` the distance goes on at the belt's pace.
     mutating func keepPace(at date: Date) {
         guard stride != nil, !isPaused else { return }
+        guard belt.set == nil else {
+            rollBelt(to: date)
+            return
+        }
         let from = lastStep?.at ?? 0
         let now = offset(date)
         noteLost(now - from)
@@ -144,6 +158,7 @@ extension RunTrack {
 
     /// Whether the distance goes on without steps at `date`.
     func keepsPace(at date: Date) -> Bool {
+        if belt.set != nil { return true }
         guard belt.pace.speed != nil else { return false }
         return belt.typed != nil || offset(date) - (lastStep?.at ?? 0) <= Self.longestGap
     }
@@ -152,12 +167,16 @@ extension RunTrack {
     /// far becomes that, and what follows is measured to match.
     mutating func setTreadmill(metres typed: Double, at date: Date) {
         guard stride != nil, typed > 0 else { return }
-        let now = offset(date)
+        // Moving time, which stands still while paused.
+        let now = seconds(at: date)
         guard now > 0 else { return }
+        rollBelt(to: date)
         let before = belt.typed ?? 0
         let counted = metres - before
         let ratio = counted > 0 ? (typed - before) / counted : 0
-        if !belt.lost, counted >= Self.enoughToJudge, Self.believable.contains(ratio) {
+        if belt.set != nil {
+            // The speed set stands; only the ground so far changes.
+        } else if !belt.lost, counted >= Self.enoughToJudge, Self.believable.contains(ratio) {
             belt.scale = min(max(belt.scale * ratio, Self.believable.lowerBound), Self.believable.upperBound)
             belt.pace.scale(by: ratio)
             belt.felt.metres *= ratio
@@ -182,7 +201,9 @@ extension RunTrack {
     /// `metres` (nil: what was typed along the way). Only steps the phone felt
     /// count, so a gap can't make each one look longer.
     public func treadmillStretch(for display: Double? = nil) -> StepStride.Stretch? {
-        guard stride != nil, !belt.lost, metres > 0, display != nil || belt.typed != nil else { return nil }
+        guard stride != nil, belt.set == nil, !belt.lost, metres > 0, display != nil || belt.typed != nil else {
+            return nil
+        }
         let ratio = (display ?? metres) / metres
         let felt = belt.felt
         guard Self.believable.contains(ratio), felt.metres >= Self.enoughToJudge, felt.seconds > 0 else { return nil }
@@ -204,7 +225,7 @@ extension RunTrack {
 
     /// Adds the part of `ground` not filled in yet, over the time since the last sample. Returns what it added.
     @discardableResult
-    private mutating func addGround(_ ground: Double, from: Double, to now: Double) -> Double {
+    mutating func addGround(_ ground: Double, from: Double, to now: Double) -> Double {
         let left = ground - belt.filled
         let start = max(from, belt.filled > 0 ? samples.last?.end ?? from : from)
         guard left > 0, now > start else { return 0 }
