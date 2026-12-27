@@ -40,14 +40,19 @@ public enum PlanText {
     /// "185 lb", "BW + 25 lb", "RPE 8", "85% of 315", or nil when there is nothing to say.
     public static func load(_ prescription: Prescription, effort: EffortScale = .current) -> String? {
         switch prescription.target {
-        case .load(let lb): "\(loadLabel(lb))"
-        case .bodyweight(let added): added.map { "BW + \(loadLabel($0))" } ?? "BW"
+        case .load(let lb): weight(lb, on: prescription.exerciseID)
+        case .bodyweight(let added): added.flatMap { $0 > 0 ? "BW + \(loadLabel($0))" : nil } ?? "BW"
         case .percentOfE1RM(let pct, let max):
             max.map { MaxText.percent(pct, of: $0) } ?? String(localized: "\(decimalText(pct))% of your max")
         case .rpe: prescription.rpe.map { effort.rated($0.max) }
         case .time(_, _, let load), .distance(_, _, let load, _): load.map { loadLabel($0) }
         case .assisted(let help): "−\(loadLabel(help)) help"
         }
+    }
+
+    /// "185 lb", or "BW" for a pull-up with nothing added, whose next load is 0.
+    private static func weight(_ lb: Double, on exerciseID: String) -> String {
+        lb <= 0 && Catalog.exercise(exerciseID)?.loadingType == .bodyweight ? "BW" : loadLabel(lb)
     }
 
     /// Where an exercise's first workout starts, as a review lists it:
@@ -75,7 +80,8 @@ public enum PlanText {
     public static func startWeight(_ prescription: Prescription, lastLb: Double?) -> String? {
         switch prescription.target {
         case .time, .distance, .bodyweight, .assisted: load(prescription)
-        case .load, .percentOfE1RM, .rpe: (lastLb ?? prescription.target.loadLb).map { loadLabel($0) }
+        case .load, .percentOfE1RM, .rpe:
+            (lastLb ?? prescription.target.loadLb).map { weight($0, on: prescription.exerciseID) }
         }
     }
 

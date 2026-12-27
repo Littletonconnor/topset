@@ -17,6 +17,9 @@ enum WordCheck {
             found.append("shows a value as code")
         }
         if text.firstMatch(of: #/\d\.\d{3,}/#) != nil { found.append("has a number that isn't rounded") }
+        if text.firstMatch(of: #/(?:^|[^\d.,])0 (?:lb|kg)\b/#) != nil {
+            found.append("shows no weight as 0: a bodyweight lift reads BW or its reps")
+        }
         if text.firstMatch(of: #/(?:^|[^\d-])\d+-\d+(?![\d-])/#) != nil {
             found.append("has a hyphen in a range: use –")
         }
