@@ -9,8 +9,8 @@ struct RaceResultRoute: Identifiable, Hashable {
     let id: String
 }
 
-/// How a challenge ended, over everything: who won and by how much in its
-/// own picture, and one tap to go again. Found by id in the phone's
+/// How a challenge ended, over everything. The first time one the lifter won is opened, the cup it gave;
+/// otherwise who won and by how much in its own picture, and one tap to go again. Found by id in the phone's
 /// copy, from its notification, Today, Friends and Past challenges. Closing it
 /// marks the result seen.
 public struct RaceResultScreen: View {
@@ -21,6 +21,10 @@ public struct RaceResultScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
     @State private var result: RaceResult?
+    /// The cup it gave, the first time a challenge won is opened.
+    @State private var won: TrophyWon?
+    @State private var leaders: Leaders?
+    @State private var hasRead = false
     /// Everyone in it who is still a friend, so it can go again.
     @State private var friends: [Race.Side] = []
     @State private var again = Again.offered
@@ -39,20 +43,26 @@ public struct RaceResultScreen: View {
     public var body: some View {
         NavigationStack {
             Group {
-                if let result {
+                if let won {
+                    TrophyWonPage(won: won, leaders: leaders, light: TrailLight(at: .now), onDone: close)
+                } else if let result {
                     page(result)
                 } else {
                     RaceResultMissing(older: states.first?.challenges.past.first { $0.id == resultID })
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(role: .close, action: close) }
+                if won == nil {
+                    ToolbarItem(placement: .cancellationAction) { Button(role: .close, action: close) }
+                }
             }
+            .modifier(LeaderDestinations(sync: sync))
         }
         .pageWidth()
-        .environment(\.colorScheme, .dark)
+        // The standings are at dusk; the cup stands in the hour it is.
+        .transformEnvironment(\.colorScheme) { if won == nil { $0 = .dark } }
         // The status bar too, which reads the window and not the environment.
-        .preferredColorScheme(.dark)
+        .preferredColorScheme(won == nil ? .dark : nil)
         .onChange(of: states.first?.version, initial: true) { read() }
         .task {
             try? await Task.sleep(for: .milliseconds(450))
@@ -120,6 +130,11 @@ public struct RaceResultScreen: View {
         guard let state = states.first else { return }
         result = state.challenges.past.first { $0.id == resultID }
             .flatMap { RaceResult($0, past: state.challenges.past, colors: FriendsWeek.colors(state.tab.people)) }
+        leaders = Leaders(state)
+        if !hasRead, let result {
+            hasRead = true
+            won = state.seenResults.contains(resultID) ? nil : TrophyWon(result)
+        }
         let people = Set(state.tab.people.map(\.athleteID))
         friends = result?.others.filter { people.contains($0.id) } ?? []
     }

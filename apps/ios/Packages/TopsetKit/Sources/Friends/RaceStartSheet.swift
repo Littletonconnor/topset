@@ -4,16 +4,20 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Whom a challenge starts with: a friend already picked, or whoever comes first.
+/// Whom a challenge starts with: a friend already picked, or whoever comes first. With a kind, its page is open.
 struct RaceStart: Identifiable {
     var friendID: String?
-    var id: String { friendID ?? "" }
+    var kind: Race.Kind?
+    /// The lift it is on, when everyone in it trains it.
+    var exerciseID: String?
+    var id: String { "\(friendID ?? "") \(kind.map { "\($0)" } ?? "") \(exerciseID ?? "")" }
 }
 
 /// Start a challenge: one friend or a group, their faces, then every kind in a
 /// picture. Tapping one opens how it goes, with the button that sends it.
 struct RaceStartSheet: View {
     let sync: SyncService
+    private let start: RaceStart
     let onSignIn: (() -> Void)?
 
     @Environment(\.dismiss) private var dismiss
@@ -36,6 +40,7 @@ struct RaceStartSheet: View {
     /// - Parameter onSignIn: opens sign-in from Invite; nil where the lifter already has an account.
     init(start: RaceStart, sync: SyncService, onSignIn: (() -> Void)? = nil) {
         self.sync = sync
+        self.start = start
         self.onSignIn = onSignIn
         _picked = State(initialValue: [start.friendID].compactMap { $0 })
     }
@@ -53,13 +58,15 @@ struct RaceStartSheet: View {
                 .sheet(isPresented: $inviting) { AddFriendsSheet(sync: sync, onSignIn: onSignIn ?? {}) }
                 .navigationDestination(item: $opened) { kind in
                     RaceHowPage(
-                        kind: kind, people: people, colors: week.colors, sides: sides, lifts: lifts, sync: sync
+                        kind: kind, people: people, colors: week.colors, sides: sides, lifts: lifts,
+                        wanted: start.exerciseID, sync: sync
                     ) { dismiss() }
                 }
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
             week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
             if !hasOpened, picked.isEmpty { picked = tab.people.first { !$0.me }.map { [$0.athleteID] } ?? [] }
+            if !hasOpened, !picked.isEmpty { opened = start.kind }
             hasOpened = hasOpened || !picked.isEmpty
         }
         // The lifts you all train, for Raise the bar's page.

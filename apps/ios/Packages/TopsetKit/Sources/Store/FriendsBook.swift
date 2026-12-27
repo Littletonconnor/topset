@@ -49,6 +49,13 @@ public struct FriendsBook {
         setSharing(sharing, at: date)
     }
 
+    /// Notes that the lifter saw the page for a record they took, so it shows once.
+    public func sawRecord(_ id: String) {
+        guard let state = state(), state.takenRecords.contains(id) else { return }
+        state.sawRecord(id)
+        commit("friends.record")
+    }
+
     /// Ends a friendship quietly, both ways.
     public func remove(_ friendID: String, at date: Date = .now) {
         drop(friendID, at: date)
@@ -86,6 +93,7 @@ public struct FriendsBook {
             }.filter { board in board.rows.contains { !$0.me } }
             tab.together = tab.together?.without(friendID)
             state.apply(tab, at: date)
+            state.apply(state.leaderboard?.without(friendID))
         }
         if let page = pageState(of: friendID) { context.delete(page) }
         dropLifts(of: friendID, at: date)

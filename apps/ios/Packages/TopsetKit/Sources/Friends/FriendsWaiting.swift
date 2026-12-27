@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// What friends are waiting on the lifter for, handed to Today's Waiting on
-/// you list as rows: a challenge that just ended, one to answer, a friend
+/// you list as rows: a challenge that just ended, a record taken from a friend, a challenge to answer, a friend
 /// asking whether they ran together, and once, whether to show friends their
 /// weights. Home draws the list; what each row opens is here.
 public struct FriendsWaiting: View {
@@ -16,6 +16,9 @@ public struct FriendsWaiting: View {
     @State private var answering: Race?
     @State private var asked: RanWithAskRecord?
     @State private var revealing: RaceResultRoute?
+    /// A record just taken from a friend, and the one whose page is open.
+    @State private var taken: RecordTaken?
+    @State private var showing: RecordTaken?
     /// What friends see, opened from the question about weights.
     @State private var showsSharing = false
     @State private var own = OwnWeek()
@@ -30,18 +33,30 @@ public struct FriendsWaiting: View {
     }
 
     public var body: some View {
+        waiting.onChange(of: states.first?.version, initial: true) {
+            taken = states.first.flatMap { RecordTaken.unseen($0) }
+        }
+    }
+
+    @ViewBuilder
+    private var waiting: some View {
         let items = states.first.map { rows(for: $0) } ?? []
         // Opening a result takes its row away, so the page it opened keeps the stack here until it closes.
-        if !items.isEmpty || answering != nil || asked != nil || revealing != nil || showsSharing {
+        if !items.isEmpty || isOpen {
             VStack(spacing: 0) { list(items) }
                 .onAppear { own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty) }
                 .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
                 .sheet(item: $asked) { ask in RanWithAskSheet(ask: ask, sync: sync) }
                 .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
+                .fullScreenCover(item: $showing) { RecordTakenScreen(taken: $0) }
                 .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         } else {
             list([])
         }
+    }
+
+    private var isOpen: Bool {
+        answering != nil || asked != nil || revealing != nil || showing != nil || showsSharing
     }
 
     /// Only reads the week when something waits, so Today costs nothing extra without it.
@@ -50,12 +65,14 @@ public struct FriendsWaiting: View {
         let asks = state.runsTogether.asks
         let result = FriendsHome.unseen(
             challenges, seen: state.seenResults, today: LocalDate.string(for: .now))
-        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil || state.asksForWeights else { return [] }
+        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.asksForWeights
+        else { return [] }
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
         let races = challenges.invites.compactMap { Race($0, week: week) }.filter { $0.stage == .asked }
         var rows: [WaitingItem] = []
         if let result { rows.append(item(result, colors: week.colors)) }
+        if let taken { rows.append(.record(taken) { showing = taken }) }
         for race in races { rows.append(.challenge(race) { answering = race }) }
         for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
         if state.asksForWeights {
@@ -91,6 +108,15 @@ public struct FriendsWaiting: View {
 }
 
 extension WaitingItem {
+    /// "You took a record from Riley".
+    static func record(_ taken: RecordTaken, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "record-\(taken.id)", title: RecordText.took(taken.board), detail: RecordText.name(taken.board),
+            button: String(localized: "See"),
+            mark: LeaderFace(person: taken.board.holder.person, size: WaitingRow.mark),
+            open: open)
+    }
+
     /// "Show Justin your weights?", asked once of a lifter whose friends don't see weights.
     /// A tap on the row opens What friends see, so only the button itself shares.
     static func weights(

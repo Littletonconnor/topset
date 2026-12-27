@@ -4,16 +4,15 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One of your trophies, opened from your case: how many times and when
-/// first, then each time it was won; a row opens that result's page. A friend's
+/// One of your trophies, opened from your shelf or your case: how many times, then each time it was won,
+/// and one tap to play that challenge again; a row opens that result's page. A friend's
 /// case shows only the trophy and its count.
 struct TrophyStorySheet: View {
     let sync: SyncService
     @Environment(\.dismiss) private var dismiss
     @State private var story: TrophyStoryText
     @State private var revealing: RaceResultRoute?
-    /// The plate rolls in as the sheet opens.
-    @State private var rolled = false
+    @State private var starting: RaceStart?
     private let kind: TrophyKind
 
     init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], sync: SyncService) {
@@ -27,13 +26,8 @@ struct TrophyStorySheet: View {
             List {
                 Section {
                     VStack(spacing: Space.s2) {
-                        TrophyPlate(
-                            ChallengeText.trophySymbol(kind), color: ChallengeText.trophyColor(kind), size: 148
-                        )
-                        .rotationEffect(.degrees(rolled ? 0 : -200))
-                        .offset(x: rolled ? 0 : -220)
-                        .motion(.layout, value: rolled)
-                        .padding(.bottom, Space.s2)
+                        TrophyPicture(kind: kind, width: 132)
+                            .padding(.bottom, Space.s2)
                         Text(verbatim: story.title).font(.topsetTitle2).foregroundStyle(Palette.ink)
                         Text(verbatim: story.line).font(.topsetBody).foregroundStyle(Palette.ink2)
                     }
@@ -61,17 +55,27 @@ struct TrophyStorySheet: View {
                     Button(role: .close) { dismiss() }
                 }
             }
+            .safeAreaBar(edge: .bottom) { again }
+            .sheet(item: $starting) { RaceStartSheet(start: $0, sync: sync) }
             .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         }
         .presentationDetents([.medium, .large])
-        .onAppear { rolled = true }
+    }
+
+    @ViewBuilder
+    private var again: some View {
+        if let race = kind.race {
+            PrimaryButton("Play it again", systemImage: "flag.checkered") { starting = RaceStart(kind: race) }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+        }
     }
 
     private func row(_ win: TrophyStoryText.Win) -> some View {
         HStack(spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: win.what).font(.topsetBody).foregroundStyle(Palette.ink)
-                Text(verbatim: "\(win.day) · \(win.score)")
+                Text(verbatim: win.day)
                     .font(.topsetFootnote)
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink2)

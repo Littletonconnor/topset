@@ -1,41 +1,44 @@
 import Contracts
 import Foundation
 
-/// What one trophy's sheet says: how many times it was won and when first,
-/// then one row per time from the results still on the phone, newest first,
-/// each with who it was against and the score.
+/// What one trophy's sheet says: how many times it was won, then one row per
+/// time from the results still on the phone, newest first, each with who it was against and the day.
 struct TrophyStoryText: Equatable {
     struct Win: Identifiable, Equatable {
         /// The result's id, to open its page.
         let id: String
         /// "Dec 20", the day it ended.
         let day: String
-        /// "Tug of war with Alex".
+        /// "Beat Alex", "With Maya and Jo" for one won together, or for a trophy given along the way the challenge it came from.
         let what: String
-        /// "4 of 4 days".
-        let score: String
     }
 
     let title: String
-    /// "3 times · first on Dec 14", or "Once" when that one is the first.
+    /// "Won twice", "Earned 5 times".
     let line: String
     let wins: [Win]
 
     init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], calendar: Calendar = .current) {
-        title = ChallengeText.trophyName(kind)
-        let earned = past.filter { $0.trophies.contains(kind) }.sorted { $0.to > $1.to }
-        wins = earned.map { result in
-            Win(
-                id: result.id, day: FriendsText.day(result.to, calendar: calendar),
-                what: ChallengeText.what(result),
-                score: result.members.first(where: \.me).map { ChallengeText.resultScore($0, kind: result.kind) } ?? "")
+        title = kind.shortName
+        wins = past.filter { $0.trophies.contains(kind) }.sorted { $0.to > $1.to }.map { result in
+            Win(id: result.id, day: FriendsText.day(result.to, calendar: calendar), what: Self.what(result, kind))
         }
-        let times = count == 1 ? "Once" : "\(count) times"
-        // Only results from the last year are on the phone; with older wins the first is not among them.
-        guard let first = earned.last, earned.count == count else {
-            line = times
-            return
-        }
-        line = "\(times) · first on \(FriendsText.day(first.to, calendar: calendar))"
+        line = kind.isCup ? Self.won(count) : Self.earned(count)
+    }
+
+    private static func won(_ count: Int) -> String {
+        if count == 2 { return String(localized: "Won twice") }
+        return count == 1 ? String(localized: "Won once") : String(localized: "Won \(count) times")
+    }
+
+    private static func earned(_ count: Int) -> String {
+        if count == 2 { return String(localized: "Earned twice") }
+        return count == 1 ? String(localized: "Earned once") : String(localized: "Earned \(count) times")
+    }
+
+    private static func what(_ result: ChallengeResultRecord, _ kind: TrophyKind) -> String {
+        guard kind.isCup, let race = Race.Kind(result.kind) else { return ChallengeText.what(result) }
+        let names = RaceText.who(result.members.filter { !$0.me }.map { FriendsText.firstName($0.displayName) })
+        return race.isTogether ? String(localized: "With \(names)") : String(localized: "Beat \(names)")
     }
 }

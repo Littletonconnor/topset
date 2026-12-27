@@ -12,6 +12,7 @@ extension PracticeSeed {
         context.insert(state)
         if let tab = demo.tab { state.apply(tab, at: now) }
         if let challenges = demo.challenges { state.apply(challenges) }
+        state.apply(demo.leaderboard)
         if let page = demo.rileyPage { context.insert(FriendPageState(page, at: now)) }
         save()
     }

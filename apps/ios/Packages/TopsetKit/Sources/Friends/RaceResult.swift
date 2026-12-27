@@ -29,6 +29,8 @@ struct RaceResult: Equatable, Identifiable {
     let wins: String?
     /// "Coffee": what it was played for.
     let playingFor: String?
+    /// The cup the lifter won with it.
+    let trophy: TrophyKind?
     /// How a game ended, for its picture.
     let game: RaceGame
 
@@ -71,6 +73,7 @@ struct RaceResult: Equatable, Identifiable {
         friend = side(theirs)
         more = others.dropFirst().map(side)
         playingFor = result.playingFor
+        trophy = result.trophies.first(where: \.isCup)
         game = RaceGame(result)
         guard !kind.isGame else {
             title = GameText.title(result)

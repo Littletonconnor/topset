@@ -3,7 +3,7 @@ import Store
 import SwiftUI
 
 /// Friends on Today: the closest challenge with both of you in its picture, or a row of faces while
-/// none is on. A week with every planned workout done adds a row that opens the lifter's full bar.
+/// none is on, then the way into the leaderboard. A week with every planned workout done adds a row that opens the lifter's full bar.
 struct FriendsCard: View {
     let home: FriendsHome
 
@@ -19,6 +19,7 @@ struct FriendsCard: View {
             } else {
                 FriendFaces(week: home.week)
             }
+            if let leaders = home.leaders { LeaderboardStrip(leaders: leaders) }
             if let full = home.full, full.id != seenFull { fullRow(full) }
         }
         .fullScreenCover(item: $full) { FullBarScreen(full: $0) }

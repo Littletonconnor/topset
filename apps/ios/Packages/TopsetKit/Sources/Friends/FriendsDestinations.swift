@@ -72,6 +72,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: TrailRoute.self) { _ in TrailScreen(sync: sync, onStart: onTrackRun) }
             .navigationDestination(for: TogetherRoute.self) { _ in TogetherScreen(sync: sync, onStart: onStartDay) }
             .modifier(FriendPageDestinations(sync: sync))
+            .modifier(LeaderDestinations(sync: sync, starts: .init(workout: onStartWorkout, run: onTrackRun)))
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(
                     raceID: route.raceID, sync: sync, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout)

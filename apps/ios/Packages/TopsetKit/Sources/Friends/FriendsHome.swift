@@ -15,16 +15,19 @@ struct FriendsHome: Equatable {
     let week: FriendsWeek
     /// The lifter's planned workouts are done: their full bar has a page of its own.
     let full: FullBar?
+    /// Nil until the leaderboard is on the phone.
+    let leaders: Leaders?
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, today: "")
 
     init(
         key: Int, tab: FriendsTabRecord, challenges: ChallengesRecord, today: String,
-        own: OwnWeek = OwnWeek(), sharesDays: Bool = true
+        own: OwnWeek = OwnWeek(), sharesDays: Bool = true, leaders: Leaders? = nil
     ) {
         self.key = key
         self.today = today
         self.own = own
+        self.leaders = leaders
         week = FriendsWeek(tab: tab, own: own, monday: Self.monday(of: today), sharesDays: sharesDays)
         let week = self.week
         race = challenges.running.compactMap { Race($0, week: week) }.filter { $0.from <= today && $0.to >= today }

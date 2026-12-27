@@ -33,7 +33,7 @@ struct StackPainter {
         .init(color: TrailLight.color(0x0B50B4), location: 1),
     ])
     /// A plate added since: the same light on gold.
-    private static let addedPlate = Gradient(stops: [
+    static let addedPlate = Gradient(stops: [
         .init(color: TrailLight.color(0xC98A08), location: 0), .init(color: TrailLight.color(0xF2B300), location: 0.1),
         .init(color: TrailLight.color(0xFFE07A), location: 0.32),
         .init(color: TrailLight.color(0xF0B000), location: 0.6),
