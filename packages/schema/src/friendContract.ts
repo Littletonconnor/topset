@@ -40,6 +40,7 @@ export const FRIEND_SCHEMAS = {
   ProgramJoin: friendProgram.ProgramJoin,
   FriendsTab: friendsTab.FriendsTab,
   SharedLift: friendPage.SharedLift,
+  LiftWeight: friendPage.LiftWeight,
   TrainedLift: friendPage.TrainedLift,
   FriendPage: friendPage.FriendPage,
   FriendLiftDay: friendLifts.FriendLiftDay,

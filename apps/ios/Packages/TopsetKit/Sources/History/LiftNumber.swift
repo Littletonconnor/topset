@@ -4,6 +4,7 @@ import Training
 
 /// The number a lift's page leads with, without the rest of its chart: the weight lifted lately (or its
 /// help, reps, time or distance), and where it was before. The list of lifts shows the same one.
+/// The server reads a friend's the same way (`friendWeight.ts`): change both together.
 nonisolated struct LiftNumber: Hashable, Sendable {
     let measure: LiftDots.Measure
     /// Every workout the number is read from, oldest first, far lighter ones left out.

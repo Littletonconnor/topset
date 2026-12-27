@@ -93,9 +93,9 @@ it("lists every lift a friend shows on their page, the last trained first, with 
   expect(lifts.map((lift) => lift.exercise_id).toSorted()).toEqual(shown.toSorted());
   const days = lifts.map((lift) => lift.last_date ?? "");
   expect(days).toEqual(days.toSorted().toReversed());
-  expect(lifts.every((lift) => lift.e1rm_lb !== null)).toBe(true);
+  expect(lifts.every((lift) => lift.e1rm_lb !== null && (lift.weight?.load_lb ?? 0) > 0)).toBe(true);
   await putFriendSharing(database.deps, ben, { ...ALL, weights: false });
-  expect((await trainedBy(ana, ben)).every((lift) => lift.e1rm_lb === null)).toBe(true);
+  expect((await trainedBy(ana, ben)).every((lift) => lift.e1rm_lb === null && lift.weight === null)).toBe(true);
 });
 
 it("lists no lifts from a friend who hides strength, and no days or their order from one who hides days", async () => {
@@ -103,7 +103,7 @@ it("lists no lifts from a friend who hides strength, and no days or their order 
   await putFriendSharing(database.deps, ben, { ...ALL, days: false });
   const lifts = await trainedBy(ana, ben);
   expect(lifts.length).toBeGreaterThan(0);
-  expect(lifts.every((lift) => lift.last_date === null)).toBe(true);
+  expect(lifts.every((lift) => lift.last_date === null && lift.weight?.was === null)).toBe(true);
   const ids = lifts.map((lift) => lift.exercise_id);
   expect(ids).toEqual(ids.toSorted((a, b) => a.localeCompare(b)));
   await putFriendSharing(database.deps, ben, { ...ALL, strength: false });

@@ -15,6 +15,7 @@ import { gainOf, levelOf, sharedSet, topSetOf } from "./friendFigures.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
+import { friendWeight } from "./friendWeight.ts";
 
 /** "Times" counts this many days back, today included. */
 const TIMES_DAYS = 28;
@@ -47,6 +48,7 @@ export function trainedLifts(lifter: Lifter, shares: FriendSharing): TrainedLift
       exercise_id: id,
       last_date: shares.days ? (exposures.at(-1)?.local_date ?? null) : null,
       e1rm_lb: shares.weights ? (exposures.findLast((e) => e.e1rm_lb !== null)?.e1rm_lb ?? null) : null,
+      weight: shares.weights ? friendWeight(exposures, lifter.today, shares.days) : null,
       gain_pct: gainOf(lifter, id),
     };
   });

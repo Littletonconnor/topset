@@ -38556,6 +38556,93 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/LiftWeight`.
+        package struct LiftWeight: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/LiftWeight/load_lb`.
+            package var loadLb: Components.Schemas.Lb
+            /// - Remark: Generated from `#/components/schemas/LiftWeight/was`.
+            package struct WasPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/LiftWeight/was/load_lb`.
+                package var loadLb: Components.Schemas.Lb
+                /// - Remark: Generated from `#/components/schemas/LiftWeight/was/since`.
+                package var since: Swift.String
+                /// - Remark: Generated from `#/components/schemas/LiftWeight/was/whole_month`.
+                package var wholeMonth: Swift.Bool
+                /// Creates a new `WasPayload`.
+                ///
+                /// - Parameters:
+                ///   - loadLb:
+                ///   - since:
+                ///   - wholeMonth:
+                package init(
+                    loadLb: Components.Schemas.Lb,
+                    since: Swift.String,
+                    wholeMonth: Swift.Bool
+                ) {
+                    self.loadLb = loadLb
+                    self.since = since
+                    self.wholeMonth = wholeMonth
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case loadLb = "load_lb"
+                    case since
+                    case wholeMonth = "whole_month"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.loadLb = try container.decode(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    self.since = try container.decode(
+                        Swift.String.self,
+                        forKey: .since
+                    )
+                    self.wholeMonth = try container.decode(
+                        Swift.Bool.self,
+                        forKey: .wholeMonth
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "load_lb",
+                        "since",
+                        "whole_month"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/LiftWeight/was`.
+            package var was: Components.Schemas.LiftWeight.WasPayload?
+            /// Creates a new `LiftWeight`.
+            ///
+            /// - Parameters:
+            ///   - loadLb:
+            ///   - was:
+            package init(
+                loadLb: Components.Schemas.Lb,
+                was: Components.Schemas.LiftWeight.WasPayload? = nil
+            ) {
+                self.loadLb = loadLb
+                self.was = was
+            }
+            package enum CodingKeys: String, CodingKey {
+                case loadLb = "load_lb"
+                case was
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.loadLb = try container.decode(
+                    Components.Schemas.Lb.self,
+                    forKey: .loadLb
+                )
+                self.was = try container.decodeIfPresent(
+                    Components.Schemas.LiftWeight.WasPayload.self,
+                    forKey: .was
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "load_lb",
+                    "was"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/TrainedLift`.
         package struct TrainedLift: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/TrainedLift/exercise_id`.
@@ -38564,6 +38651,8 @@ extension Components {
             package var lastDate: Swift.String?
             /// - Remark: Generated from `#/components/schemas/TrainedLift/e1rm_lb`.
             package var e1rmLb: Components.Schemas.Lb?
+            /// - Remark: Generated from `#/components/schemas/TrainedLift/weight`.
+            package var weight: Components.Schemas.LiftWeight?
             /// - Remark: Generated from `#/components/schemas/TrainedLift/gain_pct`.
             package var gainPct: Swift.Double?
             /// Creates a new `TrainedLift`.
@@ -38572,22 +38661,26 @@ extension Components {
             ///   - exerciseId:
             ///   - lastDate:
             ///   - e1rmLb:
+            ///   - weight:
             ///   - gainPct:
             package init(
                 exerciseId: Swift.String,
                 lastDate: Swift.String? = nil,
                 e1rmLb: Components.Schemas.Lb? = nil,
+                weight: Components.Schemas.LiftWeight? = nil,
                 gainPct: Swift.Double? = nil
             ) {
                 self.exerciseId = exerciseId
                 self.lastDate = lastDate
                 self.e1rmLb = e1rmLb
+                self.weight = weight
                 self.gainPct = gainPct
             }
             package enum CodingKeys: String, CodingKey {
                 case exerciseId = "exercise_id"
                 case lastDate = "last_date"
                 case e1rmLb = "e1rm_lb"
+                case weight
                 case gainPct = "gain_pct"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -38604,6 +38697,10 @@ extension Components {
                     Components.Schemas.Lb.self,
                     forKey: .e1rmLb
                 )
+                self.weight = try container.decodeIfPresent(
+                    Components.Schemas.LiftWeight.self,
+                    forKey: .weight
+                )
                 self.gainPct = try container.decodeIfPresent(
                     Swift.Double.self,
                     forKey: .gainPct
@@ -38612,6 +38709,7 @@ extension Components {
                     "exercise_id",
                     "last_date",
                     "e1rm_lb",
+                    "weight",
                     "gain_pct"
                 ])
             }

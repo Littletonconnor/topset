@@ -1,11 +1,12 @@
 import Contracts
 import DesignSystem
+import Foundation
 import Store
 import SwiftUI
 import Training
 
 /// One of a friend's lifts, set out as a lift in History is: its drawing and
-/// name with the day they last did it, and its figure on the right. It opens
+/// name over how far it has come, or the day they last did it, and its figure on the right. It opens
 /// their page of the lift while they share their days.
 struct FriendLiftRow: View {
     let lift: TrainedLiftRecord
@@ -33,9 +34,8 @@ struct FriendLiftRow: View {
                 Text(verbatim: Catalog.name(lift.exerciseID)).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     .lineLimit(large ? 3 : 2)
                 if large, let figure { figureText(figure, alignment: .leading) }
-                if let day = lift.lastDate {
-                    Text(verbatim: FriendsText.when(day, starting: true))
-                        .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                if let progress {
+                    progress.font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 }
             }
             Spacer(minLength: Space.s2)
@@ -48,6 +48,17 @@ struct FriendLiftRow: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// "↑ 22 lb since October" with the gain in green, "Same since October", or the day they last did it.
+    private var progress: Text? {
+        guard let moved = Progress(lift) else {
+            return lift.lastDate.map { Text(verbatim: FriendsText.when($0, starting: true)) }
+        }
+        guard let gained = moved.gained else { return Text(verbatim: moved.words) }
+        let size = Text("\(Image(systemName: "arrow.up")) \(gained)")
+            .fontWeight(.semibold).foregroundStyle(Palette.statusUp)
+        return Text("\(size) \(Text(verbatim: moved.words))")
+    }
+
     private func figureText(_ figure: Figure, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 2) {
             Text(verbatim: figure.value).font(.topsetHeadline).monospacedDigit()
@@ -58,7 +69,8 @@ struct FriendLiftRow: View {
 }
 
 extension FriendLiftRow {
-    /// "244 lb" over "Est. max", or "Stronger" over "In 12 weeks" from a friend who keeps weights private.
+    /// "225 lb" over "Weight", as in the lifter's own list, or "Stronger" over "In 12 weeks" from a friend who
+    /// keeps weights private.
     struct Figure: Equatable {
         let value: String
         let caption: String
@@ -67,9 +79,9 @@ extension FriendLiftRow {
 
         /// Nil with no weight to show and no set 12 weeks ago to count from.
         init?(_ lift: TrainedLiftRecord, unit: WeightUnit = .current) {
-            if let e1rm = lift.e1rmLb {
-                value = loadLabel(e1rm, unit: unit, whole: true)
-                caption = String(localized: "Est. max")
+            if let weight = lift.weight {
+                value = loadLabel(weight.loadLb, unit: unit)
+                caption = String(localized: "Weight")
                 isGain = false
             } else if let gain = lift.gainPct {
                 // To a tenth, so a change too small to see reads as the same.
@@ -83,6 +95,46 @@ extension FriendLiftRow {
             } else {
                 return nil
             }
+        }
+    }
+
+    /// How far a shared weight has come, in the words of the lifter's own list.
+    struct Progress: Equatable {
+        /// "22 lb", for a gain.
+        let gained: String?
+        /// "since October" after a gain, or the whole line.
+        let words: String
+
+        /// Nil with nothing to count from.
+        init?(_ lift: TrainedLiftRecord, unit: WeightUnit = .current, now: Date = .now) {
+            guard let weight = lift.weight, let was = weight.was, let date = LocalDate.date(from: was.since)
+            else { return nil }
+            let since = Self.since(date, wholeMonth: was.wholeMonth, now: now)
+            // From the numbers as they are written, so the gain is the one the lifter would work out.
+            let moved = Self.written(weight.loadLb, unit) - Self.written(was.loadLb, unit)
+            let size = "\(decimalText(abs(moved))) \(unit.symbol)"
+            if abs(moved) < 0.01 {
+                gained = nil
+                words = String(localized: "Same \(since)")
+            } else if moved > 0 {
+                gained = size
+                words = since
+            } else {
+                gained = nil
+                words = String(localized: "\(size) lower \(since)")
+            }
+        }
+
+        private static func written(_ pounds: Double, _ unit: WeightUnit) -> Double {
+            Double(loadText(pounds, unit: unit)) ?? unit.fromPounds(pounds)
+        }
+
+        /// "since October", "since Dec 7", or "since Dec 22, 2025" for a day before this year.
+        private static func since(_ date: Date, wholeMonth: Bool, now: Date) -> String {
+            if wholeMonth { return String(localized: "since \(date.formatted(.dateTime.month(.wide)))") }
+            let day = Date.FormatStyle.dateTime.month(.abbreviated).day()
+            let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+            return String(localized: "since \(date.formatted(thisYear ? day : day.year()))")
         }
     }
 }

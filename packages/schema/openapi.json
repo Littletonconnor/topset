@@ -12860,6 +12860,43 @@
         ],
         "additionalProperties": false
       },
+      "LiftWeight": {
+        "type": "object",
+        "properties": {
+          "load_lb": {
+            "$ref": "#/components/schemas/Lb"
+          },
+          "was": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "load_lb": {
+                "$ref": "#/components/schemas/Lb"
+              },
+              "since": {
+                "type": "string",
+                "format": "date"
+              },
+              "whole_month": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "load_lb",
+              "since",
+              "whole_month"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "load_lb",
+          "was"
+        ],
+        "additionalProperties": false
+      },
       "TrainedLift": {
         "type": "object",
         "properties": {
@@ -12875,6 +12912,9 @@
           },
           "e1rm_lb": {
             "$ref": "#/components/schemas/Lb"
+          },
+          "weight": {
+            "$ref": "#/components/schemas/LiftWeight"
           },
           "gain_pct": {
             "type": [
