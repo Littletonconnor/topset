@@ -61,6 +61,10 @@ struct FeltSteps: Sendable {
 struct TreadmillGround: Sendable {
     var pace = BeltPace()
     var felt = FeltSteps()
+    /// Readings still too short a stretch to judge.
+    var bunch: StepBunch?
+    /// Time with too few steps felt, whose ground waits for the belt's pace.
+    var owed: [ClosedRange<Double>] = []
     /// Metres already added at the belt's pace since the last reading with steps.
     var filled = 0.0
     /// How much further each step goes than the stride says, from the distance the lifter typed.
@@ -107,16 +111,22 @@ extension RunTrack {
         var ground = stepMetres(taken, cadence, stride, phone: phoneGain(last, now)) * belt.scale
         if span >= Self.gapAfter, cadence < belt.pace.fewestSteps {
             noteLost(span)
-            ground = max(ground, gapMetres(span) ?? 0)
+            closeBunch()
+            if let atPace = gapMetres(span) {
+                ground = max(ground, atPace)
+            } else {
+                belt.owed.append(last.at...now.at)
+            }
+        } else if span >= Self.gapAfter {
+            closeBunch()
+            feel(steps: taken, metres: ground, seconds: span)
         } else {
-            belt.pace.add(steps: taken, metres: ground, seconds: span)
-            belt.felt.steps += taken
-            belt.felt.seconds += span
-            belt.felt.metres += ground
+            gather(steps: taken, metres: ground, from: last.at, to: now.at)
         }
         steps += taken
         lastStepAt = date
         addGround(ground, from: last.at, to: now.at)
+        settleOwed()
         belt.filled = 0
         lastStep = StepMark(steps: total, at: now.at, phoneMetres: phoneMetres, trackMetres: metres)
     }
@@ -162,6 +172,8 @@ extension RunTrack {
         belt.typed = typed
         belt.filled = 0
         // Everything up to now is in the typed distance.
+        belt.owed = []
+        belt.bunch = nil
         if lastStep == nil { lastStep = StepMark(steps: 0, at: now, phoneMetres: 0, trackMetres: typed) }
         lastStep?.at = now
     }
