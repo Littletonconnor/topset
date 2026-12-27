@@ -8,7 +8,8 @@ import Training
 
 /// One version from the change log: who made it and when, what it changed
 /// against the version before (the Review changes layout), and one grey
-/// action named for what it does. Undo asks once, in a sheet.
+/// action named for what it does. This page says what an undo changes, so the
+/// button does it, and the message after it has Redo.
 struct VersionScreen: View {
     let program: Program
     let number: Int
@@ -17,7 +18,6 @@ struct VersionScreen: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var confirming = false
     /// Worked out once per version, not on every render (RFC 0008).
     @State private var review: PlanReview?
 
@@ -83,7 +83,7 @@ struct VersionScreen: View {
         .safeAreaBar(edge: .bottom) {
             if let action = action(version) {
                 VStack(spacing: Space.s2) {
-                    CardButton(action.title, .gray, systemImage: "arrow.uturn.backward") { confirming = true }
+                    CardButton(action.title, .gray, systemImage: "arrow.uturn.backward") { perform(version) }
                     Text(verbatim: action.footer)
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2).multilineTextAlignment(.center)
                 }
@@ -91,24 +91,11 @@ struct VersionScreen: View {
                 .padding(.bottom, Space.s2)
             }
         }
-        .sheet(isPresented: $confirming) {
-            if let action = action(version) {
-                UndoSheet(
-                    title: action.sheetTitle, steps: action.steps, confirm: action.confirm
-                ) {
-                    confirming = false
-                    perform(version)
-                }
-            }
-        }
     }
 
     private struct Action {
         let title: LocalizedStringKey
         let footer: String
-        let sheetTitle: String
-        let steps: [(String, String)]
-        let confirm: LocalizedStringKey
     }
 
     /// Undo for the current version, go back for an older one, nothing for
@@ -121,29 +108,11 @@ struct VersionScreen: View {
             return Action(
                 title: "Undo this change",
                 footer:
-                    "Your program goes back to version \(previous.number)’s plan, saved as version \(next). Nothing is deleted.",
-                sheetTitle: "Undo “\(version.summary)”?",
-                steps: [
-                    (
-                        "Back to version \(previous.number)’s plan",
-                        "From this week on. Your logged workouts don’t change."
-                    ),
-                    ("Saved as version \(next)", "Version \(number) stays in the log, so you can redo it."),
-                ],
-                confirm: "Undo change")
+                    "Your program goes back to version \(previous.number)’s plan, saved as version \(next). Nothing is deleted.")
         }
         return Action(
             title: "Go back to this version",
-            footer: "Saved as version \(next), from this week on. Nothing is deleted.",
-            sheetTitle: "Go back to version \(number)?",
-            steps: [
-                (
-                    "Your program becomes version \(number)’s plan",
-                    "From this week on. Your logged workouts don’t change."
-                ),
-                ("Saved as version \(next)", "Version \(current.number) stays in the log, so you can come back to it."),
-            ],
-            confirm: "Go back")
+            footer: "Saved as version \(next), from this week on. Nothing is deleted.")
     }
 
     private func perform(_ version: ProgramVersion) {

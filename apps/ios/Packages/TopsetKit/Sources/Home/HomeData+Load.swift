@@ -42,6 +42,7 @@ nonisolated extension HomeData {
             program: active,
             health: read { try context.fetch(healthDays(endingOn: now)) } ?? [],
             goals: read { try context.fetch(FetchDescriptor<LifterGoal>()) } ?? [],
+            weightGoal: WeightTrailRead.current(in: context, at: now),
             monthsLiftedOn: Set(monthsLiftedOn),
             firstMonth: firstMonth(in: context, now: now, first: firstWorkoutAt, recent: workouts),
             programWorkouts: programWorkouts(active, before: window, in: context),

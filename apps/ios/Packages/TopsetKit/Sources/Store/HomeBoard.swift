@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import os
 
-/// Every write Home makes: the lifter's layout, cadences and goals, and their
+/// Every write Home makes: the lifter's layout and goals, and their
 /// taps on an AI's insights. Each lands on the phone first and is queued in
 /// the outbox in the same save, so Home changes at once, online or not.
 @MainActor
@@ -24,24 +24,13 @@ public struct HomeBoard {
     }
 
     /// Saves the layout whole. `byLifter` marks Home as edited, which stops
-    /// Topset adding widgets on its own from then on.
+    /// Topset adding charts on its own from then on.
     public func save(items: [HomeItemRecord], byLifter: Bool, at date: Date = .now) {
         let current = layout()
         let record = HomeLayoutRecord(
             items: Array(items.prefix(HomeLayoutRecord.maxItems)),
             editedAt: byLifter ? date : current?.editedAt,
-            cadences: current?.cadences ?? HomeLayoutRecord.Cadence.defaults)
-        write(record, to: current, at: date)
-    }
-
-    /// Turns one cadence on or off for the lifter's AI.
-    public func set(_ cadence: HomeLayoutRecord.Cadence, on: Bool, at date: Date = .now) {
-        let current = layout()
-        var record =
-            current?.record ?? HomeLayoutRecord(items: [], editedAt: nil, cadences: HomeLayoutRecord.Cadence.defaults)
-        record.cadences.removeAll { $0 == cadence }
-        if on { record.cadences.append(cadence) }
-        record.cadences.sort { $0.order < $1.order }
+            cadences: HomeLayoutRecord.Cadence.defaults)
         write(record, to: current, at: date)
     }
 
@@ -55,7 +44,7 @@ public struct HomeBoard {
         commit("home.layout")
     }
 
-    /// Sets a target from Home's Goal widget or a Milestone insight's Track this goal.
+    /// Keeps the target a Milestone finding offers with Track this goal.
     @discardableResult
     public func addGoal(_ target: LifterGoalRecord.Target, by: String? = nil, at date: Date = .now) -> LifterGoal {
         let goal = LifterGoal(target: target, by: by, at: date)
@@ -86,9 +75,4 @@ public struct HomeBoard {
             Diagnostics.report(error, area: area)
         }
     }
-}
-
-extension HomeLayoutRecord.Cadence {
-    /// The order Settings lists them in.
-    var order: Int { Self.allCases.firstIndex(of: self) ?? 0 }
 }

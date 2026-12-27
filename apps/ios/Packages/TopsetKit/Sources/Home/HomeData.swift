@@ -92,9 +92,6 @@ nonisolated struct HomeData: Equatable, Sendable {
     var cardioOnly: Set<String> = []
     /// Weekdays the program trains, 1 for Monday.
     var plannedWeekdays: Set<Int> = []
-    /// "Dec 7–13" for this week and each of the 11 before it, newest first,
-    /// formatted once here so widget bodies only read them.
-    var weekRanges: [String] = []
     /// This month and the two before it, oldest first, for Consistency.
     var months: [MonthDays] = []
     /// Days trained in each of the three months before this one, newest first,
@@ -104,8 +101,6 @@ nonisolated struct HomeData: Equatable, Sendable {
     var recaps: [RecapOffer] = []
     /// A new lifter's first month, in the week after it; it takes the recaps' place.
     var firstMonth: FirstMonth?
-    var sessionsThisWeek = 0
-    var plannedThisWeek: Int?
     /// A program on any days: this program week's days done, in order, and the days left in it.
     var anyDays: AnyDaysWeek?
     var workouts = 0
@@ -140,18 +135,18 @@ nonisolated struct HomeData: Equatable, Sendable {
     /// lifter's sex picks one. Empty while `wilksMissing` says what it needs.
     var wilks: [Wilks.Scale: WilksReading] = [:]
     var wilksMissing: WilksReading.Missing?
-    var goals: [GoalProgress] = []
+    /// The next goal to reach, from the program or Body.
+    var goal: GoalProgress?
 
     /// What `HomeStarter` needs to choose and grow widgets.
     var facts: HomeStarter.Facts {
         var facts = HomeStarter.Facts()
-        facts.workouts = workouts
         facts.daysTraining = daysTraining
         facts.hasProgram = program != nil
         facts.records = latestRecord == nil ? 0 : 1
         facts.sleepNights = sleepNights
         facts.weighIns = weighIns.count
-        facts.goals = goals.count
+        facts.goals = goal == nil ? 0 : 1
         facts.wilksLifts = Wilks.lifts.count { lifts[$0] != nil }
         return facts
     }

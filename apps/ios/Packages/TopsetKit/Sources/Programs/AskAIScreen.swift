@@ -17,6 +17,8 @@ import UIKit
 struct AskAIScreen: View {
     let athlete: Athlete?
     var topic: AskTopic = .newProgram
+    /// Opens the same page for a coach's program; nil when that isn't on offer.
+    var onCoach: (() -> Void)?
     /// Closes the sheet and opens Connect your AI.
     let onConnect: () -> Void
 
@@ -38,6 +40,13 @@ struct AskAIScreen: View {
                 stepsSection(client, choice: choice)
             } else {
                 connectSteps(choice)
+            }
+            if let onCoach {
+                Section {
+                    Button("Bring in a coach's program", systemImage: "doc.viewfinder", action: onCoach)
+                        .foregroundStyle(Palette.ink)
+                        .listRowBackground(Palette.surface1)
+                }
             }
         }
         .listStyle(.insetGrouped)

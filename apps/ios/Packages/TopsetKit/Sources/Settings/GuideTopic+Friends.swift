@@ -35,68 +35,14 @@ extension GuideTopic {
     private static var racing: [GuideTopic] {
         [
             GuideTopic(
-                id: "race-first", symbol: "flag.checkered", lift: "push-up", title: "Challenge a friend",
+                id: "challenge", symbol: "flag.checkered", lift: "push-up", title: "Challenge a friend",
                 text:
-                    "Tap one friend or several, then tap a picture for its three steps. Push-ups, a dead hang, a deck of cards, reps at one weight or a mile: the name says how you win.",
+                    "Tap one friend or several, then tap a picture for its three steps: the last is how you win. Hurt or sick? End it from ⋯ on the challenge, with no winner.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("You"), title: "You", trail: .value("64 push-ups")),
                     GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("51 push-ups")),
                 ])),
-            GuideTopic(
-                id: "race-workouts", symbol: "figure.strengthtraining.functional", lift: "back-squat",
-                title: "Pull a rope with friends",
-                text:
-                    "Every set you finish pulls the rope your way, counted as a share of your own plan, so 3 days a week against 5 is even. Sets past your plan don't pull. With several friends you pull in two sides.",
-                place: "Today › Friends › +",
-                picture: .rows([
-                    GuideRow(lead: .person("You"), title: "You", trail: .value("38 of 52 sets")),
-                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("29 of 45 sets")),
-                ])),
-            GuideTopic(
-                id: "race-lift", symbol: "chart.line.uptrend.xyaxis", lift: "barbell-bench-press",
-                title: "Raise the bar on one lift",
-                text:
-                    "Pick a lift you both train, for two weeks or more. Your bar goes up a hole for each half percent your est. max gains, and the highest wins. It counts percent, so a lighter bar can win.",
-                place: "Today › Friends › +",
-                picture: .rows([
-                    GuideRow(lead: .person("You"), title: "You", trail: .value("+3.2%")),
-                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("+1.8%")),
-                ])),
-            GuideTopic(
-                id: "race-distance", symbol: "figure.walk", lift: "walk", title: "See who goes furthest",
-                text:
-                    "Walking counts the same as running. Whoever has gone furthest at the end wins. Turn on Head start and whoever covers less in a usual week starts further along.",
-                place: "Today › Friends › +",
-                picture: .rows([
-                    GuideRow(lead: .person("Ana"), title: "Ana", trail: .value("9.2 \(miles)")),
-                    GuideRow(lead: .person("You"), title: "You", trail: .value("6.4 \(miles)")),
-                ])),
-            GuideTopic(
-                id: "race-games", symbol: "square.grid.3x3", lift: "push-up", title: "Play a game with friends",
-                text:
-                    "Throw a ball on with each workout, get three in a row on a bingo card, or match a friend's push-ups. Two you win together: keep the sun up until the end, or carry a baton to the flag.",
-                place: "Today › Friends › +",
-                picture: .rows([
-                    GuideRow(lead: .person("Maya"), title: "Maya", trail: .value("Has the ball")),
-                    GuideRow(lead: .person("You"), title: "You", trail: .value("5 squares")),
-                ])),
-            GuideTopic(
-                id: "race-several", symbol: "person.3", lift: "sled-push", title: "Challenge several friends",
-                text:
-                    "Tap Group when you start one, then up to nine faces. It starts once everyone has answered, or after 3 days with whoever is in. Everyone tied at the top wins.",
-                place: "Today › Friends › +",
-                picture: .rows([
-                    GuideRow(lead: .person("Maya"), title: "1st · Maya", trail: .value("140 min")),
-                    GuideRow(lead: .person("You"), title: "2nd · You", trail: .value("95 min")),
-                    GuideRow(lead: .person("Ana"), title: "3rd · Ana", trail: .value("60 min")),
-                ])),
-            GuideTopic(
-                id: "end-challenge", symbol: "xmark", lift: "plank", title: "End a challenge",
-                text:
-                    "Hurt or sick? End it for both of you with no winner, and start again when you're back. One with several friends goes on when you leave.",
-                place: "The challenge › ⋯",
-                picture: .rows([GuideRow(lead: .symbol("xmark"), title: "End challenge")])),
             GuideTopic(
                 id: "trophies", symbol: "trophy", lift: "snatch", title: "See who leads",
                 text:

@@ -43,10 +43,6 @@ public struct HomeScreen: View {
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
     @Query var athletes: [Athlete]
     @Query var friendsStates: [FriendsState]
-    /// The day Topset last added a widget on its own: at most one a day.
-    @AppStorage("home.autoAddedOn") var autoAddedOn = ""
-    /// Your month's challenge size, picked from its row's menu.
-    @AppStorage("home.monthChallenge.size") var monthSize = MonthChallenge.Size.challenging.rawValue
     @State var data = HomeData()
     @State var built = false
     /// How long Today took to show, for one note a launch.
@@ -217,7 +213,7 @@ public struct HomeScreen: View {
             .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }
             .onChange(of: layouts.first?.updatedAt, initial: true) {
-                items = HomeStarter.withoutRetired(layouts.first?.items ?? [])
+                items = layouts.first?.items ?? []
             }
         }
         // On the stack, so Your progress opens the same sheets Today does.

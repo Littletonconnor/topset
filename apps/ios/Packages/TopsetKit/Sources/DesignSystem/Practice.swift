@@ -14,7 +14,7 @@ public final class Practice {
 
     /// Something open on a practice screen that changes what the card says.
     public enum Spot: Hashable, Sendable {
-        case keypad, swapSheet, swapFromNowOn, resultSheet, racePicked
+        case keypad, swapSheet, resultSheet, racePicked
     }
 
     /// What the floating card shows.

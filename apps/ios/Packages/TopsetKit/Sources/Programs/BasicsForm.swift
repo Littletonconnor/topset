@@ -7,12 +7,23 @@ import Training
 
 /// Step 1 of building: the goal and the training days. Length, deload and how
 /// weights go up are filled in already, in one row that opens them; the name
-/// is on the last page. Every control is a system one.
+/// is on the last page. An empty one can start from the lifter's last 4 weeks
+/// or a program they've had instead. Every control is a system one.
 struct BasicsForm: View {
     @Bindable var draft: PlanDraft
     /// The program a copy came from, named in a banner above the form.
     var copiedFrom: CopySource?
+    /// Other places to start from, when there are any; nil for a copy or a program already under way.
+    var starts = Starts()
     let onNext: () -> Void
+
+    /// What the builder can be filled in with instead of starting empty.
+    struct Starts {
+        /// The days the lifter already repeats.
+        var history: (() -> Void)?
+        /// A program they've had.
+        var copy: (() -> Void)?
+    }
 
     var body: some View {
         Form {
@@ -40,6 +51,7 @@ struct BasicsForm: View {
                     }
                 }
             }
+            startsSection
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -54,6 +66,22 @@ struct BasicsForm: View {
             .disabled(draft.plan.days.isEmpty)
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s2)
+        }
+    }
+
+    @ViewBuilder private var startsSection: some View {
+        if starts.history != nil || starts.copy != nil {
+            Section {
+                if let history = starts.history {
+                    Button("Your last 4 weeks", systemImage: "clock.arrow.circlepath", action: history)
+                }
+                if let copy = starts.copy {
+                    Button("A program you've had", systemImage: "doc.on.doc", action: copy)
+                }
+            } header: {
+                SectionLabel("Or start from")
+            }
+            .foregroundStyle(Palette.ink)
         }
     }
 

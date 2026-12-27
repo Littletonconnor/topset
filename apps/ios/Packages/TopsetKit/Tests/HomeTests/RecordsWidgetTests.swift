@@ -97,40 +97,6 @@ struct RecordsWidgetTests {
     }
 
     @MainActor
-    @Test("a goal names its target in the lifter's unit and says what to log before there is a number")
-    func goal() {
-        let lift = GoalProgress(
-            id: "g", name: "Deadlift", isBodyweight: false, currentLb: nil, targetLb: 315, reached: false)
-        #expect(GoalWidget.title(lift) == "Deadlift \(loadLabel(315, whole: true))")
-        #expect(GoalWidget.verdict(lift) == .neutral("Log a heavy set to see how far"))
-        let weight = GoalProgress(
-            id: "b", name: "Bodyweight", isBodyweight: true, currentLb: nil, targetLb: 185, reached: false)
-        #expect(GoalWidget.verdict(weight) == .neutral("Weigh in to see how far"))
-        let reached = GoalProgress(
-            id: "r", name: "Squat", isBodyweight: false, currentLb: 320, targetLb: 315, reached: true)
-        #expect(GoalWidget.verdict(reached) == .up("Reached"))
-        #expect(GoalWidget.label(reached) == "Goal reached" && GoalWidget.detail(reached) == "Squat")
-    }
-
-    @MainActor
-    @Test("a goal says how far it has come since it was set, and a body weight goal counts down as well as up")
-    func goalChange() {
-        let set = Date(timeIntervalSince1970: 1_790_000_000)
-        func point(_ days: Double, _ pounds: Double) -> GoalProgress.Point {
-            .init(date: set.addingTimeInterval(days * 86_400), pounds: pounds)
-        }
-        // From where the lift stood when the goal was set, not from the oldest number.
-        let line = [point(-20, 400), point(-2, 430), point(10, 440), point(30, 455)]
-        #expect(GoalProgress.change(line, since: set) == .init(pounds: 25, since: line[1].date))
-        #expect(GoalProgress.change([point(3, 430)], since: set) == nil)
-        var cut = GoalProgress(
-            id: "b", name: "Body weight", isBodyweight: true, currentLb: 190, targetLb: 180, reached: false)
-        #expect(GoalWidget.verdict(cut) == .neutral("\(loadLabel(10, whole: true)) to go"))
-        cut.change = .init(pounds: -5, since: set)
-        #expect(GoalWidget.detail(cut)?.hasPrefix("Down \(loadLabel(5, whole: true)) since") == true)
-    }
-
-    @MainActor
     @Test("a program says what is left this week, and counts every workout once it is done")
     func program() {
         var program = HomeData.Program(name: "Upper Lower", week: 3, weeks: 8)

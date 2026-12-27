@@ -80,17 +80,25 @@ extension NewProgramSheet {
             guard await finder.change(to: program, athlete: athletes.first) else { return }
             await draftReady()
             // Back may have been tapped while it was fitted.
-            if path.last == .readyLibrary {
+            if path.last == .readyLibrary, path.contains(.ready) {
                 path.removeLast()
-            } else if start == .readyMade, path.isEmpty || path == [.experience(.program(program.id))] {
+            } else if path.last == .readyLibrary || path.last == .experience(.program(program.id))
+                || (start == .readyMade && path.isEmpty)
+            {
                 path.append(.ready)
             }
         }
     }
 
-    /// See other programs: the shelves, which are the first page when the sheet opened on them.
+    /// See other programs: back to the shelves when they led here, else on to them.
     func showOthers() {
-        if start == .readyMade { path.removeAll() } else { path.append(.readyLibrary) }
+        if start == .readyMade {
+            path.removeAll()
+        } else if let shelves = path.firstIndex(of: .readyLibrary) {
+            path.removeSubrange((shelves + 1)...)
+        } else {
+            path.append(.readyLibrary)
+        }
     }
 
     /// Muscles to bring up fit the program again; a new length only moves the deload.

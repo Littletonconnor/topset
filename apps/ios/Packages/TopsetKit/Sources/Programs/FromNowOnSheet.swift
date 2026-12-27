@@ -30,7 +30,7 @@ public struct FromNowOnSheet: View {
                 dayName: plan.dayName,
                 changeNote: String(
                     localized:
-                        "Saves \(plan.fromNowOnInline) as a new version you can undo. Today's sets stay as they are.")
+                        "Changes \(plan.fromNowOnInline). You can undo it. Today's sets stay as they are.")
             ) { updated in
                 let book = ProgramBook(context: context)
                 if let entry = book.saveFromNowOn([ProgramBook.update(updated)], plan: plan) { onSaved(entry) }

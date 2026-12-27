@@ -5,13 +5,11 @@ import SwiftData
 import SwiftUI
 import UIKit
 
-/// Your AI on Home: set up the daily check-in in the lifter's own AI app, what
-/// it looks for, and the topics they silenced. Topset never runs a model: the
-/// AI's app runs the check-in each morning, Topset says what's due from the
-/// switches here, and the AI posts only when something is.
+/// Your AI on Home: set up the daily check-in in the lifter's own AI app, and
+/// the topics they silenced. Topset never runs a model: the AI's app runs the
+/// check-in each morning, Topset says what's due, and the AI posts only when
+/// something is. The one switch is on that AI's page, Post findings to Today.
 struct AIOnHomeScreen: View {
-    let cadences: [HomeLayoutRecord.Cadence]
-    let onSet: (HomeLayoutRecord.Cadence, Bool) -> Void
     /// Closes the sheet and opens Connect your AI.
     let onConnect: () -> Void
 
@@ -35,8 +33,7 @@ struct AIOnHomeScreen: View {
                 } else {
                     connectSection
                 }
-                cadenceSection(who: choice.selected?.name ?? String(localized: "your AI"))
-                blocksSection
+                if !blocks.isEmpty { blocksSection }
             }
             .navigationTitle("Your AI on Today")
             .navigationBarTitleDisplayMode(.inline)
@@ -113,21 +110,6 @@ struct AIOnHomeScreen: View {
                 String(localized: "It runs each morning in your AI."))
         } header: {
             intro(String(localized: "Your AI checks Topset each morning and posts here when something's new."))
-        }
-    }
-
-    private func cadenceSection(who: String) -> some View {
-        Section {
-            ForEach(HomeLayoutRecord.Cadence.allCases, id: \.self) { cadence in
-                Toggle(isOn: Binding(get: { cadences.contains(cadence) }, set: { onSet(cadence, $0) })) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: cadence.title)
-                        Text(verbatim: cadence.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                }
-            }
-        } header: {
-            SectionLabel("What \(who) looks at")
         }
     }
 

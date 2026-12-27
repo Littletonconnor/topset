@@ -6,7 +6,7 @@ extension GuideScript {
     /// Where the swap page stands.
     enum Swap: Equatable {
         case waiting
-        case choosing(fromNowOn: Bool)
+        case choosing
         case swapped(Start, fromNowOn: Bool)
     }
 
@@ -30,17 +30,11 @@ extension GuideScript {
                 String(
                     localized: "Tap ⋯ beside the name, then Swap. Everything you can do with a lift is in there.")
             )
-        case .choosing(let fromNowOn):
-            return fromNowOn
-                ? (
-                    String(localized: "This changes your plan"),
-                    String(
-                        localized: "Your program uses the new lift from today. Today only swaps it just this once.")
-                )
-                : (
-                    String(localized: "Pick one that's free"),
-                    String(localized: "These train the same muscles. Your sets and reps stay as planned.")
-                )
+        case .choosing:
+            return (
+                String(localized: "Pick one that's free"),
+                String(localized: "These train the same muscles. Then say if it's just today or from now on.")
+            )
         case .swapped(let start, let fromNowOn):
             let after =
                 fromNowOn

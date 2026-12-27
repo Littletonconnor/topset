@@ -101,16 +101,15 @@ extension HomeHighlightTests {
         var month = data(trend: [], recordAgo: nil)
         month.months = [MonthDays(back: 0, now: now, trainedOn: [])]
         month.monthsBefore = [12, 13, 14]
-        let asked = try #require(HomeHighlight.monthChallenge(month, size: .challenging))
+        let asked = try #require(HomeHighlight.monthChallenge(month))
         #expect(asked.label.hasSuffix(" challenge"))
         #expect(asked.figure == .init("0", "of 14 days"))
         #expect(asked.detail == "14 to go")
         #expect(asked.route == .calendar)
         #expect(HomeHighlight.reachedDetail(done: 9, target: 8) == "Done, 1 past your goal")
         #expect(HomeHighlight.reachedDetail(done: 8, target: 8) == "Done, right on your goal")
-        #expect(HomeHighlight.monthChallenge(month, size: .stretch)?.figure == .init("0", "of 16 days"))
         month.monthsBefore = []
-        #expect(HomeHighlight.monthChallenge(month, size: .challenging) == nil)
+        #expect(HomeHighlight.monthChallenge(month) == nil)
     }
 
     @Test("a recap waits until it is opened, then the next one takes its place")

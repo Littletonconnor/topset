@@ -13,7 +13,7 @@ extension GuideTopic {
                 picture: .rows([
                     GuideRow(lead: .symbol("wand.and.stars"), title: "Find my program"),
                     GuideRow(lead: .symbol("square.and.pencil"), title: "Build it yourself"),
-                    GuideRow(lead: .symbol("doc.on.doc"), title: "Copy a program"),
+                    GuideRow(lead: .symbol("sparkles"), title: "Ask your AI"),
                 ])),
             GuideTopic(
                 id: "weights", symbol: "chart.line.uptrend.xyaxis", lift: "barbell-bench-press",
@@ -31,13 +31,13 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "change-day", symbol: "calendar", lift: "barbell-row", title: "Change one day",
-                text: "Edit a day for this week only, or for every week.",
+                text: "Swap a lift or change its sets, then say if it lasts this week or from now on.",
                 place: "Train › the day",
                 picture: .rows([
                     GuideRow(
                         lead: .lift("barbell-bench-press"), title: "Bench Press", detail: "3 × 8–10"),
-                    GuideRow(lead: .symbol("calendar"), title: "This week only"),
-                    GuideRow(lead: .symbol("repeat"), title: "Every week"),
+                    GuideRow(lead: .symbol("calendar"), title: "Just this week"),
+                    GuideRow(lead: .symbol("repeat"), title: "From now on"),
                 ])),
             GuideTopic(
                 id: "missed-day", symbol: "calendar.badge.clock", lift: "back-squat", title: "Missed a day",

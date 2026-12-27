@@ -7,9 +7,11 @@ import Training
 
 /// How far to my target? One goal: what is left as the number, how far it
 /// has come since it was set, and the plates still to go on. Gold once reached.
+/// A tap opens where the goal is set: the program's goals, or Body.
 struct GoalWidget: View {
     let goal: GoalProgress?
-    let onAdd: () -> Void
+    let hasProgram: Bool
+    let onRoute: (HomeRoute) -> Void
 
     var body: some View {
         PictureCard(height: 164, aside: 178) {
@@ -17,15 +19,28 @@ struct GoalWidget: View {
                 PictureWords(Self.label(goal), Self.figures(goal), detail: Self.detail(goal), isNews: goal.reached)
             } else {
                 PictureAsk(
-                    String(localized: "Pick a lift and a weight to chase"), button: String(localized: "Set a goal"),
-                    action: onAdd)
+                    hasProgram
+                        ? String(localized: "Pick a set to reach on each main lift")
+                        : String(localized: "Choose which way your weight should go"),
+                    button: String(localized: "Set a goal"), action: { onRoute(hasProgram ? .goals : .body) })
             }
         } picture: {
             GoalPicture(goal: goal)
         }
+        .contentShape(.rect)
+        .onTapGesture { if let goal { onRoute(Self.route(goal)) } }
     }
 
-    /// "Goal · Deadlift 315 lb", and "Goal reached" on gold.
+    /// Where the goal can be changed; a max of the lifter's own opens its lift.
+    static func route(_ goal: GoalProgress) -> HomeRoute {
+        switch goal.source {
+        case .program: .goals
+        case .weight: .body
+        case .own: goal.exerciseID.map { .exercise(id: $0) } ?? .body
+        }
+    }
+
+    /// "Goal · Deadlift 315 lb × 5", and "Goal reached" on gold.
     static func label(_ goal: GoalProgress) -> String {
         if goal.reached { return String(localized: "Goal reached") }
         return goal.currentLb == nil
@@ -35,8 +50,9 @@ struct GoalWidget: View {
     /// "19 lb to go"; the target itself once reached, or before there is a number to compare.
     static func figures(_ goal: GoalProgress) -> [PictureWords.Figure] {
         let unit = WeightUnit.current.symbol
-        guard !goal.reached, let left = toGo(goal) else {
-            return [.init(loadText(goal.targetLb, whole: true), unit)]
+        guard !goal.reached, let left = toGo(goal), WeightUnit.current.fromPounds(left).rounded() >= 1 else {
+            let reps = goal.reps.map { " × \($0)" } ?? ""
+            return [.init(loadText(goal.targetLb, whole: true), unit + reps)]
         }
         return [.init(loadText(left, whole: true), String(localized: "\(unit) to go"))]
     }
@@ -54,9 +70,9 @@ struct GoalWidget: View {
             ? String(localized: "Up \(amount) since \(day)") : String(localized: "Down \(amount) since \(day)")
     }
 
-    /// "Deadlift 315 lb", in the lifter's unit.
+    /// "Deadlift 315 lb × 5", in the lifter's unit.
     static func title(_ goal: GoalProgress) -> String {
-        "\(goal.name) \(loadLabel(goal.targetLb, whole: true))"
+        "\(goal.name) \(loadLabel(goal.targetLb, whole: true))" + (goal.reps.map { " × \($0)" } ?? "")
     }
 
     /// "19 lb to go"; before there is a number, what to log first.

@@ -6,7 +6,7 @@ import Store
 enum ProgressItem: Identifiable {
     case finding(HomeInsight, InsightRecord)
     case news(HomeHighlight)
-    case chart(BuiltInWidget)
+    case chart(WidgetType)
 
     /// Cards on Today; the rest are behind See all.
     static let shown = 3
@@ -15,8 +15,7 @@ enum ProgressItem: Identifiable {
         switch self {
         case .finding(let insight, _): insight.id
         case .news(let news): news.id
-        case .chart(let widget):
-            (["pinned", widget.type.rawValue] + [widget.goalID?.rawValue].compactMap(\.self)).joined(separator: "-")
+        case .chart(let type): "pinned-\(type.rawValue)"
         }
     }
 
@@ -31,7 +30,7 @@ enum ProgressItem: Identifiable {
             said.insert(.consistency)
         }
         let charts = pinned.filter { item in
-            if case .chart(let widget) = item { return !said.contains(widget.type) }
+            if case .chart(let type) = item { return !said.contains(type) }
             return true
         }
         let noticed = news.map(Self.news)
@@ -47,18 +46,12 @@ enum ProgressItem: Identifiable {
         Self.findings(findings) + news.map(Self.news)
     }
 
-    /// The pinned charts, in the lifter's order, less the ones Today already draws: the week strip is the week
-    /// and the calendar.
+    /// What the lifter pinned, in their order; a finding they cleared leaves its place.
     static func pinned(_ items: [HomeItemRecord], insights: [String: HomeInsight]) -> [ProgressItem] {
-        func charts(_ widgets: [BuiltInWidget]) -> [ProgressItem] {
-            widgets.filter { ![.strength, .week, .calendar].contains($0.type) }.map(ProgressItem.chart)
-        }
-        return items.flatMap { item -> [ProgressItem] in
+        items.flatMap { item -> [ProgressItem] in
             switch item {
-            case .widget(_, _, let widget): charts([widget])
-            case .stack(_, _, let widgets): charts(widgets)
-            case .insight(_, _, let id): findings([insights[id.rawValue]].compactMap(\.self))
-            case .aiStack: []
+            case .widget(_, let type): [.chart(type)]
+            case .insight(_, let id): findings([insights[id.rawValue]].compactMap(\.self))
             }
         }
     }

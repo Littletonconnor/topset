@@ -51,7 +51,6 @@ struct HomeDataTests {
         // Each group aims for the floor of the band the lifter's AI reads.
         #expect(data.volume.first { $0.group == "Chest" }?.target == 10)
         #expect(data.volume.first { $0.group == "Shoulders" }?.target == 16)
-        #expect(data.sessionsThisWeek == 1)
     }
 
     @Test("Consistency counts days trained this month, two workouts on one day once")
@@ -62,22 +61,6 @@ struct HomeDataTests {
         #expect(data.months.count == 3)
         // Both started an hour ago, so on the same day, whichever month that is.
         #expect(data.months.map(\.trained).reduce(0, +) == 1)
-    }
-
-    @Test("week labels are formatted once per load, this week first")
-    func weekRanges() async {
-        let data = await HomeData.load(from: container, now: now)
-        #expect(data.weekRanges.count == 12)
-        #expect(data.weekRanges.first == DayRange.week(containing: now))
-        #expect(data.weekRanges.allSatisfy { $0.contains("–") })
-    }
-
-    @Test("a week label names one month, or both when the week crosses into the next")
-    func weekRangeAcrossMonths() throws {
-        let mid = try #require(Calendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 12)))
-        let across = try #require(Calendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 12)))
-        #expect(DayRange.week(containing: mid) == "Dec 7–13")
-        #expect(DayRange.week(containing: across) == "Nov 30–Dec 6")
     }
 
     @Test("Strength shows each lift's estimated max and its change over the window")
@@ -108,7 +91,7 @@ struct HomeDataTests {
         let board = HomeBoard(context: container.mainContext)
         _ = board.addGoal(.init(kind: "bodyweight", exerciseID: nil, loadLb: 185), at: now)
         let data = await HomeData.load(from: container, now: now)
-        let goal = try #require(data.goals.first)
+        let goal = try #require(data.goal)
         #expect(goal.currentLb == nil)
         #expect(goal.targetLb == 185)
         #expect(!goal.reached)

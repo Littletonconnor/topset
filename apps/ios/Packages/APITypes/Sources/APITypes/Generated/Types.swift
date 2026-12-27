@@ -173,7 +173,7 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/feedback/{id}`.
     /// - Remark: Generated from `#/paths//v1/feedback/{id}/put(putFeedback)`.
     func putFeedback(_ input: Operations.PutFeedback.Input) async throws -> Operations.PutFeedback.Output
-    /// The lifter's Home layout and AI cadences.
+    /// The lifter's Home layout.
     ///
     /// - Remark: HTTP `GET /v1/home/layout`.
     /// - Remark: Generated from `#/paths//v1/home/layout/get(getHomeLayout)`.
@@ -833,7 +833,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// The lifter's Home layout and AI cadences.
+    /// The lifter's Home layout.
     ///
     /// - Remark: HTTP `GET /v1/home/layout`.
     /// - Remark: Generated from `#/paths//v1/home/layout/get(getHomeLayout)`.
@@ -10784,7 +10784,7 @@ package enum Operations {
             }
         }
     }
-    /// The lifter's Home layout and AI cadences.
+    /// The lifter's Home layout.
     ///
     /// - Remark: HTTP `GET /v1/home/layout`.
     /// - Remark: Generated from `#/paths//v1/home/layout/get(getHomeLayout)`.

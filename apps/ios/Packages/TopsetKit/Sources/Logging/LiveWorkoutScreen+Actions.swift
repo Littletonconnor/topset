@@ -180,8 +180,8 @@ extension LiveWorkoutScreen {
         case .history(let exercise):
             LiftHistorySheet(exercise: exercise, links: links)
         case .swap(let exercise):
-            SwapSheet(exercise: exercise, plan: exercise.slotKey == nil ? nil : plan) { choice, fromNowOn in
-                swap(exercise, to: choice, fromNowOn: fromNowOn)
+            SwapSheet(exercise: exercise, plan: exercise.slotKey == nil ? nil : plan) { choice, howLong in
+                swap(exercise, to: choice, for: howLong)
             }
             .practiceSpot(.swapSheet)
             .guideCardInSheet()

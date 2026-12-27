@@ -7,17 +7,18 @@ import Training
 /// Sets…, from a lift's ⋯ menu: how today's sets are done and what comes
 /// with them. Style first (straight, top set and back-offs, rest-pause,
 /// myo-reps, drop set) with the picked style's settings under it; then the
-/// lift's warm-up, added weight on a bodyweight lift and superset; then Keep
-/// in program, off by default, so a change is today's alone unless the
-/// lifter keeps it.
+/// lift's warm-up, added weight on a bodyweight lift, superset, and its sets,
+/// reps and weight in the program. A new style asks whether it is for today
+/// or from now on.
 struct SetsSheet: View {
     struct Actions {
         let warmUp: () -> Void
         /// Add weight (true) or Bodyweight only (false), on a bodyweight lift.
         let addsWeight: (Bool) -> Void
         let superset: () -> Void
-        /// Done: the style, and whether the program keeps it from now on.
-        let done: (_ choice: Choice, _ keep: Bool) -> Void
+        /// Opens the lift's sets, reps and weight in the program.
+        let editInProgram: () -> Void
+        let done: (Choice, HowLong) -> Void
     }
 
     let exercise: WorkoutExercise
@@ -36,7 +37,7 @@ struct SetsSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var choice: Choice
-    @State private var keep = false
+    @State private var asksHowLong = false
 
     init(
         exercise: WorkoutExercise, gym: GymInput, takesStyle: Bool, warmsUp: Bool, loadMode: LoadMode?,
@@ -61,13 +62,6 @@ struct SetsSheet: View {
                 styleSection
                 settingsSection
                 liftSection
-                if inProgram, takesStyle {
-                    Section {
-                        Toggle("Keep in program", isOn: $keep)
-                    } footer: {
-                        Text(keep ? "Every time this day comes up." : "Today only.")
-                    }
-                }
             }
             .scrollContentBackground(.hidden)
             .background(Palette.bg)
@@ -79,14 +73,19 @@ struct SetsSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
-                        actions.done(choice, keep)
-                        dismiss()
+                        if inProgram, choice != Choice(exercise) { asksHowLong = true } else { finish(.once) }
                     }
+                    .asksHowLong(isPresented: $asksHowLong, in: .workout) { finish($0) }
                 }
             }
         }
         .presentationDetents([.large])
         .interactiveDismissDisabled(choice != Choice(exercise))
+    }
+
+    private func finish(_ howLong: HowLong) {
+        actions.done(choice, howLong)
+        dismiss()
     }
 
     @ViewBuilder
@@ -154,6 +153,9 @@ struct SetsSheet: View {
                 Button("Edit superset", systemImage: "link", action: actions.superset)
             } else if canSuperset {
                 Button("Superset with…", systemImage: "link", action: actions.superset)
+            }
+            if inProgram {
+                Button("Edit in program", systemImage: "square.and.pencil", action: actions.editInProgram)
             }
         }
     }

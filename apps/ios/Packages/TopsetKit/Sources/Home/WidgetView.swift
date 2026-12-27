@@ -2,25 +2,19 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// Draws one built-in widget at its size from Home's data.
+/// Draws one pinned chart from Home's data.
 struct WidgetView: View {
-    let widget: BuiltInWidget
-    let size: WidgetSize
+    let type: WidgetType
     let data: HomeData
     let onRoute: (HomeRoute) -> Void
-    let onSetGoal: () -> Void
 
     var body: some View {
-        switch widget.type {
-        // Retired: each lift's page in History charts its est. max. Home drops it on load.
-        case .strength: EmptyView()
-        case .week: WeekWidget(data: data, size: sizeClass).onTapGesture { onRoute(.programs) }
-        case .calendar: CalendarWidget(data: data, size: sizeClass) { onRoute(.calendar) }
+        switch type {
         case .records:
             RecordsWidget(data: data)
                 .onTapGesture { if let id = data.latestRecord?.exerciseID { onRoute(.exercise(id: id)) } }
                 .zoomSource(data.latestRecord.flatMap { HomeRoute.exercise(id: $0.exerciseID).zoomID })
-        case .volume: VolumeWidget(data: data, size: sizeClass)
+        case .volume: VolumeWidget(data: data)
         case .program:
             ProgramWidget(data: data) { onRoute(.newProgram(.forMe)) }.onTapGesture { onRoute(.programs) }
         case .consistency: ConsistencyWidget(data: data).onTapGesture { onRoute(.calendar) }
@@ -28,22 +22,8 @@ struct WidgetView: View {
         case .bodyweight:
             BodyweightWidget(data: data) { onRoute(.body) }.onTapGesture { onRoute(.body) }
                 .zoomSource(HomeRoute.body.zoomID)
-        case .goal:
-            GoalWidget(
-                goal: data.goals.first { $0.id == widget.goalID?.rawValue } ?? data.goals.first, onAdd: onSetGoal)
+        case .goal: GoalWidget(goal: data.goal, hasProgram: data.program != nil, onRoute: onRoute)
         case .wilks: WilksWidget(data: data, onRoute: onRoute)
-        }
-    }
-
-    private var sizeClass: WidgetSizeClass { WidgetSizeClass(size) }
-}
-
-extension WidgetSizeClass {
-    init(_ size: WidgetSize) {
-        switch size {
-        case .small: self = .small
-        case .medium: self = .medium
-        case .large: self = .large
         }
     }
 }
@@ -52,9 +32,6 @@ extension WidgetType {
     /// The widget's name: on its card, in Edit Pinned and in menus, the same everywhere.
     var title: String {
         switch self {
-        case .strength: String(localized: "Est. max")
-        case .week: String(localized: "Week")
-        case .calendar: String(localized: "Calendar")
         case .records: String(localized: "Records")
         case .volume: String(localized: "Sets per muscle")
         case .program: String(localized: "Program")
@@ -69,9 +46,6 @@ extension WidgetType {
     /// The one question it answers, under its name in the gallery.
     var question: String {
         switch self {
-        case .strength: String(localized: "Am I getting stronger?")
-        case .week: String(localized: "Am I training enough?")
-        case .calendar: String(localized: "When did I lift?")
         case .records: String(localized: "What did I beat?")
         case .volume: String(localized: "Is each muscle getting enough?")
         case .program: String(localized: "How far through am I?")
@@ -85,8 +59,6 @@ extension WidgetType {
 
     var systemImage: String {
         switch self {
-        case .strength: "chart.line.uptrend.xyaxis"
-        case .week, .calendar: "calendar"
         case .records: "star.fill"
         case .volume: "chart.bar.fill"
         case .program: "list.bullet.rectangle"

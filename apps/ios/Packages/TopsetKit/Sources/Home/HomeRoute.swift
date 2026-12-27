@@ -34,12 +34,14 @@ public enum HomeRoute: Equatable, Sendable {
     case report(id: String)
     /// The History tab: every lift.
     case history
-    /// History's calendar on this month, from the week, your month's challenge and the Calendar and Consistency widgets.
+    /// History's calendar on this month, from the week, your month's challenge and the Days trained card.
     case calendar
     /// Track a run, a class or any other cardio.
     case trackRun
     /// Body weight, measurements and photos, from the Bodyweight widget.
     case body
+    /// The running program's goals.
+    case goals
     /// Which way body weight should go.
     case weight
     /// A lift that hurt, on its way back.

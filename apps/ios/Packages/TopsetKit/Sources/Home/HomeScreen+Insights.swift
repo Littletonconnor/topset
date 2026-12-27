@@ -3,6 +3,7 @@ import DesignSystem
 import Foundation
 import Store
 import SwiftUI
+import Training
 
 /// What the lifter's taps on an AI's insight do. Each writes to the phone at
 /// once; the server hears it through the outbox and holds every AI to it.
@@ -37,9 +38,21 @@ extension HomeScreen {
         case "open_exercise": if let id = action.exerciseID { onRoute(.exercise(id: id)) }
         case "read_report": if let id = action.reportID { onRoute(.report(id: id)) }
         case "open_history": onRoute(.history)
-        case "track_goal": if let goal = action.goal { board.addGoal(goal) }
+        case "track_goal": if let goal = action.goal { track(goal) }
         default: ask(about: insight)
         }
+    }
+
+    /// A lift's goal joins the running program's, where the lifter can change it; any other is kept as it is.
+    private func track(_ goal: LifterGoalRecord.Target) {
+        guard let program = activeProgram, let plan = program.current?.plan, let id = goal.exerciseID,
+            CheckInBuilder.mainLifts(plan).contains(where: { $0.id == id })
+        else {
+            board.addGoal(goal)
+            return
+        }
+        ProgramBook(context: context).setGoal(
+            GoalSet(loadLb: goal.loadLb, reps: goal.reps ?? 1), exerciseID: id, for: program)
     }
 
     /// The connection that wrote the finding, while it's still connected.
@@ -66,7 +79,7 @@ extension HomeScreen {
         board.setPinned(insight, pinned)
         guard let id = InsightID(rawValue: insight.id) else { return }
         if pinned {
-            edit(items + [.insight(id: "pin-\(insight.id)", size: .medium, insightID: id)])
+            edit(items + [.insight(id: "pin-\(insight.id)", insightID: id)])
         } else {
             unpinFromLayout(insight)
         }
@@ -99,7 +112,7 @@ extension HomeScreen {
 
     func unpinFromLayout(_ insight: HomeInsight) {
         let kept = items.filter { item in
-            if case .insight(_, _, let id) = item { return id.rawValue != insight.id }
+            if case .insight(_, let id) = item { return id.rawValue != insight.id }
             return true
         }
         if kept != items { edit(kept) }
@@ -110,26 +123,11 @@ extension HomeScreen {
         switch sheet {
         case .editPinned:
             EditPinnedSheet(data: data, items: items, insights: pinned) { next in edit(next) }
-        case .goal:
-            GoalSheet(lifts: data.lifts.values.sorted { $0.name < $1.name }) { target in
-                let goal = board.addGoal(target)
-                guard let id = LifterGoalID(rawValue: goal.id) else { return }
-                let present = items.contains { HomeStarter.widgetTypes($0).contains(.goal) }
-                if !present {
-                    edit(
-                        items + [
-                            .widget(id: "goal-\(ULID.make())", size: .small, widget: .init(type: .goal, goalID: id))
-                        ])
-                }
-            }
         case .aiSettings:
-            AIOnHomeScreen(
-                cadences: layouts.first?.cadences ?? HomeLayoutRecord.Cadence.defaults,
-                onSet: { cadence, on in board.set(cadence, on: on) },
-                onConnect: {
-                    self.sheet = nil
-                    onRoute(.connectAI)
-                })
+            AIOnHomeScreen {
+                self.sheet = nil
+                onRoute(.connectAI)
+            }
         case .missed(let missed):
             MissedDaySheet(missed: missed) { fix(missed, $0) }
         case .legs(let legs):

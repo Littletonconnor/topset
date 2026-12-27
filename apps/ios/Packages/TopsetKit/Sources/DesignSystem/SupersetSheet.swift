@@ -3,8 +3,8 @@ import SwiftUI
 /// Superset with… and Edit superset, one sheet for the live workout and the
 /// program day editor: the lifts in the order they're done (drag to reorder,
 /// the letters follow), lifts on their own to add (three or more makes a
-/// giant set), the rest after each round, and, in a workout, whether the
-/// program changes too. Editing adds Ungroup. Features pass their lifts in
+/// giant set) and the rest after each round. In a workout it then asks whether
+/// the program changes too. Editing adds Ungroup. Features pass their lifts in
 /// as plain values and open their own exercise list for From all exercises.
 public struct SupersetSheet<AllExercises: View>: View {
     /// A lift as the sheet shows it: its drawing, name and plan line.
@@ -27,26 +27,28 @@ public struct SupersetSheet<AllExercises: View>: View {
         /// In the order they're done.
         public let lifts: [Lift]
         public let restSeconds: Int
-        public let fromNowOn: Bool
+        public let howLong: HowLong
     }
 
     let isEditing: Bool
     /// Lifts on their own that can join.
     let candidates: [Lift]
-    /// Every lift is in the running program, so "From now on" can save it.
+    /// Every lift is in the running program, so it can change from now on.
     let canReachProgram: Bool
     /// "1:30".
     let restText: (Int) -> String
     /// The full exercise list; it calls `add` with each lift it adds.
     let allExercises: (_ add: @escaping (Lift) -> Void) -> AllExercises
     let onDone: (Choice) -> Void
-    let onUngroup: (_ fromNowOn: Bool) -> Void
+    let onUngroup: (HowLong) -> Void
 
     private let before: [Lift]
     private let restBefore: Int
     @State private var lifts: [Lift]
     @State private var restSeconds: Int
-    @State private var fromNowOn = false
+    /// Done or Ungroup, waiting for how long it lasts.
+    @State private var asking: Ending?
+    @State private var asksHowLong = false
     @State private var pickingFromAll = false
     @Environment(\.dismiss) private var dismiss
 
@@ -56,7 +58,7 @@ public struct SupersetSheet<AllExercises: View>: View {
         lifts: [Lift], isEditing: Bool, candidates: [Lift], restSeconds: Int, canReachProgram: Bool,
         restText: @escaping (Int) -> String,
         @ViewBuilder allExercises: @escaping (_ add: @escaping (Lift) -> Void) -> AllExercises,
-        onDone: @escaping (Choice) -> Void, onUngroup: @escaping (_ fromNowOn: Bool) -> Void
+        onDone: @escaping (Choice) -> Void, onUngroup: @escaping (HowLong) -> Void
     ) {
         before = lifts
         restBefore = restSeconds
@@ -82,7 +84,6 @@ public struct SupersetSheet<AllExercises: View>: View {
                 liftsSection
                 addSection
                 restSection
-                if canReachProgram { scopeSection }
                 if isEditing { ungroupSection }
             }
             .environment(\.editMode, .constant(.active))
@@ -94,8 +95,7 @@ public struct SupersetSheet<AllExercises: View>: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(role: .confirm) {
-                        onDone(Choice(lifts: lifts, restSeconds: restSeconds, fromNowOn: fromNowOn))
-                        dismiss()
+                        end(.done)
                     }
                     .disabled(lifts.count < 2)
                 }
@@ -104,8 +104,31 @@ public struct SupersetSheet<AllExercises: View>: View {
                 allExercises { lift in lifts.append(lift) }
             }
         }
+        .asksHowLong(isPresented: $asksHowLong, in: .workout) { howLong in
+            if let asking { finish(asking, howLong) }
+        }
         .presentationDetents([.medium, .large])
         .interactiveDismissDisabled(lifts != before || restSeconds != restBefore)
+    }
+
+    private enum Ending {
+        case done, ungroup
+    }
+
+    private func end(_ ending: Ending) {
+        guard canReachProgram, ending == .ungroup || lifts != before || restSeconds != restBefore || !isEditing else {
+            return finish(ending, .once)
+        }
+        asking = ending
+        asksHowLong = true
+    }
+
+    private func finish(_ ending: Ending, _ howLong: HowLong) {
+        switch ending {
+        case .done: onDone(Choice(lifts: lifts, restSeconds: restSeconds, howLong: howLong))
+        case .ungroup: onUngroup(howLong)
+        }
+        dismiss()
     }
 
     private var liftsSection: some View {
@@ -151,24 +174,10 @@ public struct SupersetSheet<AllExercises: View>: View {
         }
     }
 
-    private var scopeSection: some View {
-        Section {
-            Picker("Change", selection: $fromNowOn) {
-                Text("Today only").tag(false)
-                Text("From now on").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-        } footer: {
-            Text(fromNowOn ? "Saves a new version of your program, with Undo." : "Your program stays the same.")
-        }
-    }
-
     private var ungroupSection: some View {
         Section {
             Button("Ungroup", role: .destructive) {
-                onUngroup(fromNowOn)
-                dismiss()
+                end(.ungroup)
             }
             .frame(maxWidth: .infinity)
         }

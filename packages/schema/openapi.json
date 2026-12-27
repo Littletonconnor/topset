@@ -2098,7 +2098,7 @@
     "/v1/home/layout": {
       "get": {
         "operationId": "getHomeLayout",
-        "summary": "The lifter's Home layout and AI cadences.",
+        "summary": "The lifter's Home layout.",
         "responses": {
           "200": {
             "description": "The layout.",

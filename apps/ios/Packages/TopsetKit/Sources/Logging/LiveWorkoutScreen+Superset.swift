@@ -29,7 +29,7 @@ extension LiveWorkoutScreen {
             },
             removeRound: { log.removeLastRound(first) },
             move: { offset in Motion.animate(.layout) { log.move(first, by: offset) } },
-            ungroup: { ungroup(first, fromNowOn: false) },
+            ungroup: { ungroup(first, for: .once) },
             remove: { removingSuperset = first }
         )
     }
@@ -68,7 +68,7 @@ extension LiveWorkoutScreen {
             onDone: { choice in
                 arrange(choice, was: editing ? lift.supersetLifts : [], ownRest: lift.supersetRestSeconds)
             },
-            onUngroup: { fromNowOn in ungroup(lift, fromNowOn: fromNowOn) }
+            onUngroup: { ungroup(lift, for: $0) }
         )
     }
 
@@ -89,7 +89,7 @@ extension LiveWorkoutScreen {
             _ = log.arrangeSuperset(chosen, restSeconds: rest)
         }
         if openHere { open = WorkoutProgress(workout).opening ?? chosen.first?.id }
-        guard choice.fromNowOn, let plan,
+        guard choice.howLong == .fromNowOn, let plan,
             let changes = supersetChanges(chosen, previous: previous, rest: rest, plan: plan),
             let entry = ProgramBook(context: context).saveFromNowOn(changes, plan: plan)
         else { return }
@@ -97,9 +97,9 @@ extension LiveWorkoutScreen {
     }
 
     /// Back to separate lifts, with Undo; from now on, the program's too.
-    func ungroup(_ lift: WorkoutExercise, fromNowOn: Bool) {
+    func ungroup(_ lift: WorkoutExercise, for howLong: HowLong) {
         let undo = Motion.animate(.layout) { log.ungroup(lift) }
-        if fromNowOn, let plan, let changes = supersetChanges([], previous: undo.lifts, rest: nil, plan: plan),
+        if howLong == .fromNowOn, let plan, let changes = supersetChanges([], previous: undo.lifts, rest: nil, plan: plan),
             let entry = ProgramBook(context: context).saveFromNowOn(changes, plan: plan)
         {
             savedFromNowOn(entry)
