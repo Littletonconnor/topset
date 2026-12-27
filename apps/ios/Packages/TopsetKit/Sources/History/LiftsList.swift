@@ -7,9 +7,9 @@ import Training
 /// Your lifts, the way History opens: whether you are stronger than two months
 /// ago, once there is enough to say; names to check after an import; a row into Cardio for someone
 /// who has some, then Recent, what you did in the two weeks
-/// up to your last workout, newest first; then All
-/// lifts, A to Z. Each row names the lift, how far it has come and its est. max (or a hold's,
-/// carry's or cardio's own best), and opens its page. A search shows one list
+/// up to your last workout, newest first; then the other
+/// lifts, A to Z. Each row names the lift, how far it has come and the weight its page
+/// leads with (or its reps, time or distance), and opens that page. A search shows one list
 /// of what matches, cardio too.
 struct LiftsList: View {
     let search: String
@@ -22,11 +22,10 @@ struct LiftsList: View {
     @Query(sort: [SortDescriptor(\ExerciseStats.lastPerformedAt, order: .reverse), SortDescriptor(\.name)])
     private var stats: [ExerciseStats]
     @Query(HistoryImporter.unchecked) private var unchecked: [ImportBatch]
-    @State private var trends: [String: LiftTrend] = [:]
     /// "Stronger than in October"; nil until two lifts go back far enough.
     @State private var strength: StrengthAnswer?
-    /// How far each lift has come, for its row; nil until they are read.
-    @State private var gains: [String: LiftGain]?
+    /// Where each lift is and how far it has come, for its row; nil until they are read.
+    @State private var standings: [String: LiftListRow.Standing]?
     /// The Cardio card's words; nil until they load.
     @State private var cardio: CardioCard.Figures?
     /// What the lifts' figures and the Cardio card were last worked out from.
@@ -77,7 +76,7 @@ struct LiftsList: View {
                             .padding(.bottom, Space.s4)
                     }
                     if !lists.all.isEmpty {
-                        if lists.titlesAll { header("All lifts") }
+                        if let title = lists.restTitle { header(title) }
                         rows(lists.all)
                     }
                 }
@@ -87,9 +86,9 @@ struct LiftsList: View {
                 let mark = PhoneMark(LocalDate.string(for: .now))
                 guard mark != liftsMark else { return }
                 let start = Calendar.current.date(byAdding: .month, value: -Self.months, to: .now) ?? .distantPast
-                trends = await LiftTrendQuery.load(since: start, from: context.container)
+                let trends = await LiftTrendQuery.load(since: start, from: context.container)
                 strength = StrengthAnswer(Array(trends.values), now: .now)
-                gains = LiftGain.all(trends, now: .now)
+                standings = await LiftListRow.Standing.all(trends, now: .now)
                 if !Task.isCancelled { liftsMark = mark }
             }
             .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {
@@ -115,9 +114,7 @@ struct LiftsList: View {
             ForEach(Array(lifts.enumerated()), id: \.element.exerciseID) { index, stat in
                 if index > 0 { Divider().overlay(Palette.separator).padding(.leading, 68) }
                 NavigationLink(value: ExerciseScreen.Route(stat.exerciseID)) {
-                    LiftListRow(
-                        stat: stat, trend: trends[stat.exerciseID], gain: gains?[stat.exerciseID],
-                        isRead: gains != nil)
+                    LiftListRow(stat: stat, standing: standings?[stat.exerciseID], isRead: standings != nil)
                 }
                 .buttonStyle(.plain)
             }
@@ -131,17 +128,17 @@ struct LiftsList: View {
         let ids: [String]
     }
 
-    /// Recent and All lifts.
+    /// Recent and the rest, each lift in one of them.
     struct Lists: Equatable {
         /// Lifts done in the two weeks up to the latest, newest first; none
         /// while searching, or when that is every lift.
         let recent: [ExerciseStats]
-        /// Every lift A to Z, or everything a search matches.
+        /// The lifts not in Recent, A to Z, or everything a search matches.
         let all: [ExerciseStats]
         /// Whether any cardio is logged, which puts its card above the lifts.
         var hasCardio = false
-        /// "All lifts" needs its title only under another list.
-        var titlesAll: Bool { hasCardio || !recent.isEmpty }
+        /// The rest needs a title only under something else.
+        var restTitle: LocalizedStringKey? { recent.isEmpty ? (hasCardio ? "All lifts" : nil) : "Other lifts" }
 
         static func == (lhs: Lists, rhs: Lists) -> Bool {
             lhs.recent.map(\.exerciseID) == rhs.recent.map(\.exerciseID)
@@ -165,7 +162,8 @@ struct LiftsList: View {
         let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
         // Every lift is recent: one list says it once.
         let recent = ids.count == stats.count ? [] : stats.filter { ids.contains($0.exerciseID) }
-        return Lists(recent: recent, all: stats.sorted(by: byName), hasCardio: stats.count < logged)
+        let rest = recent.isEmpty ? stats : stats.filter { !ids.contains($0.exerciseID) }
+        return Lists(recent: recent, all: rest.sorted(by: byName), hasCardio: stats.count < logged)
     }
 
     /// The lifts done within `recentDays` of the latest one, so a lifter back

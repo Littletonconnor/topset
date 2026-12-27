@@ -7,7 +7,7 @@ import SwiftUI
 /// done and there is something to save: what it saves, what it reads and why,
 /// so the system sheet's switches make sense. Its one button always leads to
 /// iOS's sheet, where the lifter turns off anything they don't want. It is
-/// shown once; Health can be connected later from You › Apple Health.
+/// shown once; Health can be connected later from You › Health and wearables.
 public struct HealthPrimerScreen: View {
     private let athlete: Athlete
     private let request: @MainActor @Sendable () async -> Void
@@ -47,7 +47,7 @@ public struct HealthPrimerScreen: View {
                     "Body", detail: "Body weight, waist and body fat, for pull-ups and your Body page",
                     systemImage: "scalemass")
                 PrimerRow(
-                    "Resting heart rate", detail: "Latest reading, in You › Apple Health", systemImage: "heart")
+                    "Resting heart rate", detail: "Latest reading, in You › Health and wearables", systemImage: "heart")
                 PrimerRow("HRV", detail: "Against your usual, in Your progress", systemImage: "waveform.path.ecg")
                 PrimerRow("Sleep", detail: "Against your usual, on Today", systemImage: "bed.double")
             } header: {

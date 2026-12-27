@@ -87,10 +87,10 @@ public struct RecapScreen: View {
                 Text(verbatim: versus).font(.topsetBody).foregroundStyle(Palette.ink)
             }
             Text(verbatim: RecapText.figures(recap)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            RecapBars(bars: RecapText.bars(recap), height: 64)
+            RecapStacks(stacks: RecapText.stacks(recap), height: 72)
                 .padding(.top, Space.s4)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: RecapText.barsSpoken(recap)))
+                .accessibilityLabel(Text(verbatim: RecapText.stacksSpoken(recap)))
         }
     }
 
@@ -102,20 +102,14 @@ public struct RecapScreen: View {
                     if index > 0 { Divider().padding(.leading, 68) }
                     HStack(spacing: Space.s3) {
                         ExerciseIcon(lift.exerciseID, size: 36)
-                        SideBySide {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: lift.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
-                                Text(verbatim: RecapText.moved(lift))
-                                    .font(.topsetFootnote)
-                                    .monospacedDigit()
-                                    .foregroundStyle(Palette.ink2)
-                            }
-                        } trailing: {
-                            Text(verbatim: "+\(lift.percent)%")
-                                .font(.topsetHeadline)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: lift.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
+                            Text(verbatim: RecapText.moved(lift))
+                                .font(.topsetFootnote)
                                 .monospacedDigit()
-                                .foregroundStyle(Palette.statusUp)
+                                .foregroundStyle(Palette.ink2)
                         }
+                        Spacer(minLength: 0)
                     }
                     .padding(.horizontal, Space.s4)
                     .padding(.vertical, Space.s2)

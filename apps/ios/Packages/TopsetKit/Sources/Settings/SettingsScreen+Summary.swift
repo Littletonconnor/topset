@@ -72,7 +72,7 @@ extension SettingsScreen {
         return ([unit] + (gym.isEmpty ? [] : [gym])).joined(separator: " · ")
     }
 
-    /// "Double progression · RPE on working sets", or "reps left on working sets" in a lifter's first year.
+    /// "Add reps, then weight · RPE on working sets", or "reps left on working sets" in a lifter's first year.
     static func trainingSummary(_ preferences: Preferences?, effort: EffortScale = .current) -> String {
         let progression = (preferences?.progression ?? .double).title
         let asked = effort == .rpe ? "RPE" : "reps left"

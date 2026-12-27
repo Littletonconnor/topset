@@ -15,7 +15,7 @@ struct FriendRecordTests {
             "local_date":"2026-12-18","minutes":52,"lifts":[{"exercise_id":"back-squat","top_set":null,
             "new_best":true}],"cheered_by":[{"athlete_id":"ath_1","display_name":"Ana"}],"cheered":true}],
             "strength":[{"exercise_id":"back-squat","rows":[{"athlete_id":"ath_2","display_name":"Ben",
-            "me":false,"level":"intermediate","gain_pct":6.5}]}]}
+            "me":false,"level":"intermediate","gain_pct":6.5,"gain_lb":14.5}]}]}
             """
         let tab = try WireFormat.decoder().decode(FriendsTabRecord.self, from: Data(json.utf8))
         #expect(tab.people.map(\.displayName) == ["Ana", "Ben"])
@@ -24,6 +24,7 @@ struct FriendRecordTests {
         #expect(tab.people[1].friendsSince != nil)
         #expect(tab.latest.first?.lifts.first?.newBest == true)
         #expect(tab.strength.first?.rows.first?.gainPct == 6.5)
+        #expect(tab.strength.first?.rows.first?.gainLb == 14.5)
         let again = try WireFormat.decoder().decode(
             FriendsTabRecord.self, from: try WireFormat.encoder().encode(tab))
         #expect(again == tab)

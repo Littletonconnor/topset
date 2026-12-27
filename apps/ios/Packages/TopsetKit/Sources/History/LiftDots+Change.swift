@@ -38,14 +38,19 @@ nonisolated extension LiftDots {
         guard abs(moved) >= 0.01 else { return .note(String(localized: "Same \(since)")) }
         let size = text(abs(moved), measure)
         guard beats(first.value, now, measure) else { return .better(size, since: since) }
-        return switch measure {
-        case .help: .note(String(localized: "\(size) more \(since)"))
-        case .hold, .far: .note(String(localized: "\(size) shorter \(since)"))
-        case .weight, .added, .reps, .gain: .note(String(localized: "\(size) lower \(since)"))
+        return .note(short(size, since: since, measure))
+    }
+
+    /// "8 lb lower since Oct 28", in the words for what the number is.
+    static func short(_ size: String, since: String, _ measure: Measure) -> String {
+        switch measure {
+        case .help: String(localized: "\(size) more \(since)")
+        case .hold, .far: String(localized: "\(size) shorter \(since)")
+        case .weight, .added, .reps, .gain: String(localized: "\(size) lower \(since)")
         }
     }
 
-    private static func beats(_ value: Double, _ now: Double, _ measure: Measure) -> Bool {
+    static func beats(_ value: Double, _ now: Double, _ measure: Measure) -> Bool {
         measure.lessIsBetter ? value < now : value > now
     }
 

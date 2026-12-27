@@ -134,10 +134,10 @@ public enum PlanText {
         first >= last ? "Week \(last)" : "Weeks \(first)–\(last)"
     }
 
-    /// "Double progression", "Fixed", "Your AI adjusts".
+    /// "Add reps, then weight", "Fixed", "Your AI adjusts".
     public static func progression(_ rule: PlanProgression) -> String {
         switch rule {
-        case .double: "Double progression"
+        case .double: "Add reps, then weight"
         case .fixed: "Fixed"
         case .ai: "Your AI adjusts"
         }

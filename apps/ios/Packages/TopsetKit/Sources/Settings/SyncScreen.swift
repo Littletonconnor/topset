@@ -150,7 +150,7 @@ struct SyncScreen: View {
     static func detail(for item: SyncItem) -> String {
         let what =
             item.state == .refused
-            ? String(localized: "the server didn’t accept it")
+            ? String(localized: "didn’t go through")
             : String(localized: "changed \(item.changedAt.formatted(date: .omitted, time: .shortened))")
         guard let kind = item.kind else { return what.prefix(1).uppercased() + what.dropFirst() }
         return "\(kind) · \(what)"

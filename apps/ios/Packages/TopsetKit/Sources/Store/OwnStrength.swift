@@ -14,6 +14,8 @@ public struct OwnStrength: Hashable, Sendable {
         public var before: LiftStrength.LevelSet?
         /// Percent stronger than 12 weeks ago.
         public var gain: Double?
+        /// The same in pounds.
+        public var gainLb: Double?
         /// The best estimated max of the last 6 months, and the set it came from; older than that, the best ever.
         public var bestE1RMLb: Double?
         public var best: WorkSet?
@@ -110,6 +112,7 @@ extension OwnStrength.Lift {
         levelSet = LiftStrength.levelSet(days, today: today)
         before = LiftStrength.levelSet(days.filter { $0.localDate < today }, today: today)
         gain = LiftStrength.gainPercent(days, today: today)
+        gainLb = LiftStrength.gainPounds(days, today: today)
         let top = exposures.max { ($0.e1rmLb ?? 0) < ($1.e1rmLb ?? 0) }
         bestE1RMLb = top?.e1rmLb
         best = top?.e1rmSet ?? exposures.last?.topSet

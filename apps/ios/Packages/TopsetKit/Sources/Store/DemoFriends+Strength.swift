@@ -20,6 +20,8 @@ extension DemoFriends {
         let people = [Self.sam, Self.riley, Self.maya, Self.jo, Self.alexandra]
         let rows = zip(people, gains).enumerated().map { place, row -> JSON in
             var json = Self.named(row.0).merging(["gain_pct": row.1]) { $1 }
+            // Jo keeps weights private.
+            if row.0.id != Self.jo.id { json["gain_lb"] = (row.1 * 2.4).rounded() }
             if levels.indices.contains(place) { json["level"] = levels[place] }
             return json
         }

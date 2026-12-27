@@ -2,7 +2,7 @@ import Foundation
 import Training
 
 /// What one of something logged is called: a run, a ride, a class, a swim,
-/// or a session of any other cardio. A lift has workouts.
+/// or a workout, for a lift and any other cardio.
 nonisolated struct SessionNoun: Hashable, Sendable {
     let one: String
     let many: String
@@ -23,9 +23,6 @@ nonisolated struct SessionNoun: Hashable, Sendable {
     static let ride = SessionNoun(
         one: String(localized: "ride"), many: String(localized: "rides"), title: String(localized: "Rides"),
         fastest: String(localized: "Fastest ride"))
-    static let session = SessionNoun(
-        one: String(localized: "session"), many: String(localized: "sessions"), title: String(localized: "Sessions"),
-        fastest: String(localized: "Fastest session"))
     static let swim = SessionNoun(
         one: String(localized: "swim"), many: String(localized: "swims"), title: String(localized: "Swims"),
         fastest: String(localized: "Fastest swim"))
@@ -44,7 +41,7 @@ nonisolated struct SessionNoun: Hashable, Sendable {
         case .run: .run
         case .walk: .walk
         case .ride: .ride
-        case .other, nil: .session
+        case .other, nil: .workout
         }
     }
 

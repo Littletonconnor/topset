@@ -7,7 +7,7 @@ import Testing
 @testable import Settings
 
 @MainActor
-@Suite("Apple Health screen")
+@Suite("Health and wearables screen")
 struct HealthScreenTests {
     @Test("readings show in their own units")
     func readingText() {

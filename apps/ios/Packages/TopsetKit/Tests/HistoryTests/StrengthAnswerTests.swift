@@ -39,7 +39,7 @@ struct StrengthAnswerTests {
                 ], now: now, calendar: calendar))
         #expect(answer.verdict == .stronger)
         #expect(answer.title == "Stronger than in October")
-        #expect(answer.detail(name: "Back Squat") == "2 of 3 lifts up, Back Squat most, +13 lb")
+        #expect(answer.detail(name: "Back Squat") == "2 of 3 lifts up, Back Squat most, +13 lb est. max")
         #expect(answer.exerciseID == "back-squat")
     }
 
@@ -65,7 +65,7 @@ struct StrengthAnswerTests {
         #expect(lighter.title == "Lighter than in October")
         #expect(
             lighter.detail(name: "Back Squat")
-                == "2 of 2 lifts down, Back Squat most, −15 lb. Steady weeks bring it back.")
+                == "2 of 2 lifts down, Back Squat most, −15 lb est. max. Steady weeks bring it back.")
         let level = try #require(
             StrengthAnswer(
                 [

@@ -60,7 +60,8 @@ struct WorkoutSummaryTextWinsTests {
         let lines = WorkoutSummaryText.wentWell(
             result([lift("Bench", .addLoad, sets: full), lift("Row", .addLoad, sets: full)]))
         #expect(lines.map(\.title) == ["Every planned set done"])
-        #expect(lines.last?.detail == "6 of 6")
+        // The sets are counted under the title already.
+        #expect(lines.last?.detail == nil)
     }
 
     @Test("a lift left out of the workout means not every planned set was done")

@@ -6,12 +6,14 @@ import { MonthAwardKind } from "@topset/schema/friendMonth.ts";
 import type { FriendsMonth, MonthAward, MonthPerson } from "@topset/schema/friendMonth.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { FriendSharing } from "@topset/schema/friends.ts";
+import { CatalogExerciseID } from "@topset/schema/ids.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import type { Caller, Deps } from "./caller.ts";
 import type { Lifter } from "./friendFigures.ts";
 import { loadLifters } from "./friendLoad.ts";
 import { plannedIn } from "./friendPlan.ts";
+import { showsLoad } from "./friendLifts.ts";
 import { friendIdsOf, sharingOf } from "./friendships.ts";
 
 /** How far before the month a lift's earlier best is looked for. */
@@ -29,14 +31,34 @@ const bestIn = (exposures: readonly Exposure[], from: string, to: string): numbe
     .filter((e) => e.local_date >= from && e.local_date <= to && e.e1rm_lb !== null)
     .reduce<number | null>((top, e) => Math.max(top ?? 0, e.e1rm_lb ?? 0), null);
 
-/** Mean percent each lift's best in the month moved on its best in the 3 months before, to a tenth. */
-export function strengthMoved(lifter: Lifter, span: { from: string; to: string }): number | null {
-  const gains = [...lifter.history.values()].flatMap((exposures) => {
+interface Moved {
+  readonly id: string;
+  readonly now: number;
+  readonly before: number;
+}
+
+/** Each lift's best in the month beside its best in the 3 months before. */
+const movedIn = (lifter: Lifter, span: { from: string; to: string }): Moved[] =>
+  [...lifter.history].flatMap(([id, exposures]) => {
     const now = bestIn(exposures, span.from, span.to);
-    const then = bestIn(exposures, addDays(span.from, -BEFORE_DAYS), addDays(span.from, -1));
-    return now === null || then === null || then <= 0 ? [] : [now / then - 1];
+    const before = bestIn(exposures, addDays(span.from, -BEFORE_DAYS), addDays(span.from, -1));
+    return now === null || before === null || before <= 0 ? [] : [{ id, now, before }];
   });
+
+/** Mean percent the lifts moved, to a tenth. */
+export function strengthMoved(moved: readonly Moved[]): number | null {
+  const gains = moved.map(({ now, before }) => now / before - 1);
   return gains.length === 0 ? null : Math.round((gains.reduce((a, b) => a + b, 0) / gains.length) * 1000) / 10;
+}
+
+/** The weighted lift that rose most for its size, in pounds to a tenth. */
+export function topLift(moved: readonly Moved[]): MonthPerson["top_lift"] {
+  const [top] = moved
+    .filter(({ id, now, before }) => showsLoad(id) && now - before >= 0.05)
+    .toSorted((a, b) => b.now / b.before - a.now / a.before || a.id.localeCompare(b.id));
+  return top === undefined
+    ? null
+    : { exercise_id: CatalogExerciseID.parse(top.id), gain_lb: Math.round((top.now - top.before) * 10) / 10 };
 }
 
 /** New est. max bests set in the month, one per lift per day. */
@@ -50,13 +72,15 @@ export function newBestsIn(lifter: Lifter, span: { from: string; to: string }): 
 function personOf(lifter: Lifter, view: { me: boolean; shares: FriendSharing; from: string; to: string }): MonthPerson {
   const { shares } = view;
   const days = lifter.days.filter((day) => day >= view.from && day <= view.to).length;
+  const moved = shares.strength ? movedIn(lifter, view) : [];
   return {
     athlete_id: lifter.id,
     display_name: lifter.athlete.display_name,
     me: view.me,
     days: shares.days ? days : null,
     planned: shares.days ? plannedIn(lifter.plan, view) : null,
-    strength_pct: shares.strength ? strengthMoved(lifter, view) : null,
+    strength_pct: strengthMoved(moved),
+    top_lift: shares.weights ? topLift(moved) : null,
     new_bests: shares.workouts && shares.strength ? newBestsIn(lifter, view) : null,
   };
 }

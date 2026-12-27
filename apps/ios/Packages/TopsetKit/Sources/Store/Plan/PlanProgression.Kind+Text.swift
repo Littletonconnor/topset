@@ -6,7 +6,7 @@ import Training
 extension PlanProgression.Kind {
     public var title: String {
         switch self {
-        case .double: "Double progression"
+        case .double: "Add reps, then weight"
         case .fixed: "Fixed"
         case .ai: "Let my AI adjust"
         }
@@ -14,10 +14,10 @@ extension PlanProgression.Kind {
 
     public var detail: String {
         switch self {
-        case .double: "Add reps at the same load until every set reaches the top of the range, then add load."
-        case .fixed: "Loads stay where you set them until you change them."
+        case .double: "Same weight until every set hits the top of the rep range. Then more weight."
+        case .fixed: "Weights stay where you set them."
         case .ai:
-            "Your AI proposes new loads to review. Loads hold until it does; after \(aiFallbackDays) days without one, double progression takes over."
+            "Your AI proposes new weights to review. After \(aiFallbackDays) days without one, you add reps, then weight."
         }
     }
 }

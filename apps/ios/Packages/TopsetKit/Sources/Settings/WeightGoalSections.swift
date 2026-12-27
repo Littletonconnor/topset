@@ -13,8 +13,6 @@ struct WeightGoalSections: View {
     let held: [HeldLift]
     let onPick: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
         Section(label: "Weight") {
             hero.listRowInsets(EdgeInsets())
@@ -29,18 +27,10 @@ struct WeightGoalSections: View {
         lifts
     }
 
-    /// The scale runs off the card's corner beside the number. At the largest
-    /// text sizes the number takes the row.
     private var hero: some View {
-        BodyHero(kind: .bodyweightLb, trend: averageOnly, lastLogged: lastLogged)
-            .padding(.leading, Space.s4)
-            .padding(.trailing, typeSize.isAccessibilitySize ? Space.s4 : WeightDial.aside)
-            .padding(.vertical, Space.s4)
-            .frame(minHeight: WeightDial.size.height, alignment: .topLeading)
-            .background(alignment: .bottomTrailing) {
-                if !typeSize.isAccessibilitySize { WeightGoalDial(read: read) }
-            }
-            .clipped()
+        WeightHero(
+            trend: averageOnly, lastLogged: lastLogged, now: read.weeks.last?.averageLb ?? read.goal.startLb,
+            from: read.goal.startLb)
     }
 
     /// The caption already says which way the weight is going.

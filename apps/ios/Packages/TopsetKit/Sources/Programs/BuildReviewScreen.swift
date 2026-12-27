@@ -133,10 +133,10 @@ struct BuildReviewScreen: View {
         programs.first { $0.status == .active }
     }
 
-    /// "Muscle · 8 weeks · double progression".
+    /// "Muscle · 8 weeks · Add reps, then weight".
     private var subtitle: String {
         let goal = draft.goal.rawValue.prefix(1).uppercased() + draft.goal.rawValue.dropFirst()
-        return "\(goal) · \(draft.plan.weeks) weeks · \(PlanText.progression(draft.plan.progression).lowercased())"
+        return "\(goal) · \(draft.plan.weeks) weeks · \(PlanText.progression(draft.plan.progression))"
     }
 
     private var averageMinutes: Int {

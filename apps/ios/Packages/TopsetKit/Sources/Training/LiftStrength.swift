@@ -64,15 +64,24 @@ public enum LiftStrength {
         return top
     }
 
-    /// Percent the est. max rose over 12 weeks, to a tenth: the last 4 weeks' best over the best of the
-    /// 4 weeks before the 12.
+    /// Percent the est. max rose over 12 weeks, to a tenth.
     public static func gainPercent(_ days: [Day], today: String) -> Double? {
+        ends(days, today: today).map { roundHalfUp(($0.now / $0.then - 1) * 1000) / 10 }
+    }
+
+    /// The same in pounds, to a tenth.
+    public static func gainPounds(_ days: [Day], today: String) -> Double? {
+        ends(days, today: today).map { roundHalfUp(($0.now - $0.then) * 10) / 10 }
+    }
+
+    /// Both ends of the 12 weeks: the last 4 weeks' best, and the best of the 4 weeks before the 12.
+    private static func ends(_ days: [Day], today: String) -> (now: Double, then: Double)? {
         let start = LocalDay.adding(1 - gainSpan, to: today)
         guard let now = best(days, start, today),
             let then = best(days, LocalDay.adding(-gainDays, to: start), LocalDay.adding(-gainDays, to: today)),
             then > 0
         else { return nil }
-        return roundHalfUp((now / then - 1) * 1000) / 10
+        return (now, then)
     }
 
     private static func best(_ days: [Day], _ from: String, _ to: String) -> Double? {

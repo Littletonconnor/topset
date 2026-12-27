@@ -1,7 +1,7 @@
 import Foundation
 
 /// The wearables and apps whose cardio Topset leaves in Apple Health: the
-/// switches in You › Wearables. Kept on the phone, by `title`.
+/// switches in You › Health and wearables. Kept on the phone, by `title`.
 public enum RunSources {
     static let key = "health.runs.skipped"
 

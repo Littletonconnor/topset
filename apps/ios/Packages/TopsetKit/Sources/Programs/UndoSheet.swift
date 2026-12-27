@@ -4,8 +4,6 @@ import SwiftUI
 /// Asks once before an undo: what comes off, and that it is saved as a new
 /// version so it can be redone.
 struct UndoSheet: View {
-    /// The first lift of the version it takes off.
-    let lift: String
     let title: String
     let steps: [(String, String)]
     let confirm: LocalizedStringKey
@@ -15,7 +13,9 @@ struct UndoSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s5) {
-            SceneCard(lift, title: Text(verbatim: title), size: .strip)
+            Text(verbatim: title).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                     if index > 0 { Divider().overlay(Palette.separator) }

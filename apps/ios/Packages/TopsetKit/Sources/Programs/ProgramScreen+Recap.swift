@@ -91,7 +91,7 @@ extension ProgramScreen {
                     .clipShape(.rect(cornerRadius: Radius.xl))
                 }
                 if isActive {
-                    Text("Deload week: fewer sets and lighter loads clear fatigue, so you start fresh after it.")
+                    Text("Deload week: fewer sets and lighter weights clear fatigue, so you start fresh after it.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)
                 }

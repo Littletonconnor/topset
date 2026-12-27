@@ -80,7 +80,7 @@ struct SlotEditorSheet: View {
                 NumberField("Reps to", value: repsMax, unit: nil, in: 1...30)
             }
         } header: {
-            SectionLabel("Prescription")
+            SectionLabel("Sets and reps")
         } footer: {
             if let note = PlanText.weeksNote(original) ?? rangeNote { Text(verbatim: note) }
         }

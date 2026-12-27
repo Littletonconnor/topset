@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 import Training
 
@@ -38,7 +39,9 @@ struct LiftsListTests {
         ]
         let lists = LiftsList.lists(stats, search: "")
         #expect(lists.recent.map(\.exerciseID) == ["back-squat"])
-        #expect(lists.all.map(\.exerciseID) == ["back-squat", "barbell-row"])
+        // In one list or the other, never both.
+        #expect(lists.all.map(\.exerciseID) == ["barbell-row"])
+        #expect(lists.restTitle == "Other lifts")
         #expect(LiftsList.lists(stats, search: "run").all.map(\.exerciseID) == [RunExercises.outdoor])
     }
 
@@ -64,24 +67,46 @@ struct LiftsListTests {
         ]
         let lists = LiftsList.lists(stats, search: "")
         #expect(lists.recent.isEmpty)
-        #expect(!lists.titlesAll)
+        #expect(lists.restTitle == nil)
         #expect(lists.all.map(\.exerciseID) == ["back-squat", "barbell-row"])
 
         let walk = ExerciseStats(exerciseID: RunExercises.walk, name: "Walk", performedAt: now)
         let withWalk = LiftsList.lists(stats + [walk], search: "")
         #expect(withWalk.recent.isEmpty)
-        #expect(withWalk.titlesAll)
+        #expect(withWalk.restTitle == "All lifts")
     }
 
-    @Test("a lift's figure is its number over what it measures, and nothing before there is one")
+    private func number(_ days: [(ago: Int, load: Double?, reps: Int)], bodyweight: Bool = false) -> LiftNumber {
+        let traits = ExerciseTraits(
+            tracking: bodyweight ? .reps : .weightReps, loadingType: bodyweight ? .bodyweight : .barbell,
+            laterality: .bilateral)
+        return LiftNumber(
+            ExerciseHistory(
+                days.map { day in
+                    let set = SetInput(type: .working, loadLb: day.load, reps: day.reps, rpe: nil)
+                    return (id: "\(day.ago)", date: daysAgo(day.ago), sets: [set])
+                }, traits: traits), bodyweight: bodyweight)
+    }
+
+    @Test("a lift's figure is the number its page leads with: the weight lifted, or the most reps")
     func figure() {
         let stat = ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: now)
-        #expect(LiftListRow.figure(stat, trend: nil) == nil)
+        // The best of the last three workouts, so an easy day never reads as lost strength.
+        let squat = number([(14, 215, 5), (7, 225, 5), (0, 205, 8)])
+        #expect(LiftListRow.figure(stat, number: squat) == .init(value: "225 lb", caption: "Weight"))
+        let pullUps = number([(7, nil, 8), (0, nil, 9)], bodyweight: true)
+        #expect(LiftListRow.figure(stat, number: pullUps) == .init(value: "9", caption: "Most reps"))
+    }
+
+    @Test("a lift left alone for six months shows its best set, and nothing before there is one")
+    func oldFigure() {
+        let stat = ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: now)
+        #expect(LiftListRow.figure(stat, number: nil) == nil)
         stat.bestE1RMLb = 332
-        #expect(LiftListRow.figure(stat, trend: nil) == .init(value: "332 lb", caption: "Est. max"))
-        var pullUps = LiftTrend(exerciseID: "pull-up", values: [8, 9], best: nil, scale: .short)
-        pullUps.climb = .reps
-        #expect(LiftListRow.figure(stat, trend: pullUps) == .init(value: "9", caption: "Most reps"))
+        #expect(LiftListRow.figure(stat, number: nil) == .init(value: "332 lb", caption: "Est. max"))
+        stat.bestSetLoadLb = 275
+        stat.bestSetReps = 5
+        #expect(LiftListRow.figure(stat, number: nil)?.caption == "Best set")
     }
 
     @Test("the day reads Today, Yesterday, a weekday within the week, then a date")

@@ -45,7 +45,7 @@ struct RecapTextTests {
         #expect(RecapText.name(recap.period) == "2026")
         #expect(RecapText.versus(recap) == "21 more than 2025")
         #expect(RecapText.figures(recap) == "141 workouts · 2,204 sets")
-        #expect(RecapText.bars(recap) == [RecapBars.Bar(label: "J", value: 11)])
+        #expect(RecapText.stacks(recap) == [RecapStacks.Stack(label: "J", days: 11)])
     }
 
     @Test("a lift that moved shows both est. maxes in the lifter's unit")
@@ -63,6 +63,7 @@ struct RecapTextTests {
                     $0.days = 12
                     $0.planned = 12
                     $0.strengthPct = 2.5
+                    $0.topLift = .init(exerciseID: "back-squat", gainLb: 14.2)
                     $0.newBests = 3
                 },
                 person("Ben Cho") {
@@ -81,7 +82,7 @@ struct RecapTextTests {
         #expect(RecapText.winners(.bests, in: month) == nil)
         #expect(RecapText.won(.strength, in: month).map(\.displayName) == ["Ana Ruiz", "Ben Cho"])
         #expect(RecapText.winningFigure(.consistent, in: month) == "12 of 12 days")
-        #expect(RecapText.winningFigure(.strength, in: month) == "+2.5% est. max")
+        #expect(RecapText.winningFigure(.strength, in: month) == "Back Squat +14 lb")
     }
 
     @Test("a friend's row leaves out what they keep private")
@@ -92,9 +93,13 @@ struct RecapTextTests {
                     $0.days = 10
                     $0.planned = 12
                     $0.strengthPct = 2.1
+                    $0.topLift = .init(exerciseID: "back-squat", gainLb: 9)
                     $0.newBests = 3
                 })
-                == "10 of 12 days · +2.1% · 3 new bests")
+                == "10 of 12 days · Back Squat +9 lb · 3 new bests")
+        // Weights private: a word, never a percent.
+        #expect(RecapText.row(person("Ben") { $0.strengthPct = 2.1 }) == "Stronger")
+        #expect(RecapText.row(person("Ben") { _ in }) == "Keeps their month private")
         #expect(
             RecapText.row(
                 person("Ben") {
@@ -106,6 +111,5 @@ struct RecapTextTests {
         #expect(
             RecapText.row(person("Ben") { _ in })
                 == "Keeps their month private")
-        #expect(RecapText.percent(12.4) == "12%")
     }
 }

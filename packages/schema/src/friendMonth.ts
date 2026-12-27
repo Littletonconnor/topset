@@ -3,7 +3,7 @@
 // The reader's own month is built on the phone; this is the friends' part.
 import { z } from "zod";
 import { Month } from "./clubs.ts";
-import { AthleteID } from "./ids.ts";
+import { AthleteID, CatalogExerciseID } from "./ids.ts";
 
 /** Most of their plan done, most strength gained, most new bests. */
 export const MonthAwardKind = z.enum(["consistent", "strength", "bests"]);
@@ -18,6 +18,8 @@ export const MonthPerson = z.object({
   planned: z.number().int().min(1).max(31).nullable(),
   /** Mean percent their lifts' est. max moved on the 3 months before, to a tenth; null when not shared or nothing to compare. */
   strength_pct: z.number().nullable(),
+  /** The lift whose est. max rose most on the 3 months before, and by how many pounds; null when they don't share weights or none rose. */
+  top_lift: z.object({ exercise_id: CatalogExerciseID, gain_lb: z.number().positive() }).nullable().default(null),
   /** New bests set in the month; null when they don't share workouts. */
   new_bests: z.number().int().min(0).nullable(),
 });

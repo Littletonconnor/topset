@@ -27,7 +27,7 @@ extension SlotEditorSheet {
         return isBodyweight ? "Added" : "Weight"
     }
 
-    /// The footer line under the prescription, for the range it plans.
+    /// The footer line under the sets and reps, for the range it plans.
     var rangeNote: String? {
         switch draft.target {
         case .percentOfE1RM: nil
@@ -37,7 +37,7 @@ extension SlotEditorSheet {
             draft.reps == nil
                 ? nil
                 : String(
-                    localized: "Double progression: add reps each workout, then load once every set reaches the top.")
+                    localized: "Add reps each workout. Once every set hits the top of the range, add weight.")
         }
     }
 

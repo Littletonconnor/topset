@@ -18,9 +18,9 @@ struct VolumeWidget: View {
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: Space.s3) {
-                if let verdict {
+                if !data.volume.isEmpty {
                     PictureWords(
-                        WidgetType.volume.title, [.init(verdict.words)],
+                        WidgetType.volume.title, verdict.map { [PictureWords.Figure($0.words)] } ?? [],
                         corner: data.volumeIsLastWeek ? String(localized: "Last week") : String(localized: "This week"))
                 } else {
                     PictureAsk(String(localized: "Log a workout to see each muscle’s sets fill up"))
@@ -58,7 +58,7 @@ struct VolumeWidget: View {
     /// A deload week runs under every range on purpose, and says so instead.
     /// Until the week's first workout the card shows last week, and says what to
     /// add this one: 2 sets at most, the step that lets a muscle keep up.
-    /// A strength program needs fewer sets, so its card says which range a muscle is under and asks for nothing.
+    /// A strength program runs under the ranges for growth on purpose, so its plates say it all.
     static func verdict(
         _ volume: [HomeData.Volume], isDeload: Bool = false, isLastWeek: Bool = false, isStrength: Bool = false
     ) -> Verdict? {
@@ -70,9 +70,7 @@ struct VolumeWidget: View {
                 isLastWeek ? String(localized: "Every muscle got enough") : String(localized: "Every muscle on track"))
         }
         let short = Int((most.target - most.sets).rounded(.up))
-        if isStrength {
-            return .neutral(String(localized: "\(most.group) under the range for growth"))
-        }
+        if isStrength { return nil }
         if isLastWeek {
             let muscle = most.group.lowercased()
             return .neutral(

@@ -108,7 +108,7 @@ extension ComponentGallery {
     @MainActor static var sceneCards: some View {
         VStack(spacing: Space.s3) {
             SceneCard(
-                "deadlift", title: Text("Double progression"), detail: Text("Rest 2:30 on big lifts"), light: .day)
+                "deadlift", title: Text("Add reps, then weight"), detail: Text("Rest 2:30 on big lifts"), light: .day)
             SceneCard("walk", title: Text("Every mile counts"), size: .strip, light: .dusk)
             SceneCard("barbell-row", title: Text("Claude"), detail: Text("Connected in December"), light: .night) {
                 AIMark(client: "claude", size: 40)

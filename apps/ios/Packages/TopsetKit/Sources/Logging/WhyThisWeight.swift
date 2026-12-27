@@ -98,7 +98,8 @@ enum WhyThisWeight {
             return Part(
                 title: String(localized: "Adding reps"), reason: reason,
                 detail: String(
-                    localized: "Same weight until every set reaches the top of the rep range. Then the load goes up."))
+                    localized: "Same weight until every set reaches the top of the rep range. Then the weight goes up.")
+            )
         case .addTime, .addDistance:
             return Part(
                 title: String(localized: "Going further"), reason: reason,
@@ -110,7 +111,7 @@ enum WhyThisWeight {
                 title: String(localized: "Going lighter"), reason: reason,
                 detail: String(
                     localized:
-                        "A lighter load puts every rep back in reach, then the weight climbs again."
+                        "A lighter weight puts every rep back in reach, then the weight climbs again."
                 ))
         case .deload:
             return nil
@@ -130,7 +131,7 @@ extension WhyThisWeight {
         facts.linear
             ? String(
                 localized:
-                    "Every set hit its reps at the planned effort, so the load goes up. Newer lifters add weight before reps."
+                    "Every set hit its reps at the planned effort, so the weight goes up. Newer lifters add weight before reps."
             )
             : String(
                 localized:
@@ -141,11 +142,11 @@ extension WhyThisWeight {
     private static func holding(_ facts: Facts) -> String {
         facts.linear
             ? String(
-                localized: "Hit your reps on every set and the load goes up. Miss repeatedly and it comes down."
+                localized: "Hit your reps on every set and the weight goes up. Miss repeatedly and it comes down."
             )
             : String(
                 localized:
-                    "Hit the top of the range on every set and the load goes up. Miss repeatedly and it comes down."
+                    "Hit the top of the range on every set and the weight goes up. Miss repeatedly and it comes down."
             )
     }
 }

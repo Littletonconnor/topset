@@ -101,6 +101,8 @@ export const StrengthRow = z.object({
   level: LiftLevelName.nullable(),
   /** Percent the est. max rose in the last 12 weeks, to a tenth; null with no set 12 weeks ago. */
   gain_pct: z.number().nullable(),
+  /** The same in pounds, only for the reader and friends who share weights; null on a lift that counts body weight. */
+  gain_lb: z.number().nullable().default(null),
 });
 
 export const StrengthBoard = z.object({ exercise_id: z.string(), rows: z.array(StrengthRow) });

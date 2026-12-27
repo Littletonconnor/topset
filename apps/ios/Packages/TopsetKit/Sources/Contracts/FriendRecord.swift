@@ -164,17 +164,23 @@ public struct StrengthRowRecord: Codable, Hashable, Sendable {
     public var level: String?
     /// Percent the est. max rose in 12 weeks.
     public var gainPct: Double?
+    /// The same in pounds; nil from a friend who keeps weights private, and in a copy saved before it was sent.
+    public var gainLb: Double?
 
-    public init(athleteID: String, displayName: String, me: Bool, level: String?, gainPct: Double?) {
+    public init(
+        athleteID: String, displayName: String, me: Bool, level: String?, gainPct: Double?, gainLb: Double? = nil
+    ) {
         self.athleteID = athleteID
         self.displayName = displayName
         self.me = me
         self.level = level
         self.gainPct = gainPct
+        self.gainLb = gainLb
     }
 
     enum CodingKeys: String, CodingKey {
         case me, level
+        case gainLb = "gain_lb"
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case gainPct = "gain_pct"

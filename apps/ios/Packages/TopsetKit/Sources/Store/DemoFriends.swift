@@ -138,9 +138,16 @@ extension DemoFriends {
         read([
             "month": month(-1),
             "people": [
-                monthOf(Self.sam, ["days": 13, "planned": 16, "strength_pct": 3.4, "new_bests": 5]),
+                monthOf(
+                    Self.sam,
+                    [
+                        "days": 13, "planned": 16, "strength_pct": 3.4, "top_lift": rose("back-squat", 14),
+                        "new_bests": 5,
+                    ]),
                 monthOf(Self.riley, ["days": 14, "planned": 16, "strength_pct": 2.1, "new_bests": 3]),
-                monthOf(Self.maya, ["days": 12, "planned": 12, "strength_pct": 5.6, "new_bests": 7]),
+                monthOf(
+                    Self.maya,
+                    ["days": 12, "planned": 12, "strength_pct": 5.6, "top_lift": rose("leg-press", 25), "new_bests": 7]),
                 monthOf(Self.alexandra, [:]),
             ],
             "awards": [
@@ -148,6 +155,10 @@ extension DemoFriends {
                 ["kind": "bests", "athlete_id": Self.maya.id],
             ],
         ])
+    }
+
+    private func rose(_ exerciseID: String, _ pounds: Double) -> JSON {
+        ["exercise_id": exerciseID, "gain_lb": pounds]
     }
 
     /// The trophies Riley and Sam each hold in the demo.

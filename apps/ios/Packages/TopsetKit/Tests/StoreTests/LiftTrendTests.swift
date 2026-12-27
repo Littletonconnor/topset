@@ -37,7 +37,7 @@ struct LiftTrendTests {
         #expect(trends["leg-press"]?.change == 15)
     }
 
-    @Test("a lift's number is its page's: the best of three workouts, so one easy day never reads as lost strength")
+    @Test("each value is the best of three workouts, so one easy day never reads as lost strength")
     func easyDay() {
         let rows: [LiftTrend.Entry] = [(0, 370), (7, 376), (14, 350)].map { offset, load in
             .init(

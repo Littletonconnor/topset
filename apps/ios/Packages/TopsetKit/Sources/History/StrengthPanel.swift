@@ -74,7 +74,9 @@ struct StrengthPanel: View {
                     if let max = lift.own?.bestE1RMLb {
                         StatFigure(
                             "Est. max", value: loadLabel(max, whole: true),
-                            delta: StrengthText.gain(lift.own?.gain).map { "+\($0)" })
+                            delta: StrengthText.gainInWeight(lift.own?.gain, lb: lift.own?.gainLb).map {
+                                String(localized: "+\($0) in 12 weeks")
+                            })
                     }
                 }
             }
@@ -85,7 +87,7 @@ struct StrengthPanel: View {
     }
 
     static func isAboutGains(_ rows: [StrengthRowRecord]) -> Bool {
-        rows.contains { StrengthText.gain($0.gainPct) != nil }
+        rows.contains { StrengthText.gain($0.gainPct, lb: $0.gainLb) != nil }
     }
 
     /// The lifter and the first two friends; with more, one friend and See all.
@@ -124,13 +126,13 @@ struct StrengthRow: View {
                     }
                 }
             } trailing: {
-                if StrengthText.gain(row.gainPct) != nil, let gain = row.gainPct {
-                    Label("\(Int(gain.rounded()))%", systemImage: "arrow.up")
+                if let gain = StrengthText.gain(row.gainPct, lb: row.gainLb) {
+                    Label(gain, systemImage: "arrow.up")
                         .labelStyle(.titleAndIcon)
                         .font(.topsetCallout.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(Palette.statusUp)
-                        .accessibilityLabel(Text("\(Int(gain.rounded()))% stronger in 12 weeks"))
+                        .accessibilityLabel(Text(StrengthText.spokenGain(row)))
                 } else if !showsLevel, let level {
                     Text(verbatim: level).font(.topsetCallout).foregroundStyle(Palette.ink2)
                 }
