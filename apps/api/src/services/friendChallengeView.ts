@@ -1,9 +1,11 @@
 // Everything a lifter's challenges are read from, loaded once: the challenges
-// with their people, and everyone's training. Reading also freezes each week's
+// with their people, and everyone's training. Reading also begins a challenge everyone
+// has answered, freezes each week's
 // plan once the week starts and stores any result now due, so scores never
 // wait on a scheduled job.
 import { challengePlans } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { beginDue, isWaiting } from "./friendChallengeBegin.ts";
 import { loadChallengeWorld, planKey } from "./friendChallengeLoad.ts";
 import type { ChallengeWorld, ResultRow } from "./friendChallengeLoad.ts";
 import type { View } from "./friendChallengePast.ts";
@@ -21,7 +23,7 @@ const TIMES_DAYS = 84;
 /** Freezes this week's plans where a week has started, and returns the plans with them. */
 async function freezePlans(deps: Deps, caller: Caller, view: Omit<View, "today" | "now">): Promise<ChallengeWorld> {
   const fresh = view.world.challenges
-    .filter((c) => c.pausedBy === null)
+    .filter((c) => c.pausedBy === null && !isWaiting(c))
     .flatMap((challenge) => {
       const pairs = membersOf(view.world, challenge).flatMap((member) => {
         const lifter = view.lifters.get(member.athleteId);
@@ -47,7 +49,8 @@ async function freezePlans(deps: Deps, caller: Caller, view: Omit<View, "today" 
 }
 
 export async function challengeView(deps: Deps, caller: Caller): Promise<{ view: View; results: ResultRow[] }> {
-  const [loaded, friendIds] = await Promise.all([loadChallengeWorld(deps, caller), friendIdsOf(deps, caller)]);
+  const [found, friendIds] = await Promise.all([loadChallengeWorld(deps, caller), friendIdsOf(deps, caller)]);
+  const loaded = (await beginDue(deps, caller, found)) ? await loadChallengeWorld(deps, caller) : found;
   const others = [...new Set(loaded.members.map((m) => m.athleteId))].filter((id) => id !== caller.athleteId);
   const scope = { friendIds: others, appOnly: true, recentDays: TIMES_DAYS };
   const lifters = new Map((await loadLifters(deps, caller, scope)).map((lifter) => [lifter.id, lifter]));

@@ -80,7 +80,7 @@ enum LeaderText {
     }
 
     private static func level(_ other: Leaders.Person) -> String {
-        String(localized: "You and \(other.name) are level")
+        String(localized: "You and \(other.name) are tied")
     }
 
     /// "Riley keeps days private", under a ranking they aren't in; nil when everyone is.

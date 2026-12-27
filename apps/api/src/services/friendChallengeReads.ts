@@ -2,6 +2,7 @@
 // with scores so far, past results for a year and the trophy case.
 import type { Challenge, ChallengeMember, Challenges } from "@topset/schema/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
 import { isWholeSpan, periodsOf } from "./friendChallengeDates.ts";
 import type { ChallengeRow, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { betweenTwo, nameOf, pastOf } from "./friendChallengePast.ts";
@@ -11,6 +12,7 @@ import { gameOf } from "./friendGames.ts";
 import type { Game } from "./friendGameTable.ts";
 import { challengeView } from "./friendChallengeView.ts";
 import { sideOf } from "./friendSides.ts";
+import { localDate } from "./periods.ts";
 import { trophyCase } from "./friendChallengeResults.ts";
 import { countsIn, memberScore } from "./friendChallengeScores.ts";
 import { daysOf, duelTrail, lastWeekOf, raceTotal, seasonOf } from "./friendChallengeTrail.ts";
@@ -67,9 +69,11 @@ function liveMember(
   scope: { member: MemberRow; results: readonly ResultRow[]; game: Game | null },
 ): ChallengeMember {
   const { member, results, game } = scope;
+  // Nothing counts until everyone has answered, whoever is in already.
+  const counted = isWaiting(challenge) ? { ...member, state: "invited" as const } : member;
   const side = game?.sides.get(member.athleteId) ?? null;
-  const score = side === null ? scoreToday(view, challenge, member) : null;
-  const trail = duelTrail(view, challenge, member);
+  const score = side === null ? scoreToday(view, challenge, counted) : null;
+  const trail = duelTrail(view, challenge, counted);
   const season = seasonOf(results, challenge, member);
   return {
     athlete_id: member.athleteId,
@@ -78,17 +82,23 @@ function liveMember(
     state: member.state === "declined" ? "invited" : member.state,
     level: member.level,
     ...figuresOf(challenge.kind, score),
-    days: daysOf(view, challenge, member),
+    days: daysOf(view, challenge, counted),
     gain_weeks: trail.gainWeeks,
     usual_pct: trail.usualPct,
     weeks_won: season.weeksWon,
     season_points: season.seasonPoints,
     total_m: raceTotal(view, challenge, member),
-    side: sideOf(view.world, challenge, member),
+    side: sideOf(view.world, challenge, counted),
     head_start_m: score?.headStartM ?? null,
     ...NO_GAME,
     ...side,
   };
+}
+
+/** The reader's day an invite still waiting runs out; null for one that has begun. */
+function answerBy(view: View, challenge: ChallengeRow): string | null {
+  const zone = view.world.people.get(view.caller.athleteId)?.tz ?? "UTC";
+  return isWaiting(challenge) ? localDate(challenge.invitedUntil, zone) : null;
 }
 
 function challengeOf(
@@ -102,12 +112,14 @@ function challengeOf(
   // A game has a picture from its first day; its card can be read before.
   const isOn = state === "running" && challenge.startsOn <= view.today;
   const game = isOn ? gameOf(view, challenge) : null;
+  const { startsOn, endsOn } = daysOn(challenge, view.today);
   return {
     id: challenge.id,
     kind: challenge.kind,
     exercise_id: challenge.exerciseId,
-    starts_on: challenge.startsOn,
-    ends_on: challenge.endsOn,
+    starts_on: startsOn,
+    ends_on: endsOn,
+    answer_by: answerBy(view, challenge),
     state,
     invited_by: challenge.athleteId,
     can_pause: state === "running" && mine?.state === "joined" && !challenge.several,

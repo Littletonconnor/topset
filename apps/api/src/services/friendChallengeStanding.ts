@@ -2,6 +2,7 @@
 // nothing to show, and who it shows.
 import type { Challenge } from "@topset/schema/challenges.ts";
 import { addDays } from "@topset/training/weeks.ts";
+import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
 import { periodsOf } from "./friendChallengeDates.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { betweenTwo } from "./friendChallengePast.ts";
@@ -12,15 +13,19 @@ export const membersOf = (world: ChallengeWorld, challenge: ChallengeRow) =>
 
 /**
  * Everyone a challenge shows. With several friends, someone who said no reads
- * as not having answered, and once invites run out only those in it are left.
+ * as not having answered while it waits, and once it begins only those in it are left.
  */
 export function shownIn(view: View, challenge: ChallengeRow): MemberRow[] {
   const members = membersOf(view.world, challenge);
   if (!challenge.several) {
     return members.filter((m) => m.state !== "declined");
   }
+  if (isWaiting(challenge)) {
+    return members.filter((m) => m.state !== "left");
+  }
+  // One from before challenges waited can be on with an invite still open.
   const open = challenge.invitedUntil > view.now;
-  return members.filter((m) => m.state === "joined" || (open && m.state !== "left"));
+  return members.filter((m) => m.state === "joined" || (open && m.state === "invited"));
 }
 
 /** Whether nothing more is to come: ended early, every result stored, the pair broken up, or long past its end. */
@@ -38,6 +43,9 @@ function isOver(view: View, challenge: ChallengeRow, results: readonly ResultRow
 const isIn = (challenge: ChallengeRow, member: MemberRow) =>
   member.state === "joined" || (member.state === "left" && !challenge.several);
 
+const isOn = (challenge: ChallengeRow, members: readonly MemberRow[]) =>
+  !isWaiting(challenge) && members.filter((m) => isIn(challenge, m)).length >= 2;
+
 /** Where a challenge stands for the reader: an invite, running, or nothing to show. */
 export function standing(
   view: View,
@@ -50,9 +58,9 @@ export function standing(
     return null;
   }
   const joined = isIn(challenge, mine);
-  if (joined && members.filter((m) => isIn(challenge, m)).length >= 2) {
+  if (joined && isOn(challenge, members)) {
     return "running";
   }
-  const open = challenge.invitedUntil > view.now && challenge.endsOn >= view.today;
+  const open = challenge.invitedUntil > view.now && daysOn(challenge, view.today).endsOn >= view.today;
   return open && (joined || mine.state === "invited") ? "invited" : null;
 }

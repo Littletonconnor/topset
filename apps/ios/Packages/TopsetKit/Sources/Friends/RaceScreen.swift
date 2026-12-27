@@ -77,8 +77,8 @@ struct RaceScreen: View {
         }
     }
 
-    /// With several friends in it, the lifter's going doesn't end it.
-    private var leaves: Bool { race?.several == true && race?.stage == .on }
+    /// With several friends in it, the lifter's going doesn't end it once another has said yes.
+    private var leaves: Bool { race.map { $0.several && $0.others.contains(where: \.isIn) } ?? false }
 
     private func read() {
         guard let state = states.first else { return }

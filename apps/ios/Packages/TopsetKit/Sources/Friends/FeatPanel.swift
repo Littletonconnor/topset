@@ -9,7 +9,7 @@ typealias CountGo = (ChallengeGo) -> () -> Void
 
 /// Under the picture of a challenge on one thing: everyone's numbers unless
 /// the scoreboard has them, what counts, and the button to have a go. Before
-/// it starts, how it goes and who has answered.
+/// its first day, how it goes.
 struct FeatPanel: View {
     let race: Race
     let start: RaceStarts
@@ -72,7 +72,6 @@ struct FeatPanel: View {
         VStack(alignment: .leading, spacing: Space.s3) {
             if !hasBegun {
                 RaceSteps(kind: race.kind, aim: race.game.aim, isGroup: race.sides.count > 2)
-                if !race.more.isEmpty { RacePeople(rows: RaceText.answers(race), inPanel: inPanel) }
             } else {
                 if !hasBoard {
                     RacePeople(

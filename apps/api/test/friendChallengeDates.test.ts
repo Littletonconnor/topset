@@ -1,5 +1,5 @@
-// A challenge on dates the lifter picked: it runs exactly those days whoever
-// says yes and when, counts a whole week of plan from any weekday, sits beside
+// A challenge on dates the lifter picked: it runs for as long from
+// a later yes, counts a whole week of plan from any weekday, sits beside
 // another on other days, and refuses dates nobody could race on.
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import { AthleteID, ChallengeID, ExerciseID } from "@topset/schema/ids.ts";
@@ -67,13 +67,13 @@ afterAll(async () => {
 });
 
 describe("a challenge on picked dates", () => {
-  it("keeps its days when the yes comes after it started, and counts one whole week of plan", async () => {
+  it("moves to the day of a later yes for as long, and counts one whole week of plan", async () => {
     const { ana, ben } = await friends();
     const picked = on(ben, ["2026-12-15", "2026-12-21"]);
     expect(await startChallenge(today(), ana, picked)).toBeNull();
     expect(await acceptChallenge(at("2026-12-17T12:00:00Z"), ben, picked.id)).toBeNull();
     const [running] = (await getChallenges(at("2026-12-17T12:00:00Z"), ana)).running;
-    expect([running?.starts_on, running?.ends_on]).toEqual(["2026-12-15", "2026-12-21"]);
+    expect([running?.starts_on, running?.ends_on]).toEqual(["2026-12-17", "2026-12-23"]);
 
     const calendar = on(ben, ["2026-12-28", "2027-01-03"]);
     expect(await startChallenge(at("2026-12-28T12:00:00Z"), ana, calendar)).toBeNull();

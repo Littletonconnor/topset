@@ -99,7 +99,7 @@ enum RecordText {
         }
         guard let rival = board.rival else { return String(localized: "It’s yours to keep") }
         guard let gap = apart(mine.entry.value, rival.entry.value, board.kind, unit: unit) else {
-            return String(localized: "You and \(rival.person.name) are level")
+            return String(localized: "You and \(rival.person.name) are tied")
         }
         return rival.place < mine.place
             ? String(localized: "\(gap) to catch \(rival.person.name)")

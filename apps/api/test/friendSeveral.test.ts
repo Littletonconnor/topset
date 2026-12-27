@@ -1,5 +1,4 @@
-// A challenge with several friends: it starts with the first yes and the rest
-// join while the invite is open, goes on without whoever leaves, is won by
+// A challenge with several friends: it goes on without whoever leaves, is won by
 // everyone level at the top, and stays off an app too old to show it.
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import { AthleteID, ChallengeID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
@@ -9,12 +8,7 @@ import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import type { Caller, Deps } from "../src/services/caller.ts";
 import { isFailure } from "../src/services/failures.ts";
-import {
-  acceptChallenge,
-  declineChallenge,
-  leaveChallenge,
-  pauseChallenge,
-} from "../src/services/friendChallengeAnswers.ts";
+import { acceptChallenge, leaveChallenge, pauseChallenge } from "../src/services/friendChallengeAnswers.ts";
 import { getChallenges } from "../src/services/friendChallengeReads.ts";
 import { startChallenge } from "../src/services/friendChallengeStart.ts";
 import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
@@ -34,7 +28,6 @@ let served: Served;
 const at = (iso: string): Deps => ({ ...database.deps, now: () => new Date(iso) });
 const today = (): Deps => at(SEED_NOW.toISOString());
 const LATER = "2026-12-17T12:00:00Z";
-const AFTER_INVITES = "2026-12-19T12:00:00Z";
 const AFTER_WEEK = "2026-12-22T12:00:00Z";
 
 async function lifter(name: string): Promise<Caller> {
@@ -93,29 +86,6 @@ afterAll(async () => {
 });
 
 describe("a week with several friends", () => {
-  it("starts with the first yes, takes the rest while it is open, and hides a no", async () => {
-    const { ana, ben, cy, dee } = await group();
-    const week = spec([ben, cy, dee]);
-    expect(await startChallenge(today(), ana, week)).toBeNull();
-    expect((await getChallenges(today(), ana)).invites.map((c) => c.several)).toEqual([true]);
-
-    expect(await acceptChallenge(at("2026-12-16T12:00:00Z"), ben, week.id)).toBeNull();
-    const [week1] = (await getChallenges(at("2026-12-16T12:00:00Z"), ana)).running;
-    expect([week1?.starts_on, week1?.ends_on, week1?.can_pause]).toEqual(["2026-12-16", "2026-12-20", false]);
-
-    expect(await declineChallenge(at(LATER), dee, week.id)).toBeNull();
-    const asked = (await getChallenges(at(LATER), cy)).invites[0];
-    // Friends of a friend by first name and initial.
-    expect(names(asked?.members)).toEqual(["Ana Hart joined", "Ben O. joined", "Cy Moss invited", "Dee L. invited"]);
-    expect(await acceptChallenge(at(LATER), cy, week.id)).toBeNull();
-    const joined = (await getChallenges(at(LATER), ana)).running[0];
-    expect(joined?.starts_on).toBe("2026-12-16");
-    expect(names(joined?.members)).toEqual(["Ana Hart joined", "Ben Oak joined", "Cy Moss joined", "Dee Lund invited"]);
-
-    const settled = (await getChallenges(at(AFTER_INVITES), ana)).running[0];
-    expect(names(settled?.members)).toEqual(["Ana Hart joined", "Ben Oak joined", "Cy Moss joined"]);
-  });
-
   it("goes to the side that pulled harder, counts for nobody's record, and can go again", async () => {
     const { ana, ben, cy } = await group();
     const week = spec([ben, cy]);

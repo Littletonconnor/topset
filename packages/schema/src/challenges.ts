@@ -49,7 +49,7 @@ export const ChallengeSpec = z.object({
   /**
    * This week, counting everything since Monday; now, with each plan cut to
    * the days left; the next Monday (the 1st for a goal); or on `dates` the
-   * lifter picked, which an answer never moves.
+   * lifter picked. A day gone by before everyone answered moves to the day they had.
    */
   starts: z.enum(["this_week", "now", "monday", "dates"]),
   /** The first and last day, for a week, duel, miles duel, cardio minutes or a game that starts on dates; null otherwise. */
@@ -127,7 +127,9 @@ export const Challenge = z.object({
   exercise_id: z.string().nullable(),
   starts_on: LocalDate,
   ends_on: LocalDate,
-  /** Invited: waiting on the reader or on the friend. Running: started or starting on starts_on. */
+  /** The day a challenge still waiting begins with whoever is in, if someone hasn't answered by then; null once it has begun, and for a league or goal. */
+  answer_by: LocalDate.nullable().default(null),
+  /** Invited: waiting for someone to answer. Running: started or starting on starts_on. */
   state: z.enum(["invited", "running"]),
   invited_by: AthleteID,
   /** The reader can still pause it: once each, for illness or injury. */
@@ -143,7 +145,7 @@ export const Challenge = z.object({
   /** A miles duel where each runner starts ahead by how much less they usually cover. */
   head_start: z.boolean().default(false),
   playing_for: z.string().nullable().default(null),
-  /** A week, duel, miles duel, cardio minutes or a game started with more than one friend: it starts with the first yes, and each member leaves on their own. */
+  /** A week, duel, miles duel, cardio minutes or a game started with more than one friend: it begins once everyone has answered or the invite runs out, and each member leaves on their own. */
   several: z.boolean().default(false),
   members: z.array(ChallengeMember),
   /** A league's or miles race's last finished week, once one has finished; null otherwise. */

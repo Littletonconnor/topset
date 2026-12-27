@@ -84,7 +84,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "race-several", symbol: "person.3", lift: "sled-push", title: "Challenge several friends",
                 text:
-                    "Tap Group when you start one, then up to nine faces. It begins with the first yes, and the rest have 3 days to join. Everyone level at the top wins.",
+                    "Tap Group when you start one, then up to nine faces. It starts once everyone has answered, or after 3 days with whoever is in. Everyone tied at the top wins.",
                 place: "Today › Friends › +",
                 picture: .rows([
                     GuideRow(lead: .person("Maya"), title: "1st · Maya", trail: .value("140 min")),

@@ -55,7 +55,7 @@ struct FeatTextTests {
         #expect(FeatText.headline(try race(.deck, [nil, 860])) == "14:20 to beat")
         #expect(FeatText.headline(try race(.mostReps, [12, 9])) == "You’re 3 reps ahead")
         #expect(FeatText.headline(try race(.mostReps, [8, 9])) == "1 rep to catch Maya")
-        #expect(FeatText.headline(try race(.mostReps, [9, 9])) == "You’re level")
+        #expect(FeatText.headline(try race(.mostReps, [9, 9])) == "You’re tied")
         #expect(FeatText.headline(try race(.hang, [44, nil])) == "Maya has 0:44 to beat")
         #expect(FeatText.headline(try race(.hang, [nil, nil])) == "Longest hang wins")
     }

@@ -9,6 +9,10 @@ struct TrailDepth: Equatable {
     let horizon: CGFloat
     /// Where the week starts, above whatever covers the bottom of the screen.
     let foot: CGFloat
+    /// The start of the path for a panel over the last `covered` points: the pins that stand on it are whole above
+    /// the panel. However tall that is, they keep some ground under the sky.
+    static func foot(height: CGFloat, covered: CGFloat) -> CGFloat { max(height - covered - 8, height * 0.42) }
+
     /// The most anyone has walked and run, in metres.
     let furthest: Double
     /// The flag; nil for a trail that goes on.

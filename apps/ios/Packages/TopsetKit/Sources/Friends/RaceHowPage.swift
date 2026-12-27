@@ -62,7 +62,15 @@ struct RaceHowPage: View {
                     if kind == .distance, !friends.isEmpty {
                         HeadStartCard(isOn: $headStart, people: people, days: dates.days)
                     }
-                    ChallengeDatesCard(dates: $dates)
+                    VStack(alignment: .leading, spacing: Space.s2) {
+                        ChallengeDatesCard(dates: $dates)
+                        if friends.count > 1 {
+                            Text("Starts once everyone has answered, or after 3 days with whoever’s in.")
+                                .font(.topsetFootnote)
+                                .foregroundStyle(Palette.ink2)
+                                .padding(.horizontal, Space.s4)
+                        }
+                    }
                     PlayingForRow(prize: $prize)
                 }
                 .padding(Space.s4)

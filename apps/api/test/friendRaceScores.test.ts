@@ -41,6 +41,8 @@ const challenge: ChallengeRow = {
   card: null,
   several: false,
   invitedUntil: new Date("2026-12-17T00:00:00Z"),
+  begunAt: new Date("2026-12-14T00:00:00Z"),
+  daysFixed: false,
   pausedBy: null,
   starts: "now",
 };

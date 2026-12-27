@@ -14377,6 +14377,14 @@
             "type": "string",
             "format": "date"
           },
+          "answer_by": {
+            "default": null,
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
           "state": {
             "type": "string",
             "enum": [
@@ -14529,6 +14537,7 @@
           "exercise_id",
           "starts_on",
           "ends_on",
+          "answer_by",
           "state",
           "invited_by",
           "can_pause",

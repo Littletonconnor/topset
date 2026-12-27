@@ -1,6 +1,6 @@
 // What a duel or an evened miles duel is judged from, fixed as each side starts:
-// their best est. max and level, or their usual week. The first yes fixes the
-// lifter who asked too; someone who joins several friends later fixes only their own.
+// their best est. max and level, or their usual week. Each yes fixes the lifter's own, the
+// first fixes the one who asked too, and one that begins later than planned fixes everyone's again.
 import { and, eq } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { USUAL_WEEKS, usualWeek } from "@topset/training/milesScore.ts";
@@ -15,17 +15,21 @@ import { loadLifters } from "./friendLoad.ts";
 export interface Starting {
   readonly challenge: ChallengeRow;
   readonly startsOn: string;
-  /** Everyone whose start is fixed with the caller's. */
-  readonly others: readonly AthleteID[];
+  /** Everyone whose start is fixed. */
+  readonly who: readonly AthleteID[];
 }
 
 const place = (challenge: ChallengeRow, id: AthleteID) =>
   and(eq(challengeMembers.athleteId, id), eq(challengeMembers.challengeId, challenge.id));
 
+const besides = (caller: Caller, who: readonly AthleteID[]) => who.filter((id) => id !== caller.athleteId);
+
 /** Fixes the starts of a duel, or refuses when a side has no recent heavy set. */
 async function fixDuelStarts(deps: Deps, caller: Caller, starting: Starting): Promise<Failure | null> {
-  const { challenge, startsOn, others } = starting;
-  const starts = await duelStarts(deps, caller, { exerciseId: challenge.exerciseId ?? "", startsOn, others });
+  const { challenge, startsOn, who } = starting;
+  const duel = { exerciseId: challenge.exerciseId ?? "", startsOn, others: besides(caller, who) };
+  // Whoever is reading may not be in it.
+  const starts = (await duelStarts(deps, caller, duel)).filter((start) => who.includes(start.athleteId));
   const problem = duelRefusal(starts);
   if (problem !== null) {
     return problem;
@@ -47,8 +51,9 @@ const readsUsualWeek = ({ kind, even, headStart }: ChallengeRow) =>
 
 /** Fixes each side's usual week: the 4 weeks before it starts. */
 async function fixUsualWeeks(deps: Deps, caller: Caller, starting: Starting) {
-  const { challenge, startsOn, others } = starting;
-  const lifters = await loadLifters(deps, caller, { friendIds: [...others], appOnly: true });
+  const { challenge, startsOn, who } = starting;
+  const loaded = await loadLifters(deps, caller, { friendIds: besides(caller, who), appOnly: true });
+  const lifters = loaded.filter((lifter) => who.includes(lifter.id));
   const before = { from: addDays(startsOn, -USUAL_WEEKS * 7), to: addDays(startsOn, -1) };
   await Promise.all(
     lifters.map((lifter) =>

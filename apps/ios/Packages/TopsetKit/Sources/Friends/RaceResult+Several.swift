@@ -11,7 +11,7 @@ extension RaceResult {
         return who.isEmpty ? String(localized: "You won") : String(localized: "You and \(who) won")
     }
 
-    /// Under it, the lifter's place: "You came 3rd of 4"; "All 4 of you finished level" for a
+    /// Under it, the lifter's place: "You came 3rd of 4"; "All 4 of you tied" for a
     /// tie; or for two sides, what each did: "Your side did 82% of its plans, theirs 74%".
     static func place(_ outcome: ChallengeOutcome, kind: Race.Kind, sides: [Race.Side]) -> String {
         if kind == .workouts {
@@ -23,7 +23,7 @@ extension RaceResult {
         return switch outcome {
         case .won: String(localized: "1st of \(sides.count)")
         case .lost: String(localized: "You came \(RaceText.ordinal(max(2, place))) of \(sides.count)")
-        case .tied: String(localized: "All \(sides.count) of you finished level")
+        case .tied: String(localized: "All \(sides.count) of you tied")
         }
     }
 

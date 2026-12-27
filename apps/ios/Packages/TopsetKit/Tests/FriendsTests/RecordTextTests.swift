@@ -19,7 +19,7 @@ struct RecordTextTests {
             RecordText.headline(try bench([("Sam", 274), ("Jo", 267)]), unit: .pounds) == "You’re 7 lb ahead of Jo")
         #expect(
             RecordText.headline(try bench([("Sam", 274.2), ("Jo", 273.9)]), unit: .pounds)
-                == "You and Jo are level")
+                == "You and Jo are tied")
     }
 
     @Test("a mile's gap is in seconds, then minutes")
