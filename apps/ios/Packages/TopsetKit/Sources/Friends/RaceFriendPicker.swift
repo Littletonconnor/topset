@@ -3,15 +3,13 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Whom to challenge: a row of faces to tap, one or, for a group, several, and a link for
-/// someone not here yet. In a group every face has a check, so it is plain that more than one can be in it.
+/// Whom to challenge: a row of faces to tap, one or several, and a link for someone not
+/// here yet. Every face has a check, so it is plain that more than one can be in it.
 struct RaceFriendPicker: View {
     let friends: [FriendRecord]
     let colors: [String: PlateColor]
     /// The friends in it, in the order they were tapped.
     @Binding var picked: [String]
-    /// Several can be in it.
-    let isGroup: Bool
     let onInvite: () -> Void
 
     var body: some View {
@@ -28,9 +26,9 @@ struct RaceFriendPicker: View {
                         )
                         .overlay { if isPicked { ring } }
                         // Over the ring, which would otherwise paint across the tick.
-                        .overlay(alignment: .bottomTrailing) { if isGroup { check(isPicked) } }
+                        .overlay(alignment: .bottomTrailing) { check(isPicked) }
                     }
-                    .disabled(isGroup && !isPicked && picked.count == Race.mostFriends)
+                    .disabled(!isPicked && picked.count == Race.mostFriends)
                 }
                 face(String(localized: "Invite"), picked: false) {
                     onInvite()
@@ -50,10 +48,6 @@ struct RaceFriendPicker: View {
     }
 
     private func tap(_ id: String) {
-        guard isGroup else {
-            picked = [id]
-            return
-        }
         if let place = picked.firstIndex(of: id) { picked.remove(at: place) } else { picked.append(id) }
     }
 

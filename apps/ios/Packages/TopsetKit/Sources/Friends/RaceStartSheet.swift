@@ -13,7 +13,7 @@ struct RaceStart: Identifiable {
     var id: String { "\(friendID ?? "") \(kind.map { "\($0)" } ?? "") \(exerciseID ?? "")" }
 }
 
-/// Start a challenge: one friend or a group, their faces, then every kind in a
+/// Start a challenge: the friends to tap, one or several, then every kind in a
 /// picture. Tapping one opens how it goes, with the button that sends it.
 struct RaceStartSheet: View {
     let sync: SyncService
@@ -27,7 +27,6 @@ struct RaceStartSheet: View {
     @Query private var pages: [FriendPageState]
     /// Everyone in it besides the lifter, in the order they were tapped.
     @State private var picked: [String]
-    @State private var isGroup = false
     /// The first friend is in it until the lifter picks for themselves.
     @State private var hasOpened = false
     @State private var week = FriendsWeek.empty
@@ -71,10 +70,6 @@ struct RaceStartSheet: View {
         }
         // The lifts you all train, for Raise the bar's page.
         .task(id: picked) { await readLifts() }
-        .onChange(of: isGroup) { _, now in
-            // 1 v 1 keeps whoever was tapped first.
-            if !now { picked = Array(picked.prefix(1)) }
-        }
         .cue(.selection, trigger: picked)
     }
 
@@ -97,20 +92,16 @@ struct RaceStartSheet: View {
         }
     }
 
+    private var friends: [FriendRecord] { tab.people.filter { !$0.me } }
+
     private var who: some View {
         VStack(spacing: Space.s3) {
-            Picker("Who’s in?", selection: $isGroup) {
-                Text("1 v 1").tag(false)
-                Text("Group").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .padding(.horizontal, Space.s4)
-            RaceFriendPicker(
-                friends: tab.people.filter { !$0.me }, colors: week.colors, picked: $picked, isGroup: isGroup
-            ) { inviting = true }
-            Text(verbatim: RaceText.whoIsIn(people.dropFirst().map(\.firstName), isGroup: isGroup))
+            RaceFriendPicker(friends: friends, colors: week.colors, picked: $picked) { inviting = true }
+            Text(verbatim: RaceText.whoIsIn(people.filter { !$0.me }.map(\.firstName), of: friends.count))
                 .font(.topsetFootnote)
                 .foregroundStyle(Palette.ink2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, Space.s4)
         }
     }
 
