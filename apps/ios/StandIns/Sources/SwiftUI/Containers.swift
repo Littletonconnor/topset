@@ -173,6 +173,21 @@ extension LabeledContent where Label == Text, Content == Text {
     nonisolated public init<F: FormatStyle>(_ title: LocalizedStringKey, value: F.FormatInput, format: F)
     where F.FormatInput: Equatable, F.FormatOutput == String {}
 }
+public struct SearchUnavailableContent {
+    public struct Label: PrimitiveView {}
+    public struct Description: PrimitiveView {}
+    public struct Actions: PrimitiveView {}
+}
+extension ContentUnavailableView
+where
+    Label == SearchUnavailableContent.Label, Description == SearchUnavailableContent.Description,
+    Actions == SearchUnavailableContent.Actions
+{
+    @MainActor public static var search: Self { search(text: "") }
+    @MainActor public static func search(text: String) -> Self {
+        Self(label: { Label() }, description: { Description() }, actions: { Actions() })
+    }
+}
 public protocol ControlGroupStyle {}
 public struct BasicControlGroupStyle: ControlGroupStyle, Sendable {}
 extension ControlGroupStyle where Self == BasicControlGroupStyle {

@@ -12,7 +12,7 @@ let window = (UIWindow.self as NSObject.Type).init()`;
     'picker.addTarget(self, action: Selector("Coordinator.changed(_:)"), for: .valueChanged)',
     "    func changed(_ picker: UIDatePicker) {}",
     "#if true",
-    "let window = (UIWindow() as NSObject)",
+    "let window = (UIWindow.withoutScene() as NSObject)",
   ]);
 });
 

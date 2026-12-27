@@ -18,7 +18,7 @@ const REWRITES: readonly (readonly [RegExp, string])[] = [
   // Objective-C calls.
   [/#selector\(((?:[^()]|\([^()]*\))*)\)/g, 'Selector("$1")'],
   [/@objc /g, ""],
-  [/\(UIWindow\.self as NSObject\.Type\)\.init\(\)/g, "(UIWindow() as NSObject)"],
+  [/\(UIWindow\.self as NSObject\.Type\)\.init\(\)/g, "(UIWindow.withoutScene() as NSObject)"],
   // Linux's Foundation lacks some of Apple's. A file that forgot the import gets neither, as on a Mac.
   [/^((?:@\w+ )?(?:public |internal )?import )Foundation$/gm, `$1Foundation; $1${GAPS}`],
   // The app's own branch, not Linux's.
