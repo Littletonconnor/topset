@@ -22,7 +22,7 @@ StoreTests.ProfilePhotoTests/adopts ImageIO, to scale a photo
 
 # The rest of the phone.
 AppFeatureTests.AppTabTests/symbols Apple's SF Symbols
-AppFeatureTests.CrashReportingTests/unseenHang Objective-C selectors
+AppFeatureTests.CrashReportingHangsTests/unseenHang Objective-C selectors
 StoreTests.ProgressPhotosTests/excludedFromBackup iCloud backup settings on a file
 StoreTests.ProfilePhotoTests/excludedFromBackup iCloud backup settings on a file
 StoreTests.RunRouteFilesTests/notBackedUp iCloud backup settings on a file
