@@ -31,14 +31,17 @@ export function matchBests(
   );
 }
 
+const isTurn = (kind: PlayRow["kind"]): kind is Play["kind"] =>
+  kind === "call" || kind === "match" || kind === "letter";
+
 const playsIn = ({ world, challenge }: GameTable): PlayRow[] =>
   world.plays
-    .filter((p) => p.challengeId === challenge.id && p.kind !== "throw")
+    .filter((p) => p.challengeId === challenge.id && isTurn(p.kind))
     .toSorted((a, b) => a.playedAt.getTime() - b.playedAt.getTime());
 
 const asPlays = (rows: readonly PlayRow[]): Play[] =>
   rows.flatMap(({ athleteId, kind, playedAt }) =>
-    kind === "throw" ? [] : [{ by: athleteId, kind, at: playedAt.toISOString() }],
+    isTurn(kind) ? [{ by: athleteId, kind, at: playedAt.toISOString() }] : [],
   );
 
 /** From the first day, or from the second person's yes when that came later: nobody can call to an empty gym. */

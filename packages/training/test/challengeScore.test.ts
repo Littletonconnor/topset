@@ -6,10 +6,10 @@ import {
   outcomes,
   planPoints,
   seasonPoints,
-  trophiesOf,
   usualGainPct,
   usualMonthlyGain,
 } from "../src/challengeScore.ts";
+import { trophiesOf } from "../src/challengeTrophies.ts";
 import { headToHead } from "../src/headToHead.ts";
 import type { Exposure, WorkSet } from "../src/exposures.ts";
 

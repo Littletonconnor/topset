@@ -4,8 +4,8 @@
 // the phone shows them. Nothing here reaches MCP.
 import { z } from "zod";
 import { AthleteID, ChallengeID } from "./ids.ts";
-import { LocalDate } from "./primitives.ts";
-import { BallNow, BingoSquare, MatchNow, SunNow, gameMember } from "./challengeGames.ts";
+import { Lb, LocalDate } from "./primitives.ts";
+import { BallNow, BingoSquare, FirstThere, MatchNow, PlayingCard, SunNow, gameMember } from "./challengeGames.ts";
 import { TrophyCount } from "./challengeParts.ts";
 import { ChallengeResult } from "./challengeResults.ts";
 import { LiftLevelName } from "./friends.ts";
@@ -25,6 +25,12 @@ export const ChallengeKind = z.enum([
   "sun",
   "relay",
   "match",
+  "push_ups",
+  "most_reps",
+  "deck",
+  "hang",
+  "fastest_mile",
+  "first_miles",
 ]);
 
 /** What a challenge is played for, in a few words between friends: "Coffee". */
@@ -36,7 +42,7 @@ export const ChallengeSpec = z.object({
   kind: ChallengeKind,
   /** 1 to 9 friends for a week, duel, miles duel, cardio minutes or a game; one for a week together; 2 to 11 for a league or goal; 1 to 29 for a miles goal or miles race. */
   friend_ids: z.array(AthleteID).min(1).max(29),
-  /** The duel's lift; null otherwise. */
+  /** The lift of a duel or of most reps; null otherwise. */
   exercise_id: z.string().nullable(),
   /** A duel runs 4 or 8 weeks unless it has dates; other kinds ignore it. */
   weeks: z.union([z.literal(4), z.literal(8)]).nullable(),
@@ -51,12 +57,16 @@ export const ChallengeSpec = z.object({
   ends_on: LocalDate.nullable().default(null),
   /** The challenge this is a rematch of. */
   rematch_of: ChallengeID.nullable(),
-  /** A miles goal's distance in metres; null suggests last month's plus 5%. Other kinds ignore it. */
+  /** The distance in metres of a miles goal, where null suggests last month's plus 5%, and of first to a distance, which needs it. Other kinds ignore it. */
   goal_m: z.number().positive().max(10_000_000).nullable().default(null),
   /** A miles duel scored as a percent of each runner's usual week. Other kinds ignore it. */
   even: z.boolean().default(false),
   /** A miles duel where each runner starts ahead by how much less they usually cover. Other kinds ignore it. */
   head_start: z.boolean().default(false),
+  /** Push-ups to get to, or the cards in the deck: 13, 26 or 52. Other kinds ignore it. */
+  target: z.number().int().min(1).max(1000).nullable().default(null),
+  /** The weight most reps are done at. Other kinds ignore it. */
+  load_lb: Lb.nullable().default(null),
   playing_for: PlayingFor.nullable().default(null),
 });
 
@@ -65,7 +75,7 @@ export const ChallengeMember = z.object({
   display_name: z.string(),
   me: z.boolean(),
   state: z.enum(["invited", "joined", "left"]),
-  /** Points so far (week, league), pace (duel), metres or percent (miles duel), metres this week (miles race), whole minutes of cardio (minutes); null for a goal or before it starts. */
+  /** Points so far (week, league), pace (duel), metres or percent (miles duel), metres this week (miles race), whole minutes of cardio (minutes), push-ups or reps, seconds of their longest hang or fastest mile or deck; null for a goal, before it starts or before their first go. */
   score: z.number().nullable(),
   /** Metres run so far in a miles duel or miles goal, or this week in a miles race; null for other kinds. */
   metres: z.number().nullable().default(null),
@@ -122,8 +132,12 @@ export const Challenge = z.object({
   invited_by: AthleteID,
   /** The reader can still pause it: once each, for illness or injury. */
   can_pause: z.boolean(),
-  /** A miles goal's distance in metres. */
+  /** The distance in metres of a miles goal or of first to a distance. */
   goal_m: z.number().nullable().default(null),
+  /** Push-ups to get to, or the cards in the deck. */
+  target: z.number().int().nullable().default(null),
+  /** The weight most reps are done at. */
+  load_lb: Lb.nullable().default(null),
   /** A miles duel scored as a percent of each runner's usual week. */
   even: z.boolean().default(false),
   /** A miles duel where each runner starts ahead by how much less they usually cover. */
@@ -139,6 +153,8 @@ export const Challenge = z.object({
   card: z.array(BingoSquare).nullable().default(null),
   sun: SunNow.nullable().default(null),
   match: MatchNow.nullable().default(null),
+  first: FirstThere.nullable().default(null),
+  deck: z.array(PlayingCard).nullable().default(null),
 });
 
 export const Challenges = z.object({

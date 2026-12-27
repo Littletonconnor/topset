@@ -1,5 +1,5 @@
 // A rematch repeats a finished challenge: the same kind, the same people and,
-// in a duel, the same lift. Winning one against the person
+// in a duel or most reps, the same lift. Winning one against the person
 // who won the first earns "Rematch won", so a start naming any other challenge
 // as its first is refused.
 import { and, eq } from "drizzle-orm";
@@ -9,6 +9,7 @@ import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
+import { optionsOf } from "./friendChallengeOptions.ts";
 
 const notARematch = (): Failure =>
   failure("invalid_input", {
@@ -40,7 +41,7 @@ export async function rematchProblem(deps: Deps, caller: Caller, spec: Challenge
     row !== undefined &&
     results.length > 0 &&
     row.kind === spec.kind &&
-    (spec.kind !== "duel" || row.exerciseId === spec.exercise_id) &&
+    row.exerciseId === optionsOf(spec).exerciseId &&
     people.size === spec.friend_ids.length + 1 &&
     people.has(caller.athleteId) &&
     spec.friend_ids.every((id) => people.has(id));

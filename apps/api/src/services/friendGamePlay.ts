@@ -1,5 +1,5 @@
-// A play in a game with turns: throwing the ball on, calling a set in Match me
-// and answering one. Each is checked against where the game stands now, and
+// A play in a game: throwing the ball on, calling a set in Match me and
+// answering one, or a go of the lifter's own (friendGoes.ts). Each is checked against where the game stands now, and
 // sending the same one again changes nothing.
 import type { Challenge, ChallengeMember } from "@topset/schema/challenges.ts";
 import type { ChallengePlay, MatchNow } from "@topset/schema/challengeGames.ts";
@@ -11,6 +11,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { getChallenges } from "./friendChallengeReads.ts";
+import { isGo, playGo } from "./friendGoes.ts";
 import { writeMeta } from "./rows.ts";
 
 type NewPlay = Partial<typeof challengePlays.$inferInsert>;
@@ -35,7 +36,7 @@ function throwOf(challenge: Challenge, caller: Caller, to: string): NewPlay | Fa
   return toId === undefined ? refused("They can't catch it.", "Pick someone else in the challenge.") : { toId };
 }
 
-type Turn = Exclude<ChallengePlay, { kind: "throw" }>;
+type Turn = Extract<ChallengePlay, { round: number }>;
 
 function callOf(match: MatchNow, me: ChallengeMember, play: Extract<Turn, { kind: "call" }>): NewPlay | Failure | null {
   if (match.caller_id !== me.athlete_id) {
@@ -82,6 +83,9 @@ async function playHeld(
   const challenge = running.find((each) => each.id === id);
   if (challenge === undefined) {
     return failure("not_found", { message: "You're not in this challenge.", fix: "Pull to refresh your challenges." });
+  }
+  if (isGo(play)) {
+    return playGo(deps, caller, { challenge, go: play });
   }
   const made = play.kind === "throw" ? throwOf(challenge, caller, play.to) : turnOf(challenge, play);
   if (made === null || isFailure(made)) {

@@ -44,6 +44,12 @@ export const challenges = topset
           "sun",
           "relay",
           "match",
+          "push_ups",
+          "most_reps",
+          "deck",
+          "hang",
+          "fastest_mile",
+          "first_miles",
         ],
       }).notNull(),
       exerciseId: text("exercise_id"),
@@ -55,8 +61,12 @@ export const challenges = topset
       rematchOf: text("rematch_of").$type<ChallengeID>(),
       /** Ended with no result, for illness or injury, by this member. */
       pausedBy: text("paused_by").$type<AthleteID>(),
-      /** A miles goal's distance, in metres. */
+      /** The distance of a miles goal or of first to a distance, in metres. */
       goalM: doublePrecision("goal_m"),
+      /** Push-ups to get to, or the cards in the deck. */
+      target: integer("target"),
+      /** The weight most reps are done at. */
+      loadLb: doublePrecision("load_lb"),
       /** A miles duel scored as a percent of each runner's usual week. */
       even: boolean("even").notNull().default(false),
       /** A miles duel where each runner starts ahead by how much less they usually cover. */

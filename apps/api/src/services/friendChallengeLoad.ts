@@ -7,7 +7,9 @@ import { athletes } from "../db/athletes.ts";
 import { challengeResults } from "../db/challengeResults.ts";
 import { challengePlays } from "../db/challengePlays.ts";
 import { challengeMembers, challengePlans, challenges } from "../db/challenges.ts";
+import type { RunInput } from "@topset/training/runRecords.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { mileRuns } from "./friendMileRuns.ts";
 
 export type ChallengeRow = typeof challenges.$inferSelect;
 export type MemberRow = typeof challengeMembers.$inferSelect;
@@ -30,8 +32,10 @@ export interface ChallengeWorld {
   /** Frozen plans by `${athleteId}:${challengeId}:${weekOf}`. */
   readonly plans: ReadonlyMap<string, FrozenPlan>;
   readonly results: readonly ResultRow[];
-  /** Every play in the games with turns. */
+  /** Every play in the games people play by hand. */
   readonly plays: readonly PlayRow[];
+  /** Everyone's runs with their splits, on the days of a fastest mile; empty without one. */
+  readonly runs: ReadonlyMap<AthleteID, readonly RunInput[]>;
 }
 
 export const planKey = (athleteId: AthleteID, challengeId: ChallengeID, weekOf: string) =>
@@ -45,7 +49,15 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
     .where(and(eq(challengeMembers.athleteId, caller.athleteId), ne(challengeMembers.state, "declined")));
   const ids = mine.map((row) => row.id);
   if (ids.length === 0) {
-    return { challenges: [], members: [], people: new Map(), plans: new Map(), results: [], plays: [] };
+    return {
+      challenges: [],
+      members: [],
+      people: new Map(),
+      plans: new Map(),
+      results: [],
+      plays: [],
+      runs: new Map(),
+    };
   }
   const everyMember = deps.db
     .select({ id: challengeMembers.athleteId })
@@ -71,5 +83,6 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
     ),
     results,
     plays,
+    runs: await mileRuns(deps, caller, { challenges: rows, members }),
   };
 }
