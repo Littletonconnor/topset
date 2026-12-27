@@ -27,20 +27,6 @@ nonisolated extension CardioSky {
             ground: ground, groundMore: more)
     }
 
-    private init(
-        title: String, number: String, unit: String, note: String, bars: [Bar], marked: Bar.ID?, ground: String,
-        groundMore: String
-    ) {
-        self.title = title
-        self.number = number
-        self.unit = unit
-        self.note = note
-        self.bars = bars
-        self.marked = marked
-        self.ground = ground
-        self.groundMore = groundMore
-    }
-
     /// "Mile 5" and " was your fastest", "Your fastest ride" and " so far", or when it began.
     private static func ground(
         _ run: RunSummary, fastest: Bar?, records: [CardioRecord]

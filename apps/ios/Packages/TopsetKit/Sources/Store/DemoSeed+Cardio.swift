@@ -8,8 +8,9 @@ extension DemoSeed {
     /// 12 weeks of cardio up to today: a bike ride that speeds up on Mondays, a spin class on
     /// Wednesdays, an outdoor run that grows on
     /// Saturdays, a shorter one on Tuesdays and two treadmill walks most
-    /// Thursdays, with one week off. Each mile run is a split.
+    /// Thursdays, with one week off. Each mile run is a split. The steps go back further.
     static func logRuns(in context: ModelContext, at now: Date) {
+        StepDaysFile().write(steps(at: now))
         let log = WorkoutLog(context: context)
         let monday = Calendar.iso.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         for week in 0..<12 where week != 7 {
@@ -56,6 +57,19 @@ extension DemoSeed {
                         effort: week.isMultiple(of: 2) ? "hard" : "moderate",
                         zoneSeconds: [120, 360, 1020, 960, 240], splits: [])))
         }
+    }
+
+    /// Two and a half years of steps: more in summer and at weekends, and a little more each year.
+    private static func steps(at now: Date) -> [String: Int] {
+        let today = LocalDate.string(for: now)
+        let days = (0..<900).map { back in
+            let day = Double(back)
+            let season = 900 * cos((day - 170) / 365 * 2 * Double.pi)
+            let weekday = back % 7 < 2 ? 1400.0 : 0
+            let wobble = Double((back * 7919) % 2600) - 1300
+            return (LocalDay.adding(-back, to: today), Int(8200 - day * 1.6 + season + weekday + wobble))
+        }
+        return Dictionary(uniqueKeysWithValues: days)
     }
 
     /// A bent loop of about this length in Golden Gate Park.

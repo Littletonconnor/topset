@@ -13,6 +13,7 @@ public struct LiftScene: View {
     private let clear: CGFloat
     private let tallest: CGFloat
     private var play: LiftPlay?
+    private var hasTrail = false
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
@@ -44,6 +45,7 @@ public struct LiftScene: View {
                 place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
             ZStack(alignment: .topLeading) {
                 Landscape(light: light, layout: layout, leading: leading)
+                if hasTrail, layout.place == .land { TrailLine(light: light, layout: layout) }
                 if let play {
                     MovingLifter(drawing: name, light: light, layout: layout, play: play)
                 } else {
@@ -57,6 +59,13 @@ public struct LiftScene: View {
         }
         .clipped()
         .accessibilityHidden(true)
+    }
+
+    /// The scene with a trail at the lifter's feet, where they are out on the land.
+    func onTrail() -> Self {
+        var scene = self
+        scene.hasTrail = true
+        return scene
     }
 
     /// The scene with its lifter doing the lift. Nil leaves them still.

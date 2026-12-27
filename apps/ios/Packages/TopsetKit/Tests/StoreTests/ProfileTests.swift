@@ -138,13 +138,16 @@ struct ProfileTests {
     }
 
     @Test("deleting all data empties the training record and keeps the account and its queued sends")
-    func deleteTrainingData() throws {
+    func deleteTrainingData() async throws {
+        let steps = StepDaysFile(folder: .temporaryDirectory.appending(path: UUID().uuidString))
+        await steps.keep(["2026-12-21": 9000])
         let log = WorkoutLog(context: container.mainContext)
         let workout = log.start()
         log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: athlete)
         Outbox.enqueue(.putSession, recordID: workout.id, in: container.mainContext)
         profile.save()
-        profile.deleteTrainingData()
+        profile.deleteTrainingData(steps: steps)
+        #expect(await steps.load().isEmpty)
         #expect(profile.current()?.id == athlete.id)
         #expect(log.activeWorkout() == nil)
         #expect(try container.mainContext.fetchCount(FetchDescriptor<Workout>()) == 0)

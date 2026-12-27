@@ -23,6 +23,8 @@ struct HealthScreen: View {
     /// What has sent cardio, and its last workout.
     @State private var sources: [String] = []
     @State private var last: LastIn?
+    /// Today's steps so far; nil until some are read.
+    @State private var steps: String?
     @State private var isConnecting = false
 
     init(permissions: SystemPermissions) {
@@ -46,7 +48,7 @@ struct HealthScreen: View {
             // Nothing below happens until iOS has asked, so the ask leads.
             if needsAsking { access }
             if !needsAsking || !sources.isEmpty { WearableSection(sources: sources) { connect() } }
-            if !rows.isEmpty { readings(rows) }
+            if !rows.isEmpty || steps != nil { readings(rows) }
             Section(label: "Saved to Health") {
                 SettingsLabel(
                     "Workouts", detail: "Strength training and cardio, with time and distance",
@@ -65,6 +67,7 @@ struct HealthScreen: View {
             let cardio = RunQuery.cardio(in: context).filter { $0.source != nil }
             sources = Set(cardio.compactMap(\.source)).union(RunSources.skipped()).sorted()
             last = cardio.first.map(LastIn.init)
+            steps = await StepDaysFile().load()[LocalDate.string(for: .now)]?.formatted()
         }
     }
 
@@ -85,24 +88,31 @@ struct HealthScreen: View {
     private func readings(_ rows: [(reading: Reading, value: Double)]) -> some View {
         Section(label: "Read from Health") {
             ForEach(rows, id: \.reading.kind) { row in
-                LabeledContent {
-                    Text(verbatim: Self.text(row.reading.kind, value: row.value))
-                        .fontWeight(.semibold)
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                } label: {
-                    SettingsLabel(row.reading.title, symbol: row.reading.symbol)
+                reading(row.reading.title, symbol: row.reading.symbol) {
+                    Self.text(row.reading.kind, value: row.value)
                 }
             }
+            if let steps { reading("Steps today", symbol: "shoeprints.fill") { steps } }
         } footer: {
             Text(Self.readingsFooter)
+        }
+    }
+
+    private func reading(_ title: LocalizedStringKey, symbol: String, value: () -> String) -> some View {
+        LabeledContent {
+            Text(verbatim: value())
+                .fontWeight(.semibold)
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+        } label: {
+            SettingsLabel(title, symbol: symbol)
         }
     }
 
     /// Where each reading comes from, so a lifter knows what fills the list.
     static let readingsFooter: LocalizedStringKey = """
         Weight, waist and body fat come from a smart scale or the Health app. \
-        Heart rate, HRV and sleep come from Apple Watch or another tracker.
+        Heart rate, HRV and sleep come from Apple Watch or another tracker, and steps from your iPhone too.
         """
 
     /// One measure Topset reads from Health, in the page's order.

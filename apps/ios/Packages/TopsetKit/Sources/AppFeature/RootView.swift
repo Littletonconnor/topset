@@ -125,6 +125,7 @@ struct RootView: View {
         ProgressPhotos().deleteAll()
         ProfilePhoto.shared.remove()
         RunRouteFiles().removeAll()
+        StepDaysFile().remove()
         StarterRow.forget()
         TakenLifts.forget()
     }

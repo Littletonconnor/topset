@@ -106,6 +106,20 @@ struct HealthReader {
         return .quantitySample(type: type, predicate: NSCompoundPredicate(andPredicateWithSubpredicates: predicates))
     }
 
+    /// Steps by local day. Summed by Health, which counts a phone and a watch
+    /// carried together once.
+    func steps(from start: Date, now: Date) async -> [String: Int] {
+        let span = DateInterval(start: calendar.startOfDay(for: start), end: max(now, start))
+        let days = await buckets(
+            Self.samples(HKQuantityType(.stepCount), in: span), options: .cumulativeSum, in: span)
+        let counted = days.compactMap { day in
+            day.sumQuantity().map {
+                (LocalDate.string(for: day.startDate, calendar: calendar), Int($0.doubleValue(for: .count()).rounded()))
+            }
+        }
+        return Dictionary(counted.filter { $0.1 > 0 }) { _, new in new }
+    }
+
     /// One statistics bucket per calendar day, each turned into a record.
     private func daily(
         _ samples: HKSamplePredicate<HKQuantitySample>,
@@ -113,19 +127,24 @@ struct HealthReader {
         in span: DateInterval,
         value: (HKStatistics) -> (MetricKind, Double, Date)?
     ) async -> [MetricRecord] {
-        let query = HKStatisticsCollectionQueryDescriptor(
-            predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
-        let collection: HKStatisticsCollection
-        do {
-            collection = try await query.result(for: store)
-        } catch {
-            Diagnostics.report(error, area: "health.daily")
-            return []
-        }
-        return collection.statistics().compactMap { statistics in
+        await buckets(samples, options: options, in: span).compactMap { statistics in
             guard let (kind, number, measured) = value(statistics) else { return nil }
             let day = LocalDate.string(for: statistics.startDate, calendar: calendar)
             return MetricRecord(type: kind, value: number, measuredAt: measured, localDate: day)
+        }
+    }
+
+    /// Health's own sums or averages, one for each calendar day of the span.
+    private func buckets(
+        _ samples: HKSamplePredicate<HKQuantitySample>, options: HKStatisticsOptions, in span: DateInterval
+    ) async -> [HKStatistics] {
+        let query = HKStatisticsCollectionQueryDescriptor(
+            predicate: samples, options: options, anchorDate: span.start, intervalComponents: DateComponents(day: 1))
+        do {
+            return try await query.result(for: store).statistics()
+        } catch {
+            Diagnostics.report(error, area: "health.daily")
+            return []
         }
     }
 

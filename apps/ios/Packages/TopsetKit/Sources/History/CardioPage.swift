@@ -2,7 +2,8 @@ import Foundation
 import Store
 import Training
 
-/// Everything a cardio page draws, worked out once per load off the main actor.
+/// Everything a cardio page draws, worked out once per load off the main actor,
+/// every span at once, so switching between them is instant.
 /// Cardio itself adds up in time and leads to each kind; a kind's own page says how fast, how
 /// far and how hard. A lifter who does only one kind has that page from the start.
 nonisolated struct CardioPage: Hashable, Sendable {
@@ -11,9 +12,9 @@ nonisolated struct CardioPage: Hashable, Sendable {
         let kind: CardioGroup
         /// The last one's exercise, for the picture.
         let exerciseID: String
-        /// "2 this week", or the day of the last one.
+        /// "2 this week" or "14 rides", or the day of the last one.
         let detail: String
-        /// This week's time; nil without any.
+        /// The span's time; nil without any.
         let value: String?
 
         var id: CardioGroup { kind }
@@ -26,8 +27,7 @@ nonisolated struct CardioPage: Hashable, Sendable {
     let kind: CardioGroup?
     /// Everything on the page, newest first.
     let runs: [RunSummary]
-    let sky: CardioSky?
-    let kinds: [Kind]
+    let trends: [CardioSpan: CardioTrend]
     let figures: [CardioFigure]
     /// Every day with some, newest first.
     let days: [CardioEntry]
@@ -39,23 +39,27 @@ nonisolated struct CardioPage: Hashable, Sendable {
     let more: String?
 
     @concurrent
-    static func make(_ all: [RunSummary], kind: CardioGroup?, unit: RunUnit, now: Date) async -> CardioPage {
-        CardioPage(all, kind: kind, unit: unit, now: now)
+    static func make(
+        _ all: [RunSummary], steps: [String: Int], kind: CardioGroup?, unit: RunUnit
+    ) async -> CardioPage {
+        CardioPage(all, steps: steps, kind: kind, unit: unit, now: .now)
     }
 
     /// - Parameters:
     ///   - all: every piece of cardio, newest first.
+    ///   - steps: by local day, for the page of all of it.
     ///   - asked: the kind asked for; nil for all of it.
-    init(_ all: [RunSummary], kind asked: CardioGroup?, unit: RunUnit, now: Date) {
-        let byKind = Dictionary(grouping: all) { CardioGroup.of($0.exerciseID) }
-        let kind = asked ?? (byKind.count == 1 ? byKind.keys.first : nil)
-        let runs = kind.map { byKind[$0] ?? [] } ?? all
+    init(_ all: [RunSummary], steps: [String: Int] = [:], kind asked: CardioGroup?, unit: RunUnit, now: Date) {
+        let kinds = Set(all.map { CardioGroup.of($0.exerciseID) })
+        let kind = asked ?? (kinds.count == 1 ? kinds.first : nil)
+        let runs = kind.map { kind in all.filter { CardioGroup.of($0.exerciseID) == kind } } ?? all
         let measure = CardioMeasure(runs, kind: kind)
         let monday = LocalDay.weekStart(LocalDate.string(for: now))
         self.kind = kind
         self.runs = runs
-        sky = runs.isEmpty ? nil : CardioSky(runs, kind: kind, measure: measure, now: now)
-        kinds = kind == nil ? Self.kinds(byKind, monday: monday, now: now) : []
+        let source = CardioTrend.Source(
+            runs: runs, kind: kind, steps: asked == nil ? steps : [:], measure: measure, unit: unit, now: now)
+        trends = Dictionary(uniqueKeysWithValues: CardioSpan.allCases.map { ($0, CardioTrend(source, span: $0)) })
         figures = kind == nil ? [] : CardioFigure.all(runs, measure: measure, unit: unit, now: now)
         days = RunDay.days(runs).map {
             CardioEntry($0, inTime: measure == .time, unit: unit, now: now)
@@ -68,17 +72,28 @@ nonisolated struct CardioPage: Hashable, Sendable {
             shown == days.count
             ? nil : kind.map { $0.noun.all(runs.count) } ?? String(localized: "All workouts")
     }
+}
 
-    /// The one with the most time this week first, then the one done last.
-    private static func kinds(_ byKind: [CardioGroup: [RunSummary]], monday: String, now: Date) -> [Kind] {
-        let rows: [(row: Kind, seconds: Double, last: Date)] = byKind.compactMap { kind, runs in
+nonisolated extension CardioPage.Kind {
+    /// The one with the most time in the span first, then the one done last.
+    /// - Parameters:
+    ///   - runs: every piece of cardio, newest first.
+    ///   - start: the span's first day.
+    static func all(_ runs: [RunSummary], since start: String, span: CardioSpan, now: Date) -> [Self] {
+        let byKind = Dictionary(grouping: runs) { CardioGroup.of($0.exerciseID) }
+        let rows: [(row: Self, seconds: Double, last: Date)] = byKind.compactMap { kind, runs in
             guard let latest = runs.first else { return nil }
-            let week = runs.filter { $0.localDate >= monday }
-            let seconds = week.compactMap(\.seconds).reduce(0, +)
+            let within = runs.filter { $0.localDate >= start }
+            let seconds = within.compactMap(\.seconds).reduce(0, +)
             let detail =
-                week.isEmpty
-                ? RunningWords().date(latest.startedAt, now: now) : String(localized: "\(week.count) this week")
-            let row = Kind(
+                if within.isEmpty {
+                    RunningWords().date(latest.startedAt, now: now)
+                } else if span == .week {
+                    String(localized: "\(within.count) this week")
+                } else {
+                    kind.noun.count(within.count)
+                }
+            let row = Self(
                 kind: kind, exerciseID: latest.exerciseID, detail: detail,
                 value: seconds > 0 ? lengthText(seconds) : nil)
             return (row, seconds, latest.startedAt)

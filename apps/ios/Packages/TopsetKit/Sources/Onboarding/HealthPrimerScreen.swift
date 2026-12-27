@@ -50,6 +50,7 @@ public struct HealthPrimerScreen: View {
                     "Resting heart rate", detail: "Latest reading, in You › Health and wearables", systemImage: "heart")
                 PrimerRow("HRV", detail: "Against your usual, in Your progress", systemImage: "waveform.path.ecg")
                 PrimerRow("Sleep", detail: "Against your usual, on Today", systemImage: "bed.double")
+                PrimerRow("Steps", detail: "By day, month and year, on Cardio", systemImage: "shoeprints.fill")
             } header: {
                 SectionLabel("Topset reads")
             } footer: {

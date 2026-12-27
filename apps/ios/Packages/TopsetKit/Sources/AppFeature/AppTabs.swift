@@ -116,7 +116,7 @@ struct AppTabs: View {
         .environment(\.addFriendsLink, addFriendsLink)
         .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)
-        .environment(\.recordedRoute, RecordedRoute { [health] in await health.route(of: $0) })
+        .readsHealth(through: health)
         .onAppear {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()

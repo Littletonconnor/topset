@@ -2,10 +2,11 @@ import SwiftData
 
 extension Profile {
     /// Deletes every workout, program, draft, change, note, report, metric,
-    /// import and Home card on this phone. The lifter, their preferences,
+    /// import and Home card on this phone, and the steps read from Health. The lifter, their preferences,
     /// gyms and AI connections stay, so the next workout starts straight
     /// away. Queued sends for deleted data go too; the profile's stay.
-    public func deleteTrainingData() {
+    public func deleteTrainingData(steps: StepDaysFile = StepDaysFile()) {
+        steps.remove()
         for model in Self.trainingModels {
             deleteAll(model)
         }
