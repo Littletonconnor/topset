@@ -44,11 +44,11 @@ const asPlays = (rows: readonly PlayRow[]): Play[] =>
     isTurn(kind) ? [{ by: athleteId, kind, at: playedAt.toISOString() }] : [],
   );
 
-/** From the first day, or from the second person's yes when that came later: nobody can call to an empty gym. */
-function startOf({ world, challenge }: GameTable): string {
+/** From the first day, or from when everyone had answered if that came later: nobody can call to an empty gym. */
+function startOf({ challenge }: GameTable): string {
   const from = `${challenge.startsOn}T00:00:00.000Z`;
-  const second = byJoining(world, challenge)[1]?.joinedAt?.toISOString() ?? from;
-  return second > from ? second : from;
+  const begun = challenge.begunAt?.toISOString() ?? from;
+  return begun > from ? begun : from;
 }
 
 /** Whose call it is; the starter's once the caller has left. */

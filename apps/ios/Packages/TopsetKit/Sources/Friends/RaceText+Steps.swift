@@ -188,11 +188,12 @@ extension RaceText {
         return String(localized: "Group · \(who)")
     }
 
-    /// On a friend's invite: "1 v 1 · Ends Sunday", "Group of 4 · Starts Monday".
+    /// On a friend's invite: "1 v 1 · Ends Sunday", "Group of 4 · Starts Monday", "Group of 4 · 7 days".
     static func invited(_ race: Race, today: String) -> String {
         let size =
             race.several || !race.more.isEmpty
             ? String(localized: "Group of \(race.sides.count)") : String(localized: "1 v 1")
+        if canMove(race, today: today) { return "\(size) · \(length(race))" }
         let when =
             race.from > today
             ? timing(race, today: today)

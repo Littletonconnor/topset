@@ -66,7 +66,7 @@ enum RaceText {
             : FriendsText.distance(abs(FriendsText.gap(me.along, past: friend.along)), tenths: true)
     }
 
-    /// "You’re pulling ahead", "Riley’s bar is higher", "You’re 1.3 mi behind", "You’re level". With
+    /// "You’re pulling ahead", "Riley’s bar is higher", "You’re 1.3 mi behind", "You’re tied". With
     /// several friends, whose side pulls ahead or the lifter's place: "You’re 2nd of 4".
     static func standing(_ race: Race) -> String {
         guard !race.kind.isGame else { return GameText.headline(race) }
@@ -100,7 +100,7 @@ enum RaceText {
 
     private static func level(_ race: Race) -> String {
         guard race.kind == .workouts, race.sides.allSatisfy({ $0.share == 1 }) else {
-            return String(localized: "You’re level")
+            return String(localized: "You’re tied")
         }
         return race.hasTeams
             ? String(localized: "You all finished your plans") : String(localized: "You both finished your plans")
@@ -112,7 +112,7 @@ enum RaceText {
     static func headline(_ race: Race) -> String {
         switch race.stage {
         case .on: standing(race)
-        case .sent: String(localized: "Waiting for \(who(race.others))")
+        case .sent: waitingFor(race)
         case .asked: String(localized: "\(race.friend.firstName) challenged \(asked(race))")
         }
     }
@@ -122,17 +122,18 @@ enum RaceText {
         race.stage == .on && race.from > today ? youAnd(race) : headline(race)
     }
 
-    /// Beside it: "Tug of war with Riley · 3 days left", or "Tug of war · Starts Monday" when
-    /// the title names everyone already.
+    /// Beside it: "Tug of war with Riley · 3 days left", or "Tug of war · Starts once everyone answers"
+    /// when the title names people already.
     static func detail(_ race: Race, today: String) -> String {
         let named = race.stage != .on || race.from > today
         let what = named ? name(race) : String(localized: "\(name(race)) with \(who(race.others))")
         return "\(what) · \(timing(race, today: today))"
     }
 
-    /// "Starts Monday", "3 days left", "Ends today".
+    /// "Starts Monday", "3 days left", "Ends today", or "Starts once everyone answers".
     static func timing(_ race: Race, today: String) -> String {
-        ChallengeText.timing(startsOn: race.from, endsOn: race.to, today: today)
+        if race.stage != .on, race.from <= today { return startsOnce(race) }
+        return ChallengeText.timing(startsOn: race.from, endsOn: race.to, today: today)
     }
 
     // MARK: What each has done

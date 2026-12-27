@@ -38,7 +38,7 @@ public struct TrailValley<Face: View>: View {
         GeometryReader { proxy in
             let size = proxy.size
             let trail = TrailDepth(
-                size: size, horizon: size.height * 0.33, foot: max(size.height - covered + 20, size.height * 0.5),
+                size: size, horizon: size.height * 0.33, foot: TrailDepth.foot(height: size.height, covered: covered),
                 furthest: way.reached ?? walkers.first?.metres ?? 0, finish: way.finish)
             let crowd = memo.crowd(walkers, on: trail) {
                 TrailCrowd(walkers, width: size.width) { metres in

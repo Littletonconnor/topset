@@ -28,6 +28,15 @@ struct TrailDepthTests {
         #expect(trail.point(trail.edge).y >= 874)
     }
 
+    @Test("nobody at the start is under the panel, and a tall one leaves them ground to stand on")
+    func aboveThePanel() {
+        for covered: CGFloat in [180, 340, 420] {
+            #expect(TrailDepth.foot(height: 874, covered: covered) < 874 - covered)
+        }
+        let foot = TrailDepth.foot(height: 874, covered: 700)
+        #expect(foot - PinOutline.height(face: 50) > 874 * 0.33)
+    }
+
     @Test("a face far ahead is still big enough to know")
     func faces() {
         #expect(trail(5000).face(50, at: 0.86) >= 32)

@@ -35,7 +35,7 @@ struct TogetherTextTests {
     func one() {
         #expect(title(2, [person("Maya", done: 3)]) == "Maya is one ahead")
         #expect(title(3, [person("Maya", done: 1)]) == "You’re two ahead")
-        #expect(title(2, [person("Maya", done: 2)]) == "You’re level with Maya")
+        #expect(title(2, [person("Maya", done: 2)]) == "You’re tied with Maya")
         #expect(title(4, [person("Maya", done: 4)]) == "You both did all four")
     }
 
@@ -44,8 +44,8 @@ struct TogetherTextTests {
         let jo = person("Jo", done: 1)
         #expect(title(2, [person("Maya", done: 3), jo]) == "Maya is one ahead")
         #expect(title(2, [person("Maya", done: 3), person("Jo", done: 3)]) == "Maya and Jo are one ahead")
-        #expect(title(3, [person("Maya", done: 3), jo]) == "You’re level with Maya")
-        #expect(title(1, [person("Maya", done: 1), jo]) == "You’re all level")
+        #expect(title(3, [person("Maya", done: 3), jo]) == "You’re tied with Maya")
+        #expect(title(1, [person("Maya", done: 1), jo]) == "You’re all tied")
         #expect(title(4, [person("Maya", done: 4), person("Jo", done: 4)]) == "You all did all four")
     }
 

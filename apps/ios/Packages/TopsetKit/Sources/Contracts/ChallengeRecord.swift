@@ -45,6 +45,8 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
     /// "2026-12-15".
     public var startsOn: String
     public var endsOn: String
+    /// The day one still waiting begins with whoever is in; nil once it has begun.
+    public var answerBy: String?
     public var state: State
     public var invitedBy: String
     public var canPause: Bool
@@ -84,6 +86,7 @@ public struct ChallengeRecord: Codable, Hashable, Sendable, Identifiable {
         case exerciseID = "exercise_id"
         case startsOn = "starts_on"
         case endsOn = "ends_on"
+        case answerBy = "answer_by"
         case invitedBy = "invited_by"
         case canPause = "can_pause"
     }
@@ -98,6 +101,7 @@ extension ChallengeRecord {
         exerciseID = try values.decodeIfPresent(String.self, forKey: .exerciseID)
         startsOn = try values.decode(String.self, forKey: .startsOn)
         endsOn = try values.decode(String.self, forKey: .endsOn)
+        answerBy = try values.decodeIfPresent(String.self, forKey: .answerBy)
         state = try values.decode(State.self, forKey: .state)
         invitedBy = try values.decode(String.self, forKey: .invitedBy)
         canPause = try values.decode(Bool.self, forKey: .canPause)

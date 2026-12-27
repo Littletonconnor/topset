@@ -10,6 +10,7 @@ import { tugPull } from "@topset/training/tugOfWar.ts";
 import type { Outcome } from "@topset/training/challengeScore.ts";
 import { challengeResults } from "../db/challengeResults.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { isWaiting } from "./friendChallengeBegin.ts";
 import { isDue, periodsOf } from "./friendChallengeDates.ts";
 import type { Period } from "./friendChallengeDates.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
@@ -150,7 +151,7 @@ function periodResults(
 
 /**
  * Stores every result now due in the given challenges and returns all stored
- * results, old and new. A paused challenge, or one fewer than two people
+ * results, old and new. A paused challenge, one still waiting for answers, or one fewer than two people
  * joined, gets no more results.
  */
 export async function finishDue(
@@ -162,7 +163,7 @@ export async function finishDue(
   const have = new Set(world.results.map(resultKey));
   const fresh: NewResult[] = [];
   const meta = writeMeta(caller, deps.now());
-  for (const challenge of world.challenges.filter((c) => c.pausedBy === null)) {
+  for (const challenge of world.challenges.filter((c) => c.pausedBy === null && !isWaiting(c))) {
     const game = gameOf({ world, lifters, now: deps.now() }, challenge);
     const open = periodsOf(challenge).filter(
       (period) => !have.has(resultKey({ challengeId: challenge.id, kind: period.kind, fromDate: period.from })),

@@ -38,8 +38,8 @@ public enum TogetherText {
         if me.done == most {
             return leaders.count == friends.count
                 ? friends.count == 1
-                    ? String(localized: "You’re level with \(leaders.joined())") : String(localized: "You’re all level")
-                : String(localized: "You’re level with \(list(leaders))")
+                    ? String(localized: "You’re tied with \(leaders.joined())") : String(localized: "You’re all tied")
+                : String(localized: "You’re tied with \(list(leaders))")
         }
         let ahead = word(most - me.done)
         return leaders.count == 1

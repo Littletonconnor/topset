@@ -57,13 +57,13 @@ struct TrailStanding: Equatable {
             ahead.first.map {
                 let gap = FriendsText.gap($0.metres, past: mine)
                 return gap == 0
-                    ? String(localized: "level with \(name($0.id))")
+                    ? String(localized: "tied with \(name($0.id))")
                     : String(localized: "\(FriendsText.distance(gap)) behind \(name($0.id))")
             },
             trailing.last.map {
                 let gap = FriendsText.gap(mine, past: $0.metres)
                 return gap == 0
-                    ? String(localized: "level with \(name($0.id))")
+                    ? String(localized: "tied with \(name($0.id))")
                     : String(localized: "\(FriendsText.distance(gap)) ahead of \(name($0.id))")
             },
         ].compactMap { $0 }.joined(separator: ", ")
