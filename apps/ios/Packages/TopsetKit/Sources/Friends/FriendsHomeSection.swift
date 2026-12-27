@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends on Today, its last section, in place of a Friends tab. Before the first friend
+/// Friends on Today, above Your progress, in place of a Friends tab. Before the first friend
 /// it isn't there: Get set up, higher on Today, has the invite. From the first
 /// friend on, the closest challenge, or everyone's faces while none is on, with See all to the
 /// Friends screen. What a friend is waiting for sits higher on
