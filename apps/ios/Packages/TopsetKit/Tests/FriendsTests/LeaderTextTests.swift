@@ -17,8 +17,8 @@ struct LeaderTextTests {
         #expect(LeaderText.trophies(.behind(1, maya)) == "1 trophy to catch Maya")
         #expect(LeaderText.bests(.behind(15, maya)) == "15 new bests to catch Maya")
         #expect(LeaderText.bests(.ahead(1, of: maya)) == "1 new best ahead of Maya")
-        #expect(LeaderText.weeks(.behind(1, maya)) == "1 week behind Maya")
-        #expect(LeaderText.weeks(.ahead(3, of: maya)) == "3 weeks ahead of Maya")
+        #expect(LeaderText.weeks(.behind(1, maya)) == "1 more full week to catch Maya")
+        #expect(LeaderText.weeks(.ahead(3, of: maya)) == "3 more full weeks than Maya")
     }
 
     @Test("counts the trophy just won")

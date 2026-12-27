@@ -40,8 +40,8 @@ struct SetLine: View {
         .background {
             if isBest {
                 RoundedRectangle(cornerRadius: Radius.sm)
-                    .fill(Palette.record.opacity(0.12))
-                    .strokeBorder(Palette.record.opacity(0.6), lineWidth: 1.5)
+                    .fill(Palette.recordShape.opacity(0.14))
+                    .strokeBorder(Palette.recordShape, lineWidth: 1.5)
             }
         }
         .motion(.number, value: isBest)

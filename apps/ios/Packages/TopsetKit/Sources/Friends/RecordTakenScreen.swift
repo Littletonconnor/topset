@@ -29,7 +29,7 @@ struct RecordTakenScreen: View {
             VStack(spacing: Space.s3) {
                 LeaderFace(person: board.holder.person, size: 84)
                     .padding(Space.s1)
-                    .overlay { Circle().strokeBorder(Palette.record, lineWidth: 4) }
+                    .overlay { Circle().strokeBorder(Palette.recordShape, lineWidth: 4) }
                 VStack(spacing: Space.s1) {
                     Text(verbatim: RecordText.taken(board)).font(.topsetLargeTitle)
                         .accessibilityAddTraits(.isHeader)

@@ -65,6 +65,16 @@ public struct Podium<Face: View>: View {
     }
 }
 
+extension Landscape.Stage {
+    /// The plate straight behind the winner's cup.
+    /// - Parameter under: the room between the blocks and the picture's bottom.
+    public static func podium(_ size: PodiumSize, foot: CGFloat, under: CGFloat) -> Self {
+        let shape = PodiumShape(width: 0, height: PodiumShape.height(size), count: 3, size: size)
+        let cup = shape.cup(1, place: 1)
+        return .init(foot: foot, up: under + shape.height - cup.midY, radius: cup.width)
+    }
+}
+
 #Preview {
     Podium(
         [
@@ -73,5 +83,5 @@ public struct Podium<Face: View>: View {
             PodiumBlock(id: "A", mark: nil, count: 0, place: 3),
         ], size: .page, light: .day
     ) { id, size in FriendFace(id: id, name: id, size: size, color: .purple) }
-    .background { Landscape(light: .day, stage: .init(foot: 70)) }
+    .background { Landscape(light: .day, stage: .podium(.page, foot: 70, under: 0)) }
 }

@@ -56,7 +56,7 @@ struct LeaderboardScreen: View {
             LeaderPage(
                 title: title, light: light,
                 backdrop: isOpen
-                    ? .lift("back-squat") : .land(.init(foot: 0, sun: .init(x: 0.5, y: 0.9), radius: 0.12)),
+                    ? .lift("back-squat") : .land(.init(foot: 0, up: Space.s6, radius: 48)),
                 isNamedOnceScrolled: false
             ) {
                 picker
@@ -69,7 +69,7 @@ struct LeaderboardScreen: View {
             }
         case .weeks:
             LeaderPage(
-                title: title, light: light, backdrop: .land(.init(foot: LeaderWeeks.foot, sun: .init(x: 0.5, y: 0.66)))
+                title: title, light: light, backdrop: .land(.rack(bars: leaders.weeks.count, foot: LeaderWeeks.foot))
             ) {
                 picker
                 LeaderWeeks(leaders: leaders, light: light)
@@ -83,7 +83,7 @@ struct LeaderboardScreen: View {
         case .bests:
             LeaderPage(
                 title: title, light: light,
-                backdrop: .land(.init(foot: BestStack.foot, sun: .init(x: 0.5, y: 0.66)))
+                backdrop: .land(.stacks(most: leaders.bests.map(\.count).max() ?? 0))
             ) {
                 picker
                 LeaderBests.Sky(ranked: leaders.bests, light: light)

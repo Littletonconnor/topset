@@ -30,4 +30,14 @@ struct PodiumShapeTests {
         #expect(shape.front(0, place: 2).minY == shape.front(2, place: 2).minY)
         #expect(shape.front(0, place: 4).minY == shape.front(0, place: 3).minY)
     }
+
+    @Test("the plate is straight behind the winner's cup, whatever is over the podium", arguments: [CGFloat(320), 520])
+    func plate(tall: CGFloat) {
+        for size in [PodiumSize.page, .card] {
+            let shape = shape(402, count: 3, size: size)
+            let sun = Landscape.Stage.podium(size, foot: 60, under: 24).plate(in: CGSize(width: 402, height: tall))
+            #expect(abs(sun.midX - shape.cup(1, place: 1).midX) < 0.01)
+            #expect(abs(sun.midY - (tall - 24 - shape.height + shape.cup(1, place: 1).midY)) < 0.01)
+        }
+    }
 }

@@ -27,12 +27,4 @@ extension ExerciseScreen {
         case .calibrated: nil
         }
     }
-
-    /// "since Sep 4" this year, "since Dec 22, 2025" before it.
-    nonisolated static func since(_ date: Date, now: Date = .now) -> String {
-        let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
-        let day = Date.FormatStyle.dateTime.month(.abbreviated).day()
-        let style = thisYear ? day : day.year()
-        return "since \(date.formatted(style))"
-    }
 }

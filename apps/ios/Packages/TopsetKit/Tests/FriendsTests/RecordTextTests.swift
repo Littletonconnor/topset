@@ -54,4 +54,15 @@ struct RecordTextTests {
         let mile = try LeaderboardSample.board(.fastestMile, [("Sam", 402), ("Jo", 411)])
         #expect(RecordText.takenBy(mile, unit: .pounds) == "6:42, 9 sec faster than Jo")
     }
+
+    @Test("a tile names the record on one line and says what the figure is beside it")
+    func tile() throws {
+        let squat = RecordText.tile(try LeaderboardSample.board(.lift, [("Jo", 315)], exerciseID: "back-squat"))
+        #expect(squat.name == "Squat")
+        #expect(squat.note == "est. max")
+        let pullUps = RecordText.tile(try LeaderboardSample.board(.pullUps, [("Jo", 14)]))
+        #expect(pullUps.name == "Pull-ups")
+        #expect(pullUps.note == "in one set")
+        #expect(RecordText.tile(try LeaderboardSample.board(.fastestMile, [("Jo", 402)])).note == nil)
+    }
 }

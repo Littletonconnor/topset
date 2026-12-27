@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Testing
 import Training
@@ -17,72 +18,106 @@ struct StrengthAnswerTests {
         now = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 12)))
     }
 
-    /// A lift's sessions by month and day, with its number at each.
-    private func lift(_ id: String, _ sessions: [(month: Int, day: Int, value: Double)]) -> LiftTrend {
-        var trend = LiftTrend(exerciseID: id, values: sessions.map(\.value), best: nil, scale: .short)
-        trend.dates = sessions.map {
-            calendar.date(from: DateComponents(year: 2026, month: $0.month, day: $0.day, hour: 9)) ?? .distantPast
+    /// A lift's workouts by month and day: the weight of a set, and its reps.
+    private func lift(
+        _ id: String, _ sessions: [(month: Int, day: Int, load: Double)], reps: [Int] = [], assisted: Bool = false
+    ) throws -> StrengthAnswer.Lift {
+        let traits = ExerciseTraits(
+            tracking: assisted ? .assistedReps : .weightReps, loadingType: assisted ? .machine : .barbell,
+            laterality: .bilateral)
+        let entries = sessions.enumerated().map { index, session in
+            let day = DateComponents(year: 2026, month: session.month, day: session.day, hour: 9)
+            let set = SetInput(
+                type: .working, loadLb: session.load, reps: reps.isEmpty ? 5 : reps[index], rpe: nil)
+            return LiftTrend.Entry(
+                exerciseID: id, workoutID: "\(id)-\(index)", date: calendar.date(from: day) ?? .distantPast, sets: [set]
+            )
         }
-        return trend
+        let trend = try #require(LiftTrend.build(entries, bodyweightLb: 180) { _ in (traits, .short) }[id])
+        return StrengthAnswer.Lift(trend: trend, number: LiftNumber(trend.history, bodyweight: false))
+    }
+
+    private func answer(_ lifts: [StrengthAnswer.Lift]) -> StrengthAnswer? {
+        StrengthAnswer(lifts, now: now, calendar: calendar)
     }
 
     @Test("compares the lifts done lately with the end of October, and names the one that moved most")
     func stronger() throws {
+        let squat = try lift("back-squat", [(9, 1, 240), (10, 28, 260), (12, 15, 280)])
         let answer = try #require(
-            StrengthAnswer(
-                [
-                    lift("back-squat", [(9, 1, 240), (10, 28, 260), (12, 15, 273)]),
-                    lift("barbell-bench-press", [(10, 20, 200), (12, 16, 206)]),
-                    lift("barbell-row", [(10, 20, 150), (12, 16, 150)]),
-                    // Not trained since October, so it says nothing about now.
-                    lift("deadlift", [(9, 1, 300), (10, 20, 340)]),
-                ], now: now, calendar: calendar))
+            answer([
+                squat, lift("barbell-bench-press", [(10, 20, 200), (12, 16, 205)]),
+                lift("barbell-row", [(10, 20, 150), (12, 16, 150)]),
+                // Not trained since October, so it says nothing about now.
+                lift("deadlift", [(9, 1, 300), (10, 20, 340)]),
+            ]))
         #expect(answer.verdict == .stronger)
         #expect(answer.title == "Stronger than in October")
-        #expect(answer.detail(name: "Back Squat") == "2 of 3 lifts up, Back Squat most, +13 lb est. max")
+        #expect(answer.detail(name: "Back Squat") == "2 of 3 lifts up, Back Squat most, +20 lb")
         #expect(answer.exerciseID == "back-squat")
+        // What the lift's own row in the list under it says.
+        #expect(LiftGain(squat.number, now: now, calendar: calendar) == answer.gain)
     }
 
     @Test("someone who started last month is compared with then")
     func newer() throws {
         let answer = try #require(
-            StrengthAnswer(
-                [
-                    lift("back-squat", [(11, 10, 135), (12, 15, 150)]),
-                    lift("barbell-bench-press", [(11, 11, 95), (12, 16, 100)]),
-                ], now: now, calendar: calendar))
+            answer([
+                lift("back-squat", [(11, 10, 135), (12, 15, 150)]),
+                lift("barbell-bench-press", [(11, 11, 95), (12, 16, 100)]),
+            ]))
         #expect(answer.title == "Stronger than in November")
     }
 
-    @Test("a lighter spell says how it comes back, and small moves are level")
+    @Test("a lighter spell says how it comes back, and the same weights are level")
     func notStronger() throws {
         let lighter = try #require(
-            StrengthAnswer(
-                [
-                    lift("back-squat", [(10, 28, 300), (12, 15, 285)]),
-                    lift("barbell-bench-press", [(10, 20, 200), (12, 16, 195)]),
-                ], now: now, calendar: calendar))
+            answer([
+                lift("back-squat", [(10, 28, 300), (12, 1, 270), (12, 8, 270), (12, 15, 270)]),
+                lift("barbell-bench-press", [(10, 20, 200), (12, 2, 195), (12, 9, 195), (12, 16, 195)]),
+            ]))
         #expect(lighter.title == "Lighter than in October")
         #expect(
             lighter.detail(name: "Back Squat")
-                == "2 of 2 lifts down, Back Squat most, −15 lb est. max. Steady weeks bring it back.")
+                == "2 of 2 lifts down, Back Squat most, −30 lb. Steady weeks bring it back.")
         let level = try #require(
-            StrengthAnswer(
-                [
-                    lift("back-squat", [(10, 28, 300), (12, 15, 301)]),
-                    lift("barbell-bench-press", [(10, 20, 200), (12, 16, 200)]),
-                ], now: now, calendar: calendar))
+            answer([
+                lift("back-squat", [(10, 28, 300), (12, 15, 300)]),
+                lift("barbell-bench-press", [(10, 20, 200), (12, 16, 200)]),
+            ]))
         #expect(level.title == "Level with October")
         #expect(level.detail(name: "Back Squat") == "2 lifts holding steady")
     }
 
+    @Test("fewer pounds for more reps isn't going backwards")
+    func moreReps() throws {
+        let answer = try #require(
+            answer([
+                lift("back-squat", [(10, 28, 250), (12, 1, 235), (12, 8, 235), (12, 15, 235)], reps: [5, 9, 9, 9]),
+                lift(
+                    "barbell-bench-press", [(10, 20, 200), (12, 2, 190), (12, 9, 190), (12, 16, 190)],
+                    reps: [5, 8, 8, 8]),
+            ]))
+        #expect(answer.verdict == .level)
+        #expect(answer.detail(name: "Back Squat") == "2 lifts holding steady")
+    }
+
+    @Test("less help on an assisted lift is progress, in those words")
+    func assisted() throws {
+        let answer = try #require(
+            answer([
+                lift("assisted-pull-up", [(10, 28, 60), (12, 15, 40)], assisted: true),
+                lift("barbell-row", [(10, 20, 150), (12, 16, 150)]),
+            ]))
+        #expect(answer.detail(name: "Assisted Pull-Up") == "1 of 2 lifts up, Assisted Pull-Up most, 20 lb less help")
+    }
+
     @Test("one lift, or nothing before this month, says nothing")
-    func tooEarly() {
-        let one = [lift("back-squat", [(10, 28, 300), (12, 15, 310)])]
-        #expect(StrengthAnswer(one, now: now, calendar: calendar) == nil)
-        let new = [
-            lift("back-squat", [(12, 1, 135), (12, 15, 150)]), lift("deadlift", [(12, 2, 185), (12, 16, 200)]),
-        ]
-        #expect(StrengthAnswer(new, now: now, calendar: calendar) == nil)
+    func tooEarly() throws {
+        #expect(try answer([lift("back-squat", [(10, 28, 300), (12, 15, 310)])]) == nil)
+        #expect(
+            try answer([
+                lift("back-squat", [(12, 1, 135), (12, 15, 150)]), lift("deadlift", [(12, 2, 185), (12, 16, 200)]),
+            ]) == nil)
     }
 }

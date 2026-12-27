@@ -12,13 +12,7 @@ struct LeaderboardCard: View {
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: Space.s3) {
                     LeaderCardWords(leaders: leaders, light: light)
-                    Image(systemName: "chevron.right")
-                        .font(.topsetHeadline)
-                        .inFixedShape()
-                        .foregroundStyle(Palette.accent)
-                        .frame(width: 36, height: 36)
-                        .background(.white, in: .circle)
-                        .accessibilityHidden(true)
+                    Chevron(on: light).padding(.top, Space.s1)
                 }
                 .padding([.horizontal, .top], Space.s4)
                 LeaderPodium(ranked: leaders.trophies, size: .card, light: light).padding(.bottom, Space.s4)
@@ -28,7 +22,7 @@ struct LeaderboardCard: View {
                     light: light,
                     stage: LeaderGap(leaders.trophies) == .open
                         ? .firstTrophy(.card, foot: 48, under: Space.s4)
-                        : .init(foot: 48, sun: .init(x: 0.5, y: 0.72)))
+                        : .podium(.card, foot: 48, under: Space.s4))
             }
             .clipShape(.rect(cornerRadius: Radius.xl))
             .contentShape(.rect(cornerRadius: Radius.xl))
@@ -54,8 +48,7 @@ struct LeaderboardStrip: View {
             HStack(spacing: Space.s3) {
                 LeaderCardWords(leaders: leaders, light: light)
                 Color.clear.frame(width: Self.middle + Self.cup / 2 - Space.s4 - Space.s6, height: 1)
-                Image(systemName: "chevron.right").font(.topsetHeadline).inFixedShape().foregroundStyle(light.ink)
-                    .accessibilityHidden(true)
+                Chevron(on: light)
             }
             .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s3)

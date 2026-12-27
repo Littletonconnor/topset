@@ -23,7 +23,7 @@ struct LeaderTrophies: View {
 
         static func stage(_ ranked: [Leaders.Ranked]) -> Landscape.Stage {
             LeaderGap(ranked) == .open
-                ? .firstTrophy(.page, foot: 72, under: under) : .init(foot: 72, sun: .init(x: 0.5, y: 0.74))
+                ? .firstTrophy(.page, foot: 72, under: under) : .podium(.page, foot: 72, under: under)
         }
     }
 

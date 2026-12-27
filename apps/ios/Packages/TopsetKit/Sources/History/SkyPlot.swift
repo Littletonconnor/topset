@@ -1,5 +1,6 @@
 import CoreGraphics
 import Foundation
+import Store
 
 /// Where a lift's dots go in the sky over its page: across by day and up by
 /// weight, with the lifter on the ground under them. Plain values, so a dot is never
@@ -61,12 +62,12 @@ nonisolated struct SkyPlot: Equatable, Sendable {
     }
 
     /// How high a value stands: better is always higher, so less help or a faster time rises too.
-    static func level(of value: Double, _ measure: LiftDots.Measure) -> Double {
+    static func level(of value: Double, _ measure: LiftMeasure) -> Double {
         measure.lessIsBetter ? -value : value
     }
 
     /// Where a dot is, from the plot's top leading corner.
-    func point(_ dot: LiftDots.Dot, _ measure: LiftDots.Measure) -> CGPoint {
+    func point(_ dot: LiftDots.Dot, _ measure: LiftMeasure) -> CGPoint {
         CGPoint(
             x: Self.across(dot.date, dates, size), y: Self.down(Self.level(of: dot.value, measure), levels, size))
     }

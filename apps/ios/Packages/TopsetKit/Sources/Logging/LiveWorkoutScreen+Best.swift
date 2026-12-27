@@ -43,7 +43,7 @@ struct NewBestBand: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            StackBars(size: 24, tint: Palette.record)
+            StackBars(size: 24, tint: Palette.recordShape)
             VStack(alignment: .leading, spacing: 2) {
                 Text("New best").font(.topsetHeadline).foregroundStyle(Palette.record)
                 Text(verbatim: RecordText.detail(best))
@@ -52,7 +52,7 @@ struct NewBestBand: View {
             Spacer(minLength: 0)
         }
         .padding(Space.s3)
-        .background(Palette.record.opacity(0.14), in: .rect(cornerRadius: Radius.md))
+        .background(Palette.recordShape.opacity(0.18), in: .rect(cornerRadius: Radius.md))
         .accessibilityElement(children: .combine)
     }
 }

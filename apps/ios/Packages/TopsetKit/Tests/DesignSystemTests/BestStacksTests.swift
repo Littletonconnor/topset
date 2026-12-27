@@ -33,4 +33,13 @@ struct BestStacksTests {
         let shape = BestStacksShape(size: CGSize(width: 402, height: 320), stacks: 2, most: 0)
         #expect(shape.top(over: 0) < shape.ground)
     }
+
+    @Test("the plate stands on the ground behind the tallest stack", arguments: [0, 3, 40])
+    func plate(most: Int) {
+        let picture = CGSize(width: 402, height: BestStack.height(most: most) + 220)
+        let sun = Landscape.Stage.stacks(most: most).plate(in: picture)
+        #expect(sun.maxY <= picture.height - BestStack.foot + 0.01)
+        #expect(sun.minY >= 220)
+        #expect(sun.midX == 201)
+    }
 }

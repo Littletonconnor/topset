@@ -4,10 +4,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What friends are waiting on the lifter for, handed to Today's Waiting on
-/// you list as rows: a challenge that just ended, a record taken from a friend, a challenge to answer, a friend
+/// What friends are waiting on the lifter for, handed to the Waiting on
+/// you list on Today and at the top of Friends as rows: a challenge that just ended, a record taken from a friend, a challenge to answer, a friend
 /// asking whether they ran together, and once, that friends will see their
-/// weights. Home draws the list; what each row opens is here.
+/// weights. The caller draws the list; what each row opens is here.
 public struct FriendsWaiting: View {
     private let sync: SyncService
     private let list: ([WaitingItem]) -> AnyView

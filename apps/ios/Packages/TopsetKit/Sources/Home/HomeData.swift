@@ -7,7 +7,7 @@ import Training
 /// kept in state, so `body` only reads. Each widget reads its own part and
 /// shows its empty state when that part is missing.
 nonisolated struct HomeData: Equatable, Sendable {
-    /// One lift's estimated max over the last 12 weeks, for Strength.
+    /// One lift over the last 12 weeks: its estimated max, and the weight its page leads with.
     struct Lift: Equatable, Sendable {
         let exerciseID: String
         let name: String
@@ -16,8 +16,7 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// Oldest first.
         let points: [Double]
         /// The line the lift's page draws: the best of three workouts at each
-        /// one, light sessions left out, oldest first. The news in Your progress reads its
-        /// sentence, number and line from it, so Today and the page agree.
+        /// one, light sessions left out, oldest first.
         var trend: [Double] = []
         /// When each point of `trend` was lifted.
         var trendDates: [Date] = []
@@ -26,11 +25,19 @@ nonisolated struct HomeData: Equatable, Sendable {
         /// When each of `points` was lifted, oldest first.
         var dates: [Date] = []
 
-        /// How far the line moved over the window; nil while it is flat, as the lift's page calls it.
-        var trendChangeLb: Double? {
-            guard let first = trend.first, let last = trend.last, trend.count > 1 else { return nil }
-            let change = last - first
-            return abs(change) < first * ExerciseHistory.levelShare ? nil : change
+        /// The weight lifted (or its help or reps) at each workout, as the lift's page and History's list read it.
+        var number: LiftNumber?
+        /// How far that has come, in the words of the lift's row in History.
+        var gain: LiftGain?
+
+        /// The gain once it is news: as far as the lift's page calls a change, and for one going down, a lift that is
+        /// weaker too, because fewer pounds for more reps isn't going backwards.
+        var news: LiftGain? {
+            let strength = trend.first.flatMap { first in
+                first > 0 && trend.count > 1 ? trend.last.map { ($0 - first) / first } : nil
+            }
+            guard let gain, abs(gain.share(strength: strength)) >= ExerciseHistory.levelShare else { return nil }
+            return gain.progress > 0 || (strength ?? -1) < 0 ? gain : nil
         }
     }
 
@@ -130,11 +137,9 @@ nonisolated struct HomeData: Equatable, Sendable {
     var lastNight: LastNight?
     var sleepNights = 0
     var sleepWeek: SleepWeek?
-    /// Oldest first, the last 12 weigh-ins.
-    var weighIns: [Double] = []
-    /// The day of the first of `weighIns`.
-    var weighInsSince: Date?
-    /// Every weigh-in of the last 90 days, for Wilks's body weight then and now.
+    /// The 7-day average Body leads with, and its change in 4 weeks; nil before a weigh-in.
+    var bodyTrend: BodyTrend?
+    /// Every weigh-in of the last 90 days, oldest first, for Wilks's body weight then and now.
     var bodyweights: [BodyEntry] = []
     /// Wilks on each scale, worked out here so the card only reads; the
     /// lifter's sex picks one. Empty while `wilksMissing` says what it needs.
@@ -150,7 +155,7 @@ nonisolated struct HomeData: Equatable, Sendable {
         facts.hasProgram = program != nil
         facts.records = latestRecord == nil ? 0 : 1
         facts.sleepNights = sleepNights
-        facts.weighIns = weighIns.count
+        facts.weighIns = bodyweights.count
         facts.goals = goals.count
         facts.wilksLifts = Wilks.lifts.count { lifts[$0] != nil }
         return facts
