@@ -9,6 +9,7 @@ import type { BlockInput } from "@topset/training/periods.ts";
 import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
 import type { Athlete } from "@topset/schema/athlete.ts";
 import { linearFor } from "@topset/training/progression/double.ts";
+import { withHarderLift } from "./slotHarderLift.ts";
 import { nextTarget } from "@topset/training/progression/nextTarget.ts";
 import { historyPace } from "@topset/training/progression/pace.ts";
 import type { CalibrationState } from "@topset/training/calibration/types.ts";
@@ -32,6 +33,8 @@ export interface SlotContext {
   readonly nextWeek: number | null;
   /** Each lift's calibration state, which sets how far a load may move. */
   readonly calibrations: ReadonlyMap<string, { readonly state: CalibrationState }>;
+  /** The lifter's day, which says how fresh a harder lift's last session is. */
+  readonly today: string;
   /** The lifter's experience: a new lifter's barbell compounds progress linearly. */
   readonly experience: Athlete["experience"];
   /** The week and day keys a whole day was made lighter: an early deload or an off day. */
@@ -130,7 +133,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     exercise,
     history: slotHistory(slot, context),
   };
-  return nextTarget({
+  const result = nextTarget({
     ...base,
     rule: slot.progression ?? context.version.progression,
     pace_pct_per_week: historyPace(base, context.experience, exercise.mechanic),
@@ -143,6 +146,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     linear: linearFor(context.experience, exercise),
     rating_offset: offsetFor(context),
   });
+  return withHarderLift(result, slot, context);
 }
 
 /** The slot's next target and why, or null for an exercise outside the catalog. */

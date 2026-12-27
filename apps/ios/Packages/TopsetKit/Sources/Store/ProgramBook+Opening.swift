@@ -15,16 +15,19 @@ public struct OpeningDay: Equatable, Sendable {
     public var planned: PlanDeload?
     /// Where each lift that joined from a missed day came from, by slot key.
     public var joined: [String: ProgramDay.Source]
+    /// Why a lift opens heavier than its own last time, by slot key: "From your Overhead Press, 115 × 7".
+    public var fromHarder: [String: String]
 
     public init(
         day: ProgramDay, isDeload: Bool = false, isEasy: Bool = false, planned: PlanDeload? = nil,
-        joined: [String: ProgramDay.Source] = [:]
+        joined: [String: ProgramDay.Source] = [:], fromHarder: [String: String] = [:]
     ) {
         self.day = day
         self.isDeload = isDeload
         self.isEasy = isEasy
         self.planned = planned
         self.joined = joined
+        self.fromHarder = fromHarder
     }
 }
 
@@ -89,11 +92,13 @@ extension ProgramBook {
         return Dictionary(
             plans.map { day, plan in
                 var opened = day
+                var fromHarder: [String: String] = [:]
                 opened.prescriptions = plan.slots.map { slot in
                     var shown = slot.prescription
                     guard let exercise = Catalog.exercise(shown.exerciseID) else { return shown }
                     let known = stats[shown.exerciseID]
                     let load = OpeningLoad(slot, exercise: exercise, stats: known, gym: gym, on: now, log: log)
+                    fromHarder[shown.slotKey] = load.fromHarder
                     shown.target = shown.target.opening(at: load.loadLb, measure: known?.nextMeasure)
                     return shown
                 }
@@ -102,7 +107,7 @@ extension ProgramBook {
                     day.dayKey,
                     OpeningDay(
                         day: opened, isDeload: plan.deload, isEasy: plan.isEasy, planned: deload,
-                        joined: Dictionary(joined) { first, _ in first })
+                        joined: Dictionary(joined) { first, _ in first }, fromHarder: fromHarder)
                 )
             },
             uniquingKeysWith: { first, _ in first })

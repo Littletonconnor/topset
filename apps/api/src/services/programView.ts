@@ -150,7 +150,8 @@ export async function programView(
   const known = { athlete: context.athlete, sessions: all, nearFailure: nearFailureSessions(all), asOf: context.today };
   const calibrations = liftCalibrations(exerciseIds, known);
   const { experience } = context.athlete;
-  const slots = { version: found.version, setup, lifts, sessions, block, nextWeek, calibrations, experience };
+  const { today } = context;
+  const slots = { today, version: found.version, setup, lifts, sessions, block, nextWeek, calibrations, experience };
   const at = nextWeek ?? week;
   const ramped = rampedWeek({ version: found.version, block, sessions, week: at });
   const shown = { ...slots, lighterDays: lighterDays(adjustments), detail: input.detail, names, ramped, week: at };

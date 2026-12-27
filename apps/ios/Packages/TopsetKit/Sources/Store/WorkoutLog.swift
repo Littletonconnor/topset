@@ -81,7 +81,10 @@ public struct WorkoutLog {
             stats == nil
             ? firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: workout.startedAt) : nil
         let back = SoreLift.step(exercise, gym: gym, in: self, on: workout.startedAt)
-        let load = back?.loadLb ?? stats?.nextLoadLb ?? first
+        let own = stats?.nextLoadLb ?? first
+        let aim = (reps: plan.reps, rpeMax: plan.rpe?.max)
+        let harder = back == nil ? startFromHarder(exercise, over: own, target: aim, at: (gym, workout.startedAt)) : nil
+        let load = back?.loadLb ?? harder?.loadLb ?? own
         let entry = WorkoutExercise(
             exercise: exercise,
             position: (workout.exercises.map(\.position).max() ?? 0) + 1,
@@ -90,7 +93,7 @@ public struct WorkoutLog {
             lastTime: stats.flatMap { exercise.lastTimeText($0.lastSets) }
         )
         entry.measure = measure
-        entry.targetReason = back?.because ?? (first != nil ? Self.firstLoadReason : nil)
+        entry.targetReason = back?.because ?? harder?.because ?? (first != nil ? Self.firstLoadReason : nil)
         entry.workout = workout
         context.insert(entry)
         let rows =
@@ -98,7 +101,8 @@ public struct WorkoutLog {
             ?? Prefill.workingSets(
                 .init(
                     sets: plan.sets, reps: plan.reps, loadLb: load,
-                    climb: back == nil ? stats?.nextClimb ?? Climb() : Climb()), last: stats?.lastSets ?? [])
+                    climb: back == nil && harder == nil ? stats?.nextClimb ?? Climb() : Climb()),
+                last: stats?.lastSets ?? [])
         insertSets(OpeningLoad.fewer(rows, share: back?.share ?? 1), into: entry, athlete: athlete)
         commit(workout)
         return entry

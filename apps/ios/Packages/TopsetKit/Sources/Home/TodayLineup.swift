@@ -75,6 +75,15 @@ struct TodayLineup: View {
         }
     }
 
+    /// The first shown lift that opens heavier because of a harder one, and
+    /// where its weight comes from. It takes the set to beat's place: last
+    /// time's set was too light to aim for.
+    static func fromHarder(_ opening: OpeningDay) -> Beat? {
+        opening.day.prescriptions.prefix(shown).lazy.compactMap { prescription in
+            opening.fromHarder[prescription.slotKey].map { Beat(exerciseID: prescription.exerciseID, text: $0) }
+        }.first
+    }
+
     /// The set to beat, under the first shown lift whose last time has one.
     /// Timed, distance and assisted lifts have none: more there isn't a beat.
     static func beat(_ day: ProgramDay, lastSets: [String: [SetInput]]) -> Beat? {

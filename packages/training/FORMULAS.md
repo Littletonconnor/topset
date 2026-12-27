@@ -142,6 +142,12 @@ New lifters tend to rate a set harder than it was, so their sets are read one re
 
 The working load is `e1RM × 30 / (30 + reps + RIR)`. It uses the light end of the spread while finding and halfway to it while settling, so a first session errs light.
 
+### Easier and harder versions of a lift
+
+A lift opens no lighter than a harder version of it shows the lifter can do. A push press gets help from the legs, so it starts no lighter than the last overhead press sets are good for. The pairs are in `src/progression/harderLift.ts`, and only ones whose order is certain are there. The order is all that is used: we found no study that gives a trustworthy ratio for a push press and a strict press.
+
+The harder lift's best last set gives an estimated max, and that gives the load for the top of today's reps at the top RPE. It is never more than the weight that was lifted, and it counts for 4 weeks. Once the lift has been tried at that load in its last 12 sessions, its own sets decide, so a load that proved too heavy doesn't come back. A deload, a percent of a max, or a weight that the lifter or their AI set is left alone.
+
 ### Swaps
 
 A lift can be swapped for another that trains the same main muscle group, is logged the same way, fits the gym and avoids the lifter's limits. Swaps are ranked by the same main muscle, the same movement, whether the lifter has done it, whether it loads the muscle at a long length, and the same kind of equipment. A related lift starts from the old one's estimate.
