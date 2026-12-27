@@ -39,6 +39,8 @@ struct RacePicture: View {
             ) { face($0, $1) }
         case .ball, .bingo, .sun, .relay, .match:
             GamePicture(kind: kind, sides: now, game: game, place: place, light: light, faceSize: faceSize)
+        case .pushUps, .mostReps, .deck, .hang, .mile, .firstMiles:
+            FeatPicture(kind: kind, sides: now, game: game, place: place, light: light, faceSize: faceSize)
         }
     }
 

@@ -5,7 +5,7 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var athleteID: String
     public var displayName: String
     public var me: Bool
-    /// As a running challenge's: whole minutes for cardio minutes.
+    /// As a running challenge's: whole minutes for cardio minutes; 0 for someone who never had a go.
     public var score: Double
     /// A duel's gain, or an evened miles duel's percent of the runner's usual week.
     public var gainPct: Double?
@@ -49,7 +49,11 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
         case milesGoal = "miles_goal"
         case milesWeek = "miles_week"
         case milesRace = "miles_race"
-        case both, minutes, ball, bingo, sun, relay, match
+        case both, minutes, ball, bingo, sun, relay, match, deck, hang
+        case pushUps = "push_ups"
+        case mostReps = "most_reps"
+        case fastestMile = "fastest_mile"
+        case firstMiles = "first_miles"
     }
 
     public var challengeID: String
@@ -65,6 +69,10 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     public var several = false
     /// "Coffee": what it was played for.
     public var playingFor: String?
+    /// What it was to: a distance in metres, push-ups or cards, and the weight most reps were done at.
+    public var goalM: Double?
+    public var target: Int?
+    public var loadLb: Double?
     /// Bingo's nine squares, from the top left.
     public var card: [BingoSquare]?
 
@@ -72,7 +80,9 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     public var id: String { "\(challengeID):\(kind.rawValue):\(from)" }
 
     enum CodingKeys: String, CodingKey {
-        case kind, from, to, outcome, trophies, members, several, card
+        case kind, from, to, outcome, trophies, members, several, card, target
+        case goalM = "goal_m"
+        case loadLb = "load_lb"
         case playingFor = "playing_for"
         case challengeID = "challenge_id"
         case exerciseID = "exercise_id"
@@ -93,6 +103,9 @@ extension ChallengeResultRecord {
         members = try values.decode([ResultMemberRecord].self, forKey: .members)
         several = try values.decodeIfPresent(Bool.self, forKey: .several) ?? false
         playingFor = try values.decodeIfPresent(String.self, forKey: .playingFor)
+        goalM = try values.decodeIfPresent(Double.self, forKey: .goalM)
+        target = try values.decodeIfPresent(Int.self, forKey: .target)
+        loadLb = try values.decodeIfPresent(Double.self, forKey: .loadLb)
         card = try values.decodeIfPresent([BingoSquare].self, forKey: .card)
     }
 }

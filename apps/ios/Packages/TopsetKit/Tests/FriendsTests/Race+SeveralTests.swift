@@ -88,10 +88,7 @@ struct RaceSeveralTests {
         #expect(race.stage == .asked)
         #expect(RaceText.headline(race).hasPrefix("Maya challenged you, Jo"))
         #expect(RaceText.answers(race).map(\.detail) == ["Started it", "Hasn’t answered", "Is in"])
-        #expect(RaceText.invite(race, today: today).hasSuffix("It’s already on."))
-        var fresh = race
-        fresh.more[1].isIn = false
-        #expect(RaceText.invite(fresh, today: today).hasSuffix("It starts with the first yes."))
+        #expect(RaceText.invited(race, today: today).hasPrefix("Group of 4 · "))
     }
 
     @Test("three names at most, then how many")

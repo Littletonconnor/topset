@@ -27,6 +27,13 @@ extension TopsetAPI {
         return try WireFormat.decoder().decode(ChallengeRecord.self, from: data)
     }
 
+    /// Sends a go at a challenge counted on trust. One the server no longer counts, because the
+    /// challenge is over or someone got there first, is done with too.
+    public func sendGo(_ go: ChallengeGo, in id: String) async throws {
+        _ = try await send(
+            .playChallenge(challengeId: id), body: ChallengePlayRecord.go(go), alsoAccepting: [404, 409])
+    }
+
     /// Says no, silently. A challenge that is gone counts as done.
     public func declineChallenge(_ id: String) async throws {
         try await send(.declineChallenge(challengeId: id), alsoAccepting: [404])

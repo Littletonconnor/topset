@@ -19,6 +19,8 @@ enum ChallengeText {
         case .miles: return "\(RaceText.name(.distance))\(with)"
         case .minutes: return "\(RaceText.name(.minutes))\(with)"
         case .ball, .bingo, .sun, .relay, .match: return "\(game(result.kind))\(with)"
+        case .pushUps, .mostReps, .deck, .hang, .fastestMile, .firstMiles:
+            return "\(FeatText.name(result))\(with)"
         case .both: return "Week together\(with)"
         case .duel: return "\(duel(result.exerciseID))\(with)"
         case .leagueWeek: return "12-week race, one week"
@@ -79,7 +81,9 @@ enum ChallengeText {
     static func outcome(_ result: ChallengeResultRecord) -> String {
         let what: String
         switch result.kind {
-        case .week, .miles, .minutes, .duel, .ball, .bingo, .match: what = "the challenge"
+        case .week, .miles, .minutes, .duel, .ball, .bingo, .match, .pushUps, .mostReps, .deck, .hang, .fastestMile,
+            .firstMiles:
+            what = "the challenge"
         case .leagueWeek: what = "the race week"
         case .season: what = "the season"
         case .goal: return result.outcome == .won ? "Goal reached" : "Goal missed"
@@ -119,6 +123,7 @@ enum ChallengeText {
         case .minutes: FriendsText.minutes(Int(member.score))
         case .leagueWeek, .season: points(member.score)
         case .ball, .bingo, .sun, .relay, .match: gameScore(member, kind: kind)
+        case .pushUps, .mostReps, .deck, .hang, .fastestMile, .firstMiles: FeatText.score(member, kind: kind)
         }
     }
 }

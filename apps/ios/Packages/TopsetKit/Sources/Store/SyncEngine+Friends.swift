@@ -24,6 +24,9 @@ extension SyncEngine {
         case .declineChallenge: try await api.declineChallenge(entry.recordID)
         case .pauseChallenge: try await api.pauseChallenge(entry.recordID)
         case .leaveChallenge: try await api.leaveChallenge(entry.recordID)
+        case .playChallenge:
+            guard let (challengeID, go) = ChallengeGo.read(entry.recordID) else { return }
+            try await api.sendGo(go, in: challengeID)
         default:
             return
         }

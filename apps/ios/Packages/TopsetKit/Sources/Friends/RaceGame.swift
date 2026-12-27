@@ -17,10 +17,16 @@ struct RaceGame: Equatable {
     var match: MatchRecord?
     /// Everyone in the order they carry a relay's baton.
     var order: [String] = []
+    /// What it is played to.
+    var aim = RaceAim()
+    /// The deck, from the first card, for deck of cards.
+    var deck: [PlayingCardRecord] = []
+    /// It has begun or is over, so everyone has a number to show.
+    var hasScores = false
 
     enum Outcome { case kept, lost }
 
-    init() {}
+    init(aim: RaceAim = RaceAim()) { self.aim = aim }
 
     init(_ challenge: ChallengeRecord) {
         ball = challenge.ball
@@ -29,6 +35,9 @@ struct RaceGame: Equatable {
         sun = challenge.sun
         match = challenge.match
         order = challenge.members.filter { $0.state == .joined }.map(\.athleteID)
+        aim = RaceAim(challenge)
+        deck = challenge.deck ?? []
+        hasScores = challenge.state == .running
     }
 }
 
@@ -109,7 +118,7 @@ extension Race {
         case .sun: game.sun != nil
         case .match: game.match != nil
         case .relay: me.play.leg != nil
-        case .workouts, .lift, .distance, .minutes: stage == .on
+        default: stage == .on
         }
     }
 
@@ -124,7 +133,7 @@ extension Race {
         case .ball, .relay: holder?.me == true
         case .match: callsNow || owesAnswer
         case .sun: game.sun.map { $0.setOn == nil && $0.byMorning <= 0 } ?? false
-        case .bingo, .workouts, .lift, .distance, .minutes: false
+        default: false
         }
     }
 
@@ -175,6 +184,8 @@ extension RaceGame {
     init(_ result: ChallengeResultRecord) {
         card = result.card ?? []
         order = result.members.map(\.athleteID)
+        aim = RaceAim(result)
+        hasScores = true
         switch result.kind {
         case .ball:
             holderID = result.members.first { $0.outcome == .lost }?.athleteID

@@ -8,7 +8,8 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var me: Bool
     public var state: State
-    /// Points so far (week, league), pace so far (duel) or whole minutes (minutes); nil for a goal or before it starts.
+    /// Points so far (week, league), pace so far (duel), whole minutes (minutes), push-ups or reps, or the seconds of a
+    /// hang, a deck or a mile; nil for a goal, before it starts and before someone's first go.
     public var score: Double?
     /// A duel's gain above the start, in percent.
     public var gainPct: Double?

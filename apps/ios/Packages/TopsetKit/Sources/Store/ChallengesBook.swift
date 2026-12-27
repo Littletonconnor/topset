@@ -3,9 +3,9 @@ import Foundation
 import SwiftData
 import os
 
-/// The challenge writes that can't be refused: decline, pause and leave. Each
-/// takes the challenge off the phone's copy and is queued in the outbox in the
-/// same save. Also which results the lifter has seen, so each shows once.
+/// The challenge writes that can't be refused: decline, pause and leave, which
+/// take the challenge off the phone's copy, and a go at one counted on trust, which
+/// counts there at once. Each is queued in the outbox in the same save. Also which results the lifter has seen, so each shows once.
 @MainActor
 public struct ChallengesBook {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "challenges")
@@ -36,11 +36,45 @@ public struct ChallengesBook {
         commit("challenges.leave")
     }
 
+    /// Counts push-ups just done, or a hang or a deck just timed, and hands back what to undo.
+    @discardableResult
+    public func count(_ go: ChallengeGo, in id: String) -> CountedGo {
+        let before = FriendsBook(context: context).state()?.challenges.running.first { $0.id == id }?
+            .members.first(where: \.me)?.score
+        update(id) { $0.count(go) }
+        Outbox.enqueue(.playChallenge, recordID: go.key(for: id), in: context)
+        commit("challenges.go")
+        return CountedGo(challengeID: id, go: go, before: before)
+    }
+
+    /// Takes a go back, here and on the server.
+    public func undo(_ counted: CountedGo) {
+        update(counted.challengeID) { $0.setMyScore(counted.before) }
+        Outbox.enqueue(.playChallenge, recordID: counted.go.undone.key(for: counted.challengeID), in: context)
+        commit("challenges.undo")
+    }
+
+    /// A go the lifter can still take back.
+    public struct CountedGo: Equatable, Sendable {
+        let challengeID: String
+        let go: ChallengeGo
+        /// Their score before it.
+        let before: Double?
+    }
+
     /// Results shown once at the top of the tab are not shown again.
     public func markSeen(_ ids: Set<String>) {
         guard !ids.isEmpty, let state = FriendsBook(context: context).state() else { return }
         state.markSeen(ids)
         commit("challenges.seen")
+    }
+
+    private func update(_ id: String, _ change: (inout ChallengeRecord) -> Void) {
+        guard let state = FriendsBook(context: context).state() else { return }
+        var challenges = state.challenges
+        guard let place = challenges.running.firstIndex(where: { $0.id == id }) else { return }
+        change(&challenges.running[place])
+        state.apply(challenges)
     }
 
     private func drop(_ id: String) {

@@ -4,19 +4,14 @@ import Store
 import SwiftUI
 import Training
 
-/// Which lift a challenge is on, from the ones everyone in it trains, and on
-/// which days. Strength shows over weeks, so it opens on four.
+/// Which lift Raise the bar is on, from the ones everyone in it trains.
 struct RaceLiftPicker: View {
     /// Each friend's first name.
     let friends: [String]
     let lifts: [SharedLiftRecord]
-    let sending: Bool
-    let refusal: String?
-    /// The lift's id, and its first and last day.
-    let onSend: (String, ChallengeDates) -> Void
+    @Binding var picked: String?
 
-    @State private var picked: String?
-    @State private var dates = ChallengeDates.lift()
+    @Environment(\.dismiss) private var dismiss
 
     private var several: Bool { friends.count > 1 }
 
@@ -26,9 +21,6 @@ struct RaceLiftPicker: View {
             ? String(localized: "with a set at RPE 8 or harder")
             : String(localized: "with a set that left 2 reps or fewer")
     }
-
-    /// The first lift until another is tapped.
-    private var lift: String? { picked ?? lifts.first?.exerciseID }
 
     var body: some View {
         ScrollView {
@@ -50,7 +42,6 @@ struct RaceLiftPicker: View {
                         }
                     }
                     .cardSurface()
-                    ChallengeDatesCard(dates: $dates)
                     Text(
                         several
                             ? "You all start at zero. The biggest gain in est. max wins, in percent, so nobody’s weights are shown."
@@ -59,32 +50,20 @@ struct RaceLiftPicker: View {
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
-                    if let refusal {
-                        Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
-                    }
                 }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
         }
         .background(Palette.bg)
-        .navigationTitle("Raise the bar with \(RaceText.who(friends))")
+        .navigationTitle("Pick a lift")
         .navigationBarTitleDisplayMode(.inline)
-        .safeAreaBar(edge: .bottom) {
-            PrimaryButton(friends.isEmpty ? "" : RaceText.challenge(friends), detail: nil) {
-                if let lift { onSend(lift, dates) }
-            }
-            .working(sending)
-            .disabled(lift == nil)
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s2)
-        }
-        .cue(.selection, trigger: picked)
     }
 
     private func row(_ shared: SharedLiftRecord) -> some View {
         Button {
             picked = shared.exerciseID
+            dismiss()
         } label: {
             HStack(spacing: Space.s3) {
                 ExerciseIcon(shared.exerciseID, size: 44)
@@ -103,7 +82,7 @@ struct RaceLiftPicker: View {
                 Image(systemName: "checkmark")
                     .font(.topsetHeadline)
                     .foregroundStyle(.tint)
-                    .opacity(shared.exerciseID == lift ? 1 : 0)
+                    .opacity(shared.exerciseID == picked ? 1 : 0)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, Space.s4)
@@ -113,6 +92,6 @@ struct RaceLiftPicker: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(shared.exerciseID == lift ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(shared.exerciseID == picked ? [.isButton, .isSelected] : .isButton)
     }
 }

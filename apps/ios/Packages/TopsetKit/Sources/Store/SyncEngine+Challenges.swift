@@ -5,7 +5,7 @@ import SwiftData
 
 /// Challenges: invites, running challenges, past results and the trophy case
 /// come down with the Friends tab. A decline, pause or leave still waiting to
-/// go up keeps that challenge off the phone's copy.
+/// go up keeps that challenge off the phone's copy, and a go still waiting stays counted in it.
 extension SyncEngine {
     func pullChallenges(into state: FriendsState, using api: TopsetAPI) async throws {
         takeChallenges(try await api.challenges(), into: state)
@@ -19,6 +19,7 @@ extension SyncEngine {
         let waiting = Set(entries.filter { rawKinds.contains($0.kindRaw) }.map(\.recordID))
         challenges.invites.removeAll { waiting.contains($0.id) }
         challenges.running.removeAll { waiting.contains($0.id) }
+        challenges.count(entries.filter { $0.kind == .playChallenge }.compactMap { ChallengeGo.read($0.recordID) })
         let old = state.challengesData == nil ? nil : state.challenges
         state.apply(challenges)
         announce(challenges, old: old, seen: state.seenResults)

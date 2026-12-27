@@ -14,23 +14,34 @@ struct RaceScene<Words: View>: View {
     var covered: CGFloat = 0
     @ViewBuilder let words: () -> Words
 
+    var body: some View {
+        SkyScene(light: light, covered: covered, words: words) { place in
+            RacePicture(kind: kind, sides: sides, game: game, ready: ready, place: place, light: light)
+        }
+    }
+}
+
+/// Any picture over a whole screen, told where its words end and the panel starts.
+struct SkyScene<Words: View, Picture: View>: View {
+    let light: TrailLight
+    var covered: CGFloat = 0
+    @ViewBuilder let words: () -> Words
+    @ViewBuilder let picture: (PicturePlace) -> Picture
+
     /// Where the sky starts and the words end, on the screen.
     @State private var top: CGFloat = 0
     @State private var bottom: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .top) {
-            RacePicture(
-                kind: kind, sides: sides, game: game, ready: ready,
-                place: .screen(covered: covered, words: max(0, bottom - top)), light: light
-            )
-            .onGeometryChange(for: CGFloat.self) {
-                $0.frame(in: .global).minY
-            } action: {
-                top = $0
-            }
-            .clearStatusBar(on: light)
-            .ignoresSafeArea()
+            picture(.screen(covered: covered, words: max(0, bottom - top)))
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.frame(in: .global).minY
+                } action: {
+                    top = $0
+                }
+                .clearStatusBar(on: light)
+                .ignoresSafeArea()
             words()
                 .padding(.bottom, Space.s2)
                 .onGeometryChange(for: CGFloat.self) {

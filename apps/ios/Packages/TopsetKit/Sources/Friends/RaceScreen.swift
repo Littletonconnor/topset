@@ -28,7 +28,11 @@ struct RaceScreen: View {
                 RacePage(
                     race: race, ready: ready, theirs: theirLift(race),
                     start: RaceStarts(workout: onStartWorkout, cardio: onTrackRun)
-                ) { RaceText.refusal(await sync.playChallenge(raceID, $0)) }
+                ) {
+                    RaceText.refusal(await sync.playChallenge(raceID, $0))
+                } count: {
+                    count($0)
+                }
             } else {
                 Color.clear
             }
@@ -89,6 +93,17 @@ struct RaceScreen: View {
             tab.friends(training: id).contains(where: { $0.athleteID == race.friend.id })
         else { return nil }
         return FriendLiftRoute(exerciseID: id, friendID: race.friend.id)
+    }
+
+    /// Shows at once, and is sent when there is a connection.
+    private func count(_ go: ChallengeGo) -> () -> Void {
+        let book = ChallengesBook(context: context)
+        let was = book.count(go, in: raceID)
+        sync.schedule()
+        return {
+            book.undo(was)
+            sync.schedule()
+        }
     }
 
     private func end() {

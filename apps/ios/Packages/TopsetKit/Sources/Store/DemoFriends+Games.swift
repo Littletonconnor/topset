@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 
 /// The demo lifter's games: the ball in their hands and ready to throw, a
-/// bingo card one square from a row, a low sun, a relay on their leg, a set to match, and one of their own to call.
+/// bingo card one square from a row, a low sun, a relay on their leg, a set to match, one of their own to call, and `feats`.
 extension DemoFriends {
     var games: ChallengesRecord? {
         read([
@@ -11,7 +11,7 @@ extension DemoFriends {
                     "bingo-asked", "bingo", (0, 6, Self.riley),
                     [member(Self.sam, state: "invited"), member(Self.riley)])
             ],
-            "running": [ball, bingo, sun, relay, matchToAnswer, matchToCall],
+            "running": [ball, bingo, sun, relay, matchToAnswer, matchToCall] + feats,
             "past": [ballLost, sunKept],
             "trophies": [["kind": "sun_kept", "count": 1]],
         ])

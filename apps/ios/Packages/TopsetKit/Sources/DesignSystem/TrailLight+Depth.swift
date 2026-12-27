@@ -30,6 +30,15 @@ extension TrailLight {
         }
     }
 
+    /// A running track, from its far edge to your feet.
+    var clay: [Color] {
+        switch self {
+        case .day: [Self.color(0xE07A55), Self.color(0xB9482F)]
+        case .dusk: [Self.color(0xD9577A), Self.color(0x8A2C5E)]
+        case .night: [Self.color(0x4A6FC4), Self.color(0x243C84)]
+        }
+    }
+
     /// How strongly the plate lights the land: the moon less than the sun.
     var strength: Double { self == .night ? 0.18 : 0.28 }
 }
