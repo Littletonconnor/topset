@@ -57,9 +57,12 @@ public enum UIDatePickerStyle: Sendable { case automatic, wheels, compact, inlin
 open class UIWindow: UIView {
     public var rootViewController: UIViewController?
     public var isKeyWindow: Bool { false }
-    @available(iOS, deprecated: 26.0)
+    @available(*, deprecated, message: "Use init(windowScene:) instead.")
     public override init(frame: CGRect) { super.init(frame: frame) }
+    @available(*, deprecated, message: "Use init(windowScene:) instead.")
     public nonisolated override init() { super.init() }
+    /// What a test makes, which has no scene to put a window in.
+    public nonisolated static func withoutScene() -> UIWindow { UIWindow() }
     open func makeKeyAndVisible() {}
 }
 @MainActor open class UIScene: UIResponder {}

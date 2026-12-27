@@ -1,3 +1,4 @@
+import SwiftDiagnostics
 import SwiftSyntax
 import SwiftSyntaxBuilder
 import SwiftSyntaxMacros
@@ -19,11 +20,35 @@ struct EntryMacro: AccessorMacro, PeerMacro {
         guard let variable = declaration.as(VariableDeclSyntax.self), let name = variable.storedName,
             let binding = variable.bindings.first
         else { return [] }
+        if let type = binding.typeAnnotation?.type, type.isClosure {
+            context.diagnose(Diagnostic(node: type, message: ClosureEntry(name: name)))
+        }
         let value = binding.initializer?.value.trimmedDescription ?? "nil"
         let type = binding.typeAnnotation?.trimmedDescription ?? ""
         let member = type.isEmpty ? "static let defaultValue = \(value)" : "static var defaultValue\(type) { \(value) }"
         return ["private struct __Key_\(raw: name): SwiftUI.EnvironmentKey { \(raw: member) }"]
     }
+}
+
+extension TypeSyntax {
+    fileprivate var isClosure: Bool {
+        if let attributed = self.as(AttributedTypeSyntax.self) { return attributed.baseType.isClosure }
+        if let optional = self.as(OptionalTypeSyntax.self) { return optional.wrappedType.isClosure }
+        if let tuple = self.as(TupleTypeSyntax.self), tuple.elements.count == 1, let only = tuple.elements.first {
+            return only.type.isClosure
+        }
+        return self.is(FunctionTypeSyntax.self)
+    }
+}
+
+/// What Apple's `@Entry` says of a closure: SwiftUI can't tell two closures apart, so every update redraws.
+private struct ClosureEntry: DiagnosticMessage {
+    let name: String
+    var message: String {
+        "Storing a closure in '@Entry var \(name)' may invalidate dependents on every update because closures may not be comparable."
+    }
+    var diagnosticID: MessageID { MessageID(domain: "StandIns", id: "closureEntry") }
+    var severity: DiagnosticSeverity { .warning }
 }
 
 /// `#Preview`: a function holding the preview's body, so the compiler reads it.

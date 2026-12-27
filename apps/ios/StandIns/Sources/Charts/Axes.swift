@@ -43,9 +43,12 @@ public struct AxisValueLabel: AxisMark {
     public init<F: FormatStyle>(format: F) where F.FormatOutput == String {}
     public init(
         centered: Bool? = nil, anchor: UnitPoint? = nil, multiLabelAlignment: Alignment? = nil,
-        @ViewBuilder content: () -> some View
+        horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil, @ViewBuilder content: () -> some View
     ) {}
-    public init(centered: Bool? = nil, anchor: UnitPoint? = nil, multiLabelAlignment: Alignment? = nil) {}
+    public init(
+        centered: Bool? = nil, anchor: UnitPoint? = nil, multiLabelAlignment: Alignment? = nil,
+        horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil
+    ) {}
 }
 extension AxisMark {
     nonisolated public func foregroundStyle(_ style: some ShapeStyle) -> some AxisMark { AnyAxisMark() }
@@ -77,6 +80,8 @@ extension View {
         modifier(EmptyModifier())
     }
     nonisolated public func chartXScale(domain: some ScaleDomain) -> some View { modifier(EmptyModifier()) }
+    nonisolated public func chartXScale(range: some ScaleRange) -> some View { modifier(EmptyModifier()) }
+    nonisolated public func chartYScale(range: some ScaleRange) -> some View { modifier(EmptyModifier()) }
     nonisolated public func chartYScale(domain: some ScaleDomain) -> some View { modifier(EmptyModifier()) }
     nonisolated public func chartXScale(domain: some ScaleDomain, range: some ScaleRange) -> some View {
         modifier(EmptyModifier())
