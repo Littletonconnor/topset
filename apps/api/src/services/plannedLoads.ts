@@ -39,6 +39,7 @@ export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay)
     { athlete: plan.athlete, sessions: loaded.all, nearFailure: nearFailureSessions(loaded.all), asOf: plan.today },
   );
   const context = {
+    today: plan.today,
     version: found.version,
     setup: plan.setup,
     lifts: historyOf(loaded.all),

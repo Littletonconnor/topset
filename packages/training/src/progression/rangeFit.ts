@@ -43,7 +43,7 @@ function strength(set: LiftedSet, aimToFailure: number): number {
 }
 
 /** The set that shows the most strength, or null with none to read. */
-function bestSet(sets: readonly LiftedSet[], aimToFailure: number): { set: LiftedSet; e1rm: number } | null {
+export function bestSet(sets: readonly LiftedSet[], aimToFailure: number): { set: LiftedSet; e1rm: number } | null {
   const read = sets
     .filter((set) => set.load_lb > 0 && set.reps > 0)
     .map((set) => ({ set, e1rm: strength(set, aimToFailure) }));

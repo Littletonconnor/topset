@@ -1,0 +1,646 @@
+{
+  "about": "A lift opens no lighter than a harder version of it shows the lifter can do. Each harder lift done in the last 28 days gives its best last set's e1RM (as in range-fit) for the top of today's reps at the top RPE, never more than the weight it lifted, rounded down to the gym. The most of them is the start when it is over the lift's own load and the lift hasn't been tried at it; else null.",
+  "cases": [
+    {
+      "name": "push press at 100 under an overhead press of 115 x 7 @ 8 (max 150): 118 for 6 @ 8, held to the 115 lifted",
+      "input": {
+        "load_lb": 100,
+        "tried": [
+          100
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 115,
+        "because": "Overhead Press is harder and you did 115 × 7. Start at 115.",
+        "name": "Overhead Press",
+        "from": {
+          "load_lb": 115,
+          "reps": 7
+        }
+      }
+    },
+    {
+      "name": "more reps than the harder lift did: 150 for 10 @ 8 is 107.1, rounded down",
+      "input": {
+        "load_lb": 100,
+        "tried": [
+          100
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 105,
+        "because": "Overhead Press is harder and you did 115 × 7. Start at 105.",
+        "name": "Overhead Press",
+        "from": {
+          "load_lb": 115,
+          "reps": 7
+        }
+      }
+    },
+    {
+      "name": "already as heavy",
+      "input": {
+        "load_lb": 115,
+        "tried": [
+          115
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "heavier than the harder lift",
+      "input": {
+        "load_lb": 135,
+        "tried": [
+          135
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "tried at 115 before and eased back: its own sets decide",
+      "input": {
+        "load_lb": 105,
+        "tried": [
+          105,
+          115,
+          100
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "the harder lift moved past what was tried",
+      "input": {
+        "load_lb": 105,
+        "tried": [
+          105,
+          110
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 115,
+        "because": "Overhead Press is harder and you did 115 × 7. Start at 115.",
+        "name": "Overhead Press",
+        "from": {
+          "load_lb": 115,
+          "reps": 7
+        }
+      }
+    },
+    {
+      "name": "the harder lift last done 29 days ago says nothing",
+      "input": {
+        "load_lb": 100,
+        "tried": [
+          100
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2027-01-22"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "28 days ago still counts",
+      "input": {
+        "load_lb": 100,
+        "tried": [
+          100
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2027-01-21"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 115,
+        "because": "Overhead Press is harder and you did 115 × 7. Start at 115.",
+        "name": "Overhead Press",
+        "from": {
+          "load_lb": 115,
+          "reps": 7
+        }
+      }
+    },
+    {
+      "name": "never done: opens at the harder lift's load",
+      "input": {
+        "load_lb": null,
+        "tried": [],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 9
+              },
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": 8
+              },
+              {
+                "load_lb": 115,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 115,
+        "because": "Overhead Press is harder and you did 115 × 7. Start at 115.",
+        "name": "Overhead Press",
+        "from": {
+          "load_lb": 115,
+          "reps": 7
+        }
+      }
+    },
+    {
+      "name": "no harder lift done",
+      "input": {
+        "load_lb": 100,
+        "tried": [
+          100
+        ],
+        "harder": [],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": null
+    },
+    {
+      "name": "an unrated set reads as taken to failure: 115 x 5 is a max of 134, 105.8 for 6 @ 8",
+      "input": {
+        "load_lb": 100,
+        "tried": [
+          100
+        ],
+        "harder": [
+          {
+            "name": "Overhead Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 115,
+                "reps": 5,
+                "rpe": null
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 4,
+            "max": 6
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 105,
+        "because": "Overhead Press is harder and you did 115 × 5. Start at 105.",
+        "name": "Overhead Press",
+        "from": {
+          "load_lb": 115,
+          "reps": 5
+        }
+      }
+    },
+    {
+      "name": "the most of two harder lifts wins: 155 x 8 @ 8 and 165 x 5 @ 8 for 5 @ 8",
+      "input": {
+        "load_lb": 135,
+        "tried": [
+          135
+        ],
+        "harder": [
+          {
+            "name": "Incline Barbell Bench Press",
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "load_lb": 155,
+                "reps": 8,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "name": "Paused Bench Press",
+            "local_date": "2026-12-22",
+            "sets": [
+              {
+                "load_lb": 165,
+                "reps": 5,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 3,
+            "max": 5
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "barbell"
+      },
+      "expected": {
+        "load_lb": 165,
+        "because": "Paused Bench Press is harder and you did 165 × 5. Start at 165.",
+        "name": "Paused Bench Press",
+        "from": {
+          "load_lb": 165,
+          "reps": 5
+        }
+      }
+    },
+    {
+      "name": "dumbbells round down to the rack",
+      "input": {
+        "load_lb": 40,
+        "tried": [
+          40
+        ],
+        "harder": [
+          {
+            "name": "Incline Dumbbell Bench Press",
+            "local_date": "2026-12-24",
+            "sets": [
+              {
+                "load_lb": 50,
+                "reps": 10,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "target": {
+          "reps": {
+            "min": 8,
+            "max": 10
+          },
+          "rpe_max": 8
+        },
+        "today": "2026-12-27"
+      },
+      "kit": {
+        "loading_type": "dumbbell"
+      },
+      "expected": {
+        "load_lb": 50,
+        "because": "Incline Dumbbell Bench Press is harder and you did 50 × 10. Start at 50.",
+        "name": "Incline Dumbbell Bench Press",
+        "from": {
+          "load_lb": 50,
+          "reps": 10
+        }
+      }
+    }
+  ]
+}

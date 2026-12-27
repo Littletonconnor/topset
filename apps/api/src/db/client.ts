@@ -6,6 +6,7 @@ import postgres from "postgres";
 import { athletes } from "./athletes.ts";
 import { changeEvents } from "./changes.ts";
 import { aiConnections } from "./connections.ts";
+import { encryption } from "./encryption.ts";
 import { idempotencyKeys } from "./idempotency.ts";
 import { dataSources, metrics } from "./metrics.ts";
 import { notes } from "./notes.ts";
@@ -42,7 +43,11 @@ export interface DatabaseOptions {
 const TRANSACTION_POOLER_PORT = "6543";
 
 export function openDatabase(options: DatabaseOptions) {
-  const client = postgres(options.url, { max: options.poolMax, onnotice: () => undefined });
+  const client = postgres(options.url, {
+    max: options.poolMax,
+    onnotice: () => undefined,
+    ...encryption(options.url),
+  });
   const keepsStatements = new URL(options.url).port !== TRANSACTION_POOLER_PORT;
   const db = drizzle({ client: keepsStatements ? preparing(client) : client, schema: tables, casing: "snake_case" });
   return { db, close: async () => client.end({ timeout: 5 }) };

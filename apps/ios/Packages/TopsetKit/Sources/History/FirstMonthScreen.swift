@@ -62,7 +62,7 @@ public struct FirstMonthScreen: View {
             await Task.yield()
             guard !Task.isCancelled else { return }
             guard let stats = ExerciseStatsQuery.stats(for: lift.id, in: context) else { continue }
-            next[lift.id] = NextTimeCard.target(stats, opening: book.nextOpening(of: lift.id))
+            next[lift.id] = NextTimeCard.target(stats, opening: book.opens(lift.id))
         }
     }
 
