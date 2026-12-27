@@ -8,7 +8,7 @@ enum ExerciseReadout {
     /// "235 × 6", "– × 6" before a weight is typed.
     static func set(loadLb: Double?, reps: Int?, added: Bool = false) -> String {
         let count = reps.map(String.init) ?? "–"
-        guard let loadLb, !added || loadLb > 0 else { return "\(count) reps" }
+        guard let loadLb, !added || loadLb > 0 else { return reps == 1 ? "1 rep" : "\(count) reps" }
         return added ? "+\(loadText(loadLb)) × \(count)" : "\(loadText(loadLb)) × \(count)"
     }
 

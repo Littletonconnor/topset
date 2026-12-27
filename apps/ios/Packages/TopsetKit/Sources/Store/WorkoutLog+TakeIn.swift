@@ -170,7 +170,10 @@ extension WorkoutLog {
     }
 
     /// Taken back or deleted on the other phone: here it is still to do.
+    /// Taken back on the other phone, the row is to do again on both. It gets an id of its own here, so a
+    /// set each phone then logs in it is two sets, not one that both changed.
     private func unlogTaken(_ set: WorkoutSet) {
+        set.id = SetID().rawValue
         set.completedAt = nil
         set.rpe = nil
     }

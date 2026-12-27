@@ -20,7 +20,7 @@ public struct RowIcon: View {
         Image(systemName: systemImage)
             .font(.topsetSymbolRow)
             .foregroundStyle(tint ?? (prominent ? Palette.accentText : Palette.ink2))
-            .frame(width: 30, height: 30)
+            .frame(width: 30, height: 30).inFixedShape()
             .accessibilityHidden(true)
     }
 }

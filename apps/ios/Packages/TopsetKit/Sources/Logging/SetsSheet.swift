@@ -86,6 +86,7 @@ struct SetsSheet: View {
             }
         }
         .presentationDetents([.large])
+        .interactiveDismissDisabled(choice != Choice(exercise))
     }
 
     @ViewBuilder

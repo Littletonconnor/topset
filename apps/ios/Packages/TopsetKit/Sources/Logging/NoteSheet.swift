@@ -57,12 +57,15 @@ struct NoteSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(isChanged)
         .onAppear {
             text = initial
             pinned = everyTime
             focused = true
         }
     }
+
+    private var isChanged: Bool { text != initial || pinned != everyTime }
 }
 
 #Preview {

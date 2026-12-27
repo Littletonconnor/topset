@@ -68,7 +68,7 @@ struct NextTimeSection: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Palette.ink3)
                     .rotationEffect(.degrees(showingSame ? 180 : 0))
-                    .frame(width: 20, height: 20)
+                    .frame(width: 20, height: 20).inFixedShape()
                     .accessibilityHidden(true)
             }
             .frame(minHeight: HitTarget.min)

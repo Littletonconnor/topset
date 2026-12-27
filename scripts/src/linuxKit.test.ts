@@ -50,6 +50,7 @@ let package = Package(
       { name: "Topset", dependencies: ["AppFeature"] },
       { name: "TopsetUITests", dependencies: [] },
     ],
+    { name: "WholeAppTests", dependencies: ["AppFeature"] },
   );
 
   it("keeps the app's own targets under the tools version, without the prebuilt framework", () => {
@@ -61,6 +62,10 @@ let package = Package(
   it("adds each stand-in with the stand-ins and macros it uses", () => {
     expect(manifest).toContain('.target(name: "SwiftUI", dependencies: ["StandInMacros", "UIKit"]');
     expect(manifest).toContain('.target(name: "UIKit", dependencies: []');
+  });
+
+  it("adds the tests only Linux has", () => {
+    expect(manifest).toContain('.testTarget(name: "WholeAppTests", dependencies: ["AppFeature"]');
   });
 
   it("adds the Xcode targets' folders, the UI tests off the main actor as in the project", () => {

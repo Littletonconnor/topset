@@ -137,8 +137,15 @@ export const AthleteProfile = Athlete.omit({ id: true, ...META_KEYS }).extend({
   exercise_notes: ExerciseNotes.optional(),
 });
 
-/** The lifter's settings as the phone sends them, whole. */
-export const SettingsSpec = Settings.omit(META_KEYS);
+/**
+ * The lifter's settings as the phone sends them, whole. A phone from before a
+ * setting existed leaves it out, and the saved one stays as it is.
+ */
+export const SettingsSpec = Settings.omit(META_KEYS).extend({
+  show_last_time: z.boolean().optional(),
+  sounds: z.boolean().optional(),
+  units: WeightUnit.optional(),
+});
 
 /** One gym as the phone sends it, whole, under the id the phone made. */
 export const GymSpec = Gym.omit(META_KEYS);

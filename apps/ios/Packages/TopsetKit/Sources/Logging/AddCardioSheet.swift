@@ -80,6 +80,7 @@ public struct AddCardioSheet: View {
             }
             .onAppear { focus = kind.isOnFoot ? .distance : .time }
         }
+        .interactiveDismissDisabled(!(distanceText + timeTyped + heartRateText).isEmpty || effort != nil)
     }
 
     @ToolbarContentBuilder

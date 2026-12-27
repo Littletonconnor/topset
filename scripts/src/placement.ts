@@ -44,6 +44,7 @@ const SWIFT_HOMES = [
   "apps/ios/Packages/APITypes/Tests/",
   // Apple's frameworks as Linux sees them, so the whole app compiles there (scripts/src/linuxKit.ts).
   "apps/ios/StandIns/Sources/",
+  "apps/ios/StandIns/Tests/",
 ];
 
 function topLevel(file: string): string | null {

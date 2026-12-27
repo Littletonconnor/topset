@@ -65,7 +65,12 @@ function folderTarget({ name, dependencies: uses }: AppFolder): string {
 }
 
 /** TopsetKit's own manifest, so its targets and compiler settings are the app's, with the stand-ins added. */
-export function linuxManifest(kit: string, standIns: readonly StandIn[], folders: readonly AppFolder[]): string {
+export function linuxManifest(
+  kit: string,
+  standIns: readonly StandIn[],
+  folders: readonly AppFolder[],
+  tests: AppFolder,
+): string {
   const names = new Set(standIns.map(({ name }) => name));
   const [version = "", ...rest] = kit.replace(SENTRY_BINARY, "").split("\n");
   const targets = [
@@ -89,6 +94,7 @@ package.products = []
 package.dependencies += [.package(url: "https://github.com/apple/swift-openapi-runtime", exact: "1.13.4")]
 package.targets += [
 ${folders.map(folderTarget).join("\n")}
+    .testTarget(name: "${tests.name}", dependencies: ${list(tests.dependencies)}, swiftSettings: strictSettings),
 ]
 for target in package.targets {
     target.dependencies.removeAll { if case .byNameItem(name: "Sentry", condition: _) = $0 { true } else { false } }

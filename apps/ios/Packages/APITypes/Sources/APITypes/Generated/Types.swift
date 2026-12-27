@@ -26976,7 +26976,7 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/suggest_warmups`.
             package var suggestWarmups: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/show_last_time`.
-            package var showLastTime: Swift.Bool
+            package var showLastTime: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/keep_awake`.
             package var keepAwake: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/appearance`.
@@ -26996,13 +26996,13 @@ extension Components {
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/haptics`.
             package var haptics: Components.Schemas.SettingsSpec.HapticsPayload
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/sounds`.
-            package var sounds: Swift.Bool
+            package var sounds: Swift.Bool?
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/notify`.
             package var notify: Components.Schemas.Notify
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/live_activity`.
             package var liveActivity: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/SettingsSpec/units`.
-            package var units: Components.Schemas.WeightUnit
+            package var units: Components.Schemas.WeightUnit?
             /// Creates a new `SettingsSpec`.
             ///
             /// - Parameters:
@@ -27031,14 +27031,14 @@ extension Components {
                 defaultProgression: Components.Schemas.ProgressionRule,
                 stepsLb: Components.Schemas.StepsLb,
                 suggestWarmups: Swift.Bool,
-                showLastTime: Swift.Bool,
+                showLastTime: Swift.Bool? = nil,
                 keepAwake: Swift.Bool,
                 appearance: Components.Schemas.SettingsSpec.AppearancePayload,
                 haptics: Components.Schemas.SettingsSpec.HapticsPayload,
-                sounds: Swift.Bool,
+                sounds: Swift.Bool? = nil,
                 notify: Components.Schemas.Notify,
                 liveActivity: Swift.Bool,
-                units: Components.Schemas.WeightUnit
+                units: Components.Schemas.WeightUnit? = nil
             ) {
                 self.id = id
                 self.restCompoundS = restCompoundS
@@ -27109,7 +27109,7 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .suggestWarmups
                 )
-                self.showLastTime = try container.decode(
+                self.showLastTime = try container.decodeIfPresent(
                     Swift.Bool.self,
                     forKey: .showLastTime
                 )
@@ -27125,7 +27125,7 @@ extension Components {
                     Components.Schemas.SettingsSpec.HapticsPayload.self,
                     forKey: .haptics
                 )
-                self.sounds = try container.decode(
+                self.sounds = try container.decodeIfPresent(
                     Swift.Bool.self,
                     forKey: .sounds
                 )
@@ -27137,7 +27137,7 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .liveActivity
                 )
-                self.units = try container.decode(
+                self.units = try container.decodeIfPresent(
                     Components.Schemas.WeightUnit.self,
                     forKey: .units
                 )

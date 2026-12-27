@@ -3,7 +3,7 @@
 // changed, so the next build compiles only that, also in CI where the folder comes from a cache and
 // everything else is newly checked out. Prints the tests to skip.
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   MACRO_PLUGIN,
@@ -24,6 +24,9 @@ const out = join(ios, "build/kit");
 
 /** The Xcode targets' own folders. The UI tests only compile here: they drive a running app. */
 const FOLDERS = ["Topset", "TopsetWidgets", "TopsetShare", "TopsetWatch", "TopsetWatchFace", "TopsetUITests"];
+
+/** Tests that open the whole app through the stand-ins, so only Linux has them. */
+const LINUX_TESTS = "StandIns/Tests/WholeAppTests";
 
 const readText = (file: string): string => readFileSync(file, "utf8");
 
@@ -70,6 +73,7 @@ const kept = new Set([
   ...mirror(join(types, "Tests"), join(out, "Tests")),
   ...FOLDERS.flatMap((name) => mirror(join(ios, name), join(out, "Sources", name), { swiftOnly: true })),
   ...mirror(standIns, join(out, "StandIns"), { app: false }),
+  ...mirror(join(ios, LINUX_TESTS), join(out, "Tests", basename(LINUX_TESTS))),
 ]);
 for (const file of ["Sources", "Tests", "StandIns"].flatMap((folder) => filesIn(join(out, folder)))) {
   if (!kept.has(file)) {
@@ -86,15 +90,16 @@ const modules = readdirSync(standIns)
   }));
 const packageSwift = readFileSync(join(kit, "Package.swift"), "utf8");
 const targets = new Set(parsePackageSwift(packageSwift).map(({ name }) => name));
-const folders = FOLDERS.map((name) => ({
-  name,
-  dependencies: importsIn(
-    filesIn(join(out, "Sources", name))
-      .map(readText)
-      .join("\n"),
-  ).filter((module) => targets.has(module)),
-}));
-const manifest = linuxManifest(packageSwift, modules, folders);
+const appFolder = (folder: string) => ({
+  name: basename(folder),
+  dependencies: importsIn(filesIn(folder).map(readText).join("\n")).filter((module) => targets.has(module)),
+});
+const manifest = linuxManifest(
+  packageSwift,
+  modules,
+  FOLDERS.map((name) => appFolder(join(out, "Sources", name))),
+  appFolder(join(ios, LINUX_TESTS)),
+);
 writeChanged(join(out, "Package.swift"), Buffer.from(manifest));
 
 const tests = join(kit, "Tests");

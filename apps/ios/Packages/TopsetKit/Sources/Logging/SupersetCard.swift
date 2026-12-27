@@ -86,7 +86,7 @@ struct SupersetCard: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(verbatim: Self.restLine(lifts))
                     .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
-                    .lineLimit(1)
+                    .maxLines(1)
             }
             .titleMiddle(.title1)
             Spacer(minLength: 0)
@@ -105,7 +105,7 @@ struct SupersetCard: View {
             StepNumber(letter: lift.supersetPlace ?? "")
             ExerciseIcon(lift.exerciseID, size: 32)
             VStack(alignment: .leading, spacing: 0) {
-                Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).maxLines(1)
                 if let note = pinned(lift) { LiftPage.pinnedLine(note) }
             }
             .padding(.leading, Space.s1)

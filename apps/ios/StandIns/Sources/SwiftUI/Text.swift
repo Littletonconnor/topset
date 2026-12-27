@@ -50,6 +50,7 @@ public struct Text: PrimitiveView, Equatable, Sendable {
     }
     public struct Scale: Hashable, Sendable { public static let `default` = Scale(), secondary = Scale() }
     let words: String
+    public func read(by reader: ScreenReading, at place: String) { reader.saw(words) }
     nonisolated public init(verbatim content: String) { words = content }
     nonisolated public init(
         _ key: LocalizedStringKey, tableName: String? = nil, bundle: Bundle? = nil, comment: StaticString? = nil

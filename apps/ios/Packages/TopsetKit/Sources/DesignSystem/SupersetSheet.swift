@@ -42,6 +42,8 @@ public struct SupersetSheet<AllExercises: View>: View {
     let onDone: (Choice) -> Void
     let onUngroup: (_ fromNowOn: Bool) -> Void
 
+    private let before: [Lift]
+    private let restBefore: Int
     @State private var lifts: [Lift]
     @State private var restSeconds: Int
     @State private var fromNowOn = false
@@ -56,6 +58,8 @@ public struct SupersetSheet<AllExercises: View>: View {
         @ViewBuilder allExercises: @escaping (_ add: @escaping (Lift) -> Void) -> AllExercises,
         onDone: @escaping (Choice) -> Void, onUngroup: @escaping (_ fromNowOn: Bool) -> Void
     ) {
+        before = lifts
+        restBefore = restSeconds
         _lifts = State(initialValue: lifts)
         _restSeconds = State(initialValue: restSeconds)
         self.isEditing = isEditing
@@ -101,6 +105,7 @@ public struct SupersetSheet<AllExercises: View>: View {
             }
         }
         .presentationDetents([.medium, .large])
+        .interactiveDismissDisabled(lifts != before || restSeconds != restBefore)
     }
 
     private var liftsSection: some View {
@@ -176,7 +181,7 @@ extension SupersetSheet {
             StepNumber(letter: letter)
             ExerciseIcon(lift.exerciseID, size: 36)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(1)
+                Text(verbatim: lift.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
                 Text(verbatim: lift.detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
             }
         }

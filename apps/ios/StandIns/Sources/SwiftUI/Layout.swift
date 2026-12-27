@@ -43,7 +43,7 @@ public protocol Layout: Animatable {
 }
 extension Layout {
     public func updateCache(_ cache: inout Cache, subviews: Subviews) {}
-    @MainActor public func callAsFunction(@ViewBuilder _ content: () -> some View) -> some View { EmptyView() }
+    @MainActor public func callAsFunction(@ViewBuilder _ content: () -> some View) -> some View { Modified(content()) }
 }
 extension Layout where Cache == Void { public func makeCache(subviews: Subviews) {} }
 public protocol BuiltInLayout: Layout where Cache == Void {}
@@ -64,17 +64,23 @@ public struct GridLayout: BuiltInLayout, Sendable {
 }
 
 public struct HStack<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         alignment: VerticalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct VStack<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct ZStack<Content: View>: PrimitiveView {
-    nonisolated public init(alignment: Alignment = .center, @ViewBuilder content: () -> Content) {}
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
+    nonisolated public init(alignment: Alignment = .center, @ViewBuilder content: () -> Content) { parts = [content()] }
 }
 public struct PinnedScrollableViews: OptionSet, Sendable {
     public let rawValue: UInt32
@@ -82,16 +88,20 @@ public struct PinnedScrollableViews: OptionSet, Sendable {
     public static let sectionHeaders = Self(rawValue: 1), sectionFooters = Self(rawValue: 2)
 }
 public struct LazyVStack<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil, pinnedViews: PinnedScrollableViews = [],
         @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct LazyHStack<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         alignment: VerticalAlignment = .center, spacing: CGFloat? = nil, pinnedViews: PinnedScrollableViews = [],
         @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct GridItem: Sendable {
     public enum Size: Sendable {
@@ -102,54 +112,83 @@ public struct GridItem: Sendable {
     public init(_ size: Size = .flexible(), spacing: CGFloat? = nil, alignment: Alignment? = nil) {}
 }
 public struct LazyVGrid<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         columns: [GridItem], alignment: HorizontalAlignment = .center, spacing: CGFloat? = nil,
         pinnedViews: PinnedScrollableViews = [], @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct LazyHGrid<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         rows: [GridItem], alignment: VerticalAlignment = .center, spacing: CGFloat? = nil,
         pinnedViews: PinnedScrollableViews = [], @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct Grid<Content: View>: PrimitiveView {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     nonisolated public init(
         alignment: Alignment = .center, horizontalSpacing: CGFloat? = nil, verticalSpacing: CGFloat? = nil,
         @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [content()] }
 }
 public struct GridRow<Content: View>: PrimitiveView {
-    nonisolated public init(alignment: VerticalAlignment? = nil, @ViewBuilder content: () -> Content) {}
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
+    nonisolated public init(alignment: VerticalAlignment? = nil, @ViewBuilder content: () -> Content) {
+        parts = [content()]
+    }
 }
 public struct ViewThatFits<Content: View>: PrimitiveView {
-    nonisolated public init(in axes: Axis.Set = [.horizontal, .vertical], @ViewBuilder content: () -> Content) {}
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
+    nonisolated public init(in axes: Axis.Set = [.horizontal, .vertical], @ViewBuilder content: () -> Content) {
+        parts = [content()]
+    }
 }
 public struct Spacer: PrimitiveView, Sendable { nonisolated public init(minLength: CGFloat? = nil) {} }
 public struct Divider: PrimitiveView, Sendable { nonisolated public init() {} }
-public struct Group<Content> {}
+public struct Group<Content> {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+}
 extension Group: View, PrimitiveView where Content: View {
     public typealias Body = Never
-    nonisolated public init(@ViewBuilder content: () -> Content) {}
+    nonisolated public init(@ViewBuilder content: () -> Content) { parts = [content()] }
 }
 public protocol DynamicViewContent: View {
     associatedtype Data: Collection
 }
-public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content> {}
+public struct ForEach<Data: RandomAccessCollection, ID: Hashable, Content> {
+    /// The first rows, as a list draws only those on screen.
+    nonisolated(unsafe) let rows: () -> [(id: AnyHashable, view: any View)]
+    nonisolated static var drawn: Int { 40 }
+}
 extension ForEach: View, PrimitiveView, DynamicViewContent where Content: View {
     public typealias Body = Never
     nonisolated public init(_ data: Data, @ViewBuilder content: @escaping (Data.Element) -> Content)
-    where ID == Data.Element.ID, Data.Element: Identifiable {}
+    where ID == Data.Element.ID, Data.Element: Identifiable {
+        rows = { data.prefix(Self.drawn).map { ($0.id, content($0)) } }
+    }
+    public func read(by reader: ScreenReading, at place: String) {
+        var seen: Set<AnyHashable> = []
+        for row in rows() {
+            if !seen.insert(row.id).inserted { reader.saw(twin: row.id) }
+            reader.read([row.view], at: "\(place)[\(row.id)]")
+        }
+    }
     nonisolated public init(
         _ data: Data, id: KeyPath<Data.Element, ID>, @ViewBuilder content: @escaping (Data.Element) -> Content
-    ) {}
+    ) { rows = { data.prefix(Self.drawn).map { ($0[keyPath: id], content($0)) } } }
     nonisolated public init<C>(_ data: Binding<C>, @ViewBuilder content: @escaping (Binding<C.Element>) -> Content)
     where
         Data == LazyMapSequence<C.Indices, (C.Index, ID)>, ID == C.Element.ID,
         C: MutableCollection & RandomAccessCollection, C.Element: Identifiable, C.Index: Hashable
-    {}
+    { rows = { data.wrappedValue.indices.prefix(Self.drawn).map { (data.wrappedValue[$0].id, content(data[$0])) } } }
     nonisolated public init(_ data: Range<Int>, @ViewBuilder content: @escaping (Int) -> Content)
-    where Data == Range<Int>, ID == Int {}
+    where Data == Range<Int>, ID == Int { rows = { data.prefix(Self.drawn).map { ($0, content($0)) } } }
 }
 extension DynamicViewContent {
     nonisolated public func onDelete(perform action: ((IndexSet) -> Void)?) -> some DynamicViewContent { self }
@@ -169,7 +208,7 @@ extension RangeReplaceableCollection where Self: MutableCollection {
         replaceSubrange(startIndex..<endIndex, with: kept)
     }
 }
-extension ForEach { nonisolated public init(standIn: Void) {} }
+extension ForEach { nonisolated public init(standIn: Void) { rows = { [] } } }
 
 nonisolated public struct Subview: PrimitiveView, Identifiable {
     public struct ID: Hashable, Sendable {}
@@ -184,6 +223,6 @@ extension Group where Content: View {
     public init<Base: View, Result: View>(
         subviews view: Base, @ViewBuilder transform: @escaping (SubviewsCollection) -> Result
     )
-    where Content == Modified<Result> { self.init(standIn: ()) }
+    where Content == Modified<Result> { self.init(standIn: [view]) }
 }
-extension Group { nonisolated init(standIn: Void) {} }
+extension Group { nonisolated init(standIn parts: [any View]) { self.parts = parts } }

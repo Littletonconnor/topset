@@ -35,10 +35,12 @@ public struct MapPolyline: MapContent {
     public func stroke(_ style: some ShapeStyle, lineWidth: CGFloat = 1) -> some MapContent { AnyMapContent() }
 }
 public struct Annotation<Content: View>: MapContent {
+    nonisolated(unsafe) public private(set) var parts: [any View] = []
+
     public init(
         _ title: LocalizedStringKey, coordinate: CLLocationCoordinate2D, anchor: UnitPoint = .center,
         @ViewBuilder content: () -> Content
-    ) {}
+    ) { parts = [Text(title), content()] }
     public var body: Never { return fatalError() }
 }
 public struct UserAnnotation: MapContent {
