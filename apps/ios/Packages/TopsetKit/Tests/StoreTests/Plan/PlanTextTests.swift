@@ -48,6 +48,16 @@ struct PlanTextTests {
         #expect(PlanText.start(timed, lastLb: 20) == nil)
     }
 
+    @Test("a pull-up with nothing added reads BW, never 0 lb")
+    func bodyweight() {
+        var pullUp = PlanFixtures.slot("a.1", "pull-up", load: 0)
+        #expect(PlanText.startWeight(pullUp, lastLb: nil) == "BW")
+        #expect(PlanText.load(pullUp) == "BW")
+        #expect(PlanText.startWeight(pullUp, lastLb: 25) == "25 lb")
+        pullUp.target = .bodyweight(addedLb: 0)
+        #expect(PlanText.load(pullUp) == "BW")
+    }
+
     @Test("a day's summary counts exercises, sets and minutes")
     func summary() {
         let day = PlanFixtures.plan.days[0]

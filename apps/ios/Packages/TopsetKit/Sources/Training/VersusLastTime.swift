@@ -49,7 +49,7 @@ public struct VersusLastTime: Equatable, Sendable {
     /// "Back Squat 225 × 5, 1 more rep than last time."
     public var text: String {
         let set =
-            top.loadLb.map { "\(loadText($0)) × \(top.reps ?? 0)" }
+            top.loadLb.flatMap { $0 > 0 ? "\(loadText($0)) × \(top.reps ?? 0)" : nil }
             ?? (top.reps == 1 ? "1 rep" : "\(top.reps ?? 0) reps")
         switch gain {
         case .heavier(let byLb): return "\(name) \(set), \(loadLabel(byLb)) more than last time."
