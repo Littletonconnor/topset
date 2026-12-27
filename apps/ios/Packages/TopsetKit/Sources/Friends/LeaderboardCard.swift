@@ -15,7 +15,8 @@ struct LeaderboardCard: View {
                     Chevron(on: light).padding(.top, Space.s1)
                 }
                 .padding([.horizontal, .top], Space.s4)
-                LeaderPodium(ranked: leaders.trophies, size: .card, light: light).padding(.bottom, Space.s4)
+                // The room over it keeps the plate clear of the words.
+                LeaderPodium(ranked: leaders.trophies, size: .card, light: light).padding(.vertical, Space.s4)
             }
             .background {
                 Landscape(

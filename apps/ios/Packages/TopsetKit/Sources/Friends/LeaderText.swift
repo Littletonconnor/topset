@@ -57,16 +57,16 @@ enum LeaderText {
     static func weeks(_ gap: LeaderGap) -> String {
         switch gap {
         case .open: String(localized: "Finish this week to go first")
-        case .ahead(let count, let next): String(localized: "\(fullWeeks(count)) than \(next.name)")
+        case .ahead(let count, let next): String(localized: "\(moreWeeks(count)) than \(next.name)")
         case .level(let other): level(other)
-        case .behind(let count, let above): String(localized: "\(fullWeeks(count)) to catch \(above.name)")
+        case .behind(let count, let above): String(localized: "\(moreWeeks(count)) to catch \(above.name)")
         case .others(let lead): String(localized: "\(lead.person.name) leads with \(weeks(lead.count))")
         }
     }
 
-    /// "1 more full week", which reads as weeks done, never as time gone by.
-    private static func fullWeeks(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 more full week") : String(localized: "\(count) more full weeks")
+    /// "1 more week", which reads as weeks done, never as time gone by.
+    private static func moreWeeks(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 more week") : String(localized: "\(count) more weeks")
     }
 
     /// "1 week", "12 weeks".

@@ -71,7 +71,7 @@ extension Landscape.Stage {
     public static func podium(_ size: PodiumSize, foot: CGFloat, under: CGFloat) -> Self {
         let shape = PodiumShape(width: 0, height: PodiumShape.height(size), count: 3, size: size)
         let cup = shape.cup(1, place: 1)
-        return .init(foot: foot, up: under + shape.height - cup.midY, radius: cup.width)
+        return .init(foot: foot, up: under + shape.height - cup.midY, radius: cup.width * 0.9)
     }
 }
 
