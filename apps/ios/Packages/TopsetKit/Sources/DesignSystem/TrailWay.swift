@@ -7,7 +7,7 @@ public struct TrailWay: Equatable, Sendable {
     public var marks: [Double]
     /// Beside the first of them: "Maya started here".
     public var note: String?
-    /// The flag at the end; nil for a trail that goes on.
+    /// The flag; nil for a trail that goes on.
     public var finish: Double?
     /// How far the path has been walked, when that isn't where the furthest person stands.
     public var reached: Double?
@@ -15,6 +15,9 @@ public struct TrailWay: Equatable, Sendable {
     public var mineFrom: Double
     /// Whoever is at `reached` carries the baton.
     public var hasBaton: Bool
+
+    /// Where the dots ahead of `furthest` stop: at the flag, or nil when they run on, with no flag or with it passed.
+    func dotsEnd(past furthest: Double) -> Double? { finish.flatMap { furthest > $0 ? nil : $0 } }
 
     public init(
         marks: [Double] = [], note: String? = nil, finish: Double? = nil, reached: Double? = nil, mineFrom: Double = 0,

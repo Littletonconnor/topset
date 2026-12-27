@@ -41,14 +41,16 @@ struct LeaderboardScreen: View {
     private func page(_ leaders: Leaders, light: TrailLight) -> some View {
         switch part {
         case .trophies:
-            LeaderPage(title: title, light: light, stage: .init(foot: 72, sun: .init(x: 0.5, y: 0.74))) {
+            LeaderPage(title: title, light: light, backdrop: .land(.init(foot: 72, sun: .init(x: 0.5, y: 0.74)))) {
                 picker
                 LeaderTrophies.Sky(ranked: leaders.trophies, light: light)
             } rest: {
                 LeaderTrophies(ranked: leaders.trophies)
             }
         case .records:
-            LeaderPage(title: title, light: light, stage: .init(foot: 0, sun: .init(x: 0.5, y: 0.9), radius: 0.12)) {
+            LeaderPage(
+                title: title, light: light, backdrop: .land(.init(foot: 0, sun: .init(x: 0.5, y: 0.9), radius: 0.12))
+            ) {
                 picker
                 LeaderHeadline(
                     title: RecordText.headline(leaders.records), detail: String(localized: "Best of the last 3 months"),
@@ -60,7 +62,7 @@ struct LeaderboardScreen: View {
             }
         case .weeks:
             LeaderPage(
-                title: title, light: light, stage: .init(foot: LeaderWeeks.foot, sun: .init(x: 0.5, y: 0.66)),
+                title: title, light: light, backdrop: .land(.init(foot: LeaderWeeks.foot, sun: .init(x: 0.5, y: 0.66))),
                 isAllLand: true
             ) {
                 picker
@@ -74,7 +76,7 @@ struct LeaderboardScreen: View {
         case .bests:
             LeaderPage(
                 title: title, light: light,
-                stage: .init(foot: BestStack.foot, sun: .init(x: 0.24, y: 0.72))
+                backdrop: .land(.init(foot: BestStack.foot, sun: .init(x: 0.24, y: 0.72)))
             ) {
                 picker
                 LeaderBests.Sky(ranked: leaders.bests, light: light)

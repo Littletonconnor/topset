@@ -8,7 +8,7 @@ struct TrailShape: Equatable {
     /// The most anyone has walked and run, in metres.
     let furthest: Double
     var faceSize: CGFloat = 0
-    /// The flag at the end of a relay; nil for a trail that goes on.
+    /// The flag; nil for a trail that goes on.
     var finish: Double?
 
     /// Room at the start for a whole face.
@@ -21,8 +21,8 @@ struct TrailShape: Equatable {
     var size: CGSize { room.size }
 
     /// Everyone fits with path left ahead of them, and a short week doesn't
-    /// put the first mile at the far edge.
-    var span: Double { finish.map { max($0, 1) } ?? max(furthest * 1.22, 5000) }
+    /// put the first mile at the far edge. Whoever goes past a flag leaves it behind them.
+    var span: Double { finish.map { max($0, furthest, 1) } ?? max(furthest * 1.22, 5000) }
 
     /// How far along the picture a distance is.
     func across(_ metres: Double) -> CGFloat { start + CGFloat(metres / span) * (size.width - 38 - start) }

@@ -39,4 +39,21 @@ struct TrailShapeTests {
         let trail = TrailShape(room: room, furthest: 4000, faceSize: 30, finish: 9000)
         #expect(trail.across(9000) < 340 && trail.across(4000) < trail.across(9000))
     }
+
+    @Test("a flag someone has passed is clear of their pin, and both are on the card", arguments: [288, 370])
+    func passed(width: CGFloat) {
+        let card = PictureRoom(CGSize(width: width, height: 170), place: .card)
+        let trail = TrailShape(room: card, furthest: 120, faceSize: 40, finish: 100)
+        let pin = 20 + PinOutline.ring
+        // The cloth flies half the flag's 30 points to the right of its pole.
+        #expect(trail.across(100) + 15 <= trail.across(120) - pin + 2)
+        #expect(trail.across(120) + pin <= width)
+    }
+
+    @Test("the dots ahead stop at the flag, and run on once it is passed")
+    func dots() {
+        #expect(TrailWay(finish: 100).dotsEnd(past: 60) == 100)
+        #expect(TrailWay(finish: 100).dotsEnd(past: 120) == nil)
+        #expect(TrailWay().dotsEnd(past: 120) == nil)
+    }
 }

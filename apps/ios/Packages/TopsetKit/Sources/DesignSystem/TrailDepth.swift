@@ -2,7 +2,7 @@ import CoreGraphics
 import Foundation
 
 /// The trail from behind you to the horizon: distance goes up the screen and
-/// everything on it shrinks as it gets further away. Nothing is at the end but a relay's flag.
+/// everything on it shrinks as it gets further away. Nothing is at the end but a flag, when there is one.
 struct TrailDepth: Equatable {
     let size: CGSize
     /// Where the ground meets the sky.
@@ -15,11 +15,12 @@ struct TrailDepth: Equatable {
 
     /// The most anyone has walked and run, in metres.
     let furthest: Double
-    /// The flag at the end of a relay.
+    /// The flag; nil for a trail that goes on.
     var finish: Double?
 
     /// The furthest person still has path ahead, and a first short walk is not at the horizon.
-    var span: Double { finish.map { $0 * 1.05 } ?? max(furthest * 1.15, 8000) }
+    /// Whoever goes past a flag leaves it behind them.
+    var span: Double { finish.map { max($0, furthest) * 1.05 } ?? max(furthest * 1.15, 8000) }
 
     /// How far into the picture a distance is: 0 at your feet, 1 at the horizon.
     func depth(_ metres: Double) -> CGFloat { CGFloat(metres / span) * 0.86 }
