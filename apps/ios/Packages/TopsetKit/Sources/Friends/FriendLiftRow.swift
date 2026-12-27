@@ -11,8 +11,22 @@ import Training
 struct FriendLiftRow: View {
     let lift: TrainedLiftRecord
     let friend: FriendRecord
+    /// Every line is worked out once here, so drawing the row only reads it.
+    private let figure: Figure?
+    private let moved: Progress?
+    /// The day they last did it, for a lift with nothing to count from.
+    private let day: String?
 
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(lift: TrainedLiftRecord, friend: FriendRecord) {
+        self.lift = lift
+        self.friend = friend
+        figure = Figure(lift)
+        let moved = Progress(lift)
+        self.moved = moved
+        day = moved == nil ? lift.lastDate.map { FriendsText.when($0, starting: true) } : nil
+    }
 
     var body: some View {
         if friend.lifts.contains(lift.exerciseID) {
@@ -27,7 +41,6 @@ struct FriendLiftRow: View {
 
     private func row(opens: Bool) -> some View {
         let large = typeSize.isAccessibilitySize
-        let figure = Figure(lift)
         return HStack(spacing: Space.s3) {
             ExerciseIcon(lift.exerciseID, size: 44)
             VStack(alignment: .leading, spacing: 2) {
@@ -50,9 +63,7 @@ struct FriendLiftRow: View {
 
     /// "↑ 22 lb since October" with the gain in green, "Same since October", or the day they last did it.
     private var progress: Text? {
-        guard let moved = Progress(lift) else {
-            return lift.lastDate.map { Text(verbatim: FriendsText.when($0, starting: true)) }
-        }
+        guard let moved else { return day.map { Text(verbatim: $0) } }
         guard let gained = moved.gained else { return Text(verbatim: moved.words) }
         let size = Text("\(Image(systemName: "arrow.up")) \(gained)")
             .fontWeight(.semibold).foregroundStyle(Palette.statusUp)
