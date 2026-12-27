@@ -36,9 +36,17 @@ enum RecordText {
         }
     }
 
-    /// Under a record's headline: "Bench press, est. max".
+    /// Over a record's headline: "Bench press, est. max, last 3 months".
+    static func measure(_ board: RecordBoard) -> String { String(localized: "\(title(board)), last 3 months") }
+
+    /// The record and what its figure is: "Bench press, est. max".
     static func title(_ board: RecordBoard) -> String {
-        board.kind == .lift ? String(localized: "\(name(board)), est. max") : name(board)
+        switch board.kind {
+        case .lift: String(localized: "\(name(board)), est. max")
+        case .pullUps: String(localized: "Pull-ups in one set")
+        case .mostAdded: String(localized: "Most added, est. max")
+        case .fastestMile, .longestOuting: name(board)
+        }
     }
 
     /// "274 lb", "14 reps", "+45 lb", "6:42", "8.2 mi".
@@ -92,7 +100,7 @@ enum RecordText {
         }
     }
 
-    /// "7 lb to catch Riley", "You’re 45 lb ahead of Alex", "The first is yours".
+    /// "7 lb to catch Riley", "45 lb ahead of Alex", "The first is yours".
     static func headline(_ board: RecordBoard, unit: WeightUnit = .current) -> String {
         guard let mine = board.mine else {
             return String(localized: "\(board.holder.person.name) holds it")
@@ -103,7 +111,7 @@ enum RecordText {
         }
         return rival.place < mine.place
             ? String(localized: "\(gap) to catch \(rival.person.name)")
-            : String(localized: "You’re \(gap) ahead of \(rival.person.name)")
+            : String(localized: "\(gap) ahead of \(rival.person.name)")
     }
 
     /// Over every record: "You hold the squat record", "You hold 3 records", "Riley holds 3 records".

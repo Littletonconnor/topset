@@ -6,16 +6,24 @@ import SwiftUI
 struct LeaderTrophies: View {
     let ranked: [Leaders.Ranked]
 
-    /// The three who have won the most, on blocks.
+    /// The three who have won the most, on blocks; before anyone has, the cup they are all after.
     struct Sky: View {
         let ranked: [Leaders.Ranked]
         let light: TrailLight
 
         var body: some View {
             LeaderHeadline(
-                title: LeaderGap(ranked).map { LeaderText.trophies($0) } ?? "",
-                detail: String(localized: "One for every challenge you win"), light: light)
-            LeaderPodium(ranked: ranked, size: .page, light: light).padding(.bottom, Space.s6)
+                measure: LeaderText.trophiesMeasure,
+                title: LeaderGap(ranked).map { LeaderText.trophies($0) } ?? "", light: light)
+            LeaderPodium(ranked: ranked, size: .page, light: light).padding(.bottom, Self.under)
+        }
+
+        /// Between the blocks and the end of the picture.
+        private static let under = Space.s6
+
+        static func stage(_ ranked: [Leaders.Ranked]) -> Landscape.Stage {
+            LeaderGap(ranked) == .open
+                ? .firstTrophy(.page, foot: 72, under: under) : .init(foot: 72, sun: .init(x: 0.5, y: 0.74))
         }
     }
 
@@ -31,23 +39,24 @@ struct LeaderTrophies: View {
     }
 
     private func row(_ entry: Leaders.Ranked) -> some View {
-        LeaderRow(place: entry.place, person: entry.person, detail: nil) {
+        LeaderRow(place: entry.hasNone ? nil : entry.place, person: entry.person, detail: nil) {
             HStack(spacing: Space.s2) {
                 TrophyPlates(trophies: entry.person.trophies)
-                Text(verbatim: "\(entry.count)").font(.topsetTitle3).monospacedDigit().foregroundStyle(Palette.ink)
+                Text(verbatim: entry.hasNone ? "" : "\(entry.count)").font(.topsetTitle3).monospacedDigit()
+                    .foregroundStyle(Palette.ink)
                     .frame(minWidth: 26, alignment: .trailing)
                 Chevron()
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(entry.place), \(entry.person.name)"))
+        .accessibilityLabel(Text(verbatim: entry.hasNone ? entry.person.name : "\(entry.place), \(entry.person.name)"))
         .accessibilityValue(Text(verbatim: LeaderText.trophies(entry.count)))
     }
 }
 
-/// A place in a ranking: the number, the face, the name and what they have. The lifter's own is tinted.
+/// A place in a ranking: the number, the face, the name and what they have.
 struct LeaderRow<Trailing: View>: View {
-    /// Nil for someone who keeps the figure private.
+    /// Nil for someone with nothing to rank.
     let place: Int?
     let person: Leaders.Person
     let detail: String?
@@ -74,7 +83,6 @@ struct LeaderRow<Trailing: View>: View {
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s2)
         .frame(minHeight: 60)
-        .background(person.me ? Palette.accentTint : .clear)
         .contentShape(.rect)
     }
 }
@@ -99,27 +107,37 @@ struct TrophyPlates: View {
     }
 }
 
-/// The three who lead, first in the middle; with one friend, the two of them.
+/// The three who lead, first in the middle; with one friend, the two of them. Before anyone has won, the first trophy.
 struct LeaderPodium: View {
     let ranked: [Leaders.Ranked]
     let size: PodiumSize
     let light: TrailLight
 
     var body: some View {
-        Podium(Self.blocks(ranked), size: size, light: light) { id, size in
-            LeaderFace(person: ranked.first { $0.id == id }?.person, size: size)
+        if LeaderGap(ranked) == .open {
+            FirstTrophy(Self.everyone(ranked), size: size, light: light) { face($0, $1) }
+        } else {
+            Podium(Self.blocks(ranked), size: size, light: light) { face($0, $1) }
         }
+    }
+
+    private func face(_ id: String, _ size: CGFloat) -> some View {
+        LeaderFace(person: ranked.first { $0.id == id }?.person, size: size)
+    }
+
+    /// Everyone who could win the first, the lifter first.
+    static func everyone(_ ranked: [Leaders.Ranked]) -> [String] {
+        ranked.sorted { $0.person.me && !$1.person.me }.map(\.id)
     }
 
     static func blocks(_ ranked: [Leaders.Ranked]) -> [PodiumBlock] {
         let top = Array(ranked.prefix(3))
         // Second, first, third, as a podium stands.
         let order = top.count == 3 ? [top[1], top[0], top[2]] : top
-        let nobodyHas = top.allSatisfy(\.hasNone)
         return order.map { entry in
             PodiumBlock(
                 id: entry.id, mark: entry.hasNone ? nil : entry.person.trophies.first?.kind.mark,
-                count: entry.count, place: nobodyHas ? 2 : entry.place)
+                count: entry.count, place: entry.hasNone ? 3 : entry.place)
         }
     }
 }

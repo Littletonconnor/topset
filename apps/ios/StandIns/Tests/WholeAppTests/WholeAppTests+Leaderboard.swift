@@ -10,7 +10,7 @@ extension WholeAppTests {
         func everyPage() async throws {
             // Each is the taps from Today to a page, and words that page has to say.
             let pages: [(view: String, taps: [String], says: String)] = [
-                ("trophies", [], "1 to catch Maya"),
+                ("trophies", [], "1 trophy to catch Maya"),
                 ("trophies", ["1, Maya"], "Maya’s trophies"),
                 ("trophies", ["2, You"], "Your trophies"),
                 ("trophies", ["2, You", "Tug of war"], "Tug of war"),
@@ -19,8 +19,8 @@ extension WholeAppTests {
                 ("records", ["Fastest mile"], "to catch Maya"),
                 ("records", ["Most added"], "to catch Jo"),
                 ("weeks", [], "1 week behind Maya"),
-                ("weeks", ["1, Maya"], "Weeks finished"),
-                ("bests", [], "2 to catch Riley"),
+                ("weeks", ["1, Maya"], "Weeks with the plan finished"),
+                ("bests", [], "2 new bests to catch Riley"),
                 ("bests", ["See all new bests"], "Overhead Press"),
             ]
             for page in pages {
@@ -41,6 +41,28 @@ extension WholeAppTests {
                     problems.append("doesn’t say \(page.says): \(words.suffix(40))")
                 }
                 for problem in Set(problems) { Issue.record("\(page.view) \(page.taps): \(problem)") }
+                await app.close()
+            }
+        }
+
+        @Test("says how to go first on every view while nobody has won, lifted or finished anything")
+        func firstDay() async throws {
+            let views = [
+                (view: "trophies", says: ["Win the first trophy", "Good ones to start with", "Challenge Riley"]),
+                ("records", ["Set the first record", "Start workout"]),
+                ("weeks", ["Finish this week to go first", "How a week gets its plate"]),
+                ("bests", ["Set the first new best", "Start workout"]),
+            ]
+            for (view, says) in views {
+                let app = try OpenApp("first-friend", on: "leaderboard-\(view)")
+                await app.reading.settle(limit: 20)
+                app.reading.buttons.last { $0.words.contains("Leaderboard") }?.tap()
+                for problem in Set(await app.problems()) { Issue.record("\(view): \(problem)") }
+                for line in says {
+                    #expect(
+                        app.reading.words.contains { $0.contains(line) },
+                        "\(view) doesn’t say \(line): \(app.reading.words.suffix(30))")
+                }
                 await app.close()
             }
         }

@@ -36,6 +36,16 @@ extension DemoFriends {
         ])
     }
 
+    /// Two friends on their first day: nothing won, finished or lifted yet.
+    var firstDayLeaderboard: FriendLeaderboardRecord? {
+        let none = String(repeating: "0", count: 13)
+        return read([
+            "from": day(-84),
+            "people": [Self.sam, Self.riley].map { leader($0, won: [], weeks: none, bests: 0) },
+            "records": [JSON](), "bests": [JSON](),
+        ])
+    }
+
     /// The same before the lifter's last squat, when Riley held that record.
     var lastWeeksLeaderboard: FriendLeaderboardRecord? {
         guard var board = leaderboard, let squat = board.records.firstIndex(where: { $0.exerciseID == "back-squat" })

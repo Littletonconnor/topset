@@ -11,11 +11,12 @@ struct LeaderTextTests {
     @Test("says how far off the next one up is, and how far ahead the lifter is")
     func gaps() {
         #expect(LeaderText.trophies(.open) == "Win the first trophy")
-        #expect(LeaderText.trophies(.behind(2, maya)) == "2 to catch Maya")
-        #expect(LeaderText.trophies(.ahead(2, of: maya)) == "You’re 2 ahead of Maya")
+        #expect(LeaderText.trophies(.behind(2, maya)) == "2 trophies to catch Maya")
+        #expect(LeaderText.trophies(.ahead(2, of: maya)) == "2 trophies ahead of Maya")
         #expect(LeaderText.trophies(.level(with: maya)) == "You and Maya are tied")
-        #expect(LeaderText.trophiesInFull(.behind(1, maya)) == "1 trophy to catch Maya")
-        #expect(LeaderText.trophiesInFull(.ahead(2, of: maya)) == "You’re 2 trophies ahead of Maya")
+        #expect(LeaderText.trophies(.behind(1, maya)) == "1 trophy to catch Maya")
+        #expect(LeaderText.bests(.behind(15, maya)) == "15 new bests to catch Maya")
+        #expect(LeaderText.bests(.ahead(1, of: maya)) == "1 new best ahead of Maya")
         #expect(LeaderText.weeks(.behind(1, maya)) == "1 week behind Maya")
         #expect(LeaderText.weeks(.ahead(3, of: maya)) == "3 weeks ahead of Maya")
     }

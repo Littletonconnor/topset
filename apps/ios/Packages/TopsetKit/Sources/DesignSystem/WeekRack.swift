@@ -33,7 +33,9 @@ public struct WeekRack<Face: View>: View {
                 ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                     face(bar.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
                         .position(x: 36, y: shape.middle(index))
-                    count(bar.count).position(x: shape.width - 24, y: shape.middle(index))
+                    if bar.weeks.contains(true) {
+                        count(bar.count).position(x: shape.width - 24, y: shape.middle(index))
+                    }
                 }
             }
         }
@@ -76,6 +78,13 @@ private struct WeekRackPainter {
         let (from, to) = (shape.steel.lowerBound, shape.steel.upperBound)
         steel(CGRect(x: from, y: middle - 3, width: to - from, height: 6), in: context)
         steel(CGRect(x: from, y: middle - 10, width: 8, height: 20), in: context)
+        if let last = bar.weeks.indices.last, !bar.weeks[last] {
+            // This week isn't over, so its place waits for a plate.
+            let place = shape.plate(bar: index, week: last)
+            let outline = Path(roundedRect: place, cornerRadius: min(4.5, place.width * 0.3))
+            context.fill(outline, with: .color(.white.opacity(0.35)))
+            context.stroke(outline, with: .color(bar.color.fill), lineWidth: 1.4)
+        }
         for (week, done) in bar.weeks.enumerated() where done {
             let plate = shape.plate(bar: index, week: week)
             let outline = Path(roundedRect: plate, cornerRadius: min(4.5, plate.width * 0.3))

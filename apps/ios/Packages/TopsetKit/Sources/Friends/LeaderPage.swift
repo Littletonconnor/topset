@@ -8,8 +8,8 @@ struct LeaderPage<Sky: View, Rest: View>: View {
     let title: String
     let light: TrailLight
     let backdrop: Backdrop
-    /// The ground goes on under the picture to the end of the page.
-    var isAllLand = false
+    /// Over a lifter the page is named only once the headline that names it is out of sight.
+    var isNamedOnceScrolled = true
     /// The headline and what stands on the land.
     @ViewBuilder let sky: () -> Sky
     @ViewBuilder let rest: () -> Rest
@@ -17,7 +17,7 @@ struct LeaderPage<Sky: View, Rest: View>: View {
     /// What the sky is part of.
     enum Backdrop {
         case land(Landscape.Stage)
-        /// Someone doing this exercise, the page named only once they are out of sight.
+        /// Someone doing this exercise.
         case lift(String)
     }
 
@@ -49,7 +49,7 @@ struct LeaderPage<Sky: View, Rest: View>: View {
             .clearStatusBar(on: light)
             .ignoresSafeArea(edges: .top)
         }
-        .background(isAllLand ? light.ground : Palette.bg)
+        .background(Palette.bg)
         .navigationTitle(Text(verbatim: title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -69,7 +69,7 @@ struct LeaderPage<Sky: View, Rest: View>: View {
     }
 
     private var isNamed: Bool {
-        if case .lift = backdrop { return isScrolled }
+        if case .lift = backdrop, isNamedOnceScrolled { return isScrolled }
         return true
     }
 
@@ -84,16 +84,19 @@ struct LeaderPage<Sky: View, Rest: View>: View {
     }
 }
 
-/// The first thing a leaderboard page says, over its sky.
+/// The first thing a leaderboard page says, over its sky: what it counts and since when, then how the lifter stands.
 struct LeaderHeadline: View {
+    let measure: String
     let title: String
-    let detail: String
     let light: TrailLight
+
+    /// The room under it for someone lifting, their plate clear of the words.
+    static let overLifter: CGFloat = 232
 
     var body: some View {
         VStack(spacing: 2) {
+            Text(verbatim: measure).font(.topsetCallout.weight(.medium))
             Text(verbatim: title).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
-            Text(verbatim: detail).font(.topsetCallout)
         }
         .foregroundStyle(light.ink)
         .multilineTextAlignment(.center)

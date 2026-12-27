@@ -19,7 +19,7 @@ struct BesideScreenTests {
             ])
         let me = try #require(leaders.me)
         let lines = BesideLine.all(leaders, me: me, friend: try #require(leaders.person("Jo")))
-        #expect(lines.map(\.name) == ["Weeks finished", "Pull-ups"])
+        #expect(lines.map(\.name) == ["Weeks with the plan finished", "Pull-ups in one set"])
         #expect(lines.map(\.lead) == [.me, .friend])
     }
 
