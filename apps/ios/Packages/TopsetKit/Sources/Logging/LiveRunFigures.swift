@@ -12,8 +12,8 @@ import Training
 struct LiveRunFigures<Header: View>: View {
     let reading: LiveRunReading
     let activity: CardioActivity
-    /// Takes the treadmill's own distance; nil outdoors.
-    let onDistance: ((Double) -> Void)?
+    /// Asks for the treadmill's own speed or distance; nil outdoors.
+    let onEdit: ((TreadmillEntry) -> Void)?
     let header: Header
 
     var body: some View {
@@ -31,9 +31,7 @@ struct LiveRunFigures<Header: View>: View {
                     paused: reading.paused
                 )
                 .overlay(alignment: .trailing) {
-                    if let onDistance {
-                        DistanceFix(activity: activity, metres: max(reading.metres, 1), onFix: onDistance)
-                    }
+                    if let onEdit { TreadmillEditMenu(onEdit: onEdit) }
                 }
                 HStack(alignment: .bottom, spacing: Space.s4) {
                     if activity.isOnFoot { paceFigure }

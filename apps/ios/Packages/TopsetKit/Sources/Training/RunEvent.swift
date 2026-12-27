@@ -20,11 +20,15 @@ public enum RunEvent: Sendable, Equatable {
     case tick(Date)
     /// The distance on the treadmill's own display.
     case display(metres: Double, at: Date)
+    /// The speed on the treadmill's own display, in metres a second.
+    case speed(Double, at: Date)
 
     public var at: Date {
         switch self {
         case .fix(let fix): fix.at
-        case .beat(_, let at), .steps(_, _, let at), .reopened(_, let at), .display(_, let at): at
+        case .beat(_, let at), .steps(_, _, let at), .reopened(_, let at), .display(_, let at),
+            .speed(_, let at):
+            at
         case .pause(let at), .resume(let at), .tick(let at): at
         }
     }
@@ -44,6 +48,7 @@ public enum RunEvent: Sendable, Equatable {
         case .reopened(let metres, _): return "o \(time) \(Self.text(metres))"
         case .tick: return "t \(time)"
         case .display(let metres, _): return "d \(time) \(metres)"
+        case .speed(let speed, _): return "v \(time) \(speed)"
         }
     }
 
@@ -74,6 +79,9 @@ public enum RunEvent: Sendable, Equatable {
         case ("d", 3):
             guard let metres = Self.number(parts[2]) else { return nil }
             self = .display(metres: metres, at: at)
+        case ("v", 3):
+            guard let speed = Self.number(parts[2]) else { return nil }
+            self = .speed(speed, at: at)
         default: return nil
         }
     }
@@ -98,6 +106,7 @@ extension RunTrack {
         case .reopened(let metres, let at): reopen(metres: metres, at: at)
         case .tick(let at): keepPace(at: at)
         case .display(let metres, let at): setTreadmill(metres: metres, at: at)
+        case .speed(let speed, let at): setBelt(speed: speed, at: at)
         }
     }
 }

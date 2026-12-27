@@ -19,8 +19,8 @@ public struct LiveRunScreen: View {
     let onEnd: () -> Void
     /// End without keeping the run.
     let onDiscard: () -> Void
-    /// The distance on the treadmill's own display, typed mid-run; nil outdoors.
-    let onDistance: ((Double) -> Void)?
+    /// Takes what the treadmill's own display says, typed mid-run; nil outdoors.
+    let treadmill: TreadmillEdits?
     /// Puts the run away, still tracking, to use the rest of the app; nil where it can't come back.
     let onPutAway: (() -> Void)?
     /// The week's trail with friends, given the height its panel covers; nil without friends.
@@ -28,6 +28,8 @@ public struct LiveRunScreen: View {
 
     @State private var ending = false
     @State private var page = LiveRunPage.figures
+    /// What is being typed off the treadmill's display.
+    @State private var entry: TreadmillEntry?
     /// Where the trail's panel starts on the screen.
     @State private var panelTop: CGFloat = 600
     /// Where the map's bar starts on the screen.
@@ -37,7 +39,7 @@ public struct LiveRunScreen: View {
     public init(
         track: RunTrack, activity: CardioActivity, locationDenied: Bool, zones: HeartZones,
         onPause: @escaping () -> Void, onResume: @escaping () -> Void, onEnd: @escaping () -> Void,
-        onDiscard: @escaping () -> Void, onDistance: ((Double) -> Void)? = nil, onPutAway: (() -> Void)? = nil,
+        onDiscard: @escaping () -> Void, treadmill: TreadmillEdits? = nil, onPutAway: (() -> Void)? = nil,
         trail: ((CGFloat) -> AnyView)? = nil
     ) {
         self.track = track
@@ -48,7 +50,7 @@ public struct LiveRunScreen: View {
         self.onResume = onResume
         self.onEnd = onEnd
         self.onDiscard = onDiscard
-        self.onDistance = onDistance
+        self.treadmill = treadmill
         self.onPutAway = onPutAway
         self.trail = trail
     }
@@ -65,6 +67,7 @@ public struct LiveRunScreen: View {
         .background { scenery.motion(.fade, value: page).ignoresSafeArea() }
         .safeAreaBar(edge: .bottom) { dock }
         .cue(.lightTap, trigger: track.wholeSplits)
+        .treadmillTyping($entry, track: track, unit: unit, edits: treadmill)
         .confirmationDialog(endTitle, isPresented: $ending, titleVisibility: .visible) {
             if measured { Button("Save", action: onEnd) }
             Button("Discard", role: .destructive, action: onDiscard)
@@ -77,7 +80,8 @@ public struct LiveRunScreen: View {
     private func swiped(_ reading: LiveRunReading) -> some View {
         TabView(selection: $page) {
             LiveRunFigures(
-                reading: reading, activity: activity, onDistance: onDistance, header: header(reading)
+                reading: reading, activity: activity, onEdit: treadmill.map { _ in { entry = $0 } },
+                header: header(reading)
             )
             .tag(LiveRunPage.figures)
             if hasTrail {
@@ -97,7 +101,7 @@ public struct LiveRunScreen: View {
     private var hasTrail: Bool { trail != nil && activity.isOnFoot }
 
     /// What it is, and on the right only what needs a look: Paused, Weak GPS,
-    /// Location off, No steps. The chevron before it puts the run away.
+    /// Location off, or Set speed when a treadmill's phone feels no steps. The chevron before it puts the run away.
     private func header(_ reading: LiveRunReading) -> some View {
         HStack(spacing: Space.s2) {
             if let onPutAway {
@@ -117,13 +121,18 @@ public struct LiveRunScreen: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            if treadmill != nil, reading.stepsQuiet {
+                Button("Set speed") { entry = .speed }
+                    .font(.topsetHeadline)
+                    .frame(minHeight: HitTarget.min)
+                    .contentShape(.rect)
+            }
         }
     }
 
     private func status(_ reading: LiveRunReading) -> LocalizedStringKey? {
         if track.isPaused { return "Paused" }
-        if timed { return nil }
-        if activity.isTreadmill { return reading.stepsQuiet ? "No steps" : nil }
+        if timed || activity.isTreadmill { return nil }
         if locationDenied { return "Location off" }
         return reading.weakSignal ? "Weak GPS" : nil
     }
