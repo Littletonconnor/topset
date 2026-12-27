@@ -2,14 +2,19 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { AthleteID } from "@topset/schema/ids.ts";
+import { eq, sql } from "drizzle-orm";
 import { expect } from "vitest";
 import { z } from "zod";
+import { aiConnections } from "../src/db/connections.ts";
+import { insights } from "../src/db/home.ts";
+import { idempotencyKeys } from "../src/db/idempotency.ts";
+import { proposals } from "../src/db/proposals.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import type { Level } from "../src/log.ts";
 import { devToken } from "../src/services/auth.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { listSessions } from "../src/services/sessions.ts";
-import { SEED_NOW, createTestDatabase } from "./database.ts";
+import { createTestDatabase } from "./database.ts";
 import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
 import type { SweepContext } from "./sweepCases.ts";
@@ -26,8 +31,11 @@ export interface Sweep {
   readonly mcp: Client;
   /** The level of every line the server has logged. */
   readonly levels: Level[];
-  /** The clock stands still; this moves it on, so writes stay inside 10 a minute. */
-  readonly passMinute: () => void;
+  /** Forgets the writes, reads, proposals and posts so far, so no limit refuses the next call. The clock stands still:
+   * moved on instead, it would leave the day the cases name, and refusals would hide what they test. */
+  readonly clearLimits: () => Promise<void>;
+  /** Takes every AI finding off Home, which holds three, so the next one has room. */
+  readonly clearHome: () => Promise<void>;
   readonly close: () => Promise<void>;
 }
 
@@ -35,9 +43,8 @@ export async function openSweep(athlete: { readonly id: AthleteID; readonly name
   const database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
   await database.deps.db.execute("analyze"); // autovacuum does this live; without it the planner guesses table sizes
-  let shiftMs = 0;
   const levels: Level[] = [];
-  const deps = { ...database.deps, now: () => new Date(SEED_NOW.getTime() + shiftMs) };
+  const { deps } = database;
   const served = await serveApp(
     deps,
     {
@@ -65,8 +72,14 @@ export async function openSweep(athlete: { readonly id: AthleteID; readonly name
     ctx,
     mcp,
     levels,
-    passMinute: () => {
-      shiftMs += 61_000;
+    clearLimits: async () => {
+      await deps.db.delete(idempotencyKeys);
+      await deps.db.update(aiConnections).set({ readsRefilledAt: null });
+      await deps.db.update(proposals).set({ createdAt: sql`${proposals.createdAt} - interval '1 day'` });
+      await deps.db.update(insights).set({ createdAt: sql`${insights.createdAt} - interval '1 day'` });
+    },
+    clearHome: async () => {
+      await deps.db.update(insights).set({ status: "replaced" }).where(eq(insights.status, "active"));
     },
     close: async () => {
       await mcp.close();

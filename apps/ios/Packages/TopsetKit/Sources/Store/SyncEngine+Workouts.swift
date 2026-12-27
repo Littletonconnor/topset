@@ -14,8 +14,8 @@ extension SyncEngine {
     func sendWorkout(_ id: String, using api: TopsetAPI, athleteID: AthleteID, now: Date) async throws {
         for _ in 0..<Self.mergeTries {
             guard let record = try outgoing(id, athleteID: athleteID) else { return }
-            // Whatever stops the answer, the server may have this copy; `agree` clears it.
-            unanswered[id, default: []].append((try? record.asSent()) ?? record)
+            // Whatever stops the answer, even the app closing, the server may have this copy; `agree` clears it.
+            let kept = keepUnanswered(record)
             do {
                 let rev = try await api.putSession(record, base: base(of: record, now: now))
                 sentWorkouts.insert(id)
@@ -23,7 +23,7 @@ extension SyncEngine {
                 save()
                 return
             } catch APIError.rejected(status: TopsetAPI.changedSinceBase, message: _) {
-                unanswered[id]?.removeLast()
+                if let kept { modelContext.delete(kept) }
                 guard let theirs = try await api.session(record.id) else {
                     // Deleted meanwhile: the next try brings it back.
                     forgetAgreed(id)
@@ -80,7 +80,7 @@ extension SyncEngine {
     /// when it could not be written, and nothing was agreed.
     private func takeIn(_ theirs: SessionRecord) async -> Bool {
         let base = theirs.heard(
-            of: unanswered[theirs.id.rawValue] ?? [], agreed: agreed(on: theirs.id.rawValue)?.record)
+            of: unanswered(theirs.id.rawValue).compactMap(\.record), agreed: agreed(on: theirs.id.rawValue)?.record)
         if let mine = held(theirs.id.rawValue, athleteID: theirs.meta.athleteId),
             SessionMerge(base: base, mine: mine, theirs: theirs).merged.trained == mine.trained
         {
@@ -122,7 +122,7 @@ extension SyncEngine {
     /// revision (a server that doesn't say), forgets the last one. The caller saves.
     func agree(on record: SessionRecord, rev: Int?) {
         let id = record.id.rawValue
-        unanswered[id] = nil
+        forgetUnanswered(id)
         guard let rev, let data = Diagnostics.attempt({ try WireFormat.encoder().encode(record) }) else {
             forgetAgreed(id)
             return
@@ -136,9 +136,35 @@ extension SyncEngine {
     }
 
     func forgetAgreed(_ id: String) {
+        forgetUnanswered(id)
         guard let agreed = agreed(on: id) else { return }
         modelContext.delete(agreed)
         save()
+    }
+
+    /// The workout's sends no answer came to, oldest first.
+    private func unanswered(_ id: String) -> [UnansweredSave] {
+        let descriptor = FetchDescriptor<UnansweredSave>(
+            predicate: #Predicate { $0.workoutID == id }, sortBy: [SortDescriptor(\.order)])
+        return Diagnostics.attempt { try modelContext.fetch(descriptor) } ?? []
+    }
+
+    /// Keeps `record` before it is sent. Nil when the last send was the same,
+    /// so trying again all through a long run offline keeps one copy.
+    private func keepUnanswered(_ record: SessionRecord) -> UnansweredSave? {
+        let id = record.id.rawValue
+        let last = unanswered(id).last
+        guard let data = Diagnostics.attempt({ try WireFormat.encoder().encode(record) }),
+            last == nil || last?.record != Diagnostics.attempt({ try record.asSent() })
+        else { return nil }
+        let kept = UnansweredSave(workoutID: id, order: (last?.order ?? 0) + 1, recordData: data)
+        modelContext.insert(kept)
+        save()
+        return kept
+    }
+
+    private func forgetUnanswered(_ id: String) {
+        for sent in unanswered(id) { modelContext.delete(sent) }
     }
 
     // MARK: This phone's copy

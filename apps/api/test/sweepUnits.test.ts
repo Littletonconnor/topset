@@ -32,7 +32,7 @@ function inPounds(value: unknown, path = ""): string[] {
 
 test.each(Object.entries(TOOL_CASES))("MCP tool %s answers a kilogram lifter in kilograms", async (name, tool) => {
   if (TOOLS.find((candidate) => candidate.name === name)?.readOnly !== true) {
-    sweep.passMinute();
+    await sweep.clearLimits();
   }
   const prepared = (await tool.prepare?.(sweep.ctx)) ?? {};
   const result = await sweep.mcp.callTool({ name, arguments: tool.arguments(sweep.ctx, prepared) });
