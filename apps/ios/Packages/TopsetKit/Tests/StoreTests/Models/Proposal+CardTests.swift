@@ -29,6 +29,7 @@ struct ProposalCardTests {
         let old = Proposal(Self.record(title: "\(spec.name), 8 weeks"))
         #expect(old.cardTitle == spec.name)
         #expect(old.cardMeta == Proposal.meta(weeks: 8, days: spec.days.count))
+        #expect(old.cardLift == spec.leadLift)
         #expect(Proposal(Self.record(title: "Strength block 2")).cardTitle == "Strength block 2")
     }
 
