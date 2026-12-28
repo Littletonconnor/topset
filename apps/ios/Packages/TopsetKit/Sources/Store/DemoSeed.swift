@@ -62,6 +62,8 @@ public enum DemoSeed {
         /// week3's history, but the last workout was five weeks ago and the
         /// program kept running: the comeback after a layoff.
         case layoff
+        /// The program with its third week half done and the fourth missed: ten days off.
+        case timeOff = "time-off"
         /// Three weeks logged freestyle, no program and no AI.
         case noProgram = "no-program"
         /// A year of training, twice a week with a lighter week every fourth,
@@ -129,9 +131,8 @@ public enum DemoSeed {
             importHistory(firstMonth(now: now), into: context, at: now)
         case .firstDay:
             runClaudeProgram(startOn: Calendar.iso.startOfDay(for: now), in: context, at: now)
-        case .layoff:
-            importHistory(csv(now: now, weeksAgo: 5), into: context, at: now)
-            runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
+        case .layoff: stopForFiveWeeks(in: context, at: now)
+        case .timeOff: missAWeek(in: context, at: now)
         case .noProgram, .runner, .firstFriend, .everyKind:
             importHistory(csv(now: now), into: context, at: now)
         case .year:
@@ -176,18 +177,18 @@ public enum DemoSeed {
     }
 
     /// `weeks` finished weeks of the upper/lower split, the last one ending
-    /// `weeksAgo` weeks before this one, as CSV in Topset's export shape.
+    /// before `end`, or before this week, as CSV in Topset's export shape.
     /// Loads climb 5 lb a week, slowing after 12 weeks; with `lighterEvery`, every that-many-th week
     /// is a lighter week at 90% that the next week picks up from.
-    static func csv(now: Date, weeks: Int = 3, weeksAgo: Int = 0, lighterEvery: Int? = nil) -> String {
+    static func csv(now: Date, weeks: Int = 3, before end: Date? = nil, lighterEvery: Int? = nil) -> String {
         let calendar = Calendar.iso
-        let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
+        let monday = end ?? calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         var lines = ["started_at,ended_at,workout,exercise,type,load_lb,reps,rpe"]
         for week in 0..<weeks {
             let lighter = lighterEvery.map { (week + 1).isMultiple(of: $0) } ?? false
             let climbed = lighterEvery.map { week - week / $0 } ?? week
             for day in days {
-                let offset = (week - weeks - weeksAgo) * 7 + day.weekday
+                let offset = (week - weeks) * 7 + day.weekday
                 guard let date = calendar.date(byAdding: DateComponents(day: offset, hour: 7), to: monday) else {
                     continue
                 }
