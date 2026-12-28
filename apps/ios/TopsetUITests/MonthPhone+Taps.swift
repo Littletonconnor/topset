@@ -65,13 +65,18 @@ extension MonthPhone {
         return nil
     }
 
-    /// Scrolls until the tab bar or the title no longer covers `node`, as a thumb would.
+    /// Scrolls until the tab bar, the title or the screen's edge no longer covers `node`, as a thumb would.
     func uncovered(_ node: MonthScreen.Node) -> MonthScreen.Node {
         var node = node
         for _ in 0..<4 {
             let screen = look()
             guard let bar = screen.tabBar, !screen.isTab(node), !screen.isInTitleBar(node) else { return node }
-            if node.frame.maxY > bar.minY {
+            if node.frame.maxX > app.frame.width, node.frame.width < app.frame.width, node.frame.maxY < bar.minY {
+                // A card further along its row.
+                let from = app.coordinate(withNormalizedOffset: .zero)
+                    .withOffset(CGVector(dx: app.frame.width - 60, dy: node.point.y))
+                from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -260, dy: 0)))
+            } else if node.frame.maxY > bar.minY {
                 app.swipeUp(velocity: .slow)
             } else if node.point.y < 118 {
                 app.swipeDown(velocity: .slow)

@@ -108,11 +108,14 @@ final class LiveMonthTests: XCTestCase {
             train(phone)
         }
         phone.day(27, at: 10, launching: false) {
-            answerWaiting(phone, "feeling better", with: "Yes")
             openWaiting(phone, "How week", optional: true)
             lookAround(phone)
         }
-        phone.day(28, at: 10) { addRun(phone, miles: "4", time: "3900", pace: "9:45") }
+        phone.day(28, at: 10) {
+            // Today asks one thing at a time, and on the 27th it was the missed workout.
+            answerWaiting(phone, "feeling better", with: "Yes")
+            addRun(phone, miles: "4", time: "3900", pace: "9:45")
+        }
     }
 
     /// An AI sends the coach's program; the lifter reviews, accepts and starts it.

@@ -11,6 +11,7 @@ struct EmailSignInScreen: View {
     @State private var email = ""
     @State private var sending = false
     @State private var problem: SignInError?
+    @State private var hasOpened = false
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -44,7 +45,11 @@ struct EmailSignInScreen: View {
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
-        .onAppear { focused = true }
+        // Only the first time: a keyboard that rises while the code page slides away covers Send code for good.
+        .onAppear {
+            focused = !hasOpened
+            hasOpened = true
+        }
     }
 
     private var field: some View {
@@ -65,10 +70,13 @@ struct EmailSignInScreen: View {
                 .onChange(of: email) { problem = nil }
                 .accessibilityLabel("Email")
             if !email.isEmpty {
-                Button("Clear", systemImage: "xmark.circle.fill") { email = "" }
-                    .labelStyle(.iconOnly)
-                    .foregroundStyle(Palette.ink3)
-                    .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
+                Button("Clear", systemImage: "xmark.circle.fill") {
+                    email = ""
+                    focused = true
+                }
+                .labelStyle(.iconOnly)
+                .foregroundStyle(Palette.ink3)
+                .frame(minWidth: HitTarget.min, minHeight: HitTarget.min)
             }
         }
         .padding(.leading, Space.s4)

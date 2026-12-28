@@ -67,6 +67,7 @@ import { checkSwiftUnknown } from "./src/swiftUnknown.ts";
 import { APP_PROJECT, checkProjectIds } from "./src/swiftProject.ts";
 import { SIGNED_BUNDLES, SIGNING_SCRIPT, checkSignedEntitlements } from "./src/swiftEntitlements.ts";
 import { APP_SCHEME, checkSchemeTests } from "./src/swiftScheme.ts";
+import { APP_PLIST, checkUrlScheme } from "./src/swiftUrlScheme.ts";
 import { SWIFT_VERSION_FILE, XCODE_VERSION_FILE, checkSwiftPins } from "./src/swiftToolchain.ts";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -122,6 +123,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftLayers(targets),
   ...(repo.exists(APP_SCHEME) ? checkSchemeTests(repo.read(APP_SCHEME), targets) : []),
   ...(repo.exists(APP_PROJECT) ? checkProjectIds(repo.read(APP_PROJECT)) : []),
+  ...(repo.exists(APP_PLIST) ? checkUrlScheme(repo.read(APP_PLIST)) : []),
   ...(repo.exists(SIGNING_SCRIPT)
     ? SIGNED_BUNDLES.flatMap((bundle) =>
         checkSignedEntitlements(bundle, repo.read(bundle.file), repo.read(SIGNING_SCRIPT)),
