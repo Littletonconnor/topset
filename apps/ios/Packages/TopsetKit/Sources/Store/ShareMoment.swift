@@ -19,9 +19,7 @@ public struct SharedWorkout: Hashable, Sendable {
         public var exerciseID: String
         /// "Back Squat".
         public var name: String
-        /// Its top set as text writes it, with the effort: "245 × 6 @ 8".
-        public var set: String
-        /// Its top set as the picture writes it, read by people who don't lift: "245 lb × 6".
+        /// Its top set, read by people who don't lift: "245 lb × 6".
         public var figure: String
         /// The same with no load in it: "4 sets".
         public var figureWithoutWeights: String
@@ -31,12 +29,11 @@ public struct SharedWorkout: Hashable, Sendable {
         public var sets: Int
 
         public init(
-            exerciseID: String, name: String, set: String, figure: String, figureWithoutWeights: String,
+            exerciseID: String, name: String, figure: String, figureWithoutWeights: String,
             isBest: Bool = false, sets: Int = 0
         ) {
             self.exerciseID = exerciseID
             self.name = name
-            self.set = set
             self.figure = figure
             self.figureWithoutWeights = figureWithoutWeights
             self.isBest = isBest
@@ -46,8 +43,6 @@ public struct SharedWorkout: Hashable, Sendable {
 
     /// "Lower A".
     public var name: String
-    /// "Thursday, December 18"; in the text only, as the message a picture is in has its own date.
-    public var day: String
     /// "48 min · 18 sets · 1 PR".
     public var detail: String
     /// Every lift, in the order it was done.
@@ -58,25 +53,13 @@ public struct SharedWorkout: Hashable, Sendable {
     public var workoutID: String?
 
     public init(
-        name: String, day: String, detail: String, lines: [Line], tally: String = "", workoutID: String? = nil
+        name: String, detail: String, lines: [Line], tally: String = "", workoutID: String? = nil
     ) {
         self.tally = tally
         self.workoutID = workoutID
         self.name = name
-        self.day = day
         self.detail = detail
         self.lines = lines
-    }
-
-    /// The workout as plain text, one lift a line, for a message or a notes app.
-    /// - Parameter unit: named once over the sets, as sets are written without it.
-    public func text(weights: Bool, unit: WeightUnit = .current) -> String {
-        var rows = lines.map { line in
-            "\(line.name): \(weights ? line.set : line.figureWithoutWeights)\(line.isBest ? ", PR" : "")"
-        }
-        if weights, !rows.isEmpty { rows.insert("Top sets, weights in \(unit.symbol)", at: 0) }
-        return ([[name, day, detail].joined(separator: "\n")] + (rows.isEmpty ? [] : [rows.joined(separator: "\n")]))
-            .joined(separator: "\n\n")
     }
 }
 

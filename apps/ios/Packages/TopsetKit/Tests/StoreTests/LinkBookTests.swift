@@ -38,7 +38,7 @@ struct LinkBookTests {
             exerciseID: "back-squat", name: "Back Squat",
             sets: [SetInput(type: .working, loadLb: 245, reps: 6, rpe: 8)],
             isBest: true)
-        var moment = WorkoutShare.moment(name: "Lower", startedAt: .now, seconds: 60, lifts: [lift])
+        var moment = WorkoutShare.moment(name: "Lower", seconds: 60, lifts: [lift])
         moment.workoutID = SessionID().rawValue
         let link = book.newWorkoutLink()
         #expect(link.path.hasPrefix("/w/"))

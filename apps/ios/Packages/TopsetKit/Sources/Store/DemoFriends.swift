@@ -81,7 +81,7 @@ extension DemoFriends {
             "latest": [rileyWorkout, mayaWalk, joWorkout],
             "mine": [samWorkout],
             "week": weekTogether,
-            "strength": strength, "gains": gains,
+            "strength": strength, "gains": gains, "asks": [kimAsks],
         ])
     }
 
@@ -116,7 +116,7 @@ extension DemoFriends {
             "trained": rileyLifts, "workouts": [rileyWorkout] + rileyEarlier,
             "record": ["won": 3, "lost": 2, "tied": 1],
             "trophies": trophies,
-            "runs_together": ["runs": 2, "metres": 12_400],
+            "runs_together": ["runs": 2, "metres": 12_400], "friends": rileysFriends,
         ])
     }
 

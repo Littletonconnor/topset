@@ -19,13 +19,12 @@ struct WorkoutShareTests {
 
     private func share(_ lifts: [WorkoutShare.Lift], seconds: Int = 2_890) -> SharedWorkout {
         WorkoutShare.moment(
-            name: "Lower A", startedAt: Date(timeIntervalSince1970: 1_800_000_000), seconds: seconds, lifts: lifts)
+            name: "Lower A", seconds: seconds, lifts: lifts)
     }
 
     @Test("a lift shows its heaviest working set at the most reps, or its sets without weights")
     func topSet() {
         let line = share([squat]).lines.first
-        #expect(line?.set == "245 × 6 @ 8")
         #expect(line?.figure == "245 lb × 6", "the picture names the unit and leaves the effort out")
         #expect(line?.figureWithoutWeights == "3 sets")
         #expect(line?.isBest == true)
@@ -46,17 +45,8 @@ struct WorkoutShareTests {
         let skipped = WorkoutShare.Lift(exerciseID: "deadlift", name: "Deadlift", sets: [])
         let moment = share([squat, skipped, again])
         #expect(moment.detail == "48 min · 4 sets · 1 PR")
-        #expect(moment.lines.map(\.set) == ["255 × 3 @ 8"])
+        #expect(moment.lines.map(\.figure) == ["255 lb × 3"])
         #expect(share([squat], seconds: 0).detail == "3 sets · 1 PR")
-    }
-
-    @Test("as text, the unit is named once over the sets and left out with the weights")
-    func text() {
-        let moment = share([squat])
-        let shown = moment.text(weights: true, unit: .pounds)
-        #expect(shown.hasPrefix("Lower A\n"))
-        #expect(shown.hasSuffix("\n\nTop sets, weights in lb\nBack Squat: 245 × 6 @ 8, PR"))
-        #expect(moment.text(weights: false).hasSuffix("\n\nBack Squat: 3 sets, PR"))
     }
 
     @Test("one PR is its weight over the reps, in the lifter's unit, and its reps without weights")

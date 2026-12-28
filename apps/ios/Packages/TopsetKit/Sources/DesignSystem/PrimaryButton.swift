@@ -110,6 +110,21 @@ public struct PictureShareLink<Picture: Transferable, Label: View>: View {
     }
 }
 
+/// The one blue action on a sheet when it is the share sheet for a picture.
+public struct PrimaryPictureLink<Picture: Transferable>: View {
+    private let title: LocalizedStringKey
+    private let picture: Picture
+
+    public init(_ title: LocalizedStringKey, picture: Picture) {
+        self.title = title
+        self.picture = picture
+    }
+
+    public var body: some View {
+        PictureShareLink(picture: picture) { ShareLabel(title: title) }.buttonStyle(SolidAccentStyle())
+    }
+}
+
 private struct ShareLabel: View {
     @Environment(\.gymSized) private var gymSized
     let title: LocalizedStringKey

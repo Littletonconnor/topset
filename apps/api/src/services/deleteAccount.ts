@@ -16,7 +16,15 @@ import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
 import { feedback } from "../db/feedback.ts";
 import { profilePhotos } from "../db/profilePhotos.ts";
-import { cheers, friendBlocks, friendLinks, friendReports, friendSharing, friendships } from "../db/friends.ts";
+import {
+  cheers,
+  friendBlocks,
+  friendLinks,
+  friendReports,
+  friendRequests,
+  friendSharing,
+  friendships,
+} from "../db/friends.ts";
 import { goals, homeLayouts, insightEvents, insights, suppressions } from "../db/home.ts";
 import { idempotencyKeys } from "../db/idempotency.ts";
 import { dataSources, metrics } from "../db/metrics.ts";
@@ -85,6 +93,7 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   challenges,
   ranWith,
   cheers,
+  friendRequests,
   friendships,
   friendBlocks,
   friendReports,
@@ -112,11 +121,12 @@ async function deleteFrom(tx: Transaction, tables: readonly Owned[], athleteId: 
 }
 
 /**
- * Other lifters' rows that name this one: their friendship, cheers on its
+ * Other lifters' rows that name this one: their friendship, asks to be friends, cheers on its
  * workouts, blocks and reports of it, and Ran with asks naming it.
  */
 async function deleteMentions(tx: Transaction, athleteId: AthleteID): Promise<void> {
   await tx.delete(ranWith).where(eq(ranWith.friendId, athleteId));
+  await tx.delete(friendRequests).where(eq(friendRequests.askedId, athleteId));
   await tx.delete(friendships).where(eq(friendships.friendId, athleteId));
   await tx.delete(cheers).where(eq(cheers.ownerId, athleteId));
   await tx.delete(friendBlocks).where(eq(friendBlocks.blockedId, athleteId));
