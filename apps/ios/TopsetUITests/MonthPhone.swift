@@ -83,9 +83,11 @@ final class MonthPhone {
 
     // MARK: Opening and closing
 
-    /// Launches Topset, as after iOS has ended it.
-    func launch(fresh: Bool = false) {
-        app.launchArguments = ["-TopsetServer", "http://127.0.0.1:8790"] + (fresh ? ["-TopsetFresh", "YES"] : [])
+    /// Launches Topset, as after iOS has ended it. A seed lands only on a fresh phone.
+    func launch(fresh: Bool = false, seed: String? = nil) {
+        app.launchArguments =
+            ["-TopsetServer", "http://127.0.0.1:8790"] + (fresh ? ["-TopsetFresh", "YES"] : [])
+            + (seed.map { ["-TopsetSeed", $0] } ?? [])
         app.launchEnvironment = [
             "DYLD_INSERT_LIBRARIES": library, "MONTH_CLOCK": folder.appending(path: "clock").path,
             "MONTH_FULL": folder.appending(path: "full").path,

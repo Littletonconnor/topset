@@ -91,7 +91,7 @@ extension LifterChecksTests {
     }
 
     /// Back in the running workout, or in a new one when a check that failed left none.
-    @MainActor private func inWorkout(_ phone: MonthPhone) -> Bool {
+    @MainActor func inWorkout(_ phone: MonthPhone) -> Bool {
         if phone.look().button("Minimize") != nil || phone.backToWorkout() { return true }
         if phone.tap("Start ", within: 3, optional: true) {
             phone.waitForWorkout()
