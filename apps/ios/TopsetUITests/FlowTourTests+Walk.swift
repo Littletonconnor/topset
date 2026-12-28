@@ -26,11 +26,11 @@ extension FlowTourTests {
             if second == 12 { camera.keep(app, "\(name)__02-under-way") }
         }
         camera.keep(app, "\(name)__03-further")
-        app.swipeLeft()
+        turnPicture(in: app, by: -1)
         camera.keep(app, "\(name)__04-trail")
-        app.swipeLeft()
+        turnPicture(in: app, by: -1)
         camera.keep(app, "\(name)__05-map")
-        app.swipeRight()
+        turnPicture(in: app, by: 1)
         for (label, kept) in [("Pause", "06-paused"), ("End", "07-end-asks"), ("Save", "08-saved")] {
             let button = app.buttons[label].firstMatch
             guard button.waitForExistence(timeout: 6), button.isHittable else {
@@ -49,6 +49,14 @@ extension FlowTourTests {
             coordinate: CLLocationCoordinate2D(latitude: 37.7694 + metres / 111_000, longitude: -122.4862),
             altitude: 60, horizontalAccuracy: 5, verticalAccuracy: 5, timestamp: .now)
         XCUIDevice.shared.location = XCUILocation(location: spot)
+    }
+
+    /// A swipe across the picture over the figures: left (-1) for the next, right (1) for the one before.
+    @MainActor private func turnPicture(in app: XCUIApplication, by way: Double) {
+        let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5 - 0.35 * way, dy: 0.3))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5 + 0.35 * way, dy: 0.3))
+        from.press(forDuration: 0.05, thenDragTo: end)
+        Launch.settle(1)
     }
 
     /// Says yes to the location question, which every other flow says no to.

@@ -2,10 +2,9 @@ import DesignSystem
 import SwiftUI
 import Training
 
-/// A run, class or other cardio in progress: the figures, then a swipe away the week's trail
-/// for a lifter with friends on foot, and outdoors a map of the route, like Apple's Workout app. On a
-/// treadmill the distance comes from steps; a class or a machine is timed, with the picture filling the
-/// page under the time and heart rate. Pause stops
+/// A run, class or other cardio in progress: the picture on top, and under it the figures, which stay
+/// where they are while a swipe turns the picture to the week's trail with friends or, outdoors, the map.
+/// The picture takes the room the figures leave, so a class with only a time has the largest. Pause stops
 /// the clock; End shows only while paused, so a pocket can't end the run with
 /// one touch. The chevron puts it away to use the rest of the app.
 public struct LiveRunScreen: View {
@@ -23,17 +22,13 @@ public struct LiveRunScreen: View {
     let treadmill: TreadmillEdits?
     /// Puts the run away, still tracking, to use the rest of the app; nil where it can't come back.
     let onPutAway: (() -> Void)?
-    /// The week's trail with friends, given the height its panel covers; nil without friends.
+    /// The week's trail with friends, given the height the figures cover; nil without friends.
     let trail: ((CGFloat) -> AnyView)?
 
     @State private var ending = false
-    @State private var page = LiveRunPage.figures
+    @State private var page = LiveRunPage.lifter
     /// What is being typed off the treadmill's display.
     @State private var entry: TreadmillEntry?
-    /// Where the trail's panel starts on the screen.
-    @State private var panelTop: CGFloat = 600
-    /// Where the map's bar starts on the screen.
-    @State private var mapBarTop: CGFloat = 600
     private let unit = RunUnit(.current)
 
     public init(
@@ -56,16 +51,29 @@ public struct LiveRunScreen: View {
     }
 
     public var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let reading = LiveRunReading(track: track, at: context.date, unit: unit, zones: zones)
-            if timed {
-                LiveTimedFigures(reading: reading, activity: activity, header: header(reading))
-            } else {
-                swiped(reading)
+        let light = TrailLight(at: .now)
+        VStack(spacing: -LiveRunPicture.tuck) {
+            LiveRunPicture(
+                track: track, activity: activity, light: light, pages: pages, page: $page, trail: trail
+            )
+            .frame(minHeight: 180, maxHeight: .infinity)
+            .overlay(alignment: .top) {
+                everySecond { reading in
+                    LiveRunHeader(
+                        reading: reading, activity: activity, locationDenied: locationDenied, light: light,
+                        hasTitle: page == .lifter, onEdit: treadmill.map { _ in { entry = $0 } },
+                        onPutAway: onPutAway)
+                }
+                .padding(.horizontal, Space.s4)
             }
+            figures
+                // First to the room, so the picture gives way before a figure does.
+                .layoutPriority(1)
         }
-        .background { scenery.motion(.fade, value: page).ignoresSafeArea() }
-        .safeAreaBar(edge: .bottom) { dock }
+        .background { Palette.bg.ignoresSafeArea() }
+        .safeAreaBar(edge: .bottom) {
+            buttons.padding(.horizontal, Space.s4).padding(.bottom, Space.s2)
+        }
         .cue(.lightTap, trigger: track.wholeSplits)
         .treadmillTyping($entry, track: track, unit: unit, edits: treadmill)
         .confirmationDialog(endTitle, isPresented: $ending, titleVisibility: .visible) {
@@ -76,82 +84,32 @@ public struct LiveRunScreen: View {
         }
     }
 
-    /// The figures, and what a swipe away shows.
-    private func swiped(_ reading: LiveRunReading) -> some View {
-        TabView(selection: $page) {
-            LiveRunFigures(
-                reading: reading, activity: activity, onEdit: treadmill.map { _ in { entry = $0 } },
-                header: header(reading)
-            )
-            .tag(LiveRunPage.figures)
-            if hasTrail {
-                LiveRunTrail(reading: reading, top: $panelTop).tag(LiveRunPage.trail)
-            }
-            if hasMap {
-                LiveRunMapBar(reading: reading, top: $mapBarTop).tag(LiveRunPage.map)
+    /// On a panel that comes up over the picture; where the text is too large for all of them, they scroll.
+    private var figures: some View {
+        everySecond { reading in
+            let figures = LiveRunFigures(reading: reading, activity: activity)
+            ViewThatFits(in: .vertical) {
+                figures
+                ScrollView { figures }
             }
         }
-        .tabViewStyle(.page(indexDisplayMode: .never))
-    }
-
-    /// No distance to measure: a class, a machine or a swim.
-    private var timed: Bool { activity.measure == .time }
-    private var hasMap: Bool { activity.measure == .gps }
-    /// The trail is walked and run, never ridden.
-    private var hasTrail: Bool { trail != nil && activity.isOnFoot }
-
-    /// What it is, and on the right only what needs a look: Paused, Weak GPS,
-    /// Location off, or Set speed when a treadmill's phone feels no steps. The chevron before it puts the run away.
-    private func header(_ reading: LiveRunReading) -> some View {
-        HStack(spacing: Space.s2) {
-            if let onPutAway {
-                Button(action: onPutAway) {
-                    Image(systemName: "chevron.down").font(.topsetHeadline).foregroundStyle(Palette.ink2)
-                        .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .leading)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Use the app while you go")
-            }
-            HStack {
-                Text(verbatim: activity.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Spacer()
-                if let status = status(reading) {
-                    Text(status).font(.topsetHeadline).foregroundStyle(Palette.attention)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            if treadmill != nil, reading.stepsQuiet {
-                Button("Set speed") { entry = .speed }
-                    .font(.topsetHeadline)
-                    .frame(minHeight: HitTarget.min)
-                    .contentShape(.rect)
-            }
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: LiveRunPicture.tuck, topTrailingRadius: LiveRunPicture.tuck)
+                .fill(Palette.bg)
+                .ignoresSafeArea(edges: .horizontal)
         }
     }
 
-    private func status(_ reading: LiveRunReading) -> LocalizedStringKey? {
-        if track.isPaused { return "Paused" }
-        if timed || activity.isTreadmill { return nil }
-        if locationDenied { return "Location off" }
-        return reading.weakSignal ? "Weak GPS" : nil
+    /// Only what changes with the clock is inside, so the picture isn't drawn again each second.
+    private func everySecond(@ViewBuilder _ content: @escaping (LiveRunReading) -> some View) -> some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            content(LiveRunReading(track: track, at: context.date, unit: unit, zones: zones))
+        }
     }
 
+    /// The trail is walked and run, never ridden, and only outdoors is there a map.
     private var pages: [LiveRunPage] {
-        timed ? [.figures] : [.figures] + (hasTrail ? [.trail] : []) + (hasMap ? [.map] : [])
-    }
-
-    private var dock: some View {
-        VStack(spacing: Space.s3) {
-            if pages.count > 1 {
-                PageDots(count: pages.count, page: pages.firstIndex(of: page) ?? 0, onPicture: page == .trail) {
-                    page = pages[$0]
-                }
-            }
-            buttons
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s2)
+        [.lifter] + (trail != nil && activity.isOnFoot ? [.trail] : []) + (activity.measure == .gps ? [.map] : [])
     }
 
     private var buttons: some View {
@@ -180,29 +138,4 @@ public struct LiveRunScreen: View {
         activity.isOnFoot
             ? "Resume and keep going to have a distance to save." : "Resume and keep going to have a time to save."
     }
-}
-
-extension LiveRunScreen {
-    /// What the page stands on, behind the status bar and the buttons too, so no picture ends in a line across the screen.
-    private var scenery: some View {
-        ZStack {
-            Palette.bg
-            switch page {
-            case .figures: EmptyView()
-            case .trail:
-                if let trail {
-                    GeometryReader { proxy in
-                        trail(max(180, proxy.frame(in: .global).maxY - panelTop))
-                    }
-                    .clearStatusBar(on: TrailLight(at: .now))
-                    .motionTransition(.fade)
-                }
-            case .map: LiveRunMap(track: track, barTop: mapBarTop).motionTransition(.fade)
-            }
-        }
-    }
-}
-
-enum LiveRunPage: Hashable {
-    case figures, trail, map
 }
