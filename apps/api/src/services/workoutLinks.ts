@@ -1,11 +1,13 @@
 // A finished workout, or one PR from it, sent as a link. The phone writes the
 // page's words, with the weights already left out when the lifter hides them,
 // so the page shows what they saw when they sent it and nothing more.
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, ne } from "drizzle-orm";
 import type { WorkoutLinkLine, WorkoutLinkSpec } from "@topset/schema/sharedLinks.ts";
 import { athletes } from "../db/athletes.ts";
+import { friendLinks } from "../db/friends.ts";
+import { programLinks } from "../db/programPeople.ts";
 import { sessions } from "../db/sessions.ts";
-import { workoutLinks } from "../db/sharedLinks.ts";
+import { linkPictures, workoutLinks } from "../db/sharedLinks.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -25,6 +27,19 @@ export interface WorkoutLink {
   readonly lines: readonly WorkoutLinkLine[];
 }
 
+/** Whether someone else's link or picture already has this code. */
+async function isTaken(deps: Deps, caller: Caller, code: string): Promise<boolean> {
+  const others = await Promise.all(
+    [workoutLinks, linkPictures, friendLinks, programLinks].map(async (table) =>
+      deps.db
+        .select({ code: table.code })
+        .from(table)
+        .where(and(eq(table.code, code), ne(table.athleteId, caller.athleteId))),
+    ),
+  );
+  return others.some((rows) => rows.length > 0);
+}
+
 /** Makes a link to one of the caller's workouts. The workout itself may still be on its way up. */
 export async function putWorkoutLink(
   deps: Deps,
@@ -41,16 +56,21 @@ export async function putWorkoutLink(
   }
   const { code, spec } = link;
   const { session_id: sessionId, kind, name, detail, lines } = spec;
-  const [stored] = await deps.db.select().from(workoutLinks).where(eq(workoutLinks.code, code));
-  if (stored !== undefined && stored.athleteId !== caller.athleteId) {
+  if (await isTaken(deps, caller, code)) {
     return failure("not_allowed", { message: "This link is already in use.", fix: "Send the workout again." });
   }
   // The picture first: once the page answers, Messages asks for both.
   await storePicture(deps, caller, { code, picture });
+  const meta = writeMeta(caller, deps.now());
+  const words = { sessionId, kind, name, detail, lines };
   await deps.db
     .insert(workoutLinks)
-    .values({ ...writeMeta(caller, deps.now()), code, sessionId, kind, name, detail, lines })
-    .onConflictDoNothing();
+    .values({ ...meta, code, ...words })
+    .onConflictDoUpdate({
+      target: [workoutLinks.athleteId, workoutLinks.code],
+      // Sent again, the words follow the picture, so weights hidden since are gone from both.
+      set: { ...words, updatedAt: meta.updatedAt, updatedBy: meta.updatedBy },
+    });
   return null;
 }
 
