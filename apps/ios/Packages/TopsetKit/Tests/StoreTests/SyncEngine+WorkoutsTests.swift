@@ -201,7 +201,7 @@ struct SyncEngineWorkoutsTests {
         account.store(overwritten)
         await first.engine.forgetAgreed(id)
         let later = Date.now.addingTimeInterval(16 * 60)
-        try await first.engine.pullRecent(using: api, now: later)
+        try await first.engine.pullChanges(using: api, now: later)
         #expect(first.reps == [[8, 7]] && first.queued == 1)
         await sync(first, at: later)
         #expect(account.session(id)?.exercises.flatMap(\.sets).count == 2)

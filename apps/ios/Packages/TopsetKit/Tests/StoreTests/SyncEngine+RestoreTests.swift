@@ -158,24 +158,4 @@ struct SyncEngineRestoreTests {
         let restored = try #require(workouts.first { $0.id == record.id.rawValue })
         #expect(restored.status == .completed)
     }
-
-    @Test("a workout finished on another phone or logged by an AI arrives, and is read at most every 15 minutes")
-    func pullsRecent() async throws {
-        let now = Date.now
-        var other = try Self.fixture()
-        other.id = SessionID()
-        let running = try Self.running(startedAgo: 600, now: now)
-        let (api, transport) = try api(earlier: nil, sessions: [other, running])
-        try await engine.pullRecent(using: api, now: now)
-        // Only the finished one: one still running elsewhere arrives once it is done.
-        #expect(workouts.map(\.id) == [other.id.rawValue])
-        #expect(queued.isEmpty)
-        #expect(await engine.takePulledLifts().contains("barbell-bench-press"))
-        #expect(await engine.takePulledLifts().isEmpty)
-        try await engine.pullRecent(using: api, now: now.addingTimeInterval(60))
-        #expect(transport.queries.withLock { $0 }.count == 1)
-        try await engine.pullRecent(using: api, now: now.addingTimeInterval(16 * 60))
-        #expect(transport.queries.withLock { $0 }.count == 2)
-        #expect(workouts.count == 1)
-    }
 }

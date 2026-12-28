@@ -39,6 +39,7 @@ extension SyncService {
         restoredSoFar = 0
         restoring = Task { [weak self] in
             await self?.restore(through: through, configuration: configuration)
+            await self?.engine.setRestoring(false)
             self?.restoring = nil
             self?.restoredSoFar = nil
         }
@@ -71,6 +72,7 @@ extension SyncService {
             let api = try await configuration.api()
             // Programs and the lifter's own exercises first, so restored workouts read with their names.
             await engine.forgetLibraryPull()
+            await engine.setRestoring(true)
             try await engine.pullLibrary(using: api, now: .now)
             try await engine.restoreMetrics(using: api)
             while !Task.isCancelled {

@@ -20,8 +20,10 @@ public actor SyncEngine {
 
     /// When programs and custom exercises were last read from the server.
     var pulledLibraryAt: Date?
-    /// When the last few weeks of workouts were last read from the server.
-    var pulledRecentAt: Date?
+    /// When workouts changed elsewhere were last read from the server.
+    var pulledChangesAt: Date?
+    /// A restore is bringing the lifter's workouts back, so reading them all again waits for it.
+    var isRestoring = false
     /// When friends' pages, runs together and last month's awards were last read.
     var pulledFriendDetailsAt: Date?
     /// What the last read left on the phone; nil asks for everything whole.

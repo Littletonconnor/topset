@@ -45,6 +45,17 @@ extension TopsetAPI {
         }
     }
 
+    /// What changed since a marker an earlier answer gave, a page at a time, or every workout without one.
+    /// Nil from a server from before it, which has no such list.
+    public func sessionChanges(since marker: String?) async throws -> SessionChangesPage? {
+        let query = marker.map { [URLQueryItem(name: "since", value: $0)] } ?? []
+        do {
+            return try await fetch(.listSessionChanges, query: query, as: SessionChangesPage.self)
+        } catch APIError.rejected(status: 404, message: _) {
+            return nil
+        }
+    }
+
     /// Deletes a session. A session the server never saw counts as deleted.
     public func deleteSession(_ id: SessionID) async throws {
         try await send(.deleteSession(id: id.rawValue), alsoAccepting: [404])
