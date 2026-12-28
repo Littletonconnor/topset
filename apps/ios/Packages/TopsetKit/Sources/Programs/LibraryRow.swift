@@ -10,11 +10,13 @@ struct LibraryRow: View {
     let program: Program
     /// Counted once when the list opens; nil until then.
     let run: ProgramRun?
+    /// The days each week had done; nil until they are read, just after the list opens.
+    let doneByWeek: [Int]?
 
     var body: some View {
         HStack(spacing: Space.s3) {
             LibraryRack(
-                done: run?.doneByWeek ?? Array(repeating: 0, count: program.current?.plan.weeks ?? 1),
+                done: doneByWeek ?? Array(repeating: 0, count: program.current?.plan.weeks ?? 1),
                 planned: program.current?.plan.days.count ?? 0)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)

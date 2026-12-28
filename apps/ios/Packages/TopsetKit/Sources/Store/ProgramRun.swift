@@ -8,8 +8,6 @@ import os
 public struct ProgramRun: Equatable, Sendable {
     /// Finished workouts logged on the program's days.
     public let done: Int
-    /// How many of its days each week had done, week 1 first.
-    public let doneByWeek: [Int]
     /// Days a week × weeks: every workout the plan asked for.
     public let planned: Int
     /// Weeks it ran: all of them once finished, the week it stopped once replaced.
@@ -17,41 +15,60 @@ public struct ProgramRun: Equatable, Sendable {
     /// Hard sets a week in its latest version.
     public let setsAWeek: Int
 
-    public init(done: Int, doneByWeek: [Int] = [], planned: Int, weeksRun: Int, setsAWeek: Int) {
+    public init(done: Int, planned: Int, weeksRun: Int, setsAWeek: Int) {
         self.done = done
-        self.doneByWeek = doneByWeek
         self.planned = planned
         self.weeksRun = weeksRun
         self.setsAWeek = setsAWeek
     }
 
-    /// Reads the program's own workouts once.
+    /// Counts the program's own workouts, never reading them, so a list of programs opens inside a tap.
     @MainActor
     public static func of(_ program: Program, in context: ModelContext) -> ProgramRun {
         let plan = program.current?.plan
         let weeks = plan?.weeks ?? 0
-        let calendar = program.calendar
-        let stopped = program.endedAt.flatMap { calendar?.week(of: $0) } ?? weeks
-        var workouts: [Workout] = []
+        let stopped = program.endedAt.flatMap { program.calendar?.week(of: $0) } ?? weeks
+        var done = 0
         do {
-            workouts = try context.fetch(WorkoutQuery.completed(programID: program.id))
+            done = try context.fetchCount(WorkoutQuery.completed(programID: program.id))
         } catch {
             Logger(subsystem: "app.topset.Topset", category: "program-run")
-                .error("Could not read workouts: \(error.localizedDescription, privacy: .public)")
+                .error("Could not count workouts: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "program-run.count")
         }
         return ProgramRun(
-            done: workouts.count,
-            doneByWeek: calendar?.doneByWeek(
-                days: plan?.days ?? [], log: ProgramLog(programID: program.id, workouts: workouts))
-                ?? Array(repeating: 0, count: weeks),
+            done: done,
             planned: (plan?.days.count ?? 0) * weeks,
             weeksRun: min(max(1, stopped), weeks),
             setsAWeek: plan?.days.reduce(0) { $0 + PlanText.sets(in: $1) } ?? 0)
     }
 }
 
+extension ProgramRun {
+    /// How many of its days each week of every program had done, week 1 first, by program id. Years of workouts are
+    /// read for it, once for all the programs, so it runs off the main thread.
+    @concurrent
+    public static func doneByWeek(in container: ModelContainer) async -> [String: [Int]] {
+        let context = ModelContext(container)
+        let programs = Diagnostics.attempt { try context.fetch(ProgramQuery.all()) } ?? []
+        let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completedOnPrograms) } ?? []
+        let logged = Dictionary(grouping: workouts.map { LoggedDay($0) }, by: \.programID)
+        var weeks: [String: [Int]] = [:]
+        for program in programs {
+            let log = ProgramLog(programID: program.id, logged: logged[program.id] ?? [])
+            weeks[program.id] = program.calendar?.doneByWeek(days: program.current?.plan.days ?? [], log: log)
+        }
+        return weeks
+    }
+}
+
 extension WorkoutQuery {
+    /// Finished workouts logged on any program's days.
+    static var completedOnPrograms: FetchDescriptor<Workout> {
+        let status = Workout.Status.completed.rawValue
+        return FetchDescriptor<Workout>(predicate: #Predicate { $0.statusRaw == status && $0.programID != nil })
+    }
+
     /// Finished workouts logged on one program's days.
     public static func completed(programID: String) -> FetchDescriptor<Workout> {
         let status = Workout.Status.completed.rawValue

@@ -18,6 +18,8 @@ struct LibraryScreen: View {
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Environment(\.modelContext) private var context
     @State private var runs: [String: ProgramRun] = [:]
+    /// The plates on each row, read off the main thread: they fill in once the list is up.
+    @State private var doneByWeek: [String: [Int]] = [:]
     /// The week each stopped program picks up at.
     @State private var resumeAt: [String: Int] = [:]
     @State private var renaming: Program?
@@ -68,6 +70,7 @@ struct LibraryScreen: View {
         .onDisappear { commitDelete() }
         .onAppear(perform: count)
         .onChange(of: programs.map(\.status)) { count() }
+        .task(id: programs.map(\.status)) { doneByWeek = await ProgramRun.doneByWeek(in: context.container) }
         .alert("Rename program", isPresented: renameShown) {
             TextField("Name", text: $newName)
             Button("Cancel", role: .cancel) {}
@@ -79,7 +82,7 @@ struct LibraryScreen: View {
 
     private func row(_ program: Program) -> some View {
         NavigationLink(value: program) {
-            LibraryRow(program: program, run: runs[program.id])
+            LibraryRow(program: program, run: runs[program.id], doneByWeek: doneByWeek[program.id])
         }
         .listRowBackground(Palette.surface1)
         .swipeActions(edge: .trailing) {

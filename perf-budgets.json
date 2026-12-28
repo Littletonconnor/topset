@@ -282,6 +282,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+MissedTests.swift"
     },
     {
+      "id": "all_programs",
+      "path": "All programs: the plates each week of every program earned",
+      "limit": 150,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty reads with twelve programs and 576 workouts in the store, after one untimed read",
+      "reason": "The read runs off the main actor while the list is already up; opening it only counts workouts. 150 ms in a Debug simulator build is the resume budget, so the plates are in before the page has finished sliding in.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramRunTests.swift"
+    },
+    {
       "id": "legs_after_run",
       "path": "Today: a leg day too close to a long run and where it could go",
       "limit": 50,
