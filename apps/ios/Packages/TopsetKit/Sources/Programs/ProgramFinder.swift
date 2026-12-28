@@ -16,6 +16,12 @@ final class ProgramFinder {
     var fitted: ReadyProgram.Input? { ready.flatMap { input?.using($0.program) } }
     /// The program a new lifter asked for: they get First Full Body, and this one next.
     private(set) var after: String?
+    /// The start date the lifter picked; nil until they do.
+    var picked: Date?
+    /// Weekdays tapped that the plan isn't on yet: too few or too many for the program, or being fitted.
+    private(set) var pending: [Weekday]?
+    /// The plan as it stood at each number of days a week, so going back to one brings its swaps back.
+    private(set) var kept: [Int: ProgramSpec] = [:]
     /// The latest fit asked for: an earlier one that finishes later is dropped.
     @ObservationIgnored private var latest = 0
 
@@ -34,7 +40,7 @@ final class ProgramFinder {
         let lifter = input
         guard let found = await newest({ await ReadyProgram.find(want, for: lifter) }) else { return false }
         self.input = input
-        ready = found
+        show(found)
         let asked = want == .lessTime ? nil : ReadyProgram.asked(want)
         after = input.experience == .new && asked?.id != found.program.id ? asked?.name : nil
         return true
@@ -61,8 +67,49 @@ final class ProgramFinder {
         self.input = input
         let lifter = input
         guard let found = await newest({ await ReadyProgram.fit(program, for: lifter) }) else { return false }
-        ready = found
+        show(found)
         return true
+    }
+
+    /// Moves `plan` onto the weekdays tapped, fitting the program again when there are more or fewer of them.
+    /// Nil while the program can't run on that many, or when a later tap took over.
+    func train(on weekdays: [Weekday], from plan: ProgramSpec) async -> ProgramSpec? {
+        guard let ready, var input else { return nil }
+        // Any fit still running was for days no longer wanted.
+        latest += 1
+        input.weekdays = weekdays.sorted()
+        if weekdays.count == plan.days.count {
+            pending = nil
+            self.input = input
+            return plan.linedUp(on: weekdays, from: .now)
+        }
+        kept[plan.days.count] = plan
+        if let before = kept[weekdays.count] {
+            pending = nil
+            self.input = input
+            return before.linedUp(on: weekdays, from: .now)
+        }
+        pending = weekdays
+        guard ready.dayCounts.contains(weekdays.count) else { return nil }
+        let lifter = input
+        guard let found = await newest({ await ReadyProgram.fit(ready.program, for: lifter) }) else { return nil }
+        self.input = input
+        self.ready = found
+        pending = nil
+        return found.plan
+    }
+
+    /// Leaves the days tapped but not taken up, for the ones the plan is on.
+    func dropPending() {
+        latest += 1
+        pending = nil
+    }
+
+    /// A program found, picked or fitted to other muscles: plans kept for other days no longer match it.
+    private func show(_ found: ReadyProgram) {
+        ready = found
+        pending = nil
+        kept = [:]
     }
 
     /// Fits a program picked from the library, to every day the lifter trains. Opened without the two
@@ -79,7 +126,7 @@ final class ProgramFinder {
         // A muscle this program's equipment has no lift for isn't brought up.
         input.focus.removeAll { !found.focusChoices.contains($0) }
         self.input = input
-        ready = found
+        show(found)
         after = nil
         return true
     }

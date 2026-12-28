@@ -16,7 +16,8 @@ final class FindProgramTests: XCTestCase {
         }
         XCTAssertTrue(
             app.staticTexts["Why it fits you"].waitForExistence(timeout: 10), "The program's page opened empty")
-        let day = starting("Mon, Upper A", in: app)
+        // Day 1 is today on a day this lifter trains, else Monday.
+        let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", Upper A")).firstMatch
         XCTAssertTrue(day.waitForExistence(timeout: 5), "The program shows no days")
         for _ in 0..<4 where !day.isHittable { app.swipeUp() }
         day.tap()
