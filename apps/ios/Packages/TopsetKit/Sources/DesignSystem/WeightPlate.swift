@@ -47,11 +47,14 @@ public struct WeightPlate: Equatable, Sendable {
         }
     }
 
+    /// As stamped on it.
+    var letters: String { weight.formatted(.number.precision(.fractionLength(0...2))) }
+
     func onBar(gold: Bool) -> BarPlate {
         let size = Self.sizes[size]
         return BarPlate(
             picture: size.picture, radius: size.radius, thickness: size.thickness, color: color,
-            letters: weight.formatted(.number.precision(.fractionLength(0...2))), gold: gold, isWeight: true)
+            letters: letters, gold: gold, isWeight: true)
     }
 
     /// The plates to draw: every one, or the heaviest that fit on the sleeve.

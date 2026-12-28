@@ -34,4 +34,14 @@ struct HeldBallShapeTests {
             #expect(shape.ball(thrown: 1).y > room.top)
         }
     }
+
+    @Test("in a narrow picture everyone else stands between the two with the ball")
+    func between() {
+        let shape = HeldBallShape(
+            room: PictureRoom(CGSize(width: 224, height: 212), place: .underWords(height: 140)), hasCatcher: true)
+        for index in 0..<2 {
+            let tip = shape.place(index).tip
+            #expect(tip.x > shape.hands(.me).x && tip.x < shape.hands(.friend).x)
+        }
+    }
 }

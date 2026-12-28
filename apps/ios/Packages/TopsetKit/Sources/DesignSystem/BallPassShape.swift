@@ -59,9 +59,4 @@ struct BallPassShape: Equatable {
         }
         return CGPoint(x: along(\.x), y: along(\.y))
     }
-
-    /// The dots behind the ball, ending short of it.
-    func trail(thrown: Double) -> [CGPoint] {
-        stride(from: 0, through: thrown - 0.3, by: 0.1).map { ball(thrown: $0) }
-    }
 }

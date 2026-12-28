@@ -47,6 +47,12 @@ struct BarHangShape: Equatable {
         return size.width / 2 + ((CGFloat(index) + 0.5) / people - 0.5) * half * 1.76
     }
 
+    /// How far the bar gives under everyone, at its middle and less toward its posts.
+    func dip(at x: CGFloat) -> CGFloat {
+        let out = min(1, abs(x - size.width / 2) / max(half, 1))
+        return 9 * unit * (1 - out * out)
+    }
+
     /// Their drawing, placed so its hands are on the bar.
     func lifter(_ index: Int) -> LiftSceneLayout {
         let feet = bar + figure * (Self.feet - Self.ownBar)

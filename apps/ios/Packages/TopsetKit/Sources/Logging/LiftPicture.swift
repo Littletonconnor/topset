@@ -59,7 +59,7 @@ private struct LoadedLift: View, Equatable {
         WeightScene(exerciseID, light: TrailLight(at: .now)) {
             let exercise = Catalog.exercise(exerciseID)
             let metric = WeightUnit.current == .kilograms
-            switch loadLb == nil ? .empty(exercise) : LiftLoad(exercise, loadLb: loadLb, gym: gym) {
+            switch LiftLoad.forSet(exercise, loadLb: loadLb, gym: gym) {
             case .lifter: LoadedPin(sets: done, gold: isBest)
             case .plates(let plates, let label):
                 LoadedPin(plates: plates.map { WeightPlate($0, metric: metric) }, label: label, gold: isBest)

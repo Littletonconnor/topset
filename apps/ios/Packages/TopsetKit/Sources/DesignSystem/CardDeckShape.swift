@@ -4,6 +4,8 @@ import SwiftUI
 struct CardDeckShape: Equatable {
     /// How much taller than wide a card is.
     static let tall: CGFloat = 1.4
+    /// The most edges a pack shows.
+    static let mostEdges = 9
 
     let width: CGFloat
     /// The middle of the top card, or of the fan.
@@ -26,6 +28,9 @@ struct CardDeckShape: Equatable {
         let radius = min(190, room.height * 0.42)
         sun = CGRect(center: CGPoint(x: middle.x, y: room.down(0.42)), radius: radius)
     }
+
+    /// How many edges show with this many cards to come: all of a thick pack's, then one for each card.
+    func pack(_ left: Int) -> Int { min(max(left, 0), Self.mostEdges) }
 
     /// From the middle of the fan, in cards.
     private func out(_ index: Int) -> CGFloat { CGFloat(index) - CGFloat(count - 1) / 2 }

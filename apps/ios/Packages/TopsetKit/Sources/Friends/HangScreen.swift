@@ -52,7 +52,8 @@ struct HangScreen: View {
             .padding(.horizontal, Space.s4)
             .accessibilityElement(children: .combine)
         } picture: { place in
-            BarHang(hangers: [race.me.id], me: race.me.id, light: .dusk, place: place) { _, size in
+            BarHang(hangers: [race.me.id], me: race.me.id, toBest: toBest(held), light: .dusk, place: place) {
+                _, size in
                 RaceFace(side: race.me, size: size)
             }
         }
@@ -65,6 +66,11 @@ struct HangScreen: View {
             }
         }
         .cue(trigger: held) { _, now in now == 0 ? .restOver : (-3..<0).contains(now) ? .restTick : nil }
+    }
+
+    /// How much of the time to beat has gone; nil with nobody's best to go by.
+    private func toBest(_ held: Int) -> Double? {
+        race.sides.compactMap(\.best).max().map { Double(max(0, held)) / Double(max($0, 1)) }
     }
 
     /// "Maya’s best is 0:58": the time to beat.

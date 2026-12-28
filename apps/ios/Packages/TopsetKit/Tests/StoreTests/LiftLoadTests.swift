@@ -53,6 +53,10 @@ struct LiftLoadTests {
         #expect(LiftLoad.empty(Catalog.exercise("plate-loaded-chest-press")) == .plates([], label: ""))
         #expect(LiftLoad.empty(Catalog.exercise("push-up")) == .lifter)
         #expect(LiftLoad.empty(Catalog.exercise("wall-sit")) == .lifter)
+        for none in [nil, 0.0] {
+            let squat = LiftLoad.forSet(Catalog.exercise("back-squat"), loadLb: none, gym: pounds, unit: .pounds)
+            #expect(squat == .bar([]), "a set with no weight is the empty bar")
+        }
     }
 
     @Test("dumbbells, kettlebells, balls and stacks carry their own number")

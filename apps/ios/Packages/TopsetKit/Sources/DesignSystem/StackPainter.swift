@@ -21,6 +21,9 @@ struct StackPainter {
     /// A word or a figure stands over each stack, so the sky and its plate are the ones words read on.
     var hasLabels = false
     let light: TrailLight
+    /// The plates each stack had before the ones now landing, and how far those are: 1 once all of them rest.
+    var before: [Int] = []
+    var landing = 1.0
 
     private var size: CGSize { shape.size }
 
@@ -57,7 +60,8 @@ struct StackPainter {
                 x: size.width * 0.9 - radius, y: size.height * 0.7 - radius, width: radius * 2, height: radius * 2)
         }
         let all = CGFloat(max(shape.weeks * shape.planned, 1))
-        let filled = min(CGFloat(done.reduce(0, +)) / all, 1)
+        let (was, now) = (CGFloat(before.reduce(0, +)), CGFloat(done.reduce(0, +)))
+        let filled = min((landing < 1 ? was + (now - was) * landing : now) / all, 1)
         let radius = size.height * 0.28
         return CGRect(
             x: size.width * 0.76 - radius, y: size.height * (0.66 - 0.08 * filled) - radius, width: radius * 2,
@@ -100,8 +104,11 @@ struct StackPainter {
                 Gradient(colors: isFull ? inks : inks.map { $0.mix(with: light.line, by: 0.4) }),
                 startPoint: CGPoint(x: middle - 2, y: 0), endPoint: CGPoint(x: middle + 2, y: 0)))
         for place in 0..<(isAhead ? shape.planned : count) {
+            let over = StackLanding(before: before, done: done, progress: landing).height(week: week, place: place)
+            guard over < 1 else { continue }
             plate(
-                shape.plate(week: week, place: place, easy: easy.contains(week)),
+                shape.plate(week: week, place: place, easy: easy.contains(week))
+                    .offsetBy(dx: 0, dy: -over * (shape.ground - shape.top)),
                 isFaint: isAhead || ahead.contains(week),
                 isAdded: place >= count - (added[week] ?? 0), in: context)
         }

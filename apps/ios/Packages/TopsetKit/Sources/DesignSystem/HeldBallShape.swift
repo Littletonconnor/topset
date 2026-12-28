@@ -22,6 +22,10 @@ struct HeldBallShape: Equatable {
         (0.87, 0.8), (0.12, 0.76), (0.75, 0.5), (0.26, 0.46), (0.94, 0.3), (0.05, 0.28), (0.66, 0.18), (0.35, 0.16),
         (0.5, 0.1),
     ]
+    /// The same between two people whose feet reach the edges of a narrow picture.
+    private static let between: [(across: CGFloat, near: CGFloat)] = [
+        (0.42, 0.5), (0.59, 0.36), (0.5, 0.1),
+    ]
 
     init(room: PictureRoom, hasCatcher: Bool) {
         self.room = room
@@ -70,14 +74,10 @@ struct HeldBallShape: Equatable {
         return CGPoint(x: along(\.x), y: along(\.y))
     }
 
-    /// The dots behind the ball, ending short of it.
-    func trail(thrown: Double) -> [CGPoint] {
-        stride(from: 0, through: thrown - 0.25, by: 0.1).map { ball(thrown: $0) }
-    }
-
     /// Where someone without the ball stands, and the size of their face.
     func place(_ index: Int) -> (tip: CGPoint, face: CGFloat) {
-        let place = Self.places[index % Self.places.count]
+        let places = hasCatcher && room.size.width < 330 * unit ? Self.between : Self.places
+        let place = places[index % places.count]
         let face = (room.isCard ? 22 : 34) * (0.78 + 0.22 * place.near)
         // A whole pin stays inside, however narrow the picture.
         let edge = PinOutline.radius(face: face) + 4

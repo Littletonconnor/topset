@@ -14,13 +14,18 @@ struct TrailDepth: Equatable {
     static func foot(height: CGFloat, covered: CGFloat) -> CGFloat { max(height - covered - 8, height * 0.42) }
 
     /// The most anyone has walked and run, in metres.
-    let furthest: Double
+    var furthest: Double
     /// The flag; nil for a trail that goes on.
     var finish: Double?
+    /// What it is laid out for while people are still on their way there; nil for where they are.
+    var most: Double?
 
     /// The furthest person still has path ahead, and a first short walk is not at the horizon.
     /// Whoever goes past a flag leaves it behind them.
-    var span: Double { finish.map { max($0, furthest) * 1.05 } ?? max(furthest * 1.15, 8000) }
+    var span: Double {
+        let far = max(most ?? furthest, furthest)
+        return finish.map { max($0, far) * 1.05 } ?? max(far * 1.15, 8000)
+    }
 
     /// How far into the picture a distance is: 0 at your feet, 1 at the horizon.
     func depth(_ metres: Double) -> CGFloat { CGFloat(metres / span) * 0.86 }

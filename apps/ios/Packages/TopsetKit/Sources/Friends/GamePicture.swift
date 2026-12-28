@@ -23,7 +23,10 @@ struct GamePicture: View {
         case .sun: sun
         case .relay: relay
         default:
-            ScoredMove((game.match?.move ?? .pushUp).rawValue, light: light, place: place)
+            let move = game.match?.move ?? .pushUp
+            ScoredMove(
+                move.rawValue, notches: sides.first(where: \.me)?.play.target.map { move.isHeld ? $0 / 5 : $0 } ?? 0,
+                light: light, place: place)
         }
     }
 
@@ -44,10 +47,17 @@ struct GamePicture: View {
 
     @ViewBuilder
     private var sun: some View {
+        // Each person's marks stay together, the lifter's own first.
+        let done = sides.flatMap { Array(repeating: $0.color, count: $0.done) }
+        let planned = max(done.count, sides.reduce(0) { $0 + $1.planned })
         switch (game.keptUp, game.sun) {
-        case (let ended?, _): KeptSun(height: 0.6, isDown: ended == .lost, light: light, place: place)
+        case (let ended?, _):
+            KeptSun(
+                height: 0.6, isDown: ended == .lost, done: done, planned: planned, light: light, place: place)
         case (nil, let now?):
-            KeptSun(height: now.height, byMorning: now.byMorning, isDown: now.setOn != nil, light: light, place: place)
+            KeptSun(
+                height: now.height, byMorning: now.byMorning, isDown: now.setOn != nil, done: done, planned: planned,
+                light: light, place: place)
         case (nil, nil): KeptSun(height: 0.55, byMorning: 0.35, light: light, place: place)
         }
     }

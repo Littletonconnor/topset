@@ -12,6 +12,9 @@ public struct HeldBall<Face: View>: View {
     private let light: TrailLight
     private let place: PicturePlace
     private let face: (String, CGFloat) -> Face
+    /// The ball has left the thrower's hands.
+    @State private var appeared = false
+    @Environment(\.isSettled) private var isSettled
 
     /// - Parameters:
     ///   - holder: who has the ball. The lifter faces right, and a friend left.
@@ -31,6 +34,9 @@ public struct HeldBall<Face: View>: View {
         self.place = place
         self.face = face
     }
+
+    /// How far the ball has got.
+    private var thrown: Double { catcher != nil && (appeared || isSettled) ? 1 : 0 }
 
     public var body: some View {
         GeometryReader { proxy in
@@ -53,6 +59,8 @@ public struct HeldBall<Face: View>: View {
         .clipped()
         .motion(.layout, value: holder)
         .motion(.layout, value: catcher)
+        .motion(.weight, value: thrown)
+        .onAppear { appeared = true }
         .accessibilityHidden(true)
     }
 
@@ -68,18 +76,10 @@ public struct HeldBall<Face: View>: View {
             .position(TrailPin<Face>.middle(tip: tip, faceSize: size))
     }
 
-    @ViewBuilder
     private func ball(from side: PartnerSide, on shape: HeldBallShape) -> some View {
-        let isThrown = catcher != nil
-        if isThrown {
-            ForEach(Array(shape.trail(thrown: 1).enumerated()), id: \.offset) { _, dot in
-                Circle().fill(.white).frame(width: 3 * shape.unit, height: 3 * shape.unit).position(dot)
-            }
-        }
-        light.pass("ball")
-            .resizable()
-            .frame(width: BallPassShape.ball * shape.unit, height: BallPassShape.ball * shape.unit)
-            .position(isThrown ? shape.ball(thrown: 1) : shape.hands(side))
+        ThrownBall(
+            path: { catcher == nil ? shape.hands(side) : shape.ball(thrown: $0) }, light: light, unit: shape.unit,
+            ground: shape.ground, thrown: thrown)
     }
 }
 

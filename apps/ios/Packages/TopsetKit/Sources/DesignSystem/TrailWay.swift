@@ -15,13 +15,25 @@ public struct TrailWay: Equatable, Sendable {
     public var mineFrom: Double
     /// Whoever is at `reached` carries the baton.
     public var hasBaton: Bool
+    /// A small plate on the path every so many metres walked; nil for none.
+    public var every: Double?
+    /// The furthest anyone will get, so the trail stays still while they set off; nil for where they are.
+    public var most: Double?
+
+    /// Where the small plates are, as far as anyone has been.
+    func plates(upTo furthest: Double) -> [Double] {
+        guard let every, every > 0 else { return [] }
+        // A long trail keeps its plates apart.
+        let step = every * max(1, ((most ?? furthest) / every / 8).rounded(.up))
+        return Array(stride(from: step, through: furthest, by: step))
+    }
 
     /// Where the dots ahead of `furthest` stop: at the flag, or nil when they run on, with no flag or with it passed.
     func dotsEnd(past furthest: Double) -> Double? { finish.flatMap { furthest > $0 ? nil : $0 } }
 
     public init(
         marks: [Double] = [], note: String? = nil, finish: Double? = nil, reached: Double? = nil, mineFrom: Double = 0,
-        hasBaton: Bool = false
+        hasBaton: Bool = false, every: Double? = nil, most: Double? = nil
     ) {
         self.marks = marks
         self.note = note
@@ -29,6 +41,8 @@ public struct TrailWay: Equatable, Sendable {
         self.reached = reached
         self.mineFrom = mineFrom
         self.hasBaton = hasBaton
+        self.every = every
+        self.most = most
     }
 }
 

@@ -16,6 +16,11 @@ public struct BlockStacks: View {
     private let selected: Binding<Int>?
     private let share: CGFloat
     private let isSmall: Bool
+    /// The plates on each stack before the last change, how many changes there have been, and how many have played.
+    @State private var before: [Int] = []
+    @State private var changes = 1
+    @State private var played = 0.0
+    @Environment(\.isSettled) private var isSettled
 
     /// - Parameters:
     ///   - done: the workouts finished in each week, one number a week.
@@ -44,15 +49,14 @@ public struct BlockStacks: View {
     public var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(
+                LandingStacks(
+                    painter: StackPainter(
                         shape: StackShape(
                             size: proxy.size, weeks: done.count, planned: planned, share: share,
                             foot: isSmall ? 10 : 46), done: done,
-                        easy: easy, isAhead: isAhead, light: light
-                    )
-                    .paint(in: context)
-                }
+                        easy: easy, isAhead: isAhead, light: light, before: before),
+                    landing: isSettled || isSmall ? 1 : played - Double(changes) + 1
+                )
                 .accessibilityHidden(true)
                 if !isSmall {
                     HStack(spacing: 0) {
@@ -64,6 +68,15 @@ public struct BlockStacks: View {
         }
         .clipped()
         .cue(.selection, trigger: selected?.wrappedValue)
+        .onAppear {
+            guard played == 0 else { return }
+            Motion.animate(.weight) { played = Double(changes) }
+        }
+        .onChange(of: done) { old, _ in
+            before = old
+            changes += 1
+            Motion.animate(.weight) { played = Double(changes) }
+        }
     }
 
     @ViewBuilder
@@ -102,6 +115,23 @@ public struct BlockStacks: View {
         let now = week == current ? ", this week" : ""
         guard !isAhead, current.map({ week <= $0 }) ?? true else { return "Week \(week)\(deload)" }
         return "Week \(week)\(now)\(deload), \(done[week - 1]) of \(planned) workouts done"
+    }
+}
+
+/// The stacks with their newest plates part of the way down.
+private struct LandingStacks: View, Animatable {
+    let painter: StackPainter
+    var landing: Double
+
+    var animatableData: Double {
+        get { landing }
+        set { landing = newValue }
+    }
+
+    var body: some View {
+        var now = painter
+        now.landing = landing
+        return Canvas { context, _ in now.paint(in: context) }
     }
 }
 

@@ -169,7 +169,7 @@ extension Race.Side {
         guard !ready else { return self }
         var side = self
         (side.done, side.metres, side.minutes, side.sets, side.gain) = (0, 0, 0, nil, 0)
-        (side.play.squares, side.play.line, side.best) = ([], [], nil)
+        (side.play.squares, side.play.line, side.best, side.isFirst) = ([], [], nil, false)
         return side
     }
 

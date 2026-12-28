@@ -48,9 +48,9 @@ struct TodayCard: View {
                     WeekLoadBar(
                         plates: week.plates.map {
                             LoadedBar.Plate(color: .blue, name: $0.name, gold: $0.newBest)
-                        }, planned: week.planned)
+                        }, planned: week.planned, light: TrailLight(at: skyTime ?? .now))
                 }
-                heading.padding(.horizontal, Space.s5).padding(.top, typeSize.isAccessibilitySize ? Space.s5 : 0)
+                heading.padding(.horizontal, Space.s5).padding(.top, typeSize.isAccessibilitySize ? Space.s5 : Space.s4)
             }
             content
                 .padding(.horizontal, Space.s5)

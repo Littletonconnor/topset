@@ -42,6 +42,14 @@ public enum LiftLoad: Equatable, Sendable {
         }
     }
 
+    /// What to pick up for a set: its weight, or what the lift is loaded on while it has none.
+    public static func forSet(
+        _ exercise: CatalogExercise?, loadLb: Double?, gym: GymInput, unit: WeightUnit = .current
+    ) -> LiftLoad {
+        guard let loadLb, loadLb > 0 else { return .empty(exercise) }
+        return LiftLoad(exercise, loadLb: loadLb, gym: gym, unit: unit)
+    }
+
     /// What a lift is loaded on before it has a weight: a bare bar, or the
     /// weight with no number. A lift done without one is the lifter.
     public static func empty(_ exercise: CatalogExercise?) -> LiftLoad {

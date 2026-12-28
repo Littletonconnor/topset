@@ -40,4 +40,12 @@ struct RaisedBarShapeTests {
         #expect(card.holes.count == card.most * 2 + 1 && card.labels.isEmpty)
         #expect(RaisedBarShape(highest: 2, count: 2, room: rooms[3]).labels.first == 0)
     }
+
+    @Test("a bar bends more the further it still has to climb, and is straight where it stops")
+    func whip() {
+        let shape = RaisedBarShape(highest: 4, count: 2, room: rooms[3])
+        #expect(shape.whip(from: 4, to: 4) == 0)
+        #expect(shape.whip(from: 0, to: 4) >= shape.whip(from: 3.5, to: 4))
+        #expect(shape.whip(from: 3.5, to: 4) > 0)
+    }
 }

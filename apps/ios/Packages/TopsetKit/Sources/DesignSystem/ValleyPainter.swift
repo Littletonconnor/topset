@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// Draws the sky, the valley and the path across it.
+/// Draws the sky and the valley, and the path across them on its own, so it can grow while the land stays still.
 struct ValleyPainter {
     let trail: TrailDepth
     let light: TrailLight
-    /// How far the lifter has been.
-    let mine: Double?
-    /// How much of the top the page's words take.
-    let words: CGFloat
+    /// How far the lifter has been; the land doesn't need it.
+    var mine: Double?
+    /// How much of the top the page's words take; the road doesn't need it.
+    var words: CGFloat = 0
     /// What stands along the path.
     var way = TrailWay()
 
@@ -33,7 +33,7 @@ struct ValleyPainter {
             height: radius * 2)
     }
 
-    func paint(in context: GraphicsContext) {
+    func land(in context: GraphicsContext) {
         let backdrop = CGSize(width: width, height: trail.horizon * 1.16)
         let sun = Self.sun(over: trail, under: words)
         let painter = LandPainter(size: backdrop, light: light, sun: sun)
@@ -48,9 +48,12 @@ struct ValleyPainter {
             .init(
                 center: CGPoint(x: sun.midX, y: trail.horizon), radius: width * 0.62, opacity: light.strength * 1.2,
                 flat: 0.55), in: valley)
+        LandPainter(size: trail.size, light: light, sun: .zero).grain(in: context)
+    }
+
+    func road(in context: GraphicsContext) {
         path(in: context)
         marks(in: context)
-        LandPainter(size: trail.size, light: light, sun: .zero).grain(in: context)
     }
 
     /// Soft folds of land coming toward you, each a little brighter along its top.
@@ -100,6 +103,10 @@ struct ValleyPainter {
             let depth = trail.depth(finish)
             FlagPainter(height: 20 + 60 * trail.scale(depth), light: light).paint(at: trail.point(depth), in: context)
         }
+        for place in way.plates(upTo: trail.furthest).reversed() {
+            let depth = trail.depth(place)
+            WayMark(light: light).paint(at: trail.point(depth), radius: 2.5 + 11 * trail.scale(depth), in: context)
+        }
         for mark in way.marks.sorted(by: >) {
             let depth = trail.depth(mark)
             WayMark(light: light).paint(at: trail.point(depth), radius: 5 + 21 * trail.scale(depth), in: context)
@@ -122,5 +129,30 @@ struct ValleyPainter {
         }
         path.addPath(LandPainter.shape(end))
         return path
+    }
+}
+
+/// The path as far as anyone has got, growing under them as they set off.
+struct ValleyRoad: View, Animatable {
+    let trail: TrailDepth
+    let light: TrailLight
+    let way: TrailWay
+    var furthest: Double
+    /// How far the lifter has been; -1 for nobody's trail of their own.
+    var mine: Double
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { .init(furthest, mine) }
+        set { (furthest, mine) = (newValue.first, newValue.second) }
+    }
+
+    var body: some View {
+        var now = trail
+        now.furthest = max(0, furthest)
+        // Laid out for the end of the way, not for where the path has got to.
+        now.most = max(trail.most ?? 0, trail.furthest)
+        return Canvas { context, _ in
+            ValleyPainter(trail: now, light: light, mine: mine < 0 ? nil : mine, way: way).road(in: context)
+        }
     }
 }

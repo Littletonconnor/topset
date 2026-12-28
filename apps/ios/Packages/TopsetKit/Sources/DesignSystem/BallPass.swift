@@ -37,7 +37,9 @@ public struct BallPass<Face: View>: View {
                 } else {
                     lifter(.friend, in: shape)
                 }
-                ThrownBall(shape: shape, light: light, thrown: isOpen ? 0 : settled || thrown ? 1 : 0)
+                ThrownBall(
+                    path: shape.ball, light: light, unit: shape.unit, ground: shape.ground,
+                    thrown: isOpen ? 0 : settled || thrown ? 1 : 0)
             }
         }
         .clipped()
@@ -64,28 +66,6 @@ public struct BallPass<Face: View>: View {
         }
         TrailPin(light: light, faceSize: shape.openFaceSize) { OpenFace(size: shape.openFaceSize) }
             .position(TrailPin<OpenFace>.middle(tip: spot, faceSize: shape.openFaceSize))
-    }
-}
-
-/// The ball part of the way through its throw, with its dotted path behind it.
-private struct ThrownBall: View, Animatable {
-    let shape: BallPassShape
-    let light: TrailLight
-    var thrown: Double
-
-    var animatableData: Double {
-        get { thrown }
-        set { thrown = newValue }
-    }
-
-    var body: some View {
-        ForEach(Array(shape.trail(thrown: thrown).enumerated()), id: \.offset) { _, dot in
-            Circle().fill(.white).frame(width: 2.6 * shape.unit, height: 2.6 * shape.unit).position(dot)
-        }
-        light.pass("ball")
-            .resizable()
-            .frame(width: BallPassShape.ball * shape.unit, height: BallPassShape.ball * shape.unit)
-            .position(shape.ball(thrown: thrown))
     }
 }
 

@@ -23,10 +23,13 @@ public struct PlayingCard: Hashable, Sendable {
     let mark: String
     /// A catalog slug such as "bodyweight-squat".
     let exerciseID: String
+    /// How many of it.
+    let reps: Int
 
-    public init(_ suit: Suit, _ mark: String, exerciseID: String) {
+    public init(_ suit: Suit, _ mark: String, exerciseID: String, reps: Int = 0) {
         self.suit = suit
         self.mark = mark
+        self.reps = reps
         self.exerciseID = exerciseID
     }
 }
@@ -59,16 +62,14 @@ public struct CardDeck: View {
                     LandPainter(size: size, light: light, sun: .zero).grain(in: context)
                 }
                 if cards.count == 1, let top = cards.first {
-                    ForEach(0..<min(left, 2), id: \.self) { index in
-                        blank(width: shape.width)
-                            .rotationEffect(.degrees(Double(index + 1) * 3))
-                            .position(x: shape.middle.x + CGFloat(index + 1) * 5, y: shape.middle.y - 3)
-                    }
+                    Canvas { context, _ in pack(under: shape, in: context) }
                     PlayingCardFace(card: top, width: shape.width, light: light)
                         .rotationEffect(.degrees(-1))
                         .position(shape.middle)
                         .id(top)
-                        .motionTransition(.slide(.leading))
+                        // The card before it flies off over it.
+                        .zIndex(Double(left + 1))
+                        .motionTransition(.deal)
                 } else {
                     ForEach(Array(cards.enumerated()), id: \.element) { index, card in
                         PlayingCardFace(card: card, width: shape.width, light: nil)
@@ -82,50 +83,25 @@ public struct CardDeck: View {
         .accessibilityHidden(true)
     }
 
-    private func blank(width: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: width * 0.09)
-            .fill(.white)
-            .frame(width: width, height: width * CardDeckShape.tall)
-            .shadow(color: light.shadow.opacity(0.3), radius: width * 0.03, y: width * 0.015)
-    }
-}
-
-/// A card from the front, with its number in two corners and its move or its suit in the middle.
-private struct PlayingCardFace: View {
-    let card: PlayingCard
-    let width: CGFloat
-    /// The light on the move drawn on it; nil shows the suit instead.
-    let light: TrailLight?
-
-    var body: some View {
-        let size = CGSize(width: width, height: width * CardDeckShape.tall)
-        ZStack {
-            RoundedRectangle(cornerRadius: width * 0.09).fill(.white)
-                .shadow(color: .black.opacity(0.28), radius: width * 0.06, y: width * 0.03)
-            if let light {
-                LitLifter(
-                    drawing: ExerciseIconMap.drawing(for: card.exerciseID), light: light,
-                    layout: LiftSceneLayout(
-                        size: size, across: 0.5, share: 1, clear: size.height * 0.24, tallest: width * 0.72))
-            } else {
-                Image(systemName: card.suit.symbol).font(.system(size: width * 0.44)).foregroundStyle(ink)
+    /// The edges of the cards still to come, fewer as the deck runs out.
+    private func pack(under shape: CardDeckShape, in context: GraphicsContext) {
+        let size = CGSize(width: shape.width, height: shape.width * CardDeckShape.tall)
+        let scale = shape.width / 232
+        for place in stride(from: shape.pack(left), to: 0, by: -1) {
+            let out = CGFloat(place)
+            var card = context
+            if place == shape.pack(left) {
+                card.addFilter(.shadow(color: light.shadow.opacity(0.35), radius: 10 * scale, y: 8 * scale))
             }
+            card.translateBy(
+                x: shape.middle.x + (out * 1.5 + 4) * scale, y: shape.middle.y - (out * 0.9 + 2) * scale)
+            card.rotate(by: .radians(0.1 - 0.008 * Double(CardDeckShape.mostEdges - place)))
+            let edge = CGRect(x: -size.width / 2, y: -size.height / 2, width: size.width, height: size.height)
+            card.fill(
+                Path(roundedRect: edge, cornerRadius: shape.width * 0.09),
+                with: .color(TrailLight.color(place.isMultiple(of: 2) ? 0xD5DDE1 : 0xF5F7F8)))
         }
-        .overlay(alignment: .topLeading) { corner }
-        .overlay(alignment: .bottomTrailing) { corner.rotationEffect(.degrees(180)) }
-        .frame(width: size.width, height: size.height)
     }
-
-    private var corner: some View {
-        VStack(spacing: 0) {
-            Text(verbatim: card.mark).font(.system(size: width * 0.2, weight: .bold))
-            Image(systemName: card.suit.symbol).font(.system(size: width * 0.12))
-        }
-        .foregroundStyle(ink)
-        .padding(width * 0.05)
-    }
-
-    private var ink: Color { TrailLight.color(card.suit.isRed ? 0xD7322B : 0x14242C) }
 }
 
 #Preview {
@@ -138,7 +114,7 @@ private struct PlayingCardFace: View {
         )
         .frame(width: 224, height: 212)
         CardDeck(
-            top: .init(.spades, "8", exerciseID: "bodyweight-squat"), left: 17, light: .day,
+            top: .init(.spades, "8", exerciseID: "bodyweight-squat", reps: 8), left: 17, light: .day,
             place: .screen(covered: 200, words: 80))
     }
 }

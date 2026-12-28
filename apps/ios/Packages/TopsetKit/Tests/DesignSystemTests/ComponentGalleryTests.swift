@@ -45,6 +45,7 @@ struct ComponentGalleryTests {
                 .frame(width: 390)
                 .background(Palette.bg)
                 .environment(\.colorScheme, scheme)
+                .environment(\.isSettled, true)
                 .environment(\.dynamicTypeSize, .large)
                 .environment(\.locale, Locale(identifier: "en_US"))
         )

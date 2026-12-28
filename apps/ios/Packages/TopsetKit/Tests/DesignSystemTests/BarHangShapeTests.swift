@@ -29,4 +29,12 @@ struct BarHangShapeTests {
             }
         }
     }
+
+    @Test("the bar dips most in the middle and not at all at the posts")
+    func dip() {
+        let shape = BarHangShape(room: rooms[0], count: 2)
+        let middle = shape.size.width / 2
+        #expect(shape.dip(at: middle) > shape.dip(at: middle + shape.half / 2))
+        #expect(shape.dip(at: middle + shape.half) == 0)
+    }
 }
