@@ -32,7 +32,9 @@ struct SyncEngineChangesTests {
             let body =
                 if url.lastPathComponent == "changes" {
                     try WireFormat.encoder().encode(
-                        pages.withLock { $0.isEmpty ? SessionChangesPage(sessions: [], deleted: [], marker: "end") : $0.removeFirst() })
+                        pages.withLock {
+                            $0.isEmpty ? SessionChangesPage(sessions: [], deleted: [], marker: "end") : $0.removeFirst()
+                        })
                 } else {
                     try WireFormat.encoder().encode(SessionPage(sessions: [], earlier: nil, marker: "restored"))
                 }
