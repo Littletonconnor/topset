@@ -20,8 +20,10 @@ struct WeekReview: View {
     /// The week, worked out off the main actor as it is picked.
     @State var review: WeeklyCheckIn?
     /// Each main lift's goal as the goal sheet offers it.
-    @State var suggestions: [GoalSuggestion] = []
-    @State var editing: GoalSuggestion?
+    @State var goals: ProgramGoals?
+    @State var editing: ProgramGoal?
+    /// The set the goal sheet opens on, from the suggestion.
+    @State var suggested: GoalSet?
     /// The goal sheet was opened from the suggestion, so saving answers it.
     @State var answering = false
     /// The coach's answer, open on its own page.
@@ -53,14 +55,14 @@ struct WeekReview: View {
                         text: CheckInText.suggestion(suggestion, projected: projected(suggestion.exerciseId)),
                         take: { take(suggestion) }, dismiss: { answer(true) })
                 }
-                if !review.goals.isEmpty { goals(review) }
+                if !review.goals.isEmpty { goalsCard(review) }
                 if !review.muscles.isEmpty || review.reportID != nil || (program.isInUse && !connections.isEmpty) {
                     rows(review)
                 }
             }
         }
-        .sheet(item: $editing, onDismiss: { answering = false }) { suggestion in
-            GoalSheet(suggestion: suggestion) { set in save(set, for: suggestion) }
+        .sheet(item: $editing, onDismiss: goalSheetClosed) { goal in
+            GoalSheet(goal: goal, by: goals?.by, suggested: suggested) { set in save(set, for: goal) }
         }
         .sheet(item: $coaching, onDismiss: openConnectIfAsked) { review in
             CoachScreen(review: review, onClose: { _ in closeCoach() }) {
@@ -88,7 +90,7 @@ struct WeekReview: View {
         }
     }
 
-    private func goals(_ review: WeeklyCheckIn) -> some View {
+    private func goalsCard(_ review: WeeklyCheckIn) -> some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
                 Text("Goals").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
@@ -104,9 +106,9 @@ struct WeekReview: View {
                         Divider().padding(.leading, Space.s4 + GoalProgressRow.drawing + Space.s3)
                     }
                     Button {
-                        editing = suggestions.first { $0.exerciseID == line.exerciseID }
+                        editing = goals?.goals.first { $0.exerciseID == line.exerciseID }
                     } label: {
-                        GoalProgressRow(line: line).padding(.horizontal, Space.s4).contentShape(.rect)
+                        GoalProgressRow(line).padding(.horizontal, Space.s4).contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                     .disabled(!program.isInUse)

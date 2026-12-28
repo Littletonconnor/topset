@@ -15,11 +15,15 @@ extension DemoSeed {
         context.insert(Proposal(nextBlock(at: now)))
     }
 
-    /// The goals Topset suggests for the running program.
+    /// The goals Topset sets for the running program.
     static func setGoals(in context: ModelContext, at now: Date) {
         let book = ProgramBook(context: context)
-        guard let program = book.activeProgram() else { return }
-        book.useGoals(CheckInBuilder(context: context).goalSuggestions(for: program, at: now), for: program, at: now)
+        guard let program = book.activeProgram(), let plan = program.current?.plan, let schedule = program.calendar
+        else { return }
+        // Set while there was still time to hit them, as a lifter in a lighter last week would have them.
+        let day = min(now, schedule.lastDate(week: plan.lastFullWeek))
+        guard let goals = CheckInBuilder(context: context).programGoals(program, at: day) else { return }
+        book.setMissing(goals, for: program, at: day)
     }
 
     static let claudeReason =

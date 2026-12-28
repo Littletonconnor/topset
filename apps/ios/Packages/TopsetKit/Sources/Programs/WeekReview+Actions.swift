@@ -13,9 +13,8 @@ extension WeekReview {
         let book = ProgramBook(context: context)
         switch item.action {
         case .goalHelp, .raiseGoal:
-            guard var goal = suggestions.first(where: { $0.exerciseID == item.exerciseId }) else { return }
-            if let projected = projected(item.exerciseId) { goal.suggested = projected }
-            goal.current = goal.suggested
+            guard let goal = goals?.goals.first(where: { $0.exerciseID == item.exerciseId }) else { return }
+            suggested = projected(item.exerciseId) ?? goal.offer?.choices.challenging
             answering = true
             editing = goal
         case .changeSets:
@@ -37,11 +36,16 @@ extension WeekReview {
         review?.goals.first { $0.exerciseID == exerciseID }?.progress?.projected
     }
 
-    func save(_ set: GoalSet, for suggestion: GoalSuggestion) {
-        ProgramBook(context: context).setGoal(set, exerciseID: suggestion.exerciseID, for: program)
+    func save(_ set: GoalSet, for goal: ProgramGoal) {
+        ProgramBook(context: context).setGoal(set, exerciseID: goal.exerciseID, for: program)
         if answering { answer(true) }
         editing = nil
         Task { await load() }
+    }
+
+    func goalSheetClosed() {
+        answering = false
+        suggested = nil
     }
 
     func changeSets(_ group: MuscleGroup, from sets: Double, by change: Int, tookSuggestion: Bool) {
@@ -93,6 +97,6 @@ extension WeekReview {
         if let fresh = await CheckInBuilder.build(in: container, programID: id, week: week, at: .now) {
             review = fresh
         }
-        suggestions = await CheckInBuilder.suggestions(in: container, programID: id, at: .now)
+        goals = await CheckInBuilder.goals(in: container, programID: id, at: .now)
     }
 }

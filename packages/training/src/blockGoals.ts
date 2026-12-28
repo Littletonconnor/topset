@@ -15,6 +15,10 @@ export const MIN_GOAL_STEPS = 1;
 /** Goals are suggested for sets of this many reps at most; a range's bottom above it counts as this. */
 export const MAX_GOAL_REPS = 10;
 
+/** An easy goal asks for this share of the suggested climb, a stretch goal for that one. */
+export const EASY_SHARE = 0.6;
+export const STRETCH_SHARE = 1.4;
+
 export interface GoalSuggestInput {
   /** The lift's best e1RM when the block starts. */
   readonly start_max_lb: number;
@@ -53,6 +57,26 @@ export function suggestGoal(input: GoalSuggestInput): GoalSet {
   const projected = setAt(input.start_max_lb + gain, reps, input.step_lb);
   const floor = start.load_lb + MIN_GOAL_STEPS * (input.step_lb > 0 ? input.step_lb : 5);
   return { load_lb: Math.max(projected.load_lb, floor), reps };
+}
+
+export interface GoalChoices {
+  /** Null when the suggestion is already the smallest step up. */
+  readonly easy: GoalSet | null;
+  /** What Topset suggests. */
+  readonly challenging: GoalSet;
+  readonly stretch: GoalSet;
+}
+
+/** The three goals to pick from: the suggestion, and a smaller and a bigger climb, in whole load steps. */
+export function goalChoices(input: GoalSuggestInput): GoalChoices {
+  const challenging = suggestGoal(input);
+  const step = input.step_lb > 0 ? input.step_lb : 5;
+  const start = setAt(input.start_max_lb, challenging.reps, step).load_lb;
+  const steps = Math.round((challenging.load_lb - start) / step);
+  const easy = Math.max(MIN_GOAL_STEPS, Math.round(steps * EASY_SHARE));
+  const stretch = Math.max(steps + 1, Math.round(steps * STRETCH_SHARE));
+  const above = (count: number): GoalSet => ({ load_lb: start + count * step, reps: challenging.reps });
+  return { easy: easy < steps ? above(easy) : null, challenging, stretch: above(stretch) };
 }
 
 export type GoalStatus = "reached" | "ahead" | "on_pace" | "behind" | "flat";
