@@ -5,31 +5,12 @@
 // Without PROBE_EMAIL and PROBE_PASSWORD it checks only what needs no account.
 // With them it signs in as the test athlete and reads their programs.
 // Exits 1 when a check fails; prints one line per check either way.
+import { TABLES } from "./probeTables.ts";
 
 const PUBLIC_URL = process.env.PROBE_URL ?? "https://mcp.gettopset.app";
 // The project's public address and publishable key, the same the iPhone app ships with.
 const SUPABASE_URL = "https://wizgcgxtvqrfspurqakd.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_EKtjiIgKnZiAfYMeAdnH0w_ChyWSdm_";
-// Every table the API keeps, all in the `topset` schema.
-const TABLES = [
-  "ai_connections",
-  "athletes",
-  "change_events",
-  "custom_exercises",
-  "data_sources",
-  "gyms",
-  "idempotency_keys",
-  "metrics",
-  "notes",
-  "program_versions",
-  "programs",
-  "proposals",
-  "session_exercises",
-  "session_overrides",
-  "sessions",
-  "sets",
-  "settings",
-] as const;
 const TIMEOUT_MS = 15_000;
 
 interface Outcome {
