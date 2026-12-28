@@ -3,7 +3,7 @@ import Synchronization
 import Training
 import os
 
-/// The seed catalog of 1,752 exercises, read once from the package's resources,
+/// The seed catalog of 1,807 exercises, read once from the package's resources,
 /// and the lifter's own exercises, registered as they load or are made.
 ///
 /// The first read decodes about 1 MB of JSON, a few milliseconds, so the app
@@ -66,25 +66,55 @@ public enum Catalog {
     }
 
     /// Exercises matching a search, best first: an exact name or alias, then
-    /// names that start with the query, then names with a word starting with
-    /// each word of it, then aliases that have. Ties keep the list's order.
+    /// the same lift said another way ("Leg Press (Machine)"), then names that
+    /// start with the query, then names with a word starting with each word of
+    /// it, then aliases that have, then lifts whose names and equipment have
+    /// every word between them. A longer search nothing in the catalog answers
+    /// in full gives the lifts that come closest. Ties keep the list's order.
     /// Leave `exercises` out to search the whole catalog.
     public static func search(_ query: String, in exercises: [CatalogExercise]? = nil) -> [CatalogExercise] {
-        guard let wanted = SearchKey.Query(query) else { return exercises ?? all }
-        var tiers: [[CatalogExercise]] = Array(repeating: [], count: SearchKey.tiers)
+        guard let typed = SearchKey.Query(query) else { return exercises ?? all }
+        let meant = SearchWords.Query(query)
         // The whole catalog walks its keys in order; any other list looks each one up by id.
-        if let exercises {
-            for exercise in exercises {
-                if let tier = (searchKeys[exercise.id] ?? SearchKey(exercise)).tier(for: wanted) {
-                    tiers[tier].append(exercise)
-                }
-            }
-        } else {
-            for (exercise, key) in zip(all, orderedKeys) {
-                if let tier = key.tier(for: wanted) { tiers[tier].append(exercise) }
+        let rows = exercises.map { $0.map { searchKeys[$0.id] ?? Keys($0) } } ?? orderedKeys
+        let list = exercises ?? all
+        let found = matches(typed, meant, in: rows)
+        if !found.isEmpty { return found.map { list[$0] } }
+        // The closest lifts stand in only for a name Topset doesn't know. A lift it does know that this list
+        // leaves out, such as one the gym has no equipment for, is not answered with another.
+        guard meant.slack > 0, exercises == nil || matches(typed, meant, in: orderedKeys).isEmpty else { return [] }
+        return closest(to: meant, slack: meant.slack, in: rows.indices, of: rows).map { list[$0] }
+    }
+
+    /// The rows that answer a search in full, by position, best first.
+    private static func matches(_ typed: SearchKey.Query, _ meant: SearchWords.Query, in rows: [Keys]) -> [Int] {
+        var exact: [Int] = []
+        var named: [Int] = []
+        var tiers: [[Int]] = Array(repeating: [], count: SearchKey.tiers)
+        var rest: [Int] = []
+        for (row, key) in rows.enumerated() {
+            let tier = key.typed.tier(for: typed)
+            if tier == 0 {
+                exact.append(row)
+            } else if key.meant.names(meant) {
+                named.append(row)
+            } else if let tier {
+                tiers[tier].append(row)
+            } else {
+                rest.append(row)
             }
         }
-        return Array(tiers.joined())
+        return exact + named + tiers.joined() + closest(to: meant, slack: 0, in: rest, of: rows)
+    }
+
+    /// The rows that lack at most `slack` of the search's words, nearest first.
+    private static func closest(
+        to query: SearchWords.Query, slack: Int, in positions: some Sequence<Int>, of rows: [Keys]
+    ) -> [Int] {
+        positions
+            .compactMap { row in rows[row].meant.distance(to: query, slack: slack).map { (row: row, distance: $0) } }
+            .sorted { $0.distance != $1.distance ? $0.distance < $1.distance : $0.row < $1.row }
+            .map(\.row)
     }
 
     /// True when a search among lifts found nothing because what it names is cardio: "treadmill", "spin".
@@ -101,7 +131,7 @@ public enum Catalog {
         // Rows are kept by position: copying an exercise for each one costs more than comparing its words.
         for (row, initials) in orderedInitials.enumerated() {
             for (index, query) in wanted.enumerated() where query.initials & ~initials == 0 {
-                guard let tier = orderedKeys[row].tier(for: query) else { continue }
+                guard let tier = orderedKeys[row].typed.tier(for: query) else { continue }
                 guard index < wanted.count - 1 || tier < best?.tier ?? SearchKey.tiers else { continue }
                 // Queries after one that has matched can't win, so the rest of the pass skips them.
                 best = (row, tier)
@@ -112,16 +142,27 @@ public enum Catalog {
         return best.map { all[$0.row] }
     }
 
+    /// An exercise's words as typed, and as every app's spelling comes down to.
+    private struct Keys: Sendable {
+        let typed: SearchKey
+        let meant: SearchWords
+
+        init(_ exercise: CatalogExercise) {
+            typed = SearchKey(exercise)
+            meant = SearchWords(exercise)
+        }
+    }
+
     /// Each catalog exercise's words, split once so a keystroke only compares,
-    /// in the catalog's order: a search walks them without hashing 1,752 ids.
-    private static let orderedKeys: [SearchKey] = all.map(SearchKey.init)
+    /// in the catalog's order: a search walks them without hashing 1,807 ids.
+    private static let orderedKeys: [Keys] = all.map(Keys.init)
 
     /// The first letters in each key, on their own: most rows are ruled out
     /// by these alone, without reading the key.
-    private static let orderedInitials: [UInt64] = orderedKeys.map(\.initials)
+    private static let orderedInitials: [UInt64] = orderedKeys.map(\.typed.initials)
 
     /// The same keys by id, for searching a list other than the whole catalog.
-    private static let searchKeys: [String: SearchKey] = Dictionary(
+    private static let searchKeys: [String: Keys] = Dictionary(
         zip(all.map(\.id), orderedKeys).map { ($0, $1) },
         uniquingKeysWith: { first, _ in first }
     )

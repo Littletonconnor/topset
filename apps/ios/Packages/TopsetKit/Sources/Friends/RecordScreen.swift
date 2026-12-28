@@ -31,16 +31,16 @@ struct RecordScreen: View {
         } rest: {
             VStack(spacing: 0) {
                 ForEach(board.rows) { row in
-                    if row.id != board.rows.first?.id { Divider().padding(.leading, 88) }
+                    if row.id != board.rows.first?.id { Divider().padding(.leading, LeaderRowInset.divider) }
                     line(row, board)
                 }
                 if board.mine == nil, let me {
-                    Divider().padding(.leading, 88)
+                    Divider().padding(.leading, LeaderRowInset.divider)
                     LeaderRow(place: nil, person: me, detail: String(localized: "Not set yet")) {}
                         .accessibilityElement(children: .combine)
                 }
                 ForEach(board.hidden) { person in
-                    Divider().padding(.leading, 88)
+                    Divider().padding(.leading, LeaderRowInset.divider)
                     LeaderRow(place: nil, person: person, detail: hidden(board)) {}
                         .accessibilityElement(children: .combine)
                 }

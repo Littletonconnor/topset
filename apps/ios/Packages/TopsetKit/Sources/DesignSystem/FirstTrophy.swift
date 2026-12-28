@@ -48,7 +48,7 @@ extension Landscape.Stage {
         _ size: PodiumSize, foot: CGFloat, under: CGFloat, hasFaces: Bool = true
     ) -> Self {
         let shape = FirstTrophyShape(width: 0, people: hasFaces ? 1 : 0, size: size)
-        return .init(foot: foot, up: under + shape.height - shape.cup.midY, radius: shape.cup.height * 0.6)
+        return .init(foot: foot, up: under + shape.height - shape.cup.midY, radius: shape.plate)
     }
 }
 
@@ -66,7 +66,12 @@ struct FirstTrophyShape: Equatable {
     private var tall: CGFloat { people < 1 ? 40 : size == .page ? 76 : 56 }
     private static let margin: CGFloat = 16
 
-    var height: CGFloat { cupWidth * TrophyCup.tall + 3 + tall }
+    private var cupHeight: CGFloat { cupWidth * TrophyCup.tall }
+    /// The radius of the plate behind the cup.
+    var plate: CGFloat { cupHeight * 0.6 }
+
+    /// Room for the plate too, so words over it never touch it.
+    var height: CGFloat { plate + cupHeight / 2 + 3 + tall }
 
     /// The block's front, wide enough for everyone.
     var front: CGRect {
@@ -76,7 +81,7 @@ struct FirstTrophyShape: Equatable {
     }
 
     var cup: CGRect {
-        CGRect(x: (width - cupWidth) / 2, y: 0, width: cupWidth, height: cupWidth * TrophyCup.tall)
+        CGRect(x: (width - cupWidth) / 2, y: plate - cupHeight / 2, width: cupWidth, height: cupHeight)
     }
 
     /// The middle of a face. They overlap once there are too many to stand side by side.

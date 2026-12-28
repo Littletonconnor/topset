@@ -64,6 +64,18 @@ enum ExerciseWordRules {
         "hoist": ["machine"],
         "panatta": ["machine"],
         "selectorized": ["machine"],
+        "mb": ["medicine", "ball"],
+        "sitting": ["seated"],
+        "supine": ["lying"],
+        "travelling": ["walking"],
+        "traveling": ["walking"],
+        "hyperextension": ["back", "extension"],
+        "hyperextensions": ["back", "extension"],
+        "woodchop": ["chop"],
+        "woodchops": ["chop"],
+        "woodchopper": ["chop"],
+        "woodchoppers": ["chop"],
+        "crossbody": ["cross", "body"],
     ]
 
     /// Runs of words that are one thing: machine brands, bar shapes, attachments, sides.
@@ -103,5 +115,18 @@ enum ExerciseWordRules {
         (["added", "weight"], ["weighted"]),
         (["palm", "up"], []),
         (["bent", "over"], ["bentover"]),
+        (["one", "handed"], ["single", "arm"]),
+        (["one", "hand"], ["single", "arm"]),
+        (["mini", "loop", "band"], ["band"]),
+        (["mini", "band"], ["band"]),
+        (["loop", "band"], ["band"]),
+        (["handle", "band"], ["band"]),
+        (["exercise", "ball"], ["stability", "ball"]),
+        (["swiss", "ball"], ["stability", "ball"]),
+        (["med", "ball"], ["medicine", "ball"]),
+        (["wood", "chop"], ["chop"]),
+        (["pull", "over"], ["pullover"]),
+        (["roll", "out"], ["rollout"]),
+        (["backward", "lunge"], ["reverse", "lunge"]),
     ]
 }
