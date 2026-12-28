@@ -4,8 +4,10 @@ import { SharedProgram } from "@topset/schema/friendProgram.ts";
 import { ProgramID } from "@topset/schema/ids.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { putProgramLink } from "../src/services/friendPrograms.ts";
+import { putLinkPicture } from "../src/services/linkPictures.ts";
 import { newId } from "../src/services/ids.ts";
 import { getActiveProgram } from "../src/services/programs.ts";
+import { jpegOf } from "./sharedLinkSpecs.ts";
 import type { SweepContext } from "./sweepCases.ts";
 import { friendOf } from "./sweepFriendRoutes.ts";
 import type { RouteCase } from "./sweepRoutes.ts";
@@ -21,6 +23,8 @@ async function sentProgram(ctx: SweepContext): Promise<{ code: string }> {
     throw new Error("week3 seeds an active program");
   }
   await putProgramLink(ctx.deps, userCaller(id), { programId: running.program.id, code });
+  // The phone sends the picture right after; without one, the page of a new link waits for it.
+  await putLinkPicture(ctx.deps, userCaller(id), { code, spec: { jpeg_base64: jpegOf(7) } });
   return { code };
 }
 

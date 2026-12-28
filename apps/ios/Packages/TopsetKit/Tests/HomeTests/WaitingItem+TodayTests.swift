@@ -48,15 +48,12 @@ struct WaitingItemTodayTests {
         #expect(WaitingItem.detail(review(week: 6, next: next), now: now) == "Upper Lower ends today")
     }
 
-    @Test("body weight is offered to be picked, and read once its goal is over")
-    func weight() {
-        let offer = WaitingItem.weight(.offer) {}
-        #expect(offer.title == "What should your weight do?")
-        #expect(offer.button == "Pick")
-        let goal = WeightGoal(.hold, startLb: 180, advanced: false, at: .now.addingTimeInterval(-90 * 86_400))
-        let done = WaitingItem.weight(.done(WeightTrailRead(goal, days: []))) {}
-        #expect(done.title == "You held your weight")
-        #expect(done.detail == "12 weeks done. Pick what’s next")
+    @Test("a week with something to ask names it, in place of how the week went")
+    func weekAsks() {
+        var ready = review(week: 3)
+        ready.change = .weight(.offer)
+        #expect(WaitingItem.week(ready) {}.title == "How week 3 went")
+        #expect(WaitingItem.week(ready) {}.detail == "What should your weight do?")
     }
 
     @Test("a week missed before a max day shows the day a week later, to keep or to move")

@@ -7,8 +7,6 @@ import Training
 /// What each of Today's reads was last worked out from; nil until it has run.
 struct HomeMarks {
     var rebuild: PhoneMark?
-    var ownSets: PhoneMark?
-    var maxSteps: PhoneMark?
 }
 
 /// What Home watches to know when to work its cards out again.
@@ -27,10 +25,6 @@ extension HomeScreen {
         guard !Task.isCancelled else { return }
         marks[keyPath: mark] = next
     }
-
-    func readOwnSets() async { ownSets = await OwnSetsReader.due(in: context.container, at: now) }
-
-    func readMaxSteps() async { maxSteps = await MaxSteps.due(in: context.container, at: now) }
 
     /// Changes whenever anything a widget draws does. A hash, because Home
     /// works this out every time it draws, over twelve weeks of workouts.
@@ -70,22 +64,6 @@ extension HomeScreen {
         key.combine(maxDayChangedAt)
         key.combine(timeOff.answers)
         return key.finalize()
-    }
-
-    /// A year of workouts is read once a day, and again when the program changes or the lifter answers.
-    var ownSetsKey: [String] {
-        [
-            LocalDate.string(for: now), activeProgram?.id ?? "", "\(activeProgram?.current?.number ?? 0)",
-            "\(ownSetsChangedAt)", "\(weightChangedAt)", "\(soreChangedAt)", "\(checkInAnsweredAt)",
-        ]
-    }
-
-    /// Read again after each workout, when the program changes or the lifter answers.
-    var maxStepsKey: [String] {
-        [
-            LocalDate.string(for: now), activeProgram?.id ?? "", "\(activeProgram?.current?.number ?? 0)",
-            activeProgram?.startedOn ?? "", maxStepsAnswered,
-        ] + recent.map { "\($0.id):\($0.rev)" }
     }
 
     /// A lift's best and its stall, so a new record or a stalled lift rebuilds Home.

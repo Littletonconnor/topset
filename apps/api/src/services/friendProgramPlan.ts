@@ -25,6 +25,8 @@ export interface ProgramLink {
   readonly id: AthleteID;
   readonly name: string;
   readonly programId: ProgramID;
+  /** When it was made. */
+  readonly sentAt: Date;
   readonly plan: SharedPlan;
 }
 
@@ -94,6 +96,7 @@ export async function openProgramLink(deps: Deps, code: string): Promise<Program
       id: athletes.id,
       name: athletes.displayName,
       programId: programLinks.programId,
+      sentAt: programLinks.createdAt,
     })
     .from(programLinks)
     .innerJoin(athletes, eq(athletes.id, programLinks.athleteId))

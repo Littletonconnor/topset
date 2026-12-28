@@ -295,6 +295,13 @@
       "when": 1798470775273,
       "tag": "0041_deep_cobalt_man",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798473309829,
+      "tag": "0042_wide_silk_fever",
+      "breakpoints": true
     }
   ]
 }

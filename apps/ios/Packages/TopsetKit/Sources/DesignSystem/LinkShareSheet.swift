@@ -1,18 +1,22 @@
 import LinkPresentation
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 /// A link on its way to someone, for `.sheet(item:)`.
 public struct SharedLink: Identifiable, Equatable {
     public let url: URL
     /// "Train Strength and Size with me".
     public let title: String
+    /// What Messages will show for it.
+    public let scene: LinkScene?
 
     public var id: URL { url }
 
-    public init(url: URL, title: String) {
+    public init(url: URL, title: String, scene: LinkScene? = nil) {
         self.url = url
         self.title = title
+        self.scene = scene
     }
 }
 
@@ -20,13 +24,20 @@ public struct SharedLink: Identifiable, Equatable {
 /// has loaded. For a link made by the tap itself; one that is there already is a `ShareLink`.
 public struct LinkShareSheet: View {
     private let link: SharedLink
+    private let onPicture: (Data?) -> Void
 
-    public init(_ link: SharedLink) { self.link = link }
+    /// - Parameter onPicture: takes the JPEG of the link's scene, drawn as the sheet comes up so the tap never waits
+    ///   for it; nil when it couldn't be drawn.
+    public init(_ link: SharedLink, onPicture: @escaping (Data?) -> Void) {
+        self.link = link
+        self.onPicture = onPicture
+    }
 
     public var body: some View {
         Activity(link: link)
             .presentationDetents([.medium, .large])
             .ignoresSafeArea()
+            .task(id: link.url) { if let scene = link.scene { onPicture(scene.jpeg()) } }
     }
 }
 
@@ -63,6 +74,17 @@ final class LinkItem: NSObject, UIActivityItemSource {
         metadata.originalURL = link.url
         metadata.url = link.url
         metadata.title = link.title
+        if let scene = link.scene { metadata.imageProvider = Self.provider(of: scene) }
         return metadata
+    }
+
+    /// The scene as a picture, drawn only when the sheet asks for it.
+    private static func provider(of scene: LinkScene) -> NSItemProvider {
+        let provider = NSItemProvider()
+        provider.registerDataRepresentation(forTypeIdentifier: UTType.jpeg.identifier, visibility: .all) { done in
+            Task { @MainActor in done(scene.jpeg(), nil) }
+            return nil
+        }
+        return provider
     }
 }

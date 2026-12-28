@@ -278,7 +278,7 @@
       "unit": "ms",
       "platform": "ios",
       "measuredBy": "the fastest of five reads on a context of their own with 30 workouts in the store, after one untimed read",
-      "reason": "It runs as Today refreshes while reminders are off, off the main actor, so it costs no frame. 50 ms in a Debug simulator build keeps the row on Today before the lifter has read past the workout.",
+      "reason": "It runs as Today refreshes while reminders are off, off the main actor, so it costs no frame. 50 ms in a Debug simulator build has your week ready on Today before the lifter has read past the workout.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Plan/ReminderNotesTests.swift"
     },
     {
@@ -288,7 +288,7 @@
       "unit": "ms",
       "platform": "ios",
       "measuredBy": "the fastest of twenty reads on a context of their own, with a year of workouts in the store and four weeks of the program done, after one untimed read",
-      "reason": "It runs after each workout and when Today opens on a new day, off the main actor, so it costs no frame. 50 ms in a Debug simulator build keeps the row on Today before the lifter has read past the workout.",
+      "reason": "It runs after each workout and when Today opens on a new day, off the main actor, so it costs no frame. 50 ms in a Debug simulator build has your week ready on Today before the lifter has read past the workout.",
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/MaxStepsTests.swift"
     },
     {

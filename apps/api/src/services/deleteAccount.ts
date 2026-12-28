@@ -26,6 +26,7 @@ import { programLinks, programPeople } from "../db/programPeople.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { proposals } from "../db/proposals.ts";
 import { ranWith } from "../db/ranWith.ts";
+import { linkPictures, workoutLinks } from "../db/sharedLinks.ts";
 import { sessionOverrides } from "../db/sessionOverrides.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import { gyms, settings } from "../db/settings.ts";
@@ -54,6 +55,8 @@ export const TRAINING_TABLES: readonly Owned[] = [
   sessionExercises,
   sessions,
   sessionOverrides,
+  linkPictures,
+  workoutLinks,
   programLinks,
   programPeople,
   programVersions,

@@ -418,6 +418,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/friends/{id}/photo`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)`.
     func getFriendPhoto(_ input: Operations.GetFriendPhoto.Input) async throws -> Operations.GetFriendPhoto.Output
+    /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/picture`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)`.
+    func putLinkPicture(_ input: Operations.PutLinkPicture.Input) async throws -> Operations.PutLinkPicture.Output
+    /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/workout`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)`.
+    func putWorkoutLink(_ input: Operations.PutWorkoutLink.Input) async throws -> Operations.PutWorkoutLink.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -1393,6 +1403,36 @@ extension APIProtocol {
         try await getFriendPhoto(Operations.GetFriendPhoto.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/picture`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)`.
+    package func putLinkPicture(
+        path: Operations.PutLinkPicture.Input.Path,
+        headers: Operations.PutLinkPicture.Input.Headers = .init(),
+        body: Operations.PutLinkPicture.Input.Body
+    ) async throws -> Operations.PutLinkPicture.Output {
+        try await putLinkPicture(Operations.PutLinkPicture.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/workout`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)`.
+    package func putWorkoutLink(
+        path: Operations.PutWorkoutLink.Input.Path,
+        headers: Operations.PutWorkoutLink.Input.Headers = .init(),
+        body: Operations.PutWorkoutLink.Input.Body
+    ) async throws -> Operations.PutWorkoutLink.Output {
+        try await putWorkoutLink(Operations.PutWorkoutLink.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
 }
@@ -23641,6 +23681,707 @@ package enum Operations {
             }
         }
     }
+    /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/picture`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)`.
+    package enum PutLinkPicture {
+        package static let id: Swift.String = "putLinkPicture"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                package init(code: Components.Schemas.FriendCode) {
+                    self.code = code
+                }
+            }
+            package var path: Operations.PutLinkPicture.Input.Path
+            /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutLinkPicture.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutLinkPicture.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutLinkPicture.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.PhotoSpec)
+            }
+            package var body: Operations.PutLinkPicture.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutLinkPicture.Input.Path,
+                headers: Operations.PutLinkPicture.Input.Headers = .init(),
+                body: Operations.PutLinkPicture.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutLinkPicture.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutLinkPicture.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a JPEG, too large, or a field is wrong.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutLinkPicture.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutLinkPicture.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutLinkPicture.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutLinkPicture.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutLinkPicture.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutLinkPicture.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such link of the lifter's.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PutLinkPicture.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PutLinkPicture.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/workout`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)`.
+    package enum PutWorkoutLink {
+        package static let id: Swift.String = "putWorkoutLink"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                package init(code: Components.Schemas.FriendCode) {
+                    self.code = code
+                }
+            }
+            package var path: Operations.PutWorkoutLink.Input.Path
+            /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutWorkoutLink.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutWorkoutLink.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutWorkoutLink.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.WorkoutLinkSpec)
+            }
+            package var body: Operations.PutWorkoutLink.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutWorkoutLink.Input.Path,
+                headers: Operations.PutWorkoutLink.Input.Headers = .init(),
+                body: Operations.PutWorkoutLink.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutWorkoutLink.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutWorkoutLink.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a JPEG, too large, or a field is wrong.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutWorkoutLink.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutWorkoutLink.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutWorkoutLink.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutWorkoutLink.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutWorkoutLink.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutWorkoutLink.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The lifter's profile isn't on the server yet.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PutWorkoutLink.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PutWorkoutLink.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Another link has this code.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.PutWorkoutLink.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.PutWorkoutLink.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }
 extension Components {
     /// Types generated from the `#/components/headers` section of the OpenAPI document.
@@ -43745,6 +44486,142 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "friend_ids"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine`.
+        package struct WorkoutLinkLine: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine/figure`.
+            package var figure: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine/best`.
+            package var best: Swift.Bool
+            /// Creates a new `WorkoutLinkLine`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - figure:
+            ///   - best:
+            package init(
+                name: Swift.String,
+                figure: Swift.String,
+                best: Swift.Bool
+            ) {
+                self.name = name
+                self.figure = figure
+                self.best = best
+            }
+            package enum CodingKeys: String, CodingKey {
+                case name
+                case figure
+                case best
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.figure = try container.decode(
+                    Swift.String.self,
+                    forKey: .figure
+                )
+                self.best = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .best
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "name",
+                    "figure",
+                    "best"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec`.
+        package struct WorkoutLinkSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/session_id`.
+            package var sessionId: Components.Schemas.SessionID
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case workout = "workout"
+                case best = "best"
+            }
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/kind`.
+            package var kind: Components.Schemas.WorkoutLinkSpec.KindPayload
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/detail`.
+            package var detail: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/lines`.
+            package var lines: [Components.Schemas.WorkoutLinkLine]
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/jpeg_base64`.
+            package var jpegBase64: OpenAPIRuntime.Base64EncodedData
+            /// Creates a new `WorkoutLinkSpec`.
+            ///
+            /// - Parameters:
+            ///   - sessionId:
+            ///   - kind:
+            ///   - name:
+            ///   - detail:
+            ///   - lines:
+            ///   - jpegBase64:
+            package init(
+                sessionId: Components.Schemas.SessionID,
+                kind: Components.Schemas.WorkoutLinkSpec.KindPayload,
+                name: Swift.String,
+                detail: Swift.String? = nil,
+                lines: [Components.Schemas.WorkoutLinkLine],
+                jpegBase64: OpenAPIRuntime.Base64EncodedData
+            ) {
+                self.sessionId = sessionId
+                self.kind = kind
+                self.name = name
+                self.detail = detail
+                self.lines = lines
+                self.jpegBase64 = jpegBase64
+            }
+            package enum CodingKeys: String, CodingKey {
+                case sessionId = "session_id"
+                case kind
+                case name
+                case detail
+                case lines
+                case jpegBase64 = "jpeg_base64"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.sessionId = try container.decode(
+                    Components.Schemas.SessionID.self,
+                    forKey: .sessionId
+                )
+                self.kind = try container.decode(
+                    Components.Schemas.WorkoutLinkSpec.KindPayload.self,
+                    forKey: .kind
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.detail = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .detail
+                )
+                self.lines = try container.decode(
+                    [Components.Schemas.WorkoutLinkLine].self,
+                    forKey: .lines
+                )
+                self.jpegBase64 = try container.decode(
+                    OpenAPIRuntime.Base64EncodedData.self,
+                    forKey: .jpegBase64
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "session_id",
+                    "kind",
+                    "name",
+                    "detail",
+                    "lines",
+                    "jpeg_base64"
                 ])
             }
         }

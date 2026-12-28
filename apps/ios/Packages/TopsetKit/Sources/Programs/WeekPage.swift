@@ -15,6 +15,8 @@ public struct WeekPage: View {
     let onClose: () -> Void
     /// Opens Connect your AI, once this has closed.
     let onConnect: () -> Void
+    /// Opens the weight goal's page.
+    let onWeight: () -> Void
 
     @Environment(\.modelContext) var context
     @Environment(\.systemPermissions) var permissions
@@ -37,6 +39,10 @@ public struct WeekPage: View {
     @State var isTaking = false
     /// What stood in the way of the fix.
     @State var fixTrouble: FixTrouble?
+    /// The page behind the week's question, open over this one.
+    @State var look: ChangeLook?
+    /// Kept until that page has gone, to see what was done there.
+    @State var looked: ChangeLook?
     /// The last change made here, with the change-log line that undoes it.
     @State var done: Done?
     /// What's next in the program's last week: running it again, less the changes switched off, or another.
@@ -47,6 +53,15 @@ public struct WeekPage: View {
     struct Done {
         var text: String
         var entry: ChangeEntry?
+        /// The week's question it said yes to, which Undo asks again.
+        var taken: WeekChange.Taken?
+    }
+
+    /// The page behind the week's question, and the program's version as it opened.
+    struct ChangeLook: Identifiable {
+        let change: WeekChange
+        let version: Int?
+        var id: WeekChange { change }
     }
 
     enum FixTrouble {
@@ -55,12 +70,13 @@ public struct WeekPage: View {
 
     public init(
         review: WeeklyCheckIn, onNew: @escaping (ProgramStart) -> Void, onClose: @escaping () -> Void,
-        onConnect: @escaping () -> Void
+        onConnect: @escaping () -> Void, onWeight: @escaping () -> Void
     ) {
         _review = State(initialValue: review)
         self.onNew = onNew
         self.onClose = onClose
         self.onConnect = onConnect
+        self.onWeight = onWeight
     }
 
     /// The week's program; nil with none.
@@ -76,6 +92,7 @@ public struct WeekPage: View {
                     scene
                     if let next = review.nextBlock {
                         if !review.results.isEmpty { TitledSection(resultsTitle) { ProgramResults(review.results) } }
+                        newMaxes
                         TitledSection("What’s next?") {
                             WhatsNextChoice(next: next, keepsGoing: $keepsGoing, off: $off)
                         }
@@ -116,6 +133,7 @@ public struct WeekPage: View {
                 coaching = nil
             }
         }
+        .sheet(item: $look, onDismiss: { if let looked { closed(looked) } }) { page(for: $0) }
         .onAppear {
             let book = ProgramBook(context: context)
             if let next = review.nextBlock { off = book.answer(to: next) ?? [] }
