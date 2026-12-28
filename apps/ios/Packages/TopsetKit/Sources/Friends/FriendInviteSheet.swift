@@ -146,6 +146,9 @@ public struct FriendInviteSheet: View {
         .accessibilityElement(children: .combine)
     }
 
+}
+
+extension FriendInviteSheet {
     private func look() async {
         lookup = nil
         let watch = Stopwatch()

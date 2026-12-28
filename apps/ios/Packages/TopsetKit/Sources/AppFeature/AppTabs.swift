@@ -190,13 +190,6 @@ struct AppTabs: View {
         .diagnosticsTrail(tab: selection, sheet: sheet, cover: cover)
     }
 
-    /// What covers the tabs, for the trail.
-    private var cover: TrailCover? {
-        if workout != nil { return .workout }
-        if runShown { return .run }
-        return practice == nil ? nil : .practice
-    }
-
     private var addFriendsLink: AddFriendsLink {
         AddFriendsLink { AnyView(AddFriendsSheet(sync: sync) { sheet = .signIn }) }
     }

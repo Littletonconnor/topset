@@ -4,6 +4,21 @@ import Foundation
 /// one over its budget also says `slow`, so one search finds every slow moment
 /// whatever it was. The first of each kind in a launch is raised as a warning.
 extension Diagnostics {
+    /// The screen stood still: nothing moved and no tap was heard.
+    public struct Freeze: Sendable {
+        /// A name from the code, such as a tab's; never what is on the screen.
+        let screen: String
+        let ms: Double
+        /// True when the SDK already reports this one, with the code that was running.
+        let hasOwnReport: Bool
+
+        public init(on screen: String, ms: Double, hasOwnReport: Bool = false) {
+            self.screen = screen
+            self.ms = ms
+            self.hasOwnReport = hasOwnReport
+        }
+    }
+
     /// Notes something the lifter waited for and how long it took, and raises
     /// it once per launch when it ran past its budget, so a slow
     /// phone shows up without anyone saying so. A wait timed in steps says which took longest.
@@ -26,23 +41,20 @@ extension Diagnostics {
     /// Notes that `screen` stood still, and raises it once per launch for each
     /// screen unless something else already reported the same moment: the SDK,
     /// or a timed wait that was being drawn.
-    /// - Parameters:
-    ///   - screen: a name from the code, such as a tab's; never what is on the screen.
-    ///   - settle: how long a timed wait has to say it was the cause.
+    /// - Parameter settle: how long a timed wait has to say it was the cause.
     public static func froze(
-        on screen: String, ms: Double, hasOwnReport: Bool, settle: Duration = .seconds(1),
-        _ attributes: [String: Value] = [:]
+        _ freeze: Freeze, settle: Duration = .seconds(1), _ attributes: [String: Value] = [:]
     ) async {
-        let began = ContinuousClock.now - .milliseconds(ms)
+        let began = ContinuousClock.now - .milliseconds(freeze.ms)
         var measured = attributes
-        measured["screen"] = .name(screen)
-        measured["ms"] = .double(ms)
+        measured["screen"] = .name(freeze.screen)
+        measured["ms"] = .double(freeze.ms)
         measured["slow"] = true
         note("screen froze", area: "navigation", measured)
-        guard !hasOwnReport else { return }
+        guard !freeze.hasOwnReport else { return }
         // Cut short, it still raises: a freeze told twice beats one never told.
         try? await Task.sleep(for: settle)
         guard !wasSlow(since: began) else { return }
-        raise(Issue(area: screen, kind: "Slow: screen froze", code: nil, isWarning: true), ms: ms)
+        raise(Issue(area: freeze.screen, kind: "Slow: screen froze", code: nil, isWarning: true), ms: freeze.ms)
     }
 }

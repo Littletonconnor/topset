@@ -84,7 +84,7 @@ final class SlowWatch {
         // From here on the SDK reports it itself, with the code that was running.
         let hasOwnReport = ms >= CrashReporting.hangSeconds * 1000
         Task {
-            await Diagnostics.froze(on: screen, ms: ms, hasOwnReport: hasOwnReport, PhoneStrain.now)
+            await Diagnostics.froze(.init(on: screen, ms: ms, hasOwnReport: hasOwnReport), PhoneStrain.now)
         }
     }
 }

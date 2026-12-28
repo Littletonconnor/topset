@@ -195,6 +195,9 @@ public enum Diagnostics {
         state.withLock { $0.sink }?.note(note)
     }
 
+}
+
+extension Diagnostics {
     /// The note an expected failure leaves, or nil for work stopped on purpose.
     static func expectedNote(for error: any Error, area: String) -> Note? {
         if error is CancellationError { return nil }

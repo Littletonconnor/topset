@@ -46,7 +46,7 @@ extension DiagnosticsTests {
         defer { Diagnostics.install(nil) }
 
         for (screen, ms) in [("freeze-a", 300.0), ("freeze-a", 400), ("freeze-b", 500)] {
-            await Diagnostics.froze(on: screen, ms: ms, hasOwnReport: false, settle: .zero)
+            await Diagnostics.froze(.init(on: screen, ms: ms), settle: .zero)
         }
 
         let issues = received.issues.withLock { $0.filter { $0.area.hasPrefix("freeze-") } }
@@ -65,9 +65,9 @@ extension DiagnosticsTests {
         let received = Received.installed()
         defer { Diagnostics.install(nil) }
 
-        await Diagnostics.froze(on: "told-by-sdk", ms: 1200, hasOwnReport: true, settle: .zero)
+        await Diagnostics.froze(.init(on: "told-by-sdk", ms: 1200, hasOwnReport: true), settle: .zero)
         Diagnostics.timing("wait timed", area: "told-test", Wait(ms: 300, budget: 250))
-        await Diagnostics.froze(on: "told-by-wait", ms: 300, hasOwnReport: false, settle: .zero)
+        await Diagnostics.froze(.init(on: "told-by-wait", ms: 300), settle: .zero)
 
         #expect(received.issues.withLock { $0.filter { $0.area.hasPrefix("told-by") } }.isEmpty)
         #expect(received.notes.withLock { $0.filter { $0.message == "screen froze" } }.count == 2)

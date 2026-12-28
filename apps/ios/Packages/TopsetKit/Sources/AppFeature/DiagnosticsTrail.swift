@@ -94,6 +94,15 @@ struct DiagnosticsTrail: ViewModifier {
     }
 }
 
+extension AppTabs {
+    /// What covers the tabs, for the trail.
+    var cover: TrailCover? {
+        if workout != nil { return .workout }
+        if runShown { return .run }
+        return practice == nil ? nil : .practice
+    }
+}
+
 extension AppSheet {
     /// The sheet's name without its ids, for the crash-report trail.
     var trailName: String {
