@@ -218,6 +218,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/suppressions/{id}`.
     /// - Remark: Generated from `#/paths//v1/suppressions/{id}/delete(deleteSuppression)`.
     func deleteSuppression(_ input: Operations.DeleteSuppression.Input) async throws -> Operations.DeleteSuppression.Output
+    /// Sessions saved or deleted since a marker, whatever their date.
+    ///
+    /// - Remark: HTTP `GET /v1/sessions/changes`.
+    /// - Remark: Generated from `#/paths//v1/sessions/changes/get(listSessionChanges)`.
+    func listSessionChanges(_ input: Operations.ListSessionChanges.Input) async throws -> Operations.ListSessionChanges.Output
     /// What the app keeps for the lifter, changed since a time or all of it.
     ///
     /// - Remark: HTTP `GET /v1/kept`.
@@ -927,6 +932,19 @@ extension APIProtocol {
     ) async throws -> Operations.DeleteSuppression.Output {
         try await deleteSuppression(Operations.DeleteSuppression.Input(
             path: path,
+            headers: headers
+        ))
+    }
+    /// Sessions saved or deleted since a marker, whatever their date.
+    ///
+    /// - Remark: HTTP `GET /v1/sessions/changes`.
+    /// - Remark: Generated from `#/paths//v1/sessions/changes/get(listSessionChanges)`.
+    package func listSessionChanges(
+        query: Operations.ListSessionChanges.Input.Query = .init(),
+        headers: Operations.ListSessionChanges.Input.Headers = .init()
+    ) async throws -> Operations.ListSessionChanges.Output {
+        try await listSessionChanges(Operations.ListSessionChanges.Input(
+            query: query,
             headers: headers
         ))
     }
@@ -13018,6 +13036,236 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Sessions saved or deleted since a marker, whatever their date.
+    ///
+    /// - Remark: HTTP `GET /v1/sessions/changes`.
+    /// - Remark: Generated from `#/paths//v1/sessions/changes/get(listSessionChanges)`.
+    package enum ListSessionChanges {
+        package static let id: Swift.String = "listSessionChanges"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/query/since`.
+                package var since: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - since:
+                package init(since: Swift.String? = nil) {
+                    self.since = since
+                }
+            }
+            package var query: Operations.ListSessionChanges.Input.Query
+            /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSessionChanges.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSessionChanges.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListSessionChanges.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            package init(
+                query: Operations.ListSessionChanges.Input.Query = .init(),
+                headers: Operations.ListSessionChanges.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.SessionChanges)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.SessionChanges {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListSessionChanges.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListSessionChanges.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The changes, oldest first, and the marker for the next read.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sessions/changes/get(listSessionChanges)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListSessionChanges.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListSessionChanges.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListSessionChanges.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListSessionChanges.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a marker this server gave out.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sessions/changes/get(listSessionChanges)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.ListSessionChanges.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.ListSessionChanges.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/sessions/changes/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListSessionChanges.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListSessionChanges.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/sessions/changes/get(listSessionChanges)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListSessionChanges.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListSessionChanges.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
                             response: self
                         )
                     }
@@ -35959,21 +36207,27 @@ extension Components {
             package var sessions: [Components.Schemas.Session]
             /// - Remark: Generated from `#/components/schemas/SessionList/earlier`.
             package var earlier: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/SessionList/marker`.
+            package var marker: Swift.String
             /// Creates a new `SessionList`.
             ///
             /// - Parameters:
             ///   - sessions:
             ///   - earlier:
+            ///   - marker:
             package init(
                 sessions: [Components.Schemas.Session],
-                earlier: Swift.String? = nil
+                earlier: Swift.String? = nil,
+                marker: Swift.String
             ) {
                 self.sessions = sessions
                 self.earlier = earlier
+                self.marker = marker
             }
             package enum CodingKeys: String, CodingKey {
                 case sessions
                 case earlier
+                case marker
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -35985,9 +36239,74 @@ extension Components {
                     Swift.String.self,
                     forKey: .earlier
                 )
+                self.marker = try container.decode(
+                    Swift.String.self,
+                    forKey: .marker
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "sessions",
-                    "earlier"
+                    "earlier",
+                    "marker"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/SessionChanges`.
+        package struct SessionChanges: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/SessionChanges/sessions`.
+            package var sessions: [Components.Schemas.Session]
+            /// - Remark: Generated from `#/components/schemas/SessionChanges/deleted`.
+            package var deleted: [Components.Schemas.SessionID]
+            /// - Remark: Generated from `#/components/schemas/SessionChanges/marker`.
+            package var marker: Swift.String
+            /// - Remark: Generated from `#/components/schemas/SessionChanges/more`.
+            package var more: Swift.Bool
+            /// Creates a new `SessionChanges`.
+            ///
+            /// - Parameters:
+            ///   - sessions:
+            ///   - deleted:
+            ///   - marker:
+            ///   - more:
+            package init(
+                sessions: [Components.Schemas.Session],
+                deleted: [Components.Schemas.SessionID],
+                marker: Swift.String,
+                more: Swift.Bool
+            ) {
+                self.sessions = sessions
+                self.deleted = deleted
+                self.marker = marker
+                self.more = more
+            }
+            package enum CodingKeys: String, CodingKey {
+                case sessions
+                case deleted
+                case marker
+                case more
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.sessions = try container.decode(
+                    [Components.Schemas.Session].self,
+                    forKey: .sessions
+                )
+                self.deleted = try container.decode(
+                    [Components.Schemas.SessionID].self,
+                    forKey: .deleted
+                )
+                self.marker = try container.decode(
+                    Swift.String.self,
+                    forKey: .marker
+                )
+                self.more = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .more
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "sessions",
+                    "deleted",
+                    "marker",
+                    "more"
                 ])
             }
         }
