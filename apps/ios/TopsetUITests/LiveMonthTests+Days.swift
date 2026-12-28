@@ -7,7 +7,7 @@ extension LiveMonthTests {
     @MainActor func signUp(_ phone: MonthPhone) -> Bool {
         phone.keep("welcome")
         phone.tap("Continue with email")
-        phone.app.typeText("sam@example.com")
+        phone.enter("sam@example.com")
         // iOS teaches sliding over the letters the first time its keyboard shows.
         phone.tap("Send code")
         // A busy Mac's first request can take longer than the app waits; a person tries again.
@@ -16,7 +16,7 @@ extension LiveMonthTests {
         }
         guard phone.waitFor("Enter the 6-digit code", within: 1) else { return false }
         Launch.settle(1.5)
-        phone.app.typeText("123456")
+        phone.enter("123456")
         guard phone.waitFor("Find my program") else { return false }
         phone.keep("signed-up")
         phone.tap("Find my program")

@@ -91,6 +91,27 @@ extension MonthPhone {
         app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y)).tap()
     }
 
+    /// Types once a field is ready for it. A busy Mac can take seconds to put the cursor in one; a person taps it.
+    func enter(_ text: String) {
+        if !waitForCursor(8) {
+            app.textFields.firstMatch.tap()
+            guard waitForCursor(8) else {
+                return problem("no field took the cursor to type “\(text)”", keeping: "no-cursor")
+            }
+        }
+        app.typeText(text)
+    }
+
+    private func waitForCursor(_ seconds: Double) -> Bool {
+        let focused = app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true"))
+        let end = Date().addingTimeInterval(seconds)
+        repeat {
+            if focused.firstMatch.exists || app.keyboards.firstMatch.exists { return true }
+            Launch.settle(0.4)
+        } while Date() < end
+        return false
+    }
+
     func scrollDown() {
         app.swipeUp(velocity: .slow)
         Launch.settle(0.8)
