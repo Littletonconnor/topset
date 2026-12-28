@@ -27,6 +27,8 @@ public final class Gym {
     var equipmentRaw: [String] = []
     /// `own_equipment`
     public var ownEquipment: [String] = []
+    /// `removed_exercises`
+    public var removedExercises: [String] = []
 
     // On the phone only.
     public var athlete: Athlete? = nil

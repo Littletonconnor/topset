@@ -31,10 +31,13 @@ public struct GymRecord: Codable, Hashable, Sendable, Identifiable {
     public var equipment: [String]
     /// Equipment in the lifter's own words. Nil from a server before it was kept.
     public var ownEquipment: [String]?
+    /// Exercises the lifter took out, by id. Nil from a server before they were kept.
+    public var removedExercises: [String]?
 
     public init(
         id: GymID, name: String, isDefault: Bool, barLb: Double, platesLb: [Double], dumbbells: Dumbbells,
-        machineStepLb: Double, equipment: [String], ownEquipment: [String]? = nil
+        machineStepLb: Double, equipment: [String], ownEquipment: [String]? = nil,
+        removedExercises: [String]? = nil
     ) {
         self.id = id
         self.name = name
@@ -45,6 +48,7 @@ public struct GymRecord: Codable, Hashable, Sendable, Identifiable {
         self.machineStepLb = machineStepLb
         self.equipment = equipment
         self.ownEquipment = ownEquipment
+        self.removedExercises = removedExercises
     }
 
     enum CodingKeys: String, CodingKey {
@@ -54,6 +58,7 @@ public struct GymRecord: Codable, Hashable, Sendable, Identifiable {
         case platesLb = "plates_lb"
         case machineStepLb = "machine_step_lb"
         case ownEquipment = "own_equipment"
+        case removedExercises = "removed_exercises"
     }
 }
 

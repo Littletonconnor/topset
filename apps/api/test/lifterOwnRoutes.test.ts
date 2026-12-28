@@ -4,7 +4,7 @@
 import { randomUUID } from "node:crypto";
 import type { GymSpec } from "@topset/schema/athlete.ts";
 import { Gym } from "@topset/schema/athlete.ts";
-import { GymID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
+import { ExerciseID, GymID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { z } from "zod";
@@ -109,4 +109,14 @@ it("a gym keeps the lifter's own equipment when an old phone leaves it out, and 
   const { gyms } = z.object({ gyms: z.array(Gym) }).parse(await (await call("GET", "/v1/gyms")).json());
   expect(gyms[0]).toMatchObject({ name: "Barn", own_equipment: ["Tractor pull rig"] });
   expect((await getSetup(database.deps, userCaller(athlete.id))).gym.own_equipment).toEqual(["Tractor pull rig"]);
+});
+
+it("a gym keeps the exercises the lifter took out when an old phone leaves them out", async () => {
+  const spec = barn();
+  const removed = [ExerciseID.parse("smith-machine-squat")];
+  expect((await call("PUT", `/v1/gyms/${spec.id}`, { ...spec, removed_exercises: removed })).status).toBe(204);
+  expect((await call("PUT", `/v1/gyms/${spec.id}`, spec)).status).toBe(204);
+  const { gyms } = z.object({ gyms: z.array(Gym) }).parse(await (await call("GET", "/v1/gyms")).json());
+  expect(gyms[0]).toMatchObject({ removed_exercises: removed });
+  expect((await getSetup(database.deps, userCaller(athlete.id))).gym.removed_exercises).toEqual(removed);
 });

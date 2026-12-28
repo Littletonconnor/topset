@@ -96,13 +96,26 @@ function kitRow(input: FitInput): FitRow | null {
   if (input.gym === null) {
     return null;
   }
-  const short = input.days.flatMap((day) => day.exercises.filter((item) => item.missing_equipment.length > 0));
-  const first = short[0];
+  const short = input.days.flatMap((day) =>
+    day.exercises.filter((item) => item.removed === true || item.missing_equipment.length > 0),
+  );
+  // A lift the lifter took out says more than one that only lacks a machine, so it is named first.
+  const removed = short.filter((item) => item.removed === true);
+  const first = removed[0] ?? short[0];
   if (first === undefined) {
     return ok("kit", "Equipment", `All in ${input.gym.name}`);
   }
+  const lacking = short.length - Math.max(1, removed.length);
+  const more = lacking > 0 ? ` ${lacking} more ${lacking === 1 ? "needs" : "need"} what ${input.gym.name} lacks.` : "";
+  if (removed.length > 0) {
+    const others = removed.length - 1;
+    const out = others > 0 ? ` ${others} more ${others === 1 ? "isn't" : "aren't"} either.` : "";
+    return fix("kit", "Equipment", {
+      detail: `${first.name} isn't in ${input.gym.name}.${out}${more}`,
+      fix: `Swap ${first.name}`,
+    });
+  }
   const needs = first.missing_equipment.map((item) => item.replaceAll("_", " ")).join(", ");
-  const more = short.length > 1 ? ` ${short.length - 1} more need what ${input.gym.name} lacks.` : "";
   return fix("kit", "Equipment", { detail: `${first.name} needs ${needs}.${more}`, fix: `Swap ${first.name}` });
 }
 

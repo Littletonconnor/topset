@@ -16,6 +16,8 @@ extension ReadyProgram {
         public var gymName: String?
         /// The equipment ids the gym has, as `Gym.kit` lists them.
         public var kit: Set<String>
+        /// Lifts the lifter took out of their gym.
+        public var removed: Set<String>
         /// Movement patterns the lifter's limits rule out: "vertical_push" for a sore shoulder.
         public var avoid: Set<String>
         /// Up to two muscles to bring up, when the lifter asks for them.
@@ -25,30 +27,32 @@ extension ReadyProgram {
 
         public init(
             experience: Experience, weekdays: [Weekday], sessionMinutes: Int? = nil, gymName: String? = nil,
-            kit: Set<String> = Gym.commercialKit, avoid: Set<String> = []
+            kit: Set<String> = Gym.commercialKit, removed: Set<String> = [], avoid: Set<String> = []
         ) {
             self.experience = experience
             self.weekdays = weekdays.sorted()
             self.sessionMinutes = sessionMinutes
             self.gymName = gymName
             self.kit = kit
+            self.removed = removed
             self.avoid = avoid
         }
 
         /// The lifter's own answers from setup and Settings, and a full gym when they set none up.
         public init(athlete: Athlete?) {
             let gym = athlete?.defaultGym
+            let lifts = GymLifts(gym)
             self.init(
                 experience: athlete?.experience ?? .intermediate, weekdays: athlete?.trainingDays ?? [],
                 sessionMinutes: athlete?.sessionMinutes, gymName: gym?.name,
-                kit: gym?.kit ?? Gym.commercialKit,
+                kit: lifts.kit, removed: lifts.removed,
                 avoid: Set(Swaps.avoidedPatterns((athlete?.limits ?? []).map { ($0.area, $0.note) })))
             age = athlete?.birthYear.map { Calendar.current.component(.year, from: .now) - $0 }
         }
 
-        /// The gym can load it and no limit rules it out.
+        /// It is in the gym and no limit rules it out.
         func canDo(_ id: String) -> Bool {
-            guard let exercise = Catalog.exercise(id) else { return false }
+            guard !removed.contains(id), let exercise = Catalog.exercise(id) else { return false }
             return GymGear.missing(exercise.equipment, owned: kit).isEmpty
                 && !(exercise.movementPattern.map(avoid.contains) ?? false)
         }

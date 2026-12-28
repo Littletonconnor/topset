@@ -417,6 +417,12 @@
                   "type": "string"
                 },
                 "description": "Equipment the lifter added in their own words. No catalog exercise names it; add_exercise can."
+              },
+              "removed_exercises": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "How many exercises the lifter took out of their gym. search_exercises leaves them out; don't suggest one."
               }
             },
             "required": [
@@ -426,7 +432,8 @@
               "dumbbells",
               "machine_step_lb",
               "equipment",
-              "own_equipment"
+              "own_equipment",
+              "removed_exercises"
             ],
             "additionalProperties": false
           },
@@ -4436,7 +4443,7 @@
     {
       "name": "search_exercises",
       "title": "Search exercises",
-      "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load; or looks up every lift of a program at once with names. Its ids are the ones the program and log tools take.",
+      "description": "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to the exercises the lifter keeps in their gym; or looks up every lift of a program at once with names. Its ids are the ones the program and log tools take.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -4698,7 +4705,7 @@
           },
           "available_only": {
             "default": true,
-            "description": "Only exercises the lifter's default gym has the equipment for.",
+            "description": "Only exercises in the lifter's gym: it has the equipment and they haven't taken the exercise out.",
             "type": "boolean"
           },
           "limit": {

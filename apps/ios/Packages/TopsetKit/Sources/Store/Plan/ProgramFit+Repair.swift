@@ -105,7 +105,7 @@ extension ProgramFit {
         let items = plan.days[day].prescriptions.filter { Catalog.exercise($0.exerciseID) != nil }
         guard items.indices.contains(exercise) else { return nil }
         let fit = SwapFit(
-            equipment: context.gymName == nil ? nil : Array(context.kit),
+            equipment: context.gymName == nil ? nil : Array(context.kit), removed: context.removed,
             avoidPatterns: Swaps.avoidedPatterns(context.lifter.constraints.map { ($0.area, $0.note) }),
             logged: context.logged)
         let taken = Set(items.map(\.exerciseID))

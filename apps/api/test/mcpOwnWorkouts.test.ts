@@ -2,6 +2,8 @@
 // gym's list or the catalog refuses them.
 import * as program from "@topset/schema/mcp/writeProgram.ts";
 import type { Equipment } from "@topset/schema/equipment.ts";
+import { ExerciseID } from "@topset/schema/ids.ts";
+import { SearchExercisesOutput } from "@topset/schema/mcp/searchExercises.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { gyms } from "../src/db/settings.ts";
@@ -94,5 +96,34 @@ describe("the lifter's own workouts", () => {
       program.ProposeProgramOutput,
     );
     expect(sent.status).toBe("pending");
+  });
+});
+
+describe("lifts taken out of the gym", () => {
+  it("are warned about in a program, and left out of a search", async () => {
+    await setKit(FIRST_SCREEN);
+    const removed = [ExerciseID.parse("back-squat")];
+    await database.deps.db.update(gyms).set({ removedExercises: removed }).where(eq(gyms.athleteId, athleteId));
+    const mcp = await client();
+    const out = okOf(
+      await mcp.call("validate_program", { program: withLifts(["back-squat", "front-squat"]) }),
+      program.ValidateProgramOutput,
+    );
+    expect(out.valid).toBe(true);
+    expect(out.warnings).toContainEqual({
+      code: "removed_exercise",
+      path: "days[0].prescriptions[0]",
+      message: "Back Squat isn't in your gym; you took it out.",
+    });
+    expect(out.fit.rows).toContainEqual(expect.objectContaining({ check: "kit", fix: "Swap Back Squat" }));
+
+    const search = async (input: object) =>
+      okOf(await mcp.call("search_exercises", { query: "back squat", ...input }), SearchExercisesOutput);
+    const found = await search({});
+    expect(found.results.map((row) => row.id)).not.toContain("back-squat");
+    expect(found.caveats.join(" ")).toContain("out of their gym");
+    const all = await search({ available_only: false });
+    expect(all.results.map((row) => row.id)).toContain("back-squat");
+    await database.deps.db.update(gyms).set({ removedExercises: [] }).where(eq(gyms.athleteId, athleteId));
   });
 });

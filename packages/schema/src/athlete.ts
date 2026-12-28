@@ -121,6 +121,8 @@ export const Gym = z.object({
   equipment: z.array(Equipment),
   /** Equipment the full list doesn't have, in the lifter's own words. AIs read it with the lifter. */
   own_equipment: z.array(z.string().min(1).max(60)).max(50).optional(),
+  /** Exercises the lifter took out. Search, swaps and new programs leave them out; past workouts keep them. */
+  removed_exercises: z.array(ExerciseID).max(3000).optional(),
 });
 
 /** The server owns these on every row; a phone's upload leaves them out. */

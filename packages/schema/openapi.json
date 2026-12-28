@@ -7119,6 +7119,13 @@
               "minLength": 1,
               "maxLength": 60
             }
+          },
+          "removed_exercises": {
+            "maxItems": 3000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseID"
+            }
           }
         },
         "required": [
@@ -7574,6 +7581,13 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 60
+            }
+          },
+          "removed_exercises": {
+            "maxItems": 3000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExerciseID"
             }
           }
         },

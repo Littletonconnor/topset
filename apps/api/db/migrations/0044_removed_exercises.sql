@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."gyms" ADD COLUMN "removed_exercises" jsonb DEFAULT '[]'::jsonb NOT NULL;

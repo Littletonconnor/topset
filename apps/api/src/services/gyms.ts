@@ -18,8 +18,9 @@ function columns(spec: GymSpec) {
     dumbbells: spec.dumbbells,
     machineStepLb: spec.machine_step_lb,
     equipment: spec.equipment,
-    // A phone from before own equipment leaves it out, and what is saved stays.
+    // A phone from before one of these leaves it out, and what is saved stays.
     ...(spec.own_equipment === undefined ? {} : { ownEquipment: spec.own_equipment }),
+    ...(spec.removed_exercises === undefined ? {} : { removedExercises: spec.removed_exercises }),
   };
 }
 
@@ -35,6 +36,7 @@ function toGym(row: Row): Gym {
     machine_step_lb: row.machineStepLb,
     equipment: row.equipment,
     own_equipment: row.ownEquipment,
+    removed_exercises: row.removedExercises,
   };
 }
 

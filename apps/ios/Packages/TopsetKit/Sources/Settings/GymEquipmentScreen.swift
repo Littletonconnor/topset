@@ -4,7 +4,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// A gym › Equipment: everything a gym can have, in groups, each a tap to
+/// My gym › Equipment: everything a gym can have, in groups, each a tap to
 /// tick, with a search, and the lifter's own additions first. Programs, swaps
 /// and every connected AI go by what is ticked here.
 struct GymEquipmentScreen: View {
@@ -30,8 +30,8 @@ struct GymEquipmentScreen: View {
                 SceneSection(
                     SceneCard(
                         "sled-push",
-                        title: Text("\(EquipmentList.owned(in: kit)) of \(EquipmentList.count) at \(gym.name)"),
-                        detail: Text("Your lifts and swaps use what you tick")))
+                        title: Text("\(EquipmentList.owned(in: kit)) of \(EquipmentList.count) "),
+                        detail: Text("Clear one and its exercises go too.")))
             }
             if query.isEmpty || found.isEmpty { ownSection }
             ForEach(found) { group in

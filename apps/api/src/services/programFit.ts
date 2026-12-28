@@ -20,17 +20,21 @@ import type { ProgramStats } from "./programStats.ts";
 export interface FitContext {
   readonly athlete: Pick<Athlete, "schedule" | "constraints" | "experience">;
   /** The default gym, or null when the lifter hasn't set one up. */
-  readonly gym: { readonly name: string; readonly equipment: readonly Equipment[] } | null;
+  readonly gym: {
+    readonly name: string;
+    readonly equipment: readonly Equipment[];
+    readonly removed: ReadonlySet<ExerciseID>;
+  } | null;
   /** Lifts in the program the lifter has never logged; 0 when unknown. */
   readonly newLifts: number;
 }
 
-function fitExercise(id: string, sets: number, equipment: readonly Equipment[] | null): FitExercise | null {
+function fitExercise(id: ExerciseID, sets: number, gym: FitContext["gym"]): FitExercise | null {
   const row = exerciseById(id);
   if (row === undefined) {
     return null;
   }
-  const missing = equipment === null ? [] : missingGear(row.equipment, new Set(equipment));
+  const missing = gym === null ? [] : missingGear(row.equipment, new Set(gym.equipment));
   return {
     id,
     name: row.name,
@@ -39,6 +43,7 @@ function fitExercise(id: string, sets: number, equipment: readonly Equipment[] |
     primary_muscles: row.primary_muscles,
     secondary_muscles: row.secondary_muscles,
     missing_equipment: missing,
+    removed: gym?.removed.has(id) ?? false,
   };
 }
 
@@ -48,12 +53,11 @@ export function fitOf(
   week: { readonly days: readonly ProgramDay[]; readonly stats: ProgramStats },
   context: FitContext,
 ): z.infer<typeof ProgramFit> {
-  const equipment = context.gym?.equipment ?? null;
   const days = week.days.map((day, i) => ({
     name: day.name,
     weekday: day.weekday,
     minutes: week.stats.minutes[i]?.min ?? 0,
-    exercises: day.prescriptions.flatMap((item) => fitExercise(item.exercise_id, item.sets, equipment) ?? []),
+    exercises: day.prescriptions.flatMap((item) => fitExercise(item.exercise_id, item.sets, context.gym) ?? []),
   }));
   const fit = programFit({
     weeks: spec.weeks,

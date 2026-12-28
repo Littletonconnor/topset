@@ -39,6 +39,13 @@ export const GetAthleteOutput = z.object({
     own_equipment: z
       .array(z.string())
       .describe("Equipment the lifter added in their own words. No catalog exercise names it; add_exercise can."),
+    removed_exercises: z
+      .number()
+      .int()
+      .min(0)
+      .describe(
+        "How many exercises the lifter took out of their gym. search_exercises leaves them out; don't suggest one.",
+      ),
   }),
   training_settings: z.object({
     progression: z.enum(["double", "fixed", "ai"]),

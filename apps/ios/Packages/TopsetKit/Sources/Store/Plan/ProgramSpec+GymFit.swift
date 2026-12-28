@@ -12,7 +12,7 @@ extension ProgramSpec {
     /// The lifts this lifter's gym can't load or their limits rule out, each with the closest one that works.
     /// A lift with nothing close stays, for the lifter to decide.
     public func swaps(toFit input: ReadyProgram.Input) -> [FitSwap] {
-        let fit = SwapFit(equipment: Array(input.kit), avoidPatterns: Array(input.avoid))
+        let fit = SwapFit(equipment: Array(input.kit), removed: input.removed, avoidPatterns: Array(input.avoid))
         return days.flatMap { day -> [FitSwap] in
             var day = day
             return day.prescriptions.indices.compactMap { index -> FitSwap? in

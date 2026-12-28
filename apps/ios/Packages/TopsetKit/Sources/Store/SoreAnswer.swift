@@ -20,7 +20,8 @@ public struct SoreAnswer: Hashable, Sendable {
         isAgain = SoreLift.find(exerciseID, defaults: defaults) != nil
         let fit = SwapFit.lifter(in: context)
         easier = EasierLift.lift(for: spot, mainMuscle: Catalog.exercise(exerciseID)?.primaryMuscles.first) { id in
-            guard id != exerciseID, !sore.contains(id), let lift = Catalog.exercise(id) else { return false }
+            guard id != exerciseID, !sore.contains(id), !fit.removed.contains(id), let lift = Catalog.exercise(id)
+            else { return false }
             let isAvoided = lift.movementPattern.map(fit.avoidPatterns.contains) ?? false
             return !isAvoided && (fit.equipment.map { GymGear.missing(lift.equipment, owned: Set($0)).isEmpty } ?? true)
         }
