@@ -88,7 +88,7 @@ public struct Profile {
         let kind: GymType = commercial ? .commercial : .home
         if primary.name == GymType.commercial.title || primary.name == GymType.home.title {
             primary.name = kind.title
-            primary.equipment = Set(kind.equipment)
+            primary.becomes(kind)
             let heaviest = preferences(of: athlete).units.standardGym.dumbbells.maxLb
             primary.dumbbellMaxLb = kind == .home ? heaviest / 2 : heaviest
         }

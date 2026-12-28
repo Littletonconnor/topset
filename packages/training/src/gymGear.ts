@@ -9,7 +9,7 @@ export interface GearItem {
   readonly asked?: boolean | undefined;
   /** The first gym screen's answer that covered this: a rope came with the cables. */
   readonly with?: string | undefined;
-  /** Not in most gyms, so nobody is assumed to own it. */
+  /** Not in most gyms, so fewer than all ten answers never stand for it. */
   readonly rare?: boolean | undefined;
   /** Assumed in a home gym too. */
   readonly home?: boolean | undefined;
@@ -25,17 +25,19 @@ const ANY_MACHINE: ReadonlySet<string> = new Set(["machine", "plate_loaded_machi
 const CABLE_STATIONS: ReadonlySet<string> = new Set(["lat_pulldown", "seated_row_station"]);
 
 /**
- * The gym's equipment in full. The first gym screen asked about ten things,
- * so a lifter could never say "rope" or "dip bars", and each answer stood for
- * more. A list from that screen gets the rest: what goes with each answer,
- * more in a gym with cables or machines than at home. A list picked from the
- * full one stands.
+ * The gym's equipment in full. All ten first answers on is how every gym
+ * starts, and means everything on the list until the lifter turns something
+ * off. With fewer, each answer stands for what goes with it, more in a gym
+ * with cables or machines than at home. A list picked from the full one stands.
  */
 export function fullGear(saved: readonly string[], items: readonly GearItem[]): string[] {
   if (saved.includes(PICKED)) {
     return [...saved];
   }
   const has = new Set(saved);
+  if (items.every((item) => item.asked !== true || has.has(item.id))) {
+    return [...new Set([...saved, ...items.map((item) => item.id), PICKED])];
+  }
   const commercial = has.has("cable") || has.has("machine");
   const covered = items.filter(
     (item) =>

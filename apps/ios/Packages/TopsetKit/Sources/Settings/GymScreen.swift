@@ -139,8 +139,10 @@ struct GymScreen: View {
         return own == 0 ? listed : String(localized: "\(listed) + \(own) of your own")
     }
 
-    /// "Commercial · up to 100 lb dumbbells".
+    /// "All equipment", or "118 of 145 pieces" once something is off.
     static func summary(_ gym: Gym) -> String {
-        String(localized: "\(gym.kind.shortTitle) · up to \(loadLabel(gym.dumbbellMaxLb)) dumbbells")
+        let owned = EquipmentList.owned(in: gym.kit)
+        return owned == EquipmentList.count
+            ? String(localized: "All equipment") : String(localized: "\(owned) of \(EquipmentList.count) pieces")
     }
 }

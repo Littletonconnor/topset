@@ -11,7 +11,7 @@ describe("fullKit", () => {
     expect(fullKit(["bodyweight", ...answers])).toEqual(["bodyweight", ...answers]);
   });
 
-  test("a lifter with no gym yet is read as having a commercial one", () => {
-    expect(DEFAULT_GYM.equipment).toEqual(expect.arrayContaining(["leg_press_machine", "ez_bar", "treadmill"]));
+  test("a lifter with no gym yet has every piece of equipment", () => {
+    expect(DEFAULT_GYM.equipment).toEqual(expect.arrayContaining(["leg_press_machine", "treadmill", "yoke"]));
   });
 });

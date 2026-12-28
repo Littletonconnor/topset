@@ -5,7 +5,8 @@ import Training
 
 /// The typed side of the generated `Gym`: what the screens and plate math read.
 extension Gym {
-    /// A new gym of one kind, with that kind's usual equipment in `unit`.
+    /// A new gym of one kind, its bar, plates and dumbbells in `unit`. A
+    /// commercial one starts with every piece of equipment on.
     public convenience init(
         name: String, kind: GymType, isDefault: Bool, unit: WeightUnit = .pounds, at date: Date = .now
     ) {
@@ -26,25 +27,43 @@ extension Gym {
     /// Everything the gym has, as the catalog names it. What the equipment
     /// screen shows and changes, and what programs and swaps check. Setting it
     /// marks the list as picked, so it stands exactly as the lifter left it;
-    /// until then it holds what setup's answers stand for.
+    /// until then it holds what setup's answers stand for, everything when all are on.
     public var kit: Set<String> {
         get { GymGear.full(equipmentRaw, items: EquipmentList.items) }
         set { equipmentRaw = newValue.union([GymGear.picked]).sorted() }
     }
 
-    /// The part of the kit setup asks about. Setting it on a gym whose list
-    /// was picked changes only what goes with each answer that changed.
+    /// The part of the kit the gym's switches show. Setting it on a gym that
+    /// has everything, or whose list was picked, changes only what goes with
+    /// each answer that changed.
     public var equipment: Set<GymEquipment> {
         get { Set(equipmentRaw.compactMap(GymEquipment.init(rawValue:))) }
         set {
-            guard equipmentRaw.contains(GymGear.picked) else {
+            let old = equipment
+            guard newValue != old else { return }
+            guard isPicked || hasEverything else {
                 equipmentRaw = newValue.map(\.rawValue).sorted()
                 return
             }
-            let old = equipment
             kit = GymGear.changing(
                 kit, adding: Set(newValue.subtracting(old).map(\.rawValue)),
                 removing: Set(old.subtracting(newValue).map(\.rawValue)), items: EquipmentList.items)
+        }
+    }
+
+    /// The lifter chose the list themselves.
+    private var isPicked: Bool { equipmentRaw.contains(GymGear.picked) }
+
+    /// Nothing turned off yet, as every gym starts.
+    private var hasEverything: Bool { GymGear.isEverything(Set(equipmentRaw), items: EquipmentList.items) }
+
+    /// Moves to the equipment of another kind of gym. A list the lifter
+    /// picked keeps everything the new kind has no say in.
+    func becomes(_ kind: GymType) {
+        if isPicked {
+            equipment = Set(kind.equipment)
+        } else {
+            equipmentRaw = kind.equipment.map(\.rawValue)
         }
     }
 
@@ -60,15 +79,9 @@ extension Gym {
         ownEquipment.append(name)
     }
 
-    /// A commercial gym's kit, for a lifter who hasn't set theirs up.
+    /// Every piece of equipment, for a lifter who has no gym yet.
     public static let commercialKit = GymGear.full(
         GymType.commercial.equipment.map(\.rawValue), items: EquipmentList.items)
-
-    /// Commercial when it has cables or machines, else Home: what the gym's
-    /// row in Units and equipment says.
-    public var kind: GymType {
-        equipment.isDisjoint(with: [.cable, .machine]) ? .home : .commercial
-    }
 
     /// Moves the gym to the nearest usual equipment in `unit`: a 45 lb bar
     /// becomes a 20 kg bar, 45 lb plates 20 kg plates. Plates that map to the
@@ -111,14 +124,6 @@ public enum GymType: String, CaseIterable, Sendable {
         switch self {
         case .commercial: "Commercial gym"
         case .home: "Home gym"
-        }
-    }
-
-    /// "Commercial", "Home".
-    public var shortTitle: String {
-        switch self {
-        case .commercial: String(localized: "Commercial")
-        case .home: String(localized: "Home")
         }
     }
 

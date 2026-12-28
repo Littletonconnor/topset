@@ -38,10 +38,10 @@ struct UnitsScreen: View {
             Button("Add") {
                 let name = newName.trimmingCharacters(in: .whitespaces)
                 Profile(context: context).addGym(
-                    named: name.isEmpty ? GymType.home.title : name, kind: .home, for: athlete)
+                    named: name.isEmpty ? GymType.home.title : name, kind: .commercial, for: athlete)
             }
         } message: {
-            Text("It starts with a home gym's usual equipment. Change it next.")
+            Text("It starts with all equipment on. Open it to turn off what it doesn't have.")
         }
     }
 
