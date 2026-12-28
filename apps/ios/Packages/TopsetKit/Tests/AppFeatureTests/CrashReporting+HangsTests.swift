@@ -15,17 +15,17 @@ struct CrashReportingHangsTests {
         firstOpen.watch(center)
         let hang = Self.hang(at: .now)
         center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
-        #expect(!CrashReporting.isSent(hang, firstOpen: firstOpen))
+        #expect(!CrashReporting.isSent(hang, hangSeconds: 1, firstOpen: firstOpen, sent: HangCount()))
         center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
-        #expect(CrashReporting.isSent(hang, firstOpen: firstOpen))
+        #expect(CrashReporting.isSent(hang, hangSeconds: 1, firstOpen: firstOpen, sent: HangCount()))
     }
 
     @Test("a hang kept from the last launch with no steps, and anything that isn't a hang, is always sent")
     func alwaysSent() {
         let firstOpen = FirstOpen()
         let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
-        #expect(CrashReporting.isSent(kept, firstOpen: firstOpen))
-        #expect(CrashReporting.isSent(Event(level: .error), firstOpen: firstOpen))
+        #expect(CrashReporting.isSent(kept, hangSeconds: 1, firstOpen: firstOpen, sent: HangCount()))
+        #expect(CrashReporting.isSent(Event(level: .error), hangSeconds: 1, firstOpen: firstOpen, sent: HangCount()))
     }
 
     @Test("a hang kept from a launch that went to the background unseen is not sent")
@@ -34,7 +34,7 @@ struct CrashReportingHangsTests {
         let kept = Self.hang(at: firstOpen.launchedAt.addingTimeInterval(-60))
         func isSent(_ steps: [String]) -> Bool {
             kept.breadcrumbs = Self.crumbs(steps)
-            return CrashReporting.isSent(kept, firstOpen: firstOpen)
+            return CrashReporting.isSent(kept, hangSeconds: 1, firstOpen: firstOpen, sent: HangCount())
         }
         #expect(!isSent(["crash reporting started", "tabs opened", "app backgrounded"]))
         #expect(isSent(["crash reporting started", "app backgrounded", "app brought on screen"]))
@@ -51,7 +51,7 @@ struct CrashReportingHangsTests {
         func isSent(after seconds: TimeInterval, _ steps: [String]) -> Bool {
             let hang = Self.hang(at: openedAt.addingTimeInterval(seconds))
             hang.breadcrumbs = Self.crumbs(steps)
-            return CrashReporting.isSent(hang, firstOpen: firstOpen)
+            return CrashReporting.isSent(hang, hangSeconds: 1, firstOpen: firstOpen, sent: HangCount())
         }
         let unseen = ["crash reporting started", "app backgrounded", "app brought on screen", "app opened"]
         #expect(!isSent(after: 0.8, unseen))
@@ -59,6 +59,23 @@ struct CrashReportingHangsTests {
         // Someone was looking from the start, so a slow start counts, closed again since or not.
         #expect(isSent(after: 0.8, ["crash reporting started", "app brought on screen", "app opened"]))
         #expect(isSent(after: 0.8, ["crash reporting started", "app brought on screen", "app backgrounded"]))
+    }
+
+    @Test("a phone that keeps freezing sends its first few hangs, and every crash")
+    func fewPerLaunch() {
+        let firstOpen = FirstOpen(openedAt: .now)
+        let sent = HangCount()
+        let hangs = (0..<8).filter { _ in
+            CrashReporting.isSent(Self.hang(at: .now), hangSeconds: 0.25, firstOpen: firstOpen, sent: sent)
+        }
+        #expect(hangs.count == HangCount.most)
+        #expect(CrashReporting.isSent(Event(level: .fatal), hangSeconds: 0.25, firstOpen: firstOpen, sent: sent))
+    }
+
+    @Test("testers' phones say what held the screen for any freeze a lifter feels, the App Store's from a second on")
+    func threshold() {
+        #expect(CrashReporting.hangSeconds(in: "testflight") == 0.25)
+        #expect(CrashReporting.hangSeconds(in: "production") == 1)
     }
 
     /// A hang as the SDK reports one.
