@@ -59,12 +59,11 @@ struct OwnWeek: Equatable {
     ) -> OwnWeek {
         let interval = WeekDays(containing: now).interval
         let start = firstDay(of: challenges, now: now).map { min($0, interval.start) } ?? interval.start
-        // One read for lifts and outings alike: walking each workout's exercises
-        // and their sets reads the store once for every one of them.
-        let sets =
-            Diagnostics.attempt {
-                try context.fetch(WorkoutQuery.sets(in: DateInterval(start: start, end: interval.end)))
-            } ?? []
+        // One read for lifts and outings alike, their exercises with them: walking each workout's
+        // exercises and their sets reads the store once for every one of them.
+        var read = WorkoutQuery.sets(in: DateInterval(start: start, end: interval.end))
+        read.relationshipKeyPathsForPrefetching = [\.exercise]
+        let sets = Diagnostics.attempt { try context.fetch(read) } ?? []
         var metres = 0.0
         var cardioSeconds = 0.0
         var log: [String: Day] = [:]
@@ -112,8 +111,7 @@ struct OwnWeek: Equatable {
 
     private static func planned(in context: ModelContext, monday: Date, now: Date) -> Int? {
         guard
-            let program = Diagnostics.attempt({ try context.fetch(ProgramQuery.all()) })?
-                .first(where: { $0.status == .active }),
+            let program = Diagnostics.attempt({ try context.fetch(ProgramQuery.active()) })?.first,
             let plan = program.current?.plan, let calendar = program.calendar,
             calendar.hasStarted(now: monday), calendar.week(of: now) <= calendar.weeks
         else { return nil }
