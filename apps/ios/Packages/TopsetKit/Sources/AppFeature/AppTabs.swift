@@ -70,8 +70,10 @@ struct AppTabs: View {
     @State var pastCardioNext = false
     /// Start workout was asked for over a sheet: the workout opens once the sheet closes.
     @State var workoutAfterSheet = false
-    /// The day and time the tabs show, held still between taps so a tap doesn't change what they read.
-    @State var now = Date.now
+    /// The day and time each tab shows.
+    @State var times = TabTimes()
+    /// The tabs out of sight catching up, one at a time.
+    @State var catchingUp: Task<Void, Never>?
     /// When the app last came on screen: a challenge's result opens by itself just after.
     @State private var cameIn = Date.now
     @Namespace private var zoom
@@ -115,7 +117,7 @@ struct AppTabs: View {
                 .onAppear { PerfProbe.mark("resume_workout") }
         }
         .environment(\.zoomNamespace, zoom)
-        .environment(\.skyTime, now)
+        .environment(\.skyTime, times.sky)
         .environment(\.addFriendsLink, addFriendsLink)
         .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)

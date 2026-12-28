@@ -7,9 +7,9 @@ import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { LEVEL_DAYS } from "@topset/training/liftStrength.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
-import { metrics } from "../db/metrics.ts";
 import { programVersions, programs } from "../db/programs.ts";
 import { sessions } from "../db/sessions.ts";
+import { latestWeighIn } from "./bodyweight.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
@@ -34,19 +34,11 @@ const everyone = (caller: Caller, friendIds: readonly AthleteID[]) => [caller.at
 
 async function profilesOf(deps: Deps, caller: Caller, friendIds: readonly AthleteID[]) {
   const ids = everyone(caller, friendIds);
-  const [rows, weighed] = await Promise.all([
-    deps.db
-      .select()
-      .from(athletes)
-      .where(and(inArray(athletes.id, ids), isNull(athletes.deletedAt))),
-    deps.db
-      .selectDistinctOn([metrics.athleteId], { id: metrics.athleteId, value: metrics.value })
-      .from(metrics)
-      .where(and(inArray(metrics.athleteId, ids), eq(metrics.type, "bodyweight_lb"), isNull(metrics.deletedAt)))
-      .orderBy(metrics.athleteId, desc(metrics.measuredAt)),
-  ]);
-  const weights = new Map(weighed.map((row) => [row.id, row.value]));
-  return rows.map((row) => ({ row, bodyweightLb: weights.get(row.id) ?? row.bodyweightLb }));
+  const rows = await deps.db
+    .select({ row: athletes, weighed: latestWeighIn() })
+    .from(athletes)
+    .where(and(inArray(athletes.id, ids), isNull(athletes.deletedAt)));
+  return rows.map(({ row, weighed }) => ({ row, bodyweightLb: weighed ?? row.bodyweightLb }));
 }
 
 async function activeOf(deps: Deps, caller: Caller, friendIds: readonly AthleteID[]) {
