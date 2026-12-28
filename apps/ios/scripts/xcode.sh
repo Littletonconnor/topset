@@ -492,6 +492,8 @@ live_tests() {
   server=$!
   note_work "$folder" &
   notes=$!
+  # Or bash writes that it ended into the middle of a picture.
+  disown "$notes"
   export TEST_RUNNER_MONTH_FOLDER="$folder" TEST_RUNNER_MONTH_CLOCK_LIBRARY="$folder/clock.dylib"
   ui_tests "$1" "$2" || status=$?
   kill "$server" "$notes" 2>/dev/null || true
