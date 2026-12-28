@@ -136,4 +136,17 @@ struct KeptValuesTests {
         #expect(KeptValues.batches(of: small).map(\.count) == [500, 200])
         #expect(KeptValues.batches(of: []).isEmpty)
     }
+
+    @Test("lifting the values out for sync stays inside its budget")
+    func snapshotBudget() throws {
+        for index in 0..<200 {
+            defaults.set(["answer \(index)", "another"], forKey: "checkIn.answered.week-\(index)")
+        }
+        let clock = ContinuousClock()
+        let times = (0..<10).map { _ in clock.measure { _ = values.snapshot() } }
+        let limit = try WorkoutLogTests.budget("kept_values")
+        let fastest = try #require(times.min())
+        #expect(fastest < .milliseconds(limit), "kept_values took \(fastest), budget \(limit) ms")
+        #expect(values.snapshot()?.changes(and: []).count == 200)
+    }
 }

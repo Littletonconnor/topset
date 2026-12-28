@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Training
 import os
 
 extension WorkoutLog {
@@ -11,6 +12,13 @@ extension WorkoutLog {
         /// Workouts already in the outbox for this tap.
         var queued: Set<String> = []
         var afterSaving: [() -> Void] = []
+        /// The lifter, read once for the tap and before it changes anything: a
+        /// read made with changes waiting goes through every one of them.
+        let lifter: Athlete?
+        /// Lifts whose months of sets this tap had to read.
+        var liftsRead = 0
+
+        init(lifter: Athlete?) { self.lifter = lifter }
     }
 
     /// Makes several changes one save, as when Log on the keypad writes the
@@ -20,7 +28,7 @@ extension WorkoutLog {
     @discardableResult
     public func asOne<Answer>(_ work: (WorkoutLog) -> Answer) -> Answer {
         guard gathering == nil else { return work(self) }
-        let gathering = Gathering()
+        let gathering = Gathering(lifter: Profile(context: context).current())
         var gathered = self
         gathered.gathering = gathering
         let answer = work(gathered)
@@ -44,11 +52,20 @@ extension WorkoutLog {
     func commit(_ workout: Workout, at date: Date = .now) {
         if workout.status == .completed { judgeSlots(of: workout) }
         workout.touch(at: date)
+        queue(workout, at: date)
+        save()
+    }
+
+    /// Puts the workout in the outbox, once for each tap. A tap that changes
+    /// sets calls it first, because finding the outbox's row is quickest with nothing else waiting.
+    func queue(_ workout: Workout, at date: Date = .now) {
         if gathering?.queued.insert(workout.id).inserted ?? true {
             Outbox.enqueue(.putSession, recordID: workout.id, in: context, at: date)
         }
-        save()
     }
+
+    /// The gym the lifter's loads are snapped to.
+    var gymInput: GymInput { lifter?.defaultGym?.input ?? WeightUnit.current.standardGym }
 
     func save() {
         if let gathering {

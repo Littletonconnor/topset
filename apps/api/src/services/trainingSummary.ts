@@ -16,7 +16,7 @@ import { trainingCatalog } from "./catalog.ts";
 import { isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { loadSessions } from "./history.ts";
-import { blockOf, spanOf } from "./periods.ts";
+import { periodScope } from "./pastPrograms.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
 import { deloadDue } from "./deloadDue.ts";
@@ -88,7 +88,8 @@ function weekLine(week: BlockWeek): NonNullable<Output["weeks"]>[number] {
 /** Everything one period's summary is built from, for get_training_summary and save_report. */
 export interface LoadedSummary {
   readonly context: ReadContext;
-  readonly active: ActiveProgram | null;
+  /** The program the period is about: the last one for last_block, else the active one. */
+  readonly found: ActiveProgram | null;
   readonly block: BlockInput | null;
   readonly sessions: readonly SessionInput[];
   readonly summary: TrainingSummary;
@@ -98,16 +99,16 @@ export interface LoadedSummary {
 
 export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Input): Promise<LoadedSummary | Failure> {
   const [context, active] = await Promise.all([readContext(deps, caller), getActiveProgram(deps, caller)]);
-  const block = blockOf(active);
-  const span = spanOf(input.period, context.today, block);
-  if (isFailure(span)) {
-    return span;
+  const scope = await periodScope(deps, caller, { period: input.period, context, active });
+  if (isFailure(scope)) {
+    return scope;
   }
+  const { found, block, span } = scope;
   const recovery = recoveryWanted(caller, input);
   const [sessions, metrics, adjustments] = await Promise.all([
     loadSessions(deps, caller, { exerciseIds: null, to: context.today }),
     recovery.load ? loadMetrics(deps, caller, span) : null,
-    active === null ? [] : loadDayAdjustments(deps, caller, active.program.id),
+    found === null ? [] : loadDayAdjustments(deps, caller, found.program.id),
   ]);
   const summary = trainingSummary({
     today: context.today,
@@ -115,7 +116,7 @@ export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Inp
     compare: compareSpan(span, input.compare_to, block),
     sessions,
     catalog: trainingCatalog(),
-    planned: plannedFor(active, block, { span, series: input.series, adjustments }),
+    planned: plannedFor(found, block, { span, series: input.series, adjustments }),
     block,
     metrics,
     volume_by: input.volume_by,
@@ -126,15 +127,15 @@ export async function loadTrainingSummary(deps: Deps, caller: Caller, input: Inp
     ...summary.caveats,
     ...(recovery.caveat === null ? [] : [recovery.caveat]),
   ];
-  return { context, active, block, sessions, summary, caveats };
+  return { context, found, block, sessions, summary, caveats };
 }
 
 /** A loaded summary in the get_training_summary contract. */
 export function summaryOutput(loaded: LoadedSummary, input: Input): Output {
-  const { context, active, block, summary, caveats } = loaded;
+  const { context, found, block, summary, caveats } = loaded;
   const span = summary.period;
-  const program = programLine(active, block, span.to < context.today ? span.to : context.today);
-  const weeks = program === null ? null : { week: program.week, deloads: active?.version.deload?.weeks ?? [] };
+  const program = programLine(found, block, span.to < context.today ? span.to : context.today);
+  const weeks = program === null ? null : { week: program.week, deloads: found?.version.deload?.weeks ?? [] };
   const deload = deloadDue(summary.lifts, weeks);
   return {
     ...envelope(context, { headline: summaryHeadline(summary, deload.due), caveats }),

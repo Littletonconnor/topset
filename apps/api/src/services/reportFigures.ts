@@ -121,7 +121,7 @@ export interface FiguresRequest {
 
 /** The figures save_report freezes, checked against their shape. */
 export function reportFigures(loaded: LoadedSummary, request: FiguresRequest): ReportFigures {
-  const { summary, active, block } = loaded;
+  const { summary, found, block } = loaded;
   const weeks = seriesWeeks(summary.period, request.kind);
   const byId = new Map(summary.lifts.map((lift) => [lift.exercise_id, lift]));
   const scope = { kind: request.kind, weeks, block };
@@ -129,7 +129,7 @@ export function reportFigures(loaded: LoadedSummary, request: FiguresRequest): R
   const recovery = recoveryOf(summary);
   return ReportFigures.parse({
     units: displayUnit(),
-    program: active?.program.name ?? "No active program",
+    program: found?.program.name ?? "No active program",
     author: request.author,
     tiles: reportTiles(loaded, { kind: request.kind, lifts }),
     lifts,

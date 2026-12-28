@@ -57,4 +57,31 @@ struct WorkoutLogKnownLiftsTests {
             try #require(Catalog.exercise("back-squat")), to: log.start(at: .now.addingTimeInterval(60)), for: nil)
         #expect(log.isUnsure(of: later))
     }
+
+    @Test("finishing or correcting another workout leaves this one's lifts known, so a tap reads no history")
+    func staysKnown() throws {
+        let entry = try today()
+        let workout = try #require(entry.workout)
+        _ = log.ratingOffset(before: workout.startedAt)
+        _ = log.unsureLifts(in: workout)
+        _ = log.ratingOffset(before: workout.startedAt.addingTimeInterval(-86_400))
+        let first = try #require(entry.orderedSets.first)
+        let read = log.asOne { log in
+            log.log(first, via: .row, restSeconds: 0)
+            _ = log.isUnsure(of: entry)
+            return log.gathering?.liftsRead
+        }
+        #expect(read == 0)
+    }
+
+    @Test("a lift nobody asked about yet is read once, not on every set")
+    func readOnce() throws {
+        let entry = try today()
+        let read = log.asOne { log in
+            _ = log.isUnsure(of: entry)
+            _ = log.isUnsure(of: entry)
+            return log.gathering?.liftsRead
+        }
+        #expect(read == 1)
+    }
 }

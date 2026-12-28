@@ -5,7 +5,7 @@ extension WorkoutLog {
     /// Moves "Upper B is still running" to hours after the latest set, or
     /// takes it back with nil.
     func followStillRunning(_ workout: Workout? = nil, from date: Date?) {
-        let athlete = Profile(context: context).current()
+        let athlete = lifter
         // A practice workout says nothing, and leaves the real one's reminder as it is.
         guard athlete?.isPracticing != true else { return }
         let enabled = athlete?.preferences?.notifyStillRunning ?? true
