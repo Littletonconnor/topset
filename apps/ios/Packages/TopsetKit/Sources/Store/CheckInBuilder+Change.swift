@@ -15,9 +15,8 @@ extension CheckInBuilder {
     /// What comes after the coach's fix, before the week's other suggestion.
     func change(after read: WeekRead, at date: Date) -> WeekChange? {
         let span = DateInterval(start: read.schedule.firstDate(week: read.week), end: read.end)
-        if let offer = EarlyDeload.find(
-            stalledIn: span, next: (read.program, lighterWeek(after: read, at: date)), in: context, at: date,
-            defaults: defaults), offer.week != nil
+        if let offer = lighterOffer(
+            stalledIn: span, next: (read.program, lighterWeek(after: read, at: date)), at: date), offer.week != nil
         {
             return .lighter(offer)
         }
@@ -38,7 +37,7 @@ extension CheckInBuilder {
     /// What a calendar week with no program asks.
     func looseChange(after span: DateInterval, at date: Date) -> WeekChange? {
         guard MaxDayRun.current(defaults, at: date) == nil else { return nil }
-        return EarlyDeload.find(stalledIn: span, next: nil, in: context, at: date, defaults: defaults)
+        return lighterOffer(stalledIn: span, next: nil, at: date)
             .map(WeekChange.lighter) ?? weightChange(at: date)
     }
 

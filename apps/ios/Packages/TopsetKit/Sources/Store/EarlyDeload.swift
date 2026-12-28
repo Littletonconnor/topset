@@ -71,14 +71,13 @@ public struct EarlyDeload: Hashable, Sendable {
     }
 }
 
-extension EarlyDeload {
+extension CheckInBuilder {
     /// The offer after the lifts that stalled in a span of days, or nil: fewer than two of them, the lifter
     /// already answered, or the program is lighter around then anyway. While losing weight a flat lift is the
     /// win, not a stall.
     /// - Parameter next: the running program and its week that would run lighter; nil with no program.
-    static func find(
-        stalledIn span: DateInterval, next: (program: Program, week: Int)?, in context: ModelContext, at date: Date,
-        defaults: UserDefaults
+    func lighterOffer(
+        stalledIn span: DateInterval, next: (program: Program, week: Int)?, at date: Date
     ) -> EarlyDeload? {
         // Building up to a max day already has its own light week.
         guard WeightGoal.running(defaults, at: date)?.direction != .lose, MaxDayRun.current(defaults, at: date) == nil
@@ -90,13 +89,13 @@ extension EarlyDeload {
             guard !sore.contains(stats.exerciseID), let at = stats.stalledAt, at >= span.start, at < span.end
             else { return false }
             guard let answered = stats.stallAnsweredAt else { return true }
-            return at.timeIntervalSince(answered) > quiet
+            return at.timeIntervalSince(answered) > EarlyDeload.quiet
         }
         .sorted { ($0.stalledAt ?? date) < ($1.stalledAt ?? date) }
-        guard stalled.count >= stalls else { return nil }
+        guard stalled.count >= EarlyDeload.stalls else { return nil }
         var offer = EarlyDeload(
             exerciseIDs: stalled.map(\.exerciseID), names: stalled.map(\.name), programID: nil, week: nil,
-            lighterLb: lighter(stalled.first))
+            lighterLb: EarlyDeload.lighter(stalled.first))
         if let next, let calendar = next.program.calendar {
             let planned = next.program.current?.plan.deload?.weeks ?? []
             guard !planned.contains(next.week - 1), !planned.contains(next.week) else { return nil }
@@ -115,9 +114,12 @@ extension WorkoutLog {
     public func earlyDeload(at date: Date = .now, defaults: UserDefaults = .standard) -> EarlyDeload? {
         guard let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date) else { return nil }
         let running = ProgramBook(context: context).activeProgram().flatMap { program in
-            program.calendar.flatMap { $0.hasStarted(now: date) ? (program: program, week: $0.week(of: date) + 1) : nil }
+            program.calendar.flatMap {
+                $0.hasStarted(now: date) ? (program: program, week: $0.week(of: date) + 1) : nil
+            }
         }
-        return EarlyDeload.find(stalledIn: week, next: running, in: context, at: date, defaults: defaults)
+        return CheckInBuilder(context: context, defaults: defaults).lighterOffer(
+            stalledIn: week, next: running, at: date)
     }
 
     /// "Not now": the offer goes away, and its lifts wait two weeks before

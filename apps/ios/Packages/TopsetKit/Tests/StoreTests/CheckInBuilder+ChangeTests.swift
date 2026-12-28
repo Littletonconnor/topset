@@ -11,6 +11,10 @@ extension ProgramBookTests {
         CheckInBuilder(context: container.mainContext, defaults: defaults)
     }
 
+    private func answering(_ defaults: UserDefaults) -> ProgramBook {
+        ProgramBook(context: container.mainContext, defaults: defaults)
+    }
+
     /// The same sets on these days: three sessions with no gain is a stall.
     private func hold(_ lift: String, _ load: Double, on days: [Int]) throws {
         let log = WorkoutLog(context: container.mainContext)
@@ -69,7 +73,7 @@ extension ProgramBookTests {
         try twoStalls()
         let week = try #require(builder(defaults).due(at: Self.day(0)))
         #expect(lighter(week) != nil)
-        book.turnDown(try #require(week.change), from: week, defaults: defaults, at: Self.day(0))
+        answering(defaults).turnDown(try #require(week.change), from: week, at: Self.day(0))
         // Answered: gone from Today, and the week's page asks nothing else.
         #expect(builder(defaults).due(at: Self.day(0)) == nil)
         #expect(builder(defaults).latest(at: Self.day(0))?.change == nil)
@@ -95,7 +99,7 @@ extension ProgramBookTests {
         let offer = try #require(lighter(week))
         #expect(offer.week == nil)
         #expect(WeekChangeText.card(.lighter(offer)).other == nil)
-        #expect(book.take(.lighter(offer), from: week, defaults: defaults, at: Self.day(0))?.canUndo == false)
+        #expect(answering(defaults).take(.lighter(offer), from: week, at: Self.day(0))?.canUndo == false)
         #expect(builder(defaults).due(at: Self.day(0)) == nil)
     }
 
@@ -118,10 +122,10 @@ extension ProgramBookTests {
             return
         }
         #expect(WeekChangeText.card(.evenSets(end)).title == "Side delts, 6 weeks on")
-        let taken = try #require(book.take(.evenSets(end), from: week, defaults: defaults, at: Self.day(0)))
+        let taken = try #require(answering(defaults).take(.evenSets(end), from: week, at: Self.day(0)))
         #expect(BringUpRun.current(for: program, defaults: defaults) == nil)
         #expect(taken.canUndo)
-        book.undo(taken, from: week, defaults: defaults, at: Self.day(0))
+        answering(defaults).undo(taken, from: week, at: Self.day(0))
         #expect(BringUpRun.current(for: program, defaults: defaults) == end.run)
         #expect(builder(defaults).latest(at: Self.day(0))?.change == .evenSets(end))
     }

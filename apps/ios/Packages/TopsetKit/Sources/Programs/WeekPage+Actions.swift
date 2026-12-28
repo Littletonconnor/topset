@@ -38,7 +38,7 @@ extension WeekPage {
             guard let group = item.group, let from = item.from,
                 let entry = book.changeSets(group, by: change, in: program)
             else { return }
-            finish(Self.changed(group, to: from + Double(change)), entry)
+            finish(WeekChangeText.changed(group, to: from + Double(change)), entry)
         case .lighterWeek:
             guard !book.lighterWeek(in: program).isEmpty else { return }
             finish(String(localized: "Next week runs lighter"), nil)
@@ -98,11 +98,6 @@ extension WeekPage {
         ProgramBook(context: context).undo(taken, from: review)
         done = nil
         Task { await reload() }
-    }
-
-    /// "Chest: 12 sets a week from next week".
-    static func changed(_ group: MuscleGroup, to sets: Double) -> String {
-        String(localized: "\(PlanReview.name(group)): \(HouseText.sets(sets)) sets a week from next week")
     }
 
     /// Where a lift's goal ends at the lift's own pace.

@@ -12,7 +12,7 @@ struct ProgramBookWeekChangeTests {
     /// Kept for the whole test: its context crashes once the container is gone.
     private let container: ModelContainer
     private let defaults: UserDefaults
-    private var book: ProgramBook { ProgramBook(context: container.mainContext) }
+    private var book: ProgramBook { ProgramBook(context: container.mainContext, defaults: defaults) }
 
     init() throws {
         container = try TopsetStore.makeContainer(inMemory: true)
@@ -35,11 +35,11 @@ struct ProgramBookWeekChangeTests {
         }
         #expect(week.advice == nil && week.suggestion == nil)
         #expect(WeekChangeText.today(change) == "Your squat max is up to 325")
-        let taken = try #require(book.take(change, from: week, defaults: defaults))
+        let taken = try #require(book.take(change, from: week))
         #expect(taken.text == "Your new maxes are in")
         #expect(book.activeProgram()?.current?.plan.maxLb(of: "back-squat") == 325)
         #expect(try self.week().change == nil)
-        book.undo(taken, from: week, defaults: defaults)
+        book.undo(taken, from: week)
         #expect(book.activeProgram()?.current?.plan.maxLb(of: "back-squat") == 315)
         #expect(try self.week().change == change)
     }
@@ -54,11 +54,11 @@ struct ProgramBookWeekChangeTests {
             Issue.record("asked \(change)")
             return
         }
-        let taken = try #require(book.take(change, from: week, defaults: defaults, at: now))
+        let taken = try #require(book.take(change, from: week, at: now))
         #expect(taken.text == "Chest: 12 sets a week from next week")
         // A second yes finds the program already there.
-        #expect(book.take(change, from: week, defaults: defaults, at: now) == nil)
-        book.undo(taken, from: week, defaults: defaults, at: now)
+        #expect(book.take(change, from: week, at: now) == nil)
+        book.undo(taken, from: week, at: now)
         let plan = try #require(book.activeProgram()?.current?.plan)
         #expect(OwnSetsFind.sets(.chest, in: plan) == find.planned)
         #expect(try self.week(at: now).change == nil)
@@ -72,11 +72,11 @@ struct ProgramBookWeekChangeTests {
         let program = try #require(book.activeProgram())
         let offer = EarlyDeload(
             exerciseIDs: ["back-squat"], names: ["Back Squat"], programID: program.id, week: week.week + 2)
-        let taken = try #require(book.take(.lighter(offer), from: week, defaults: defaults, at: now))
+        let taken = try #require(book.take(.lighter(offer), from: week, at: now))
         #expect(taken.text == "Next week runs lighter")
         let lighterDays = program.overrides.filter(\.isActive).count
         #expect(lighterDays == program.current?.plan.days.count)
-        book.undo(taken, from: week, defaults: defaults, at: now)
+        book.undo(taken, from: week, at: now)
         #expect(program.overrides.filter(\.isActive).isEmpty)
         #expect(!defaults.bool(forKey: CheckInBuilder.answeredKey(program.id, week: week.week)))
     }
@@ -87,9 +87,9 @@ struct ProgramBookWeekChangeTests {
         let week = try week()
         guard case .maxes(let steps) = try #require(week.change) else { return }
         let version = book.activeProgram()?.current?.number
-        #expect(book.taken(.maxes(steps), from: week, since: version, defaults: defaults) == nil)
+        #expect(book.taken(.maxes(steps), from: week, since: version) == nil)
         book.take(steps)
-        let taken = try #require(book.taken(.maxes(steps), from: week, since: version, defaults: defaults))
+        let taken = try #require(book.taken(.maxes(steps), from: week, since: version))
         #expect(taken.canUndo)
         #expect(try self.week().change == nil)
     }

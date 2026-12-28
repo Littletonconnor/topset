@@ -50,10 +50,18 @@ public enum OwnSetsText {
             return String(
                 localized: "About the same gain on \(fewer) fewer sets a week. Put the time into something else.")
         }
-        guard abs(find.minutes) >= sameMinutes else { return String(localized: "Your workouts take about the same time.") }
+        guard abs(find.minutes) >= sameMinutes else {
+            return String(localized: "Your workouts take about the same time.")
+        }
         return find.minutes > 0
-            ? String(localized: "Going back to \(find.best.sets) saves you about \(find.minutes) minutes a week.")
-            : String(localized: "Going back to \(find.best.sets) adds about \(-find.minutes) minutes a week.")
+            ? String(localized: "Going back to \(find.best.sets) saves you about \(minutes(find)) a week.")
+            : String(localized: "Going back to \(find.best.sets) adds about \(minutes(find)) a week.")
+    }
+
+    /// "13 minutes", more or fewer.
+    static func minutes(_ find: OwnSetsFind) -> String {
+        let count = abs(find.minutes)
+        return count == 1 ? String(localized: "1 minute") : String(localized: "\(count) minutes")
     }
 
     public static func button(_ find: OwnSetsFind) -> String { String(localized: "Go back to \(find.best.sets)") }

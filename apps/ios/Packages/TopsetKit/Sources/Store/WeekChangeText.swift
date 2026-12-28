@@ -59,9 +59,7 @@ public enum WeekChangeText {
             return offer.isUnderWay
                 ? String(localized: "This week runs lighter") : String(localized: "Next week runs lighter")
         case .evenSets: return String(localized: "Every muscle has its sets back")
-        case .ownSets(let find):
-            return String(
-                localized: "\(PlanReview.name(find.group)): \(find.best.sets) sets a week from next week")
+        case .ownSets(let find): return changed(find.group, to: Double(find.best.sets))
         case .weight: return String(localized: "Your weight goal is set")
         }
     }
@@ -122,6 +120,11 @@ public enum WeekChangeText {
             other: String(localized: "See choices"))
     }
 
+    /// "Chest: 12 sets a week from next week".
+    public static func changed(_ group: MuscleGroup, to sets: Double) -> String {
+        String(localized: "\(PlanReview.name(group)): \(HouseText.sets(sets)) sets a week from next week")
+    }
+
     private static func ownSets(_ find: OwnSetsFind) -> Card {
         let fewer = Int((find.planned - Double(find.best.sets)).rounded())
         let change =
@@ -135,8 +138,8 @@ public enum WeekChangeText {
             abs(find.minutes) < OwnSetsText.sameMinutes
             ? String(localized: "Your workouts take about the same time")
             : find.minutes > 0
-                ? String(localized: "Saves you about \(find.minutes) minutes")
-                : String(localized: "Adds about \(-find.minutes) minutes")
+                ? String(localized: "Saves you about \(OwnSetsText.minutes(find))")
+                : String(localized: "Adds about \(OwnSetsText.minutes(find))")
         return Card(
             title: OwnSetsText.title(find), detail: OwnSetsText.detail(find), lift: find.own.exerciseID,
             change: change, changeDetail: time, yes: OwnSetsText.button(find), other: String(localized: "See why"))
