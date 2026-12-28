@@ -2,8 +2,8 @@
 // lifter, an AI app finds where to sign in from the 401 challenge, and an AI's
 // token reaches MCP with exactly the scopes the lifter granted on the consent
 // page (test/oauthConsent.test.ts). Supabase itself is faked.
+import { createHash, randomUUID } from "node:crypto";
 import { consentPage } from "../src/http/consentPage.ts";
-import { randomUUID } from "node:crypto";
 import { AthleteProfile } from "@topset/schema/athlete.ts";
 import { ProtectedResourceMetadata } from "@topset/schema/oauth.ts";
 import { eq } from "drizzle-orm";
@@ -44,24 +44,27 @@ describe("how an AI app finds where to sign in", () => {
     }
   });
 
-  it("offers Continue with Apple only once Supabase can do it in a browser", () => {
-    const config = { issuer: ISSUER, publishableKey: "sb_publishable_test" };
-    expect(consentPage({ ...config, appleSignIn: true })).toContain('id="apple"');
-    expect(consentPage({ ...config, appleSignIn: false })).not.toContain('id="apple"');
-  });
-
-  it("lets a lifter who signed in to an empty account sign in another way", async () => {
-    const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
-    expect(page).toContain('id="switch"');
-    expect(page).toContain("You › Account shows how you signed in");
-  });
-
   it("serves the consent page, with the project's public key and not framable", async () => {
     const response = await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`);
     expect(response.headers.get("x-frame-options")).toBe("DENY");
     const page = await response.text();
     expect(page).toContain("sb_publishable_test");
     expect(page).toContain(ISSUER);
+  });
+
+  it("lets the consent page run its own script and nothing else", async () => {
+    const response = await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`);
+    const [, code = ""] = /<script>([\s\S]*)<\/script>/.exec(await response.text()) ?? [];
+    const hash = createHash("sha256").update(code).digest("base64");
+    const policy = response.headers.get("content-security-policy") ?? "";
+    expect(policy).toContain(`script-src 'sha256-${hash}'`);
+    expect(policy).toContain(`connect-src 'self' ${new URL(ISSUER).origin}`);
+    expect(policy).toContain("frame-ancestors 'none'");
+  });
+
+  it("takes no sign-in from the page's address, so a link can't sign someone in as another lifter", async () => {
+    const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
+    expect(page).not.toContain("location.hash");
   });
 
   it("leaves Apple Health unticked and names the AI as a separate company", async () => {
@@ -142,5 +145,19 @@ describe("an AI's token", () => {
     const clientId = await server.connect("Claude", ["training:read", "health:read"]);
     const token = await server.issuer.sign({ sub: server.sam, clientId });
     expect((await fetch(`${server.served.url}/v1/settings`, { headers: bearer(token) })).status).toBe(403);
+  });
+});
+
+describe("signing in on the consent page", () => {
+  it("offers Continue with Apple only once Supabase can do it in a browser", () => {
+    const config = { issuer: ISSUER, publishableKey: "sb_publishable_test" };
+    expect(consentPage({ ...config, appleSignIn: true }).html).toContain('id="apple"');
+    expect(consentPage({ ...config, appleSignIn: false }).html).not.toContain('id="apple"');
+  });
+
+  it("lets a lifter who signed in to an empty account sign in another way", async () => {
+    const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
+    expect(page).toContain('id="switch"');
+    expect(page).toContain("You › Account shows how you signed in");
   });
 });

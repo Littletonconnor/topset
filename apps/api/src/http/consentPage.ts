@@ -5,6 +5,7 @@
 
 import { REVIEW_EMAIL } from "../services/reviewEmail.ts";
 import { brandMarks } from "./brandMarks.ts";
+import { scriptedPage } from "./pageSecurity.ts";
 import { markHtml, page, STACK } from "./pageStyle.ts";
 
 export interface ConsentPageConfig {
@@ -64,6 +65,22 @@ const bodyHtml = (apple: boolean): string => `<main>${signInHtml(apple)}${CONSEN
 <section id="setup" hidden><div class="marks">${STACK}</div><h1>No training here yet</h1><p id="no-profile"></p><p>In Topset on your iPhone, You › Account shows how you signed in and your email. Use the same here. New to Topset? Sign in on your iPhone first.</p><button class="go" id="switch">Sign in another way</button></section>
 <p class="err" id="error" role="alert"></p></main>`;
 
+/**
+ * Sign in with Apple, in the browser. Apple's answer comes back as a code only this tab can spend, since the tab
+ * holds the other half: the page never reads a sign-in from its address.
+ */
+const APPLE_SCRIPT = String.raw`async function takeAppleCode(){const q=new URLSearchParams(location.search);const code=q.get("code");const half=sessionStorage.getItem("topset_half");
+  if(!code&&!q.get("error"))return;
+  sessionStorage.removeItem("topset_half");history.replaceState(null,"",location.pathname+"?authorization_id="+encodeURIComponent(id??""));
+  const r=code&&half?await auth("/token?grant_type=pkce",{auth_code:code,code_verifier:half}):null;const d=r?.ok?await r.json():{};
+  if(d.access_token)sessionStorage.setItem("topset_token",d.access_token);else fail("That sign-in didn't go through. Try again.");}
+const base64url=(bytes)=>btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replaceAll("=","");
+async function withApple(){const half=base64url(crypto.getRandomValues(new Uint8Array(48)));sessionStorage.setItem("topset_half",half);
+  const hash=base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(half))));
+  location.assign(C.issuer+"/authorize?"+new URLSearchParams({provider:"apple",redirect_to:location.href,code_challenge:hash,code_challenge_method:"s256"}));}`;
+const APPLE_START = `$("apple").onclick=(e)=>busy([e.currentTarget],withApple);
+takeAppleCode().catch(()=>fail("Couldn't reach Topset. Check your connection and try again.")).then(load);`;
+
 /** The browser side: sign in, read the request, send the decision. Kept small and dependency-free. */
 function script(config: ConsentPageConfig): string {
   return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const M=${JSON.stringify(AI_MARKS).replaceAll("<", String.raw`\u003C`)};const R=${JSON.stringify(REVIEW_EMAIL)};const $=(id)=>document.getElementById(id);
@@ -72,7 +89,7 @@ const fail=(text)=>{$("error").textContent=text;};
 const show=(name)=>{for(const s of ["signin","consent","setup"])$(s).hidden=s!==name;};
 const auth=(path,body)=>fetch(C.issuer+path,{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify(body)});
 const api=(path,init={})=>fetch(path,{...init,headers:{authorization:"Bearer "+sessionStorage.getItem("topset_token"),"content-type":"application/json"}});
-function takeLinkToken(){const h=new URLSearchParams(location.hash.slice(1));if(h.get("error")){fail("That sign-in didn't go through. Try again.");history.replaceState(null,"",location.pathname+location.search);}if(h.get("access_token")){sessionStorage.setItem("topset_token",h.get("access_token"));history.replaceState(null,"",location.pathname+location.search);}}
+${config.appleSignIn ? APPLE_SCRIPT : ""}
 async function load(){
   if(!id){fail("This page opens from your AI app's Connect button.");return;}
   if(!sessionStorage.getItem("topset_token")){show("signin");return;}
@@ -98,9 +115,9 @@ async function decide(approve){
   if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"That didn't go through. Start again from your AI app.");}
 }
 async function sendCode(){const email=$("email").value.trim();
-  const r=await fetch(C.issuer+"/otp?redirect_to="+encodeURIComponent(location.href),{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify({email,create_user:true})});
+  const r=await auth("/otp",{email,create_user:true});
   if(!r.ok){fail("Couldn't send the email. Wait a minute and try again.");return;}
-  fail("");$("sent").textContent="We emailed "+email+". Enter the code, or open the link in that email on this device.";step("code-form","Check your email");$("code").value="";$("code").focus();}
+  fail("");$("sent").textContent="We emailed "+email+". Enter the code from that email.";step("code-form","Check your email");$("code").value="";$("code").focus();}
 const step=(name,title)=>{for(const f of ["email-form","code-form","password-form"])$(f).hidden=f!==name;$("signin-title").textContent=title;};
 submit("email-form",async()=>{
   if($("email").value.trim().toLowerCase()===R){fail("");step("password-form","Sign in to Topset");$("password").focus();return;}
@@ -116,18 +133,21 @@ submit("password-form",async()=>{
   const d=await r.json();if(!r.ok||!d.access_token){fail("That password didn't work.");return;}
   sessionStorage.setItem("topset_token",d.access_token);fail("");await load();});
 $("switch").onclick=()=>{sessionStorage.removeItem("topset_token");fail("");step("email-form","Sign in to Topset");show("signin");};
-if($("apple"))$("apple").onclick=()=>location.assign(C.issuer+"/authorize?provider=apple&redirect_to="+encodeURIComponent(location.href));
 const choose=(approve)=>()=>busy([$("allow"),$("deny")],()=>decide(approve));
 $("allow").onclick=choose(true);$("deny").onclick=choose(false);
-takeLinkToken();load();`;
+${config.appleSignIn ? APPLE_START : "load();"}`;
 }
 
-/** The whole page. The config is JSON-encoded into the script with "<" escaped, so no value can close the tag. */
-export function consentPage(config: ConsentPageConfig): string {
-  return page({
+/**
+ * The whole page, and the browser policy that lets only its own script run. The config is JSON-encoded into the
+ * script with "<" escaped, so no value can close the tag.
+ */
+export function consentPage(config: ConsentPageConfig): { readonly html: string; readonly policy: string } {
+  const code = script(config);
+  const html = page({
     title: "Connect your AI · Topset",
-    head: '<meta name="referrer" content="no-referrer">',
     style: STYLE,
-    body: `${bodyHtml(config.appleSignIn)}<script>${script(config)}</script>`,
+    body: `${bodyHtml(config.appleSignIn)}<script>${code}</script>`,
   });
+  return { html, policy: scriptedPage(code, new URL(config.issuer).origin) };
 }
