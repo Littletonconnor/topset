@@ -4,6 +4,9 @@ extension FriendRecord {
     /// "Riley", for a line that says what they did.
     public var firstName: String { displayName.split(separator: " ").first.map(String.init) ?? displayName }
 
+    /// They haven't said their name yet, so there is none to call them by.
+    public var isUnnamed: Bool { displayName == AthleteProfileRecord.placeholderName }
+
     /// Each person's place by athlete id, which picks their colour on every screen: the reader
     /// is 0, then friends in the order they were added.
     public static func places(_ people: [FriendRecord]) -> [String: Int] {

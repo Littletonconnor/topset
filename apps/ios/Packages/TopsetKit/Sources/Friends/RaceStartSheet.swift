@@ -7,10 +7,14 @@ import SwiftUI
 /// Whom a challenge starts with: a friend already picked, or whoever comes first. With a kind, its page is open.
 struct RaceStart: Identifiable {
     var friendID: String?
+    /// More friends in it from the start, as when several join together.
+    var others: [String] = []
     var kind: Race.Kind?
     /// The lift it is on.
     var exerciseID: String?
-    var id: String { "\(friendID ?? "") \(kind.map { "\($0)" } ?? "") \(exerciseID ?? "")" }
+    var id: String {
+        ([friendID ?? ""] + others + [kind.map { "\($0)" } ?? "", exerciseID ?? ""]).joined(separator: " ")
+    }
 }
 
 /// Start a challenge: the friends to tap, one or several, then two kinds from each
@@ -50,7 +54,7 @@ struct RaceStartSheet: View {
         self.sync = sync
         self.start = start
         self.onSignIn = onSignIn
-        _picked = State(initialValue: [start.friendID].compactMap { $0 })
+        _picked = State(initialValue: [start.friendID].compactMap { $0 } + start.others)
     }
 
     private var tab: FriendsTabRecord { states.first?.tab ?? .empty }
@@ -97,6 +101,7 @@ struct RaceStartSheet: View {
                         RaceTiles(group: group, kinds: picks.first(group), sides: sides, line: picks.line) {
                             path.append(.how($0))
                         }
+                        .id(group)
                     }
                     allRow
                 }

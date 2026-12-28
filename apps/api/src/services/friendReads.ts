@@ -50,6 +50,7 @@ function friendOf(person: Person): Friend {
     display_name: person.lifter.athlete.display_name,
     me: person.me,
     friends_since: person.since?.toISOString() ?? null,
+    joined_you: person.joinedYou,
     week: person.shares.days ? weekOf(person.lifter) : null,
     lifts: sharesLifts(person.shares) ? liftsToCompare(person.lifter) : [],
     days: person.shares.days ? dotDays(person.lifter) : [],

@@ -12886,6 +12886,10 @@
             ],
             "format": "date-time"
           },
+          "joined_you": {
+            "default": false,
+            "type": "boolean"
+          },
           "week": {
             "$ref": "#/components/schemas/FriendWeek"
           },
@@ -12917,6 +12921,7 @@
           "display_name",
           "me",
           "friends_since",
+          "joined_you",
           "lifts",
           "days",
           "usual_week_m"
