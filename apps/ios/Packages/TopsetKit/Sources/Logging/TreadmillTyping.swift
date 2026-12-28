@@ -17,19 +17,18 @@ enum TreadmillEntry {
     case speed, distance
 }
 
-/// Edit beside the distance: the treadmill's speed first, which keeps the
+/// Edit over the picture: the treadmill's speed first, which keeps the
 /// distance right with the phone put down, then the distance itself.
 struct TreadmillEditMenu: View {
     let onEdit: (TreadmillEntry) -> Void
 
     var body: some View {
-        Menu("Edit") {
+        Menu {
             Button("Set speed", systemImage: "speedometer") { onEdit(.speed) }
             Button("Set distance", systemImage: "ruler") { onEdit(.distance) }
+        } label: {
+            TreadmillPill(title: "Edit")
         }
-        .font(.topsetCallout)
-        .frame(minWidth: HitTarget.min, minHeight: HitTarget.min, alignment: .trailing)
-        .contentShape(.rect)
         .accessibilityLabel(Text("Edit speed or distance"))
     }
 }

@@ -12,6 +12,7 @@ public struct LiftScene: View {
     private let leading: LeadingLand
     private let clear: CGFloat
     private let tallest: CGFloat
+    private let title: CGFloat
     private var play: LiftPlay?
     private var hasTrail = false
     private var closeUp: CloseUp?
@@ -24,9 +25,11 @@ public struct LiftScene: View {
     ///   - leading: what stands on the leading side, where words may be.
     ///   - clear: the height at the foot of the scene a button covers, which the lifter stands above.
     ///   - tallest: the most the drawing grows to in a tall scene, so the plate behind it stays clear of the words.
+    ///   - title: points at the top that a title and its buttons take, which the plate stays under.
     public init(
         _ exerciseID: String, light: TrailLight, across: CGFloat = 0.5, share: CGFloat = 0.84,
-        leading: LeadingLand = .hills, clear: CGFloat = 0, tallest: CGFloat = .infinity
+        leading: LeadingLand = .hills, clear: CGFloat = 0, tallest: CGFloat = .infinity,
+        title: CGFloat = 0
     ) {
         self.exerciseID = exerciseID
         self.light = light
@@ -35,6 +38,7 @@ public struct LiftScene: View {
         self.leading = leading
         self.clear = clear
         self.tallest = tallest
+        self.title = title
     }
 
     public var body: some View {
@@ -44,7 +48,7 @@ public struct LiftScene: View {
                 size: proxy.size, across: closeUp?.across ?? across, share: closeUp?.share ?? share, clear: clear,
                 tallest: tallest, sink: closeUp.map { $0.sink * proxy.size.height } ?? 0,
                 room: play?.motion.room(feet: DrawingFeet.height(of: name)),
-                place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
+                place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading, title: title)
             ZStack(alignment: .topLeading) {
                 Landscape(light: light, layout: layout, leading: leading)
                 if hasTrail, layout.place == .land { TrailLine(light: light, layout: layout) }
@@ -117,14 +121,18 @@ struct LiftSceneLayout: Equatable {
     var room: LiftRoom?
     var place = ScenePlace.land
     var leading = LeadingLand.hills
+    /// What a title and its buttons take at the top of the scene.
+    var title: CGFloat = 0
 
     var indoors: Bool { place != .land }
 
     /// A floor in front of the lifter, unless words need the sky that far down.
     private var hasDeepFloor: Bool { indoors && leading != .openSky }
 
-    /// Where a window's bars are, from 0 to 1 across it: none behind the words.
-    var windowBars: [CGFloat] { [0.06, 0.4, 0.86].filter { !hasWordsBeside || $0 > across } }
+    /// Where a window's bars are, from 0 to 1 across it: none behind the words, and either side of a title.
+    var windowBars: [CGFloat] {
+        title > 0 ? [0.27, 0.71] : [0.06, 0.4, 0.86].filter { !hasWordsBeside || $0 > across }
+    }
 
     /// The lifter stands so far to one side that words go on the other, over the sky.
     var hasWordsBeside: Bool { across > 0.65 }
@@ -133,6 +141,7 @@ struct LiftSceneLayout: Equatable {
     var figure: CGFloat {
         min(
             size.height * share, size.width * 0.8, tallest, clear > 0 ? ground * 0.9 : .infinity,
+            title > 0 ? max(0, ground - title) / Self.reach : .infinity,
             room.map { (ground - Space.s2) / ($0.rise + $0.sink) } ?? .infinity,
             room.map { (size.width * (1 - Self.words) - Space.s1) / ($0.right - $0.left) } ?? .infinity)
     }
@@ -148,6 +157,9 @@ struct LiftSceneLayout: Equatable {
         let inside = room.map { size.width - Space.s1 - figure * $0.right } ?? .infinity
         return CGSize(width: min(middle, inside), height: ground - figure * (feet + (room?.sink ?? 0)))
     }
+
+    /// How far above the ground the plate's top is, in sides of the drawing.
+    private static let reach: CGFloat = 1.05
 
     /// How much of the width a lifter who stands beside the words leaves them.
     static let words: CGFloat = 0.4
