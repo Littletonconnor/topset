@@ -14,7 +14,8 @@ import {
   leaveProgramFriends,
   putProgramLink,
 } from "../src/services/friendPrograms.ts";
-import { blockFriend, friendIdsOf } from "../src/services/friendships.ts";
+import { blockFriend } from "../src/services/friendBlocking.ts";
+import { friendIdsOf } from "../src/services/friendships.ts";
 import { newId } from "../src/services/ids.ts";
 import { saveProgram } from "../src/services/programUpload.ts";
 import { createTestDatabase } from "./database.ts";

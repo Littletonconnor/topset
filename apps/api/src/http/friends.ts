@@ -15,13 +15,8 @@ import {
 } from "../services/friendLinks.ts";
 import { friendPage, friendsTab } from "../services/friendReads.ts";
 import { acceptAsk, askFriend, declineAsk } from "../services/friendRequests.ts";
-import {
-  blockFriend,
-  getFriendSharing,
-  putFriendSharing,
-  removeFriend,
-  reportFriend,
-} from "../services/friendships.ts";
+import { blockFriend, reportFriend, unblockFriend } from "../services/friendBlocking.ts";
+import { getFriendSharing, putFriendSharing, removeFriend } from "../services/friendships.ts";
 import { isFailure } from "../services/failures.ts";
 import type { Failure } from "../services/failures.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -140,6 +135,13 @@ function friendRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
         return notFound(c);
       }
       await blockFriend(deps, c.get("caller"), id.data);
+      return c.body(null, 204);
+    })
+    .delete("/:id/block", async (c) => {
+      const id = AthleteID.safeParse(c.req.param("id"));
+      if (id.success) {
+        await unblockFriend(deps, c.get("caller"), id.data);
+      }
       return c.body(null, 204);
     })
     .put("/:id/report", async (c) => {

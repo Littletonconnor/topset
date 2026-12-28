@@ -234,13 +234,16 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
     public var together: ProgramTogetherRecord?
     /// Friends of friends who asked to add the reader, oldest first; nil in a copy saved before asking.
     public var asks: [FriendAskRecord]?
+    /// Everyone the reader blocked, newest first; nil in a copy saved before a block could be taken back.
+    public var blocked: [BlockedLifterRecord]?
 
     public static let empty = FriendsTabRecord(people: [], latest: [], strength: [])
 
     public init(
         people: [FriendRecord], latest: [FriendWorkoutRecord], mine: [FriendWorkoutRecord]? = nil,
         week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord], gains: [StrengthBoardRecord]? = nil,
-        together: ProgramTogetherRecord? = nil, asks: [FriendAskRecord]? = nil
+        together: ProgramTogetherRecord? = nil, asks: [FriendAskRecord]? = nil,
+        blocked: [BlockedLifterRecord]? = nil
     ) {
         self.people = people
         self.latest = latest
@@ -250,6 +253,7 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
         self.gains = gains
         self.together = together
         self.asks = asks
+        self.blocked = blocked
     }
 }
 

@@ -10,7 +10,7 @@ import { LATEST_PARTS, LatestQuery } from "@topset/schema/latestRoutes.ts";
 import type { LatestPart } from "@topset/schema/latestRoutes.ts";
 import { addToEvent } from "../requestEvent.ts";
 import { listConnections } from "../services/connectionPreferences.ts";
-import { featuresOf } from "../services/features.ts";
+import { featureList } from "../services/features.ts";
 import { getChallenges } from "../services/friendChallengeReads.ts";
 import { friendsTab } from "../services/friendReads.ts";
 import { listGoals } from "../services/homeLayout.ts";
@@ -40,7 +40,7 @@ async function latestFor(c: Context<HttpEnv>, deps: HttpOptions["deps"], held: L
     homeInsights(deps, caller),
     friendsTab(deps, caller),
     getChallenges(deps, caller),
-    featuresOf(deps, caller),
+    featureList(deps, caller),
   ]);
   return {
     proposals: part({ proposals }, held.proposals),
@@ -50,7 +50,7 @@ async function latestFor(c: Context<HttpEnv>, deps: HttpOptions["deps"], held: L
     insights: part(insights, held.insights),
     friends: part(friends, held.friends),
     challenges: part(knownChallenges(c, challenges), held.challenges),
-    features: part({ features }, held.features),
+    features: part(features, held.features),
   };
 }
 

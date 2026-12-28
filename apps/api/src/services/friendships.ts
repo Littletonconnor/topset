@@ -1,12 +1,11 @@
 // Friendships once made: who the caller's friends are,
-// what each shares, and remove, block and report. Removing is quiet and both
-// ways; a block also stops either side adding the other again, and is never
-// announced. A report goes to Topset's developer and blocks too.
+// what each shares, and remove, which is quiet and both ways. Block and report
+// are in friendBlocking.ts.
 import { and, eq, inArray, or } from "drizzle-orm";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
-import type { FriendReportSpec, FriendSharing } from "@topset/schema/friends.ts";
+import type { FriendSharing } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { cheers, friendBlocks, friendReports, friendRequests, friendSharing, friendships } from "../db/friends.ts";
+import { cheers, friendRequests, friendSharing, friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -25,22 +24,6 @@ export async function areFriends(deps: Deps, caller: Caller, other: AthleteID): 
     .select({ id: friendships.friendId })
     .from(friendships)
     .where(and(eq(friendships.athleteId, caller.athleteId), eq(friendships.friendId, other)));
-  return row !== undefined;
-}
-
-/** Whether the caller blocked the other lifter, or the other blocked the caller. */
-export async function isBlockedBetween(deps: Deps, caller: Caller, other: AthleteID): Promise<boolean> {
-  const [a, b] = [caller.athleteId, other];
-  const [row] = await deps.db
-    .select({ id: friendBlocks.athleteId })
-    .from(friendBlocks)
-    .where(
-      or(
-        and(eq(friendBlocks.athleteId, a), eq(friendBlocks.blockedId, b)),
-        and(eq(friendBlocks.athleteId, b), eq(friendBlocks.blockedId, a)),
-      ),
-    )
-    .limit(1);
   return row !== undefined;
 }
 
@@ -77,34 +60,6 @@ export async function forgetAsks(db: Pick<Deps["db"], "delete">, a: AthleteID, b
         and(eq(friendRequests.athleteId, b), eq(friendRequests.askedId, a)),
       ),
     );
-}
-
-/** Removes the friend and stops either side adding the other again. */
-export async function blockFriend(deps: Deps, caller: Caller, other: AthleteID): Promise<void> {
-  await removeFriend(deps, caller, other);
-  await forgetAsks(deps.db, caller.athleteId, other);
-  await deps.db
-    .insert(friendBlocks)
-    .values({ ...writeMeta(caller, deps.now()), blockedId: other })
-    .onConflictDoNothing();
-}
-
-/** Stores the report for Topset's developer, then blocks. Sending the same report id again stores nothing new. */
-export async function reportFriend(
-  deps: Deps,
-  caller: Caller,
-  report: { other: AthleteID; spec: FriendReportSpec },
-): Promise<void> {
-  await deps.db
-    .insert(friendReports)
-    .values({
-      ...writeMeta(caller, deps.now()),
-      id: report.spec.id,
-      reportedId: report.other,
-      reason: report.spec.reason,
-    })
-    .onConflictDoNothing();
-  await blockFriend(deps, caller, report.other);
 }
 
 const switchesOf = (row: Omit<FriendSharing, "friends_of_friends">): FriendSharing => ({

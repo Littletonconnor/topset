@@ -7831,7 +7831,6 @@
         "openWorldHint": false
       },
       "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "find": {
@@ -7844,12 +7843,10 @@
         "additionalProperties": false
       },
       "outputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "headline": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "people": {
             "type": "array",
@@ -7857,8 +7854,7 @@
               "type": "object",
               "properties": {
                 "id": {
-                  "type": "string",
-                  "pattern": "^per_[0-9A-HJKMNP-TV-Z]{26}$"
+                  "type": "string"
                 },
                 "email": {
                   "type": [
@@ -7867,14 +7863,9 @@
                   ]
                 },
                 "lifter_id": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "pattern": "^ath_[0-9A-HJKMNP-TV-Z]{26}$"
-                    },
-                    {
-                      "type": "null"
-                    }
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 },
                 "name": {
@@ -7886,20 +7877,10 @@
                 "groups": {
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "maxLength": 40,
-                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    "type": "string"
                   }
                 }
-              },
-              "required": [
-                "id",
-                "email",
-                "lifter_id",
-                "name",
-                "groups"
-              ],
-              "additionalProperties": false
+              }
             }
           },
           "lifters": {
@@ -7908,23 +7889,15 @@
               "type": "object",
               "properties": {
                 "lifter_id": {
-                  "type": "string",
-                  "pattern": "^ath_[0-9A-HJKMNP-TV-Z]{26}$"
+                  "type": "string"
                 },
                 "name": {
                   "type": "string"
                 },
                 "joined_at": {
-                  "type": "string",
-                  "format": "date-time"
+                  "type": "string"
                 }
-              },
-              "required": [
-                "lifter_id",
-                "name",
-                "joined_at"
-              ],
-              "additionalProperties": false
+              }
             }
           }
         },
@@ -7932,8 +7905,7 @@
           "headline",
           "people",
           "lifters"
-        ],
-        "additionalProperties": false
+        ]
       }
     },
     {
@@ -7950,7 +7922,6 @@
         "openWorldHint": false
       },
       "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "people": {
@@ -8035,12 +8006,10 @@
         "additionalProperties": false
       },
       "outputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "headline": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "people": {
             "type": "array",
@@ -8048,8 +8017,7 @@
               "type": "object",
               "properties": {
                 "id": {
-                  "type": "string",
-                  "pattern": "^per_[0-9A-HJKMNP-TV-Z]{26}$"
+                  "type": "string"
                 },
                 "email": {
                   "type": [
@@ -8058,14 +8026,9 @@
                   ]
                 },
                 "lifter_id": {
-                  "anyOf": [
-                    {
-                      "type": "string",
-                      "pattern": "^ath_[0-9A-HJKMNP-TV-Z]{26}$"
-                    },
-                    {
-                      "type": "null"
-                    }
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 },
                 "name": {
@@ -8077,28 +8040,17 @@
                 "groups": {
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "maxLength": 40,
-                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    "type": "string"
                   }
                 }
-              },
-              "required": [
-                "id",
-                "email",
-                "lifter_id",
-                "name",
-                "groups"
-              ],
-              "additionalProperties": false
+              }
             }
           }
         },
         "required": [
           "headline",
           "people"
-        ],
-        "additionalProperties": false
+        ]
       }
     },
     {
@@ -8115,18 +8067,15 @@
         "openWorldHint": false
       },
       "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {},
         "additionalProperties": false
       },
       "outputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "headline": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "features": {
             "type": "array",
@@ -8140,50 +8089,34 @@
                   ]
                 },
                 "what": {
-                  "type": "string",
-                  "minLength": 1
+                  "type": "string"
                 },
                 "everyone": {
                   "type": "boolean"
                 },
                 "percent": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 100
+                  "type": "integer"
                 },
                 "groups": {
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "maxLength": 40,
-                    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                    "type": "string"
                   }
                 },
                 "people": {
                   "type": "array",
                   "items": {
-                    "type": "string",
-                    "pattern": "^per_[0-9A-HJKMNP-TV-Z]{26}$"
+                    "type": "string"
                   }
                 }
-              },
-              "required": [
-                "feature",
-                "what",
-                "everyone",
-                "percent",
-                "groups",
-                "people"
-              ],
-              "additionalProperties": false
+              }
             }
           }
         },
         "required": [
           "headline",
           "features"
-        ],
-        "additionalProperties": false
+        ]
       }
     },
     {
@@ -8200,7 +8133,6 @@
         "openWorldHint": false
       },
       "inputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "feature": {
@@ -8247,12 +8179,10 @@
         "additionalProperties": false
       },
       "outputSchema": {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
           "headline": {
-            "type": "string",
-            "minLength": 1
+            "type": "string"
           },
           "feature": {
             "type": "object",
@@ -8264,49 +8194,33 @@
                 ]
               },
               "what": {
-                "type": "string",
-                "minLength": 1
+                "type": "string"
               },
               "everyone": {
                 "type": "boolean"
               },
               "percent": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 100
+                "type": "integer"
               },
               "groups": {
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "maxLength": 40,
-                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                  "type": "string"
                 }
               },
               "people": {
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "pattern": "^per_[0-9A-HJKMNP-TV-Z]{26}$"
+                  "type": "string"
                 }
               }
-            },
-            "required": [
-              "feature",
-              "what",
-              "everyone",
-              "percent",
-              "groups",
-              "people"
-            ],
-            "additionalProperties": false
+            }
           }
         },
         "required": [
           "headline",
           "feature"
-        ],
-        "additionalProperties": false
+        ]
       }
     }
   ]

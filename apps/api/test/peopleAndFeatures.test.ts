@@ -157,7 +157,7 @@ describe("a feature", () => {
     const response = await fetch(`${served.url}/v1/features`, {
       headers: { authorization: `Bearer ${devToken(sam.athleteId)}` },
     });
-    expect(FeatureList.parse(await response.json())).toEqual({ features: ["paywall"] });
+    expect(FeatureList.parse(await response.json())).toEqual({ features: ["paywall"], oldest_build: 0 });
   });
 });
 

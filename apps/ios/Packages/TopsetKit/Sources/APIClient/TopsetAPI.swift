@@ -14,20 +14,24 @@ public struct TopsetAPI: Sendable {
     private let token: String
     private let transport: any HTTPTransport
     private let onAnswer: @Sendable (RequestReport) -> Void
+    private let onSkipped: @Sendable (_ endpoint: String, _ count: Int) -> Void
 
     /// - Parameters:
     ///   - baseURL: the API's origin, such as https://mcp.gettopset.app.
     ///   - token: the bearer token from sign-in.
     ///   - transport: the network; a stub in tests.
     ///   - onAnswer: told how every request went, for the app's logs.
+    ///   - onSkipped: told how many things in an answer were newer than this build and left out.
     public init(
         baseURL: URL, token: String, transport: any HTTPTransport = URLSessionTransport(),
-        onAnswer: @escaping @Sendable (RequestReport) -> Void = { _ in }
+        onAnswer: @escaping @Sendable (RequestReport) -> Void = { _ in },
+        onSkipped: @escaping @Sendable (_ endpoint: String, _ count: Int) -> Void = { _, _ in }
     ) {
         self.baseURL = baseURL
         self.token = token
         self.transport = transport
         self.onAnswer = onAnswer
+        self.onSkipped = onSkipped
     }
 
     /// The workouts between two local dates ("2026-12-01"), both included,
@@ -98,7 +102,13 @@ public struct TopsetAPI: Sendable {
     func fetch<Answer: Decodable>(_ route: Route, query: [URLQueryItem] = [], as type: Answer.Type) async throws
         -> Answer
     {
-        try WireFormat.decoder().decode(type, from: try await send(route, query: query))
+        let data = try await send(route, query: query)
+        let skipped = SkippedCount()
+        let decoder = WireFormat.decoder()
+        if let key = SkippedCount.key { decoder.userInfo[key] = skipped }
+        let answer = try decoder.decode(type, from: data)
+        if skipped.value > 0 { onSkipped(route.name, skipped.value) }
+        return answer
     }
 
     @discardableResult

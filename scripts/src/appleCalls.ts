@@ -32,6 +32,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "Chart",
   "Circle",
   "CocoaError",
+  "CodingUserInfoKey",
   "Color",
   "ColorMatrix",
   "ContinuousClock",

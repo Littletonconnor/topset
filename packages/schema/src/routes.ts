@@ -9,6 +9,7 @@ import { DateWindow, LocalDate } from "./primitives.ts";
 import { CHALLENGE_ROUTES } from "./challengeRoutes.ts";
 import { RAN_WITH_ROUTES } from "./ranWithRoutes.ts";
 import { FRIEND_PHOTO_ROUTES } from "./friendPhotoRoutes.ts";
+import { FRIEND_BLOCK_ROUTES } from "./friendBlockRoutes.ts";
 import { FRIEND_REQUEST_ROUTES } from "./friendRequestRoutes.ts";
 import { FRIEND_PROGRAM_ROUTES } from "./friendProgramRoutes.ts";
 import { SHARED_LINK_ROUTES } from "./sharedLinkRoutes.ts";
@@ -191,6 +192,7 @@ export const ROUTES: readonly Route[] = [
   ...RAN_WITH_ROUTES,
   ...FRIEND_ROUTES,
   ...FRIEND_PHOTO_ROUTES,
+  ...FRIEND_BLOCK_ROUTES,
   ...FRIEND_REQUEST_ROUTES,
   ...SHARED_LINK_ROUTES,
 ];

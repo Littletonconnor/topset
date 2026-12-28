@@ -4,7 +4,7 @@ import SwiftData
 import os
 
 /// Every write the Friends screens make: the sharing switches, and
-/// remove, block and report. Each lands in the phone's copy first and is
+/// remove, with block and report beside it. Each lands in the phone's copy first and is
 /// queued in the outbox in the same save, so the tab changes at once.
 @MainActor
 public struct FriendsBook {
@@ -83,23 +83,8 @@ public struct FriendsBook {
         commit("friends.remove")
     }
 
-    /// Removes the friend and stops either side adding the other again. Never announced.
-    public func block(_ friendID: String, at date: Date = .now) {
-        drop(friendID, at: date)
-        Outbox.enqueue(.blockFriend, recordID: friendID, in: context, at: date)
-        commit("friends.block")
-    }
-
-    /// Reports the friend to Topset's developer, and blocks them.
-    public func report(_ friendID: String, reason: FriendReportRecord.Reason, at date: Date = .now) {
-        drop(friendID, at: date)
-        let reportID = "frp_\(ULID.make(at: date))"
-        Outbox.enqueue(.reportFriend, recordID: "\(friendID):\(reportID):\(reason.rawValue)", in: context, at: date)
-        commit("friends.report")
-    }
-
     /// Takes the friend off the phone's copy: the tab, their workouts, their page and their photo.
-    private func drop(_ friendID: String, at date: Date) {
+    func drop(_ friendID: String, at date: Date) {
         if let state = state() {
             var tab = state.tab
             let planned = tab.people.first { $0.athleteID == friendID }?.week?.planned

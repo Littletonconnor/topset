@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
 import type { z } from "zod";
 import { FEATURES, FeatureName } from "@topset/schema/features.ts";
+import type { FeatureList } from "@topset/schema/features.ts";
 import { NamedPersonID } from "@topset/schema/ids.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import type {
@@ -42,6 +43,17 @@ export async function featuresOf(deps: Deps, caller: Caller): Promise<FeatureNam
       : targets.includes(row.target);
   const on = new Set(rows.filter(isOn).map((row) => row.feature));
   return FeatureName.options.filter((name) => on.has(name));
+}
+
+/**
+ * The oldest app build that still works well with this server. Raise it when a change leaves an older app
+ * short of something its lifter needs: every app below it says there is an update, and goes on working.
+ */
+export const OLDEST_BUILD = 0;
+
+/** What the lifter's app reads once a minute. */
+export async function featureList(deps: Deps, caller: Caller): Promise<FeatureList> {
+  return { features: await featuresOf(deps, caller), oldest_build: OLDEST_BUILD };
 }
 
 const afterPrefix = (rows: readonly Row[], prefix: string): string[] =>

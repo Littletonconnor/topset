@@ -11,6 +11,11 @@ export const FEATURES: Readonly<Record<FeatureName, string>> = {
   paywall: "Training needs a trial, a plan or free access.",
 };
 
-/** The features on for the lifter asking. Plain names, so an app meeting one it doesn't know skips it. */
-export const FeatureList = z.object({ features: z.array(z.string().min(1)) });
+/** What the lifter's app reads: the features on for them, and whether it is too old. */
+export const FeatureList = z.object({
+  /** Plain names, so an app meeting one it doesn't know skips it. */
+  features: z.array(z.string().min(1)),
+  /** The oldest app build that still works well with this server; one older asks its lifter to update. */
+  oldest_build: z.number().int().nonnegative().default(0),
+});
 export type FeatureList = z.infer<typeof FeatureList>;

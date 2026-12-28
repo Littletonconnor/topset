@@ -8,9 +8,9 @@ export const FEATURE_ROUTES: readonly Route[] = [
     operationId: "listFeatures",
     method: "get",
     path: "/v1/features",
-    summary: "The features turned on for the lifter.",
+    summary: "The features turned on for the lifter, and the oldest app build that still works well.",
     responses: {
-      200: { description: "Their names. One left out is off.", body: "FeatureList" },
+      200: { description: "The features by name, one left out being off, and the build.", body: "FeatureList" },
       403: { description: "Only the lifter can do this, in the app.", body: "HttpError" },
       ...signedOut,
     },

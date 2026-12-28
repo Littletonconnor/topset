@@ -1,6 +1,6 @@
 // The Friends routes: the lifter's friend link, adding through
 // someone else's, the Friends tab and a friend's page, the sharing
-// switches, and remove, block and report. Part of the ROUTES table in
+// switches, and remove. Part of the ROUTES table in
 // routes.ts. The app reads them with the lifter's session; MCP never does.
 import { signedOut } from "./route.ts";
 import type { Route, RouteResponse } from "./route.ts";
@@ -150,27 +150,6 @@ export const FRIEND_ROUTES: readonly Route[] = [
     summary: "Ends a friendship, both ways. Idempotent.",
     pathParams: { id: "AthleteID" },
     responses: { 204: { description: "Removed." }, ...lifterOnly },
-  },
-  {
-    operationId: "blockFriend",
-    method: "post",
-    path: "/v1/friends/{id}/block",
-    summary: "Removes the friend and stops them adding the lifter again. Never announced. Idempotent.",
-    pathParams: { id: "AthleteID" },
-    responses: { 204: { description: "Blocked." }, ...lifterOnly },
-  },
-  {
-    operationId: "reportFriend",
-    method: "put",
-    path: "/v1/friends/{id}/report",
-    summary: "Reports a friend to Topset's developer, and blocks them. Idempotent by report id.",
-    pathParams: { id: "AthleteID" },
-    body: "FriendReportSpec",
-    responses: {
-      204: { description: "Reported and blocked." },
-      400: { description: "Not a FriendReportSpec.", body: "HttpError" },
-      ...lifterOnly,
-    },
   },
   {
     operationId: "cheerWorkout",

@@ -13,7 +13,7 @@ import { deleteAccount } from "../src/services/deleteAccount.ts";
 import { isFailure } from "../src/services/failures.ts";
 import { acceptFriendInvite, getFriendLink } from "../src/services/friendLinks.ts";
 import { deletePhoto, friendPhoto, photoVersions, putPhoto } from "../src/services/friendPhotos.ts";
-import { blockFriend } from "../src/services/friendships.ts";
+import { blockFriend } from "../src/services/friendBlocking.ts";
 import { newId } from "../src/services/ids.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";

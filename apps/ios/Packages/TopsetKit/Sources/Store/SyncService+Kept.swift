@@ -181,7 +181,10 @@ private struct KeptFileTooLarge: Error {}
 
 extension SyncService {
     /// Sign out took this phone's copy: goals, answers, choices and what was known of the account.
-    public func forgetKept() { KeptValues(defaults).forget() }
+    public func forgetKept() {
+        KeptValues(defaults).forget()
+        FeatureSwitches.shared.forget()
+    }
 
     /// Delete all data took the training from the account.
     public func forgetKeptTraining() { KeptValues(defaults).forgetTraining() }

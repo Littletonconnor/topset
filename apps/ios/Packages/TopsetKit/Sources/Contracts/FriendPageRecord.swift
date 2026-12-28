@@ -107,3 +107,20 @@ public struct RunsTogetherCount: Codable, Hashable, Sendable {
     public var runs: Int
     public var metres: Double
 }
+
+extension FriendPageRecord {
+    /// Leaves out trophies newer than this build.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            friend: try values.decode(FriendRecord.self, forKey: .friend),
+            lastMonthDays: try values.decodeIfPresent(Int.self, forKey: .lastMonthDays),
+            lifts: try values.decode([SharedLiftRecord].self, forKey: .lifts),
+            trained: try values.decodeIfPresent([TrainedLiftRecord].self, forKey: .trained),
+            workouts: try values.decode([FriendWorkoutRecord].self, forKey: .workouts),
+            record: try values.decodeIfPresent(HeadToHeadRecord.self, forKey: .record),
+            trophies: try values.decodeIfPresent(KnownList<TrophyCountRecord>.self, forKey: .trophies)?.elements,
+            runsTogether: try values.decodeIfPresent(RunsTogetherCount.self, forKey: .runsTogether),
+            friends: try values.decodeIfPresent([FriendOfFriendRecord].self, forKey: .friends))
+    }
+}

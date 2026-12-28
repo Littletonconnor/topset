@@ -21,6 +21,8 @@ public struct ChallengesRecord: Codable, Hashable, Sendable {
     public var past: [ChallengeResultRecord]
     public var trophies: [TrophyCountRecord]
 
+    enum CodingKeys: String, CodingKey { case invites, running, past, trophies }
+
     public static let empty = ChallengesRecord(invites: [], running: [], past: [], trophies: [])
 
     public init(
@@ -31,5 +33,17 @@ public struct ChallengesRecord: Codable, Hashable, Sendable {
         self.running = running
         self.past = past
         self.trophies = trophies
+    }
+}
+
+extension ChallengesRecord {
+    /// Leaves out challenges and trophies newer than this build.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            invites: try values.known(ChallengeRecord.self, forKey: .invites),
+            running: try values.known(ChallengeRecord.self, forKey: .running),
+            past: try values.known(ChallengeResultRecord.self, forKey: .past),
+            trophies: try values.known(TrophyCountRecord.self, forKey: .trophies))
     }
 }

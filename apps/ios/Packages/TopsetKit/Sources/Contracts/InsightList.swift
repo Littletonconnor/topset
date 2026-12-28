@@ -30,3 +30,15 @@ public struct SuppressionRecord: Codable, Hashable, Sendable, Identifiable {
         case until
     }
 }
+
+extension InsightList {
+    enum CodingKeys: String, CodingKey { case insights, suppressions }
+
+    /// Leaves out insights newer than this build.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            insights: try values.known(InsightRecord.self, forKey: .insights),
+            suppressions: try values.decode([SuppressionRecord].self, forKey: .suppressions))
+    }
+}

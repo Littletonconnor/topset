@@ -18,6 +18,7 @@ struct TypesTests {
         "ConnectionPreferences": Components.Schemas.ConnectionPreferences.self,
         "ConsentDecision": Components.Schemas.ConsentDecision.self,
         "CustomExerciseSpec": Components.Schemas.CustomExerciseSpec.self,
+        "FeatureList": Components.Schemas.FeatureList.self,
         "Feedback": Components.Schemas.Feedback.self,
         "FeedbackSpec": Components.Schemas.FeedbackSpec.self,
         "Gym": Components.Schemas.Gym.self,

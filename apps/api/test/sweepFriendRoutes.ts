@@ -47,6 +47,12 @@ export async function friendOf(ctx: SweepContext): Promise<Pal> {
   return pal;
 }
 
+/** A cheer sent or taken back, on the friend's workout. */
+async function cheer(ctx: SweepContext, method: "PUT" | "DELETE") {
+  const { id, sessionId } = await friendOf(ctx);
+  return new Request(`${ctx.url}/v1/friends/${id}/workouts/${sessionId}/cheer`, { method, headers: ctx.headers });
+}
+
 const stranger = () => newId("ath", AthleteID);
 const SHARING = { days: true, workouts: true, strength: true, weights: false };
 
@@ -154,6 +160,12 @@ export const FRIEND_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     signedIn: true,
     make: (ctx) => new Request(`${ctx.url}/v1/friends/${stranger()}/block`, { method: "POST", headers: ctx.headers }),
   },
+  "DELETE /v1/friends/:id/block": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/friends/${stranger()}/block`, { method: "DELETE", headers: ctx.headers }),
+  },
   "PUT /v1/friends/:id/report": {
     budget: "sync_push",
     status: 204,
@@ -176,24 +188,12 @@ export const FRIEND_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     budget: "sync_push",
     status: 204,
     signedIn: true,
-    make: async (ctx) => {
-      const { id, sessionId } = await friendOf(ctx);
-      return new Request(`${ctx.url}/v1/friends/${id}/workouts/${sessionId}/cheer`, {
-        method: "PUT",
-        headers: ctx.headers,
-      });
-    },
+    make: async (ctx) => cheer(ctx, "PUT"),
   },
   "DELETE /v1/friends/:id/workouts/:sessionId/cheer": {
     budget: "sync_push",
     status: 204,
     signedIn: true,
-    make: async (ctx) => {
-      const { id, sessionId } = await friendOf(ctx);
-      return new Request(`${ctx.url}/v1/friends/${id}/workouts/${sessionId}/cheer`, {
-        method: "DELETE",
-        headers: ctx.headers,
-      });
-    },
+    make: async (ctx) => cheer(ctx, "DELETE"),
   },
 };
