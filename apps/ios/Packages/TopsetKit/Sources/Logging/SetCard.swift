@@ -13,7 +13,8 @@ import Training
 /// hold the check runs the timer: 3-2-1 in the Time field, then it counts up
 /// and fills toward the plan, and the stop square logs what was held. On a
 /// barbell lift a line under the fields says what goes on each side, so the
-/// bar can be loaded while resting. At the largest text sizes the fields stack.
+/// bar can be loaded while resting. After a set well past its reps, one more
+/// line offers to go heavier. At the largest text sizes the fields stack.
 struct SetCard: View {
     let set: WorkoutSet
     let label: String
@@ -26,6 +27,8 @@ struct SetCard: View {
     let takesRPE: Bool
     /// "Each side of a 45 lb bar: 45 + 25", on a barbell lift with a weight to load.
     var plates: String?
+    /// "2 extra reps. Go heavier?", after a set well past its reps.
+    var heavier: HeavierRow?
     /// The hold timer, while it runs on this set.
     let hold: HoldTimer?
     let actions: SetActions
@@ -56,6 +59,9 @@ struct SetCard: View {
                     .foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
             }
+            if let heavier, typing == nil {
+                heavier.motionTransition(.fade)
+            }
         }
         .padding(Space.s3 + 2)
         .cardSurface()
@@ -66,32 +72,6 @@ struct SetCard: View {
         } action: {
             moves?.heard(set.id, $0)
         }
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: Space.s2)
-            if let detail {
-                Text(verbatim: detail)
-                    .font(.topsetFootnote.weight(.medium)).monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.trailing)
-                    .lineLimit(stacked ? 2 : 1).minimumScaleFactor(0.85)
-            }
-        }
-        .padding(.horizontal, Space.s1)
-    }
-
-    /// When a logged set was logged, while you change it; before that, what a
-    /// working set aims for.
-    private var detail: String? {
-        guard typing != nil, let at = set.completedAt else {
-            return set.type.isWork
-                ? ExerciseReadout.aim(of: set, effort: plannedEffort) : nil
-        }
-        return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
     }
 
     @ViewBuilder
@@ -188,5 +168,34 @@ struct SetCard: View {
         .disabled(!ready)
         .practiceRing(.logSet)
         .accessibilityLabel(Text(hold != nil ? "Stop and log set \(label)" : "Log set \(label)"))
+    }
+}
+
+/// The card's top line.
+extension SetCard {
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: Space.s2)
+            if let detail {
+                Text(verbatim: detail)
+                    .font(.topsetFootnote.weight(.medium)).monospacedDigit()
+                    .foregroundStyle(Palette.ink2)
+                    .multilineTextAlignment(.trailing)
+                    .lineLimit(stacked ? 2 : 1).minimumScaleFactor(0.85)
+            }
+        }
+        .padding(.horizontal, Space.s1)
+    }
+
+    /// When a logged set was logged, while you change it; before that, what a
+    /// working set aims for.
+    private var detail: String? {
+        guard typing != nil, let at = set.completedAt else {
+            return set.type.isWork
+                ? ExerciseReadout.aim(of: set, effort: plannedEffort) : nil
+        }
+        return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
     }
 }
