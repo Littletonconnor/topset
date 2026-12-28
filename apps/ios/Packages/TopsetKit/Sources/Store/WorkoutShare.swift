@@ -28,7 +28,7 @@ public enum WorkoutShare {
         let lifts = workout.orderedExercises.map { exercise in
             Lift(
                 exerciseID: exercise.exerciseID, name: exercise.name,
-                sets: exercise.orderedSets.filter(\.isLogged).map(\.input), isBest: bests.contains(exercise.exerciseID))
+                sets: exercise.orderedSets.filter(\.isLogged).counted, isBest: bests.contains(exercise.exerciseID))
         }
         return moment(
             name: workout.name, startedAt: workout.startedAt, seconds: figures.durationSeconds, lifts: lifts)
@@ -37,7 +37,7 @@ public enum WorkoutShare {
     /// "Back Squat 255 × 6 @ 8": a workout's first lift with a working set, and its top set.
     public static func lead(_ workout: Workout) -> String? {
         for exercise in workout.orderedExercises {
-            let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+            let sets = exercise.orderedSets.filter(\.isLogged).counted
             let set = topSet(Lift(exerciseID: exercise.exerciseID, name: exercise.name, sets: sets))
             if !set.isEmpty { return "\(exercise.name) \(set)" }
         }

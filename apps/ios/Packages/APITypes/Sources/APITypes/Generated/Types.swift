@@ -32098,6 +32098,8 @@ extension Components {
             package var amrap: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/LoggedSet/load_lb`.
             package var loadLb: Components.Schemas.Lb?
+            /// - Remark: Generated from `#/components/schemas/LoggedSet/load_in_doubt`.
+            package var loadInDoubt: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/LoggedSet/reps`.
             package var reps: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/LoggedSet/side`.
@@ -32174,6 +32176,7 @@ extension Components {
             ///   - _type:
             ///   - amrap:
             ///   - loadLb:
+            ///   - loadInDoubt:
             ///   - reps:
             ///   - side:
             ///   - durationS:
@@ -32196,6 +32199,7 @@ extension Components {
                 _type: Components.Schemas.SetType,
                 amrap: Swift.Bool,
                 loadLb: Components.Schemas.Lb? = nil,
+                loadInDoubt: Swift.Bool,
                 reps: Swift.Int? = nil,
                 side: Components.Schemas.LoggedSet.SidePayload? = nil,
                 durationS: Swift.Int? = nil,
@@ -32218,6 +32222,7 @@ extension Components {
                 self._type = _type
                 self.amrap = amrap
                 self.loadLb = loadLb
+                self.loadInDoubt = loadInDoubt
                 self.reps = reps
                 self.side = side
                 self.durationS = durationS
@@ -32241,6 +32246,7 @@ extension Components {
                 case _type = "type"
                 case amrap
                 case loadLb = "load_lb"
+                case loadInDoubt = "load_in_doubt"
                 case reps
                 case side
                 case durationS = "duration_s"
@@ -32301,6 +32307,10 @@ extension Components {
                     Components.Schemas.Lb.self,
                     forKey: .loadLb
                 )
+                self.loadInDoubt = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .loadInDoubt
+                )
                 self.reps = try container.decodeIfPresent(
                     Swift.Int.self,
                     forKey: .reps
@@ -32350,6 +32360,7 @@ extension Components {
                     "type",
                     "amrap",
                     "load_lb",
+                    "load_in_doubt",
                     "reps",
                     "side",
                     "duration_s",

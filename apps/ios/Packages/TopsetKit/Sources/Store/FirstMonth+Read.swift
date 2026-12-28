@@ -59,7 +59,7 @@ extension FirstMonth {
         var lifts: [String: [Day]] = [:]
         for workout in workouts {
             for exercise in workout.orderedExercises where !CardioExercises.isCardio(exercise.exerciseID) {
-                let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+                let sets = exercise.orderedSets.filter(\.isLogged).counted
                 guard !sets.isEmpty else { continue }
                 lifts[exercise.exerciseID, default: []].append(Day(localDate: workout.localDate, sets: sets))
             }

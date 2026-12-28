@@ -107,7 +107,7 @@ nonisolated extension HomeData {
         var names: [String: String] = [:]
         for workout in workouts {
             for exercise in workout.exercises {
-                let sets = (logged[exercise.persistentModelID] ?? []).map(\.input)
+                let sets = (logged[exercise.persistentModelID] ?? []).counted
                 guard !sets.isEmpty else { continue }
                 sessions[exercise.exerciseID, default: []].append((workout.id, workout.startedAt, sets))
                 names[exercise.exerciseID] = exercise.name

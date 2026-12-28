@@ -60,6 +60,7 @@ function exercisesOf(input: Input, meta: ReturnType<typeof draftMeta>, completed
       type: set.type,
       amrap: false,
       load_lb: set.load_lb ?? null,
+      load_in_doubt: false,
       reps: set.reps ?? null,
       side: null,
       duration_s: set.duration_s ?? null,

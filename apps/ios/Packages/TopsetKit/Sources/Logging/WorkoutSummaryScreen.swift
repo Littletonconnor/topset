@@ -44,6 +44,8 @@ struct WorkoutSummaryScreen: View {
     /// The early deload this workout found, until the lifter answers it.
     @State private var deload: EarlyDeload?
     @State private var sharing = false
+    /// Edit sets, opened to fix a weight that looks mistyped.
+    @State private var editing = false
     /// The lift whose sheet is open.
     @State private var opened: WorkoutResult.NextTime?
 
@@ -71,6 +73,7 @@ struct WorkoutSummaryScreen: View {
                 if let moment = summary.moment { SummaryMoment(moment: moment) }
                 // The bar above already counts the week, so the seven discs would say it twice.
                 if ownBar == nil, let week = summary.week { SummaryWeek(week: week) }
+                if !doubted.isEmpty { WeightsToCheck(sets: doubted, fix: { editing = true }, confirm: confirm) }
                 if let deload {
                     DeloadOfferCard(
                         headline: deload.headline, detail: deload.detail,
@@ -111,6 +114,7 @@ struct WorkoutSummaryScreen: View {
                 WorkoutLog(context: context).saveNote(text, on: workout)
             }
         }
+        .sheet(isPresented: $editing) { EditSetsScreen(workout: workout) }
         .sheet(isPresented: $sharing) { links.content(.share(shareMoments)) { _ in } }
         .sheet(item: $opened) { next in LiftResultSheet(next: next, best: result.best(for: next.exerciseID)) }
         .toolbar {
@@ -125,6 +129,19 @@ struct WorkoutSummaryScreen: View {
 
     /// The week for the lifter's own bar, once this workout has a plate on it.
     private var ownBar: FinishWeek? { week.flatMap { $0.plates.last?.isToday == true ? $0 : nil } }
+
+    /// Sets logged with a weight that looks mistyped, still to be fixed or confirmed.
+    private var doubted: [WorkoutSet] {
+        workout.orderedExercises.flatMap(\.orderedSets).filter { $0.isLogged && $0.loadInDoubt }
+    }
+
+    /// The weight is right: the lift's bests and next weight take it in.
+    private func confirm(_ set: WorkoutSet) {
+        guard let lift = set.exercise?.exerciseID else { return }
+        let log = WorkoutLog(context: context)
+        Motion.animate(.layout) { log.confirmLoad(of: set) }
+        Task { await log.refigure([lift]) }
+    }
 
     private var shareMoments: [ShareMoment] {
         let bests = Set(result.bests.map(\.exerciseID))

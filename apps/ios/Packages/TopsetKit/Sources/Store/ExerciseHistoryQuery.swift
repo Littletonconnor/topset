@@ -21,7 +21,7 @@ public enum ExerciseHistoryQuery {
             ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
         let workouts: [(id: String, date: Date, sets: [SetInput])] = rows.compactMap { row in
             guard let workout = row.workout, workout.status == .completed else { return nil }
-            let sets = (logged[row.persistentModelID] ?? []).map(\.input)
+            let sets = (logged[row.persistentModelID] ?? []).counted
             return sets.isEmpty ? nil : (workout.id, workout.startedAt, sets)
         }
         return ExerciseHistory(

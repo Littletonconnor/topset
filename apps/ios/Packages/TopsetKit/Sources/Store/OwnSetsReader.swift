@@ -90,11 +90,11 @@ extension OwnSetsReader {
             guard let oldest = workouts.first,
                 LocalDay.daysBetween(oldest.localDate, monday) >= OwnSetsReader.leastDays
             else { return }
-            var sets: [PersistentIdentifier: [SetInput]] = [:]
+            var sets: [PersistentIdentifier: [WorkoutSet]] = [:]
             for set in Diagnostics.attempt({ try context.fetch(WorkoutQuery.sets(in: window)) }) ?? []
             where set.isLogged {
                 guard let exercise = set.exercise?.persistentModelID else { continue }
-                sets[exercise, default: []].append(set.input)
+                sets[exercise, default: []].append(set)
             }
             var catalog: ExerciseCatalog = [:]
             let sessions = workouts.map { workout in
@@ -104,7 +104,7 @@ extension OwnSetsReader {
                         catalog[entry.exerciseID] =
                             catalog[entry.exerciseID] ?? Catalog.exercise(entry.exerciseID)?.input
                         return SessionExerciseInput(
-                            exerciseId: entry.exerciseID, sets: sets[entry.persistentModelID] ?? [])
+                            exerciseId: entry.exerciseID, sets: (sets[entry.persistentModelID] ?? []).counted)
                     })
             }
             for session in sessions {

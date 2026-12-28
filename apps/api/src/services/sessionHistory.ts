@@ -45,11 +45,12 @@ function setsOf(entry: SessionExercise, session: Session) {
   return entry.sets.map((set) => ({
     type: set.type,
     load_lb: set.load_lb,
+    ...(set.load_in_doubt ? { load_in_doubt: true as const } : {}),
     reps: set.reps,
     rpe: set.rpe,
     duration_s: set.duration_s,
     distance_m: set.distance_m,
-    e1rm_lb: exercise === undefined ? null : setE1rm(set, exercise, session.bodyweight_lb).e1rm_lb,
+    e1rm_lb: exercise === undefined || set.load_in_doubt ? null : setE1rm(set, exercise, session.bodyweight_lb).e1rm_lb,
   }));
 }
 

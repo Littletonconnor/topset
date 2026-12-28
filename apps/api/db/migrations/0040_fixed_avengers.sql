@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."sets" ADD COLUMN "load_in_doubt" boolean DEFAULT false NOT NULL;

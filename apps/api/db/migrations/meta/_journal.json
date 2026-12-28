@@ -281,6 +281,13 @@
       "when": 1798427081708,
       "tag": "0039_sticky_prodigy",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798429061995,
+      "tag": "0040_fixed_avengers",
+      "breakpoints": true
     }
   ]
 }

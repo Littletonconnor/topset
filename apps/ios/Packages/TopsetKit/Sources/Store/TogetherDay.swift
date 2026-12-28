@@ -95,7 +95,7 @@ extension TogetherDay {
             } ?? onDay.first { $0.dayKey == nil && $0.name == name }
         guard let workout else { return [] }
         return workout.orderedExercises.compactMap { exercise in
-            let sets = exercise.orderedSets.filter(\.isLogged).map(\.input)
+            let sets = exercise.orderedSets.filter(\.isLogged).counted
             let top = WorkoutShare.topSet(.init(exerciseID: exercise.exerciseID, name: exercise.name, sets: sets))
             guard !top.isEmpty else { return nil }
             let bestAt = ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context)?.bestAt

@@ -108,6 +108,7 @@ public struct SessionMerge: Sendable {
         let numbers = fields.pick(\.trained.numbers)
         result.type = numbers.type
         result.loadLb = numbers.loadLb
+        result.loadInDoubt = numbers.loadInDoubt
         result.reps = numbers.reps
         result.durationS = numbers.durationS
         result.distanceM = numbers.distanceM

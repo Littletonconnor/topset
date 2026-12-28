@@ -8,6 +8,7 @@ extension WorkoutSet {
         id = record.id.rawValue
         type = SetType(rawValue: record.type.rawValue) ?? .working
         loadLb = record.loadLb
+        loadInDoubt = record.loadInDoubt
         reps = record.reps
         durationS = record.durationS
         distanceM = record.distanceM
@@ -25,6 +26,7 @@ extension WorkoutSet {
     func take(_ record: LoggedSetRecord, over mine: LoggedSetRecord) {
         if record.type != mine.type { type = SetType(rawValue: record.type.rawValue) ?? type }
         if record.loadLb != mine.loadLb { loadLb = record.loadLb }
+        if record.loadInDoubt != mine.loadInDoubt { loadInDoubt = record.loadInDoubt }
         if record.reps != mine.reps { reps = record.reps }
         if record.durationS != mine.durationS { durationS = record.durationS }
         if record.distanceM != mine.distanceM { distanceM = record.distanceM }

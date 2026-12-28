@@ -30,6 +30,11 @@ export const LoggedSet = z.object({
   amrap: z.boolean().default(false),
   /** External load. Added load for BW+ sets; assistance for assisted sets. */
   load_lb: Lb.nullable(),
+  /**
+   * The load looks mistyped (1,850 for 185) and the lifter hasn't fixed or confirmed it. The set's reps count;
+   * its load stays out of bests, targets and what friends see.
+   */
+  load_in_doubt: z.boolean().default(false),
   /** Per side when unilateral. */
   reps: z.number().int().min(0).max(100).nullable(),
   /** Only when left and right are logged apart. */

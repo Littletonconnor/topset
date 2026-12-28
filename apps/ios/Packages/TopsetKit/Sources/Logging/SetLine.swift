@@ -24,6 +24,18 @@ struct SetLine: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            line
+            if set.loadInDoubt {
+                LoadCheck(set: set, fix: { actions.edit(set, .weight) }, confirm: { actions.confirmLoad(set) })
+                    .padding(.leading, Space.s1 + SetBadge.size + Space.s3)
+                    .motionTransition(.slide(.top))
+            }
+        }
+        .motion(.layout, value: set.loadInDoubt)
+    }
+
+    private var line: some View {
         HStack(spacing: Space.s3) {
             SetBadge(label: label)
             words {
@@ -162,6 +174,8 @@ struct SetActions {
     let check: (WorkoutSet) -> Void
     /// Opens the keypad on a number of the set.
     let edit: (WorkoutSet, SetEntry.Field) -> Void
+    /// The lifter says a weight that looked mistyped is right.
+    let confirmLoad: (WorkoutSet) -> Void
     /// The long press's menu.
     let menu: (WorkoutSet) -> SetMenu
     /// Sets dropped on a set; true when one moved.

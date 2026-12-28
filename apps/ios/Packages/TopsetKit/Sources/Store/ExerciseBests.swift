@@ -28,7 +28,7 @@ enum ExerciseBests {
             guard let traits = Catalog.exercise(id)?.traits else { continue }
             let history = ExerciseStatsQuery.exposures(of: id, before: .distantFuture, in: context, limit: .max)
             for exposure in history {
-                let sets = exposure.orderedSets.filter(\.isLogged).map(\.input)
+                let sets = exposure.orderedSets.filter(\.isLogged).counted
                 guard let top = E1RM.best(sets, tracking: traits.tracking, loadingType: traits.loadingType),
                     top.e1rmLb > (found[id]?.e1rmLb ?? 0)
                 else { continue }

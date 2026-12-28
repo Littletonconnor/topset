@@ -1669,6 +1669,11 @@
                                 "null"
                               ]
                             },
+                            "load_in_doubt": {
+                              "description": "The load looks mistyped and the lifter hasn't confirmed it: it counts toward no best. Ask, don't quote it.",
+                              "type": "boolean",
+                              "const": true
+                            },
                             "reps": {
                               "anyOf": [
                                 {

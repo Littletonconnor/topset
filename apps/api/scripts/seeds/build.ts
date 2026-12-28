@@ -83,6 +83,7 @@ function loggedSet(athlete: AthleteID, line: { at: string; position: number; set
     type: "working",
     amrap: false,
     load_lb: load,
+    load_in_doubt: false,
     reps,
     side: null,
     duration_s: null,

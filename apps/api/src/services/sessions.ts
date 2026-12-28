@@ -27,6 +27,7 @@ function toSet(row: SetRow): LoggedSet {
     type: row.type,
     amrap: row.amrap,
     load_lb: row.loadLb,
+    load_in_doubt: row.loadInDoubt,
     reps: row.reps,
     side: row.side,
     duration_s: row.durationS,

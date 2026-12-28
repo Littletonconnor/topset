@@ -12,7 +12,7 @@ extension WorkoutLog {
     /// two lifts both read 5% or more under their estimates.
     @discardableResult
     public func todayLoads(after set: WorkoutSet) -> LoadChange? {
-        guard set.isLogged, set.type.isWork, let exercise = set.exercise, exercise.workout != nil,
+        guard set.isLogged, set.type.isWork, !set.loadInDoubt, let exercise = set.exercise, exercise.workout != nil,
             Self.isFirstWorkingSet(set, of: exercise)
         else { return nil }
         let learned = tapOffset(for: exercise.workout)

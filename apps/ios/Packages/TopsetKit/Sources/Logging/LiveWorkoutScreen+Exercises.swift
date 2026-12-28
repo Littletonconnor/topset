@@ -153,6 +153,7 @@ extension LiveWorkoutScreen {
             sets: SetActions(
                 check: { set in check(set) },
                 edit: { set, field in type(set, field) },
+                confirmLoad: { set in log.confirmLoad(of: set) },
                 menu: { set in setMenu(set) },
                 drop: { items, onto in dropSets(items, onto: onto) }
             ),

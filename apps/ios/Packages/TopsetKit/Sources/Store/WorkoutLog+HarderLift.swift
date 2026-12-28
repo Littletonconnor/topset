@@ -30,7 +30,9 @@ extension WorkoutLog {
         ) {
             // The weight it opened at counts too: a lifter who went lighter has had their say.
             ExerciseStatsQuery.exposures(of: exercise.id, before: place.date, in: context).map { entry in
-                let lifted = entry.sets.filter { $0.isLogged && $0.type.isWork }.compactMap(\.loadLb).max() ?? 0
+                let lifted =
+                    entry.sets.filter { $0.isLogged && $0.type.isWork && !$0.loadInDoubt }.compactMap(\.loadLb).max()
+                    ?? 0
                 return max(lifted, entry.targetLoadLb ?? 0)
             }
         }

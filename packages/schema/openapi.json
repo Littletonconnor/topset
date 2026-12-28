@@ -9728,6 +9728,10 @@
           "load_lb": {
             "$ref": "#/components/schemas/Lb"
           },
+          "load_in_doubt": {
+            "default": false,
+            "type": "boolean"
+          },
           "reps": {
             "type": [
               "integer",
@@ -9813,6 +9817,7 @@
           "position",
           "type",
           "amrap",
+          "load_in_doubt",
           "reps",
           "side",
           "duration_s",

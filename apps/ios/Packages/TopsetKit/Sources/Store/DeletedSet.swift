@@ -8,6 +8,7 @@ public struct DeletedSet {
     let position: Int
     let typeRaw: String
     let loadLb: Double?
+    let loadInDoubt: Bool
     let reps: Int?
     let durationS: Double?
     let distanceM: Double?
@@ -26,6 +27,7 @@ public struct DeletedSet {
         position = set.position
         typeRaw = set.typeRaw
         loadLb = set.loadLb
+        loadInDoubt = set.loadInDoubt
         reps = set.reps
         durationS = set.durationS
         distanceM = set.distanceM
@@ -44,6 +46,7 @@ public struct DeletedSet {
         let set = WorkoutSet(position: position, row: .init(type: .working, loadLb: loadLb, reps: reps))
         set.id = id
         set.typeRaw = typeRaw
+        set.loadInDoubt = loadInDoubt
         set.durationS = durationS
         set.distanceM = distanceM
         set.rpe = rpe

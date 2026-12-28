@@ -40,7 +40,7 @@ extension TrainingRecap {
         }
         .compactMap { _, group -> Day? in
             guard let exercise = group.first?.exercise, let workout = exercise.workout else { return nil }
-            return Day(exerciseID: exercise.exerciseID, localDate: workout.localDate, sets: group.map(\.input))
+            return Day(exerciseID: exercise.exerciseID, localDate: workout.localDate, sets: group.counted)
         }
         let progress = progress(days, from: LocalDate.string(for: start, calendar: calendar), against: baseline)
         let inPeriod = sets.filter { ($0.exercise?.workout?.startedAt).map { $0 >= start } ?? false }

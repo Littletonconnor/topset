@@ -69,7 +69,7 @@ public struct OwnStrength: Hashable, Sendable {
             days.map { day in
                 SessionInput(
                     localDate: day.localDate, bodyweightLb: bodyweight,
-                    exercises: [SessionExerciseInput(exerciseId: exerciseID, sets: day.sets.map(\.input))])
+                    exercises: [SessionExerciseInput(exerciseId: exerciseID, sets: day.sets.counted)])
             },
             catalog: ExerciseCatalog(indexing: [exercise.input]))
         var lift = Lift(id: exerciseID)
@@ -128,6 +128,7 @@ extension OwnStrength.Unrated {
     fileprivate init?(_ day: OwnStrength.Day, today: String) {
         let short = day.sets.filter {
             $0.type.isWork && (1...LiftStrength.levelMaxReps).contains($0.reps ?? 0) && ($0.loadLb ?? 0) > 0
+                && !$0.loadInDoubt
         }
         guard LocalDay.daysBetween(day.localDate, today) <= Self.remembered, !short.contains(where: { $0.rpe != nil }),
             let best = short.max(by: { Self.estimate($0) < Self.estimate($1) }), let load = best.loadLb,

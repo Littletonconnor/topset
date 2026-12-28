@@ -101,7 +101,8 @@
           "completed_at": "2026-12-02T18:08:00Z",
           "logged_via": "row",
           "planned": null,
-          "edit_count": 0
+          "edit_count": 0,
+          "load_in_doubt": false
         },
         {
           "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z22B",
@@ -135,7 +136,8 @@
             "load_lb": 185,
             "reps": 8
           },
-          "edit_count": 0
+          "edit_count": 0,
+          "load_in_doubt": false
         },
         {
           "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z23B",
@@ -169,7 +171,8 @@
             "load_lb": 185,
             "reps": 8
           },
-          "edit_count": 0
+          "edit_count": 0,
+          "load_in_doubt": false
         }
       ]
     }
