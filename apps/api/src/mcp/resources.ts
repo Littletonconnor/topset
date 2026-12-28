@@ -1,9 +1,8 @@
 // The five resources: the glossary, the training methodology, the program's JSON Schema, the exercises
 // (the lifter's own and the catalog) and the lifter's profile. Each is also reachable through a tool, for
 // clients that never read resources. The profile counts as a read.
-import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { ReadResourceResult } from "@modelcontextprotocol/sdk/types.js";
+import { ProtocolError, ProtocolErrorCode } from "@modelcontextprotocol/server";
+import type { McpServer, ReadResourceResult } from "@modelcontextprotocol/server";
 import { programJsonSchema } from "@topset/schema/mcp/jsonSchema.ts";
 import {
   ATHLETE_URI,
@@ -31,7 +30,7 @@ async function readLogged(context: CallContext, resource: ResourceContract, read
   try {
     return await read(context);
   } catch (error) {
-    if (!(error instanceof McpError)) {
+    if (!(error instanceof ProtocolError)) {
       context.logger.log("error", "resource failed", { resource: resource.name, err: error });
     }
     throw error;
@@ -65,8 +64,8 @@ async function exerciseList({ deps, caller }: CallContext): Promise<string> {
 async function athlete({ deps, caller, readsPerMinute }: CallContext): Promise<string> {
   const limited = await readLimited(deps, caller, { perMinute: readsPerMinute });
   if (limited !== null) {
-    throw new McpError(
-      ErrorCode.InvalidRequest,
+    throw new ProtocolError(
+      ProtocolErrorCode.InvalidRequest,
       `${limited.error.message} ${limited.error.fix}`,
       limited.error.details,
     );
@@ -85,6 +84,12 @@ const READERS: Readonly<Record<string, Read>> = {
   [ATHLETE_URI]: athlete,
 };
 
+/** An AI may keep the reference texts for an hour; the profile and the lifter's own exercises are read anew. */
+const cacheHintOf = ({ uri }: ResourceContract) => ({
+  ttlMs: uri === ATHLETE_URI || uri === EXERCISES_URI ? 0 : 60 * 60_000,
+  cacheScope: "private" as const,
+});
+
 function register(server: McpServer, context: CallContext, resource: ResourceContract): void {
   const read = READERS[resource.uri];
   if (read === undefined) {
@@ -95,7 +100,7 @@ function register(server: McpServer, context: CallContext, resource: ResourceCon
   server.registerResource(
     resource.name,
     uri,
-    { title, description, mimeType, annotations },
+    { title, description, mimeType, annotations, cacheHint: cacheHintOf(resource) },
     async (): Promise<ReadResourceResult> => ({
       contents: [{ uri, mimeType, text: await readLogged(context, resource, read) }],
     }),

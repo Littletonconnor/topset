@@ -13,6 +13,7 @@ describe("parseEnv", () => {
     const env = parseEnv({ DATABASE_URL, ...SUPABASE });
     expect(env).toEqual({
       NODE_ENV: "development",
+      APPLE_WEB_SIGN_IN: "off",
       PORT: 8787,
       DATABASE_URL,
       DATABASE_POOL_MAX: 5,

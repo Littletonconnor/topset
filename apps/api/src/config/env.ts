@@ -67,6 +67,11 @@ export const Env = z
       .string()
       .regex(/^[\w.-]{8,512}$/, "the token from ChatGPT's plugin directory")
       .optional(),
+    /**
+     * "on" once Supabase's Apple provider has a Services ID and its secret, so
+     * the consent page can offer Continue with Apple.
+     */
+    APPLE_WEB_SIGN_IN: z.enum(["on", "off"]).default("off"),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),
     /** The topset-api Sentry project's DSN. Unset: nothing is sent to Sentry, logs still go to stdout. */
