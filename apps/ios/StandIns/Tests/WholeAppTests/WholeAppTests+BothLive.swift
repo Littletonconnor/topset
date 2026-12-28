@@ -1,5 +1,8 @@
+import Foundation
+import Logging
 import SwiftUI
 import Testing
+import Training
 
 extension WholeAppTests {
     /// A workout and cardio under way at once, put away to the one bar above the tabs.
@@ -43,6 +46,25 @@ extension WholeAppTests {
             try await tap("Outdoor walk")
             #expect(has("Use the app while you go"), "its row opens the walk")
             await app.close()
+        }
+
+        @Test(
+            "a paused run says so, on a treadmill beside Edit too",
+            arguments: [CardioActivity.outdoorWalk, .treadmillWalk])
+        func paused(activity: CardioActivity) async {
+            var track = RunTrack(startedAt: .now, unitMetres: RunUnit.mi.metres)
+            for isPaused in [false, true] {
+                if isPaused { track.pause(at: .now) }
+                let screen = ScreenReading(
+                    LiveRunScreen(
+                        track: track, activity: activity, locationDenied: false, zones: HeartZones(maxBpm: 190),
+                        onPause: {}, onResume: {}, onEnd: {}, onDiscard: {},
+                        treadmill: activity.isTreadmill ? TreadmillEdits(onDistance: { _ in }, onSpeed: { _ in }) : nil)
+                )
+                await screen.settle(limit: 20)
+                #expect(screen.words.contains("Paused") == isPaused, "\(screen.words)")
+                await screen.close()
+            }
         }
     }
 }
