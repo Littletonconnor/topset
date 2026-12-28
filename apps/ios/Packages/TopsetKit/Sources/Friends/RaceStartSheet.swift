@@ -96,7 +96,7 @@ struct RaceStartSheet: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: Space.s5) {
-                    who
+                    RaceFriendPicker(friends: friends, colors: week.colors, picked: $picked) { inviting = true }
                     ForEach(RaceGroup.allCases, id: \.self) { group in
                         RaceTiles(group: group, kinds: picks.first(group), sides: sides, line: picks.line) {
                             path.append(.how($0))
@@ -105,6 +105,7 @@ struct RaceStartSheet: View {
                     }
                     allRow
                 }
+                .padding(.top, Space.s2)
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
@@ -132,17 +133,6 @@ struct RaceStartSheet: View {
     }
 
     private var friends: [FriendRecord] { tab.people.filter { !$0.me } }
-
-    private var who: some View {
-        VStack(spacing: Space.s3) {
-            RaceFriendPicker(friends: friends, colors: week.colors, picked: $picked) { inviting = true }
-            Text(verbatim: RaceText.whoIsIn(people.filter { !$0.me }.map(\.firstName), of: friends.count))
-                .font(.topsetFootnote)
-                .foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, Space.s4)
-        }
-    }
 
     /// The lifts it can be on, those everyone in it trains first.
     private var lifts: RaceLifts {

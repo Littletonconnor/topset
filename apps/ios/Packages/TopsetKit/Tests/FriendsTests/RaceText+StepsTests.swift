@@ -27,10 +27,10 @@ struct RaceTextStepsTests {
                 == "Do Deadlift in your workouts.")
     }
 
-    @Test("under the faces, who is in it")
+    @Test("over the faces, who is in it")
     func between() {
         #expect(RaceText.whoIsIn(["Maya"], of: 1) == "1 v 1 with Maya")
-        #expect(RaceText.whoIsIn(["Maya"], of: 4) == "1 v 1 with Maya. Tap more for a group.")
+        #expect(RaceText.whoIsIn(["Maya"], of: 4) == "1 v 1 with Maya")
         #expect(RaceText.whoIsIn(["Maya", "Riley", "Jo"], of: 4) == "Group of 4")
         #expect(RaceText.whoIsIn([], of: 1) == "Pick a friend")
         #expect(RaceText.whoIsIn([], of: 4) == "Pick one friend or more")
