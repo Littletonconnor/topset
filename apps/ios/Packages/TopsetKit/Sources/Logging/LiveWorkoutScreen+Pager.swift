@@ -85,7 +85,10 @@ extension LiveWorkoutScreen {
 
     /// One lift's page, scrolling up and down under the strip.
     private func liftPage(_ row: ExerciseRow?, count: Int) -> some View {
-        LiftScroll(typingID: shownTyping?.set.id, firstToLog: firstToLog(row), putKeypadAway: putKeypadAway) {
+        LiftScroll(
+            typingID: shownTyping?.set.id, firstToLog: firstToLog(row),
+            changeID: row?.id == pageID && toast?.kind == .topset ? toast?.id : nil, putKeypadAway: putKeypadAway
+        ) {
             page(row, count: count)
         }
     }

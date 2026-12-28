@@ -38,6 +38,24 @@ struct CheckPlaceTests {
         #expect(place.moved("b", to: .init(top: 348, height: 100)) == .init(anchor: 0.5, shift: 148))
     }
 
+    @Test("the message about a changed set never covers that set")
+    func clearOfAMessage() {
+        let place = CheckPlace()
+        place.page = .init(top: 100, height: 500)
+        _ = place.moved("a", to: .init(top: 420, height: 100))
+        #expect(place.uncover() == nil)
+        place.covered = 100
+        #expect(place.uncover() == .init(anchor: 0.75, shift: 20))
+        // Back from the keypad, the card goes above the message, not to where the message is.
+        place.typing()
+        #expect(place.moved("b", to: .init(top: 468, height: 100)) == .init(anchor: 0.75, shift: 68))
+        #expect(place.moved("b", to: .init(top: 400, height: 100)) == nil)
+        #expect(place.uncover() == nil)
+        // Once it has gone, the next check is back under the thumb.
+        place.covered = 0
+        #expect(place.moved("c", to: .init(top: 448, height: 100)) == .init(anchor: 0.8, shift: 28))
+    }
+
     @Test("a check is never held under the rest timer, and a card taller than the page stays put")
     func inSight() {
         #expect(CheckPlace.anchor(bottom: 700, height: 100, in: .init(top: 100, height: 500)) == 1)

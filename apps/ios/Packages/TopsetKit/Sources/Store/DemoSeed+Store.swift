@@ -72,21 +72,33 @@ extension DemoSeed {
     /// Claude's draft of the next block, which passes the fit check.
     static func storeDraft(at now: Date, weekdays: [Int]) -> ProposalRecord {
         var record = nextBlock(at: now)
-        guard case .newProgram(var spec) = record.payload else { return record }
+        guard case .newProgram(let next) = record.payload else { return record }
+        var spec = fitting(next)
         for index in spec.days.indices {
             spec.days[index].weekday = Weekday.allCases[weekdays[index]]
-            // Fewer rows and no front squat keep back inside 10 to 20 sets a week.
-            let kept = spec.days[index].prescriptions.filter {
-                !["single-arm-dumbbell-row", "front-squat"].contains($0.exerciseID)
-            }
-            spec.days[index].prescriptions = kept.map { slot in
+            spec.days[index].prescriptions = spec.days[index].prescriptions.map { slot in
                 var slot = slot
-                if slot.exerciseID == "barbell-row" { slot.sets = 3 }
                 if slot.reps == WireRange(min: 4, max: 6) { slot.reps = WireRange(min: 3, max: 5) }
                 return slot
             }
         }
         record.payload = .newProgram(spec)
         return record
+    }
+
+    /// Claude's program with fewer rows and no front squat, which keeps back inside 10 to 20 sets a week.
+    static func fitting(_ program: ProgramSpec) -> ProgramSpec {
+        var spec = program
+        for index in spec.days.indices {
+            let kept = spec.days[index].prescriptions.filter {
+                !["single-arm-dumbbell-row", "front-squat"].contains($0.exerciseID)
+            }
+            spec.days[index].prescriptions = kept.map { slot in
+                var slot = slot
+                if slot.exerciseID == "barbell-row" { slot.sets = 3 }
+                return slot
+            }
+        }
+        return spec
     }
 }
