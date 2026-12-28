@@ -9,11 +9,15 @@ import Training
 @MainActor
 @Suite("Demo seeds: sleep, runs and a week to change nothing")
 struct DemoSeedHabitsTests {
+    /// Monday morning, when the newest week to look back on is last week. From Sunday at 6 PM it is this one.
+    private func monday() throws -> Date {
+        try #require(Calendar.iso.dateInterval(of: .weekOfYear, for: .now)?.start).addingTimeInterval(6 * 3600)
+    }
+
     private func review(_ seed: String) throws -> WeeklyCheckIn {
+        let now = try monday()
         let container = try TopsetStore.makeContainer(inMemory: true)
         let context = container.mainContext
-        // Midday: from Sunday evening the week just ending is the one due, and the demo's story is in the one before.
-        let now = Calendar.iso.startOfDay(for: .now).addingTimeInterval(12 * 3600)
         DemoSeed.apply(seed, to: context, now: now)
         let defaults = try #require(UserDefaults(suiteName: "\(seed)-\(UUID().uuidString)"))
         return try #require(CheckInBuilder(context: context, defaults: defaults).due(at: now))
@@ -58,9 +62,8 @@ struct DemoSeedHabitsTests {
     func takesLegSets() throws {
         let container = try TopsetStore.makeContainer(inMemory: true)
         let context = container.mainContext
-        // Monday morning, with both leg days still to do.
-        let monday = try #require(Calendar.iso.dateInterval(of: .weekOfYear, for: .now)?.start)
-        let now = monday.addingTimeInterval(6 * 3600)
+        // With both leg days still to do.
+        let now = try monday()
         DemoSeed.apply("more-runs", to: context, now: now)
         let defaults = try #require(UserDefaults(suiteName: "legs-\(UUID().uuidString)"))
         let builder = CheckInBuilder(context: context, defaults: defaults)
