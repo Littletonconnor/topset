@@ -238,10 +238,11 @@ jobs:
   # Asks for the upload again when GitHub had no Mac for it. ios-retry.yml does
   # this for uploads a person started, but GitHub tells no workflow about the end
   # of a run that testflight-auto.yml started, so those have to ask for themselves.
+  # A dropped upload can count as failed here, though its job reads cancelled, so both get in; the step checks which.
   again:
     needs: [gate, upload]
     if: >-
-      !cancelled() && needs.upload.result == 'cancelled' &&
+      !cancelled() && (needs.upload.result == 'failure' || needs.upload.result == 'cancelled') &&
       github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
