@@ -1,0 +1,1 @@
+CREATE INDEX "sessions_athlete_id_updated_at_id_index" ON "topset"."sessions" USING btree ("athlete_id","updated_at","id");

@@ -30,6 +30,7 @@ import { requestLog, routeOf } from "./requestLog.ts";
 import { REQUEST_LIMITS, requestLimiter } from "./requestLimits.ts";
 import { exerciseRoutes, programRoutes } from "./programs.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
+import { sessionChangeRoutes } from "./sessionChanges.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
 
@@ -91,7 +92,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/connections", connectionRoutes(options));
   app.route("/v1/latest", latestRoutes(options));
   app.route("/v1/reports", reportRoutes(options));
-  app.route("/v1/sessions", sessionRoutes(options));
+  app.route("/v1/sessions/changes", sessionChangeRoutes(options)).route("/v1/sessions", sessionRoutes(options));
   app.route("/v1/metrics", metricRoutes(options));
   app.route("/v1/proposals", proposalRoutes(options));
   app.route("/v1/changes", changeRoutes(options));

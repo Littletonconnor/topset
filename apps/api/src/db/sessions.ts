@@ -61,6 +61,8 @@ export const sessions = topset
       primaryKey({ columns: [table.athleteId, table.id] }),
       foreignKey({ columns: [table.athleteId], foreignColumns: [athletes.id] }),
       index().on(table.athleteId, table.localDate),
+      // What changed since a phone last asked (services/sessionChanges.ts).
+      index().on(table.athleteId, table.updatedAt, table.id),
     ],
   )
   .enableRLS();

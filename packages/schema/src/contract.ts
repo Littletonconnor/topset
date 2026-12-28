@@ -30,6 +30,7 @@ import * as feedback from "./feedback.ts";
 import { FRIEND_SCHEMAS } from "./friendContract.ts";
 import { HOME_SCHEMAS } from "./homeContract.ts";
 import * as kept from "./kept.ts";
+import { SessionChanges } from "./sessionChanges.ts";
 
 export const NAMED_SCHEMAS = {
   ...ids,
@@ -153,6 +154,7 @@ export const NAMED_SCHEMAS = {
   ToolError,
   HttpError: routes.HttpError,
   SessionList: routes.SessionList,
+  SessionChanges,
   SessionSaved: routes.SessionSaved,
   ProposalList: routes.ProposalList,
   Latest: latest.Latest,
