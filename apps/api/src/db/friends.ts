@@ -1,5 +1,5 @@
 // Friends: each lifter's friend link, friendships (one row each
-// way, so every read is the owner's), blocks, reports to the developer,
+// way, so every read is the owner's), asks to be friends, blocks, reports to the developer,
 // the sharing switches, and the cheers older apps gave. Row-level security
 // with no policies keeps all of it out of Supabase's data API.
 import { boolean, foreignKey, index, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
@@ -33,11 +33,32 @@ export const friendships = topset
       friendId: text("friend_id").$type<AthleteID>().notNull(),
       /** The friend opened athlete_id's link, so athlete_id is the one to tell. */
       joinedYou: boolean("joined_you").notNull().default(false),
+      /** The friend said yes when athlete_id asked, so athlete_id is the one to tell. */
+      saidYes: boolean("said_yes").notNull().default(false),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.friendId] }),
       foreignKey({ columns: [table.athleteId], foreignColumns: [athletes.id] }),
       foreignKey({ columns: [table.friendId], foreignColumns: [athletes.id] }),
+    ],
+  )
+  .enableRLS();
+
+/** athlete_id asked asked_id to be friends. Gone once they are; kept after a no, so it isn't asked again. */
+export const friendRequests = topset
+  .table(
+    "friend_requests",
+    {
+      ...rowColumns(),
+      askedId: text("asked_id").$type<AthleteID>().notNull(),
+      /** When asked_id said no; athlete_id is never told. */
+      declinedAt: instant("declined_at"),
+    },
+    (table) => [
+      primaryKey({ columns: [table.athleteId, table.askedId] }),
+      foreignKey({ columns: [table.athleteId], foreignColumns: [athletes.id] }),
+      foreignKey({ columns: [table.askedId], foreignColumns: [athletes.id] }),
+      index().on(table.askedId),
     ],
   )
   .enableRLS();
@@ -104,6 +125,8 @@ export const friendSharing = topset
       workouts: boolean("workouts").notNull(),
       strength: boolean("strength").notNull(),
       weights: boolean("weights").notNull(),
+      /** Null until the app has told athlete_id that friends of friends can find them. */
+      friendsOfFriends: boolean("friends_of_friends"),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId] }),

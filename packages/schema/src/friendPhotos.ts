@@ -21,7 +21,7 @@ export const FriendPhotoVersion = z.object({ athlete_id: AthleteID, version: Pho
 export const FriendPhotos = z.object({
   /** The lifter's own photo, as their friends see it; null when they show none. */
   mine: FriendPhotoVersion.nullable(),
-  /** Each friend who shows one. */
+  /** Each friend who shows one, and each person asking to be a friend. */
   friends: z.array(FriendPhotoVersion),
 });
 

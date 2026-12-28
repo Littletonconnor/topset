@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// What friends see: your card as they see it, over three switches, the same for every friend. The
-/// weights go with the lifts, so Strength covers both.
+/// What friends see: your card as they see it, over the switches for every friend and for friends
+/// of friends. The weights go with the lifts, so Strength covers both.
 /// A switch saves on the phone at once and syncs behind it.
 struct FriendSharingScreen: View {
     let sync: SyncService
@@ -28,6 +28,7 @@ struct FriendSharingScreen: View {
             }
             Section {
                 photoToggle
+                friendsOfFriendsToggle
                 toggle(
                     "Days trained",
                     detail:
@@ -38,13 +39,17 @@ struct FriendSharingScreen: View {
                     \.strength)
             } footer: {
                 Text(
-                    "The same for every friend. Your body weight, age, heart rate, routes and notes are never shared, and no AI ever reads your friends’ training."
+                    "Your body weight, age, heart rate, routes and notes are never shared, and no AI ever reads your friends’ training."
                 )
             }
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .onAppear { days = OwnWeek.read(in: context).days.count }
+        .onAppear {
+            days = OwnWeek.read(in: context).days.count
+            // The switch says it is on, which is as clear as the card on Today.
+            FriendsBook(context: context).toldAboutFriendsOfFriends()
+        }
         .navigationTitle("What friends see")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -69,7 +74,29 @@ struct FriendSharingScreen: View {
                 })
         ) {
             label(
-                "Profile photo", detail: hasPhoto ? "Beside your name" : "Beside your name, once you add one in Account"
+                "Profile photo",
+                detail: hasPhoto
+                    ? "Beside your name, wherever it shows" : "Beside your name, once you add one in Account")
+        }
+        .frame(minHeight: HitTarget.min)
+    }
+
+    /// On until the lifter turns it off, though nobody finds them before they have been told.
+    private var friendsOfFriendsToggle: some View {
+        Toggle(
+            isOn: Binding(
+                get: { sharing.friendsOfFriends != .off },
+                set: { on in
+                    var changed = sharing
+                    changed.friendsOfFriends = on ? .on : .off
+                    FriendsBook(context: context).setSharing(changed)
+                    sync.schedule()
+                })
+        ) {
+            label(
+                "Friends of friends",
+                detail:
+                    "They find you on your friends’ pages by name and photo, and can ask to add you. They see your training only once you say yes"
             )
         }
         .frame(minHeight: HitTarget.min)

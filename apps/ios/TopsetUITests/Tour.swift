@@ -146,7 +146,7 @@ enum Tour {
             Start(name: "friends-invite-dead", screen: "friend-invite-dead", taps: false),
             Start(name: "friends-none", screen: "home", taps: false, path: ["Train with a friend"]),
             Start(name: "friends-first", screen: "home", seed: "first-friend", taps: false, path: ["Friends"]),
-        ] + games + together
+        ] + games + together + theirFriends
 
     /// A look at each main screen on a wide display, for the `duo` set.
     static let wide: [Start] = {
@@ -215,6 +215,11 @@ extension Tour {
         Start(name: "max-day-heavy-rep", screen: "home", seed: "max-week", taps: false, path: ["Start Lower B"]),
         Start(name: "legs-after-run", screen: "home", seed: "long-run"),
         Start(name: "first-month", screen: "first-month", seed: "first-month"),
+    ]
+
+    /// A friend's friends, from the count under their name.
+    private static let theirFriends = [
+        friend("friends-their-friends", ["Friends", "Riley, Push", "5 friends"])
     ]
 
     private static func friend(_ name: String, _ path: [String]) -> Start {

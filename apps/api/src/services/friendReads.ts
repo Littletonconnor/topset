@@ -15,6 +15,8 @@ import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { liftsToCompare, sharesLifts, trainedLifts } from "./friendLifts.ts";
 import { peopleOf } from "./friendPeople.ts";
 import { friendIdsOf } from "./friendships.ts";
+import { friendAsks } from "./friendRequests.ts";
+import { friendsOfFriend } from "./friendsOfFriends.ts";
 import { programTogether } from "./friendProgramWeek.ts";
 import { gainsOf, strengthOf } from "./friendStrength.ts";
 import type { Person } from "./friendStrength.ts";
@@ -51,6 +53,7 @@ function friendOf(person: Person): Friend {
     me: person.me,
     friends_since: person.since?.toISOString() ?? null,
     joined_you: person.joinedYou,
+    said_yes: person.saidYes,
     week: person.shares.days ? weekOf(person.lifter) : null,
     lifts: sharesLifts(person.shares) ? liftsToCompare(person.lifter) : [],
     days: person.shares.days ? dotDays(person.lifter) : [],
@@ -61,11 +64,11 @@ function friendOf(person: Person): Friend {
 const shareOfPlan = (friend: Friend): number =>
   friend.week === null ? -1 : friend.week.trained / Math.max(1, friend.week.planned ?? friend.week.trained);
 
-/** The Friends tab. With no friends it is empty, and the app shows no tab. */
+/** The Friends tab. With no friends it is empty but for anyone asking to be one, and the app shows no tab. */
 export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab> {
-  const friendIds = await friendIdsOf(deps, caller);
+  const [friendIds, asks] = await Promise.all([friendIdsOf(deps, caller), friendAsks(deps, caller)]);
   if (friendIds.length === 0) {
-    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [], together: null };
+    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [], together: null, asks };
   }
   const people = await peopleOf(deps, caller, { friendIds });
   const [me, ...friends] = people.map(friendOf);
@@ -80,6 +83,7 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
     strength: strengthOf(people),
     gains: gainsOf(people),
     together: await programTogether(deps, caller, people),
+    asks,
   };
 }
 
@@ -92,9 +96,10 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
   if (!friendIds.includes(friendId)) {
     return notFriends();
   }
-  const [[me, friend], rivalry] = await Promise.all([
+  const [[me, friend], rivalry, friends] = await Promise.all([
     peopleOf(deps, caller, { friendIds: [friendId], recentDays: 7 * DOT_WEEKS }),
     rivalryWith(deps, caller, friendId),
+    friendsOfFriend(deps, caller, friendId),
   ]);
   if (me === undefined || friend === undefined) {
     return notFriends();
@@ -119,6 +124,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     trained: trainedLifts(friend.lifter, friend.shares),
     workouts: workoutsOf({ people: [friend], limit: PAGE_WORKOUTS }),
     ...rivalry,
+    friends,
     runs_together: together,
   };
 }
