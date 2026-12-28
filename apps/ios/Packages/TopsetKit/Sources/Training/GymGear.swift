@@ -14,7 +14,7 @@ public enum GymGear {
         public let asked: Bool
         /// The first gym screen's answer that covered this: a rope came with the cables.
         public let with: String?
-        /// Not in most gyms, so nobody is assumed to own it.
+        /// Not in most gyms, so fewer than all ten answers never stand for it.
         public let rare: Bool
         /// Assumed in a home gym too.
         public let home: Bool
@@ -45,15 +45,21 @@ public enum GymGear {
     /// Stations with a cable of their own, so a home pulldown tower needs no cable machine.
     private static let cableStations: Set<String> = ["lat_pulldown", "seated_row_station"]
 
-    /// The gym's equipment in full. The first gym screen asked about ten
-    /// things, so a lifter could never say "rope" or "dip bars", and each
-    /// answer stood for more. A list from that screen gets the rest: what goes
-    /// with each answer, more in a gym with cables or machines than at home. A
-    /// list picked from the full one stands.
+    /// The gym's equipment in full. All ten first answers on is how every gym
+    /// starts, and means everything on the list until the lifter turns
+    /// something off. With fewer, each answer stands for what goes with it,
+    /// more in a gym with cables or machines than at home. A list picked from
+    /// the full one stands.
     public static func full(_ saved: [String], items: [Item]) -> Set<String> {
         let has = Set(saved)
         guard !has.contains(picked) else { return has }
+        if isEverything(has, items: items) { return has.union(items.map(\.id)).union([picked]) }
         return has.union(items.filter { isCovered($0, by: has) }.map(\.id)).union([picked])
+    }
+
+    /// Whether a saved list is the one every gym starts with: all ten first answers, nothing picked yet.
+    public static func isEverything(_ saved: Set<String>, items: [Item]) -> Bool {
+        !saved.contains(picked) && items.allSatisfy { !$0.asked || saved.contains($0.id) }
     }
 
     /// Whether the first gym screen's answers stood for this item too.
@@ -75,13 +81,13 @@ public enum GymGear {
 
     /// A list picked from the full one after some of the ten first answers
     /// changed: an answer turned off takes what goes with it, one turned on
-    /// brings it, and everything else stays as the lifter picked it.
+    /// brings all of it back, and everything else stays as the lifter picked it.
     public static func changing(
         _ gear: Set<String>, adding: Set<String>, removing: Set<String>, items: [Item]
     ) -> Set<String> {
         let gone = items.filter { $0.with.map(removing.contains) ?? false }.map(\.id)
         let kept = gear.subtracting(removing).subtracting(gone).union(adding)
-        let brought = items.filter { ($0.with.map(adding.contains) ?? false) && isCovered($0, by: kept) }.map(\.id)
+        let brought = items.filter { $0.with.map(adding.contains) ?? false }.map(\.id)
         return kept.union(brought)
     }
 }
