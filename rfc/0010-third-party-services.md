@@ -162,6 +162,14 @@ A dependency is added only when it passes every line of this test, and the pull 
 
 A new hosted service is the maintainer's decision, because it brings an account, a bill, and often the lifter's data. A library is not: it needs this test and no RFC. When a choice named in this RFC changes, this RFC changes with it.
 
+### 12. Apple sells the subscription, and the API checks its signature
+
+Apple's rules make In-App Purchase the way to sell Topset in the app, so Apple takes the money, runs the free week and any codes, and holds the card. The API keeps one row for each subscription: its plan, when it ends, whether that period is free, and which offer it came from. No price, card or Apple Account is stored.
+
+Every fact arrives signed by Apple, from the lifter's phone at `PUT /v1/membership` or from Apple's servers at `POST /apple/notifications`. `src/services/appStore.ts` checks the signature with Apple's own library, `@apple/app-store-server-library`, against Apple's root certificate, which is in the repository. That needs no key or account secret. Messages come late and out of order, so a row changes only when the new fact was signed after the stored one. The library asks Apple whether a certificate was withdrawn; if Apple can't be reached the request fails and is sent again.
+
+A service that sits between the app and Apple, such as RevenueCat, would save this code but take a share of revenue and hold a record of every lifter. Topset sells one plan in one store and does not need it.
+
 ## Research
 
 ### Sources

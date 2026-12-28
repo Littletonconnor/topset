@@ -38,6 +38,7 @@ import { linkPictures, workoutLinks } from "../db/sharedLinks.ts";
 import { sessionOverrides } from "../db/sessionOverrides.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import { gyms, settings } from "../db/settings.ts";
+import { subscriptions } from "../db/subscriptions.ts";
 import { userIdForAthlete } from "./auth.ts";
 import type { Caller, Deps } from "./caller.ts";
 
@@ -105,6 +106,7 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   dataSources,
   feedback,
   aiConnections,
+  subscriptions,
   gyms,
   settings,
   athletes,

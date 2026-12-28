@@ -2,6 +2,7 @@
 // behind the sign-in middleware, the caller.
 import type { Logger } from "../log.ts";
 import type { AppleRevoker } from "../services/appleSignIn.ts";
+import type { AppStore } from "../services/appStore.ts";
 import type { SignIn } from "../services/auth.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import type { ConsentApi } from "../services/consent.ts";
@@ -27,6 +28,8 @@ export interface HttpOptions {
   readonly removeSignIn?: SignInRemover;
   /** Ends Apple's Sign in with Apple grant on Delete account. Absent without the server's Apple key. */
   readonly revokeApple?: AppleRevoker | undefined;
+  /** Checks what Apple signs about subscriptions. */
+  readonly appStore: AppStore;
   /** The MCP endpoint, called with the signed-in caller. Passed in, because http/ may not import mcp/. */
   readonly mcp: (request: Request, caller: Caller) => Promise<Response>;
   /** ChatGPT's domain check token, served at /.well-known/openai-apps-challenge. */

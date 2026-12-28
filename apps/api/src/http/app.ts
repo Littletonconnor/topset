@@ -17,6 +17,7 @@ import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home
 import { latestRoutes } from "./latest.ts";
 import { metricRoutes } from "./metrics.ts";
 import { keptRoutes } from "./kept.ts";
+import { appleNotificationRoutes, membershipRoutes } from "./membership.ts";
 import { oauthRoutes } from "./oauth.ts";
 import { knowOwnExercises } from "./ownExercises.ts";
 import { pageImageRoutes } from "./pageImages.ts";
@@ -75,7 +76,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", programLinkRoutes(options));
   app.route("/", workoutLinkRoutes(options)).route("/", pageImageRoutes(options));
   app.route("/", privacyRoutes()).route("/", termsRoutes());
-  app.route("/", supportRoutes());
+  app.route("/", supportRoutes()).route("/", appleNotificationRoutes(options));
   app.route("/", aiGuideRoutes());
   app.route("/", directoryChallengeRoutes(options.openaiChallenge));
 
@@ -103,7 +104,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/feedback", feedbackRoutes(options));
   app.route("/v1/friends", friendsRoutes(options)).route("/v1/links", sharedLinkRoutes(options));
   app.route("/v1/home", homeRoutes(options)).route("/v1/kept", keptRoutes(options));
-  app.route("/v1/goals", goalRoutes(options));
+  app.route("/v1/membership", membershipRoutes(options)).route("/v1/goals", goalRoutes(options));
   app.route("/v1/insights", insightRoutes(options));
   app.route("/v1/suppressions", suppressionRoutes(options));
 

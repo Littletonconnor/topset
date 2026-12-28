@@ -465,6 +465,8 @@ const LIBRARIES = {
   database: ["drizzle-orm", "postgres"],
   // Crash reporting's SDK lives in src/crashReporting.ts alone; everything else logs through src/log.ts.
   sentry: ["@sentry/node"],
+  // What Apple signs is read in src/services/appStore.ts alone.
+  apple: ["@apple/app-store-server-library"],
 } as const;
 
 /** Friends' training reaches only the lifters they added, in the app: no AI reads it, so MCP never imports it. */
@@ -525,13 +527,15 @@ export default defineConfig({
     "topset/service-caller": [
       "error",
       // None acts for a user: one checks the database is up, one opens the connections before the server
-      // listens, one finds the caller from a token, and the rest read what a sent link shows on the
+      // listens, one finds the caller from a token, one
+      // stores what Apple signed about a subscription, and the rest read what a sent link shows on the
       // page a signed-out visitor opens from it: its owner's name, the program or workout they sent, and its picture.
       {
         allow: [
           "pingDatabase",
           "openConnections",
           "callerForToken",
+          "applyAppleNotice",
           "friendLinkOwner",
           "openProgramLink",
           "openWorkoutLink",
@@ -562,11 +566,11 @@ export default defineConfig({
   },
   overrides: [
     // API layers (RFC 0002, part 1): http/ and mcp/ call services/, only services/ touches db/, config/ imports nothing.
-    ...apiLayer("http", ["mcp", "db"], ["mcp", "database", "sentry"]),
-    ...apiLayer("mcp", ["http", "db"], ["hono", "database", "sentry"]),
+    ...apiLayer("http", ["mcp", "db"], ["mcp", "database", "sentry", "apple"]),
+    ...apiLayer("mcp", ["http", "db"], ["hono", "database", "sentry", "apple"]),
     ...apiLayer("services", ["http", "mcp"], ["hono", "mcp", "sentry"]),
-    ...apiLayer("db", ["http", "mcp", "services"], ["hono", "mcp", "sentry"]),
-    ...apiLayer("config", ["http", "mcp", "services", "db"], ["hono", "mcp", "database", "sentry"]),
+    ...apiLayer("db", ["http", "mcp", "services"], ["hono", "mcp", "sentry", "apple"]),
+    ...apiLayer("config", ["http", "mcp", "services", "db"], ["hono", "mcp", "database", "sentry", "apple"]),
     {
       // The training math is pure and portable: the Swift port runs the same fixtures, so it uses no package and
       // no Node API, only its own files.

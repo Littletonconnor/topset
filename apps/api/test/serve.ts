@@ -10,6 +10,7 @@ import { mcpHandler } from "../src/mcp/server.ts";
 import { ROOMY_READS } from "./mcpClient.ts";
 import type { SignIn } from "../src/services/auth.ts";
 import type { Deps } from "../src/services/caller.ts";
+import { testAppStore } from "./appleSigned.ts";
 import type { AppleRevoker } from "../src/services/appleSignIn.ts";
 import type { SignInRemover } from "../src/services/deleteAccount.ts";
 
@@ -51,6 +52,7 @@ export async function serveApp(
     ...(options.oauth === undefined ? {} : { oauth: options.oauth }),
     ...(options.removeSignIn === undefined ? {} : { removeSignIn: options.removeSignIn }),
     revokeApple: options.revokeApple,
+    appStore: testAppStore,
     logger,
     limits: options.limits ?? ROOMY_LIMITS,
     mcp: mcpHandler(deps, {

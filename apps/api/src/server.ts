@@ -10,6 +10,7 @@ import { tenths } from "./requestEvent.ts";
 import type { SignIn } from "./services/auth.ts";
 import { appleRevoker } from "./services/appleSignIn.ts";
 import type { AppleRevoker } from "./services/appleSignIn.ts";
+import { appStore } from "./services/appStore.ts";
 import type { SignInRemover } from "./services/deleteAccount.ts";
 import { openConnections } from "./services/health.ts";
 import { publishedKeys, supabaseConsentApi, supabaseSignInRemover } from "./services/supabaseAuth.ts";
@@ -81,6 +82,7 @@ export function createServer(env: ServerEnv, logger: Logger) {
   const app = createHttpApp({
     deps,
     ...signIn,
+    appStore: appStore(env.APPLE_CLIENT_ID),
     revokeApple: appleOf(env, deps.now),
     openaiChallenge: env.OPENAI_APPS_CHALLENGE,
     logger,

@@ -323,6 +323,13 @@
       "when": 1798482555982,
       "tag": "0045_friend_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798498981365,
+      "tag": "0046_tricky_mariko_yashida",
+      "breakpoints": true
     }
   ]
 }
