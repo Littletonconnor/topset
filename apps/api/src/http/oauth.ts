@@ -46,8 +46,8 @@ export function oauthRoutes(options: Pick<HttpOptions, "deps" | "signIn"> & { re
   app.get("/.well-known/oauth-protected-resource/v1", (c) => c.json(metadata));
   app.get("/oauth/consent", (c) => {
     c.header("Cache-Control", "no-store");
-    c.header("X-Frame-Options", "DENY");
-    return c.html(page);
+    c.header("Content-Security-Policy", page.policy);
+    return c.html(page.html);
   });
 
   app.get("/oauth/consent/:id", async (c) => {

@@ -35,7 +35,20 @@ final class LaunchWait {
     /// Today has its answers. Logs the wait, and raises one over its budget.
     func finish(at date: Date = .now) {
         guard let ms = wait(endingAt: date) else { return }
-        Diagnostics.timing("launch finished", area: "launch", Wait(ms: ms, budget: Budget.launch), PhoneStrain.now)
+        Diagnostics.timing(
+            "launch finished", area: "launch", Wait(ms: ms, budget: Budget.launch, steps: steps(endingAt: date)),
+            PhoneStrain.now)
+    }
+
+    /// Where the time went: the app's own start, iOS bringing it on screen, then building and drawing Today.
+    func steps(endingAt date: Date) -> KeyValuePairs<StaticString, Double> {
+        guard let builtAt, let openedAt = firstOpen.openedAt else { return [:] }
+        // iOS may bring it on screen while the app is still being built.
+        let shown = max(builtAt, openedAt)
+        return [
+            "app": builtAt.timeIntervalSince(firstOpen.launchedAt) * 1000,
+            "system": shown.timeIntervalSince(builtAt) * 1000, "today": date.timeIntervalSince(shown) * 1000,
+        ]
     }
 
     /// The milliseconds waited, the first time it is asked for, or nil when nobody waited for this launch.

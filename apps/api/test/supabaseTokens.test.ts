@@ -35,6 +35,29 @@ describe("supabaseVerifier", () => {
   });
 });
 
+describe("a password sign-in", () => {
+  it("is refused for a lifter, who signs in with an emailed code or Apple", async () => {
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    const lifter = { sub: randomUUID(), email: "sam@example.com" };
+    expect(await verify(await issuer.sign({ ...lifter, method: "password" }))).toBeNull();
+    expect(await verify(await issuer.sign({ sub: lifter.sub, method: "password" }))).toBeNull();
+    expect((await verify(await issuer.sign({ ...lifter, method: "otp" })))?.sub).toBe(lifter.sub);
+    expect((await verify(await issuer.sign({ ...lifter, method: "oauth" })))?.sub).toBe(lifter.sub);
+  });
+
+  it("works for the two test accounts that have a password", async () => {
+    const issuer = await fakeIssuer();
+    const verify = supabaseVerifier({ issuer: ISSUER, keys: issuer.keys });
+    const signedIn = await Promise.all(
+      ["review@gettopset.app", "probe@gettopset.app"].map(async (email) =>
+        verify(await issuer.sign({ sub: randomUUID(), email, method: "password" })),
+      ),
+    );
+    expect(signedIn.map((claims) => claims?.email)).toEqual(["review@gettopset.app", "probe@gettopset.app"]);
+  });
+});
+
 describe("supabaseVerifier's keys", () => {
   it("fetches the keys once, and again for an unknown key at most once a minute", async () => {
     const issuer = await fakeIssuer();

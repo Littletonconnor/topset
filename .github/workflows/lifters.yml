@@ -1,12 +1,15 @@
 name: Lifters
 
-# Plays the test lifters' checks in the real app against the real API: signing
+# Plays the test lifters' checks every Monday night in the real app against the real API: signing
 # out and in, a second phone, a weight ten times too heavy, a full phone and a
 # friend's link (LifterChecksTests). It fails when a check does, and lists each
 # on the run's page. It takes a Mac most of an hour, so on pull requests only a
-# change to the checks themselves plays it.
+# change to the checks themselves plays it, and only at night.
 
 on:
+  schedule:
+    # Tuesday 07:17 UTC: Monday 11 PM Pacific in winter, midnight in summer, the night after the month plays.
+    - cron: "17 7 * * 2"
   workflow_dispatch:
   pull_request:
     paths:
@@ -26,13 +29,34 @@ permissions:
   contents: read
 
 jobs:
+  # It holds a Mac for an hour or more, so a push by day leaves the Macs to builds and uploads. It plays on the
+  # pull request's next push at night.
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plays: ${{ steps.hour.outputs.plays }}
+    steps:
+      - id: hour
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          hour=$((10#$(TZ=America/Los_Angeles date +%H)))
+          if [[ "$EVENT" != pull_request ]] || ((hour >= 22 || hour < 5)); then
+            echo "plays=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "It is day in California. Push at night to play this." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
   lifters:
+    needs: night
+    if: needs.night.outputs.plays == 'true'
     runs-on: xcode-27
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
 
-      - uses: pnpm/action-setup@v6
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
 
       - uses: actions/setup-node@v7
         with:

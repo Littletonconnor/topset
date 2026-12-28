@@ -98,6 +98,9 @@ A new kind of ask goes into `coachingAsks.json` with its calls and checklist.
 - `src/http/app.ts` routes; `src/http/signIn.ts` the bearer check;
   `src/http/requestLimits.ts` the body size and request-rate ceilings every
   request meets first. Tests get room for whole suites through `serveApp`.
+  `uploadLimit.ts` is how much one lifter may send in a day, and
+  `pageSecurity.ts` what browsers are told about every page. `app.ts` refuses an
+  AI's token on every route but MCP, and `test/aiTokenRoutes.test.ts` tries them all.
 - `src/mcp/server.ts` the stateless MCP endpoint, served at path /v1;
   `src/mcp/handlers.ts` names every tool's handler (`readTools.ts`,
   `writeTools.ts`, and one file per tool from `pnpm new:tool`), each bound to

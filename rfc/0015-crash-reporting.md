@@ -93,9 +93,10 @@ A failure the code can carry on from, such as a read that falls back to an empty
 
 Performance tracing is on for every session: the SDK times each tap and the database reads behind it [[11]](#sources). Its screen and file tracing stay off: they patch every view controller and file read while the app launches, and a month of SwiftUI screens sent no app start or screen trace. The app times its own launch steps instead (part 7). Network spans stay off, for the reason in part 5.
 
-Four more things measure speed on lifters' own phones:
+Five more things measure speed on lifters' own phones:
 
 - `Diagnostics.timing` times what a lifter waits for: starting, resuming and finishing a workout, logging a set, opening the app, a tab, a page or a sheet, and the server's answer where a loader waits for it. Each is a note with `ms`, and one over its budget ([RFC 0008](0008-instant.md)) also says `slow` and raises a warning issue, once per launch. `tags[slow,boolean]:true` in the logs is every slow moment, whatever it was.
+- `ReturnWatch` times coming back to Topset step by step ("came back"), because the SDK's hang report looks away until the app is active, after most of that wait.
 - `SlowWatch` times every turn of the main thread while the app is in use, so a screen nobody thought to time is covered too. One of 250 ms or more is a "screen froze" note, and a warning issue for that screen unless a timed wait or the SDK's hang report, which has the stack, already told of it. When the lifter leaves a screen, one "screen left" log says how it ran: `stutters` (turns of 50 ms or more), `longest_ms` and `late_ms_per_second`, the main thread's part of Apple's hitch ratio. The screen is a name from the code, and `low_power` and `hot` say when iOS itself was slowing the phone.
 - Every request to the API is a note naming the endpoint in the contract, never the address, with its `ms`, `status` or `network_code`, and the `request_ref` the server logs too (part 7).
 - Apple's MetricKit hands the app a daily summary of launch time, hangs, scrolling hitches, memory, CPU, disk and network use, and why the app was closed. The SDK forwards those figures and Apple's reports of heavy CPU use, disk writes and slow launches.
