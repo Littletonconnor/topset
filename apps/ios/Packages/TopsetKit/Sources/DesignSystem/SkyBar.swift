@@ -2,12 +2,14 @@ import SwiftUI
 
 /// One bar standing on the ground of a sky: a week's miles, or one mile of a
 /// run. The one that matters is dark by day and bright after dark; the rest are the hills'
-/// own colour. With nothing in it, it is a low stub. It fills its frame's
+/// own colour, lit down the side the light comes from. It comes up out of the
+/// ground as the page opens. With nothing in it, it is a low stub. It fills its frame's
 /// width, stands on its bottom edge, and says nothing to VoiceOver.
 public struct SkyBar: View {
     private let height: CGFloat
     private let isMarked: Bool
     private let light: TrailLight
+    private let turn: (place: Int, count: Int)
 
     /// How tall a bar with nothing in it is.
     private static let stub: CGFloat = 4
@@ -16,10 +18,12 @@ public struct SkyBar: View {
     /// - Parameters:
     ///   - height: 0 for a day or a week with nothing in it.
     ///   - isMarked: the one the big number is about.
-    public init(height: CGFloat, isMarked: Bool, light: TrailLight) {
+    ///   - turn: its place in the row and how many are in it, so they come up one after another.
+    public init(height: CGFloat, isMarked: Bool, light: TrailLight, turn: (place: Int, count: Int) = (0, 1)) {
         self.height = height
         self.isMarked = isMarked
         self.light = light
+        self.turn = turn
     }
 
     public var body: some View {
@@ -29,13 +33,24 @@ public struct SkyBar: View {
             topTrailingRadius: Self.corner, style: .continuous)
         Group {
             if height > 0 {
-                shape
-                    .fill(
-                        LinearGradient(
-                            colors: isMarked ? inks.marked : inks.rest, startPoint: .top, endPoint: .bottom)
-                    )
-                    .strokeBorder(isMarked ? inks.edge : .clear, lineWidth: 1)
-                    .frame(height: max(height, Self.stub * 2))
+                Arriving { progress in
+                    let grown = CGFloat(Turns.share(turn.place, of: turn.count, at: progress))
+                    shape
+                        .fill(
+                            LinearGradient(
+                                colors: isMarked ? inks.marked : inks.rest, startPoint: .top, endPoint: .bottom)
+                        )
+                        .strokeBorder(isMarked ? inks.edge : .clear, lineWidth: 1)
+                        .overlay {
+                            shape.fill(
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .white.opacity(0.34), location: 0),
+                                        .init(color: .white.opacity(0), location: 0.3),
+                                    ], startPoint: .leading, endPoint: .trailing))
+                        }
+                        .frame(height: Self.stub + (max(height, Self.stub * 2) - Self.stub) * grown)
+                }
             } else {
                 Capsule().fill(light.ink.opacity(0.35)).frame(height: Self.stub)
             }

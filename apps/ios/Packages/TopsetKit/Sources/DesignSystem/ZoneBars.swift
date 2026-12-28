@@ -27,25 +27,31 @@ public struct ZoneBars: View {
         Card {
             VStack(alignment: .leading, spacing: Space.s3) {
                 Text("Time in each zone").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s2) {
-                    ForEach(rows, id: \.zone) { row in
-                        GridRow {
-                            Text("Zone \(row.zone)").foregroundStyle(Palette.ink)
-                            GeometryReader { proxy in
-                                UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4)
-                                    .fill(Palette.dataHRV)
-                                    .frame(width: max(row.share > 0 ? 2 : 0, proxy.size.width * row.share))
-                            }
-                            .frame(height: 8)
-                            Text(verbatim: row.time).monospacedDigit().foregroundStyle(Palette.ink2)
-                                .gridColumnAlignment(.trailing)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-                .font(.topsetFootnote)
+                Arriving { progress in grid(progress) }
             }
         }
+    }
+
+    /// Each bar fills as the card opens, the hardest first.
+    private func grid(_ progress: Double) -> some View {
+        Grid(alignment: .leading, horizontalSpacing: Space.s3, verticalSpacing: Space.s2) {
+            ForEach(Array(rows.enumerated()), id: \.element.zone) { place, row in
+                GridRow {
+                    Text("Zone \(row.zone)").foregroundStyle(Palette.ink)
+                    GeometryReader { proxy in
+                        let full = max(row.share > 0 ? 2 : 0, proxy.size.width * row.share)
+                        UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4)
+                            .fill(Palette.dataHRV)
+                            .frame(width: full * Turns.share(place, of: rows.count, at: progress))
+                    }
+                    .frame(height: 8)
+                    Text(verbatim: row.time).monospacedDigit().foregroundStyle(Palette.ink2)
+                        .gridColumnAlignment(.trailing)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .font(.topsetFootnote)
     }
 }
 

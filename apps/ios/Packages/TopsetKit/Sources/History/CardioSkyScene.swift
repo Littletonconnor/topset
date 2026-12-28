@@ -44,8 +44,9 @@ struct CardioSkyScene: View {
     private func bars(_ plot: CardioSkyPlot) -> some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            ForEach(Array(zip(sky.bars, plot.middles)), id: \.0.id) { bar, middle in
-                column(bar)
+            ForEach(Array(zip(sky.bars, plot.middles).enumerated()), id: \.element.0.id) { place, column in
+                let (bar, middle) = column
+                self.column(bar, at: place)
                     .frame(width: plot.barWidth)
                     // The whole column answers a touch, not only the bar.
                     .frame(width: plot.pitch)
@@ -63,21 +64,23 @@ struct CardioSkyScene: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func column(_ bar: CardioSky.Bar) -> some View {
+    private func column(_ bar: CardioSky.Bar, at place: Int) -> some View {
         let height = CardioSkyPlot.tallest * bar.share
-        return SkyBar(height: height, isMarked: bar.id == (touched ?? sky.marked), light: light)
-            .overlay(alignment: .bottom) {
-                if let top = bar.top, !typeSize.isAccessibilitySize {
-                    Text(verbatim: top)
-                        .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
-                        .onSky(light)
-                        .inFixedShape()
-                        .fixedSize()
-                        .padding(.bottom, height + 2)
-                }
+        return SkyBar(
+            height: height, isMarked: bar.id == (touched ?? sky.marked), light: light, turn: (place, sky.bars.count)
+        )
+        .overlay(alignment: .bottom) {
+            if let top = bar.top, !typeSize.isAccessibilitySize {
+                Text(verbatim: top)
+                    .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+                    .onSky(light)
+                    .inFixedShape()
+                    .fixedSize()
+                    .padding(.bottom, height + 2)
             }
-            .frame(height: CardioSkyPlot.height)
-            .motion(.tap, value: touched)
+        }
+        .frame(height: CardioSkyPlot.height)
+        .motion(.tap, value: touched)
     }
 
     // MARK: The words
