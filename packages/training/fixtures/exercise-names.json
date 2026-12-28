@@ -23,7 +23,15 @@
     {"name": "Smith Machine Squat", "expected": ["smith", "squat"]},
     {"name": "Cable Crossover", "expected": ["cable", "fly"]},
     {"name": "Pushups", "expected": ["push", "up"]},
-    {"name": "Calves", "expected": ["calf"]}
+    {"name": "Calves", "expected": ["calf"]},
+    {"name": "One-Handed Lat Pulldown", "expected": ["single", "arm", "lat", "pulldown"]},
+    {"name": "Mini Loop Band Hip Abduction", "expected": ["band", "hip", "abduction"]},
+    {"name": "Swiss Ball Roll Out", "expected": ["stability", "ball", "rollout"]},
+    {"name": "MB Wood Chop", "expected": ["medicine", "ball", "chop"]},
+    {"name": "Dumbbell Pull Over", "expected": ["dumbbell", "pullover"]},
+    {"name": "Travelling Lunge", "expected": ["walking", "lunge"]},
+    {"name": "Backward Lunge", "expected": ["reverse", "lunge"]},
+    {"name": "Hyperextensions", "expected": ["back", "extension"]}
   ],
   "matches": [
     {"name": "Leverage Chest Press", "source": "user", "expected": {"id": "machine-chest-press", "sure": true}},
@@ -112,7 +120,7 @@
     {"name": "Triceps Pressdown", "source": "hevy", "expected": {"id": "triceps-rope-pushdown", "sure": true}},
     {"name": "Pull Up (Weighted)", "source": "hevy", "expected": {"id": "weighted-pull-up", "sure": true}},
     {"name": "Chin Up (Assisted)", "source": "hevy", "expected": {"id": "assisted-chin-up", "sure": true}},
-    {"name": "Squat Row", "source": "hevy", "expected": {"id": null, "sure": false}},
+    {"name": "Squat Row", "source": "hevy", "expected": {"id": "suspension-squat-to-row", "sure": true}},
     {"name": "Dumbbell Skullcrusher", "source": "fitbod", "expected": {"id": "dumbbell-skull-crusher", "sure": true}},
     {"name": "EZ-Bar Skullcrusher", "source": "fitbod", "expected": {"id": "ez-bar-skull-crusher", "sure": true}},
     {"name": "Cable Rope Tricep Extension", "source": "fitbod", "expected": {"id": "overhead-cable-triceps-extension", "sure": false}},
@@ -157,6 +165,10 @@
     {"name": "Chest-Supported Dumbbell Row", "source": "macrofactor", "expected": {"id": "chest-supported-dumbbell-row", "sure": true}},
     {"name": "Hip Abduction Machine", "source": "macrofactor", "expected": {"id": "hip-abduction-machine", "sure": true}},
     {"name": "Barbell Back Squat ∈ SS1", "source": "macrofactor", "expected": {"id": "back-squat", "sure": true}},
-    {"name": "Snatch Grip Shrug", "source": "macrofactor", "expected": {"id": "snatch-grip-shrug", "sure": true}}
+    {"name": "Snatch Grip Shrug", "source": "macrofactor", "expected": {"id": "snatch-grip-shrug", "sure": true}},
+    {"name": "Dumbbell Pull Over", "source": "user", "expected": {"id": "dumbbell-pullover", "sure": true}},
+    {"name": "Travelling Lunge", "source": "user", "expected": {"id": "walking-lunge", "sure": true}},
+    {"name": "TRX Squat Row", "source": "user", "expected": {"id": "suspension-squat-to-row", "sure": true}},
+    {"name": "Dumbbell Backward Lunge", "source": "user", "expected": {"id": "dumbbell-reverse-lunge", "sure": true}}
   ]
 }

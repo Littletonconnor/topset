@@ -3,7 +3,7 @@ barbell-bench-press,Barbell Bench Press,bench press; flat bench; bench; bp; flat
 paused-bench-press,Paused Bench Press,pause bench; competition bench; comp bench,horizontal_push,chest,front_delts; triceps,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 wide-grip-bench-press,Wide-Grip Bench Press,wide bench,horizontal_push,chest,front_delts; triceps,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 spoto-press,Spoto Press,hover bench press,horizontal_push,chest,front_delts; triceps,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
-larsen-press,Larsen Press,feet-up bench press; legs-up bench,horizontal_push,chest,front_delts; triceps,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
+larsen-press,Larsen Press,feet-up bench press; legs-up bench; larson press; legs up bench press; close grip feet up bench press,horizontal_push,chest,front_delts; triceps,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 barbell-floor-press,Barbell Floor Press,floor press,horizontal_push,chest,triceps; front_delts,barbell,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 pin-press,Pin Press,bench pin press; dead bench,horizontal_push,chest,triceps; front_delts,barbell; squat_rack; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 incline-barbell-bench-press,Incline Barbell Bench Press,incline bench; incline press; incline bb press,incline_push,upper_chest,front_delts; triceps,barbell; incline_bench,barbell,compound,bilateral,weight_reps,,incline-press,barbell
@@ -15,13 +15,13 @@ cambered-bar-bench-press,Cambered Bar Bench Press,bow bar bench,horizontal_push,
 smith-machine-bench-press,Smith Machine Bench Press,smith bench,horizontal_push,chest,front_delts; triceps,smith_machine; bench,machine,compound,bilateral,weight_reps,,horizontal-press,smith
 smith-machine-incline-bench-press,Smith Machine Incline Bench Press,smith incline; smith incline press,incline_push,upper_chest,front_delts; triceps,smith_machine; incline_bench,machine,compound,bilateral,weight_reps,,incline-press,smith
 smith-machine-decline-bench-press,Smith Machine Decline Bench Press,smith decline,decline_push,chest,triceps; front_delts,smith_machine; decline_bench,machine,compound,bilateral,weight_reps,,horizontal-press,smith
-dumbbell-bench-press,Dumbbell Bench Press,db bench; flat dumbbell press; db press,horizontal_push,chest,front_delts; triceps,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
-incline-dumbbell-bench-press,Incline Dumbbell Bench Press,incline db press; incline dumbbell press,incline_push,upper_chest,front_delts; triceps,dumbbell; incline_bench,dumbbell,compound,bilateral,weight_reps,,incline-press,dumbbell
+dumbbell-bench-press,Dumbbell Bench Press,db bench; flat dumbbell press; db press; dumbbell chest press,horizontal_push,chest,front_delts; triceps,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
+incline-dumbbell-bench-press,Incline Dumbbell Bench Press,incline db press; incline dumbbell press; dumbbell incline chest press,incline_push,upper_chest,front_delts; triceps,dumbbell; incline_bench,dumbbell,compound,bilateral,weight_reps,,incline-press,dumbbell
 low-incline-dumbbell-press,Low-Incline Dumbbell Press,15 degree incline press; slight incline db press,incline_push,upper_chest; chest,front_delts; triceps,dumbbell; incline_bench,dumbbell,compound,bilateral,weight_reps,,incline-press,dumbbell
-decline-dumbbell-bench-press,Decline Dumbbell Bench Press,decline db press,decline_push,chest,triceps; front_delts,dumbbell; decline_bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
+decline-dumbbell-bench-press,Decline Dumbbell Bench Press,decline db press; dumbbell decline chest press,decline_push,chest,triceps; front_delts,dumbbell; decline_bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
 neutral-grip-dumbbell-bench-press,Neutral-Grip Dumbbell Bench Press,hammer grip db press,horizontal_push,chest,triceps; front_delts,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
 dumbbell-squeeze-press,Dumbbell Squeeze Press,hex press; crush press,horizontal_push,chest,triceps; front_delts,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
-single-arm-dumbbell-bench-press,Single-Arm Dumbbell Bench Press,one arm db bench,horizontal_push,chest,front_delts; triceps; obliques,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,horizontal-press,dumbbell
+single-arm-dumbbell-bench-press,Single-Arm Dumbbell Bench Press,one arm db bench; single arm dumbbell chest press,horizontal_push,chest,front_delts; triceps; obliques,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,horizontal-press,dumbbell
 dumbbell-floor-press,Dumbbell Floor Press,db floor press,horizontal_push,chest,triceps; front_delts,dumbbell,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
 machine-chest-press,Machine Chest Press,chest press; seated chest press; selectorized chest press; machine bench press; leverage chest press,horizontal_push,chest,front_delts; triceps,machine; chest_press_machine,machine,compound,bilateral,weight_reps,,horizontal-press,machine
 incline-machine-chest-press,Incline Machine Chest Press,incline chest press machine; leverage incline chest press,incline_push,upper_chest,front_delts; triceps,machine; incline_press_machine,machine,compound,bilateral,weight_reps,,incline-press,machine
@@ -35,20 +35,20 @@ push-up,Push-Up,pushup; press up; press-up,horizontal_push,chest,front_delts; tr
 wide-push-up,Wide Push-Up,wide grip push up,horizontal_push,chest,front_delts; triceps,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 incline-push-up,Incline Push-Up,hands-elevated push up,horizontal_push,chest,front_delts; triceps,bodyweight; bench,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 decline-push-up,Decline Push-Up,feet-elevated push up,incline_push,upper_chest,front_delts; triceps,bodyweight; bench,bodyweight,compound,bilateral,reps,,incline-press,bodyweight
-deficit-push-up,Deficit Push-Up,push up on handles; parallette push up,horizontal_push,chest,front_delts; triceps,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
+deficit-push-up,Deficit Push-Up,push up on handles; parallette push up; dumbbell deep push up,horizontal_push,chest,front_delts; triceps,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 weighted-push-up,Weighted Push-Up,plate push up,horizontal_push,chest,front_delts; triceps,bodyweight; plate,bodyweight,compound,bilateral,weight_reps,,horizontal-press,bodyweight
 archer-push-up,Archer Push-Up,,horizontal_push,chest,front_delts; triceps,bodyweight,bodyweight,compound,unilateral,reps,,horizontal-press,bodyweight
-ring-push-up,Ring Push-Up,,horizontal_push,chest,front_delts; triceps; abs,rings,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
+ring-push-up,Ring Push-Up,push up with feet in rings,horizontal_push,chest,front_delts; triceps; abs,rings,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 chest-dip,Chest Dip,dips; parallel bar dip; forward lean dip,dip,chest,triceps; front_delts,dip_bars,bodyweight,compound,bilateral,reps,,dip,bodyweight
 weighted-chest-dip,Weighted Chest Dip,weighted dips,dip,chest,triceps; front_delts,dip_bars; dip_belt,bodyweight,compound,bilateral,weight_reps,,dip,bodyweight
-assisted-dip,Assisted Dip,assisted dip machine; gravitron dip,dip,chest,triceps; front_delts,machine; assisted_dip_machine,machine,compound,bilateral,assisted_reps,,dip,machine
+assisted-dip,Assisted Dip,assisted dip machine; gravitron dip; assisted tricep dip,dip,chest,triceps; front_delts,machine; assisted_dip_machine,machine,compound,bilateral,assisted_reps,,dip,machine
 ring-dip,Ring Dip,,dip,chest,triceps; front_delts,rings,bodyweight,compound,bilateral,reps,,dip,bodyweight
 dumbbell-fly,Dumbbell Fly,db fly; flat fly; dumbbell flye; chest fly,chest_fly,chest,front_delts,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,fly,dumbbell
 incline-dumbbell-fly,Incline Dumbbell Fly,incline fly; incline flye,chest_fly,upper_chest,front_delts,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,fly,dumbbell
 decline-dumbbell-fly,Decline Dumbbell Fly,decline fly,chest_fly,chest,front_delts,dumbbell; decline_bench,dumbbell,isolation,bilateral,weight_reps,,fly,dumbbell
 cable-fly,Cable Fly,cable crossover; standing cable fly; mid cable fly; cable flye; horizontal cable fly,chest_fly,chest,front_delts,cable,cable,isolation,bilateral,weight_reps,,fly,cable
-high-to-low-cable-fly,High-to-Low Cable Fly,high cable crossover; lower chest fly; decline cable fly,chest_fly,chest,front_delts,cable,cable,isolation,bilateral,weight_reps,,fly,cable
-low-to-high-cable-fly,Low-to-High Cable Fly,low cable crossover; upper chest fly; incline cable fly,chest_fly,upper_chest,front_delts,cable,cable,isolation,bilateral,weight_reps,,fly,cable
+high-to-low-cable-fly,High-to-Low Cable Fly,high cable crossover; lower chest fly; decline cable fly; cable crossover down,chest_fly,chest,front_delts,cable,cable,isolation,bilateral,weight_reps,,fly,cable
+low-to-high-cable-fly,Low-to-High Cable Fly,low cable crossover; upper chest fly; incline cable fly; cable lower chest raise; cable crossover down to up,chest_fly,upper_chest,front_delts,cable,cable,isolation,bilateral,weight_reps,,fly,cable
 seated-cable-fly,Seated Cable Fly,bench cable fly; lying cable fly,chest_fly,chest,front_delts,cable; bench,cable,isolation,bilateral,weight_reps,,fly,cable
 single-arm-cable-fly,Single-Arm Cable Fly,one arm cable crossover,chest_fly,chest,front_delts,cable,cable,isolation,unilateral,weight_reps,,fly,cable
 pec-deck,Pec Deck,machine fly; pec dec; butterfly; chest fly machine; pec fly,chest_fly,chest,front_delts,machine; pec_deck,machine,isolation,bilateral,weight_reps,,fly,machine
@@ -69,7 +69,7 @@ incline-bench-cable-fly,Incline Bench Cable Fly,cable fly on incline bench,chest
 single-arm-pec-deck,Single-Arm Pec Deck,one arm pec deck; single arm machine fly,chest_fly,chest,front_delts,machine; pec_deck,machine,isolation,unilateral,weight_reps,,fly,machine
 ez-bar-pullover,EZ-Bar Pullover,bent-arm pullover,pullover,lats; chest,triceps,ez_bar; bench,barbell,isolation,bilateral,weight_reps,,vertical-pull,barbell
 band-chest-press,Band Chest Press,resistance band chest press; band press,horizontal_push,chest,front_delts; triceps,band,bodyweight,compound,bilateral,reps,,horizontal-press,band
-band-chest-fly,Band Chest Fly,resistance band fly; band crossover,chest_fly,chest,front_delts,band,bodyweight,isolation,bilateral,reps,,fly,band
+band-chest-fly,Band Chest Fly,resistance band fly; band crossover; standing band chest fly; band pec fly,chest_fly,chest,front_delts,band,bodyweight,isolation,bilateral,reps,,fly,band
 suspension-push-up,Suspension Push-Up,trx push up; trx chest press,horizontal_push,chest,front_delts; triceps; abs,suspension_trainer,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 suspension-chest-fly,Suspension Chest Fly,trx fly; trx chest fly,chest_fly,chest,front_delts; abs,suspension_trainer,bodyweight,isolation,bilateral,reps,,fly,bodyweight
 kneeling-push-up,Kneeling Push-Up,knee push up; modified push up,horizontal_push,chest,front_delts; triceps,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
@@ -80,42 +80,42 @@ single-arm-push-up,Single-Arm Push-Up,one arm push up,horizontal_push,chest,fron
 straight-bar-dip,Straight Bar Dip,bar dip; straight-bar dip,dip,chest,triceps; front_delts,pullup_bar,bodyweight,compound,bilateral,reps,,dip,bodyweight
 close-grip-dumbbell-press,Close-Grip Dumbbell Press,close grip db press; neutral close grip press,horizontal_push,triceps; chest,front_delts,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,horizontal-press,dumbbell
 plate-loaded-wide-chest-press,Plate-Loaded Wide Chest Press,hammer strength wide chest; iso-lateral wide chest press,horizontal_push,chest,front_delts; triceps,plate_loaded_machine; chest_press_machine,machine,compound,bilateral,weight_reps,,horizontal-press,machine
-banded-bench-press,Banded Bench Press,bench press with bands; band bench; accommodating resistance bench,horizontal_push,chest,front_delts; triceps,barbell; band; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
+banded-bench-press,Banded Bench Press,bench press with bands; band bench; accommodating resistance bench; bench press against band,horizontal_push,chest,front_delts; triceps,barbell; band; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 spiderman-push-up,Spiderman Push-Up,spider-man push up,horizontal_push,chest,front_delts; triceps; obliques,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 plank-push-up,Plank Push-Up,up-down plank; plank up-down; plank walk-up,horizontal_push,triceps; abs,chest; front_delts,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
 overhead-press,Overhead Press,ohp; military press; strict press; standing barbell press; shoulder press,vertical_push,front_delts,side_delts; triceps; upper_back,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 seated-barbell-overhead-press,Seated Barbell Overhead Press,seated military press; seated ohp,vertical_push,front_delts,side_delts; triceps,barbell; bench,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 push-press,Push Press,,vertical_push,front_delts,triceps; side_delts; quads; glutes,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
-behind-the-neck-press,Behind-the-Neck Press,btn press; behind the neck press,vertical_push,front_delts,side_delts; triceps,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
+behind-the-neck-press,Behind-the-Neck Press,btn press; behind the neck press; overhead press behind the neck,vertical_push,front_delts,side_delts; triceps,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 z-press,Z Press,seated floor press overhead,vertical_push,front_delts,triceps; abs; side_delts,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 swiss-bar-overhead-press,Swiss Bar Overhead Press,football bar overhead press; neutral grip ohp,vertical_push,front_delts,triceps; side_delts,swiss_bar,barbell,compound,bilateral,weight_reps,,vertical-press,specialty-bar
 smith-machine-overhead-press,Smith Machine Overhead Press,smith shoulder press; smith ohp,vertical_push,front_delts,side_delts; triceps,smith_machine; bench,machine,compound,bilateral,weight_reps,,vertical-press,smith
 seated-dumbbell-shoulder-press,Seated Dumbbell Shoulder Press,db shoulder press; seated db press; dumbbell overhead press,vertical_push,front_delts,side_delts; triceps,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
 standing-dumbbell-shoulder-press,Standing Dumbbell Shoulder Press,standing db press,vertical_push,front_delts,side_delts; triceps; abs,dumbbell,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
-arnold-press,Arnold Press,arnold dumbbell press,vertical_push,front_delts,side_delts; triceps,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
+arnold-press,Arnold Press,arnold dumbbell press; seated dumbbell arnold press,vertical_push,front_delts,side_delts; triceps,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
 single-arm-dumbbell-shoulder-press,Single-Arm Dumbbell Shoulder Press,one arm db press,vertical_push,front_delts,side_delts; triceps; obliques,dumbbell,dumbbell,compound,unilateral,weight_reps,,vertical-press,dumbbell
 kettlebell-overhead-press,Kettlebell Overhead Press,kb press; single arm kettlebell press,vertical_push,front_delts,side_delts; triceps; obliques,kettlebell,dumbbell,compound,unilateral,weight_reps,,vertical-press,kettlebell
 machine-shoulder-press,Machine Shoulder Press,shoulder press machine; seated machine press; leverage shoulder press; machine military press,vertical_push,front_delts,side_delts; triceps,machine; shoulder_press_machine,machine,compound,bilateral,weight_reps,,vertical-press,machine
 plate-loaded-shoulder-press,Plate-Loaded Shoulder Press,hammer strength shoulder press; iso-lateral shoulder press,vertical_push,front_delts,side_delts; triceps,plate_loaded_machine; shoulder_press_machine,machine,compound,bilateral,weight_reps,,vertical-press,machine
-landmine-press,Landmine Press,single arm landmine press; standing landmine press,vertical_push,front_delts,upper_chest; triceps; obliques,landmine,barbell,compound,unilateral,weight_reps,,vertical-press,barbell
-half-kneeling-landmine-press,Half-Kneeling Landmine Press,kneeling landmine press,vertical_push,front_delts,upper_chest; triceps; obliques,landmine,barbell,compound,unilateral,weight_reps,,vertical-press,barbell
+landmine-press,Landmine Press,single arm landmine press; standing landmine press; one arm landmine press,vertical_push,front_delts,upper_chest; triceps; obliques,landmine,barbell,compound,unilateral,weight_reps,,vertical-press,barbell
+half-kneeling-landmine-press,Half-Kneeling Landmine Press,kneeling landmine press; one arm kneeling landmine press,vertical_push,front_delts,upper_chest; triceps; obliques,landmine,barbell,compound,unilateral,weight_reps,,vertical-press,barbell
 viking-press,Viking Press,landmine viking press; viking press machine,vertical_push,front_delts,triceps; side_delts,landmine,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
-pike-push-up,Pike Push-Up,pike pushup,vertical_push,front_delts,triceps; side_delts,bodyweight,bodyweight,compound,bilateral,reps,,vertical-press,bodyweight
-handstand-push-up,Handstand Push-Up,hspu; wall handstand push up,vertical_push,front_delts,triceps; side_delts; traps,bodyweight,bodyweight,compound,bilateral,reps,,vertical-press,bodyweight
+pike-push-up,Pike Push-Up,pike pushup; downward dog push up,vertical_push,front_delts,triceps; side_delts,bodyweight,bodyweight,compound,bilateral,reps,,vertical-press,bodyweight
+handstand-push-up,Handstand Push-Up,hspu; wall handstand push up; strict handstand push up,vertical_push,front_delts,triceps; side_delts; traps,bodyweight,bodyweight,compound,bilateral,reps,,vertical-press,bodyweight
 dumbbell-lateral-raise,Dumbbell Lateral Raise,lateral raise; side raise; db lateral; side lateral raise; laterals,lateral_raise,side_delts,traps,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 seated-dumbbell-lateral-raise,Seated Dumbbell Lateral Raise,seated lateral raise,lateral_raise,side_delts,traps,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 lean-away-dumbbell-lateral-raise,Lean-Away Dumbbell Lateral Raise,leaning lateral raise; single arm lean away lateral,lateral_raise,side_delts,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
 incline-y-raise,Incline Y-Raise,chest-supported y raise; prone y raise,lateral_raise,side_delts,traps; rear_delts,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 cable-lateral-raise,Cable Lateral Raise,single arm cable lateral; cable side raise,lateral_raise,side_delts,,cable,cable,isolation,unilateral,weight_reps,,raise,cable
 cable-y-raise,Cable Y-Raise,cross-body cable y raise,lateral_raise,side_delts,traps; rear_delts,cable,cable,isolation,bilateral,weight_reps,,raise,cable
-machine-lateral-raise,Machine Lateral Raise,lateral raise machine; delt machine,lateral_raise,side_delts,,machine; lateral_raise_machine,machine,isolation,bilateral,weight_reps,,raise,machine
+machine-lateral-raise,Machine Lateral Raise,lateral raise machine; delt machine; machine deltoid raise; machine shoulder fly,lateral_raise,side_delts,,machine; lateral_raise_machine,machine,isolation,bilateral,weight_reps,,raise,machine
 barbell-upright-row,Barbell Upright Row,upright row,upright_row,side_delts,traps; biceps,barbell,barbell,compound,bilateral,weight_reps,,raise,barbell
 ez-bar-upright-row,EZ-Bar Upright Row,ez upright row,upright_row,side_delts,traps; biceps,ez_bar,barbell,compound,bilateral,weight_reps,,raise,barbell
 dumbbell-upright-row,Dumbbell Upright Row,db upright row,upright_row,side_delts,traps; biceps,dumbbell,dumbbell,compound,bilateral,weight_reps,,raise,dumbbell
 cable-upright-row,Cable Upright Row,rope upright row,upright_row,side_delts,traps; biceps,cable,cable,compound,bilateral,weight_reps,,raise,cable
 dumbbell-front-raise,Dumbbell Front Raise,front raise; db front raise; front delt raise,front_raise,front_delts,upper_chest,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 barbell-front-raise,Barbell Front Raise,bb front raise,front_raise,front_delts,upper_chest,barbell,barbell,isolation,bilateral,weight_reps,,raise,barbell
-plate-front-raise,Plate Front Raise,plate raise,front_raise,front_delts,upper_chest,plate,dumbbell,isolation,bilateral,weight_reps,,raise,plate
+plate-front-raise,Plate Front Raise,plate raise; overhead plate raise,front_raise,front_delts,upper_chest,plate,dumbbell,isolation,bilateral,weight_reps,,raise,plate
 cable-front-raise,Cable Front Raise,rope front raise,front_raise,front_delts,upper_chest,cable,cable,isolation,bilateral,weight_reps,,raise,cable
 reverse-pec-deck,Reverse Pec Deck,rear delt fly machine; reverse fly machine; rear delt machine; reverse pec dec,rear_delt_fly,rear_delts,upper_back,machine; pec_deck,machine,isolation,bilateral,weight_reps,,raise,machine
 bent-over-dumbbell-reverse-fly,Bent-Over Dumbbell Reverse Fly,rear delt fly; bent over lateral raise; rear lateral raise; reverse fly; rear delt raise,rear_delt_fly,rear_delts,upper_back,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
@@ -124,11 +124,11 @@ cable-reverse-fly,Cable Reverse Fly,rear delt cable fly; reverse cable crossover
 single-arm-cable-rear-delt-fly,Single-Arm Cable Rear Delt Fly,cross-body cable rear delt raise,rear_delt_fly,rear_delts,upper_back,cable,cable,isolation,unilateral,weight_reps,,raise,cable
 face-pull,Face Pull,cable face pull; rope face pull,horizontal_pull,rear_delts,upper_back; traps,cable; rope_attachment,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
 band-pull-apart,Band Pull-Apart,pull apart,rear_delt_fly,rear_delts,upper_back,band,bodyweight,isolation,bilateral,reps,,raise,band
-dumbbell-rear-delt-row,Dumbbell Rear Delt Row,rear delt row; wide elbow db row,horizontal_pull,rear_delts,upper_back; lats,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,horizontal-pull,dumbbell
+dumbbell-rear-delt-row,Dumbbell Rear Delt Row,rear delt row; wide elbow db row; elbows out dumbbell row,horizontal_pull,rear_delts,upper_back; lats,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,horizontal-pull,dumbbell
 dumbbell-push-press,Dumbbell Push Press,db push press,vertical_push,front_delts,triceps; side_delts; quads,dumbbell,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
 kettlebell-push-press,Kettlebell Push Press,kb push press,vertical_push,front_delts,triceps; side_delts; quads,kettlebell,dumbbell,compound,unilateral,weight_reps,,vertical-press,kettlebell
 double-kettlebell-press,Double Kettlebell Press,double kb press; two kettlebell press,vertical_push,front_delts,side_delts; triceps; abs,kettlebell,dumbbell,compound,bilateral,weight_reps,,vertical-press,kettlebell
-bottoms-up-kettlebell-press,Bottoms-Up Kettlebell Press,bottoms up kb press; bottoms-up press,vertical_push,front_delts,side_delts; triceps; forearms,kettlebell,dumbbell,compound,unilateral,weight_reps,,vertical-press,kettlebell
+bottoms-up-kettlebell-press,Bottoms-Up Kettlebell Press,bottoms up kb press; bottoms-up press; single arm bottoms up kettlebell press,vertical_push,front_delts,side_delts; triceps; forearms,kettlebell,dumbbell,compound,unilateral,weight_reps,,vertical-press,kettlebell
 bradford-press,Bradford Press,rotation press; front to back press,vertical_push,front_delts,side_delts; triceps,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 half-kneeling-dumbbell-press,Half-Kneeling Dumbbell Press,kneeling single arm db press,vertical_push,front_delts,side_delts; triceps; obliques,dumbbell,dumbbell,compound,unilateral,weight_reps,,vertical-press,dumbbell
 band-overhead-press,Band Overhead Press,resistance band shoulder press; band shoulder press,vertical_push,front_delts,side_delts; triceps,band,bodyweight,compound,bilateral,reps,,vertical-press,band
@@ -145,29 +145,29 @@ smith-machine-upright-row,Smith Machine Upright Row,smith upright row,upright_ro
 incline-dumbbell-front-raise,Incline Dumbbell Front Raise,incline front raise; prone incline front raise,front_raise,front_delts,upper_chest,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 seated-bent-over-reverse-fly,Seated Bent-Over Reverse Fly,seated rear delt fly; seated rear lateral raise,rear_delt_fly,rear_delts,upper_back,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 single-arm-reverse-pec-deck,Single-Arm Reverse Pec Deck,one arm reverse pec deck; single arm rear delt machine,rear_delt_fly,rear_delts,upper_back,machine; pec_deck,machine,isolation,unilateral,weight_reps,,raise,machine
-suspension-y-raise,Suspension Y-Raise,trx y raise; trx y fly,rear_delt_fly,rear_delts; upper_back,side_delts,suspension_trainer,bodyweight,isolation,bilateral,reps,,raise,bodyweight
+suspension-y-raise,Suspension Y-Raise,trx y raise; trx y fly; trx y deltoid fly,rear_delt_fly,rear_delts; upper_back,side_delts,suspension_trainer,bodyweight,isolation,bilateral,reps,,raise,bodyweight
 band-face-pull,Band Face Pull,banded face pull; resistance band face pull,horizontal_pull,rear_delts,upper_back; traps,band,bodyweight,compound,bilateral,reps,,horizontal-pull,band
 cable-rear-delt-row,Cable Rear Delt Row,rope rear delt row; high cable row to face,horizontal_pull,rear_delts,upper_back; biceps,cable; rope_attachment,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
 barbell-rear-delt-row,Barbell Rear Delt Row,wide grip high elbow row; rear delt barbell row,horizontal_pull,rear_delts; upper_back,biceps; lats,barbell,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
-cable-external-rotation,Cable External Rotation,cable er; standing external rotation; rotator cuff external rotation,shoulder_rotation,rear_delts,,cable,cable,isolation,unilateral,weight_reps,,raise,cable
+cable-external-rotation,Cable External Rotation,cable er; standing external rotation; rotator cuff external rotation; cable shoulder external rotation,shoulder_rotation,rear_delts,,cable,cable,isolation,unilateral,weight_reps,,raise,cable
 dumbbell-external-rotation,Dumbbell External Rotation,side-lying external rotation; side lying er; db external rotation,shoulder_rotation,rear_delts,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
-band-external-rotation,Band External Rotation,banded external rotation; band er; rotator cuff band,shoulder_rotation,rear_delts,,band,bodyweight,isolation,unilateral,reps,,raise,band
-cable-internal-rotation,Cable Internal Rotation,cable ir; standing internal rotation,shoulder_rotation,front_delts,chest,cable,cable,isolation,unilateral,weight_reps,,raise,cable
-cuban-press,Cuban Press,cuban rotation,shoulder_rotation,rear_delts; side_delts,traps,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
-kettlebell-halo,Kettlebell Halo,kb halo; halos,shoulder_rotation,front_delts; side_delts,abs; traps,kettlebell,dumbbell,isolation,bilateral,weight_reps,,raise,kettlebell
+band-external-rotation,Band External Rotation,banded external rotation; band er; rotator cuff band; band shoulder external rotation,shoulder_rotation,rear_delts,,band,bodyweight,isolation,unilateral,reps,,raise,band
+cable-internal-rotation,Cable Internal Rotation,cable ir; standing internal rotation; cable shoulder internal rotation,shoulder_rotation,front_delts,chest,cable,cable,isolation,unilateral,weight_reps,,raise,cable
+cuban-press,Cuban Press,cuban rotation; dumbbell cuban rotation,shoulder_rotation,rear_delts; side_delts,traps,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
+kettlebell-halo,Kettlebell Halo,kb halo; halos; kettlebell around the world,shoulder_rotation,front_delts; side_delts,abs; traps,kettlebell,dumbbell,isolation,bilateral,weight_reps,,raise,kettlebell
 standing-arnold-press,Standing Arnold Press,standing arnold,vertical_push,front_delts,side_delts; triceps; abs,dumbbell,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
 cable-overhead-press,Cable Overhead Press,cable shoulder press,vertical_push,front_delts,side_delts; triceps,cable,cable,compound,bilateral,weight_reps,,vertical-press,cable
-smith-machine-behind-the-neck-press,Smith Machine Behind-the-Neck Press,smith btn press,vertical_push,front_delts,side_delts; triceps,smith_machine; bench,machine,compound,bilateral,weight_reps,,vertical-press,smith
+smith-machine-behind-the-neck-press,Smith Machine Behind-the-Neck Press,smith btn press; smith machine overhead press behind the neck,vertical_push,front_delts,side_delts; triceps,smith_machine; bench,machine,compound,bilateral,weight_reps,,vertical-press,smith
 dumbbell-y-raise,Dumbbell Y-Raise,standing y raise; y raise,lateral_raise,side_delts,traps; rear_delts,dumbbell,dumbbell,compound,bilateral,weight_reps,,raise,dumbbell
 dumbbell-scaption,Dumbbell Scaption,scaption raise; scaption,lateral_raise,side_delts; front_delts,traps,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 landmine-lateral-raise,Landmine Lateral Raise,landmine side raise,lateral_raise,side_delts,traps,landmine,barbell,isolation,unilateral,weight_reps,,raise,barbell
 pull-up,Pull-Up,pullup; pull up; overhand pull-up,vertical_pull,lats,biceps; upper_back; rear_delts,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 wide-grip-pull-up,Wide-Grip Pull-Up,wide pull up,vertical_pull,lats,upper_back; biceps,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
-neutral-grip-pull-up,Neutral-Grip Pull-Up,hammer grip pull up; parallel grip pull up,vertical_pull,lats,biceps; brachialis; upper_back,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
+neutral-grip-pull-up,Neutral-Grip Pull-Up,hammer grip pull up; parallel grip pull up; v bar pull up; close neutral grip pull up,vertical_pull,lats,biceps; brachialis; upper_back,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 chin-up,Chin-Up,chinup; chin up; underhand pull up; supinated pull up,vertical_pull,lats,biceps; upper_back,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 weighted-pull-up,Weighted Pull-Up,weighted pullup,vertical_pull,lats,biceps; upper_back,pullup_bar; dip_belt,bodyweight,compound,bilateral,weight_reps,,vertical-pull,bodyweight
 weighted-chin-up,Weighted Chin-Up,weighted chinup,vertical_pull,lats,biceps; upper_back,pullup_bar; dip_belt,bodyweight,compound,bilateral,weight_reps,,vertical-pull,bodyweight
-assisted-pull-up,Assisted Pull-Up,assisted pull up machine; gravitron,vertical_pull,lats,biceps; upper_back,machine; assisted_dip_machine,machine,compound,bilateral,assisted_reps,,vertical-pull,machine
+assisted-pull-up,Assisted Pull-Up,assisted pull up machine; gravitron; assisted wide grip pull up; assisted neutral grip pull up,vertical_pull,lats,biceps; upper_back,machine; assisted_dip_machine,machine,compound,bilateral,assisted_reps,,vertical-pull,machine
 band-assisted-pull-up,Band-Assisted Pull-Up,banded pull up,vertical_pull,lats,biceps; upper_back,pullup_bar; band,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 negative-pull-up,Negative Pull-Up,eccentric pull up; pull up negatives,vertical_pull,lats,biceps; upper_back,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 lat-pulldown,Lat Pulldown,pulldown; wide grip pulldown; lat pull down; cable pulldown; cable lat pulldown,vertical_pull,lats,biceps; upper_back; rear_delts,cable; lat_pulldown,cable,compound,bilateral,weight_reps,,vertical-pull,cable
@@ -175,9 +175,9 @@ close-grip-lat-pulldown,Close-Grip Lat Pulldown,v-bar pulldown; close grip pulld
 neutral-grip-lat-pulldown,Neutral-Grip Lat Pulldown,parallel grip pulldown; mag grip pulldown,vertical_pull,lats,biceps; brachialis; upper_back,cable; lat_pulldown,cable,compound,bilateral,weight_reps,,vertical-pull,cable
 reverse-grip-lat-pulldown,Reverse-Grip Lat Pulldown,underhand pulldown; supinated pulldown,vertical_pull,lats,biceps; upper_back,cable; lat_pulldown,cable,compound,bilateral,weight_reps,,vertical-pull,cable
 single-arm-lat-pulldown,Single-Arm Lat Pulldown,one arm pulldown; kneeling single arm pulldown,vertical_pull,lats,biceps; upper_back,cable,cable,compound,unilateral,weight_reps,,vertical-pull,cable
-machine-lat-pulldown,Machine Lat Pulldown,selectorized pulldown machine,vertical_pull,lats,biceps; upper_back,machine; pulldown_machine,machine,compound,bilateral,weight_reps,,vertical-pull,machine
+machine-lat-pulldown,Machine Lat Pulldown,selectorized pulldown machine; vertical traction,vertical_pull,lats,biceps; upper_back,machine; pulldown_machine,machine,compound,bilateral,weight_reps,,vertical-pull,machine
 plate-loaded-lat-pulldown,Plate-Loaded Lat Pulldown,hammer strength pulldown; iso-lateral pulldown; front pulldown machine,vertical_pull,lats,biceps; upper_back,plate_loaded_machine; pulldown_machine,machine,compound,bilateral,weight_reps,,vertical-pull,machine
-straight-arm-pulldown,Straight-Arm Pulldown,straight arm lat pulldown; lat prayer; cable lat pushdown,pullover,lats,triceps; rear_delts,cable,cable,isolation,bilateral,weight_reps,,vertical-pull,cable
+straight-arm-pulldown,Straight-Arm Pulldown,straight arm lat pulldown; lat prayer; cable lat pushdown; cable shoulder extension; shoulder extension,pullover,lats,triceps; rear_delts,cable,cable,isolation,bilateral,weight_reps,,vertical-pull,cable
 cable-pullover,Cable Pullover,rope pullover,pullover,lats,chest; triceps,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,vertical-pull,cable
 machine-pullover,Machine Pullover,nautilus pullover; pullover machine,pullover,lats,chest,machine; pullover_machine,machine,isolation,bilateral,weight_reps,,vertical-pull,machine
 muscle-up,Muscle-Up,bar muscle up; muscle up,vertical_pull,lats,chest; triceps; biceps,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
@@ -188,7 +188,7 @@ archer-pull-up,Archer Pull-Up,archer chin up,vertical_pull,lats,biceps; upper_ba
 l-sit-pull-up,L-Sit Pull-Up,l pull up,vertical_pull,lats,abs; hip_flexors; biceps,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 towel-pull-up,Towel Pull-Up,towel grip pull up,vertical_pull,lats,forearms; biceps,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 scapular-pull-up,Scapular Pull-Up,scap pull up; scap pulls,vertical_pull,upper_back; lats,traps,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
-rope-climb,Rope Climb,rope climbs,vertical_pull,lats; biceps,forearms; abs,climbing_rope,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
+rope-climb,Rope Climb,rope climbs; standard rope climb,vertical_pull,lats; biceps,forearms; abs,climbing_rope,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
 behind-the-neck-lat-pulldown,Behind-the-Neck Lat Pulldown,btn pulldown; behind the neck pulldown,vertical_pull,lats,upper_back; biceps,cable; lat_pulldown,cable,compound,bilateral,weight_reps,,vertical-pull,cable
 band-lat-pulldown,Band Lat Pulldown,resistance band pulldown; band pulldown,vertical_pull,lats,biceps; upper_back,band,bodyweight,compound,bilateral,reps,,vertical-pull,band
 band-straight-arm-pulldown,Band Straight-Arm Pulldown,band lat pushdown; banded straight arm pulldown,pullover,lats,triceps,band,bodyweight,isolation,bilateral,reps,,vertical-pull,band
@@ -199,21 +199,21 @@ ring-pull-up,Ring Pull-Up,rings pull up,vertical_pull,lats,biceps; upper_back,ri
 barbell-row,Barbell Row,bent-over row; bent over barbell row; bb row; bor; row,horizontal_pull,upper_back; lats,biceps; rear_delts; lower_back,barbell,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 pendlay-row,Pendlay Row,dead stop row,horizontal_pull,upper_back; lats,biceps; rear_delts; lower_back,barbell,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 underhand-barbell-row,Underhand Barbell Row,reverse grip barbell row,horizontal_pull,lats; upper_back,biceps; lower_back,barbell,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
-seal-row,Seal Row,prone barbell row,horizontal_pull,upper_back; lats,biceps; rear_delts,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
+seal-row,Seal Row,prone barbell row; barbell bench pull; bench pull,horizontal_pull,upper_back; lats,biceps; rear_delts,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 smith-machine-row,Smith Machine Row,smith bent over row,horizontal_pull,upper_back; lats,biceps; rear_delts,smith_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,smith
 t-bar-row,T-Bar Row,landmine row; t bar row; v-handle t-bar row,horizontal_pull,upper_back; lats,biceps; rear_delts; lower_back,landmine,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 chest-supported-t-bar-row,Chest-Supported T-Bar Row,t-bar row machine; incline lever row,horizontal_pull,upper_back; lats,biceps; rear_delts,plate_loaded_machine; t_bar_row_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,machine
-meadows-row,Meadows Row,single arm landmine row,horizontal_pull,lats; upper_back,biceps; rear_delts,landmine,barbell,compound,unilateral,weight_reps,,horizontal-pull,barbell
-single-arm-dumbbell-row,Single-Arm Dumbbell Row,dumbbell row; db row; one arm row; bench row,horizontal_pull,lats; upper_back,biceps; rear_delts,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,horizontal-pull,dumbbell
+meadows-row,Meadows Row,single arm landmine row; meadows barbell row,horizontal_pull,lats; upper_back,biceps; rear_delts,landmine,barbell,compound,unilateral,weight_reps,,horizontal-pull,barbell
+single-arm-dumbbell-row,Single-Arm Dumbbell Row,dumbbell row; db row; one arm row; bench row; one arm bent over dumbbell row,horizontal_pull,lats; upper_back,biceps; rear_delts,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,horizontal-pull,dumbbell
 kroc-row,Kroc Row,heavy db row,horizontal_pull,lats; upper_back,biceps; forearms; traps,dumbbell,dumbbell,compound,unilateral,weight_reps,,horizontal-pull,dumbbell
 chest-supported-dumbbell-row,Chest-Supported Dumbbell Row,incline db row; helms row; prone dumbbell row,horizontal_pull,upper_back; lats,biceps; rear_delts,dumbbell; incline_bench,dumbbell,compound,bilateral,weight_reps,,horizontal-pull,dumbbell
 bent-over-dumbbell-row,Bent-Over Dumbbell Row,two arm db row,horizontal_pull,upper_back; lats,biceps; rear_delts; lower_back,dumbbell,dumbbell,compound,bilateral,weight_reps,,horizontal-pull,dumbbell
-seated-cable-row,Seated Cable Row,cable row; low row; v-bar row; close grip cable row,horizontal_pull,upper_back; lats,biceps; rear_delts,cable; seated_row_station; close_grip_handle,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
+seated-cable-row,Seated Cable Row,cable row; low row; v-bar row; close grip cable row; seated cable row bar grip,horizontal_pull,upper_back; lats,biceps; rear_delts,cable; seated_row_station; close_grip_handle,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
 wide-grip-seated-cable-row,Wide-Grip Seated Cable Row,wide cable row; lat bar row,horizontal_pull,upper_back,rear_delts; lats; biceps,cable; seated_row_station,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
-single-arm-cable-row,Single-Arm Cable Row,one arm cable row; standing single arm row,horizontal_pull,lats; upper_back,biceps; rear_delts,cable,cable,compound,unilateral,weight_reps,,horizontal-pull,cable
+single-arm-cable-row,Single-Arm Cable Row,one arm cable row; standing single arm row; shotgun row; half kneeling shotgun row,horizontal_pull,lats; upper_back,biceps; rear_delts,cable,cable,compound,unilateral,weight_reps,,horizontal-pull,cable
 machine-row,Machine Row,seated row machine; chest supported machine row; selectorized row,horizontal_pull,upper_back; lats,biceps; rear_delts,machine; row_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,machine
 plate-loaded-row,Plate-Loaded Row,hammer strength row; iso-lateral row; iso-lateral row machine; leverage iso row,horizontal_pull,upper_back; lats,biceps; rear_delts,plate_loaded_machine; row_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,machine
-inverted-row,Inverted Row,bodyweight row; australian pull up,horizontal_pull,upper_back; lats,biceps; rear_delts,bodyweight; smith_machine,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
+inverted-row,Inverted Row,bodyweight row; australian pull up; australian row; bent knee inverted row; straight leg inverted row,horizontal_pull,upper_back; lats,biceps; rear_delts,bodyweight; smith_machine,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
 ring-row,Ring Row,trx row; suspension row,horizontal_pull,upper_back; lats,biceps; rear_delts,rings,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
 dumbbell-seal-row,Dumbbell Seal Row,db seal row; prone db row on bench,horizontal_pull,upper_back; lats,biceps; rear_delts,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,horizontal-pull,dumbbell
 single-arm-machine-row,Single-Arm Machine Row,one arm machine row,horizontal_pull,lats; upper_back,biceps; rear_delts,machine; row_machine,machine,compound,unilateral,weight_reps,,horizontal-pull,machine
@@ -222,25 +222,25 @@ plate-loaded-high-row,Plate-Loaded High Row,hammer strength high row; iso-latera
 plate-loaded-low-row,Plate-Loaded Low Row,hammer strength low row; iso-lateral low row,horizontal_pull,lats; upper_back,biceps; rear_delts,plate_loaded_machine; low_row_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,machine
 cable-high-row,Cable High Row,kneeling high row; high cable row,horizontal_pull,upper_back; lats,rear_delts; biceps,cable,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
 kettlebell-row,Kettlebell Row,kb row; single arm kettlebell row,horizontal_pull,lats; upper_back,biceps; rear_delts,kettlebell,dumbbell,compound,unilateral,weight_reps,,horizontal-pull,kettlebell
-gorilla-row,Gorilla Row,alternating kettlebell row; kb gorilla row,horizontal_pull,lats; upper_back,biceps; abs,kettlebell,dumbbell,compound,bilateral,weight_reps,,horizontal-pull,kettlebell
+gorilla-row,Gorilla Row,alternating kettlebell row; kb gorilla row; monkey row; dumbbell gorilla row,horizontal_pull,lats; upper_back,biceps; abs,kettlebell,dumbbell,compound,bilateral,weight_reps,,horizontal-pull,kettlebell
 renegade-row,Renegade Row,plank row; db renegade row,horizontal_pull,upper_back; lats,abs; obliques; triceps,dumbbell,dumbbell,compound,bilateral,weight_reps,,horizontal-pull,dumbbell
 band-row,Band Row,resistance band row; seated band row,horizontal_pull,upper_back; lats,biceps; rear_delts,band,bodyweight,compound,bilateral,reps,,horizontal-pull,band
-feet-elevated-inverted-row,Feet-Elevated Inverted Row,elevated inverted row; feet up bodyweight row,horizontal_pull,upper_back; lats,biceps; rear_delts,bodyweight; box,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
+feet-elevated-inverted-row,Feet-Elevated Inverted Row,elevated inverted row; feet up bodyweight row; inverted row feet on bench,horizontal_pull,upper_back; lats,biceps; rear_delts,bodyweight; box,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
 wide-grip-barbell-row,Wide-Grip Barbell Row,wide barbell row,horizontal_pull,upper_back; rear_delts,lats; biceps; lower_back,barbell,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 underhand-seated-cable-row,Underhand Seated Cable Row,reverse grip cable row; supinated cable row,horizontal_pull,lats; upper_back,biceps,cable; seated_row_station,cable,compound,bilateral,weight_reps,,horizontal-pull,cable
 barbell-shrug,Barbell Shrug,shrug; bb shrug,shrug,traps,forearms,barbell,barbell,isolation,bilateral,weight_reps,,shrug,barbell
-dumbbell-shrug,Dumbbell Shrug,db shrug,shrug,traps,forearms,dumbbell,dumbbell,isolation,bilateral,weight_reps,,shrug,dumbbell
+dumbbell-shrug,Dumbbell Shrug,db shrug; dumbbell shoulder shrug,shrug,traps,forearms,dumbbell,dumbbell,isolation,bilateral,weight_reps,,shrug,dumbbell
 trap-bar-shrug,Trap Bar Shrug,hex bar shrug,shrug,traps,forearms,trap_bar,barbell,isolation,bilateral,weight_reps,,shrug,specialty-bar
 smith-machine-shrug,Smith Machine Shrug,smith shrug,shrug,traps,,smith_machine,machine,isolation,bilateral,weight_reps,,shrug,smith
 cable-shrug,Cable Shrug,,shrug,traps,,cable,cable,isolation,bilateral,weight_reps,,shrug,cable
-machine-shrug,Machine Shrug,shrug machine; leverage shrug,shrug,traps,,machine; shrug_machine,machine,isolation,bilateral,weight_reps,,shrug,machine
+machine-shrug,Machine Shrug,shrug machine; leverage shrug; machine shoulder shrug,shrug,traps,,machine; shrug_machine,machine,isolation,bilateral,weight_reps,,shrug,machine
 behind-the-back-barbell-shrug,Behind-the-Back Barbell Shrug,behind the back shrug,shrug,traps,forearms,barbell,barbell,isolation,bilateral,weight_reps,,shrug,barbell
 single-arm-dumbbell-shrug,Single-Arm Dumbbell Shrug,one arm shrug,shrug,traps,forearms,dumbbell,dumbbell,isolation,unilateral,weight_reps,,shrug,dumbbell
 kelso-shrug,Kelso Shrug,incline shrug,shrug,traps; upper_back,,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,shrug,dumbbell
 overhead-shrug,Overhead Shrug,overhead barbell shrug,shrug,traps,side_delts; triceps,barbell,barbell,isolation,bilateral,weight_reps,,shrug,barbell
 deadlift,Deadlift,conventional deadlift; dl; deads; barbell deadlift,hinge,glutes; hamstrings; lower_back,upper_back; traps; forearms; quads,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 sumo-deadlift,Sumo Deadlift,sumo; sumo dl,hinge,glutes; quads; adductors,hamstrings; lower_back; upper_back; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
-trap-bar-deadlift,Trap Bar Deadlift,hex bar deadlift; trap bar dl,hinge,quads; glutes; hamstrings,lower_back; traps; forearms,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
+trap-bar-deadlift,Trap Bar Deadlift,hex bar deadlift; trap bar dl; low handle trap bar deadlift; trap bar deadlift with low handles,hinge,quads; glutes; hamstrings,lower_back; traps; forearms,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
 deficit-deadlift,Deficit Deadlift,deficit pull,hinge,glutes; hamstrings; lower_back,quads; upper_back; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 paused-deadlift,Paused Deadlift,pause deadlift,hinge,glutes; hamstrings; lower_back,upper_back; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 snatch-grip-deadlift,Snatch-Grip Deadlift,wide grip deadlift,hinge,glutes; hamstrings; upper_back,traps; lower_back; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
@@ -252,20 +252,20 @@ dumbbell-stiff-leg-deadlift,Dumbbell Stiff-Leg Deadlift,dumbbell straight leg de
 single-leg-romanian-deadlift,Single-Leg Romanian Deadlift,single leg rdl; sl rdl; one leg deadlift; kettlebell single-leg deadlift,hinge,hamstrings; glutes,lower_back; abductors,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
 smith-machine-romanian-deadlift,Smith Machine Romanian Deadlift,smith rdl,hinge,hamstrings; glutes,lower_back,smith_machine,machine,compound,bilateral,weight_reps,,hinge,smith
 trap-bar-romanian-deadlift,Trap Bar Romanian Deadlift,hex bar rdl,hinge,hamstrings; glutes,lower_back,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
-good-morning,Good Morning,barbell good morning; gm,hinge,hamstrings; lower_back,glutes,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+good-morning,Good Morning,barbell good morning; gm; stiff legged good morning,hinge,hamstrings; lower_back,glutes,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 safety-squat-bar-good-morning,Safety Squat Bar Good Morning,ssb good morning,hinge,hamstrings; lower_back,glutes; upper_back,safety_squat_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
 cable-pull-through,Cable Pull-Through,pull through; rope pull through,hinge,glutes; hamstrings,lower_back,cable; rope_attachment,cable,compound,bilateral,weight_reps,,hinge,cable
 kettlebell-swing,Kettlebell Swing,kb swing; russian swing; two hand swing,hinge,glutes; hamstrings,lower_back; abs; forearms,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 back-extension,Back Extension,hyperextension; 45 degree back extension; hyper; roman chair extension,hinge,lower_back; glutes; hamstrings,,roman_chair,bodyweight,compound,bilateral,reps,,hinge,bodyweight
 weighted-back-extension,Weighted Back Extension,weighted hyperextension,hinge,lower_back; glutes; hamstrings,upper_back,plate; roman_chair,dumbbell,compound,bilateral,weight_reps,,hinge,plate
 glute-focused-back-extension,Glute-Focused Back Extension,rounded back extension; glute hyper,hinge,glutes,hamstrings,roman_chair,bodyweight,compound,bilateral,reps,,hinge,bodyweight
-reverse-hyperextension,Reverse Hyperextension,reverse hyper,hinge,glutes; lower_back,hamstrings,machine; reverse_hyper_machine,machine,compound,bilateral,weight_reps,,hinge,machine
+reverse-hyperextension,Reverse Hyperextension,reverse hyper; reverse back extension,hinge,glutes; lower_back,hamstrings,machine; reverse_hyper_machine,machine,compound,bilateral,weight_reps,,hinge,machine
 superman-hold,Superman Hold,superman,hinge,lower_back,glutes; upper_back,bodyweight,time,compound,bilateral,time,,hinge,bodyweight
 power-clean,Power Clean,clean,olympic,glutes; hamstrings; traps,quads; upper_back; lower_back; calves,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 hang-power-clean,Hang Power Clean,hang clean,olympic,traps; glutes; hamstrings,quads; upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 dumbbell-deadlift,Dumbbell Deadlift,db deadlift,hinge,glutes; hamstrings; quads,lower_back; forearms,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
 kettlebell-deadlift,Kettlebell Deadlift,kb deadlift,hinge,glutes; hamstrings,quads; lower_back; forearms,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
-high-handle-trap-bar-deadlift,High-Handle Trap Bar Deadlift,high handle hex bar deadlift,hinge,quads; glutes; hamstrings,lower_back; traps; forearms,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
+high-handle-trap-bar-deadlift,High-Handle Trap Bar Deadlift,high handle hex bar deadlift; trap bar deadlift with high handles,hinge,quads; glutes; hamstrings,lower_back; traps; forearms,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
 snatch-grip-romanian-deadlift,Snatch-Grip Romanian Deadlift,snatch grip rdl; wide grip rdl,hinge,hamstrings; glutes; upper_back,lower_back; traps; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 deficit-romanian-deadlift,Deficit Romanian Deadlift,deficit rdl,hinge,hamstrings; glutes,lower_back; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 b-stance-romanian-deadlift,B-Stance Romanian Deadlift,kickstand rdl; staggered stance rdl; b stance rdl,hinge,hamstrings; glutes,lower_back,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
@@ -278,7 +278,7 @@ jefferson-curl,Jefferson Curl,jefferson curls; loaded spinal flexion,hinge,lower
 single-arm-kettlebell-swing,Single-Arm Kettlebell Swing,one arm kb swing; single arm swing,hinge,glutes; hamstrings,lower_back; obliques; forearms,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
 american-kettlebell-swing,American Kettlebell Swing,overhead kettlebell swing; american swing,hinge,glutes; hamstrings,front_delts; lower_back; abs,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 kettlebell-sumo-high-pull,Kettlebell Sumo High Pull,sumo deadlift high pull; sdhp,upright_row,traps; side_delts,glutes; hamstrings; upper_back,kettlebell,dumbbell,compound,bilateral,weight_reps,,raise,kettlebell
-machine-back-extension,Machine Back Extension,lower back machine; lumbar extension machine; back extension machine,hinge,lower_back,glutes; hamstrings,machine; back_extension_machine,machine,compound,bilateral,weight_reps,,hinge,machine
+machine-back-extension,Machine Back Extension,lower back machine; lumbar extension machine; back extension machine; seated back extension,hinge,lower_back,glutes; hamstrings,machine; back_extension_machine,machine,compound,bilateral,weight_reps,,hinge,machine
 ghd-back-extension,GHD Back Extension,ghd hip extension; ghd back raise,hinge,lower_back; glutes; hamstrings,,ghd,bodyweight,compound,bilateral,reps,,hinge,bodyweight
 single-leg-back-extension,Single-Leg Back Extension,single leg hyperextension,hinge,glutes; hamstrings,lower_back,roman_chair,bodyweight,compound,unilateral,reps,,hinge,bodyweight
 bench-reverse-hyperextension,Bench Reverse Hyperextension,bench reverse hyper,hinge,glutes; lower_back,hamstrings,bodyweight; bench,bodyweight,compound,bilateral,reps,,hinge,bodyweight
@@ -286,7 +286,7 @@ bird-dog,Bird Dog,bird dogs; quadruped opposite arm leg,core_anti_rotation,abs; 
 kettlebell-romanian-deadlift,Kettlebell Romanian Deadlift,kb rdl,hinge,hamstrings; glutes,lower_back; forearms,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 banded-deadlift,Banded Deadlift,deadlift with bands; deadlift against bands,hinge,glutes; hamstrings; lower_back,upper_back; forearms; quads,barbell; band,barbell,compound,bilateral,weight_reps,,hinge,barbell
 suitcase-deadlift,Suitcase Deadlift,single arm deadlift,core_lateral,obliques; glutes,hamstrings; forearms; quads,dumbbell,dumbbell,compound,unilateral,weight_reps,,core,dumbbell
-back-squat,Back Squat,squat; high bar squat; barbell squat; bb squat,squat,quads; glutes,adductors; lower_back; hamstrings,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
+back-squat,Back Squat,squat; high bar squat; barbell squat; bb squat; deep squat; barbell deep squat,squat,quads; glutes,adductors; lower_back; hamstrings,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
 low-bar-back-squat,Low-Bar Back Squat,low bar squat,squat,glutes; quads,adductors; hamstrings; lower_back,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
 paused-back-squat,Paused Back Squat,pause squat,squat,quads; glutes,adductors; lower_back,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
 box-squat,Box Squat,,squat,glutes; quads,hamstrings; adductors; lower_back,barbell; squat_rack; box,barbell,compound,bilateral,weight_reps,,squat,barbell
@@ -294,7 +294,7 @@ pin-squat,Pin Squat,dead stop squat; anderson squat,squat,quads; glutes,lower_ba
 front-squat,Front Squat,barbell front squat; fs,squat,quads,glutes; upper_back; abs,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
 zercher-squat,Zercher Squat,,squat,quads; glutes,upper_back; abs; biceps,barbell,barbell,compound,bilateral,weight_reps,,squat,barbell
 overhead-squat,Overhead Squat,ohs,squat,quads; glutes,upper_back; side_delts; abs,barbell,barbell,compound,bilateral,weight_reps,,squat,barbell
-safety-squat-bar-squat,Safety Squat Bar Squat,ssb squat; yoke bar squat,squat,quads; glutes,upper_back; adductors,safety_squat_bar; squat_rack,barbell,compound,bilateral,weight_reps,,squat,specialty-bar
+safety-squat-bar-squat,Safety Squat Bar Squat,ssb squat; yoke bar squat; safety bar back squat,squat,quads; glutes,upper_back; adductors,safety_squat_bar; squat_rack,barbell,compound,bilateral,weight_reps,,squat,specialty-bar
 cambered-bar-squat,Cambered Bar Squat,cambered squat,squat,quads; glutes,upper_back; lower_back,cambered_bar; squat_rack,barbell,compound,bilateral,weight_reps,,squat,specialty-bar
 smith-machine-squat,Smith Machine Squat,smith squat,squat,quads; glutes,adductors,smith_machine,machine,compound,bilateral,weight_reps,,squat,smith
 goblet-squat,Goblet Squat,db goblet squat,squat,quads; glutes,adductors; abs,dumbbell,dumbbell,compound,bilateral,weight_reps,,squat,dumbbell
@@ -306,18 +306,18 @@ pendulum-squat,Pendulum Squat,pendulum,squat,quads,glutes,plate_loaded_machine; 
 belt-squat,Belt Squat,belt squat machine,squat,quads; glutes,adductors,machine; belt_squat_machine,machine,compound,bilateral,weight_reps,,squat,machine
 v-squat,V-Squat,v squat machine; power squat machine,squat,quads; glutes,adductors,plate_loaded_machine; v_squat_machine,machine,compound,bilateral,weight_reps,,squat,machine
 leg-press,Leg Press,45 degree leg press; sled leg press; incline leg press,squat,quads; glutes,adductors; hamstrings,plate_loaded_machine; leg_press_machine,machine,compound,bilateral,weight_reps,,squat,machine
-single-leg-leg-press,Single-Leg Leg Press,one leg leg press,squat,quads; glutes,adductors,plate_loaded_machine; leg_press_machine,machine,compound,unilateral,weight_reps,,squat,machine
+single-leg-leg-press,Single-Leg Leg Press,one leg leg press; one sided leg press,squat,quads; glutes,adductors,plate_loaded_machine; leg_press_machine,machine,compound,unilateral,weight_reps,,squat,machine
 seated-leg-press,Seated Leg Press,horizontal leg press,squat,quads; glutes,adductors,machine; leg_press_machine,machine,compound,bilateral,weight_reps,,squat,machine
 bodyweight-squat,Bodyweight Squat,air squat; squat bodyweight,squat,quads; glutes,,bodyweight,bodyweight,compound,bilateral,reps,,squat,bodyweight
 pistol-squat,Pistol Squat,single leg squat,squat,quads; glutes,abs; adductors,bodyweight,bodyweight,compound,unilateral,reps,,squat,bodyweight
 sissy-squat,Sissy Squat,sissy squat bench,knee_extension,quads,,bodyweight,bodyweight,isolation,bilateral,reps,,leg-extension,bodyweight
 paused-front-squat,Paused Front Squat,pause front squat,squat,quads,glutes; upper_back; abs,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
-half-squat,Half Squat,quarter squat; partial squat; half rep squat,squat,quads; glutes,lower_back,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
+half-squat,Half Squat,quarter squat; partial squat; half rep squat; half air squat,squat,quads; glutes,lower_back,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
 smith-machine-front-squat,Smith Machine Front Squat,smith front squat,squat,quads,glutes,smith_machine,machine,compound,bilateral,weight_reps,,squat,smith
 dumbbell-squat,Dumbbell Squat,db squat; dumbbells at sides squat,squat,quads; glutes,adductors; forearms,dumbbell,dumbbell,compound,bilateral,weight_reps,,squat,dumbbell
 dumbbell-front-squat,Dumbbell Front Squat,db front squat,squat,quads,glutes; abs,dumbbell,dumbbell,compound,bilateral,weight_reps,,squat,dumbbell
-kettlebell-front-squat,Kettlebell Front Squat,double kettlebell front squat; kb front squat,squat,quads,glutes; abs; upper_back,kettlebell,dumbbell,compound,bilateral,weight_reps,,squat,kettlebell
-dumbbell-sumo-squat,Dumbbell Sumo Squat,plie squat; sumo goblet squat; kettlebell sumo squat,squat,quads; glutes; adductors,,dumbbell,dumbbell,compound,bilateral,weight_reps,,squat,dumbbell
+kettlebell-front-squat,Kettlebell Front Squat,double kettlebell front squat; kb front squat; dual kettlebell front squat,squat,quads,glutes; abs; upper_back,kettlebell,dumbbell,compound,bilateral,weight_reps,,squat,kettlebell
+dumbbell-sumo-squat,Dumbbell Sumo Squat,plie squat; sumo goblet squat; kettlebell sumo squat; single dumbbell sumo squat,squat,quads; glutes; adductors,,dumbbell,dumbbell,compound,bilateral,weight_reps,,squat,dumbbell
 barbell-hack-squat,Barbell Hack Squat,behind the back deadlift; rear hack squat,squat,quads,glutes; forearms,barbell,barbell,compound,bilateral,weight_reps,,squat,barbell
 vertical-leg-press,Vertical Leg Press,vertical sled press,squat,quads; glutes,hamstrings,plate_loaded_machine,machine,compound,bilateral,weight_reps,,squat,machine
 wall-sit,Wall Sit,wall squat hold; wall sits,squat,quads,glutes,bodyweight,time,compound,bilateral,time,,squat,bodyweight
@@ -328,13 +328,13 @@ cossack-squat,Cossack Squat,cossack; side to side squat,lunge,adductors; quads; 
 banded-back-squat,Banded Back Squat,accommodating resistance squat,squat,quads; glutes,adductors; lower_back,barbell; band; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
 assisted-pistol-squat,Assisted Pistol Squat,trx pistol squat; supported pistol squat,squat,quads; glutes,adductors,suspension_trainer,bodyweight,compound,unilateral,reps,,squat,bodyweight
 bulgarian-split-squat,Bulgarian Split Squat,bss; rear foot elevated split squat; rfess; db bulgarian split squat,lunge,quads; glutes,adductors; hamstrings,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
-barbell-bulgarian-split-squat,Barbell Bulgarian Split Squat,bb bulgarian,lunge,quads; glutes,adductors; hamstrings,barbell; bench,barbell,compound,unilateral,weight_reps,,lunge,barbell
-smith-machine-bulgarian-split-squat,Smith Machine Bulgarian Split Squat,smith bulgarian; smith rear foot elevated split squat,lunge,quads; glutes,adductors,smith_machine; bench,machine,compound,unilateral,weight_reps,,lunge,smith
+barbell-bulgarian-split-squat,Barbell Bulgarian Split Squat,bb bulgarian; rear foot elevated barbell split squat,lunge,quads; glutes,adductors; hamstrings,barbell; bench,barbell,compound,unilateral,weight_reps,,lunge,barbell
+smith-machine-bulgarian-split-squat,Smith Machine Bulgarian Split Squat,smith bulgarian; smith rear foot elevated split squat; smith machine single leg split squat; smith machine one leg split squat,lunge,quads; glutes,adductors,smith_machine; bench,machine,compound,unilateral,weight_reps,,lunge,smith
 dumbbell-split-squat,Dumbbell Split Squat,split squat; static lunge,lunge,quads; glutes,adductors,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
 dumbbell-walking-lunge,Dumbbell Walking Lunge,db lunge,lunge,quads; glutes,adductors; hamstrings,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
 barbell-walking-lunge,Barbell Walking Lunge,bb walking lunge,lunge,quads; glutes,adductors; hamstrings,barbell,barbell,compound,unilateral,weight_reps,,lunge,barbell
 dumbbell-reverse-lunge,Dumbbell Reverse Lunge,reverse lunge; back lunge; dumbbell rear lunge; rear lunge,lunge,glutes; quads,adductors; hamstrings,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
-barbell-reverse-lunge,Barbell Reverse Lunge,bb reverse lunge,lunge,glutes; quads,adductors; hamstrings,barbell,barbell,compound,unilateral,weight_reps,,lunge,barbell
+barbell-reverse-lunge,Barbell Reverse Lunge,bb reverse lunge; backward lunge,lunge,glutes; quads,adductors; hamstrings,barbell,barbell,compound,unilateral,weight_reps,,lunge,barbell
 deficit-reverse-lunge,Deficit Reverse Lunge,,lunge,glutes; quads,adductors,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
 dumbbell-forward-lunge,Dumbbell Forward Lunge,forward lunge; front lunge,lunge,quads; glutes,adductors,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
 lateral-lunge,Lateral Lunge,side lunge,lunge,adductors; glutes; quads,,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
@@ -362,42 +362,42 @@ seated-leg-curl,Seated Leg Curl,seated hamstring curl; plate-loaded leg curl,kne
 standing-single-leg-curl,Standing Single-Leg Curl,standing leg curl; single leg hamstring curl,knee_flexion,hamstrings,calves,machine; standing_leg_curl_machine,machine,isolation,unilateral,weight_reps,,leg-curl,machine
 dumbbell-leg-curl,Dumbbell Leg Curl,lying db leg curl,knee_flexion,hamstrings,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,leg-curl,dumbbell
 cable-leg-curl,Cable Leg Curl,standing cable hamstring curl,knee_flexion,hamstrings,,cable,cable,isolation,unilateral,weight_reps,,leg-curl,cable
-nordic-hamstring-curl,Nordic Hamstring Curl,nordic curl; nordics; natural leg curl,knee_flexion,hamstrings,glutes; calves,bodyweight,bodyweight,isolation,bilateral,reps,,leg-curl,bodyweight
+nordic-hamstring-curl,Nordic Hamstring Curl,nordic curl; nordics; natural leg curl; nordic hamstring eccentric,knee_flexion,hamstrings,glutes; calves,bodyweight,bodyweight,isolation,bilateral,reps,,leg-curl,bodyweight
 glute-ham-raise,Glute-Ham Raise,ghr; glute ham raise,knee_flexion,hamstrings; glutes,lower_back; calves,ghd,bodyweight,compound,bilateral,reps,,leg-curl,bodyweight
 stability-ball-leg-curl,Stability Ball Leg Curl,swiss ball leg curl; ball hamstring curl,knee_flexion,hamstrings,glutes,stability_ball,bodyweight,isolation,bilateral,reps,,leg-curl,bodyweight
 single-leg-lying-leg-curl,Single-Leg Lying Leg Curl,one leg lying leg curl,knee_flexion,hamstrings,calves,machine; lying_leg_curl_machine,machine,isolation,unilateral,weight_reps,,leg-curl,machine
 single-leg-seated-leg-curl,Single-Leg Seated Leg Curl,one leg seated leg curl,knee_flexion,hamstrings,calves,machine; seated_leg_curl_machine,machine,isolation,unilateral,weight_reps,,leg-curl,machine
 kneeling-leg-curl,Kneeling Leg Curl,kneeling hamstring curl,knee_flexion,hamstrings,calves,machine; standing_leg_curl_machine,machine,isolation,unilateral,weight_reps,,leg-curl,machine
 slider-leg-curl,Slider Leg Curl,sliding leg curl; towel leg curl,knee_flexion,hamstrings,glutes,bodyweight; sliders,bodyweight,isolation,bilateral,reps,,leg-curl,bodyweight
-suspension-leg-curl,Suspension Leg Curl,trx hamstring curl; trx leg curl,knee_flexion,hamstrings,glutes,suspension_trainer,bodyweight,isolation,bilateral,reps,,leg-curl,bodyweight
+suspension-leg-curl,Suspension Leg Curl,trx hamstring curl; trx leg curl; trx hamstring curl two leg,knee_flexion,hamstrings,glutes,suspension_trainer,bodyweight,isolation,bilateral,reps,,leg-curl,bodyweight
 terminal-knee-extension,Terminal Knee Extension,tke; banded knee extension,knee_extension,quads,,band,bodyweight,isolation,unilateral,reps,,leg-extension,band
 band-assisted-nordic-curl,Band-Assisted Nordic Curl,assisted nordic; banded nordic,knee_flexion,hamstrings,glutes; calves,band,bodyweight,isolation,bilateral,reps,,leg-curl,band
 barbell-hip-thrust,Barbell Hip Thrust,hip thrust; bb hip thrust; glute thrust,hip_extension,glutes,hamstrings; quads,barbell; bench,barbell,compound,bilateral,weight_reps,,hip-thrust,barbell
 smith-machine-hip-thrust,Smith Machine Hip Thrust,smith hip thrust,hip_extension,glutes,hamstrings,smith_machine; bench,machine,compound,bilateral,weight_reps,,hip-thrust,smith
 machine-hip-thrust,Machine Hip Thrust,hip thrust machine; glute drive,hip_extension,glutes,hamstrings,machine; hip_thrust_machine,machine,compound,bilateral,weight_reps,,hip-thrust,machine
 dumbbell-hip-thrust,Dumbbell Hip Thrust,db hip thrust,hip_extension,glutes,hamstrings,dumbbell; bench,dumbbell,compound,bilateral,weight_reps,,hip-thrust,dumbbell
-single-leg-hip-thrust,Single-Leg Hip Thrust,one leg hip thrust,hip_extension,glutes,hamstrings,bodyweight; bench,bodyweight,compound,unilateral,reps,,hip-thrust,bodyweight
+single-leg-hip-thrust,Single-Leg Hip Thrust,one leg hip thrust; dumbbell single leg hip thrust,hip_extension,glutes,hamstrings,bodyweight; bench,bodyweight,compound,unilateral,reps,,hip-thrust,bodyweight
 barbell-glute-bridge,Barbell Glute Bridge,glute bridge; weighted glute bridge,hip_extension,glutes,hamstrings,barbell,barbell,compound,bilateral,weight_reps,,hip-thrust,barbell
 dumbbell-glute-bridge,Dumbbell Glute Bridge,db glute bridge,hip_extension,glutes,hamstrings,dumbbell,dumbbell,compound,bilateral,weight_reps,,hip-thrust,dumbbell
 bodyweight-glute-bridge,Bodyweight Glute Bridge,bridge; floor bridge,hip_extension,glutes,hamstrings,bodyweight,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
 single-leg-glute-bridge,Single-Leg Glute Bridge,one leg bridge,hip_extension,glutes,hamstrings,bodyweight,bodyweight,compound,unilateral,reps,,hip-thrust,bodyweight
-cable-glute-kickback,Cable Glute Kickback,cable kickback; glute kickback; cable hip extension,hip_extension,glutes,hamstrings,cable; ankle_strap,cable,isolation,unilateral,weight_reps,,hip-thrust,cable
+cable-glute-kickback,Cable Glute Kickback,cable kickback; glute kickback; cable hip extension; standing cable kickback; cable leg kickback; single leg cable kickback; one legged cable kickback,hip_extension,glutes,hamstrings,cable; ankle_strap,cable,isolation,unilateral,weight_reps,,hip-thrust,cable
 machine-glute-kickback,Machine Glute Kickback,glute kickback machine; rear kick machine,hip_extension,glutes,hamstrings,machine; glute_kickback_machine,machine,isolation,unilateral,weight_reps,,hip-thrust,machine
-hip-abduction-machine,Hip Abduction Machine,abductor machine; outer thigh machine; hip abduction; seated abduction,hip_abduction,abductors; glutes,,machine; hip_abduction_machine,machine,isolation,bilateral,weight_reps,,abduction,machine
+hip-abduction-machine,Hip Abduction Machine,abductor machine; outer thigh machine; hip abduction; seated abduction; glute abductor machine,hip_abduction,abductors; glutes,,machine; hip_abduction_machine,machine,isolation,bilateral,weight_reps,,abduction,machine
 cable-hip-abduction,Cable Hip Abduction,standing cable abduction,hip_abduction,abductors; glutes,,cable; ankle_strap,cable,isolation,unilateral,weight_reps,,abduction,cable
-banded-lateral-walk,Banded Lateral Walk,band walk,hip_abduction,abductors; glutes,,band,bodyweight,isolation,bilateral,reps,,abduction,band
-hip-adduction-machine,Hip Adduction Machine,adductor machine; inner thigh machine; hip adduction,hip_adduction,adductors,,machine; hip_adduction_machine,machine,isolation,bilateral,weight_reps,,abduction,machine
+banded-lateral-walk,Banded Lateral Walk,band walk; band side step; sled lateral walk,hip_abduction,abductors; glutes,,band,bodyweight,isolation,bilateral,reps,,abduction,band
+hip-adduction-machine,Hip Adduction Machine,adductor machine; inner thigh machine; hip adduction; groin adductor machine,hip_adduction,adductors,,machine; hip_adduction_machine,machine,isolation,bilateral,weight_reps,,abduction,machine
 cable-hip-adduction,Cable Hip Adduction,standing cable adduction,hip_adduction,adductors,,cable; ankle_strap,cable,isolation,unilateral,weight_reps,,abduction,cable
 copenhagen-plank,Copenhagen Plank,copenhagen adduction; copenhagen side plank,hip_adduction,adductors,obliques,bodyweight; bench,time,isolation,unilateral,time,,abduction,bodyweight
 b-stance-hip-thrust,B-Stance Hip Thrust,kickstand hip thrust; staggered hip thrust,hip_extension,glutes,hamstrings,barbell; bench,barbell,compound,unilateral,weight_reps,,hip-thrust,barbell
 banded-hip-thrust,Banded Hip Thrust,band hip thrust,hip_extension,glutes,hamstrings,band; bench,bodyweight,compound,bilateral,reps,,hip-thrust,band
 frog-pump,Frog Pump,frog pumps; frog bridge,hip_extension,glutes,adductors,bodyweight,bodyweight,isolation,bilateral,reps,,hip-thrust,bodyweight
 donkey-kick,Donkey Kick,donkey kicks,hip_extension,glutes,hamstrings,bodyweight,bodyweight,isolation,unilateral,reps,,hip-thrust,bodyweight
-band-glute-kickback,Band Glute Kickback,banded kickback; band kickback,hip_extension,glutes,hamstrings,band,bodyweight,isolation,unilateral,reps,,hip-thrust,band
+band-glute-kickback,Band Glute Kickback,banded kickback; band kickback; band side kick; mini band kickback,hip_extension,glutes,hamstrings,band,bodyweight,isolation,unilateral,reps,,hip-thrust,band
 multi-hip-kickback,Multi-Hip Kickback,multi hip machine extension; standing hip extension machine,hip_extension,glutes,hamstrings,machine; multi_hip_machine,machine,isolation,unilateral,weight_reps,,hip-thrust,machine
-fire-hydrant,Fire Hydrant,fire hydrants,hip_abduction,glutes; abductors,,bodyweight,bodyweight,isolation,unilateral,reps,,abduction,bodyweight
-clamshell,Clamshell,clam shell; clams,hip_abduction,glutes; abductors,,band,bodyweight,isolation,unilateral,reps,,abduction,band
-side-lying-hip-abduction,Side-Lying Hip Abduction,side leg raise; lying abduction,hip_abduction,abductors; glutes,,bodyweight,bodyweight,isolation,unilateral,reps,,abduction,bodyweight
+fire-hydrant,Fire Hydrant,fire hydrants; fire hydrant circle,hip_abduction,glutes; abductors,,bodyweight,bodyweight,isolation,unilateral,reps,,abduction,bodyweight
+clamshell,Clamshell,clam shell; clams; side lying clam,hip_abduction,glutes; abductors,,band,bodyweight,isolation,unilateral,reps,,abduction,band
+side-lying-hip-abduction,Side-Lying Hip Abduction,side leg raise; lying abduction; side leg kick; lateral leg raise,hip_abduction,abductors; glutes,,bodyweight,bodyweight,isolation,unilateral,reps,,abduction,bodyweight
 seated-banded-hip-abduction,Seated Banded Hip Abduction,banded abduction; seated band abduction,hip_abduction,abductors; glutes,,band,bodyweight,isolation,bilateral,reps,,abduction,band
 side-lying-hip-adduction,Side-Lying Hip Adduction,lying adduction; inner thigh raise,hip_adduction,adductors,,bodyweight,bodyweight,isolation,unilateral,reps,,abduction,bodyweight
 standing-cable-hip-flexion,Standing Cable Hip Flexion,cable knee drive; cable hip flexor raise,core_flexion,hip_flexors,abs,cable,cable,isolation,unilateral,weight_reps,,core,cable
@@ -405,7 +405,7 @@ banded-glute-bridge,Banded Glute Bridge,band glute bridge,hip_extension,glutes,h
 kas-glute-bridge,Kas Glute Bridge,kas bridge; short range hip thrust,hip_extension,glutes,hamstrings,barbell; bench,barbell,compound,bilateral,weight_reps,,hip-thrust,barbell
 multi-hip-abduction,Multi-Hip Abduction,multi hip machine abduction,hip_abduction,abductors; glutes,,machine; multi_hip_machine,machine,isolation,unilateral,weight_reps,,abduction,machine
 multi-hip-adduction,Multi-Hip Adduction,multi hip machine adduction; standing machine adduction,hip_adduction,adductors,,machine; multi_hip_machine,machine,isolation,unilateral,weight_reps,,abduction,machine
-standing-calf-raise,Standing Calf Raise,standing calf machine; calf raise,calf_raise,calves,,machine; standing_calf_machine,machine,isolation,bilateral,weight_reps,,calf-raise,machine
+standing-calf-raise,Standing Calf Raise,standing calf machine; calf raise; heel raise,calf_raise,calves,,machine; standing_calf_machine,machine,isolation,bilateral,weight_reps,,calf-raise,machine
 dumbbell-calf-raise,Dumbbell Calf Raise,standing dumbbell calf raise; db calf raise,calf_raise,calves,,dumbbell,dumbbell,isolation,bilateral,weight_reps,,calf-raise,dumbbell
 seated-calf-raise,Seated Calf Raise,seated calf machine; soleus raise,calf_raise,calves,,plate_loaded_machine; seated_calf_machine,machine,isolation,bilateral,weight_reps,,calf-raise,machine
 leg-press-calf-raise,Leg Press Calf Raise,calf press; leg press calf press,calf_raise,calves,,plate_loaded_machine; leg_press_machine,machine,isolation,bilateral,weight_reps,,calf-raise,machine
@@ -431,13 +431,13 @@ dumbbell-preacher-curl,Dumbbell Preacher Curl,,elbow_flexion,biceps,brachialis,d
 machine-preacher-curl,Machine Preacher Curl,preacher curl machine,elbow_flexion,biceps,brachialis,machine; preacher_curl_machine,machine,isolation,bilateral,weight_reps,,curl,machine
 cable-curl,Cable Curl,straight bar cable curl; standing cable curl,elbow_flexion,biceps,brachialis; forearms,cable,cable,isolation,bilateral,weight_reps,,curl,cable
 cable-rope-hammer-curl,Cable Rope Hammer Curl,rope curl; rope hammer curl,elbow_flexion,brachialis; forearms,biceps,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,curl,cable
-bayesian-cable-curl,Bayesian Cable Curl,bayesian curl; behind the body cable curl,elbow_flexion,biceps,,cable,cable,isolation,unilateral,weight_reps,,curl,cable
-high-cable-curl,High Cable Curl,overhead cable curl; double biceps cable curl,elbow_flexion,biceps,,cable,cable,isolation,bilateral,weight_reps,,curl,cable
+bayesian-cable-curl,Bayesian Cable Curl,bayesian curl; behind the body cable curl; behind the back cable curl,elbow_flexion,biceps,,cable,cable,isolation,unilateral,weight_reps,,curl,cable
+high-cable-curl,High Cable Curl,overhead cable curl; double biceps cable curl; cable crossover bicep curl,elbow_flexion,biceps,,cable,cable,isolation,bilateral,weight_reps,,curl,cable
 cable-preacher-curl,Cable Preacher Curl,,elbow_flexion,biceps,brachialis,cable; preacher_bench,cable,isolation,bilateral,weight_reps,,curl,cable
 concentration-curl,Concentration Curl,seated concentration curl,elbow_flexion,biceps,brachialis,dumbbell; bench,dumbbell,isolation,unilateral,weight_reps,,curl,dumbbell
-spider-curl,Spider Curl,prone incline curl,elbow_flexion,biceps,brachialis,ez_bar; incline_bench,barbell,isolation,bilateral,weight_reps,,curl,barbell
+spider-curl,Spider Curl,prone incline curl; barbell spider curl,elbow_flexion,biceps,brachialis,ez_bar; incline_bench,barbell,isolation,bilateral,weight_reps,,curl,barbell
 drag-curl,Drag Curl,barbell drag curl,elbow_flexion,biceps,,barbell,barbell,isolation,bilateral,weight_reps,,curl,barbell
-reverse-curl,Reverse Curl,reverse grip curl; overhand curl; barbell reverse curl; reverse barbell curl; ez bar reverse curl,elbow_flexion,brachialis; forearms,biceps,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
+reverse-curl,Reverse Curl,reverse grip curl; overhand curl; barbell reverse curl; reverse barbell curl; ez bar reverse curl; machine reverse curl,elbow_flexion,brachialis; forearms,biceps,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
 dumbbell-reverse-curl,Dumbbell Reverse Curl,reverse dumbbell curl; db reverse curl,elbow_flexion,brachialis; forearms,biceps,dumbbell,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
 zottman-curl,Zottman Curl,,elbow_flexion,biceps; forearms,brachialis,dumbbell,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
 machine-bicep-curl,Machine Bicep Curl,bicep curl machine; arm curl machine,elbow_flexion,biceps,brachialis,machine; biceps_curl_machine,machine,isolation,bilateral,weight_reps,,curl,machine
@@ -445,31 +445,31 @@ barbell-preacher-curl,Barbell Preacher Curl,straight bar preacher curl,elbow_fle
 incline-hammer-curl,Incline Hammer Curl,incline db hammer curl,elbow_flexion,brachialis; forearms,biceps,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
 single-arm-cable-curl,Single-Arm Cable Curl,one arm cable curl,elbow_flexion,biceps,brachialis,cable,cable,isolation,unilateral,weight_reps,,curl,cable
 lying-cable-curl,Lying Cable Curl,supine cable curl,elbow_flexion,biceps,brachialis,cable; bench,cable,isolation,bilateral,weight_reps,,curl,cable
-cable-reverse-curl,Cable Reverse Curl,reverse grip cable curl,elbow_flexion,brachialis; forearms,biceps,cable,cable,isolation,bilateral,weight_reps,,curl,cable
+cable-reverse-curl,Cable Reverse Curl,reverse grip cable curl; cable reverse grip bicep curl,elbow_flexion,brachialis; forearms,biceps,cable,cable,isolation,bilateral,weight_reps,,curl,cable
 band-curl,Band Curl,resistance band curl; band bicep curl,elbow_flexion,biceps,brachialis; forearms,band,bodyweight,isolation,bilateral,reps,,curl,band
 waiter-curl,Waiter Curl,goblet curl,elbow_flexion,biceps,brachialis,dumbbell,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
 barbell-21s,Barbell 21s,21s; twenty ones; 21 curls,elbow_flexion,biceps,brachialis; forearms,barbell,barbell,isolation,bilateral,weight_reps,,curl,barbell
 suspension-biceps-curl,Suspension Biceps Curl,trx bicep curl; trx curl,elbow_flexion,biceps,brachialis,suspension_trainer,bodyweight,isolation,bilateral,reps,,curl,bodyweight
 kettlebell-curl,Kettlebell Curl,kb curl,elbow_flexion,biceps,brachialis; forearms,kettlebell,dumbbell,isolation,bilateral,weight_reps,,curl,kettlebell
-close-grip-bench-press,Close-Grip Bench Press,cgbp; close grip bench; narrow grip bench,horizontal_push,triceps,chest; front_delts,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
+close-grip-bench-press,Close-Grip Bench Press,cgbp; close grip bench; narrow grip bench; close grip barbell chest press,horizontal_push,triceps,chest; front_delts,barbell; bench,barbell,compound,bilateral,weight_reps,,horizontal-press,barbell
 smith-machine-close-grip-bench-press,Smith Machine Close-Grip Bench Press,smith close grip,horizontal_push,triceps,chest; front_delts,smith_machine; bench,machine,compound,bilateral,weight_reps,,horizontal-press,smith
 jm-press,JM Press,,elbow_extension,triceps,chest,barbell; bench,barbell,compound,bilateral,weight_reps,,triceps-extension,barbell
 ez-bar-skull-crusher,EZ-Bar Skull Crusher,skull crusher; skullcrusher; lying triceps extension; french press; ltc; lying triceps press,elbow_extension,triceps,,ez_bar; bench,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
-dumbbell-skull-crusher,Dumbbell Skull Crusher,db skull crusher; db lying triceps extension,elbow_extension,triceps,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,triceps-extension,dumbbell
+dumbbell-skull-crusher,Dumbbell Skull Crusher,db skull crusher; db lying triceps extension; supine dumbbell tricep extension,elbow_extension,triceps,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,triceps-extension,dumbbell
 triceps-rope-pushdown,Triceps Rope Pushdown,rope pushdown; tricep pushdown; rope pressdown; triceps pushdown,elbow_extension,triceps,,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
 triceps-bar-pushdown,Triceps Bar Pushdown,straight bar pushdown; v-bar pushdown; cable pressdown,elbow_extension,triceps,,cable; cable_bar,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
 reverse-grip-triceps-pushdown,Reverse-Grip Triceps Pushdown,underhand pushdown,elbow_extension,triceps,forearms,cable,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
-single-arm-cable-pushdown,Single-Arm Cable Pushdown,one arm pushdown; single arm cable triceps pushdown,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
-overhead-cable-triceps-extension,Overhead Cable Triceps Extension,overhead rope extension; cable overhead extension; french press cable; kneeling cable triceps extension,elbow_extension,triceps,,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
+single-arm-cable-pushdown,Single-Arm Cable Pushdown,one arm pushdown; single arm cable triceps pushdown; cable one arm tricep extension,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
+overhead-cable-triceps-extension,Overhead Cable Triceps Extension,overhead rope extension; cable overhead extension; french press cable; kneeling cable triceps extension; cable high pulley tricep extension,elbow_extension,triceps,,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
 single-arm-overhead-cable-extension,Single-Arm Overhead Cable Extension,one arm overhead cable extension,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
-cross-body-cable-triceps-extension,Cross-Body Cable Triceps Extension,katana extension; cross cable extension,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
+cross-body-cable-triceps-extension,Cross-Body Cable Triceps Extension,katana extension; cross cable extension; crossbody cable triceps extension; one arm cable cross body triceps extension; cable tricep side extension; lateral cable tricep extension; overhead triceps cross extension,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
 overhead-dumbbell-triceps-extension,Overhead Dumbbell Triceps Extension,seated db overhead extension; two hand overhead extension; seated triceps press,elbow_extension,triceps,,dumbbell,dumbbell,isolation,bilateral,weight_reps,,triceps-extension,dumbbell
 single-arm-overhead-dumbbell-extension,Single-Arm Overhead Dumbbell Extension,one arm db overhead extension,elbow_extension,triceps,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,triceps-extension,dumbbell
 ez-bar-overhead-triceps-extension,EZ-Bar Overhead Triceps Extension,seated ez overhead extension,elbow_extension,triceps,,ez_bar,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
 dumbbell-triceps-kickback,Dumbbell Triceps Kickback,kickback; triceps kickback; db kickback,elbow_extension,triceps,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,triceps-extension,dumbbell
-cable-triceps-kickback,Cable Triceps Kickback,cable kickback triceps,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
+cable-triceps-kickback,Cable Triceps Kickback,cable kickback triceps; single arm cable tricep kickback; behind the back tricep raise,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
 machine-triceps-extension,Machine Triceps Extension,triceps extension machine,elbow_extension,triceps,,machine; triceps_extension_machine,machine,isolation,bilateral,weight_reps,,triceps-extension,machine
-seated-dip-machine,Seated Dip Machine,machine dip; dip machine; seated dip,dip,triceps,chest; front_delts,machine; dip_machine,machine,compound,bilateral,weight_reps,,dip,machine
+seated-dip-machine,Seated Dip Machine,machine dip; dip machine; seated dip; machine tricep dip,dip,triceps,chest; front_delts,machine; dip_machine,machine,compound,bilateral,weight_reps,,dip,machine
 triceps-dip,Triceps Dip,upright dip; parallel bar triceps dip,dip,triceps,chest; front_delts,dip_bars,bodyweight,compound,bilateral,reps,,dip,bodyweight
 bench-dip,Bench Dip,chair dip,dip,triceps,front_delts,bodyweight; bench,bodyweight,compound,bilateral,reps,,dip,bodyweight
 diamond-push-up,Diamond Push-Up,triangle push up,horizontal_push,triceps,chest; front_delts,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
@@ -486,11 +486,11 @@ incline-skull-crusher,Incline Skull Crusher,incline lying triceps extension; inc
 smith-machine-jm-press,Smith Machine JM Press,smith jm press,elbow_extension,triceps,chest,smith_machine; bench,machine,compound,bilateral,weight_reps,,triceps-extension,smith
 weighted-bench-dip,Weighted Bench Dip,plate bench dip,dip,triceps,front_delts,plate; bench,dumbbell,compound,bilateral,weight_reps,,dip,plate
 barbell-wrist-curl,Barbell Wrist Curl,wrist curl,wrist,forearms,,barbell; bench,barbell,isolation,bilateral,weight_reps,,curl,barbell
-dumbbell-wrist-curl,Dumbbell Wrist Curl,db wrist curl,wrist,forearms,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
-reverse-wrist-curl,Reverse Wrist Curl,wrist extension; reverse db wrist curl,wrist,forearms,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
+dumbbell-wrist-curl,Dumbbell Wrist Curl,db wrist curl; palms up dumbbell wrist curl,wrist,forearms,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
+reverse-wrist-curl,Reverse Wrist Curl,wrist extension; reverse db wrist curl; palms down dumbbell wrist curl,wrist,forearms,,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,curl,dumbbell
 wrist-roller,Wrist Roller,forearm roller,wrist,forearms,,plate; wrist_roller,dumbbell,isolation,bilateral,weight_reps,,curl,plate
 dead-hang,Dead Hang,bar hang; hang,grip,forearms,lats,pullup_bar,time,compound,bilateral,time,,carry,bodyweight
-plate-pinch,Plate Pinch,pinch grip hold,grip,forearms,,plate,dumbbell,compound,bilateral,weight_time,,carry,plate
+plate-pinch,Plate Pinch,pinch grip hold; plate pinch press,grip,forearms,,plate,dumbbell,compound,bilateral,weight_time,,carry,plate
 behind-the-back-wrist-curl,Behind-the-Back Wrist Curl,behind back wrist curl; standing wrist curl,wrist,forearms,,barbell,barbell,isolation,bilateral,weight_reps,,curl,barbell
 reverse-barbell-wrist-curl,Reverse Barbell Wrist Curl,barbell wrist extension,wrist,forearms,,barbell; bench,barbell,isolation,bilateral,weight_reps,,curl,barbell
 barbell-hold,Barbell Hold,static hold; barbell static hold; double overhand hold,grip,forearms,traps,barbell,barbell,compound,bilateral,weight_time,,carry,barbell
@@ -499,42 +499,42 @@ single-arm-dead-hang,Single-Arm Dead Hang,one arm hang; single arm hang,grip,for
 towel-hang,Towel Hang,towel dead hang,grip,forearms,lats,pullup_bar,time,compound,bilateral,time,,carry,bodyweight
 plank,Plank,front plank; forearm plank,core_anti_extension,abs,obliques,bodyweight,time,compound,bilateral,time,,core,bodyweight
 weighted-plank,Weighted Plank,plate plank,core_anti_extension,abs,obliques,plate,dumbbell,compound,bilateral,weight_time,,core,plate
-side-plank,Side Plank,,core_lateral,obliques,abs; abductors,bodyweight,time,compound,unilateral,time,,core,bodyweight
+side-plank,Side Plank,side bridge,core_lateral,obliques,abs; abductors,bodyweight,time,compound,unilateral,time,,core,bodyweight
 hollow-body-hold,Hollow Body Hold,hollow hold,core_anti_extension,abs,hip_flexors,bodyweight,time,compound,bilateral,time,,core,bodyweight
 l-sit,L-Sit,l sit hold,core_flexion,abs; hip_flexors,triceps,dip_bars,time,compound,bilateral,time,,core,bodyweight
 ab-wheel-rollout,Ab Wheel Rollout,ab wheel; rollout; ab roller,core_anti_extension,abs,lats; obliques,ab_wheel,bodyweight,compound,bilateral,reps,,core,bodyweight
 dead-bug,Dead Bug,deadbug,core_anti_extension,abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 hanging-leg-raise,Hanging Leg Raise,hanging straight leg raise; hlr,core_flexion,abs; hip_flexors,obliques; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
 hanging-knee-raise,Hanging Knee Raise,hanging knee tuck,core_flexion,abs; hip_flexors,forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
-captain-s-chair-knee-raise,Captain's Chair Knee Raise,captains chair; vertical knee raise; roman chair leg raise; parallel bar knee raise,core_flexion,abs; hip_flexors,,captains_chair,bodyweight,compound,bilateral,reps,,core,machine
-toes-to-bar,Toes-to-Bar,t2b; toes to bar,core_flexion,abs; hip_flexors,lats; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
+captain-s-chair-knee-raise,Captain's Chair Knee Raise,captains chair; vertical knee raise; roman chair leg raise; parallel bar knee raise; parallel bar hip raise; flat knee raise,core_flexion,abs; hip_flexors,,captains_chair,bodyweight,compound,bilateral,reps,,core,machine
+toes-to-bar,Toes-to-Bar,t2b; toes to bar; hanging toes to bar; kipping toes to bar,core_flexion,abs; hip_flexors,lats; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
 lying-leg-raise,Lying Leg Raise,leg raise; floor leg raise,core_flexion,abs; hip_flexors,,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 reverse-crunch,Reverse Crunch,,core_flexion,abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 crunch,Crunch,floor crunch; ab crunch,core_flexion,abs,,bodyweight,bodyweight,isolation,bilateral,reps,,core,bodyweight
-bicycle-crunch,Bicycle Crunch,bicycles,core_rotation,abs; obliques,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
+bicycle-crunch,Bicycle Crunch,bicycles; bicycle crunch raised legs,core_rotation,abs; obliques,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 decline-sit-up,Decline Sit-Up,decline situp,core_flexion,abs; hip_flexors,,bodyweight; decline_bench,bodyweight,compound,bilateral,reps,,core,bodyweight
 sit-up,Sit-Up,situp,core_flexion,abs; hip_flexors,,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 cable-crunch,Cable Crunch,kneeling cable crunch; rope crunch,core_flexion,abs,obliques,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,core,cable
 machine-crunch,Machine Crunch,ab crunch machine; ab machine,core_flexion,abs,,machine; ab_crunch_machine,machine,isolation,bilateral,weight_reps,,core,machine
-dragon-flag,Dragon Flag,,core_anti_extension,abs,hip_flexors; lats,bodyweight; bench,bodyweight,compound,bilateral,reps,,core,bodyweight
-pallof-press,Pallof Press,anti-rotation press; cable pallof press,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_reps,,core,cable
-cable-woodchopper,Cable Woodchopper,woodchop; cable woodchop; high to low chop,core_rotation,obliques,abs,cable,cable,compound,unilateral,weight_reps,,core,cable
-russian-twist,Russian Twist,weighted russian twist,core_rotation,obliques,abs,plate,dumbbell,compound,bilateral,weight_reps,,core,plate
-landmine-rotation,Landmine Rotation,landmine 180; landmine twist,core_rotation,obliques,abs; front_delts,landmine,barbell,compound,bilateral,weight_reps,,core,barbell
+dragon-flag,Dragon Flag,dragonfly,core_anti_extension,abs,hip_flexors; lats,bodyweight; bench,bodyweight,compound,bilateral,reps,,core,bodyweight
+pallof-press,Pallof Press,anti-rotation press; cable pallof press; cable core palloff press; palloff press; pallof press walkout,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_reps,,core,cable
+cable-woodchopper,Cable Woodchopper,woodchop; cable woodchop; high to low chop; high to low cable chop; cable wood chop,core_rotation,obliques,abs,cable,cable,compound,unilateral,weight_reps,,core,cable
+russian-twist,Russian Twist,weighted russian twist; core twist,core_rotation,obliques,abs,plate,dumbbell,compound,bilateral,weight_reps,,core,plate
+landmine-rotation,Landmine Rotation,landmine 180; landmine twist; landmine core rotation,core_rotation,obliques,abs; front_delts,landmine,barbell,compound,bilateral,weight_reps,,core,barbell
 dumbbell-side-bend,Dumbbell Side Bend,side bend; oblique bend,core_lateral,obliques,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,core,dumbbell
 stability-ball-crunch,Stability Ball Crunch,swiss ball crunch,core_flexion,abs,,stability_ball,bodyweight,isolation,bilateral,reps,,core,bodyweight
 rkc-plank,RKC Plank,hardstyle plank,core_anti_extension,abs,obliques; glutes,bodyweight,time,compound,bilateral,time,,core,bodyweight
 plank-shoulder-tap,Plank Shoulder Tap,shoulder taps; plank taps,core_anti_rotation,abs; obliques,front_delts,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 hollow-rock,Hollow Rock,hollow rocks,core_flexion,abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 v-up,V-Up,v ups; v sit up; jackknife,core_flexion,abs; hip_flexors,,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
-flutter-kick,Flutter Kick,flutter kicks; scissor kicks,core_flexion,abs; hip_flexors,,bodyweight,time,compound,bilateral,time,,core,bodyweight
+flutter-kick,Flutter Kick,flutter kicks; scissor kicks; scissor kick; ab scissors,core_flexion,abs; hip_flexors,,bodyweight,time,compound,bilateral,time,,core,bodyweight
 weighted-crunch,Weighted Crunch,plate crunch; weighted floor crunch,core_flexion,abs,,plate,dumbbell,isolation,bilateral,weight_reps,,core,plate
 decline-crunch,Decline Crunch,decline bench crunch,core_flexion,abs,,bodyweight; decline_bench,bodyweight,isolation,bilateral,reps,,core,bodyweight
 cable-oblique-crunch,Cable Oblique Crunch,standing cable oblique crunch; cable side crunch,core_lateral,obliques,abs,cable,cable,isolation,unilateral,weight_reps,,core,cable
 cable-side-bend,Cable Side Bend,cable oblique bend,core_lateral,obliques,,cable,cable,isolation,unilateral,weight_reps,,core,cable
 oblique-crunch,Oblique Crunch,side crunch; lying oblique crunch,core_lateral,obliques,abs,bodyweight,bodyweight,isolation,unilateral,reps,,core,bodyweight
 hanging-oblique-knee-raise,Hanging Oblique Knee Raise,hanging oblique raise; twisting knee raise,core_rotation,obliques; abs,hip_flexors; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
-hanging-windshield-wiper,Hanging Windshield Wiper,windshield wipers; windshield wiper,core_rotation,obliques; abs,hip_flexors; lats; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
+hanging-windshield-wiper,Hanging Windshield Wiper,windshield wipers; windshield wiper; hanging tic toc,core_rotation,obliques; abs,hip_flexors; lats; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
 knees-to-elbows,Knees-to-Elbows,k2e; knees to elbows,core_flexion,abs; hip_flexors,lats; forearms,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
 ghd-sit-up,GHD Sit-Up,ghd situp,core_flexion,abs; hip_flexors,,ghd,bodyweight,compound,bilateral,reps,,core,bodyweight
 kneeling-ab-wheel-rollout,Kneeling Ab Wheel Rollout,kneeling rollout,core_anti_extension,abs,lats,ab_wheel,bodyweight,compound,bilateral,reps,,core,bodyweight
@@ -543,13 +543,13 @@ barbell-rollout,Barbell Rollout,barbell ab rollout,core_anti_extension,abs,lats;
 stability-ball-rollout,Stability Ball Rollout,swiss ball rollout; ball rollout,core_anti_extension,abs,lats,stability_ball,bodyweight,compound,bilateral,reps,,core,bodyweight
 stir-the-pot,Stir the Pot,stir the pot plank; ball stir the pot,core_anti_extension,abs; obliques,,stability_ball,bodyweight,compound,bilateral,reps,,core,bodyweight
 stability-ball-pike,Stability Ball Pike,swiss ball pike; ball pike,core_flexion,abs; hip_flexors,front_delts,stability_ball,bodyweight,compound,bilateral,reps,,core,bodyweight
-suspension-pike,Suspension Pike,trx pike,core_flexion,abs; hip_flexors,front_delts,suspension_trainer,bodyweight,compound,bilateral,reps,,core,bodyweight
+suspension-pike,Suspension Pike,trx pike; jack knife suspension; trx jackknife,core_flexion,abs; hip_flexors,front_delts,suspension_trainer,bodyweight,compound,bilateral,reps,,core,bodyweight
 suspension-knee-tuck,Suspension Knee Tuck,trx knee tuck; trx crunch,core_flexion,abs; hip_flexors,,suspension_trainer,bodyweight,compound,bilateral,reps,,core,bodyweight
-suspension-fallout,Suspension Fallout,trx fallout; trx rollout,core_anti_extension,abs,lats,suspension_trainer,bodyweight,compound,bilateral,reps,,core,bodyweight
+suspension-fallout,Suspension Fallout,trx fallout; trx rollout; trx ab rollout; trx kneeling rollout,core_anti_extension,abs,lats,suspension_trainer,bodyweight,compound,bilateral,reps,,core,bodyweight
 body-saw,Body Saw,plank body saw,core_anti_extension,abs,front_delts,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 half-kneeling-pallof-press,Half-Kneeling Pallof Press,kneeling pallof press,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_reps,,core,cable
 band-pallof-press,Band Pallof Press,banded pallof press; band anti-rotation press,core_anti_rotation,obliques; abs,,band,bodyweight,compound,unilateral,reps,,core,band
-low-to-high-cable-chop,Low-to-High Cable Chop,cable lift; low to high woodchop; reverse woodchop,core_rotation,obliques,abs,cable,cable,compound,unilateral,weight_reps,,core,cable
+low-to-high-cable-chop,Low-to-High Cable Chop,cable lift; low to high woodchop; reverse woodchop; cable twist down to up; reverse cable chop,core_rotation,obliques,abs,cable,cable,compound,unilateral,weight_reps,,core,cable
 landmine-anti-rotation,Landmine Anti-Rotation,landmine rainbow; landmine arc,core_anti_rotation,obliques; abs,front_delts,landmine,barbell,compound,bilateral,weight_reps,,core,barbell
 medicine-ball-russian-twist,Medicine Ball Russian Twist,med ball russian twist; med ball twist,core_rotation,obliques,abs,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
 rotary-torso-machine,Rotary Torso Machine,torso rotation machine; seated twist machine,core_rotation,obliques,abs,machine; rotary_torso_machine,machine,isolation,bilateral,weight_reps,,core,machine
@@ -566,16 +566,16 @@ tuck-planche,Tuck Planche,tuck planche hold,core_anti_extension,front_delts,ches
 planche-lean,Planche Lean,planche leans,core_anti_extension,front_delts,chest; abs,bodyweight,time,compound,bilateral,time,,core,bodyweight
 skin-the-cat,Skin the Cat,german hang,core_flexion,lats; abs,biceps; front_delts,rings,bodyweight,compound,bilateral,reps,,core,bodyweight
 ring-support-hold,Ring Support Hold,ring support; top of dip hold,dip,triceps,chest; front_delts; abs,rings,time,compound,bilateral,time,,dip,bodyweight
-side-plank-hip-dip,Side Plank Hip Dip,side plank dips; hip dips,core_lateral,obliques,abs,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
-heel-touch,Heel Touch,heel taps; alternating heel touches,core_lateral,obliques,abs,bodyweight,bodyweight,isolation,bilateral,reps,,core,bodyweight
+side-plank-hip-dip,Side Plank Hip Dip,side plank dips; hip dips; side plank lift; dynamic side plank,core_lateral,obliques,abs,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
+heel-touch,Heel Touch,heel taps; alternating heel touches; alternating heel touch,core_lateral,obliques,abs,bodyweight,bodyweight,isolation,bilateral,reps,,core,bodyweight
 toe-touch-crunch,Toe Touch Crunch,toe touches; toe reach crunch,core_flexion,abs,,bodyweight,bodyweight,isolation,bilateral,reps,,core,bodyweight
 standing-cable-crunch,Standing Cable Crunch,standing rope crunch,core_flexion,abs,obliques,cable,cable,isolation,bilateral,weight_reps,,core,cable
 weighted-sit-up,Weighted Sit-Up,plate sit up,core_flexion,abs; hip_flexors,,plate,dumbbell,compound,bilateral,weight_reps,,core,plate
-seated-knee-tuck,Seated Knee Tuck,bench knee tuck; seated knee tucks,core_flexion,abs; hip_flexors,,bodyweight; bench,bodyweight,compound,bilateral,reps,,core,bodyweight
+seated-knee-tuck,Seated Knee Tuck,bench knee tuck; seated knee tucks; leg pull in,core_flexion,abs; hip_flexors,,bodyweight; bench,bodyweight,compound,bilateral,reps,,core,bodyweight
 hanging-l-sit,Hanging L-Sit,hanging l sit hold,core_flexion,abs; hip_flexors,lats; forearms,pullup_bar,time,compound,bilateral,time,,core,bodyweight
-cable-rotation,Cable Rotation,horizontal woodchop; cable twist; standing cable rotation,core_rotation,obliques,abs,cable,cable,compound,unilateral,weight_reps,,core,cable
+cable-rotation,Cable Rotation,horizontal woodchop; cable twist; standing cable rotation; cable core twist; horizontal cable chop; standing cable twist,core_rotation,obliques,abs,cable,cable,compound,unilateral,weight_reps,,core,cable
 farmer-s-carry,Farmer's Carry,farmers walk; farmer walk; farmers carry,carry,forearms; traps,abs; glutes; upper_back,dumbbell,dumbbell,compound,bilateral,weight_distance,short,carry,dumbbell
-suitcase-carry,Suitcase Carry,single arm farmers carry,carry,obliques; forearms,traps; abs,dumbbell,dumbbell,compound,unilateral,weight_distance,short,carry,dumbbell
+suitcase-carry,Suitcase Carry,single arm farmers carry; single arm farmer walk,carry,obliques; forearms,traps; abs,dumbbell,dumbbell,compound,unilateral,weight_distance,short,carry,dumbbell
 overhead-carry,Overhead Carry,overhead walk,carry,front_delts; abs,traps; triceps,dumbbell,dumbbell,compound,bilateral,weight_distance,short,carry,dumbbell
 trap-bar-carry,Trap Bar Carry,trap bar farmers walk; hex bar carry,carry,forearms; traps,abs; glutes; upper_back,trap_bar,barbell,compound,bilateral,weight_distance,short,carry,specialty-bar
 front-rack-carry,Front Rack Carry,kettlebell front rack carry; rack walk,carry,abs; upper_back,front_delts; forearms,kettlebell,dumbbell,compound,bilateral,weight_distance,short,carry,kettlebell
@@ -607,11 +607,11 @@ push-jerk,Push Jerk,,vertical_push,front_delts; quads,triceps; glutes; side_delt
 split-jerk,Split Jerk,jerk,vertical_push,front_delts; quads,triceps; glutes; side_delts,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 power-jerk,Power Jerk,,vertical_push,front_delts; quads,triceps; glutes; side_delts,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 thruster,Thruster,barbell thruster,olympic,quads; front_delts,glutes; triceps; abs,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
-dumbbell-thruster,Dumbbell Thruster,db thruster,olympic,quads; front_delts,glutes; triceps; abs,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
+dumbbell-thruster,Dumbbell Thruster,db thruster; dumbbell squat to shoulder press,olympic,quads; front_delts,glutes; triceps; abs,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
 dumbbell-snatch,Dumbbell Snatch,single arm dumbbell snatch; db snatch,olympic,glutes; hamstrings; front_delts,traps; quads; obliques,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
 dumbbell-clean-and-press,Dumbbell Clean and Press,db clean and press,olympic,front_delts; glutes,triceps; quads; hamstrings,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
-kettlebell-clean,Kettlebell Clean,kb clean,olympic,glutes; hamstrings,forearms; front_delts; abs,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
-kettlebell-snatch,Kettlebell Snatch,kb snatch,olympic,glutes; hamstrings; front_delts,traps; obliques; forearms,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
+kettlebell-clean,Kettlebell Clean,kb clean; kettlebell power clean; kettlebell hang clean,olympic,glutes; hamstrings,forearms; front_delts; abs,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
+kettlebell-snatch,Kettlebell Snatch,kb snatch; single arm kettlebell snatch,olympic,glutes; hamstrings; front_delts,traps; obliques; forearms,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
 kettlebell-clean-and-press,Kettlebell Clean and Press,kb clean and press,olympic,front_delts; glutes,triceps; hamstrings; abs,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
 log-press,Log Press,log,vertical_push,front_delts; triceps,side_delts; upper_back; abs,log_bar,barbell,compound,bilateral,weight_reps,,vertical-press,specialty-bar
 log-clean,Log Clean,,olympic,glutes; hamstrings; upper_back,biceps; lower_back; quads,log_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
@@ -638,11 +638,11 @@ tuck-jump,Tuck Jump,tuck jumps,jump,quads; glutes,hip_flexors; calves,bodyweight
 jumping-lunge,Jumping Lunge,split jump; jump lunge,jump,quads; glutes,calves; adductors,bodyweight,bodyweight,compound,bilateral,reps,,squat,bodyweight
 skater-jump,Skater Jump,skaters,jump,glutes; quads,abductors; calves,bodyweight,bodyweight,compound,unilateral,reps,,squat,bodyweight
 pogo-hop,Pogo Hop,pogo jumps; pogos; ankle hops,jump,calves,quads,bodyweight,bodyweight,compound,bilateral,reps,,squat,bodyweight
-medicine-ball-slam,Medicine Ball Slam,ball slam; slam ball; med ball slam,throw,abs; lats,front_delts; glutes,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
-medicine-ball-chest-pass,Medicine Ball Chest Pass,med ball chest pass; chest pass,throw,chest,triceps; front_delts,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
-rotational-medicine-ball-throw,Rotational Medicine Ball Throw,med ball side toss; rotational throw; scoop toss,throw,obliques,abs; glutes,medicine_ball,dumbbell,compound,unilateral,weight_reps,,core,other
+medicine-ball-slam,Medicine Ball Slam,ball slam; slam ball; med ball slam; overhead slam,throw,abs; lats,front_delts; glutes,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
+medicine-ball-chest-pass,Medicine Ball Chest Pass,med ball chest pass; chest pass; standing chest throw,throw,chest,triceps; front_delts,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
+rotational-medicine-ball-throw,Rotational Medicine Ball Throw,med ball side toss; rotational throw; scoop toss; standing side throw; medicine ball side throw,throw,obliques,abs; glutes,medicine_ball,dumbbell,compound,unilateral,weight_reps,,core,other
 overhead-medicine-ball-throw,Overhead Medicine Ball Throw,overhead med ball throw; soccer throw,throw,abs; lats,triceps; front_delts,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
-wall-ball,Wall Ball,wall balls; wall ball shot,squat,quads; glutes,front_delts; triceps,medicine_ball,dumbbell,compound,bilateral,weight_reps,,squat,other
+wall-ball,Wall Ball,wall balls; wall ball shot; medicine ball wall ball,squat,quads; glutes,front_delts; triceps,medicine_ball,dumbbell,compound,bilateral,weight_reps,,squat,other
 jump-shrug,Jump Shrug,barbell jump shrug,olympic,traps,glutes; hamstrings; calves,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 snatch-grip-push-press,Snatch-Grip Push Press,snatch grip push press,vertical_push,front_delts,triceps; side_delts; traps; quads,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
 sled-push,Sled Push,prowler push,cardio,quads; glutes,calves; front_delts,sled,machine,compound,bilateral,weight_distance,short,cardio,other
@@ -686,7 +686,7 @@ smith-machine-deadlift,Smith Machine Deadlift,smith deadlift,hinge,glutes; hamst
 smith-machine-good-morning,Smith Machine Good Morning,smith good morning,hinge,hamstrings; lower_back,glutes,smith_machine,machine,compound,bilateral,weight_reps,,hinge,smith
 smith-machine-step-up,Smith Machine Step-Up,smith step up,lunge,quads; glutes,hamstrings,smith_machine; box,machine,compound,unilateral,weight_reps,,lunge,smith
 cable-wrist-curl,Cable Wrist Curl,low pulley wrist curl; cable forearm curl,wrist,forearms,,cable,cable,isolation,bilateral,weight_reps,,curl,cable
-dumbbell-clean,Dumbbell Clean,db clean; dumbbell power clean; dumbbell hang clean,olympic,glutes; hamstrings; traps,quads; front_delts; forearms,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
+dumbbell-clean,Dumbbell Clean,db clean; dumbbell power clean; dumbbell hang clean; single dumbbell power clean,olympic,glutes; hamstrings; traps,quads; front_delts; forearms,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
 kettlebell-thruster,Kettlebell Thruster,kb thruster; double kettlebell thruster,olympic,quads; front_delts,glutes; triceps; abs,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 kettlebell-jerk,Kettlebell Jerk,kb jerk; double kettlebell jerk; single arm kettlebell jerk,olympic,front_delts,triceps; quads; side_delts,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 kettlebell-clean-and-jerk,Kettlebell Clean and Jerk,kb clean and jerk; long cycle; kettlebell long cycle,olympic,front_delts; glutes,triceps; quads; hamstrings,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
@@ -808,7 +808,7 @@ plate-lateral-raise,Plate Lateral Raise,weight plate lateral raise,lateral_raise
 standing-machine-lateral-raise,Standing Machine Lateral Raise,standing lateral raise machine,lateral_raise,side_delts,,machine; lateral_raise_machine,machine,isolation,bilateral,weight_reps,,raise,machine
 plate-loaded-lateral-raise,Plate-Loaded Lateral Raise,hammer strength lateral raise,lateral_raise,side_delts,,plate_loaded_machine; lateral_raise_machine,machine,isolation,bilateral,weight_reps,,raise,machine
 single-arm-machine-lateral-raise,Single-Arm Machine Lateral Raise,one arm lateral raise machine,lateral_raise,side_delts,,machine; lateral_raise_machine,machine,isolation,unilateral,weight_reps,,raise,machine
-lateral-to-front-raise,Lateral-to-Front Raise,side laterals to front raise; l raise; front to side raise; around the world raise,lateral_raise,side_delts; front_delts,,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
+lateral-to-front-raise,Lateral-to-Front Raise,side laterals to front raise; l raise; front to side raise; around the world raise; dumbbell around the world; around the world,lateral_raise,side_delts; front_delts,,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 seated-dumbbell-front-raise,Seated Dumbbell Front Raise,sitting front raise,front_raise,front_delts,side_delts,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 alternating-dumbbell-front-raise,Alternating Dumbbell Front Raise,alternate front raise,front_raise,front_delts,side_delts,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
 neutral-grip-dumbbell-front-raise,Neutral-Grip Dumbbell Front Raise,hammer front raise,front_raise,front_delts,side_delts,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
@@ -828,24 +828,24 @@ lying-cable-reverse-fly,Lying Cable Reverse Fly,supine cable reverse fly; lying 
 seated-cable-reverse-fly,Seated Cable Reverse Fly,seated cable rear delt fly,rear_delt_fly,rear_delts,upper_back,cable; bench,cable,isolation,bilateral,weight_reps,,raise,cable
 machine-rear-delt-row,Machine Rear Delt Row,wide elbow machine row; high elbow machine row,rear_delt_fly,rear_delts,upper_back; biceps,machine; row_machine,machine,compound,bilateral,weight_reps,,raise,machine
 smith-machine-rear-delt-row,Smith Machine Rear Delt Row,smith rear delt pull,rear_delt_fly,rear_delts,upper_back; biceps,smith_machine,machine,compound,bilateral,weight_reps,,raise,smith
-suspension-reverse-fly,Suspension Reverse Fly,trx rear delt fly; trx t fly,rear_delt_fly,rear_delts,upper_back,suspension_trainer,bodyweight,isolation,bilateral,reps,,raise,bodyweight
+suspension-reverse-fly,Suspension Reverse Fly,trx rear delt fly; trx t fly; trx t deltoid fly; trx power pull,rear_delt_fly,rear_delts,upper_back,suspension_trainer,bodyweight,isolation,bilateral,reps,,raise,bodyweight
 suspension-face-pull,Suspension Face Pull,trx face pull,rear_delt_fly,rear_delts,upper_back; traps,suspension_trainer,bodyweight,compound,bilateral,reps,,raise,bodyweight
 seated-face-pull,Seated Face Pull,seated rope face pull,rear_delt_fly,rear_delts,upper_back; traps,cable; rope_attachment,cable,compound,bilateral,weight_reps,,raise,cable
 kneeling-face-pull,Kneeling Face Pull,half kneeling face pull; tall kneeling face pull,rear_delt_fly,rear_delts,upper_back; traps,cable; rope_attachment,cable,compound,bilateral,weight_reps,,raise,cable
 lying-face-pull,Lying Face Pull,supine face pull; low to high face pull,rear_delt_fly,rear_delts,upper_back; traps,cable; rope_attachment,cable,compound,bilateral,weight_reps,,raise,cable
 face-pull-with-external-rotation,Face Pull with External Rotation,face pull to press; face pull and rotate,rear_delt_fly,rear_delts,upper_back; traps,cable; rope_attachment,cable,compound,bilateral,weight_reps,,raise,cable
-prone-t-raise,Prone T-Raise,incline t raise; t raise,rear_delt_fly,rear_delts,upper_back; traps,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
-prone-w-raise,Prone W-Raise,w raise; incline w raise,rear_delt_fly,rear_delts,upper_back,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
-prone-y-t-w-raise,Prone Y-T-W Raise,ytw; i-y-t raise; floor y t w,rear_delt_fly,rear_delts,traps; upper_back,bodyweight,bodyweight,isolation,bilateral,reps,,raise,bodyweight
+prone-t-raise,Prone T-Raise,incline t raise; t raise; prone t; prone ts,rear_delt_fly,rear_delts,upper_back; traps,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
+prone-w-raise,Prone W-Raise,w raise; incline w raise; prone w; trx w deltoid fly; prone ws,rear_delt_fly,rear_delts,upper_back,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
+prone-y-t-w-raise,Prone Y-T-W Raise,ytw; i-y-t raise; floor y t w; prone y; prone ys,rear_delt_fly,rear_delts,traps; upper_back,bodyweight,bodyweight,isolation,bilateral,reps,,raise,bodyweight
 prone-trap-raise,Prone Trap Raise,lower trap raise; trap 3 raise,rear_delt_fly,traps,rear_delts,dumbbell; incline_bench,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
 kettlebell-upright-row,Kettlebell Upright Row,kb upright row; kettlebell high pull upright,upright_row,side_delts,traps; biceps,kettlebell,dumbbell,compound,bilateral,weight_reps,,raise,kettlebell
 band-upright-row,Band Upright Row,banded upright row,upright_row,side_delts,traps; biceps,band,bodyweight,compound,bilateral,reps,,raise,band
 single-arm-dumbbell-upright-row,Single-Arm Dumbbell Upright Row,one arm upright row,upright_row,side_delts,traps; biceps,dumbbell,dumbbell,compound,unilateral,weight_reps,,raise,dumbbell
-side-lying-dumbbell-external-rotation,Side-Lying Dumbbell External Rotation,lying external rotation,shoulder_rotation,rear_delts,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
+side-lying-dumbbell-external-rotation,Side-Lying Dumbbell External Rotation,lying external rotation; lying dumbbell shoulder external rotation,shoulder_rotation,rear_delts,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
 seated-dumbbell-external-rotation,Seated Dumbbell External Rotation,elbow on knee external rotation,shoulder_rotation,rear_delts,,dumbbell; bench,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
-90-90-cable-external-rotation,90/90 Cable External Rotation,abducted external rotation; 90 90 external rotation,shoulder_rotation,rear_delts,,cable,cable,isolation,unilateral,weight_reps,,raise,cable
-dumbbell-internal-rotation,Dumbbell Internal Rotation,lying internal rotation; side lying internal rotation,shoulder_rotation,front_delts,chest,dumbbell,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
-band-internal-rotation,Band Internal Rotation,banded internal rotation,shoulder_rotation,front_delts,chest,band,bodyweight,isolation,unilateral,reps,,raise,band
+90-90-cable-external-rotation,90/90 Cable External Rotation,abducted external rotation; 90 90 external rotation; cable shoulder external rotation at 90,shoulder_rotation,rear_delts,,cable,cable,isolation,unilateral,weight_reps,,raise,cable
+dumbbell-internal-rotation,Dumbbell Internal Rotation,lying internal rotation; side lying internal rotation; dumbbell shoulder internal rotation,shoulder_rotation,front_delts,chest,dumbbell,dumbbell,isolation,unilateral,weight_reps,,raise,dumbbell
+band-internal-rotation,Band Internal Rotation,banded internal rotation; band shoulder internal rotation,shoulder_rotation,front_delts,chest,band,bodyweight,isolation,unilateral,reps,,raise,band
 plate-halo,Plate Halo,weight plate halo; around the world plate,shoulder_rotation,front_delts,side_delts; abs,plate,dumbbell,compound,bilateral,weight_reps,,raise,plate
 wall-slide,Wall Slide,wall angel; scapular wall slide,shoulder_rotation,traps,front_delts; rear_delts,bodyweight,bodyweight,compound,bilateral,reps,,raise,bodyweight
 chest-to-wall-handstand-push-up,Chest-to-Wall Handstand Push-Up,wall facing handstand push-up,vertical_push,front_delts,triceps; traps,bodyweight,bodyweight,compound,bilateral,reps,,vertical-press,bodyweight
@@ -881,7 +881,7 @@ half-kneeling-single-arm-pulldown,Half-Kneeling Single-Arm Pulldown,iliac pulldo
 dual-cable-lat-pulldown,Dual Cable Lat Pulldown,crossover lat pulldown; two handle pulldown,vertical_pull,lats,biceps; upper_back,cable,cable,compound,bilateral,weight_reps,,vertical-pull,cable
 leaning-lat-pulldown,Leaning Lat Pulldown,lean back pulldown; upper back pulldown,vertical_pull,lats; upper_back,biceps; rear_delts,cable; lat_pulldown,cable,compound,bilateral,weight_reps,,vertical-pull,cable
 single-arm-machine-pulldown,Single-Arm Machine Pulldown,one arm hammer strength pulldown; iso-lateral pulldown single arm,vertical_pull,lats,biceps; upper_back,plate_loaded_machine; lat_pulldown,machine,compound,unilateral,weight_reps,,vertical-pull,machine
-reverse-grip-machine-pulldown,Reverse-Grip Machine Pulldown,underhand machine pulldown,vertical_pull,lats,biceps; upper_back,plate_loaded_machine; lat_pulldown,machine,compound,bilateral,weight_reps,,vertical-pull,machine
+reverse-grip-machine-pulldown,Reverse-Grip Machine Pulldown,underhand machine pulldown; machine reverse close grip pulldown,vertical_pull,lats,biceps; upper_back,plate_loaded_machine; lat_pulldown,machine,compound,bilateral,weight_reps,,vertical-pull,machine
 rope-straight-arm-pulldown,Rope Straight-Arm Pulldown,rope lat prayer; rope pullover standing,pullover,lats,triceps; rear_delts,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,vertical-pull,cable
 incline-bench-cable-pullover,Incline Bench Cable Pullover,incline cable pullover; incline straight arm pulldown,pullover,lats,triceps; chest,cable; incline_bench,cable,isolation,bilateral,weight_reps,,vertical-pull,cable
 lying-cable-pullover,Lying Cable Pullover,flat bench cable pullover,pullover,lats,chest; triceps,cable; bench,cable,isolation,bilateral,weight_reps,,vertical-pull,cable
@@ -892,7 +892,7 @@ paused-barbell-row,Paused Barbell Row,bent over row pause,horizontal_pull,upper_
 deficit-barbell-row,Deficit Barbell Row,deficit pendlay row,horizontal_pull,upper_back; lats,biceps; rear_delts,barbell; box,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 chest-supported-barbell-row,Chest-Supported Barbell Row,incline barbell row,horizontal_pull,upper_back; lats,biceps; rear_delts,barbell; incline_bench,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
 ez-bar-row,EZ-Bar Row,ez curl bar bent over row,horizontal_pull,upper_back; lats,biceps; rear_delts,ez_bar,barbell,compound,bilateral,weight_reps,,horizontal-pull,barbell
-trap-bar-row,Trap Bar Row,hex bar row,horizontal_pull,upper_back; lats,biceps; rear_delts,trap_bar,barbell,compound,bilateral,weight_reps,,horizontal-pull,specialty-bar
+trap-bar-row,Trap Bar Row,hex bar row; trap bar bent over row,horizontal_pull,upper_back; lats,biceps; rear_delts,trap_bar,barbell,compound,bilateral,weight_reps,,horizontal-pull,specialty-bar
 axle-row,Axle Row,fat bar row,horizontal_pull,upper_back; lats,forearms; biceps,axle_bar,barbell,compound,bilateral,weight_reps,,horizontal-pull,specialty-bar
 swiss-bar-row,Swiss Bar Row,football bar row; neutral grip barbell row,horizontal_pull,upper_back; lats,biceps; brachialis,swiss_bar,barbell,compound,bilateral,weight_reps,,horizontal-pull,specialty-bar
 smith-machine-pendlay-row,Smith Machine Pendlay Row,smith dead stop row,horizontal_pull,upper_back; lats,biceps; rear_delts,smith_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,smith
@@ -925,8 +925,8 @@ underhand-machine-row,Underhand Machine Row,reverse grip machine row; d.y. row; 
 single-arm-plate-loaded-high-row,Single-Arm Plate-Loaded High Row,one arm hammer strength high row,horizontal_pull,lats; upper_back,biceps; rear_delts,plate_loaded_machine; high_row_machine,machine,compound,unilateral,weight_reps,,horizontal-pull,machine
 single-arm-plate-loaded-low-row,Single-Arm Plate-Loaded Low Row,one arm hammer strength low row,horizontal_pull,lats; upper_back,biceps; rear_delts,plate_loaded_machine; row_machine,machine,compound,unilateral,weight_reps,,horizontal-pull,machine
 machine-high-row,Machine High Row,selectorized high row,horizontal_pull,lats; upper_back,biceps; rear_delts,machine; high_row_machine,machine,compound,bilateral,weight_reps,,horizontal-pull,machine
-single-arm-suspension-row,Single-Arm Suspension Row,one arm trx row,horizontal_pull,lats; upper_back,biceps; obliques,suspension_trainer,bodyweight,compound,unilateral,reps,,horizontal-pull,bodyweight
-underhand-inverted-row,Underhand Inverted Row,supinated inverted row; chin-up row,horizontal_pull,lats; upper_back,biceps,bodyweight; squat_rack,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
+single-arm-suspension-row,Single-Arm Suspension Row,one arm trx row; trx clock pull,horizontal_pull,lats; upper_back,biceps; obliques,suspension_trainer,bodyweight,compound,unilateral,reps,,horizontal-pull,bodyweight
+underhand-inverted-row,Underhand Inverted Row,supinated inverted row; chin-up row; australian chin up,horizontal_pull,lats; upper_back,biceps,bodyweight; squat_rack,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
 weighted-inverted-row,Weighted Inverted Row,loaded inverted row,horizontal_pull,upper_back; lats,biceps; rear_delts,bodyweight; squat_rack; plate,bodyweight,compound,bilateral,weight_reps,,horizontal-pull,bodyweight
 table-row,Table Row,bodyweight row under table; home inverted row,horizontal_pull,upper_back; lats,biceps,bodyweight,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
 towel-row,Towel Row,door towel row; bodyweight towel row,horizontal_pull,upper_back; lats,biceps; forearms,bodyweight; towel,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
@@ -1001,7 +1001,7 @@ back-extension-row,Back Extension Row,hyperextension row,hinge,lower_back; upper
 stability-ball-reverse-hyperextension,Stability Ball Reverse Hyperextension,swiss ball reverse hyper,hinge,glutes; lower_back,hamstrings,bodyweight; stability_ball,bodyweight,compound,bilateral,reps,,hinge,bodyweight
 banded-reverse-hyperextension,Banded Reverse Hyperextension,band reverse hyper,hinge,glutes; lower_back,hamstrings,band; bench,bodyweight,compound,bilateral,reps,,hinge,band
 single-leg-reverse-hyperextension,Single-Leg Reverse Hyperextension,one leg reverse hyper,hinge,glutes,lower_back; hamstrings,machine; reverse_hyper_machine,machine,compound,unilateral,weight_reps,,hinge,machine
-superman-raise,Superman Raise,superman raises; prone back extension,hinge,lower_back,glutes; hamstrings,bodyweight,bodyweight,compound,bilateral,reps,,hinge,bodyweight
+superman-raise,Superman Raise,superman raises; prone back extension; floor back extension,hinge,lower_back,glutes; hamstrings,bodyweight,bodyweight,compound,bilateral,reps,,hinge,bodyweight
 alternating-superman,Alternating Superman,swimmers; prone swimmer kick; opposite arm leg raise,hinge,lower_back,glutes,bodyweight,bodyweight,compound,bilateral,reps,,hinge,bodyweight
 dumbbell-pull-through,Dumbbell Pull-Through,sumo dumbbell pull through,hinge,glutes; hamstrings,adductors,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
 kettlebell-jefferson-curl,Kettlebell Jefferson Curl,,hinge,hamstrings; lower_back,upper_back,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
@@ -1098,9 +1098,9 @@ walking-lunge,Walking Lunge,bodyweight walking lunge,lunge,quads; glutes,hamstri
 bodyweight-reverse-lunge,Bodyweight Reverse Lunge,bodyweight backward lunge,lunge,glutes; quads,hamstrings,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
 bodyweight-lateral-lunge,Bodyweight Lateral Lunge,side lunge bodyweight,lunge,glutes; adductors,quads,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
 bodyweight-curtsy-lunge,Bodyweight Curtsy Lunge,curtsy squat,lunge,glutes,quads; abductors,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
-reverse-lunge-to-knee-drive,Reverse Lunge to Knee Drive,reverse lunge knee raise,lunge,glutes; quads,hip_flexors,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
+reverse-lunge-to-knee-drive,Reverse Lunge to Knee Drive,reverse lunge knee raise; trx reverse lunge to knee drive,lunge,glutes; quads,hip_flexors,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
 clock-lunge,Clock Lunge,multi-directional lunge; around the world lunge,lunge,quads; glutes,adductors,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
-lunge-with-rotation,Lunge with Rotation,lunge with twist; twisting lunge,lunge,quads; glutes,obliques,medicine_ball,dumbbell,compound,unilateral,weight_reps,,lunge,other
+lunge-with-rotation,Lunge with Rotation,lunge with twist; twisting lunge; forward lunge with twist,lunge,quads; glutes,obliques,medicine_ball,dumbbell,compound,unilateral,weight_reps,,lunge,other
 goblet-walking-lunge,Goblet Walking Lunge,,lunge,quads; glutes,abs,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
 goblet-split-squat,Goblet Split Squat,goblet static lunge,lunge,quads; glutes,abs,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
 goblet-bulgarian-split-squat,Goblet Bulgarian Split Squat,goblet rear foot elevated split squat,lunge,quads; glutes,abs,dumbbell; bench,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
@@ -1167,7 +1167,7 @@ b-stance-glute-bridge,B-Stance Glute Bridge,kickstand glute bridge,hip_extension
 feet-elevated-glute-bridge,Feet-Elevated Glute Bridge,elevated glute bridge; foot elevated bridge,hip_extension,glutes; hamstrings,,bodyweight; bench,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
 glute-bridge-march,Glute Bridge March,marching glute bridge; marching bridge,hip_extension,glutes,hamstrings; abs,bodyweight,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
 glute-bridge-hold,Glute Bridge Hold,isometric glute bridge,hip_extension,glutes,hamstrings,bodyweight,time,compound,bilateral,time,,hip-thrust,bodyweight
-stability-ball-glute-bridge,Stability Ball Glute Bridge,physioball hip bridge; swiss ball bridge,hip_extension,glutes,hamstrings,bodyweight; stability_ball,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
+stability-ball-glute-bridge,Stability Ball Glute Bridge,physioball hip bridge; swiss ball bridge; stability ball hip thrust,hip_extension,glutes,hamstrings,bodyweight; stability_ball,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
 long-lever-glute-bridge,Long-Lever Glute Bridge,hamstring bridge,hip_extension,hamstrings; glutes,,bodyweight,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
 suspension-glute-bridge,Suspension Glute Bridge,trx hip press; trx glute bridge,hip_extension,glutes; hamstrings,,suspension_trainer,bodyweight,compound,bilateral,reps,,hip-thrust,bodyweight
 weighted-frog-pump,Weighted Frog Pump,dumbbell frog pump,hip_extension,glutes,abductors,dumbbell,dumbbell,compound,bilateral,weight_reps,,hip-thrust,dumbbell
@@ -1182,11 +1182,11 @@ prone-hip-extension,Prone Hip Extension,lying leg lift prone; prone leg raise,hi
 leaning-hip-abduction-machine,Leaning Hip Abduction Machine,lean forward abduction; hovering hip abduction,hip_abduction,glutes; abductors,,machine; hip_abduction_machine,machine,isolation,bilateral,weight_reps,,abduction,machine
 standing-hip-abduction-machine,Standing Hip Abduction Machine,standing abductor machine; standing glute med machine,hip_abduction,abductors; glutes,,machine; hip_abduction_machine,machine,isolation,unilateral,weight_reps,,abduction,machine
 standing-banded-hip-abduction,Standing Banded Hip Abduction,band standing abduction,hip_abduction,abductors; glutes,,mini_band,bodyweight,isolation,unilateral,reps,,abduction,band
-banded-clamshell,Banded Clamshell,clamshell with band,hip_abduction,abductors; glutes,,mini_band,bodyweight,isolation,unilateral,reps,,abduction,band
+banded-clamshell,Banded Clamshell,clamshell with band; mini band clam,hip_abduction,abductors; glutes,,mini_band,bodyweight,isolation,unilateral,reps,,abduction,band
 banded-fire-hydrant,Banded Fire Hydrant,fire hydrant with band,hip_abduction,abductors; glutes,,mini_band,bodyweight,isolation,unilateral,reps,,abduction,band
 banded-monster-walk,Banded Monster Walk,monster walks; hip circle walk,hip_abduction,abductors; glutes,quads,mini_band,bodyweight,compound,bilateral,reps,,abduction,band
 banded-frog-pump,Banded Frog Pump,frog pump with band,hip_abduction,glutes; abductors,,mini_band,bodyweight,compound,bilateral,reps,,abduction,band
-side-plank-hip-abduction,Side Plank Hip Abduction,side plank leg raise; star plank,hip_abduction,abductors; obliques,glutes,bodyweight,bodyweight,compound,unilateral,reps,,abduction,bodyweight
+side-plank-hip-abduction,Side Plank Hip Abduction,side plank leg raise; star plank; side plank leg lift; side plank clam lift,hip_abduction,abductors; obliques,glutes,bodyweight,bodyweight,compound,unilateral,reps,,abduction,bodyweight
 weighted-side-lying-hip-abduction,Weighted Side-Lying Hip Abduction,dumbbell side leg raise,hip_abduction,abductors; glutes,,dumbbell,dumbbell,isolation,unilateral,weight_reps,,abduction,dumbbell
 hip-hike,Hip Hike,pelvic drop; hip hitch,hip_abduction,abductors; glutes,,bodyweight; box,bodyweight,isolation,unilateral,reps,,abduction,bodyweight
 band-hip-adduction,Band Hip Adduction,standing band adduction,hip_adduction,adductors,,band,bodyweight,isolation,unilateral,reps,,abduction,band
@@ -1201,7 +1201,7 @@ standing-knee-raise,Standing Knee Raise,standing march; standing psoas hold,core
 seated-straight-leg-raise,Seated Straight-Leg Raise,seated leg lift; pike leg lift,core_flexion,hip_flexors,quads; abs,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
 tibialis-bar-raise,Tibialis Bar Raise,solo tib bar,ankle_dorsiflexion,tibialis,,plate; tibialis_trainer,dumbbell,isolation,bilateral,weight_reps,,calf-raise,plate
 tibialis-machine-raise,Tibialis Machine Raise,tibia dorsi flexion machine; tib machine,ankle_dorsiflexion,tibialis,,plate_loaded_machine; tibialis_trainer,machine,isolation,bilateral,weight_reps,,calf-raise,machine
-band-tibialis-raise,Band Tibialis Raise,banded dorsiflexion,ankle_dorsiflexion,tibialis,,band,bodyweight,isolation,unilateral,reps,,calf-raise,band
+band-tibialis-raise,Band Tibialis Raise,banded dorsiflexion; tibialis band pull,ankle_dorsiflexion,tibialis,,band,bodyweight,isolation,unilateral,reps,,calf-raise,band
 kettlebell-tibialis-raise,Kettlebell Tibialis Raise,kb tib raise,ankle_dorsiflexion,tibialis,,kettlebell,dumbbell,isolation,unilateral,weight_reps,,calf-raise,kettlebell
 cable-tibialis-raise,Cable Tibialis Raise,cable dorsiflexion,ankle_dorsiflexion,tibialis,,cable; ankle_strap,cable,isolation,unilateral,weight_reps,,calf-raise,cable
 single-leg-standing-calf-raise-machine,Single-Leg Standing Calf Raise Machine,one leg standing calf machine,calf_raise,calves,,machine; standing_calf_machine,machine,isolation,unilateral,weight_reps,,calf-raise,machine
@@ -1218,7 +1218,7 @@ band-calf-raise,Band Calf Raise,banded calf press; band calf press,calf_raise,ca
 kettlebell-calf-raise,Kettlebell Calf Raise,kb calf raise,calf_raise,calves,,kettlebell,dumbbell,isolation,bilateral,weight_reps,,calf-raise,kettlebell
 safety-squat-bar-calf-raise,Safety Squat Bar Calf Raise,ssb calf raise,calf_raise,calves,,safety_squat_bar; squat_rack,barbell,isolation,bilateral,weight_reps,,calf-raise,specialty-bar
 trap-bar-calf-raise,Trap Bar Calf Raise,hex bar calf raise,calf_raise,calves,,trap_bar,barbell,isolation,bilateral,weight_reps,,calf-raise,specialty-bar
-stair-calf-raise,Stair Calf Raise,deficit calf raise; step calf raise,calf_raise,calves,,bodyweight; box,bodyweight,isolation,bilateral,reps,,calf-raise,bodyweight
+stair-calf-raise,Stair Calf Raise,deficit calf raise; step calf raise; eccentric heel drop,calf_raise,calves,,bodyweight; box,bodyweight,isolation,bilateral,reps,,calf-raise,bodyweight
 bent-knee-calf-raise,Bent-Knee Calf Raise,soleus raise bodyweight; wall sit calf raise; soleus wall sit,calf_raise,calves,,bodyweight,bodyweight,isolation,bilateral,reps,,calf-raise,bodyweight
 calf-raise-hold,Calf Raise Hold,isometric calf raise,calf_raise,calves,,bodyweight,time,isolation,bilateral,time,,calf-raise,bodyweight
 wide-grip-barbell-curl,Wide-Grip Barbell Curl,wide barbell curl,elbow_flexion,biceps,forearms,barbell,barbell,isolation,bilateral,weight_reps,,curl,barbell
@@ -1230,7 +1230,7 @@ fat-grip-barbell-curl,Fat-Grip Barbell Curl,axle curl; thick bar curl,elbow_flex
 barbell-curl-with-bands,Barbell Curl with Bands,banded barbell curl,elbow_flexion,biceps,forearms,barbell; band,barbell,isolation,bilateral,weight_reps,,curl,barbell
 wide-grip-ez-bar-curl,Wide-Grip EZ-Bar Curl,wide ez curl,elbow_flexion,biceps,forearms,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
 close-grip-ez-bar-curl,Close-Grip EZ-Bar Curl,narrow ez curl,elbow_flexion,biceps,forearms,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
-ez-bar-21s,EZ-Bar 21s,ez bar 21s; 21s curl ez,elbow_flexion,biceps,forearms,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
+ez-bar-21s,EZ-Bar 21s,ez bar 21s; 21s curl ez; 21s bicep curl,elbow_flexion,biceps,forearms,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
 ez-bar-spider-curl,EZ-Bar Spider Curl,ez spider curl,elbow_flexion,biceps,,ez_bar; incline_bench,barbell,isolation,bilateral,weight_reps,,curl,barbell
 ez-bar-drag-curl,EZ-Bar Drag Curl,ez drag curl,elbow_flexion,biceps,rear_delts,ez_bar,barbell,isolation,bilateral,weight_reps,,curl,barbell
 swiss-bar-hammer-curl,Swiss Bar Hammer Curl,football bar curl; multi grip bar curl; triceps bar hammer curl,elbow_flexion,biceps; brachialis,forearms,swiss_bar,barbell,isolation,bilateral,weight_reps,,curl,specialty-bar
@@ -1280,14 +1280,14 @@ decline-dumbbell-skull-crusher,Decline Dumbbell Skull Crusher,decline dumbbell t
 incline-dumbbell-skull-crusher,Incline Dumbbell Skull Crusher,incline dumbbell triceps extension,elbow_extension,triceps,,dumbbell; incline_bench,dumbbell,isolation,bilateral,weight_reps,,triceps-extension,dumbbell
 single-arm-dumbbell-skull-crusher,Single-Arm Dumbbell Skull Crusher,one arm lying triceps extension; cross body skull crusher,elbow_extension,triceps,,dumbbell; bench,dumbbell,isolation,unilateral,weight_reps,,triceps-extension,dumbbell
 kettlebell-skull-crusher,Kettlebell Skull Crusher,kb skull crusher; kettlebell lying extension,elbow_extension,triceps,,kettlebell; bench,dumbbell,isolation,bilateral,weight_reps,,triceps-extension,kettlebell
-floor-skull-crusher,Floor Skull Crusher,dead stop skull crusher; floor triceps extension,elbow_extension,triceps,,ez_bar,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
+floor-skull-crusher,Floor Skull Crusher,dead stop skull crusher; floor triceps extension; floor dumbbell tricep extension,elbow_extension,triceps,,ez_bar,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
 reverse-grip-skull-crusher,Reverse-Grip Skull Crusher,supinated skull crusher,elbow_extension,triceps,,barbell; bench,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
 smith-machine-skull-crusher,Smith Machine Skull Crusher,smith lying triceps extension,elbow_extension,triceps,,smith_machine; bench,machine,isolation,bilateral,weight_reps,,triceps-extension,smith
 skull-crusher-with-chains,Skull Crusher with Chains,chain skull crusher,elbow_extension,triceps,,ez_bar; bench; chains,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
 pjr-pullover,PJR Pullover,triceps pullover; pullover skull crusher,elbow_extension,triceps,lats,dumbbell; bench,dumbbell,isolation,bilateral,weight_reps,,triceps-extension,dumbbell
 ez-bar-jm-press,EZ-Bar JM Press,ez jm press,elbow_extension,triceps,chest,ez_bar; bench,barbell,isolation,bilateral,weight_reps,,triceps-extension,barbell
 ez-bar-cable-pushdown,EZ-Bar Cable Pushdown,ez attachment pushdown,elbow_extension,triceps,,cable; cable_bar,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
-single-arm-reverse-grip-pushdown,Single-Arm Reverse-Grip Pushdown,one arm underhand pushdown,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
+single-arm-reverse-grip-pushdown,Single-Arm Reverse-Grip Pushdown,one arm underhand pushdown; cable one arm underhand tricep extension,elbow_extension,triceps,,cable,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
 single-arm-rope-pushdown,Single-Arm Rope Pushdown,one arm rope pushdown,elbow_extension,triceps,,cable; rope_attachment,cable,isolation,unilateral,weight_reps,,triceps-extension,cable
 kneeling-cable-pushdown,Kneeling Cable Pushdown,kneeling triceps pushdown,elbow_extension,triceps,,cable; rope_attachment,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
 dual-cable-pushdown,Dual-Cable Pushdown,two cable triceps pushdown; crossbody dual pushdown,elbow_extension,triceps,,cable,cable,isolation,bilateral,weight_reps,,triceps-extension,cable
@@ -1350,16 +1350,16 @@ neck-flexion-machine,Neck Flexion Machine,machine neck curl; front neck machine,
 neck-extension-machine,Neck Extension Machine,rear neck machine,neck,neck,traps,machine; neck_machine,machine,isolation,bilateral,weight_reps,,core,machine
 plate-loaded-neck-machine,Plate-Loaded Neck Machine,hammer strength 4 way neck,neck,neck,,plate_loaded_machine; neck_machine,machine,isolation,bilateral,weight_reps,,core,machine
 isometric-neck-hold,Isometric Neck Hold,neck isometrics; hand resisted neck flexion,neck,neck,,bodyweight,time,isolation,bilateral,time,,core,bodyweight
-neck-bridge,Neck Bridge,wrestler bridge; wrestler's bridge,neck,neck,traps,bodyweight,time,isolation,bilateral,time,,core,bodyweight
+neck-bridge,Neck Bridge,wrestler bridge; wrestler's bridge; prone neck bridge; supine neck bridge,neck,neck,traps,bodyweight,time,isolation,bilateral,time,,core,bodyweight
 stability-ball-neck-hold,Stability Ball Neck Hold,ball wall neck hold,neck,neck,,bodyweight; stability_ball,time,isolation,bilateral,time,,core,bodyweight
 chin-tuck,Chin Tuck,supine chin tuck; neck retraction,neck,neck,,bodyweight,bodyweight,isolation,bilateral,reps,,core,bodyweight
 neck-rotation,Neck Rotation,banded neck rotation; iron neck rotation,neck,neck,,band,bodyweight,isolation,unilateral,reps,,core,band
 weighted-decline-sit-up,Weighted Decline Sit-Up,plate decline sit up,core_flexion,abs,hip_flexors,plate; decline_bench,dumbbell,compound,bilateral,weight_reps,,core,plate
-butterfly-sit-up,Butterfly Sit-Up,crossfit sit up; ab mat sit up,core_flexion,abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
+butterfly-sit-up,Butterfly Sit-Up,crossfit sit up; ab mat sit up; toe toucher,core_flexion,abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 abmat-sit-up,AbMat Sit-Up,ab mat butterfly sit-up; arched back sit up,core_flexion,abs,hip_flexors,bodyweight; ab_mat,bodyweight,compound,bilateral,reps,,core,bodyweight
 janda-sit-up,Janda Sit-Up,hamstring activated sit up,core_flexion,abs,,bodyweight; band,bodyweight,compound,bilateral,reps,,core,bodyweight
 straight-leg-sit-up,Straight-Leg Sit-Up,full body sit-up; roll up,core_flexion,abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
-overhead-sit-up,Overhead Sit-Up,plate overhead sit up; barbell overhead sit up,core_flexion,abs,hip_flexors; front_delts,plate,dumbbell,compound,bilateral,weight_reps,,core,plate
+overhead-sit-up,Overhead Sit-Up,plate overhead sit up; barbell overhead sit up; overhead weighted sit up,core_flexion,abs,hip_flexors; front_delts,plate,dumbbell,compound,bilateral,weight_reps,,core,plate
 barbell-sit-up,Barbell Sit-Up,,core_flexion,abs,hip_flexors; chest,barbell,barbell,compound,bilateral,weight_reps,,core,barbell
 medicine-ball-sit-up,Medicine Ball Sit-Up,med ball sit up; sit-up throw; partner med ball sit up,core_flexion,abs,hip_flexors,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
 kettlebell-sit-up,Kettlebell Sit-Up,kb sit up; get-up sit-up,core_flexion,abs,hip_flexors,kettlebell,dumbbell,compound,bilateral,weight_reps,,core,kettlebell
@@ -1400,10 +1400,10 @@ stability-ball-leg-raise,Stability Ball Leg Raise,ball pass; v-up ball pass; sta
 leg-raise-hold,Leg Raise Hold,six inches; 6 inches hold; lying leg hold,core_flexion,abs; hip_flexors,,bodyweight,time,compound,bilateral,time,,core,bodyweight
 single-leg-v-up,Single-Leg V-Up,alternating v-up; single leg jackknife,core_flexion,abs; hip_flexors,,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
 weighted-v-up,Weighted V-Up,medicine ball v-up; dumbbell v up,core_flexion,abs; hip_flexors,,medicine_ball,dumbbell,compound,bilateral,weight_reps,,core,other
-tuck-up,Tuck-Up,tuck up; knee hug crunch; hollow tuck,core_flexion,abs; hip_flexors,,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
+tuck-up,Tuck-Up,tuck up; knee hug crunch; hollow tuck; cocoon crunch; seated leg tuck,core_flexion,abs; hip_flexors,,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 v-sit-hold,V-Sit Hold,boat pose,core_flexion,abs; hip_flexors,,bodyweight,time,compound,bilateral,time,,core,bodyweight
 hollow-body-flutter-kick,Hollow Body Flutter Kick,hollow flutter,core_flexion,abs; hip_flexors,,bodyweight,time,compound,bilateral,time,,core,bodyweight
-stability-ball-knee-tuck,Stability Ball Knee Tuck,swiss ball jackknife; ball knee tuck; stability ball jackknife,core_flexion,abs; hip_flexors,front_delts,bodyweight; stability_ball,bodyweight,compound,bilateral,reps,,core,bodyweight
+stability-ball-knee-tuck,Stability Ball Knee Tuck,swiss ball jackknife; ball knee tuck; stability ball jackknife; stability ball pull in,core_flexion,abs; hip_flexors,front_delts,bodyweight; stability_ball,bodyweight,compound,bilateral,reps,,core,bodyweight
 slider-knee-tuck,Slider Knee Tuck,sliding knee tuck,core_flexion,abs; hip_flexors,front_delts,bodyweight; sliders,bodyweight,compound,bilateral,reps,,core,bodyweight
 slider-pike,Slider Pike,sliding pike,core_flexion,abs; hip_flexors,front_delts,bodyweight; sliders,bodyweight,compound,bilateral,reps,,core,bodyweight
 rowing-machine-pike,Rowing Machine Pike,rower pike; erg pike,core_flexion,abs; hip_flexors,front_delts,bodyweight; rowing_machine,bodyweight,compound,bilateral,reps,,core,bodyweight
@@ -1418,12 +1418,12 @@ stomach-vacuum,Stomach Vacuum,ab vacuum; abdominal draw in; abdominal bracing,co
 high-plank,High Plank,straight arm plank; plank on hands,core_anti_extension,abs,front_delts,bodyweight,time,compound,bilateral,time,,core,bodyweight
 forearm-plank-with-leg-lift,Forearm Plank with Leg Lift,single leg plank; plank leg raise; one leg plank,core_anti_extension,abs,glutes,bodyweight,time,compound,bilateral,time,,core,bodyweight
 single-arm-plank,Single-Arm Plank,one arm plank,core_anti_extension,abs; obliques,front_delts,bodyweight,time,compound,unilateral,time,,core,bodyweight
-plank-walkout,Plank Walkout,inchworm; walk out; hand walkout,core_anti_extension,abs,front_delts; hamstrings,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
+plank-walkout,Plank Walkout,inchworm; walk out; hand walkout; walkout to push up; walkout,core_anti_extension,abs,front_delts; hamstrings,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 plank-jack,Plank Jack,plank jacks,core_anti_extension,abs,front_delts; abductors,bodyweight,time,compound,bilateral,time,,core,bodyweight
 plank-rock,Plank Rock,plank rocker; plank saw,core_anti_extension,abs,front_delts,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 elevated-plank,Elevated Plank,incline plank; feet elevated plank; decline plank,core_anti_extension,abs,front_delts,bodyweight; bench,time,compound,bilateral,time,,core,bodyweight
 stability-ball-plank,Stability Ball Plank,swiss ball plank,core_anti_extension,abs,front_delts,bodyweight; stability_ball,time,compound,bilateral,time,,core,bodyweight
-suspension-plank,Suspension Plank,trx plank,core_anti_extension,abs,front_delts,suspension_trainer,time,compound,bilateral,time,,core,bodyweight
+suspension-plank,Suspension Plank,trx plank; trx suspended plank; trx bodysaw,core_anti_extension,abs,front_delts,suspension_trainer,time,compound,bilateral,time,,core,bodyweight
 ring-plank,Ring Plank,ring top plank,core_anti_extension,abs,chest; front_delts,bodyweight; rings,time,compound,bilateral,time,,core,bodyweight
 bosu-plank,Bosu Plank,bosu ball plank,core_anti_extension,abs,front_delts,bodyweight; bosu_ball,time,compound,bilateral,time,,core,bodyweight
 weight-vest-plank,Weight Vest Plank,vest plank,core_anti_extension,abs,front_delts,weight_vest,dumbbell,compound,bilateral,weight_time,,core,other
@@ -1448,12 +1448,12 @@ tuck-back-lever,Tuck Back Lever,tucked back lever,core_anti_extension,lats; abs,
 human-flag,Human Flag,flag hold; pole flag,core_lateral,obliques; lats,front_delts; abs,bodyweight,time,compound,unilateral,time,,core,bodyweight
 bear-plank-shoulder-tap,Bear Plank Shoulder Tap,bear shoulder tap; beast shoulder tap,core_anti_rotation,abs,obliques; front_delts,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 bear-plank-pull-through,Bear Plank Pull-Through,bear plank drag,core_anti_rotation,abs,obliques; lats,dumbbell,dumbbell,compound,bilateral,weight_reps,,core,dumbbell
-plank-dumbbell-pull-through,Plank Dumbbell Pull-Through,plank drag; plank pull through; plank dumbbell drag,core_anti_rotation,abs,obliques; lats,dumbbell,dumbbell,compound,bilateral,weight_reps,,core,dumbbell
+plank-dumbbell-pull-through,Plank Dumbbell Pull-Through,plank drag; plank pull through; plank dumbbell drag; kettlebell plank pull through,core_anti_rotation,abs,obliques; lats,dumbbell,dumbbell,compound,bilateral,weight_reps,,core,dumbbell
 plank-reach,Plank Reach,plank arm reach; plank with arm raise,core_anti_rotation,abs,front_delts,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 weighted-bird-dog,Weighted Bird Dog,loaded bird dog,core_anti_rotation,abs; lower_back,glutes,dumbbell,dumbbell,compound,unilateral,weight_reps,,core,dumbbell
 bird-dog-crunch,Bird Dog Crunch,bird dog elbow to knee,core_anti_rotation,abs; lower_back,glutes,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
-tall-kneeling-pallof-press,Tall-Kneeling Pallof Press,,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_reps,,core,cable
-overhead-pallof-press,Overhead Pallof Press,pallof press to overhead,core_anti_rotation,abs,obliques,cable,cable,compound,bilateral,weight_reps,,core,cable
+tall-kneeling-pallof-press,Tall-Kneeling Pallof Press,full kneeling pallof press,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_reps,,core,cable
+overhead-pallof-press,Overhead Pallof Press,pallof press to overhead; vertical pallof press,core_anti_rotation,abs,obliques,cable,cable,compound,bilateral,weight_reps,,core,cable
 pallof-hold,Pallof Hold,pallof press hold; anti rotation hold,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_time,,core,cable
 split-stance-pallof-press,Split-Stance Pallof Press,lunge pallof press,core_anti_rotation,obliques; abs,,cable,cable,compound,unilateral,weight_reps,,core,cable
 band-pallof-hold,Band Pallof Hold,banded anti rotation hold,core_anti_rotation,obliques; abs,,band,time,compound,unilateral,time,,core,band
@@ -1465,7 +1465,7 @@ dumbbell-windmill,Dumbbell Windmill,db windmill,core_lateral,obliques,front_delt
 low-windmill,Low Windmill,kettlebell low windmill,core_lateral,obliques,hamstrings,kettlebell,dumbbell,compound,unilateral,weight_reps,,core,kettlebell
 side-plank-with-rotation,Side Plank with Rotation,side plank reach under; thread the needle plank,core_lateral,obliques,front_delts,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
 weighted-side-plank,Weighted Side Plank,loaded side plank,core_lateral,obliques,abductors,dumbbell,dumbbell,compound,unilateral,weight_time,,core,dumbbell
-kneeling-side-plank,Kneeling Side Plank,modified side plank; knee side plank,core_lateral,obliques,abductors,bodyweight,time,compound,unilateral,time,,core,bodyweight
+kneeling-side-plank,Kneeling Side Plank,modified side plank; knee side plank; side plank with knees bent,core_lateral,obliques,abductors,bodyweight,time,compound,unilateral,time,,core,bodyweight
 feet-elevated-side-plank,Feet-Elevated Side Plank,elevated side plank,core_lateral,obliques,abductors,bodyweight; bench,time,compound,unilateral,time,,core,bodyweight
 suspension-side-plank,Suspension Side Plank,trx side plank,core_lateral,obliques,abductors,suspension_trainer,time,compound,unilateral,time,,core,bodyweight
 weighted-side-plank-hip-dip,Weighted Side Plank Hip Dip,loaded side plank raise,core_lateral,obliques,abductors,dumbbell,dumbbell,compound,unilateral,weight_reps,,core,dumbbell
@@ -1492,13 +1492,13 @@ dumbbell-russian-twist,Dumbbell Russian Twist,db russian twist,core_rotation,obl
 stability-ball-russian-twist,Stability Ball Russian Twist,swiss ball russian twist; ball twist,core_rotation,obliques; abs,glutes,dumbbell; stability_ball,dumbbell,compound,bilateral,weight_reps,,core,dumbbell
 ghd-russian-twist,GHD Russian Twist,ghd twist,core_rotation,obliques; abs,,medicine_ball; ghd,dumbbell,compound,bilateral,weight_reps,,core,other
 bent-knee-windshield-wiper,Bent-Knee Windshield Wiper,lying knee twist; floor knee drop,core_rotation,obliques; abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
-floor-windshield-wiper,Floor Windshield Wiper,lying windshield wiper; barbell floor wiper,core_rotation,obliques; abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
+floor-windshield-wiper,Floor Windshield Wiper,lying windshield wiper; barbell floor wiper; tic toc,core_rotation,obliques; abs,hip_flexors,bodyweight,bodyweight,compound,bilateral,reps,,core,bodyweight
 hanging-oblique-leg-raise,Hanging Oblique Leg Raise,twisting hanging leg raise,core_rotation,obliques; abs,hip_flexors,bodyweight; pullup_bar,bodyweight,compound,unilateral,reps,,core,bodyweight
 captain-s-chair-oblique-raise,Captain's Chair Oblique Raise,vertical bench oblique knee raise,core_rotation,obliques; abs,hip_flexors,bodyweight; captains_chair,bodyweight,compound,unilateral,reps,,core,bodyweight
 half-kneeling-cable-chop,Half-Kneeling Cable Chop,kneeling woodchop; half kneeling chop,core_rotation,obliques; abs,front_delts,cable,cable,compound,unilateral,weight_reps,,core,cable
 half-kneeling-cable-lift,Half-Kneeling Cable Lift,kneeling cable lift; reverse woodchop kneeling,core_rotation,obliques; abs,front_delts,cable,cable,compound,unilateral,weight_reps,,core,cable
-band-woodchopper,Band Woodchopper,banded woodchop; band chop,core_rotation,obliques; abs,front_delts,band,bodyweight,compound,unilateral,reps,,core,band
-band-rotation,Band Rotation,banded trunk rotation; standing band twist,core_rotation,obliques; abs,,band,bodyweight,compound,unilateral,reps,,core,band
+band-woodchopper,Band Woodchopper,banded woodchop; band chop; high to low band chop; band wood chop,core_rotation,obliques; abs,front_delts,band,bodyweight,compound,unilateral,reps,,core,band
+band-rotation,Band Rotation,banded trunk rotation; standing band twist; band ab twist; horizontal band chop,core_rotation,obliques; abs,,band,bodyweight,compound,unilateral,reps,,core,band
 dumbbell-woodchopper,Dumbbell Woodchopper,db woodchop,core_rotation,obliques; abs,front_delts,dumbbell,dumbbell,compound,unilateral,weight_reps,,core,dumbbell
 medicine-ball-woodchopper,Medicine Ball Woodchopper,med ball chop,core_rotation,obliques; abs,front_delts,medicine_ball,dumbbell,compound,unilateral,weight_reps,,core,other
 kettlebell-woodchopper,Kettlebell Woodchopper,kb woodchop,core_rotation,obliques; abs,front_delts,kettlebell,dumbbell,compound,unilateral,weight_reps,,core,kettlebell
@@ -1547,24 +1547,24 @@ block-snatch-pull,Block Snatch Pull,snatch pull from blocks,olympic,glutes; trap
 hang-muscle-snatch,Hang Muscle Snatch,muscle snatch from hang,olympic,traps; front_delts,upper_back; triceps,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 single-arm-barbell-snatch,Single-Arm Barbell Snatch,one arm barbell snatch,olympic,glutes; front_delts,traps; obliques,barbell,barbell,compound,unilateral,weight_reps,,hinge,barbell
 hip-clean,Hip Clean,high hang clean; clean from the hip,olympic,glutes; quads; traps,upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
-block-clean,Block Clean,clean from blocks,olympic,glutes; quads; traps,upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
-block-power-clean,Block Power Clean,power clean from blocks,olympic,glutes; quads; traps,upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
+block-clean,Block Clean,clean from blocks; clean off blocks,olympic,glutes; quads; traps,upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
+block-power-clean,Block Power Clean,power clean from blocks; power clean off blocks,olympic,glutes; quads; traps,upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
 pause-clean,Pause Clean,segment clean; clean with pause at knee,olympic,glutes; quads; traps,upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 clean-from-deficit,Clean from Deficit,deficit clean; riser clean,olympic,glutes; quads; traps,upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
 tall-clean,Tall Clean,no contact clean,olympic,traps; quads,upper_back; front_delts,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 hang-clean-and-jerk,Hang Clean and Jerk,hang clean jerk,olympic,glutes; quads; front_delts,traps; triceps,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 hang-clean-and-press,Hang Clean and Press,hang clean to press,olympic,glutes; front_delts,traps; triceps,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
-clean-and-push-press,Clean and Push Press,power clean push press,olympic,glutes; front_delts,traps; triceps; quads,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+clean-and-push-press,Clean and Push Press,power clean push press; power clean and press,olympic,glutes; front_delts,traps; triceps; quads,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 hang-clean-pull,Hang Clean Pull,clean pull from hang,olympic,glutes; traps,hamstrings; upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 block-clean-pull,Block Clean Pull,clean pull from blocks,olympic,glutes; traps,hamstrings; upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
 hang-high-pull,Hang High Pull,hang clean high pull,olympic,traps; glutes,front_delts; upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
 hang-muscle-clean,Hang Muscle Clean,muscle clean from hang,olympic,traps; front_delts,upper_back; biceps,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
-barbell-cluster,Barbell Cluster,clean thruster; cluster; squat clean thruster,olympic,quads; front_delts,glutes; triceps,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
-trap-bar-high-pull,Trap Bar High Pull,hex bar high pull; trap bar clean pull,olympic,traps; glutes,quads; upper_back,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
+barbell-cluster,Barbell Cluster,clean thruster; cluster; squat clean thruster; power clean thruster,olympic,quads; front_delts,glutes; triceps,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+trap-bar-high-pull,Trap Bar High Pull,hex bar high pull; trap bar clean pull; trap bar power pull,olympic,traps; glutes,quads; upper_back,trap_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
 smith-machine-high-pull,Smith Machine High Pull,smith hang pull; smith machine hang power clean,olympic,traps; front_delts,glutes,smith_machine,machine,compound,bilateral,weight_reps,,hinge,smith
-dumbbell-clean-and-jerk,Dumbbell Clean and Jerk,db clean and jerk,olympic,glutes; front_delts,traps; triceps; quads,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
-dumbbell-hang-snatch,Dumbbell Hang Snatch,one arm hang dumbbell snatch,olympic,glutes; front_delts,traps; hamstrings,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
-double-dumbbell-snatch,Double Dumbbell Snatch,two dumbbell snatch,olympic,glutes; front_delts,traps; hamstrings,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
+dumbbell-clean-and-jerk,Dumbbell Clean and Jerk,db clean and jerk; single arm dumbbell clean and jerk,olympic,glutes; front_delts,traps; triceps; quads,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
+dumbbell-hang-snatch,Dumbbell Hang Snatch,one arm hang dumbbell snatch; dumbbell hang power snatch,olympic,glutes; front_delts,traps; hamstrings,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
+double-dumbbell-snatch,Double Dumbbell Snatch,two dumbbell snatch; double dumbbell hang snatch,olympic,glutes; front_delts,traps; hamstrings,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
 dumbbell-high-pull,Dumbbell High Pull,db high pull,olympic,traps; front_delts,glutes,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
 single-arm-dumbbell-thruster,Single-Arm Dumbbell Thruster,one arm thruster,olympic,quads; front_delts,glutes; triceps,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
 dumbbell-squat-to-curl-to-press,Dumbbell Squat to Curl to Press,squat curl press,olympic,quads; front_delts; biceps,glutes; triceps,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
@@ -1582,14 +1582,14 @@ landmine-clean-and-press,Landmine Clean and Press,landmine clean to press,olympi
 landmine-thruster,Landmine Thruster,landmine squat press,olympic,quads; front_delts,glutes; triceps,landmine,barbell,compound,bilateral,weight_reps,,hinge,barbell
 landmine-snatch,Landmine Snatch,landmine one arm snatch,olympic,glutes; front_delts,traps; obliques,landmine,barbell,compound,unilateral,weight_reps,,hinge,barbell
 machine-squat-to-press,Machine Squat to Press,super squat press; viking squat press,olympic,quads; front_delts,glutes; triceps,plate_loaded_machine; jammer_machine,machine,compound,bilateral,weight_reps,,hinge,machine
-band-thruster,Band Thruster,resistance band thruster,olympic,quads; front_delts,glutes; triceps,band,bodyweight,compound,bilateral,reps,,hinge,band
+band-thruster,Band Thruster,resistance band thruster; band squat to press; band squat to shoulder press,olympic,quads; front_delts,glutes; triceps,band,bodyweight,compound,bilateral,reps,,hinge,band
 axle-clean-and-press,Axle Clean and Press,continental clean and press; axle clean and jerk,olympic,glutes; front_delts,traps; triceps,axle_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
 log-clean-and-press,Log Clean and Press,log clean and jerk; strongman log lift,olympic,glutes; front_delts,triceps; upper_back,log_bar,barbell,compound,bilateral,weight_reps,,hinge,specialty-bar
 circus-dumbbell-clean-and-press,Circus Dumbbell Clean and Press,monster dumbbell,olympic,front_delts; triceps,glutes; traps,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
 double-kettlebell-clean,Double Kettlebell Clean,double kb clean,olympic,glutes; hamstrings,traps; upper_back,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 double-kettlebell-clean-and-press,Double Kettlebell Clean and Press,double kb clean and press,olympic,glutes; front_delts,triceps; hamstrings,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
 double-kettlebell-snatch,Double Kettlebell Snatch,double kb snatch,olympic,glutes; front_delts,hamstrings; traps,kettlebell,dumbbell,compound,bilateral,weight_reps,,hinge,kettlebell
-bottoms-up-kettlebell-clean,Bottoms-Up Kettlebell Clean,bottoms up clean,olympic,glutes; forearms,front_delts,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
+bottoms-up-kettlebell-clean,Bottoms-Up Kettlebell Clean,bottoms up clean; single arm bottoms up kettlebell clean,olympic,glutes; forearms,front_delts,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
 dead-stop-kettlebell-clean,Dead-Stop Kettlebell Clean,dead clean; kettlebell dead clean,olympic,glutes; hamstrings,traps,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
 kettlebell-half-snatch,Kettlebell Half Snatch,half snatch,olympic,glutes; front_delts,hamstrings,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
 kettlebell-dead-snatch,Kettlebell Dead Snatch,dead stop kettlebell snatch,olympic,glutes; front_delts,hamstrings,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
@@ -1699,7 +1699,7 @@ squat-jack,Squat Jack,jumping jack squat,cardio,cardio,quads; glutes; calves; ab
 squat-thrust,Squat Thrust,half burpee; sprawl; no push-up burpee,cardio,cardio,quads; abs; front_delts,bodyweight,bodyweight,compound,bilateral,reps,,cardio,bodyweight
 burpee-pull-up,Burpee Pull-Up,burpee to pull up,cardio,cardio,lats; chest; quads; biceps,bodyweight; pullup_bar,bodyweight,compound,bilateral,reps,,cardio,bodyweight
 dumbbell-burpee,Dumbbell Burpee,weighted burpee; burpee deadlift,cardio,cardio,chest; quads; front_delts; glutes,dumbbell,dumbbell,compound,bilateral,reps,,cardio,dumbbell
-burpee-over-bar,Burpee over Bar,bar facing burpee; lateral burpee over bar,cardio,cardio,chest; quads; glutes; calves,bodyweight; barbell,bodyweight,compound,bilateral,reps,,cardio,bodyweight
+burpee-over-bar,Burpee over Bar,bar facing burpee; lateral burpee over bar; burpee over dumbbell,cardio,cardio,chest; quads; glutes; calves,bodyweight; barbell,bodyweight,compound,bilateral,reps,,cardio,bodyweight
 bear-crawl-drag,Bear Crawl Drag,bear crawl sandbag pull through,cardio,cardio,abs; front_delts; quads; lats,sandbag,time,compound,bilateral,distance_time,short,cardio,other
 lateral-bear-crawl,Lateral Bear Crawl,sideways bear crawl,cardio,cardio,abs; front_delts; quads,bodyweight,time,compound,bilateral,distance_time,short,cardio,bodyweight
 crab-walk,Crab Walk,crab crawl,cardio,cardio,triceps; glutes; rear_delts; abs,bodyweight,time,compound,bilateral,distance_time,short,cardio,bodyweight
@@ -1751,3 +1751,58 @@ mixed-cardio,Mixed Cardio,cardio class; gym class; cardio circuit,cardio,cardio,
 sandbag-drag,Sandbag Drag,sandbag ground drag,cardio,cardio,glutes; quads; hamstrings; forearms,sandbag,time,compound,bilateral,distance_time,short,cardio,other
 mini-trampoline-bounce,Mini-Trampoline Bounce,rebounder; trampoline jogging,cardio,cardio,calves; quads,trampoline,time,compound,bilateral,time,,cardio,cardio
 row-and-burpee,Row and Burpee,burpee over rower,cardio,cardio,quads; upper_back; chest; lats,cardio_machine; rowing_machine,bodyweight,compound,bilateral,reps,,cardio,cardio
+romanian-deadlift-to-row,Romanian Deadlift to Row,rdl to row; romanian deadlift to bent over row,hinge,hamstrings; glutes,lower_back; upper_back; lats; biceps; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+romanian-deadlift-to-shrug,Romanian Deadlift to Shrug,rdl to shrug,hinge,hamstrings; glutes,lower_back; traps; forearms,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+power-clean-to-front-squat,Power Clean to Front Squat,power clean and front squat,olympic,glutes; hamstrings; quads,traps; upper_back; abs,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+front-squat-to-jerk,Front Squat to Jerk,front squat and jerk,olympic,quads; glutes; front_delts,triceps; upper_back; abs,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+split-snatch,Split Snatch,,olympic,glutes; hamstrings; quads,traps; upper_back; front_delts,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+split-clean,Split Clean,,olympic,glutes; hamstrings; quads,traps; upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+squat-jerk,Squat Jerk,,olympic,front_delts; quads; glutes,triceps; upper_back; abs,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+sots-press,Sots Press,press from the bottom of a squat,vertical_push,front_delts,triceps; upper_back; abs; quads,barbell,barbell,compound,bilateral,weight_reps,,vertical-press,barbell
+block-clean-high-pull,Block Clean High Pull,clean high pull off blocks; clean high pull from blocks,olympic,traps; glutes; hamstrings,side_delts; upper_back,barbell; box,barbell,compound,bilateral,weight_reps,,hinge,barbell
+hang-snatch-high-pull,Hang Snatch High Pull,,olympic,traps; glutes; hamstrings,side_delts; upper_back,barbell,barbell,compound,bilateral,weight_reps,,hinge,barbell
+barbell-overhead-lunge,Barbell Overhead Lunge,overhead barbell walking lunge,lunge,quads; glutes,front_delts; abs; adductors,barbell,barbell,compound,unilateral,weight_reps,,lunge,barbell
+dumbbell-curl-to-press,Dumbbell Curl to Press,bicep curl to shoulder press; curl and press,vertical_push,biceps; front_delts,triceps; side_delts,dumbbell,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
+hammer-curl-to-press,Hammer Curl to Press,dumbbell hammer curl to press; hammer curl to front press; seated hammer curl to press,vertical_push,brachialis; front_delts,biceps; triceps; side_delts,dumbbell,dumbbell,compound,bilateral,weight_reps,,vertical-press,dumbbell
+dumbbell-romanian-deadlift-to-row,Dumbbell Romanian Deadlift to Row,db rdl to row; dumbbell romanian deadlift to bent over row,hinge,hamstrings; glutes,lower_back; upper_back; lats; biceps,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
+dumbbell-romanian-deadlift-to-shrug,Dumbbell Romanian Deadlift to Shrug,db rdl to shrug,hinge,hamstrings; glutes,lower_back; traps,dumbbell,dumbbell,compound,bilateral,weight_reps,,hinge,dumbbell
+single-arm-overhead-dumbbell-lunge,Single-Arm Overhead Dumbbell Lunge,overhead dumbbell lunge; single arm overhead lunge; overhead dumbbell walking lunge; single arm overhead kettlebell lunge,lunge,quads; glutes,front_delts; abs; obliques,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
+single-arm-kettlebell-deadlift,Single-Arm Kettlebell Deadlift,one arm kettlebell deadlift,hinge,glutes; hamstrings,obliques; lower_back; forearms,kettlebell,dumbbell,compound,unilateral,weight_reps,,hinge,kettlebell
+kettlebell-sit-up-and-press,Kettlebell Sit-Up and Press,sit up and press,core_flexion,abs; front_delts,hip_flexors; triceps,kettlebell,dumbbell,compound,bilateral,weight_reps,,core,kettlebell
+poliquin-raise,Poliquin Raise,bent arm lateral raise with straight arm lowering,lateral_raise,side_delts,front_delts; traps,dumbbell,dumbbell,isolation,bilateral,weight_reps,,raise,dumbbell
+zombie-squat,Zombie Squat,frankenstein squat; no hands front squat,squat,quads,glutes; upper_back; abs,barbell; squat_rack,barbell,compound,bilateral,weight_reps,,squat,barbell
+death-march,Death March,dumbbell death march; walking romanian deadlift,hinge,hamstrings; glutes,lower_back; forearms,dumbbell,dumbbell,compound,unilateral,weight_reps,,hinge,dumbbell
+dumbbell-toe-walk,Dumbbell Toe Walk,toe walk; toe walks; kettlebell toe walk,calf_raise,calves,forearms,dumbbell,dumbbell,isolation,bilateral,weight_distance,short,calf-raise,dumbbell
+smith-machine-reverse-calf-raise,Smith Machine Reverse Calf Raise,smith machine tibialis raise,ankle_dorsiflexion,tibialis,,smith_machine,machine,isolation,bilateral,weight_reps,,calf-raise,smith
+smith-machine-pistol-squat,Smith Machine Pistol Squat,smith machine single leg squat; smith one leg squat,squat,quads; glutes,adductors,smith_machine,machine,compound,unilateral,weight_reps,,squat,smith
+90-90-cable-internal-rotation,90/90 Cable Internal Rotation,abducted internal rotation; cable internal rotation at 90; cable shoulder internal rotation at 90,shoulder_rotation,front_delts,chest,cable,cable,isolation,unilateral,weight_reps,,raise,cable
+standing-glute-push-down,Standing Glute Push-Down,glute push down; assisted dip machine glute press; standing leg press down,hip_extension,glutes,hamstrings; quads,machine,machine,compound,unilateral,weight_reps,,hip-thrust,machine
+reverse-plank,Reverse Plank,reverse plank hold; reverse plank on elbows,core_anti_extension,glutes; lower_back,hamstrings; rear_delts; abs,bodyweight,time,compound,bilateral,time,,core,bodyweight
+long-lever-plank,Long-Lever Plank,extended plank; arms forward plank,core_anti_extension,abs,obliques; lats,bodyweight,time,compound,bilateral,time,,core,bodyweight
+floor-dip,Floor Dip,floor triceps dip; tricep dip on floor,dip,triceps,front_delts,bodyweight,bodyweight,compound,bilateral,reps,,dip,bodyweight
+hanging-sit-up,Hanging Sit-Up,upside down sit up; inverted sit up,core_flexion,abs; hip_flexors,,pullup_bar,bodyweight,compound,bilateral,reps,,core,bodyweight
+butterfly-pull-up,Butterfly Pull-Up,crossfit butterfly pull up,vertical_pull,lats,biceps; abs,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
+jumping-muscle-up,Jumping Muscle-Up,jumping bar muscle up,vertical_pull,lats,chest; triceps; biceps; quads,pullup_bar,bodyweight,compound,bilateral,reps,,vertical-pull,bodyweight
+prone-i-raise,Prone I-Raise,prone i; i raise; lying i raise; prone is,front_raise,traps; upper_back,rear_delts; front_delts,bodyweight,bodyweight,isolation,bilateral,reps,,raise,bodyweight
+kneel-to-stand,Kneel to Stand,tall kneeling to stand; prisoner get up,lunge,quads; glutes,hamstrings; abs,bodyweight,bodyweight,compound,unilateral,reps,,lunge,bodyweight
+dumbbell-kneel-to-stand,Dumbbell Kneel to Stand,weighted kneel to stand; dumbbell overhead kneel to stand,lunge,quads; glutes,hamstrings; abs,dumbbell,dumbbell,compound,unilateral,weight_reps,,lunge,dumbbell
+reverse-bear-crawl,Reverse Bear Crawl,backward bear crawl; backwards bear crawl,cardio,cardio,front_delts; quads; abs,bodyweight,time,compound,bilateral,time,,cardio,bodyweight
+crab-reach,Crab Reach,crab toe touch; thoracic bridge,core_anti_rotation,glutes; rear_delts,triceps; abs; obliques,bodyweight,bodyweight,compound,unilateral,reps,,core,bodyweight
+heel-walk,Heel Walk,walk on heels,ankle_dorsiflexion,tibialis,,bodyweight,time,isolation,bilateral,time,,calf-raise,bodyweight
+suspension-hamstring-runner,Suspension Hamstring Runner,trx hamstring runner; trx alternating hamstring pull in; trx leg curl alternating,knee_flexion,hamstrings; glutes,abs,suspension_trainer,bodyweight,compound,bilateral,reps,,leg-curl,bodyweight
+suspension-jump-squat,Suspension Jump Squat,trx jump squat; trx squat jump,jump,quads; glutes,calves,suspension_trainer,bodyweight,compound,bilateral,reps,,squat,bodyweight
+suspension-cossack-squat,Suspension Cossack Squat,trx cossack squat; trx lateral lunge,lunge,adductors; quads; glutes,hamstrings,suspension_trainer,bodyweight,compound,unilateral,reps,,lunge,bodyweight
+suspension-curtsy-lunge,Suspension Curtsy Lunge,trx curtsy lunge; trx crossing balance lunge,lunge,glutes; quads,abductors; adductors,suspension_trainer,bodyweight,compound,unilateral,reps,,lunge,bodyweight
+suspension-calf-raise,Suspension Calf Raise,trx calf raise,calf_raise,calves,,suspension_trainer,bodyweight,isolation,bilateral,reps,,calf-raise,bodyweight
+suspension-mountain-climber,Suspension Mountain Climber,trx mountain climber,core_flexion,abs; hip_flexors,front_delts; obliques,suspension_trainer,time,compound,bilateral,time,,core,bodyweight
+suspension-squat-to-row,Suspension Squat to Row,trx squat and row; trx squat row,horizontal_pull,upper_back; quads; glutes,lats; biceps,suspension_trainer,bodyweight,compound,bilateral,reps,,horizontal-pull,bodyweight
+suspension-push-up-to-knee-tuck,Suspension Push-Up to Knee Tuck,trx atomic push up; atomic push up,horizontal_push,chest; abs,triceps; front_delts; hip_flexors,suspension_trainer,bodyweight,compound,bilateral,reps,,horizontal-press,bodyweight
+medicine-ball-lunge,Medicine Ball Lunge,med ball lunge; medicine ball reverse lunge,lunge,quads; glutes,hamstrings; abs,medicine_ball,dumbbell,compound,unilateral,weight_reps,,lunge,other
+medicine-ball-lateral-lunge,Medicine Ball Lateral Lunge,medicine ball side lunge,lunge,adductors; quads; glutes,hamstrings,medicine_ball,dumbbell,compound,unilateral,weight_reps,,lunge,other
+medicine-ball-curtsy-lunge,Medicine Ball Curtsy Lunge,med ball curtsy lunge,lunge,glutes; quads,abductors; adductors,medicine_ball,dumbbell,compound,unilateral,weight_reps,,lunge,other
+medicine-ball-romanian-deadlift,Medicine Ball Romanian Deadlift,med ball rdl,hinge,hamstrings; glutes,lower_back,medicine_ball,dumbbell,compound,bilateral,weight_reps,,hinge,other
+medicine-ball-hip-thrust,Medicine Ball Hip Thrust,med ball hip thrust; medicine ball glute bridge,hip_extension,glutes,hamstrings,medicine_ball; bench,dumbbell,compound,bilateral,weight_reps,,hip-thrust,other
+band-front-squat,Band Front Squat,resistance band front squat,squat,quads; glutes,adductors; abs,band,bodyweight,compound,bilateral,reps,,squat,band
+band-sumo-deadlift,Band Sumo Deadlift,resistance band sumo deadlift,hinge,glutes; adductors,hamstrings; quads; lower_back,band,bodyweight,compound,bilateral,reps,,hinge,band
+band-high-pull,Band High Pull,resistance band high pull,upright_row,traps; side_delts,glutes; upper_back,band,bodyweight,compound,bilateral,reps,,raise,band
+band-overhead-pull-apart,Band Overhead Pull-Apart,overhead band pull apart; overhead pull apart,vertical_pull,lats; rear_delts,upper_back,band,bodyweight,isolation,bilateral,reps,,vertical-pull,band
