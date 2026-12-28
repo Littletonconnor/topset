@@ -152,7 +152,7 @@ struct BodyScreen: View {
     private var photos: some View {
         Section {
             NavigationLink(value: SettingsPage.photos) {
-                SettingsLabel("Progress photos", detail: "Only on this iPhone", symbol: "photo.on.rectangle")
+                SettingsLabel("Progress photos", detail: "Only you see them", symbol: "photo.on.rectangle")
             }
         }
     }
