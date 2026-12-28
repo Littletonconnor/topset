@@ -77,11 +77,14 @@ extension SyncEngine {
             origin: Self.authorName(header.createdBy, fallback: header.origin == .ai ? "AI" : Actor.you.name),
             startedOn: header.startedOn ?? LocalDate.string(for: header.createdAt), at: header.createdAt)
         program.resumes = header.resumes ?? []
+        program.phase = header.phase
         switch header.status {
         case .active: program.status = canBeActive ? Program.Status.active : Program.Status.inactive
         case .inactive:
             // Accepted for a later day on another phone: it still waits for that day.
-            let waits = header.endedOn == nil && program.startedOn > LocalDate.string(for: .now)
+            // A later phase waits until the one before it is over, whatever the date.
+            let isAhead = program.startedOn > LocalDate.string(for: .now) || (header.phase?.number ?? 1) > 1
+            let waits = header.endedOn == nil && isAhead
             program.status = waits ? .waiting : .inactive
         case .ended: program.status = .ended
         }

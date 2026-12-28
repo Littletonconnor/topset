@@ -8128,26 +8128,18 @@
         ],
         "additionalProperties": false
       },
-      "ProgramSpec": {
+      "PhaseSpec": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 60
-          },
-          "goal": {
-            "$ref": "#/components/schemas/Goal"
+            "maxLength": 24
           },
           "weeks": {
             "type": "integer",
             "minimum": 1,
             "maximum": 26
-          },
-          "start_on": {
-            "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
-            "type": "string",
-            "format": "date"
           },
           "deload": {
             "$ref": "#/components/schemas/Deload"
@@ -8194,6 +8186,95 @@
         },
         "required": [
           "name",
+          "weeks",
+          "ramp",
+          "schedule",
+          "progression",
+          "focus",
+          "days"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramSpec": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "goal": {
+            "$ref": "#/components/schemas/Goal"
+          },
+          "start_on": {
+            "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
+            "type": "string",
+            "format": "date"
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 26
+          },
+          "deload": {
+            "$ref": "#/components/schemas/Deload"
+          },
+          "ramp": {
+            "default": false,
+            "description": "Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+            "type": "boolean"
+          },
+          "schedule": {
+            "default": "set_days",
+            "description": "set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.",
+            "type": "string",
+            "enum": [
+              "set_days",
+              "any_days"
+            ]
+          },
+          "progression": {
+            "default": {
+              "kind": "double",
+              "miss_limit": 2,
+              "miss_action": "hold"
+            },
+            "$ref": "#/components/schemas/ProgressionRule"
+          },
+          "focus": {
+            "default": [],
+            "description": "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+            "maxItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Muscle"
+            }
+          },
+          "days": {
+            "minItems": 1,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProgramDaySpec"
+            }
+          },
+          "phase_name": {
+            "description": "What the first phase is for, such as \"Build\", when later_phases has any. weeks and days above are the first phase's.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          },
+          "later_phases": {
+            "description": "The phases after the first, in order, for a program whose lifts, days or sets change part of the way. The lifter accepts once, and each phase starts the day after the one before it ends. Leave out when one week of days runs throughout; write weeks that only change sets, reps or percents in by_week.",
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PhaseSpec"
+            }
+          }
+        },
+        "required": [
+          "name",
           "goal",
           "weeks",
           "ramp",
@@ -8201,6 +8282,36 @@
           "progression",
           "focus",
           "days"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramPhase": {
+        "type": "object",
+        "properties": {
+          "series_id": {
+            "$ref": "#/components/schemas/ProgramID"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "of": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 8
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 24
+          }
+        },
+        "required": [
+          "series_id",
+          "number",
+          "of",
+          "name"
         ],
         "additionalProperties": false
       },
@@ -8303,6 +8414,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProgramPhase"
           },
           "origin": {
             "type": "string",
@@ -8861,6 +8975,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ProgramPhase"
           },
           "origin": {
             "type": "string",

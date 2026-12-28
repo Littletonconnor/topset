@@ -10,17 +10,35 @@ struct StackShape: Equatable {
     var share: CGFloat = 0.38
     /// The room under the pins for the week numbers.
     var foot: CGFloat = 46
+    /// The weeks each phase holds, for a program of several: a gap stands between two.
+    var phases: [Int] = []
 
     static let margin: CGFloat = 12
+    /// The room between two phases.
+    static let phaseGap: CGFloat = 16
 
     /// The line the pins stand on.
     var ground: CGFloat { size.height - foot }
 
     /// The width a week has for its stack, its number and a tap.
-    var column: CGFloat { max(size.width - 2 * Self.margin, 0) / CGFloat(max(weeks, 1)) }
+    var column: CGFloat {
+        let gaps = Self.phaseGap * CGFloat(max(phases.count - 1, 0))
+        return max(size.width - 2 * Self.margin - gaps, 0) / CGFloat(max(weeks, 1))
+    }
 
     /// The middle of a week's pin: week 1 is 1.
-    func across(_ week: Int) -> CGFloat { Self.margin + column * (CGFloat(week) - 0.5) }
+    func across(_ week: Int) -> CGFloat {
+        Self.margin + column * (CGFloat(week) - 0.5) + Self.phaseGap * CGFloat(phase(of: week))
+    }
+
+    /// How many phases end before a week.
+    private func phase(of week: Int) -> Int {
+        var last = 0
+        return phases.dropLast().count { weeks in
+            last += weeks
+            return week > last
+        }
+    }
 
     /// One plate, lying flat. A full stack stays clear of the words over it.
     var plate: CGSize {

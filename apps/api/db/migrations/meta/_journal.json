@@ -288,6 +288,13 @@
       "when": 1798429061995,
       "tag": "0040_fixed_avengers",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798471030997,
+      "tag": "0041_many_madame_masque",
+      "breakpoints": true
     }
   ]
 }

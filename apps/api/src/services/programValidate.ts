@@ -6,16 +6,13 @@ import type { ValidateProgramOutput } from "@topset/schema/mcp/writeProgram.ts";
 import type { ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import type { z } from "zod";
-import type { Caller, Deps } from "./caller.ts";
 import { plural } from "./display.ts";
 import { equipmentWarnings, programErrors, scheduleWarnings } from "./programChecks.ts";
 import { constraintChecks } from "./programConstraints.ts";
 import { methodologyWarnings } from "./programMethodology.ts";
-import { countNewLifts, fitOf } from "./programFit.ts";
+import { fitOf } from "./programFit.ts";
 import { normalizeProgram } from "./programNormalize.ts";
 import { groupsUnderRange, programStats, statsWarnings, underRangeErrors } from "./programStats.ts";
-import { readContext } from "./readContext.ts";
-import { getSetup } from "./setup.ts";
 import type { Setup } from "./setup.ts";
 import { weekWarnings } from "./weekChecks.ts";
 import { lintText } from "./voiceLint.ts";
@@ -28,7 +25,7 @@ export interface ValidatedProgram {
   readonly days: ProgramDay[];
 }
 
-interface ValidationInputs {
+export interface ValidationInputs {
   readonly athlete: Pick<Athlete, "schedule" | "constraints" | "experience">;
   readonly setup: Pick<Setup, "gym" | "settings" | "defaulted">;
   readonly today: string;
@@ -116,29 +113,4 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
     normalized: { keys_assigned: normalized.keysAssigned, loads_snapped: normalized.loadsSnapped },
   };
   return { output, days: normalized.days };
-}
-
-/** validate_program: the checks for a whole new program, groups the lifter asked to keep under their range aside. */
-export async function validateProgram(
-  deps: Deps,
-  caller: Caller,
-  input: {
-    readonly program: ProgramSpec;
-    readonly keep_under_range?: readonly MuscleGroup[] | undefined;
-    readonly as_written: boolean;
-  },
-): Promise<ValidatedProgram> {
-  const days = input.program.days.map((day) => ({ prescriptions: day.prescriptions }));
-  const [context, setup, newLifts] = await Promise.all([
-    readContext(deps, caller),
-    getSetup(deps, caller),
-    countNewLifts(deps, caller, days),
-  ]);
-  return checkProgram(input.program, {
-    athlete: context.athlete,
-    setup,
-    today: context.today,
-    newLifts,
-    newProgram: { keepUnderRange: input.keep_under_range ?? [], asWritten: input.as_written },
-  });
 }

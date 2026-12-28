@@ -17,6 +17,7 @@ import type { Failure } from "./failures.ts";
 import { planOf } from "./programChange.ts";
 import { loadVersion, writeVersion } from "./programVersions.ts";
 import { loadProgram } from "./programs.ts";
+import { endLaterPhases } from "./programSeries.ts";
 import { dropDrafts } from "./proposals.ts";
 import { blockOf } from "./periods.ts";
 import { dropAdjustmentOverrides } from "./sessionOverrides.ts";
@@ -95,6 +96,7 @@ async function undoActivation(context: UndoContext, programId: ProgramID, previo
     .update(programs)
     .set({ status: "inactive", ...touch })
     .where(and(eq(programs.athleteId, caller.athleteId), eq(programs.id, programId)));
+  await endLaterPhases(context, programId);
   if (previous !== null) {
     await tx
       .update(programs)

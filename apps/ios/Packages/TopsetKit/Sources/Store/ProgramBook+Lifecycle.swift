@@ -15,6 +15,7 @@ extension ProgramBook {
         program.resumes = []
         program.updatedAt = date
         upload(program, at: date)
+        waitLaterPhases(of: program, at: date)
         save()
     }
 
@@ -23,6 +24,7 @@ extension ProgramBook {
     public func stop(_ program: Program, at date: Date = .now) {
         guard program.status == .active else { return }
         markStopped(program, at: date)
+        stopLaterPhases(of: program, at: date)
         context.insert(
             ChangeEntry(
                 action: .programEnded, actorName: Actor.you.name, title: "You: stopped \(program.name)",
@@ -35,7 +37,10 @@ extension ProgramBook {
     /// that week's first day, or the next one when every day of it was done.
     /// Nil once no week is left, or for the program running now.
     public func resumeWeek(of program: Program) -> Int? {
-        guard program.status == .inactive || program.status == .ended else { return nil }
+        guard program.status == .inactive || program.status == .ended,
+            // A phase is behind once the next one runs, days missed or not.
+            !context.laterPhases(of: program).contains(where: { $0.status == .active })
+        else { return nil }
         return nextWeek(of: program, stoppedAt: program.endedAt ?? .now)
     }
 
@@ -78,6 +83,7 @@ extension ProgramBook {
         program.endedAt = nil
         program.updatedAt = date
         upload(program, at: date)
+        waitLaterPhases(of: program, at: date)
         save()
         Diagnostics.note("program resumed", area: "programs", ["week": .int(week)])
         refitMaxDay(at: date)
@@ -87,13 +93,14 @@ extension ProgramBook {
     private func stopActive(besides program: Program?, at date: Date) {
         guard let previous = activeProgram(), previous.id != program?.id else { return }
         markStopped(previous, at: date)
+        stopLaterPhases(of: previous, at: date)
     }
 
     /// Clears the way for a program starting on a day, and says whether it
     /// waits for it. With nothing running, or a start today, the new one takes
     /// over at once.
     func makeWay(for program: Program? = nil, forStartOn day: Date, at date: Date) -> Bool {
-        if let other = waitingProgram(), other.id != program?.id { markStopped(other, at: date) }
+        for other in waitingPrograms() where other.id != program?.id { markStopped(other, at: date) }
         guard let running = activeProgram(), running.id != program?.id,
             Self.keepsRunning(running, untilStartOn: day, now: date)
         else {
@@ -114,26 +121,38 @@ extension ProgramBook {
         return calendar.startOfDay(for: day) > calendar.startOfDay(for: now)
     }
 
-    /// The program that starts on a later day, while another runs until then.
-    public func waitingProgram() -> Program? {
+    /// The program that starts on a later day, while another runs until then: the first of them, with several phases.
+    public func waitingProgram() -> Program? { waitingPrograms().first }
+
+    /// Soonest first.
+    private func waitingPrograms() -> [Program] {
         let waiting = Program.Status.waiting.rawValue
-        var descriptor = FetchDescriptor<Program>(
-            predicate: #Predicate { $0.statusRaw == waiting }, sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-        descriptor.fetchLimit = 1
-        return Diagnostics.attempt { try context.fetch(descriptor) }?.first
+        let descriptor = FetchDescriptor<Program>(
+            predicate: #Predicate { $0.statusRaw == waiting },
+            sortBy: [SortDescriptor(\.startedOn), SortDescriptor(\.phaseNumber)])
+        return Diagnostics.attempt { try context.fetch(descriptor) } ?? []
     }
 
     /// Hands over to the waiting program: on its first day, or before it once
-    /// nothing else runs. The one before it ends the day before. Returns true
-    /// when a program took over.
+    /// nothing else runs. The one before it ends the day before. A phase holds
+    /// for a lifter who has been away, so they pick up the one they left.
+    /// Returns true when a program took over.
     @discardableResult
     public func startWaiting(at date: Date = .now) -> Bool {
+        if let running = activeProgram() { relinkPhases(after: running, at: date) }
         guard let next = waitingProgram(), let calendar = next.calendar else { return false }
         if let running = activeProgram() {
             let isOver = running.calendar.map { $0.week(of: date) > $0.weeks } ?? true
             guard isOver || calendar.hasStarted(now: date) else { return false }
+            let follows = next.phaseSeries != nil && next.phaseSeries == running.phaseSeries
+            guard !follows || layoff(of: running, at: date) == nil else { return false }
             markStopped(running, at: min(date, calendar.firstDay.addingTimeInterval(-1)))
             running.updatedAt = date
+            if follows {
+                carryMaxes(from: running, to: next, at: date)
+            } else {
+                stopLaterPhases(of: running, at: date)
+            }
         }
         next.status = .active
         next.updatedAt = date
@@ -143,7 +162,7 @@ extension ProgramBook {
         return true
     }
 
-    private func markStopped(_ program: Program, at date: Date) {
+    func markStopped(_ program: Program, at date: Date) {
         program.status = .inactive
         program.endedAt = date
         program.updatedAt = date
@@ -177,12 +196,14 @@ extension ProgramBook {
         program.name = String(trimmed.prefix(60))
         program.updatedAt = date
         upload(program, at: date)
+        nameAlike(program, at: date)
         save()
     }
 
     /// Deletes the program and its versions, here and on the server.
     /// Workouts logged on it stay in History.
     public func delete(_ program: Program, at date: Date = .now) {
+        closeUpPhases(deleting: program, at: date)
         Outbox.enqueue(.deleteProgram, recordID: program.id, in: context, at: date)
         context.delete(program)
         startWaiting(at: date)

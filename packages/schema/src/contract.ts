@@ -16,6 +16,8 @@ import * as latest from "./latest.ts";
 import * as notes from "./notes.ts";
 import * as oauth from "./oauth.ts";
 import * as primitives from "./primitives.ts";
+import * as nextTarget from "./nextTarget.ts";
+import * as programPhase from "./programPhase.ts";
 import * as program from "./program.ts";
 import * as weekDose from "./weekDose.ts";
 import * as target from "./target.ts";
@@ -77,10 +79,12 @@ export const NAMED_SCHEMAS = {
   Deload: program.Deload,
   PrescriptionSpec: program.PrescriptionSpec,
   ProgramDaySpec: program.ProgramDaySpec,
+  PhaseSpec: program.PhaseSpec,
   ProgramSpec: program.ProgramSpec,
+  ProgramPhase: programPhase.ProgramPhase,
   Program: program.Program,
   ProgramVersion: program.ProgramVersion,
-  NextTarget: program.NextTarget,
+  NextTarget: nextTarget.NextTarget,
   SessionOverride: sessionOverride.SessionOverride,
   SessionOverrideUpload: sessionOverride.SessionOverrideUpload,
   ProgramVersionUpload: programSync.ProgramVersionUpload,

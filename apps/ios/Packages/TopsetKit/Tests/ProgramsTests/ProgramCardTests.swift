@@ -34,6 +34,18 @@ struct ProgramCardTests {
         #expect(ProgramCard.eyebrow(program, now: try day(12, 30)) == "Week 3 of 8")
     }
 
+    @Test("with several phases the card says which one is on, then its week")
+    func phaseDetail() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 4))
+        let phase = ProgramPhase(seriesID: "prg", number: 1, of: 3, name: "More Reps")
+        #expect(
+            ProgramCard.phaseDetail(phase, calendar: program, now: try day(12, 12))
+                == "3 phases · Starts Monday · in 2 days")
+        #expect(
+            ProgramCard.phaseDetail(phase, calendar: program, now: try day(12, 30)) == "Phase 1 of 3 · week 3 of 4")
+        #expect(ProgramCard.phaseDetail(nil, calendar: program, now: try day(12, 30)) == nil)
+    }
+
     @Test("before the start next names the first day, never today")
     func firstDay() throws {
         let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 8))

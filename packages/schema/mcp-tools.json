@@ -3182,6 +3182,39 @@
                 ],
                 "additionalProperties": false
               },
+              "phase": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "number": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 8
+                      },
+                      "of": {
+                        "type": "integer",
+                        "minimum": 2,
+                        "maximum": 8
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 24
+                      }
+                    },
+                    "required": [
+                      "number",
+                      "of",
+                      "name"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "origin": {
                 "type": "string"
               }
@@ -3198,6 +3231,7 @@
               "deload",
               "progression",
               "schedule",
+              "phase",
               "origin"
             ],
             "additionalProperties": false
@@ -4188,6 +4222,65 @@
             ],
             "additionalProperties": false
           },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24
+                },
+                "weeks": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "starts_on": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ended_on": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "number",
+                "name",
+                "weeks",
+                "starts_on",
+                "ended_on"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Every phase of the program in order, when it has several; empty for a program with one. Each starts the day after the one before it ends. Read one's days with program_id. propose_program_change edits only the phase that runs now."
+          },
           "past": {
             "type": "array",
             "items": {
@@ -4239,6 +4332,7 @@
           "days",
           "adjusted",
           "proposals",
+          "phases",
           "past"
         ],
         "additionalProperties": false
@@ -5418,15 +5512,15 @@
                   "general"
                 ]
               },
-              "weeks": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 26
-              },
               "start_on": {
                 "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
                 "type": "string",
                 "format": "date"
+              },
+              "weeks": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 26
               },
               "deload": {
                 "default": null,
@@ -6175,6 +6269,787 @@
                     "name",
                     "weekday",
                     "prescriptions"
+                  ]
+                }
+              },
+              "phase_name": {
+                "description": "What the first phase is for, such as \"Build\", when later_phases has any. weeks and days above are the first phase's.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "later_phases": {
+                "description": "The phases after the first, in order, for a program whose lifts, days or sets change part of the way. The lifter accepts once, and each phase starts the day after the one before it ends. Leave out when one week of days runs throughout; write weeks that only change sets, reps or percents in by_week.",
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "weeks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 26
+                    },
+                    "deload": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "weeks": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "sets_delta": {
+                              "default": -1,
+                              "type": "integer",
+                              "minimum": -3,
+                              "maximum": 0
+                            },
+                            "load_pct": {
+                              "default": -10,
+                              "type": "integer",
+                              "minimum": -30,
+                              "maximum": 0
+                            }
+                          },
+                          "required": [
+                            "weeks"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ramp": {
+                      "default": false,
+                      "description": "Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+                      "type": "boolean"
+                    },
+                    "schedule": {
+                      "default": "set_days",
+                      "description": "set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.",
+                      "type": "string",
+                      "enum": [
+                        "set_days",
+                        "any_days"
+                      ]
+                    },
+                    "progression": {
+                      "default": {
+                        "kind": "double",
+                        "miss_limit": 2,
+                        "miss_action": "hold"
+                      },
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "double"
+                            },
+                            "miss_limit": {
+                              "default": 2,
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4
+                            },
+                            "miss_action": {
+                              "default": "hold",
+                              "type": "string",
+                              "enum": [
+                                "hold",
+                                "drop_5",
+                                "drop_10"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "fixed"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "ai"
+                            },
+                            "fallback": {
+                              "default": "double",
+                              "type": "string",
+                              "enum": [
+                                "double",
+                                "fixed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        }
+                      ]
+                    },
+                    "focus": {
+                      "default": [],
+                      "description": "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+                      "maxItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "abductors",
+                          "abs",
+                          "adductors",
+                          "biceps",
+                          "brachialis",
+                          "calves",
+                          "cardio",
+                          "chest",
+                          "forearms",
+                          "front_delts",
+                          "glutes",
+                          "hamstrings",
+                          "hip_flexors",
+                          "lats",
+                          "lower_back",
+                          "neck",
+                          "obliques",
+                          "quads",
+                          "rear_delts",
+                          "side_delts",
+                          "tibialis",
+                          "traps",
+                          "triceps",
+                          "upper_back",
+                          "upper_chest"
+                        ]
+                      }
+                    },
+                    "days": {
+                      "minItems": 1,
+                      "maxItems": 7,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day_key": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9-]{1,24}$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "weekday": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "mon",
+                                  "tue",
+                                  "wed",
+                                  "thu",
+                                  "fri",
+                                  "sat",
+                                  "sun"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "prescriptions": {
+                            "minItems": 1,
+                            "maxItems": 15,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "slot_key": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,24}\\.[0-9]{1,2}$"
+                                },
+                                "exercise_id": {
+                                  "type": "string",
+                                  "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                                },
+                                "superset": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "sets": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                },
+                                "reps": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "amrap_last": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
+                                "target": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "load"
+                                        },
+                                        "load_lb": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "load_lb"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "pct_e1rm"
+                                        },
+                                        "pct": {
+                                          "type": "number",
+                                          "minimum": 40,
+                                          "maximum": 100,
+                                          "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                        },
+                                        "max_lb": {
+                                          "default": null,
+                                          "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "pct"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "rpe"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "bodyweight"
+                                        },
+                                        "added_lb": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "time"
+                                        },
+                                        "seconds": {
+                                          "type": "integer",
+                                          "minimum": 5,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "max_seconds": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": 5,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "load_lb": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "seconds"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "distance"
+                                        },
+                                        "meters": {
+                                          "type": "number",
+                                          "exclusiveMinimum": 0
+                                        },
+                                        "max_meters": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "exclusiveMinimum": 0
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "load_lb": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "seconds": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "meters"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "assisted"
+                                        },
+                                        "assist_lb": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "assist_lb"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "rpe": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "scheme": {
+                                  "default": "straight",
+                                  "type": "string",
+                                  "enum": [
+                                    "straight",
+                                    "top_backoff",
+                                    "rest_pause",
+                                    "myo_reps",
+                                    "drop"
+                                  ]
+                                },
+                                "backoff_pct": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 30
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "mini_sets": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 5
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "pause_s": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 3,
+                                      "maximum": 30
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "drop_pct": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 10,
+                                      "maximum": 40
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "rest_s": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 15,
+                                      "maximum": 600
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "step_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "progression": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "oneOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "double"
+                                            },
+                                            "miss_limit": {
+                                              "default": 2,
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 4
+                                            },
+                                            "miss_action": {
+                                              "default": "hold",
+                                              "type": "string",
+                                              "enum": [
+                                                "hold",
+                                                "drop_5",
+                                                "drop_10"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "fixed"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "ai"
+                                            },
+                                            "fallback": {
+                                              "default": "double",
+                                              "type": "string",
+                                              "enum": [
+                                                "double",
+                                                "fixed"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "warmups": {
+                                  "default": "auto",
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "none",
+                                    "custom"
+                                  ]
+                                },
+                                "note": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 140
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "by_week": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 26,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "week": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 26
+                                          },
+                                          "sets": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 10
+                                          },
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "rpe": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "amrap_last": {
+                                            "type": "boolean"
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, for a pct_e1rm target only.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          }
+                                        },
+                                        "required": [
+                                          "week"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                                }
+                              },
+                              "required": [
+                                "exercise_id",
+                                "sets",
+                                "reps",
+                                "target"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "weekday",
+                          "prescriptions"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "weeks",
+                    "days"
                   ]
                 }
               }
@@ -6523,7 +7398,7 @@
     {
       "name": "propose_program",
       "title": "Propose a program",
-      "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. validate_program checks the same draft without saving it. One pending proposal per connection: a new one replaces your earlier pending one.",
+      "description": "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. A program whose lifts or days change part of the way carries every phase in later_phases: accepted once, each starts when the one before it ends. validate_program checks the same draft without saving it. One pending proposal per connection: a new one replaces your earlier pending one.",
       "scope": "program:propose",
       "audience": "lifter",
       "annotations": {
@@ -6553,15 +7428,15 @@
                   "general"
                 ]
               },
-              "weeks": {
-                "type": "integer",
-                "minimum": 1,
-                "maximum": 26
-              },
               "start_on": {
                 "description": "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
                 "type": "string",
                 "format": "date"
+              },
+              "weeks": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 26
               },
               "deload": {
                 "default": null,
@@ -7310,6 +8185,787 @@
                     "name",
                     "weekday",
                     "prescriptions"
+                  ]
+                }
+              },
+              "phase_name": {
+                "description": "What the first phase is for, such as \"Build\", when later_phases has any. weeks and days above are the first phase's.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 24
+              },
+              "later_phases": {
+                "description": "The phases after the first, in order, for a program whose lifts, days or sets change part of the way. The lifter accepts once, and each phase starts the day after the one before it ends. Leave out when one week of days runs throughout; write weeks that only change sets, reps or percents in by_week.",
+                "maxItems": 7,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "weeks": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 26
+                    },
+                    "deload": {
+                      "default": null,
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "weeks": {
+                              "minItems": 1,
+                              "type": "array",
+                              "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 9007199254740991
+                              }
+                            },
+                            "sets_delta": {
+                              "default": -1,
+                              "type": "integer",
+                              "minimum": -3,
+                              "maximum": 0
+                            },
+                            "load_pct": {
+                              "default": -10,
+                              "type": "integer",
+                              "minimum": -30,
+                              "maximum": 0
+                            }
+                          },
+                          "required": [
+                            "weeks"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "ramp": {
+                      "default": false,
+                      "description": "Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.",
+                      "type": "boolean"
+                    },
+                    "schedule": {
+                      "default": "set_days",
+                      "description": "set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.",
+                      "type": "string",
+                      "enum": [
+                        "set_days",
+                        "any_days"
+                      ]
+                    },
+                    "progression": {
+                      "default": {
+                        "kind": "double",
+                        "miss_limit": 2,
+                        "miss_action": "hold"
+                      },
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "double"
+                            },
+                            "miss_limit": {
+                              "default": 2,
+                              "type": "integer",
+                              "minimum": 1,
+                              "maximum": 4
+                            },
+                            "miss_action": {
+                              "default": "hold",
+                              "type": "string",
+                              "enum": [
+                                "hold",
+                                "drop_5",
+                                "drop_10"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "fixed"
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "kind": {
+                              "type": "string",
+                              "const": "ai"
+                            },
+                            "fallback": {
+                              "default": "double",
+                              "type": "string",
+                              "enum": [
+                                "double",
+                                "fixed"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "kind"
+                          ]
+                        }
+                      ]
+                    },
+                    "focus": {
+                      "default": [],
+                      "description": "Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.",
+                      "maxItems": 2,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "abductors",
+                          "abs",
+                          "adductors",
+                          "biceps",
+                          "brachialis",
+                          "calves",
+                          "cardio",
+                          "chest",
+                          "forearms",
+                          "front_delts",
+                          "glutes",
+                          "hamstrings",
+                          "hip_flexors",
+                          "lats",
+                          "lower_back",
+                          "neck",
+                          "obliques",
+                          "quads",
+                          "rear_delts",
+                          "side_delts",
+                          "tibialis",
+                          "traps",
+                          "triceps",
+                          "upper_back",
+                          "upper_chest"
+                        ]
+                      }
+                    },
+                    "days": {
+                      "minItems": 1,
+                      "maxItems": 7,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day_key": {
+                            "type": "string",
+                            "pattern": "^[a-z0-9-]{1,24}$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "weekday": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "mon",
+                                  "tue",
+                                  "wed",
+                                  "thu",
+                                  "fri",
+                                  "sat",
+                                  "sun"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "prescriptions": {
+                            "minItems": 1,
+                            "maxItems": 15,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "slot_key": {
+                                  "type": "string",
+                                  "pattern": "^[a-z0-9-]{1,24}\\.[0-9]{1,2}$"
+                                },
+                                "exercise_id": {
+                                  "type": "string",
+                                  "pattern": "^([a-z0-9]+(-[a-z0-9]+)*|cx_[0-9A-HJKMNP-TV-Z]{26})$"
+                                },
+                                "superset": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 1
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "sets": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 10
+                                },
+                                "reps": {
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "amrap_last": {
+                                  "default": false,
+                                  "type": "boolean"
+                                },
+                                "target": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "load"
+                                        },
+                                        "load_lb": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "load_lb"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "pct_e1rm"
+                                        },
+                                        "pct": {
+                                          "type": "number",
+                                          "minimum": 40,
+                                          "maximum": 100,
+                                          "description": "Percent of max_lb. In a program with ramp: true, write the heaviest week, the last before a deload: each week before it runs 5 points lighter with 1 rep more, and the deload week 20 points lighter. Without ramp it is the same every week."
+                                        },
+                                        "max_lb": {
+                                          "default": null,
+                                          "description": "The most the lifter could lift once on a normal day (a training max works the same). It holds until the lifter accepts a step: after each deload, or every 4 weeks, the app offers one step (max_lb up 10 for squats and deadlifts, 5 for other lifts) when every rep was made. Null: the app sets it from their best recent set.",
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "pct"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "rpe"
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "bodyweight"
+                                        },
+                                        "added_lb": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "time"
+                                        },
+                                        "seconds": {
+                                          "type": "integer",
+                                          "minimum": 5,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "max_seconds": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": 5,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "load_lb": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "seconds"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "distance"
+                                        },
+                                        "meters": {
+                                          "type": "number",
+                                          "exclusiveMinimum": 0
+                                        },
+                                        "max_meters": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "exclusiveMinimum": 0
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "load_lb": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "number",
+                                              "minimum": 0,
+                                              "maximum": 2000
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "seconds": {
+                                          "default": null,
+                                          "anyOf": [
+                                            {
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 9007199254740991
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "meters"
+                                      ]
+                                    },
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "kind": {
+                                          "type": "string",
+                                          "const": "assisted"
+                                        },
+                                        "assist_lb": {
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "kind",
+                                        "assist_lb"
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "rpe": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "scheme": {
+                                  "default": "straight",
+                                  "type": "string",
+                                  "enum": [
+                                    "straight",
+                                    "top_backoff",
+                                    "rest_pause",
+                                    "myo_reps",
+                                    "drop"
+                                  ]
+                                },
+                                "backoff_pct": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 5,
+                                      "maximum": 30
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "mini_sets": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 5
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "pause_s": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 3,
+                                      "maximum": 30
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "drop_pct": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 10,
+                                      "maximum": 40
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "rest_s": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "integer",
+                                      "minimum": 15,
+                                      "maximum": 600
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "step_lb": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "progression": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "oneOf": [
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "double"
+                                            },
+                                            "miss_limit": {
+                                              "default": 2,
+                                              "type": "integer",
+                                              "minimum": 1,
+                                              "maximum": 4
+                                            },
+                                            "miss_action": {
+                                              "default": "hold",
+                                              "type": "string",
+                                              "enum": [
+                                                "hold",
+                                                "drop_5",
+                                                "drop_10"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "fixed"
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "kind": {
+                                              "type": "string",
+                                              "const": "ai"
+                                            },
+                                            "fallback": {
+                                              "default": "double",
+                                              "type": "string",
+                                              "enum": [
+                                                "double",
+                                                "fixed"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "kind"
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "warmups": {
+                                  "default": "auto",
+                                  "type": "string",
+                                  "enum": [
+                                    "auto",
+                                    "none",
+                                    "custom"
+                                  ]
+                                },
+                                "note": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "maxLength": 140
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "by_week": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "minItems": 1,
+                                      "maxItems": 26,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "week": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 26
+                                          },
+                                          "sets": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 10
+                                          },
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "rpe": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "amrap_last": {
+                                            "type": "boolean"
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, for a pct_e1rm target only.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          }
+                                        },
+                                        "required": [
+                                          "week"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                                }
+                              },
+                              "required": [
+                                "exercise_id",
+                                "sets",
+                                "reps",
+                                "target"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "weekday",
+                          "prescriptions"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "weeks",
+                    "days"
                   ]
                 }
               }

@@ -37,10 +37,10 @@ struct LibraryScreen: View {
                     row(current)
                 }
             }
-            if let next = programs.first(where: { $0.status == .waiting }) {
+            if let next = programs.first(where: { $0.status == .waiting && !$0.isOnlyAhead }) {
                 Section(label: "Starts soon") { row(next) }
             }
-            let others = programs.filter { !$0.isInUse && $0.id != pending?.id }
+            let others = programs.filter { !$0.isInUse && !$0.neverRan && $0.id != pending?.id }
             let stopped = others.filter { resumeAt[$0.id] != nil }
             let finished = others.filter { resumeAt[$0.id] == nil }
             if !stopped.isEmpty {

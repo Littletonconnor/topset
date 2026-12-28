@@ -67,6 +67,8 @@ public struct BlockReviewer {
     /// The check-in for a program, answered or not: nil for a block too short for one.
     func checkIn(for program: Program, at date: Date = .now, calendar: Calendar) -> BlockCheckIn? {
         guard let plan = program.current?.plan, let schedule = program.calendar else { return nil }
+        // The next phase is what's next.
+        guard !context.laterPhases(of: program).contains(where: { $0.status == .waiting }) else { return nil }
         // A one-week test after an earlier run asks too.
         guard plan.weeks >= Self.checkInWeeks || blockNumber(of: program) > 1 else { return nil }
         let ends = schedule.lastDate(week: schedule.weeks)
@@ -81,7 +83,9 @@ public struct BlockReviewer {
         let created = program.createdAt
         let descriptor = FetchDescriptor<Program>(
             predicate: #Predicate { $0.name == name && $0.createdAt <= created })
-        return max(1, Diagnostics.attempt { try context.fetchCount(descriptor) } ?? 1)
+        // The phases of one program are one run of it.
+        let runs = Set((Diagnostics.attempt { try context.fetch(descriptor) } ?? []).map { $0.phaseSeries ?? $0.id })
+        return max(1, runs.count)
     }
 
     /// The lifter's answer: the changes switched off, or nil before they answer.

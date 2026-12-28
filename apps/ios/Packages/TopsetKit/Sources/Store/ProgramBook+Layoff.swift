@@ -61,6 +61,7 @@ extension ProgramBook {
         program.resumes.append(ProgramResume(stopped: last, resumed: day, week: week, easy: easy))
         program.updatedAt = day
         upload(program, at: day)
+        relinkPhases(after: program, at: day)
         save()
         Diagnostics.note(
             "program picked up after a break", area: "programs",

@@ -16,6 +16,7 @@ public struct BlockStacks: View {
     private let selected: Binding<Int>?
     private let share: CGFloat
     private let isSmall: Bool
+    private let phases: [StackPhase]
     /// The plates on each stack before the last change, how many changes there have been, and how many have played.
     @State private var before: [Int] = []
     @State private var changes = 1
@@ -29,9 +30,10 @@ public struct BlockStacks: View {
     ///   - current: the week now, or nil before the first or once stopped.
     ///   - share: how much of the height a full stack may take, under two lines of words.
     ///   - isSmall: a tile, with no week numbers.
+    ///   - phases: a program's phases, whose weeks `done` holds one after another; empty for a program with one.
     public init(
         done: [Int], planned: Int, easy: Set<Int>, current: Int?, light: TrailLight, selected: Binding<Int>? = nil,
-        share: CGFloat = 0.38, isSmall: Bool = false
+        share: CGFloat = 0.38, isSmall: Bool = false, phases: [StackPhase] = []
     ) {
         self.done = done.isEmpty ? [0] : done
         self.planned = max(planned, 1)
@@ -41,6 +43,7 @@ public struct BlockStacks: View {
         self.selected = selected
         self.share = share
         self.isSmall = isSmall
+        self.phases = phases
     }
 
     /// Nothing lifted and no week running: the whole block is still to come.
@@ -49,16 +52,23 @@ public struct BlockStacks: View {
     public var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
+                let shape = StackShape(
+                    size: proxy.size, weeks: done.count, planned: planned, share: share,
+                    foot: isSmall ? 10 : phases.isEmpty ? 46 : 62, phases: phases.map(\.weeks))
                 LandingStacks(
                     painter: StackPainter(
-                        shape: StackShape(
-                            size: proxy.size, weeks: done.count, planned: planned, share: share,
-                            foot: isSmall ? 10 : 46), done: done,
+                        shape: shape, done: done,
                         easy: easy, isAhead: isAhead, light: light, before: before),
                     landing: isSettled || isSmall ? 1 : played - Double(changes) + 1
                 )
                 .accessibilityHidden(true)
-                if !isSmall {
+                if !isSmall, !phases.isEmpty {
+                    PhaseWeeks(phases: phases, column: shape.column, week: selected ?? .constant(current ?? 0)) {
+                        spoken(phase: $0, week: $1)
+                    }
+                    .allowsHitTesting(selected != nil)
+                    .accessibilityHidden(selected == nil)
+                } else if !isSmall {
                     HStack(spacing: 0) {
                         ForEach(1...done.count, id: \.self) { week in number(week) }
                     }
@@ -115,6 +125,15 @@ public struct BlockStacks: View {
         let now = week == current ? ", this week" : ""
         guard !isAhead, current.map({ week <= $0 }) ?? true else { return "Week \(week)\(deload)" }
         return "Week \(week)\(now)\(deload), \(done[week - 1]) of \(planned) workouts done"
+    }
+}
+
+extension BlockStacks {
+    /// "Heavier, week 2, 1 of 4 workouts done": a phase's own week, `week` counting through all of them.
+    fileprivate func spoken(phase: StackPhase, week: Int) -> String {
+        let place = String(localized: "\(phase.name), week \(week - phase.before)")
+        guard let current, week <= current else { return place }
+        return String(localized: "\(place), \(done[week - 1]) of \(phase.planned) workouts done")
     }
 }
 

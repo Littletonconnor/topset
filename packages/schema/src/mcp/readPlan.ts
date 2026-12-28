@@ -5,6 +5,7 @@ import { ProposalStatus, Scope } from "../audit.ts";
 import { ProgramID, ProposalID } from "../ids.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
 import { Prescription, Schedule } from "../program.ts";
+import { PhaseName, ProgramPhase } from "../programPhase.ts";
 import { Equipment } from "../equipment.ts";
 import { ExerciseRef, readEnvelope } from "./envelope.ts";
 
@@ -98,6 +99,17 @@ const PastProgram = z.object({
   weeks: z.number().int().describe("How long it was written to run; a stopped one ended sooner."),
 });
 
+/** One phase of a longer program, itself a program. */
+const Phase = z.object({
+  id: ProgramID,
+  number: z.number().int().min(1),
+  name: PhaseName,
+  weeks: z.number().int(),
+  /** For one to come: the day after the phase before it ends, as things stand. */
+  starts_on: LocalDate.nullable(),
+  ended_on: LocalDate.nullable(),
+});
+
 export const GetProgramOutput = z.object({
   ...readEnvelope,
   program: z.object({
@@ -114,6 +126,8 @@ export const GetProgramOutput = z.object({
     progression: z.enum(["double", "fixed", "ai"]),
     /** "Set days" or "Any days · 4 a week": on any days, next_session is the first day not done this week. */
     schedule: z.object({ kind: Schedule, display: z.string() }),
+    /** "Phase 1 of 3, Build"; null for a program with one. */
+    phase: ProgramPhase.pick({ number: true, of: true, name: true }).nullable(),
     /** "Built by ChatGPT". */
     origin: z.string(),
   }),
@@ -162,6 +176,11 @@ export const GetProgramOutput = z.object({
       }),
     ),
   }),
+  phases: z
+    .array(Phase)
+    .describe(
+      "Every phase of the program in order, when it has several; empty for a program with one. Each starts the day after the one before it ends. Read one's days with program_id. propose_program_change edits only the phase that runs now.",
+    ),
   past: z
     .array(PastProgram)
     .describe("Programs the lifter ran before, the last to end first. Read one with program_id."),

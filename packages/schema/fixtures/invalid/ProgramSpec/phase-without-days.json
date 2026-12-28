@@ -1,0 +1,34 @@
+{
+  "why": "Every phase has at least one day.",
+  "input": {
+    "name": "Phase with no days",
+    "goal": "strength",
+    "weeks": 4,
+    "days": [
+      {
+        "name": "Day",
+        "weekday": null,
+        "prescriptions": [
+          {
+            "exercise_id": "back-squat",
+            "sets": 3,
+            "reps": {
+              "min": 5,
+              "max": 5
+            },
+            "target": {
+              "kind": "rpe"
+            }
+          }
+        ]
+      }
+    ],
+    "later_phases": [
+      {
+        "name": "Heavier",
+        "weeks": 4,
+        "days": []
+      }
+    ]
+  }
+}

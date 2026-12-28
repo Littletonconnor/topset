@@ -2,32 +2,6 @@
 /// describes it: days in week order, each with its prescriptions in the order
 /// they are done. Values only; the phone's database keeps them as JSON.
 
-/// A day of the week, Monday first, as the schema spells it.
-public enum Weekday: String, Codable, Hashable, Sendable, CaseIterable, Comparable {
-    case mon, tue, wed, thu, fri, sat, sun
-
-    /// 1 for Monday through 7 for Sunday.
-    public var number: Int { (Self.allCases.firstIndex(of: self) ?? 0) + 1 }
-
-    /// "Mon".
-    public var short: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
-
-    /// "Monday".
-    public var name: String {
-        switch self {
-        case .mon: "Monday"
-        case .tue: "Tuesday"
-        case .wed: "Wednesday"
-        case .thu: "Thursday"
-        case .fri: "Friday"
-        case .sat: "Saturday"
-        case .sun: "Sunday"
-        }
-    }
-
-    public static func < (lhs: Weekday, rhs: Weekday) -> Bool { lhs.number < rhs.number }
-}
-
 /// When the lifter trains: each day on its weekday, or the days in order on
 /// any days of the week, done once the week's days are.
 public enum PlanSchedule: String, Codable, Hashable, Sendable, CaseIterable {
@@ -246,6 +220,10 @@ public struct ProgramSpec: Hashable, Sendable {
     /// Up to two muscles this block brings up, as the catalog names them: "side_delts".
     public var focus: [String]
     public var days: [ProgramDay]
+    /// What the first phase is for, "Build", when there are later ones: the weeks and days here are the first's.
+    public var phaseName: String?
+    /// The phases after the first, in order. Only a new program's draft has them; accepted, each is its own program.
+    public var laterPhases: [PlanPhase]
 
     /// The program's first lift, which stands for it in pictures; nil before it has one.
     public var leadLift: String? { days.lazy.flatMap(\.prescriptions).first?.exerciseID }
@@ -260,7 +238,9 @@ public struct ProgramSpec: Hashable, Sendable {
         schedule: PlanSchedule = .setDays,
         progression: PlanProgression = .double(),
         focus: [String] = [],
-        days: [ProgramDay]
+        days: [ProgramDay],
+        phaseName: String? = nil,
+        laterPhases: [PlanPhase] = []
     ) {
         self.name = name
         self.goal = goal
@@ -272,5 +252,7 @@ public struct ProgramSpec: Hashable, Sendable {
         self.progression = progression
         self.focus = focus
         self.days = days
+        self.phaseName = phaseName
+        self.laterPhases = laterPhases
     }
 }

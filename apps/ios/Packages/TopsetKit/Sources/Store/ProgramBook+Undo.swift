@@ -56,14 +56,15 @@ extension ProgramBook {
             writeVersion(draft, to: program, by: .you, at: date)
         case .programCreated:
             guard let created = entry.programID.flatMap(findProgram) else { return false }
-            created.status = .inactive
-            created.endedAt = date
-            created.updatedAt = date
+            // With several phases, the one running and those that wait go with the first.
+            for phase in context.laterPhases(of: created) where phase.isInUse { markStopped(phase, at: date) }
+            markStopped(created, at: date)
             if let replaced = entry.replacedProgramID.flatMap(findProgram), activeProgram() == nil {
                 replaced.status = .active
                 replaced.endedAt = nil
                 replaced.updatedAt = date
                 upload(replaced, at: date)
+                waitLaterPhases(of: replaced, at: date)
             }
         case .proposalRejected:
             guard let proposal = entry.proposalID.flatMap(findProposal) else { return false }

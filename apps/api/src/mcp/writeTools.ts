@@ -7,7 +7,7 @@ import * as program from "@topset/schema/mcp/writeProgram.ts";
 import { addAiNote } from "../services/addNote.ts";
 import { listChanges } from "../services/changeLog.ts";
 import { logWorkout } from "../services/logWorkout.ts";
-import { validateProgram } from "../services/programValidate.ts";
+import { validateProgram } from "../services/validateProgram.ts";
 import { proposeSessionAdjustment } from "../services/proposeAdjustment.ts";
 import { proposeProgramChange } from "../services/proposeChange.ts";
 import { proposeProgram } from "../services/proposeProgram.ts";

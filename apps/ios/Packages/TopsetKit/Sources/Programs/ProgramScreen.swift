@@ -32,7 +32,7 @@ struct ProgramScreen: View {
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query var workouts: [Workout]
     /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
-    @Query(WorkoutQuery.inProgress()) private var running: [Workout]
+    @Query(WorkoutQuery.inProgress()) var running: [Workout]
     @State var week = 1
     /// This week when the screen last followed the calendar: once a day rolls
     /// into the next week, the selection moves with it unless the lifter
@@ -48,6 +48,9 @@ struct ProgramScreen: View {
     @State var nextDay: ProgramDay?
     /// The workouts done in each week, for the stacks.
     @State var doneByWeek: [Int] = []
+    /// Every phase of a program that has several, read with `doneByWeek`.
+    @State var phases: ProgramPhases?
+    @State var openPhase: OpenedWeek?
     /// Where this week's days can go, for the menu a press and hold opens; nil for another week.
     @State var moves: WeekMoves?
     @State var toast: ToastMessage?
@@ -108,7 +111,7 @@ struct ProgramScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
-                if startsLater {
+                if startsLater, !isPhaseAhead {
                     startCard
                 }
                 if !program.isInUse {
@@ -118,8 +121,9 @@ struct ProgramScreen: View {
                     weekSection(plan, calendar: calendar)
                 }
                 if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
+                phasesSection
                 weekFollowUp
-                if program.isInUse { TrainTogetherRow(program: program, onRoute: onRoute) }
+                if program.isInUse, !isPhaseAhead { TrainTogetherRow(program: program, onRoute: onRoute) }
                 maxesSection
                 waitingChange
                 if !isActive || week == currentWeek { recapSection }
@@ -140,7 +144,7 @@ struct ProgramScreen: View {
             }
             // On the button that asked, so iOS points the dialog at More.
             .confirmationDialog(
-                Text(verbatim: "Delete \(program.name)?"), isPresented: $confirmingDelete, titleVisibility: .visible
+                Text(verbatim: "Delete \(deletedName)?"), isPresented: $confirmingDelete, titleVisibility: .visible
             ) {
                 Button("Delete program", role: .destructive) { onDelete(program) }
             } message: {
@@ -149,16 +153,7 @@ struct ProgramScreen: View {
             .stopsTogether(program, isAsked: $confirmingAlone, onRoute: onRoute)
         }
         .safeAreaBar(edge: .bottom) {
-            // Only over the week it starts in: looking ahead or back is not training.
-            if isActive, running.isEmpty, week == currentWeek || startsLater, let next = nextDay {
-                PrimaryButton("Start \(next.name)", systemImage: "play.fill", detail: nil) {
-                    onRoute(.startDay(next))
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-            } else if !program.isInUse {
-                finishedDock
-            }
+            dock
         }
         .sheet(isPresented: $editing) {
             EditProgramScreen(program: program)
@@ -172,6 +167,7 @@ struct ProgramScreen: View {
         .navigationDestination(item: $openDay) { day in
             dayScreen(day)
         }
+        .navigationDestination(item: $openPhase) { phaseScreen($0) }
         .navigationDestination(isPresented: $showingGoals) { GoalsScreen(program: program) }
         .onChange(of: pickedStart) {
             guard let pickedStart else { return }
@@ -226,6 +222,9 @@ extension ProgramScreen {
             WaitingChange(proposal: change) { onRoute(.review(proposalID: change.id)) }
         }
     }
+
+    /// A phase ahead goes on its own; deleting any other takes the ones that wait for it too.
+    private var deletedName: String { isPhaseAhead ? program.phase?.name ?? program.name : program.name }
 
     private var change: Proposal? {
         guard isActive else { return nil }

@@ -54,12 +54,12 @@ extension ProgramScreen {
             VStack(spacing: 0) {
                 if isEasyWeek {
                     easyWeek(plan, calendar: calendar)
-                } else if !startsLater {
+                } else if !startsLater || isPhaseAhead {
                     ProgramStacks(
-                        plan: plan, done: doneByWeek, current: currentWeek,
-                        title: calendar.weekText(week),
-                        detail: weekDetail(plan, calendar: calendar),
-                        selected: $week)
+                        plan: plan, done: doneByWeek, current: phases?.current ?? currentWeek,
+                        title: pictureTitle(calendar),
+                        detail: pictureDetail(weekDetail(plan, calendar: calendar), calendar: calendar),
+                        selected: pickedWeek, phases: phases)
                 }
                 weekDays(plan, calendar: calendar)
             }
@@ -154,7 +154,7 @@ extension ProgramScreen {
     /// Changes whenever the selected week's sets or loads could: another week,
     /// a new version, a change for one week, or a finished workout.
     var openingsKey: [String] {
-        ["\(week)", "\(isActive)", "\(program.current?.number ?? 0)", "\(program.startedOn)"]
+        ["\(week)", "\(isActive)", "\(program.current?.number ?? 0)", "\(program.startedOn)", "\(program.status)"]
             + program.overrides.filter(\.isActive).map(\.id).sorted()
             + workouts.map { "\($0.id):\($0.rev)" }
     }
@@ -164,6 +164,7 @@ extension ProgramScreen {
     func loadOpenings() {
         results = topSets()
         doneByWeek = stacks()
+        phases = ProgramPhases.read(of: program, in: context)
         nextDay = dayUpNext()
         guard isActive, week >= (currentWeek ?? 1), let days = program.current?.plan.days else {
             openings = [:]

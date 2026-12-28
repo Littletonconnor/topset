@@ -58,9 +58,18 @@ extension ProgramsScreen {
         }
     }
 
-    /// The program that takes over next, under the one running until then.
+    /// The phase that waits for the running one to end, opened from its row on the card.
+    func openNextPhase(of current: Program) {
+        guard let id = phases?.next(after: current)?.id, let next = programs.first(where: { $0.id == id }) else {
+            return
+        }
+        path.append(next)
+    }
+
+    /// The program that takes over next, under the one running until then. A next phase is on the card itself.
     @ViewBuilder var upNext: some View {
-        if let next = programs.first(where: { $0.status == .waiting }), let calendar = next.calendar {
+        if let next = programs.first(where: { $0.status == .waiting && !$0.isOnlyAhead }), let calendar = next.calendar
+        {
             Section {
                 NavigationLink(value: next) {
                     Label {
@@ -123,7 +132,7 @@ extension ProgramsScreen {
     /// The shelves of ready-made programs with none running, an empty workout beside one that is, and
     /// All programs once there is one the card doesn't show. The change log is in a program's ⋯.
     @ViewBuilder var others: some View {
-        let hasLibrary = programs.count > 1 || (current == nil && !programs.isEmpty)
+        let hasLibrary = programs.count { !$0.isOnlyAhead } > 1 || (current == nil && !programs.isEmpty)
         let hasEmpty = current != nil && running.isEmpty
         if hasEmpty || hasLibrary || current == nil {
             Section {
@@ -203,7 +212,8 @@ extension ProgramsScreen {
 
     /// "Test starts Monday" for one program about to start, or
     /// "1 running · 3 finished" once there are several.
-    static func librarySummary(_ programs: [Program], now: Date = .now) -> String? {
+    static func librarySummary(_ all: [Program], now: Date = .now) -> String? {
+        let programs = all.filter { !$0.isOnlyAhead }
         let active = programs.first { $0.status == .active }
         let finished = programs.count { !$0.isInUse }
         if let active, let calendar = active.calendar, !calendar.hasStarted(now: now), finished == 0 {

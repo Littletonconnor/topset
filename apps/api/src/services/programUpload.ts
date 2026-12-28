@@ -88,6 +88,8 @@ async function writeProgramRow(write: Write, upload: ProgramUpload, current: Sto
     startedOn: upload.started_on,
     endedOn: upload.ended_on,
     resumes: upload.resumes,
+    // Left out by a phone from before phases, which leaves what is stored.
+    ...(upload.phase === undefined ? {} : { phase: upload.phase }),
     origin: upload.origin,
   };
   if (upload.status === "active") {

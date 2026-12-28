@@ -111,7 +111,7 @@ public struct ChangeLogScreen: View {
             group("Earlier programs") {
                 card(data.earlier) { program in
                     NavigationLink(value: ChangeLogStep.program(program.id)) {
-                        LogLinkRow(symbol: "list.bullet", title: program.name, detail: earlierDetail(program))
+                        LogLinkRow(symbol: "list.bullet", title: program.fullName, detail: earlierDetail(program))
                     }
                     .buttonStyle(.plain)
                 }

@@ -26,4 +26,25 @@ extension ProgramsScreen {
             UserDefaults.standard.set(old, forKey: CardioTargetWeek.key)
         }
     }
+
+    /// Debug builds launched with -TopsetScreen programs-<page> open that page.
+    func openTour() {
+        switch ScreenTour.page(in: "programs") {
+        case "program": if let current { path.append(current) }
+        case "week":
+            if let current, let week = CheckInBuilder.weeks(of: current).first {
+                path.append(OpenedWeek(program: current, week: week))
+            }
+        case "build": newProgram = .build
+        case "ask": newProgram = .ask
+        case "coach": newProgram = .coachProgram
+        case "find": newProgram = .forMe
+        case "ready": newProgram = .readyMade
+        case "library": path.append(ProgramsPath.library)
+        case "together": path.append(ProgramsPath.together)
+        case "cardio-target": path.append(ProgramsPath.cardioTarget)
+        case "changelog": path.append(ProgramsPath.changeLog)
+        default: break
+        }
+    }
 }

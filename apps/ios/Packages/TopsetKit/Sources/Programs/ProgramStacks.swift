@@ -15,8 +15,12 @@ struct ProgramStacks: View {
     let detail: String
     /// The week whose days show below, when a tap on a stack picks one.
     var selected: Binding<Int>?
+    /// Every phase of the program, drawn side by side; `current` and `selected` then count through all their weeks.
+    var phases: ProgramPhases?
 
     static let height: CGFloat = 224
+    /// Taller by the line that names the phases.
+    static let phasesHeight: CGFloat = 236
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.skyTime) private var skyTime
@@ -27,18 +31,28 @@ struct ProgramStacks: View {
             if typeSize.isAccessibilitySize {
                 words(title: Palette.ink, detail: Palette.ink2).padding(.bottom, Space.s3)
             }
-            BlockStacks(
+            stacks(light)
+                .frame(height: phases == nil ? Self.height : Self.phasesHeight)
+                .overlay(alignment: .topLeading) {
+                    if !typeSize.isAccessibilitySize {
+                        words(title: light.ink, detail: light.ink).allowsHitTesting(false)
+                    }
+                }
+        }
+    }
+
+    private func stacks(_ light: TrailLight) -> BlockStacks {
+        guard let parts = phases?.parts else {
+            return BlockStacks(
                 done: done.count == plan.weeks ? done : Array(repeating: 0, count: plan.weeks),
                 planned: plan.days.count, easy: Set(plan.deload?.weeks ?? []), current: current, light: light,
-                selected: selected
-            )
-            .frame(height: Self.height)
-            .overlay(alignment: .topLeading) {
-                if !typeSize.isAccessibilitySize {
-                    words(title: light.ink, detail: light.ink).allowsHitTesting(false)
-                }
-            }
+                selected: selected)
         }
+        return BlockStacks(
+            done: parts.flatMap(\.done), planned: parts.map(\.planned).max() ?? 1,
+            easy: Set(parts.flatMap { part in part.easy.map { part.before + $0 } }), current: current, light: light,
+            selected: selected,
+            phases: parts.map { StackPhase($0.name, weeks: $0.weeks, planned: $0.planned, before: $0.before) })
     }
 
     /// "9 of 40 workouts".
