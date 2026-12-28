@@ -7,7 +7,7 @@ struct BarLayout: Equatable {
     /// The plate thicknesses there is a picture of, in millimetres.
     static let thicknesses = [14, 18, 23, 29, 38, 50, 66, 95]
     /// How much of the sleeve holds plates, after room for the clip.
-    static let room: CGFloat = 369
+    nonisolated static let room: CGFloat = 369
     /// More plates than this would not fit, so a bigger group's plates each stand for more than one workout.
     static let mostPlates = 26
     /// The pictures' own scale.
