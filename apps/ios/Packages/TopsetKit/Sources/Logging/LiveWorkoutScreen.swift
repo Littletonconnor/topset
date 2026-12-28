@@ -52,9 +52,6 @@ struct LiveWorkoutScreen: View {
     @State var confirmingDiscard = false
     @State var confirmingFinish = false
     /// Every set is logged but some have no RPE: Finish asks once.
-    @State var confirmingRPE = false
-    /// Going through the sets with no RPE, one after another; see `addMissingRPE`.
-    @State var ratingMissing = false
     @State var removing: WorkoutExercise?
     /// A superset whose lifts Remove both lifts is asking about.
     @State var removingSuperset: WorkoutExercise?

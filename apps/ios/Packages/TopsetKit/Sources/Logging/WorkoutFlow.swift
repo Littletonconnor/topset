@@ -18,6 +18,8 @@ public struct WorkoutFlow: View {
     /// The week the finished workout filled, read once the summary is on screen, so the Finish tap only
     /// swaps screens.
     @State private var week: FinishWeek?
+    /// The result being worked out again after a rating; each waits for the one before.
+    @State private var refiguring: Task<Void, Never>?
     @Environment(\.modelContext) private var context
 
     /// - Parameters:
@@ -38,7 +40,21 @@ public struct WorkoutFlow: View {
     }
 
     public var body: some View {
-        content.gymSized().environment(\.effortScale, EffortScale(athlete))
+        content.gymSized()
+            .environment(\.effortScale, EffortScale(athlete))
+            .environment(\.plannedEffort, EffortScale.planned(for: athlete))
+    }
+
+    /// Next time and the bests again, now that a set of `lift` has another rating.
+    private func refigure(_ lift: String) {
+        let before = refiguring
+        let log = WorkoutLog(context: context)
+        refiguring = Task {
+            await before?.value
+            guard let result else { return }
+            let rated = await log.refigure(result, of: workout, for: [lift])
+            Motion.animate(.layout) { self.result = rated }
+        }
     }
 
     private var content: some View {
@@ -48,7 +64,7 @@ public struct WorkoutFlow: View {
             } else if let result {
                 WorkoutSummaryScreen(
                     result: result, workout: workout, week: week, effort: EffortScale(athlete),
-                    links: links, onWeek: onWeek, onDone: onClose
+                    links: links, athlete: athlete, onRated: { refigure($0) }, onWeek: onWeek, onDone: onClose
                 )
                 .task { week = FinishWeek.read(context) }
             } else {

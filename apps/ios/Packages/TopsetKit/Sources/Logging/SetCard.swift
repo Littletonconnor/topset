@@ -33,6 +33,7 @@ struct SetCard: View {
     static let field: CGFloat = 72
 
     @Environment(\.effortScale) private var effort
+    @Environment(\.plannedEffort) private var plannedEffort
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.setCardMoves) private var moves
     private var stacked: Bool { typeSize.isAccessibilitySize }
@@ -88,7 +89,7 @@ struct SetCard: View {
     private var detail: String? {
         guard typing != nil, let at = set.completedAt else {
             return set.type.isWork
-                ? ExerciseReadout.aim(of: set, effort: effort) : nil
+                ? ExerciseReadout.aim(of: set, effort: plannedEffort) : nil
         }
         return String(localized: "Logged \(at.formatted(date: .omitted, time: .shortened))")
     }

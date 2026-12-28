@@ -15,6 +15,11 @@ struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
     var links: WorkoutLinks = .none
+    private let athlete: Athlete?
+    /// The lifts of a max day, whose attempts are rated as they are made.
+    private let attempts: Set<String>
+    /// A set of this lift was rated, or its rating taken back: the result needs working out again.
+    private let onRated: (String) -> Void
     /// Opens how the week went, from its last workout.
     let onWeek: () -> Void
     let onDone: () -> Void
@@ -27,11 +32,15 @@ struct WorkoutSummaryScreen: View {
 
     init(
         result: WorkoutResult, workout: Workout, week: FinishWeek? = nil, effort: EffortScale = .rpe,
-        links: WorkoutLinks = .none, onWeek: @escaping () -> Void = {}, onDone: @escaping () -> Void
+        links: WorkoutLinks = .none, athlete: Athlete? = nil, onRated: @escaping (String) -> Void = { _ in },
+        onWeek: @escaping () -> Void = {}, onDone: @escaping () -> Void
     ) {
         self.result = result
         self.workout = workout
         self.links = links
+        self.athlete = athlete
+        self.onRated = onRated
+        attempts = Set(MaxDayRun.holds(workout.id)?.lifts.map(\.exerciseID) ?? [])
         self.onWeek = onWeek
         self.onDone = onDone
         self.week = week
@@ -46,6 +55,8 @@ struct WorkoutSummaryScreen: View {
     @State private var sharing = false
     /// Edit sets, opened to fix a weight that looks mistyped.
     @State private var editing = false
+    /// The sets to rate and the gym's plates, while their sheet is open.
+    @State private var rating: Rating?
     /// The lift whose sheet is open.
     @State private var opened: WorkoutResult.NextTime?
 
@@ -89,9 +100,13 @@ struct WorkoutSummaryScreen: View {
                     if practice != nil {
                         Color.clear.frame(height: 0).id(NextTimeSection.practiceID).padding(.bottom, -Space.s6)
                     }
-                    NextTimeSection(next: summary.next, isNewHere: isNewHere) { opened = $0 }
-                        // The week is read after the screen opens, so the section starts over once it says.
-                        .id(isNewHere)
+                    NextTimeSection(
+                        next: summary.next, isNewHere: isNewHere, missing: missing,
+                        whyRate: MissingRatings.why(for: athlete), rate: openRating,
+                        open: { opened = $0 }
+                    )
+                    // Starts over once the week is read, and when a rating leaves no weight moving.
+                    .id([isNewHere, summary.next.moving.isEmpty])
                 }
                 if !summary.workOn.isEmpty {
                     SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
@@ -117,6 +132,9 @@ struct WorkoutSummaryScreen: View {
         }
         .sheet(isPresented: $editing) { EditSetsScreen(workout: workout) }
         .sheet(isPresented: $sharing) { links.content(.share(shareMoments)) { _ in } }
+        .sheet(item: $rating) { rating in
+            AddRatingSheet(sets: rating.sets, gym: rating.gym, onRate: rate)
+        }
         .sheet(item: $opened) { next in LiftResultSheet(next: next, best: result.best(for: next.exerciseID)) }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
@@ -134,6 +152,21 @@ struct WorkoutSummaryScreen: View {
     /// Sets logged with a weight that looks mistyped, still to be fixed or confirmed.
     private var doubted: [WorkoutSet] {
         workout.orderedExercises.flatMap(\.orderedSets).filter { $0.isLogged && $0.loadInDoubt }
+    }
+
+    /// Logged sets still to rate. The guide rates its own as it goes.
+    private var missing: [WorkoutSet] {
+        practice == nil ? MissingRatings.sets(in: workout, athlete: athlete, attempts: attempts) : []
+    }
+
+    private func openRating() {
+        rating = Rating(sets: missing, gym: WorkoutLog(context: context).gym)
+    }
+
+    private func rate(_ set: WorkoutSet, _ value: Double?) {
+        guard !set.isGone, let lift = set.exercise?.exerciseID else { return }
+        WorkoutLog(context: context).rate(set, rpe: value)
+        onRated(lift)
     }
 
     /// The weight is right: the lift's bests and next weight take it in.
@@ -190,6 +223,13 @@ struct WorkoutSummaryScreen: View {
 }
 
 extension WorkoutSummaryScreen {
+    /// What the rating sheet opens with, kept as its sets lose their place in the list.
+    private struct Rating: Identifiable {
+        let id = UUID()
+        let sets: [WorkoutSet]
+        let gym: GymInput
+    }
+
     private var shareMoments: [ShareMoment] {
         let bests = Set(result.bests.map(\.exerciseID))
         return WorkoutSummaryText.shareMoments(result, workout: WorkoutShare.moment(of: workout, bests: bests))

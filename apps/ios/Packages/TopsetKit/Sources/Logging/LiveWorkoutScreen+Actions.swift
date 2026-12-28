@@ -65,8 +65,8 @@ extension LiveWorkoutScreen {
         if wasOpen { open = WorkoutProgress(workout).opening }
     }
 
-    /// Finish straight away when every set is logged with its RPE; otherwise
-    /// say what's left first. With no working set logged there's nothing to
+    /// Finish straight away when every set is logged, rated or not: the summary
+    /// has the place to rate them. Otherwise say what's left first. With no working set logged there's nothing to
     /// save, so offer to discard.
     func askToFinish() {
         // The guide's next page is Workout complete.
@@ -78,44 +78,9 @@ extension LiveWorkoutScreen {
             confirmingDiscard = true
         } else if progress.loggedCount < progress.totalCount {
             confirmingFinish = true
-        } else if !setsWithoutRPE.isEmpty {
-            confirmingRPE = true
         } else {
             finish()
         }
-    }
-
-    /// Logged sets that take an RPE, as the effort setting asks, but have
-    /// none, in workout order.
-    var setsWithoutRPE: [WorkoutSet] {
-        workout.orderedExercises.flatMap(\.orderedSets).filter { set in
-            set.isLogged && set.rpe == nil && !isAttempt(set) && RestPolicy.asksForRPE(after: set, athlete: athlete)
-        }
-    }
-
-    var rpeMessage: String {
-        Self.rpeMessage(missing: setsWithoutRPE.count, effort: effort)
-    }
-
-    static func rpeMessage(missing: Int, effort: EffortScale = .rpe) -> String {
-        let title = effort == .rpe ? effort.title : effort.title.lowercased()
-        guard missing != 1 else {
-            return String(localized: "1 set has no \(title). Adding it lets next time's weights match how today felt.")
-        }
-        return String(
-            localized: "\(missing) sets have no \(title). Adding them lets next time's weights match how today felt.")
-    }
-
-    /// Opens the first set without an RPE on its lift, with the RPE keys up;
-    /// each answer opens the next, until every set has one or the keypad is put away.
-    func addMissingRPE() {
-        guard let set = setsWithoutRPE.first else {
-            ratingMissing = false
-            return
-        }
-        open = set.exercise?.id
-        type(set, .rpe)
-        ratingMissing = true
     }
 
     var discardMessage: String {
