@@ -52,10 +52,16 @@ struct FriendPageDestinations: ViewModifier {
             .navigationDestination(for: FriendPageRoute.self) {
                 FriendPageScreen(friendID: $0.friendID, sync: sync).timed(as: .friend)
             }
-            .navigationDestination(for: FriendWorkoutRoute.self) { FriendWorkoutScreen(workout: $0.workout) }
-            .navigationDestination(for: FriendWorkoutsRoute.self) { FriendWorkoutsScreen(friendID: $0.friendID) }
-            .navigationDestination(for: FriendLiftsRoute.self) { FriendLiftsScreen(friendID: $0.friendID) }
-            .navigationDestination(for: FriendLiftRoute.self) { lift?.page($0) }
+            .navigationDestination(for: FriendWorkoutRoute.self) {
+                FriendWorkoutScreen(workout: $0.workout).timed(as: .friendWorkout)
+            }
+            .navigationDestination(for: FriendWorkoutsRoute.self) {
+                FriendWorkoutsScreen(friendID: $0.friendID).timed(as: .friendWorkouts)
+            }
+            .navigationDestination(for: FriendLiftsRoute.self) {
+                FriendLiftsScreen(friendID: $0.friendID).timed(as: .friendLifts)
+            }
+            .navigationDestination(for: FriendLiftRoute.self) { lift?.page($0).timed(as: .friendLift) }
     }
 }
 
@@ -70,9 +76,15 @@ struct FriendsDestinations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .navigationDestination(for: FriendsScreenRoute.self) { _ in FriendsScreen(sync: sync, onSignIn: onSignIn) }
-            .navigationDestination(for: TrailRoute.self) { _ in TrailScreen(sync: sync, onStart: onTrackRun) }
-            .navigationDestination(for: TogetherRoute.self) { _ in TogetherScreen(sync: sync, onStart: onStartDay) }
+            .navigationDestination(for: FriendsScreenRoute.self) { _ in
+                FriendsScreen(sync: sync, onSignIn: onSignIn).timed(as: .friends)
+            }
+            .navigationDestination(for: TrailRoute.self) { _ in
+                TrailScreen(sync: sync, onStart: onTrackRun).timed(as: .trail)
+            }
+            .navigationDestination(for: TogetherRoute.self) { _ in
+                TogetherScreen(sync: sync, onStart: onStartDay).timed(as: .together)
+            }
             .modifier(FriendPageDestinations(sync: sync))
             .modifier(LeaderDestinations(sync: sync, starts: .init(workout: onStartWorkout, run: onTrackRun)))
             .navigationDestination(for: RaceRoute.self) { route in
@@ -81,11 +93,17 @@ struct FriendsDestinations: ViewModifier {
                 )
                 .timed(as: .challenge)
             }
-            .navigationDestination(for: AutomaticListRoute.self) { _ in AutomaticListScreen(sync: sync) }
+            .navigationDestination(for: AutomaticListRoute.self) { _ in
+                AutomaticListScreen(sync: sync).timed(as: .automaticChallenges)
+            }
             .navigationDestination(for: AutomaticRoute.self) { route in
                 AutomaticScreen(
-                    kind: route.kind, sync: sync, start: RaceStarts(workout: onStartWorkout, cardio: onTrackRun))
+                    kind: route.kind, sync: sync, start: RaceStarts(workout: onStartWorkout, cardio: onTrackRun)
+                )
+                .timed(as: .automaticChallenge)
             }
-            .navigationDestination(for: PastRacesRoute.self) { _ in PastRacesScreen(sync: sync) }
+            .navigationDestination(for: PastRacesRoute.self) { _ in
+                PastRacesScreen(sync: sync).timed(as: .pastChallenges)
+            }
     }
 }

@@ -89,15 +89,19 @@ public struct HistoryScreen: View {
             }
             .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
             .navigationDestination(for: HistoryCalendar.Route.self) { route in
-                HistoryCalendar(onAgain: onAgain, links: links).id(route.asked)
+                HistoryCalendar(onAgain: onAgain, links: links).id(route.asked).timed(as: .calendar)
             }
-            .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in ImportedNamesScreen() }
+            .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in
+                ImportedNamesScreen().timed(as: .importedNames)
+            }
             .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen().timed(as: .cardio) }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
                 ExerciseScreen(exerciseID: route.exerciseID, day: route.day).timed(as: .lift)
             }
-            .navigationDestination(for: RecapRoute.self) { route in recap(route.period) }
-            .navigationDestination(for: FirstMonthScreen.Route.self) { _ in FirstMonthScreen() }
+            .navigationDestination(for: RecapRoute.self) { route in recap(route.period).timed(as: .recap) }
+            .navigationDestination(for: FirstMonthScreen.Route.self) { _ in
+                FirstMonthScreen().timed(as: .firstMonth)
+            }
         }
         .onChange(of: calendarAsked, initial: true) { openCalendar() }
         .onChange(of: added, initial: true) { showAdded() }

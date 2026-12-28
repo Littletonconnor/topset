@@ -120,6 +120,8 @@ const FIELD_BUDGETS: Readonly<Record<string, string>> = {
   logSet: "log_set",
   openWorkout: "resume_workout",
   hang: "hangs",
+  launch: "home_ready",
+  answer: "server_answer",
 };
 
 /** The limits the app warns at on a lifter's phone are the ones the tests hold it to. */

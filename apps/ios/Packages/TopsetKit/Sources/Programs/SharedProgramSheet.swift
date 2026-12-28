@@ -119,7 +119,13 @@ public struct SharedProgramSheet: View {
 
     private func look() async {
         state = .loading
-        switch await sync.sharedProgram(code: code) {
+        let watch = Stopwatch()
+        let answer = await sync.sharedProgram(code: code)
+        if case .offline = answer {
+        } else {
+            Diagnostics.timing("shared link opened", area: "programs", watch.wait(budget: Budget.answer))
+        }
+        switch answer {
         case .dead: state = .dead
         case .needsAccount: state = .needsAccount
         case .offline: state = .offline

@@ -35,14 +35,19 @@ public enum Diagnostics {
         public let code: Int?
         /// For a decoding error, the path of keys to the value that failed; for a slow wait, its longest step.
         public let detail: String?
+        /// How long something slow took, in milliseconds.
+        public let ms: Double?
         /// True for something to work through, such as a slow save, rather than a failure.
         public let isWarning: Bool
 
-        public init(area: String, kind: String, code: Int?, detail: String? = nil, isWarning: Bool = false) {
+        public init(
+            area: String, kind: String, code: Int?, detail: String? = nil, ms: Double? = nil, isWarning: Bool = false
+        ) {
             self.area = area
             self.kind = kind
             self.code = code
             self.detail = detail
+            self.ms = ms
             self.isWarning = isWarning
         }
     }
@@ -125,6 +130,8 @@ public enum Diagnostics {
         var sink: Sink?
         var sent: Set<Issue> = []
         var expected: Set<Note> = []
+        /// When something last ran past its budget, already raised or not.
+        var lastSlow: ContinuousClock.Instant?
     }
 
     private static let state = Mutex(State())
@@ -153,22 +160,35 @@ public enum Diagnostics {
     }
 
     /// Hands an issue to the sink, unless it was already sent.
-    /// - Parameter detail: what this one adds, which doesn't make it another issue.
-    static func raise(_ issue: Issue, detail: String? = nil) {
+    /// - Parameters:
+    ///   - detail: what this one adds, which doesn't make it another issue.
+    ///   - ms: how long this one took, which doesn't either.
+    static func raise(_ issue: Issue, detail: String? = nil, ms: Double? = nil) {
         let sink = state.withLock { state in state.sent.insert(issue).inserted ? state.sink : nil }
         sink?.issue(
             Issue(
                 area: issue.area, kind: issue.kind, code: issue.code, detail: detail ?? issue.detail,
-                isWarning: issue.isWarning))
+                ms: ms ?? issue.ms, isWarning: issue.isWarning))
     }
 
     /// Records that something happened. `message` and `area` are string
     /// literals, so neither can carry the lifter's data; counts and names go
     /// in `attributes`.
+    /// - Parameter isStep: false for a measurement, which would push the lifter's own steps out of the trail.
     public static func note(
-        _ message: StaticString, area: StaticString, _ attributes: [String: Value] = [:]
+        _ message: StaticString, area: StaticString, _ attributes: [String: Value] = [:], isStep: Bool = true
     ) {
-        send(Note(area: "\(area)", message: "\(message)", attributes: attributes))
+        send(Note(area: "\(area)", message: "\(message)", attributes: attributes, isStep: isStep))
+    }
+
+    /// Remembers that a timed wait just ran past its budget.
+    static func markSlow() {
+        state.withLock { $0.lastSlow = .now }
+    }
+
+    /// Whether a timed wait has run past its budget since `moment`.
+    static func wasSlow(since moment: ContinuousClock.Instant) -> Bool {
+        state.withLock { $0.lastSlow.map { $0 >= moment } ?? false }
     }
 
     static func send(_ note: Note) {

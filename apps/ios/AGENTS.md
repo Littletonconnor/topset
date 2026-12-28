@@ -121,16 +121,14 @@ The `Generated` folders hold code `pnpm gen` writes: the route table in
   SwiftLint fails on a raw `withAnimation`, `.animation` or `.transition`.
 - UI targets default to the main actor. Work that must leave it (sync,
   imports, chart aggregation) is marked `nonisolated` or lives in an actor.
-- A caught failure that should never happen calls `Diagnostics.report(error,
-  area:)`; a fetch, save, encode or decode the code can carry on without is
-  `Diagnostics.attempt { try … }`, which reports and answers nil. A step a person
-  would describe (a sync ran) calls `Diagnostics.note`; one the lifter waits
-  for calls `Diagnostics.timing` with its budget. Messages are fixed phrases,
-  values go in typed attributes: counts, durations and code-defined names,
-  never loads, reps, exercise names or ids (RFC 0015, part 4).
-  `pnpm check:repo` fails on a catch-all `catch` in Store or any target that
-  imports it unless it reports, throws, hands `error` on or shows it, on
-  `try?` where a failure is never normal, and on a note key naming lifter data.
+- A caught failure that should never happen calls `Diagnostics.report(error, area:)`; a fetch, save, encode or decode
+  the code can carry on without is `Diagnostics.attempt { try … }`, which reports and answers nil. A step a person
+  would describe (a sync ran) calls `Diagnostics.note`; one the lifter waits for calls `Diagnostics.timing` with its
+  budget. A page pushed in a tab takes `.timed(as:)`, which times it and names it when `SlowWatch` sees the screen
+  freeze. Messages are fixed phrases, values go in typed attributes: counts, durations and code-defined names, never
+  loads, reps, exercise names or ids (RFC 0015, part 4). `pnpm check:repo` fails on a catch-all `catch` in Store or
+  any target that imports it unless it reports, throws, hands `error` on or shows it, on `try?` where a failure is
+  never normal, and on a note key naming lifter data.
 - No force unwraps, `try!`, `as!` or `@unchecked Sendable`. A failure the app
   cannot recover from is a `fatalError` with the cause, at the top level only.
 - Files are named after the type they define (`Goal+Text.swift` for an

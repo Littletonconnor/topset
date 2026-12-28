@@ -41,4 +41,8 @@ public func sysctl(
     _ size: UnsafeMutablePointer<Int>?,
     _ new: UnsafeMutableRawPointer?, _ newSize: Int
 ) -> Int32 { -1 }
-extension ProcessInfo { public var isLowPowerModeEnabled: Bool { false } }
+extension ProcessInfo {
+    public var isLowPowerModeEnabled: Bool { false }
+    public enum ThermalState: Int, Sendable { case nominal, fair, serious, critical }
+    public var thermalState: ThermalState { .nominal }
+}

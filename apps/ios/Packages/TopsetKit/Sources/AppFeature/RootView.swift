@@ -64,6 +64,8 @@ struct RootView: View {
                 OnboardingFlow(signIn: signIn)
                     .pageWidth()
                     .motionTransition(.fade)
+                    // Today comes minutes later, after setup: nobody waited for it to open.
+                    .onAppear { LaunchWait.current.forget() }
             }
         }
         .motion(.enter, value: !athletes.isEmpty)

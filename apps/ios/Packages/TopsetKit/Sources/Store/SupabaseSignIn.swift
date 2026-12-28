@@ -36,14 +36,17 @@ public final class SupabaseSignIn: SignInService {
     }
 
     public func sendCode(to email: String) async throws(SignInError) {
+        let watch = Stopwatch()
         do throws(AuthError) {
             try await api.sendCode(to: email)
+            Diagnostics.timing("code sent", area: "auth", watch.wait(budget: Budget.answer))
         } catch {
             throw SignInError(error)
         }
     }
 
     public func verify(code: String, email: String) async throws(SignInError) {
+        let watch = Stopwatch()
         let session: AuthSession
         do throws(AuthError) {
             session = try await api.verify(code: code, email: email)
@@ -51,10 +54,13 @@ public final class SupabaseSignIn: SignInService {
             throw SignInError(error)
         }
         try await keep(session, via: .email)
+        Diagnostics.timing(
+            "sign-in answered", area: "auth", watch.wait(budget: Budget.answer), ["method": .name("email")])
     }
 
     public func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {
         guard let identityToken, let token = String(data: identityToken, encoding: .utf8) else { throw .failed }
+        let watch = Stopwatch()
         let session: AuthSession
         do throws(AuthError) {
             session = try await api.signInWithApple(identityToken: token, nonce: nonce)
@@ -62,6 +68,8 @@ public final class SupabaseSignIn: SignInService {
             throw SignInError(error)
         }
         try await keep(session, via: .apple)
+        Diagnostics.timing(
+            "sign-in answered", area: "auth", watch.wait(budget: Budget.answer), ["method": .name("apple")])
     }
 
     /// Forgets the session on this phone at once, then ends it on Supabase

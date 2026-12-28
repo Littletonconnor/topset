@@ -5,29 +5,39 @@ import SwiftUI
 extension View {
     /// Notes what was on screen as it changes, so a crash or runtime issue
     /// arrives with the steps before it: the app opening and closing, the tab,
-    /// the sheet and whether a workout was open. Names only, never ids.
-    func diagnosticsTrail(tab: AppTab, sheet: AppSheet?, workoutOpen: Bool) -> some View {
-        modifier(DiagnosticsTrail(tab: tab, sheet: sheet, workoutOpen: workoutOpen))
+    /// the sheet and what covers the tabs. Each is timed until it is drawn, and
+    /// `SlowWatch` hears which one to name when the screen freezes. Names only, never ids.
+    func diagnosticsTrail(tab: AppTab, sheet: AppSheet?, cover: TrailCover?) -> some View {
+        modifier(DiagnosticsTrail(tab: tab, sheet: sheet, cover: cover))
     }
 }
+
+/// What can cover the tabs.
+enum TrailCover: String { case workout, run, practice }
 
 struct DiagnosticsTrail: ViewModifier {
     @Environment(\.scenePhase) private var scenePhase
     let tab: AppTab
     let sheet: AppSheet?
-    let workoutOpen: Bool
+    let cover: TrailCover?
     /// The tabs shown since launch: a tab's first visit builds its screen, a later one only shows it again.
     @State private var visited: Set<AppTab> = []
 
-    /// A page inside a tab: its name, which the code gives it, and its wait.
-    private static let pageTimer = PageTimer { page, took in
-        Diagnostics.timing(
-            "page shown", area: "navigation", Wait(took, budget: Budget.hang),
-            [
-                "page": .name(page.rawValue),
-                "low_power": .bool(ProcessInfo.processInfo.isLowPowerModeEnabled),
-            ])
-    }
+    /// What a slow report says the lifter was looking at, before any page open inside the tab.
+    private var place: SlowWatch.Place { .init(tab: "\(tab)", over: cover?.rawValue ?? sheet?.trailName) }
+
+    /// Pages inside a tab say when they are drawn and which one is open. One for the whole app: a new
+    /// one each time this runs would draw every screen that reads it again.
+    private static let pageTimer = PageTimer(
+        shown: { page, took in
+            Diagnostics.timing(
+                "page shown", area: "navigation", Wait(took, budget: Budget.hang),
+                ["page": .name(page.rawValue)].merging(PhoneStrain.now) { mine, _ in mine })
+        },
+        opened: { SlowWatch.current.opened($0.rawValue) },
+        closed: { SlowWatch.current.closed($0.rawValue) },
+        // The next turn of the main thread comes once Today's answers are drawn.
+        todayReady: { Task { @MainActor in LaunchWait.current.finish() } })
 
     func body(content: Content) -> some View {
         content
@@ -36,32 +46,49 @@ struct DiagnosticsTrail: ViewModifier {
                 switch scenePhase {
                 case .active:
                     visited.insert(tab)
+                    SlowWatch.current.look(at: place)
                     Diagnostics.note("app opened", area: "app")
-                case .background: Diagnostics.note("app backgrounded", area: "app")
-                default: break
+                case .background:
+                    SlowWatch.current.lookAway()
+                    LaunchWait.current.leave()
+                    Diagnostics.note("app backgrounded", area: "app")
+                default: SlowWatch.current.lookAway()
                 }
             }
+            .onChange(of: place) {
+                if scenePhase == .active { SlowWatch.current.look(at: place) }
+            }
             .onChange(of: tab) {
+                // Today, if it was still on its way, is no longer what the lifter waits for.
+                LaunchWait.current.forget()
                 let watch = Stopwatch()
                 let isFirst = visited.insert(tab).inserted
                 // The next turn of the main thread comes once the tab's first screen is built and drawn.
                 Task {
                     Diagnostics.timing(
                         "tab shown", area: "navigation", watch.wait(budget: Budget.hang),
-                        [
-                            "tab": .name("\(tab)"), "first_visit": .bool(isFirst),
-                            "low_power": .bool(ProcessInfo.processInfo.isLowPowerModeEnabled),
-                        ])
+                        ["tab": .name("\(tab)"), "first_visit": .bool(isFirst)]
+                            .merging(PhoneStrain.now) { mine, _ in mine })
                 }
             }
             .onChange(of: sheet) {
-                if let sheet { Diagnostics.note("sheet shown", area: "navigation", ["sheet": .name(sheet.trailName)]) }
+                guard let sheet else { return }
+                let watch = Stopwatch()
+                Task {
+                    Diagnostics.timing(
+                        "sheet shown", area: "navigation", watch.wait(budget: Budget.hang),
+                        ["sheet": .name(sheet.trailName)].merging(PhoneStrain.now) { mine, _ in mine })
+                }
             }
-            .onChange(of: workoutOpen) {
-                if workoutOpen {
-                    Diagnostics.note("workout opened", area: "workout")
-                } else {
+            .onChange(of: cover == .workout) { _, isOpen in
+                guard isOpen else {
                     Diagnostics.note("workout closed", area: "workout")
+                    return
+                }
+                let watch = Stopwatch()
+                Task {
+                    Diagnostics.timing(
+                        "workout opened", area: "workout", watch.wait(budget: Budget.openWorkout), PhoneStrain.now)
                 }
             }
     }
