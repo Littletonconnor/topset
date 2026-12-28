@@ -77,7 +77,7 @@ public struct SettingsScreen: View {
             // This tab has no buttons in the bar, so a title under it leaves the bar an empty gap.
             .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(for: SettingsPage.self) { page in
-                if let athlete = athletes.first { destination(page, athlete: athlete) }
+                if let athlete = athletes.first { destination(page, athlete: athlete).timed(as: .settings) }
             }
         }
         .onAppear {

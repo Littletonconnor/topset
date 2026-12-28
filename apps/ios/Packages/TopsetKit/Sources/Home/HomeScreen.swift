@@ -30,6 +30,7 @@ public struct HomeScreen: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.openURL) var openURL
+    @Environment(\.pageTimer) var pageTimer
     @Query var running: [Workout]
     @Query var recent: [Workout]
     @Query var stats: [ExerciseStats]
@@ -197,7 +198,7 @@ public struct HomeScreen: View {
                 if phase != .active { commitClearing() }
             }
             .navigationDestination(isPresented: $showsProgress) {
-                progressScreen.toast($toast) { commitClearing() }
+                progressScreen.timed(as: .progress).toast($toast) { commitClearing() }
                     .onDisappear {
                         commitClearing()
                         toast = nil

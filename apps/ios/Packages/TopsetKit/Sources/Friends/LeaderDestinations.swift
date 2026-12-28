@@ -39,11 +39,15 @@ struct LeaderDestinations: ViewModifier {
             .navigationDestination(for: LeaderboardRoute.self) { _ in
                 LeaderboardScreen(sync: sync, starts: starts).timed(as: .leaderboard)
             }
-            .navigationDestination(for: TrophyShelfRoute.self) { TrophyShelfScreen(personID: $0.personID, sync: sync) }
-            .navigationDestination(for: RecordRoute.self) {
-                RecordScreen(recordID: $0.recordID, sync: sync, onRun: starts.run)
+            .navigationDestination(for: TrophyShelfRoute.self) {
+                TrophyShelfScreen(personID: $0.personID, sync: sync).timed(as: .trophies)
             }
-            .navigationDestination(for: LatestBestsRoute.self) { _ in LatestBestsScreen() }
-            .navigationDestination(for: BesideRoute.self) { BesideScreen(friendID: $0.friendID, sync: sync) }
+            .navigationDestination(for: RecordRoute.self) {
+                RecordScreen(recordID: $0.recordID, sync: sync, onRun: starts.run).timed(as: .record)
+            }
+            .navigationDestination(for: LatestBestsRoute.self) { _ in LatestBestsScreen().timed(as: .latestBests) }
+            .navigationDestination(for: BesideRoute.self) {
+                BesideScreen(friendID: $0.friendID, sync: sync).timed(as: .beside)
+            }
     }
 }

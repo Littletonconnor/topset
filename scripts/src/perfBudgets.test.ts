@@ -40,10 +40,22 @@ test("a budget may leave only through the retired list, with a reason", () => {
 });
 
 test("the limits the app warns at match the budgets, and each one has a budget", () => {
-  const budgets = [ios, { ...ios, id: "resume_workout", limit: 150 }, { ...ios, id: "hangs", limit: 250 }];
-  const swift = "static let logSet = 50.0\nstatic let openWorkout = 150.0\nstatic let hang = 250.0";
+  const budgets = [
+    ios,
+    { ...ios, id: "resume_workout", limit: 150 },
+    { ...ios, id: "home_ready", limit: 600 },
+    { ...ios, id: "server_answer", limit: 3000 },
+    { ...ios, id: "hangs", limit: 250 },
+  ];
+  const swift = [
+    "static let logSet = 50.0",
+    "static let openWorkout = 150.0",
+    "static let launch = 600.0",
+    "static let answer = 3000.0",
+    "static let hang = 250.0",
+  ].join("\n");
   expect(checkFieldBudgets(budgets, swift)).toEqual([]);
   expect(checkFieldBudgets(budgets, swift.replace("50.0", "60.0"))[0]?.message).toContain("logSet is 60 but");
   expect(checkFieldBudgets(budgets, `${swift}\nstatic let tab = 8.0`)[0]?.message).toContain("tab has no budget");
-  expect(checkFieldBudgets(budgets, "")).toHaveLength(3);
+  expect(checkFieldBudgets(budgets, "")).toHaveLength(5);
 });

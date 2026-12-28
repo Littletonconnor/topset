@@ -8,6 +8,10 @@ public enum Budget {
     public static let logSet = 50.0
     /// Start a workout, or open the one still running.
     public static let openWorkout = 150.0
+    /// Open the app: from its first line of code to Today with its answers on it.
+    public static let launch = 600.0
+    /// What only the server can answer while the lifter looks at a loader: signing in, or a friend's link.
+    public static let answer = 3000.0
     /// Anything else: the length at which a wait is felt as a hang.
     public static let hang = 250.0
 }

@@ -1,6 +1,6 @@
 # RFC 0015: Crash reporting and logging
 
-Status: Accepted (12 Dec 2026). Extended to the API and to log guardrails (parts 7 and 8), 12 Dec 2026. Logging standard, request event and phone timings (parts 3, 4, 6 and 7), 23 Dec 2026.
+Status: Accepted (12 Dec 2026). Extended to the API and to log guardrails (parts 7 and 8), 12 Dec 2026. Logging standard, request event and phone timings (parts 3, 4, 6 and 7), 23 Dec 2026. Slow moments on every screen (parts 3 and 6), 28 Dec 2026.
 
 ## Summary
 
@@ -93,9 +93,10 @@ A failure the code can carry on from, such as a read that falls back to an empty
 
 Performance tracing is on for every session: the SDK times each tap and the database reads behind it [[11]](#sources). Its screen and file tracing stay off: they patch every view controller and file read while the app launches, and a month of SwiftUI screens sent no app start or screen trace. The app times its own launch steps instead (part 7). Network spans stay off, for the reason in part 5.
 
-Three more things measure speed on lifters' own phones:
+Four more things measure speed on lifters' own phones:
 
-- `Diagnostics.timing` times what a lifter waits for: starting, resuming and finishing a workout, logging a set, opening a tab. Each is a note with `ms`, and one over its budget ([RFC 0008](0008-instant.md)) also raises a warning issue, once per launch.
+- `Diagnostics.timing` times what a lifter waits for: starting, resuming and finishing a workout, logging a set, opening the app, a tab, a page or a sheet, and the server's answer where a loader waits for it. Each is a note with `ms`, and one over its budget ([RFC 0008](0008-instant.md)) also says `slow` and raises a warning issue, once per launch. `tags[slow,boolean]:true` in the logs is every slow moment, whatever it was.
+- `SlowWatch` times every turn of the main thread while the app is in use, so a screen nobody thought to time is covered too. One of 250 ms or more is a "screen froze" note, and a warning issue for that screen unless a timed wait or the SDK's hang report (from one second, with the stack) already told of it. When the lifter leaves a screen, one "screen left" log says how it ran: `stutters` (turns of 50 ms or more), `longest_ms` and `late_ms_per_second`, the main thread's part of Apple's hitch ratio. The screen is a name from the code, and `low_power` and `hot` say when iOS itself was slowing the phone.
 - Every request to the API is a note naming the endpoint in the contract, never the address, with its `ms`, `status` or `network_code`, and the `request_ref` the server logs too (part 7).
 - Apple's MetricKit hands the app a daily summary of launch time, hangs, scrolling hitches, memory, CPU, disk and network use, and why the app was closed. The SDK forwards those figures and Apple's reports of heavy CPU use, disk writes and slow launches.
 
@@ -162,7 +163,7 @@ Arriving is not enough; the logs also have to answer. A review of them starts fr
 3. **Does a success that wasn't one say so?** A 200 that carries a refusal, a sync that skipped records, a list left empty by a failed read.
 4. **Can the phone and the server be joined?** Take one failed sync and find its request on the server.
 5. **Is it one event or several?** Lines that always appear together are fields of one.
-6. **Is it timed?** Every action with a budget in [RFC 0008](0008-instant.md) sends how long it took, and a breach raises an issue.
+6. **Is it timed?** Every action with a budget in [RFC 0008](0008-instant.md) sends how long it took, and a breach raises an issue. Then rank what was slow: `tags[slow,boolean]:true` over two weeks by message and screen, "screen left" by `late_ms_per_second`, and the server's `request` lines by route, each by build and by phone model.
 7. **Is a normal failure still recorded?** No network or a declined permission is not an issue, but it is a step in the trail.
 8. **Could a field name the person behind the account id?** Read real events, not only the code, and check combinations: a rare value beside an exact time can single someone out.
 9. **Would someone act on it?** An issue nobody would fix is noise: fix its cause, lower it to a log or drop it.

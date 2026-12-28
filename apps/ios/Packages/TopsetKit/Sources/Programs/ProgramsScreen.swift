@@ -73,9 +73,11 @@ public struct ProgramsScreen: View {
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
                 .navigationTitle("Train")
-                .navigationDestination(for: Program.self) { programScreen($0) }
-                .navigationDestination(for: OpenedWeek.self) { programScreen($0.program, startWeek: $0.week) }
-                .navigationDestination(for: ProgramsPath.self) { destination($0) }
+                .navigationDestination(for: Program.self) { programScreen($0).timed(as: .plan) }
+                .navigationDestination(for: OpenedWeek.self) {
+                    programScreen($0.program, startWeek: $0.week).timed(as: .plan)
+                }
+                .navigationDestination(for: ProgramsPath.self) { destination($0).timed(as: .trainPage) }
                 .toolbar { newProgramMenu }
                 .toast($toast)
                 .sheet(item: $newProgram, onDismiss: openConnectIfAsked) { start in

@@ -197,9 +197,19 @@
       "limit": 600,
       "unit": "ms",
       "platform": "ios",
-      "measuredBy": "process start to the tabs with Home (PerfProbe), median of five",
+      "measuredBy": "process start to the tabs with Home (PerfProbe), median of five; Sentry in the field, from the app's first line to Today with its answers",
       "reason": "Starting proposal; tune once there is a real build.",
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
+    },
+    {
+      "id": "server_answer",
+      "path": "Sign in, or open a friend's link: the server's answer",
+      "limit": 3000,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "in the field: Sentry, where a longer wait is raised as slow; the test holds the limit it is raised at",
+      "reason": "Only the server can answer and a loader says so. Up to three requests in turn, each allowed the 1 s the server is held to.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/Diagnostics+SlowTests.swift"
     },
     {
       "id": "block_check_in",
@@ -357,7 +367,7 @@
       "limit": 250,
       "unit": "ms, none at or over",
       "platform": "ios",
-      "measuredBy": "the longest main-thread run-loop turn opening the workout (PerfProbe); MetricKit and Sentry in the field, where finishing a workout and showing a tab are raised at this length",
+      "measuredBy": "the longest main-thread run-loop turn opening the workout (PerfProbe); MetricKit and Sentry in the field, where a freeze on any screen, a tab, a page or a sheet is raised at this length",
       "reason": "Where Apple's tools start reporting hangs.",
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },

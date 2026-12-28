@@ -187,7 +187,7 @@ struct AppTabs: View {
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }
         .onChange(of: watch?.finishes) { putWorkoutAway() }
         .onDisappear { liveSession.end() }
-        .diagnosticsTrail(tab: selection, sheet: sheet, workoutOpen: workout != nil)
+        .diagnosticsTrail(tab: selection, sheet: sheet, cover: cover)
     }
 
     private var addFriendsLink: AddFriendsLink {

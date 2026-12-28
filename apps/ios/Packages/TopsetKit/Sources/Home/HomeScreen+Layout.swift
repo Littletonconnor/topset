@@ -62,6 +62,7 @@ extension HomeScreen {
         if !built {
             Diagnostics.note(
                 "today shown", area: "home", ["ms": .double(opened.total), "workouts": .int(recent.count)])
+            pageTimer?.todayReady()
         }
         built = true
     }

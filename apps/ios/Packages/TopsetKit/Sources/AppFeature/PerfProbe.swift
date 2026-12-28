@@ -16,7 +16,13 @@ enum PerfProbe {
         private static var file: URL?
         private static var marks: [String: Double] = [:]
         private static let frames = FrameWatch()
-        private static let mainThread = MainThreadWatch()
+        /// Turns of 2 ms or more, stamped with the wall clock so a test can pick its own.
+        private static var busy: [[Double]] = []
+        private static let mainThread = MainThreadWatch { milliseconds in
+            guard milliseconds >= 2 else { return }
+            busy.append([Date().timeIntervalSince1970, milliseconds])
+            if busy.count > 2000 { busy.removeFirst(busy.count - 2000) }
+        }
     #endif
 
     /// Starts watching frames when a test asked for it.
@@ -54,7 +60,7 @@ enum PerfProbe {
             let marks = marks
             let late = frames.late
             let frame = frames.frameMilliseconds
-            let busy = mainThread.busy
+            let busy = busy
             Task.detached(priority: .utility) {
                 let report: [String: Any] = [
                     "marks": marks, "late_frames": late, "frame_ms": frame, "main_thread_busy": busy,

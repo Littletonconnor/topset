@@ -97,6 +97,7 @@ public struct AppScene: Scene {
                 "activity_ms": .double(activityMs), "catalog_ms": .double(catalogMs), "sounds_ms": .double(soundsMs),
                 "custom_exercises_ms": .double(watch.lap()), "total_ms": .double(watch.total),
             ])
+        LaunchWait.current.appBuilt()
     }
 
     /// The three sounds render off the main thread, and rest notifications

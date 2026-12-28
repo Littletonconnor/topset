@@ -1,15 +1,34 @@
 import SwiftUI
 
-/// A page opened inside a tab whose wait is measured: the ones that read a lot to draw.
+/// A page opened inside a tab: its wait is measured, and a freeze on it is reported by this name.
 public enum TimedPage: String, Sendable {
     case friend, leaderboard, challenge, lift, cardio
+    // Friends.
+    case friends, friendWorkout, friendWorkouts, friendLifts, friendLift, trail, together
+    case automaticChallenges, automaticChallenge, pastChallenges, trophies, record, latestBests, beside
+    // Today and History.
+    case progress, calendar, importedNames, recap, firstMonth
+    // Train and You.
+    case plan, trainPage, settings
 }
 
-/// Who hears how long a page took to open. The app sets it once, over its tabs.
+/// Who hears how long a page took to open, and which one is open. The app sets it once, over its tabs.
 public struct PageTimer {
-    let shown: (TimedPage, Duration) -> Void
+    let shown: @MainActor (TimedPage, Duration) -> Void
+    let opened: @MainActor (TimedPage) -> Void
+    let closed: @MainActor (TimedPage) -> Void
+    /// Today has its answers for the first time since the app opened.
+    public let todayReady: @MainActor () -> Void
 
-    public init(shown: @escaping (TimedPage, Duration) -> Void) { self.shown = shown }
+    public init(
+        shown: @escaping @MainActor (TimedPage, Duration) -> Void, opened: @escaping @MainActor (TimedPage) -> Void,
+        closed: @escaping @MainActor (TimedPage) -> Void, todayReady: @escaping @MainActor () -> Void
+    ) {
+        self.shown = shown
+        self.opened = opened
+        self.closed = closed
+        self.todayReady = todayReady
+    }
 }
 
 extension EnvironmentValues {
@@ -30,11 +49,14 @@ private struct PageTiming: ViewModifier {
     @Environment(\.pageTimer) private var timer
 
     func body(content: Content) -> some View {
-        content.onAppear {
-            guard !isShown else { return }
-            isShown = true
-            // The next turn of the main thread comes once the page's first screen is built and drawn.
-            Task { timer?.shown(page, .now - began) }
-        }
+        content
+            .onAppear {
+                timer?.opened(page)
+                guard !isShown else { return }
+                isShown = true
+                // The next turn of the main thread comes once the page's first screen is built and drawn.
+                Task { timer?.shown(page, .now - began) }
+            }
+            .onDisappear { timer?.closed(page) }
     }
 }

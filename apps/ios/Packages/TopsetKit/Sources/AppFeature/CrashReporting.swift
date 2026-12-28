@@ -84,6 +84,7 @@ enum CrashReporting {
         var attributes: [String: Any] = ["area": issue.area, "kind": issue.kind]
         if let code = issue.code { attributes["code"] = code }
         if let detail = issue.detail { attributes["path"] = detail }
+        if let ms = issue.ms { attributes["ms"] = ms }
         return attributes
     }
 
@@ -103,7 +104,10 @@ enum CrashReporting {
         event.message = SentryMessage(formatted: "\(issue.kind)\(code) in \(issue.area)")
         event.tags = ["area": issue.area, "kind": issue.kind]
         event.fingerprint = [issue.area, issue.kind, issue.code.map { String($0) } ?? "-"]
-        if let detail = issue.detail { event.extra = ["path": detail] }
+        var extra: [String: Any] = [:]
+        if let detail = issue.detail { extra["path"] = detail }
+        if let ms = issue.ms { extra["ms"] = ms }
+        if !extra.isEmpty { event.extra = extra }
         return event
     }
 

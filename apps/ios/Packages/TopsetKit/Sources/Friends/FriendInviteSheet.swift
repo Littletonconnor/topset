@@ -146,9 +146,17 @@ public struct FriendInviteSheet: View {
         .accessibilityElement(children: .combine)
     }
 
+}
+
+extension FriendInviteSheet {
     private func look() async {
         lookup = nil
-        lookup = await sync.friendInvite(code: code)
+        let watch = Stopwatch()
+        let answer = await sync.friendInvite(code: code)
+        lookup = answer
+        // With no signal the sheet says so, and no code can make that faster.
+        if case .offline = answer { return }
+        Diagnostics.timing("friend link opened", area: "friends", watch.wait(budget: Budget.answer))
     }
 
     private func add() async {
