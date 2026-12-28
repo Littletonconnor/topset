@@ -47,6 +47,11 @@
 #                                  move phones, type a weight ten times too
 #                                  heavy and run out of space, the same way
 #                                  (LifterChecksTests); into build/lifters
+#   scripts/xcode.sh night         a few days each of lifters at the edges: a
+#                                  first-timer, a max day in kilograms and a
+#                                  program built by hand, the same way
+#                                  (NightLiftersTests, night.yml); into
+#                                  build/night
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -249,7 +254,7 @@ ui_tests() {
     -destination "$build_destination" -derivedDataPath "$derived_data" \
     "${settings[@]}" || return 65
   echo "ios: app and UI tests built, ${SECONDS}s in"
-  if [[ "$name" == month || "$name" == lifters ]]; then
+  if [[ "$name" == month || "$name" == lifters || "$name" == night ]]; then
     # Their server is plain HTTP on this Mac, which iOS refuses by default.
     plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true,"NSAllowsArbitraryLoads":true}' \
       "$derived_data/Build/Products/Debug-iphonesimulator/Topset.app/Info.plist"
@@ -930,6 +935,9 @@ PY
   lifters)
     live_tests LifterChecksTests lifters "Every check passed."
     ;;
+  night)
+    live_tests NightLiftersTests night "Every lifter got through."
+    ;;
   flows)
     # Seven shards, so CI can run them side by side: FlowTourTests' tests
     # split by how many screens each opens.
@@ -1005,7 +1013,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|night|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac
