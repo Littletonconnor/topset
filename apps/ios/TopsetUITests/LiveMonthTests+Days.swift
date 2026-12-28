@@ -81,6 +81,27 @@ extension LiveMonthTests {
             guard !optional else { return phone.log("nothing waiting: \(title)") }
             return phone.problem("“\(title)” isn’t waiting on Today", keeping: "missing-\(TourCamera.slug(title))")
         }
+        open(phone, row, title)
+    }
+
+    /// Answers a question waiting on Today, whose buttons sit under its words. The words aren't a button.
+    @MainActor func answerWaiting(_ phone: MonthPhone, _ question: String, with answer: String) {
+        defer { phone.scrollUp() }
+        for _ in 0..<6 {
+            let nodes = phone.look().nodes
+            if let words = nodes.last(where: { $0.label.contains(question) }),
+                let button = nodes.first(where: {
+                    $0.kind == .button && $0.label == answer && $0.point.y > words.point.y
+                })
+            {
+                return open(phone, phone.uncovered(button), question)
+            }
+            phone.scrollDown()
+        }
+        phone.problem("“\(question)” isn’t waiting on Today", keeping: "missing-\(TourCamera.slug(question))")
+    }
+
+    @MainActor private func open(_ phone: MonthPhone, _ row: MonthScreen.Node, _ title: String) {
         phone.press(row)
         phone.keepPage("waiting-\(TourCamera.slug(title))", screens: 3, back: false)
         for name in ["Bring it back", "Close", "Done", "Back"] where phone.look().button(name) != nil {

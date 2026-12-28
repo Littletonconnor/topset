@@ -108,7 +108,7 @@ final class LiveMonthTests: XCTestCase {
             train(phone)
         }
         phone.day(27, at: 10, launching: false) {
-            openWaiting(phone, "feeling better")
+            answerWaiting(phone, "feeling better", with: "Yes")
             openWaiting(phone, "How week", optional: true)
             lookAround(phone)
         }
