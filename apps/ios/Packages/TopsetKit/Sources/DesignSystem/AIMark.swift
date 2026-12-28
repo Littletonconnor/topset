@@ -3,25 +3,30 @@ import SwiftUI
 /// An AI app's tile: its initials on a colour close to its own, never its
 /// logo (the brands' rules need approval before their marks appear). Claude
 /// is C on coral, ChatGPT GPT on black, Gemini G on its blue-to-rose
-/// gradient, Grok Build GB on white; any other app a dot on grey. The tile
+/// gradient, Grok GK on white; any other app a dot on grey. The tile
 /// is the same in both themes, with a hairline where it would sink into the
 /// background.
 public struct AIMark: View {
     /// Raw values match the stored client names, so `Brand(rawValue:)` takes
-    /// a connection's client directly. Grok Build is stored as `cursor`.
+    /// a connection's client directly. Grok is stored as `cursor`.
     public enum Brand: String, CaseIterable, Sendable {
         case claude
         case chatgpt
         case gemini
-        case grokBuild = "cursor"
+        case grok = "cursor"
         case other
+
+        /// xAI's apps sign their work as Grok or Grok Build, not `cursor`.
+        init(client: String) {
+            self = ["grok", "grok build"].contains(client) ? .grok : Self(rawValue: client) ?? .other
+        }
 
         var letters: String {
             switch self {
             case .claude: "C"
             case .chatgpt: "GPT"
             case .gemini: "G"
-            case .grokBuild: "GB"
+            case .grok: "GK"
             case .other: "•"
             }
         }
@@ -36,7 +41,7 @@ public struct AIMark: View {
         }
 
         var ink: Color {
-            self == .grokBuild ? .black : .white
+            self == .grok ? .black : .white
         }
 
         var tile: AnyShapeStyle {
@@ -54,7 +59,7 @@ public struct AIMark: View {
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     ))
-            case .grokBuild: AnyShapeStyle(Color.white)
+            case .grok: AnyShapeStyle(Color.white)
             case .other: AnyShapeStyle(Self.color(0x2C2C2E))
             }
         }
@@ -64,7 +69,7 @@ public struct AIMark: View {
         var edge: Color {
             switch self {
             case .chatgpt: .white.opacity(0.24)
-            case .grokBuild: .black.opacity(0.2)
+            case .grok: .black.opacity(0.2)
             case .claude, .gemini, .other: .clear
             }
         }
@@ -82,9 +87,10 @@ public struct AIMark: View {
     private var size: CGFloat { base * min(textScale, 1.6) }
 
     /// `client` is the stored client name ("claude", "chatgpt", "gemini",
-    /// "cursor"); anything else gets the grey dot tile.
+    /// "cursor") or an author's name in lower case; anything else gets the
+    /// grey dot tile.
     public init(client: String, size: CGFloat = 40) {
-        brand = Brand(rawValue: client) ?? .other
+        brand = Brand(client: client)
         base = size
     }
 

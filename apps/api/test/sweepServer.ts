@@ -1,6 +1,5 @@
 // The server the sweeps call: the whole app over real HTTP, a lifter three weeks in, and that lifter's AI.
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { Client, StreamableHTTPClientTransport } from "@modelcontextprotocol/client";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { sql } from "drizzle-orm";
 import { expect } from "vitest";
@@ -62,7 +61,7 @@ export async function openSweep(athlete: { readonly id: AthleteID; readonly name
   if (session === undefined) {
     throw new Error("week3 seeds sessions");
   }
-  const mcp = new Client({ name: "sweep", version: "1" });
+  const mcp = new Client({ name: "sweep", version: "1" }, { versionNegotiation: { mode: "auto" } });
   const callTool = async (name: string, args: Readonly<Record<string, unknown>>) => {
     const result = await mcp.callTool({ name, arguments: args });
     expect(result.isError === true ? result.content : null, `Sweep setup: ${name}`).toBeNull();

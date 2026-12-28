@@ -3,7 +3,7 @@
 // matches the tool's outputSchema, and the same JSON as text for clients that
 // read only content. Failures come back as isError results the model can act on,
 // as text only: clients check any structuredContent against the outputSchema.
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import type { CallToolResult } from "@modelcontextprotocol/server";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import type { ToolContract } from "@topset/schema/mcp/toolContract.ts";
 import type { z } from "zod";
