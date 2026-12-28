@@ -244,6 +244,12 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/Health/.*"
     message: "Use await store.maySave(_:). HealthKit's own call holds the screen until another process answers, which can take minutes."
     severity: error
+  # LiveActivityLine is generic, so its own calls read Activity<Attributes> and pass.
+  live_activity_off_main:
+    name: "Live Activity asked on the main thread"
+    regex: "\\bActivity(<\\w+Attributes>)?\\.(activities|request)\\b"
+    message: "Go through LiveActivityLine, off the main thread. ActivityKit holds the screen until another process answers."
+    severity: error
   more_menu:
     name: "More menu outside MoreMenu"
     regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(systemImage|systemName): \"ellipsis(\\.circle)?\""

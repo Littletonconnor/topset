@@ -13,8 +13,12 @@ import type { Caller, Deps } from "./caller.ts";
 import { loadFriendSessions } from "./history.ts";
 import type { FriendSession } from "./history.ts";
 
-/** Lifters kept at once, the longest unread dropped first: about 2 MB each. */
-const KEPT_LIFTERS = 60;
+/**
+ * Sets kept at once, the lifters longest unread dropped first. A set takes about 160 bytes, so this is about 120 MB:
+ * some 450 lifters who train every other day. Counted in sets, not lifters, because a busy lifter's six months are
+ * many times a new one's, and a limit in lifters small enough for the busy left groups of friends pushing each other out.
+ */
+const KEPT_SETS = 750_000;
 
 /** The days read, both included. */
 interface Window {
@@ -26,6 +30,8 @@ interface Window {
 interface Kept {
   readonly stamp: string;
   readonly loading: Promise<readonly FriendSession[]>;
+  /** How many sets it holds, once they are here. */
+  sets: number;
 }
 
 /** By database, so each test's own never meets another's; a transaction's reads are dropped with it. */
@@ -35,6 +41,21 @@ function keptIn(db: Database): Map<AthleteID, Kept> {
   const found = keptBy.get(db) ?? new Map<AthleteID, Kept>();
   keptBy.set(db, found);
   return found;
+}
+
+const setsIn = (workouts: readonly FriendSession[]): number =>
+  workouts.reduce((sum, workout) => sum + workout.exercises.reduce((all, entry) => all + entry.sets.length, 0), 0);
+
+/** Drops the lifters longest unread until what is left fits in `most` sets. */
+export function dropOldest(kept: Map<AthleteID, Pick<Kept, "sets">>, most = KEPT_SETS): void {
+  let total = [...kept.values()].reduce((sum, entry) => sum + entry.sets, 0);
+  for (const [id, { sets }] of kept) {
+    if (total <= most) {
+      return;
+    }
+    kept.delete(id);
+    total -= sets;
+  }
 }
 
 /** A value that differs whenever one of a lifter's workouts in the window was added, changed or deleted. */
@@ -71,7 +92,7 @@ function load(
   });
   for (const id of read.ids) {
     const loading = reading.then((byLifter) => byLifter.get(id) ?? []);
-    const entry = { stamp: read.stamps.get(id) ?? "", loading };
+    const entry: Kept = { stamp: read.stamps.get(id) ?? "", loading, sets: 0 };
     kept.set(id, entry);
     // A failed read is asked again next time; whoever waits for this one hears of the failure itself.
     loading.catch(() => {
@@ -108,8 +129,15 @@ export async function keptSessions(
     kept.set(id, entry);
     return [{ id, loading: entry.loading }];
   });
-  for (const id of [...kept.keys()].slice(0, Math.max(0, kept.size - KEPT_LIFTERS))) {
-    kept.delete(id);
+  const read = await Promise.all(wanted.map(async ({ id, loading }) => [id, await loading] as const));
+  if (changed.length > 0) {
+    for (const [id, workouts] of read) {
+      const entry = kept.get(id);
+      if (entry !== undefined && changed.includes(id)) {
+        entry.sets = setsIn(workouts);
+      }
+    }
+    dropOldest(kept);
   }
-  return new Map(await Promise.all(wanted.map(async ({ id, loading }) => [id, await loading] as const)));
+  return new Map(read);
 }

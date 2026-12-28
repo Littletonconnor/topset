@@ -181,12 +181,12 @@ public enum Diagnostics {
         send(Note(area: "\(area)", message: "\(message)", attributes: attributes, isStep: isStep))
     }
 
-    /// Remembers that a timed wait just ran past its budget.
+    /// Remembers that something slow was just reported.
     static func markSlow() {
         state.withLock { $0.lastSlow = .now }
     }
 
-    /// Whether a timed wait has run past its budget since `moment`.
+    /// Whether something slow has been reported since `moment`.
     static func wasSlow(since moment: ContinuousClock.Instant) -> Bool {
         state.withLock { $0.lastSlow.map { $0 >= moment } ?? false }
     }

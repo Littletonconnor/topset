@@ -52,14 +52,15 @@ struct CrashReportingTests {
         #expect(CrashReporting.withoutPlace(User(userId: "ath_1")).geo?.region == "not kept")
     }
 
-    @Test("taps are traced, screens and files are not, and a one-second hang is reported")
+    @Test("taps are traced, screens and files are not, and hangs are timed as the build's environment says")
     func runtime() throws {
-        let options = try #require(CrashReporting.options(dsn: dsn))
+        let options = try #require(CrashReporting.options(dsn: dsn, environment: "testflight"))
         #expect(options.tracesSampleRate?.doubleValue == 1)
         #expect(options.enableAutoPerformanceTracing)
         #expect(!options.enableUIViewControllerTracing)
         #expect(!options.enableFileIOTracing)
-        #expect(options.appHangTimeoutInterval == 1)
+        #expect(options.appHangTimeoutInterval == 0.25)
+        #expect(CrashReporting.options(dsn: dsn, environment: "production")?.appHangTimeoutInterval == 1)
     }
 
     @Test("a runtime issue becomes one Sentry issue per kind and area, titled by both")

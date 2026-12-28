@@ -111,10 +111,6 @@ enum CrashReporting {
         return event
     }
 
-    /// Taps must answer within a frame, so a main thread blocked for a
-    /// second is already a bug worth a report; the SDK's default waits two.
-    nonisolated static let hangSeconds: TimeInterval = 1
-
     /// The user a report names, with its place taken. Sentry looks up the city of whoever sends a report from the
     /// address it came from, even with addresses left out, unless the report already says where that is.
     nonisolated static func withoutPlace(_ user: User) -> User {
@@ -152,13 +148,14 @@ enum CrashReporting {
         // On by default; named here because they are why reporting exists.
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
+        let hangSeconds = hangSeconds(in: environment)
         options.appHangTimeoutInterval = hangSeconds
         options.enableWatchdogTerminationTracking = true
         // The SDK calls this off the main thread.
         options.beforeSend = { @Sendable event in
             // Before the lifter signs in, the SDK has put only its random number for this install here.
             event.user = CrashReporting.withoutPlace(event.user ?? User())
-            return CrashReporting.isSent(event) ? event : nil
+            return CrashReporting.isSent(event, hangSeconds: hangSeconds) ? event : nil
         }
         addSystemReports(to: options)
         return options

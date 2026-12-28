@@ -105,6 +105,7 @@ export const insightEvents = topset
       primaryKey({ columns: [table.athleteId, table.id] }),
       foreignKey({ columns: [table.athleteId, table.insightId], foreignColumns: [insights.athleteId, insights.id] }),
       index().on(table.athleteId, table.connectionId, table.createdAt),
+      index().on(table.athleteId, table.insightId),
     ],
   )
   .enableRLS();
