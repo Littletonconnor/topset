@@ -4,6 +4,7 @@
 // mistake; row-level security with no policies must still hide every row.
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { TABLES } from "../scripts/probeTables.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { createTestDatabase } from "./database.ts";
@@ -48,6 +49,10 @@ describe("the topset schema", () => {
     expect(rows.filter((row) => !row.rls)).toEqual([]);
     expect(rows).toHaveLength(47);
     expect(await sql`select policyname from pg_policies where schemaname = 'topset'`).toHaveLength(0);
+  });
+
+  it("is tried whole by the production probe, from outside", async () => {
+    expect([...TABLES]).toEqual(await tables());
   });
 
   it.each(ROLES)("returns no rows to %s, even with every grant", async (role) => {

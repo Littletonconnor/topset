@@ -8,6 +8,7 @@ import { z } from "zod";
 import { silentLogger } from "../log.ts";
 import type { Logger } from "../log.ts";
 import { addToEvent } from "../requestEvent.ts";
+import { hasPassword } from "./reviewEmail.ts";
 
 /** What the API reads from a verified token. */
 export interface TokenClaims {
@@ -42,6 +43,8 @@ const Claims = z.object({
   role: z.literal("authenticated"),
   client_id: z.string().min(1).optional(),
   email: z.string().optional(),
+  /** How the user signed in: "otp" for an emailed code, "oauth" for Apple, "password". */
+  amr: z.array(z.object({ method: z.string() })).optional(),
 });
 
 const REFETCH_AFTER_MS = 60_000;
@@ -110,6 +113,18 @@ function keyCache(source: KeySource, now: () => number, logger: Logger) {
   return { keyFor, fetchKeys };
 }
 
+/** Why a token signs in no one, or null. */
+function refusalOf({ iss, exp, amr = [], email }: z.infer<typeof Claims>, issuer: string, now: number) {
+  if (iss !== issuer) {
+    return "wrong_issuer";
+  }
+  if (exp <= now) {
+    return "expired";
+  }
+  // Supabase lets a password be set on any account, by someone who may not own the address; Topset never asks for one.
+  return amr.some(({ method }) => method === "password") && !hasPassword(email) ? "password" : null;
+}
+
 /** The parts of a well-formed, unexpired token from this issuer, before its signature is checked. */
 function decode(token: string, issuer: string, now: number) {
   const [head, body, signature, extra] = token.split(".");
@@ -119,11 +134,12 @@ function decode(token: string, issuer: string, now: number) {
     addToEvent({ sign_in_refusal: "malformed" });
     return null;
   }
-  const { iss, exp, sub, client_id: clientId, email } = claims.data;
-  if (iss !== issuer || exp <= now) {
-    addToEvent({ sign_in_refusal: iss === issuer ? "expired" : "wrong_issuer" });
+  const refusal = refusalOf(claims.data, issuer, now);
+  if (refusal !== null) {
+    addToEvent({ sign_in_refusal: refusal });
     return null;
   }
+  const { sub, client_id: clientId, email } = claims.data;
   return {
     kid: header.data.kid,
     signature: Buffer.from(signature, "base64url"),

@@ -19,8 +19,10 @@ import { latestRoutes } from "./latest.ts";
 import { metricRoutes } from "./metrics.ts";
 import { keptRoutes } from "./kept.ts";
 import { oauthRoutes } from "./oauth.ts";
+import { lifterOnlyButMcp } from "./lifterOnly.ts";
 import { knowOwnExercises } from "./ownExercises.ts";
 import { pageImageRoutes } from "./pageImages.ts";
+import { pageSecurity } from "./pageSecurity.ts";
 import { privacyRoutes } from "./privacyPage.ts";
 import { programLinkRoutes } from "./programLinkPage.ts";
 import { supportRoutes } from "./supportPage.ts";
@@ -35,6 +37,7 @@ import { sessionChangeRoutes } from "./sessionChanges.ts";
 import { sharedLinkRoutes } from "./sharedLinks.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
+import { UPLOAD_BYTES_PER_DAY, uploadLimit } from "./uploadLimit.ts";
 import { workoutLinkRoutes } from "./workoutLinkPage.ts";
 
 /** Whether the server and its database are up, for Railway's checks. */
@@ -50,11 +53,24 @@ function healthCheck({ deps, logger }: Pick<HttpOptions, "deps" | "logger">) {
   };
 }
 
+/** What anyone can open without signing in: the pages, their pictures, the links lifters send and where an AI signs in. */
+function publicPages(app: Hono<HttpEnv>, options: HttpOptions): void {
+  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", programLinkRoutes(options));
+  app.route("/", workoutLinkRoutes(options)).route("/", pageImageRoutes(options));
+  app.route("/", privacyRoutes()).route("/", termsRoutes());
+  app.route("/", supportRoutes());
+  app.route("/", aiGuideRoutes());
+  app.route("/", directoryChallengeRoutes(options.openaiChallenge));
+  if (options.oauth !== undefined) {
+    app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
+  }
+}
+
 export function createHttpApp(options: HttpOptions) {
   const { deps, logger } = options;
   const app = new Hono<HttpEnv>();
 
-  app.use(requestLog(logger));
+  app.use(requestLog(logger), pageSecurity);
 
   app.onError((err, c) => {
     if (isMissingProfile(err)) {
@@ -73,22 +89,15 @@ export function createHttpApp(options: HttpOptions) {
 
   app.get("/healthz", healthCheck(options));
 
-  app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", programLinkRoutes(options));
-  app.route("/", workoutLinkRoutes(options)).route("/", pageImageRoutes(options));
-  app.route("/", privacyRoutes()).route("/", termsRoutes());
-  app.route("/", supportRoutes());
-  app.route("/", aiGuideRoutes());
-  app.route("/", directoryChallengeRoutes(options.openaiChallenge));
-
-  if (options.oauth !== undefined) {
-    app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
-  }
-
+  publicPages(app, options);
   const signedIn = signIn({ ...options, limiter });
   app.use("/v1", signedIn);
   app.use("/v1/*", signedIn);
-  knowOwnExercises(app, options);
+  app.use("/v1/*", uploadLimit(UPLOAD_BYTES_PER_DAY, deps.now, logger));
+  // Everything under /v1 is the app's own. An AI has MCP, at /v1 itself, where its scopes and limits hold.
+  app.use("/v1/*", lifterOnlyButMcp);
   app.all("/v1", async (c) => options.mcp(c.req.raw, c.get("caller")));
+  knowOwnExercises(app, options);
   app.route("/v1/me", meRoutes(options));
   app.route("/v1/settings", settingsRoutes(options));
   app.route("/v1/gyms", gymRoutes(options));
