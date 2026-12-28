@@ -6,6 +6,7 @@ import type { Database, Transaction } from "../db/client.ts";
 import { programs, programVersions } from "../db/programs.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { metaOf } from "./rows.ts";
+import { storedDays } from "./storedDays.ts";
 
 type ProgramRow = typeof programs.$inferSelect;
 type VersionRow = typeof programVersions.$inferSelect;
@@ -47,7 +48,7 @@ export function toVersion(row: VersionRow): ProgramVersion {
     reason: row.reason,
     proposal_id: row.proposalId,
     edited_by_user: row.editedByUser,
-    days: row.days,
+    days: storedDays(row.days),
   };
 }
 
@@ -115,5 +116,7 @@ export async function versionsById(
       and(eq(programs.athleteId, programVersions.athleteId), eq(programs.id, programVersions.programId)),
     )
     .where(and(eq(programVersions.athleteId, caller.athleteId), inArray(programVersions.id, [...new Set(ids)])));
-  return new Map(rows.map((row) => [row.id, { programName: row.name, number: row.number, days: row.days }]));
+  return new Map(
+    rows.map((row) => [row.id, { programName: row.name, number: row.number, days: storedDays(row.days) }]),
+  );
 }

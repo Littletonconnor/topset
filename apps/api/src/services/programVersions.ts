@@ -11,6 +11,7 @@ import type { Caller } from "./caller.ts";
 import type { Write } from "./writes.ts";
 import { newId } from "./ids.ts";
 import type { PlanState } from "./programApply.ts";
+import { toVersion } from "./programs.ts";
 
 export interface NewVersion {
   /** The id the phone already gave this version; made here when absent. */
@@ -59,10 +60,10 @@ export async function writeVersion({ tx, caller, now }: Write, version: NewVersi
 }
 
 /** One of the caller's versions by id. */
-export async function loadVersion(tx: Transaction, caller: Caller, id: VersionID) {
+export async function loadVersion(tx: Transaction, caller: Caller, id: VersionID): Promise<ProgramVersion | null> {
   const [row] = await tx
     .select()
     .from(programVersions)
     .where(and(eq(programVersions.athleteId, caller.athleteId), eq(programVersions.id, id)));
-  return row ?? null;
+  return row === undefined ? null : toVersion(row);
 }
