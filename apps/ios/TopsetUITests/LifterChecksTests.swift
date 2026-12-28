@@ -22,15 +22,18 @@ final class LifterChecksTests: XCTestCase {
         phone.check("A second phone", as: "jordan") { secondPhone(phone) }
         phone.check("Practice, start to end", as: "jordan") { practice(phone) }
         phone.check("The cardio sheet", as: "jordan") { cardio(phone) }
+        phone.check("Today, end to end", as: "jordan") { today(phone) }
         phone.check("Signed out by itself", as: "jordan") { signedOutFromOutside(phone) }
         phone.check("The wrong account", as: "jordan") { wrongAccount(phone) }
         phone.check("An old workout from an AI", as: "jordan") { oldWorkout(phone) }
         phone.check("Sign out and back in", as: "jordan") { signOutAndIn(phone) }
         phone.check("One digit too many", as: "jordan") { tooHeavy(phone) }
+        phone.check("Back in a workout after a minute", as: "riley") { backAfterAMinute(phone) }
         phone.check("No space left", as: "riley") { phoneFull(phone) }
         phone.check("One digit too many, left to the end", as: "riley") { tooHeavyAtTheEnd(phone) }
         phone.check("A friend’s link", as: "riley") { friendsLink(phone) }
         phone.check("The last program", as: "alex") { lastProgram(phone) }
+        phone.check("Past challenges", as: "alex") { pastChallenges(phone) }
         if !phone.problems.isEmpty { XCTFail(phone.problems.joined(separator: "\n")) }
     }
 
