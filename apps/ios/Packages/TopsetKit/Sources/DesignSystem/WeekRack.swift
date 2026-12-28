@@ -50,7 +50,7 @@ public struct WeekRack<Face: View>: View {
     private func name(_ name: String, isLarge: Bool) -> some View {
         Text(verbatim: name)
             .font(isLarge ? .topsetLabel : .topsetMicro)
-            .foregroundStyle(TrailLight.day.ink)
+            .onSky(.day)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .maxLines(1)
             .minimumScaleFactor(0.7)
@@ -62,7 +62,7 @@ public struct WeekRack<Face: View>: View {
         Text(verbatim: "\(weeks)")
             .font(.topsetTitle3)
             .monospacedDigit()
-            .foregroundStyle(TrailLight.day.ink)
+            .onSky(.day)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .frame(width: 36, height: 30)
             .background(.white.opacity(0.88), in: .capsule)

@@ -35,7 +35,7 @@ struct LetterRows: View {
         let isTaken = index < taken
         return Text(verbatim: Self.word[index])
             .font(.topsetHeadline)
-            .foregroundStyle(isTaken ? Color.white : Palette.ink3)
+            .foregroundStyle(isTaken ? Color.white : Palette.ink2)
             .frame(width: tile, height: tile)
             .background(isTaken ? Palette.plateRed : Palette.fillControl, in: .rect(cornerRadius: Radius.sm))
     }

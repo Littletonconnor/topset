@@ -15,6 +15,19 @@ struct PaletteTests {
         #expect(contrast(Palette.ink2, on: Palette.surface1, style) >= 4.5)
     }
 
+    @Test("status colours are readable as words on bg and surface-1", arguments: styles)
+    func statusText(style: UIUserInterfaceStyle) {
+        for ink in [Palette.statusUp, Palette.attention, Palette.alert, Palette.record, Palette.paused] {
+            #expect(contrast(ink, on: Palette.bg, style) >= 4.5)
+            #expect(contrast(ink, on: Palette.surface1, style) >= 4.5)
+        }
+    }
+
+    @Test("a name is readable on every plate", arguments: PlateColor.allCases)
+    func plates(color: PlateColor) {
+        #expect(contrast(color.ink, on: color.fill, .light) >= 4.5)
+    }
+
     @Test("accent-text is readable on bg", arguments: styles)
     func accentText(style: UIUserInterfaceStyle) {
         #expect(contrast(Palette.accentText, on: Palette.bg, style) >= 4.5)
@@ -68,9 +81,7 @@ private func rgba(_ color: Color, _ style: UIUserInterfaceStyle, high: Bool = fa
 }
 
 /// WCAG 2 contrast ratio, compositing a translucent foreground over the background.
-private func contrast(_ foreground: Color, on background: Color, _ style: UIUserInterfaceStyle, high: Bool = false)
-    -> Double
-{
+func contrast(_ foreground: Color, on background: Color, _ style: UIUserInterfaceStyle, high: Bool = false) -> Double {
     ratio(rgba(foreground, style, high: high), on: rgba(background, style, high: high))
 }
 

@@ -37,7 +37,7 @@ struct StrengthPage: View {
                 ZStack(alignment: .topLeading) {
                     picture
                     header
-                        .trailInk(light)
+                        .onSky(light)
                         .padding(.horizontal, Space.s5)
                         .padding(.top, top + Space.s2)
                         .onGeometryChange(for: CGFloat.self) {

@@ -104,7 +104,7 @@ public struct TrophyShelf: View {
         Text(verbatim: "×\(count)")
             .font(.topsetFootnote.weight(.bold))
             .monospacedDigit()
-            .foregroundStyle(TrailLight.day.ink)
+            .onSky(.day)
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .padding(.horizontal, Space.s2)
             .frame(minWidth: 28, minHeight: 28)

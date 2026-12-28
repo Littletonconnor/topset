@@ -49,7 +49,7 @@ struct RaceInviteCard: View {
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .trailInk(light)
+        .onSky(light)
         .frame(maxWidth: .infinity)
         .padding([.horizontal, .top], Space.s4)
         .padding(.bottom, Self.picture)

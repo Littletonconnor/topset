@@ -53,7 +53,7 @@ public struct SceneChoice: View {
                         Text(verbatim: detail).font(.topsetFootnote)
                     }
                     .fixedSize(horizontal: false, vertical: true)
-                    .foregroundStyle(light.ink)
+                    .onSky(light)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: 180, alignment: .leading)
                     .padding(.horizontal, Space.s4)

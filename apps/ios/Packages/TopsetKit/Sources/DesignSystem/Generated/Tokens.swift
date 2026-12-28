@@ -74,7 +74,7 @@ public enum Palette {
     /// The second friend's plates and ring, lettered in `onPlateLight`.
     public static let plateYellow = dynamic(dark: (0xF2B300, 1), light: (0xF2B300, 1))
     /// The third friend's plates and ring.
-    public static let plateGreen = dynamic(dark: (0x14894A, 1), light: (0x14894A, 1))
+    public static let plateGreen = dynamic(dark: (0x128345, 1), light: (0x128345, 1))
     /// The fourth friend's plates and ring, lettered in `onPlateLight`.
     public static let plateWhite = dynamic(dark: (0xECECEF, 1), light: (0xECECEF, 1))
     /// The fifth friend's plates and ring.
@@ -82,7 +82,7 @@ public enum Palette {
     /// The sixth friend's plates and ring.
     public static let platePurple = dynamic(dark: (0x7A3FD0, 1), light: (0x7A3FD0, 1))
     /// The seventh friend's plates and ring, before the colours come round again.
-    public static let plateTeal = dynamic(dark: (0x0F8C96, 1), light: (0x0F8C96, 1))
+    public static let plateTeal = dynamic(dark: (0x0D7F88, 1), light: (0x0D7F88, 1))
     /// A name on a dark plate.
     public static let onPlate = dynamic(dark: (0xFFFFFF, 1), light: (0xFFFFFF, 1))
     /// A name on a yellow or white plate.
@@ -95,12 +95,12 @@ public enum Palette {
     public static let dataBody = dynamic(dark: (0xBF5AF2, 1), light: (0xAF52DE, 1))
     /// A widget verdict that is good news: up, on track, met. Always with a symbol and words.
     public static let statusUp = dynamic(
-        dark: (0x30D158, 1), light: (0x248A3D, 1),
+        dark: (0x30D158, 1), light: (0x1F7D36, 1),
         highContrast: (dark: (0x4BE578, 1), light: (0x14602A, 1)))
     /// A widget verdict or AI finding that needs a look: short, behind, drifting. Always with a
     /// symbol and words; Topset has no red verdicts.
     public static let attention = dynamic(
-        dark: (0xFF9F0A, 1), light: (0xC45500, 1),
+        dark: (0xFF9F0A, 1), light: (0xB34C00, 1),
         highContrast: (dark: (0xFFB340, 1), light: (0x8F3D00, 1)))
     /// A record or goal reached: the star mark, and for 24 hours the widget's gold background.
     /// Light passes 4.5:1 as text on `bg` and `surface1`.
@@ -114,7 +114,7 @@ public enum Palette {
         highContrast: (dark: (0xFFE04D, 1), light: (0x8A6400, 1)))
     /// Pause on a live run or walk, as Apple's Workout app: the system yellow, as a tinted fill
     /// under its own ink.
-    public static let paused = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))
+    public static let paused = dynamic(dark: (0xFFD60A, 1), light: (0x8A6400, 1))
     /// The gold event background: one flat colour, no gradient.
     public static let recordFill = dynamic(dark: (0xFFE680, 1), light: (0xFFE680, 1))
     /// Ink on the gold event background.

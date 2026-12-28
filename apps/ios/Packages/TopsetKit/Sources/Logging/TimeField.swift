@@ -28,7 +28,7 @@ struct TimeField: View {
             .overlay(alignment: .trailing) {
                 Text(verbatim: digits.isEmpty ? "0:00" : TimeDigits.text(digits))
                     .monospacedDigit()
-                    .foregroundStyle(digits.isEmpty ? Palette.ink3 : Palette.ink)
+                    .foregroundStyle(digits.isEmpty ? Palette.ink2 : Palette.ink)
                     .padding(.trailing, 2)
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)

@@ -16,7 +16,7 @@ extension TrailLight {
     var haze: Color {
         switch self {
         case .day: Self.color(0xDDEFE6)
-        case .dusk: Self.color(0xF58C6E)
+        case .dusk: Self.color(0xC24F45)
         case .night: Self.color(0x3A65B2)
         }
     }

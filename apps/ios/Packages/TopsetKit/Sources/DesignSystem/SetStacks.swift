@@ -39,12 +39,13 @@ public struct SetStacks: View {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     StackPainter(
-                        shape: shape, done: workouts.map(\.sets), easy: [], isAhead: false, ahead: ahead, light: light
+                        shape: shape, done: workouts.map(\.sets), easy: [], isAhead: false, ahead: ahead,
+                        hasLabels: true, light: light
                     )
                     .paint(in: context)
                 }
                 ForEach(Array(workouts.enumerated()), id: \.offset) { index, workout in
-                    Text(verbatim: count(workout)).font(.topsetHeadline).monospacedDigit().foregroundStyle(light.ink)
+                    Text(verbatim: count(workout)).font(.topsetHeadline).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)
                     Text(verbatim: workout.label).font(.topsetFootnote.weight(.semibold)).foregroundStyle(.white)
                         .position(x: shape.across(index + 1), y: proxy.size.height - 23)

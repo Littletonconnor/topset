@@ -42,7 +42,7 @@ struct DeckScreen: View {
                 Text(verbatim: DeckText.count(run.index, of: cards.count)).font(.topsetFootnote)
                 Text(verbatim: DeckText.order(card)).font(.topsetLargeTitle)
             }
-            .trailInk(light)
+            .onSky(light)
             .multilineTextAlignment(.center)
             .padding(.horizontal, Space.s4)
             .accessibilityElement(children: .combine)

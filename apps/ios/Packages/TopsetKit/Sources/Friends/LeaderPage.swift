@@ -34,6 +34,7 @@ struct LeaderPage<Sky: View, Rest: View>: View {
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(spacing: Space.s4) { sky() }
+                        .onSky(light)
                         .frame(maxWidth: .infinity)
                         .padding(.top, top + Space.s2)
                         .background { picture }
@@ -106,7 +107,7 @@ struct RankHeadline: View {
             Text(verbatim: title).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
             Text(verbatim: line).font(.topsetCallout)
         }
-        .foregroundStyle(light.ink)
+        .onSky(light)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Space.s4)
@@ -123,13 +124,15 @@ struct LeaderHeadline: View {
 
     /// The room under it for someone lifting, their plate clear of the words.
     static let overLifter: CGFloat = 232
+    /// The room under it for the plate of an empty land, which its words stay above.
+    static let overLand: CGFloat = 112
 
     var body: some View {
         VStack(spacing: 2) {
             Text(verbatim: measure).font(.topsetCallout.weight(.medium))
             Text(verbatim: title).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
         }
-        .foregroundStyle(light.ink)
+        .onSky(light)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Space.s4)

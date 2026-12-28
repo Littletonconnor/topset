@@ -60,7 +60,7 @@ public struct TrailValley<Face: View>: View {
                     Text(verbatim: note)
                         .font(.topsetFootnote.weight(.semibold))
                         .inFixedShape()
-                        .foregroundStyle(.white)
+                        .onGround(light)
                         .frame(width: size.width, alignment: .leading)
                         .offset(x: spot.x + 30 * trail.scale(trail.depth(mark)) + 6)
                         .position(x: size.width / 2, y: spot.y)

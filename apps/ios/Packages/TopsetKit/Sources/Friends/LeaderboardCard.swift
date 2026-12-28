@@ -125,7 +125,7 @@ private struct LeaderCardWords: View {
             Text(verbatim: standing)
                 .font(.topsetCallout)
         }
-        .foregroundStyle(light.ink)
+        .onSky(light)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

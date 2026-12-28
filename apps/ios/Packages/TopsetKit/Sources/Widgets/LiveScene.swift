@@ -17,7 +17,7 @@ struct LiveScene<Words: View, Action: View>: View {
     var body: some View {
         let light = isAlwaysOn ? TrailLight.night : TrailLight(at: .now)
         words
-            .foregroundStyle(light.ink)
+            .onSky(light)
             // The lifter stands past here.
             .frame(maxWidth: 180, alignment: .leading)
             .padding(.leading, 18)
@@ -29,7 +29,7 @@ struct LiveScene<Words: View, Action: View>: View {
                 LiftScene(exerciseID, light: light, across: 0.67, share: 0.76, leading: .openSky)
                     .overlay { if light != .day { SkyShade(from: .leading) } }
             }
-            .environment(\.colorScheme, light == .day ? .light : .dark)
+            .environment(\.colorScheme, light.scheme)
     }
 }
 
@@ -42,7 +42,7 @@ struct IslandScene<Words: View, Action: View>: View {
 
     var body: some View {
         HStack(spacing: Space.s2) {
-            VStack(alignment: .leading, spacing: 0) { words }.foregroundStyle(TrailLight.night.ink)
+            VStack(alignment: .leading, spacing: 0) { words }.onSky(.night)
             Spacer(minLength: 0)
             action
         }

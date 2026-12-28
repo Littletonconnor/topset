@@ -21,7 +21,7 @@ struct AutomaticListScreen: View {
     var body: some View {
         let light = TrailLight(at: .now)
         LeaderPage(title: String(localized: "Automatic challenges"), light: light, backdrop: .track(lanes)) {
-            Text("Automatic challenges").font(.topsetTitle1).foregroundStyle(light.ink)
+            Text("Automatic challenges").font(.topsetTitle1)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Space.s4)

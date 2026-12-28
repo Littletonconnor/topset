@@ -67,7 +67,7 @@ struct LeaderboardScreen: View {
                 RankHeadline(
                     title: LeaderText.recordsTitle, line: LeaderText.recordsLine(leaders.records), light: light
                 )
-                .padding(.bottom, isOpen ? LeaderHeadline.overLifter : Space.s6)
+                .padding(.bottom, isOpen ? LeaderHeadline.overLifter : LeaderHeadline.overLand)
             } rest: {
                 LeaderRecords(records: leaders.records, light: light)
             }

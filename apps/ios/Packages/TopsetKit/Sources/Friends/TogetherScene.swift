@@ -28,7 +28,7 @@ struct TogetherScene: View {
             .clearStatusBar(on: light)
             .ignoresSafeArea()
             words
-                .foregroundStyle(light.ink)
+                .onSky(light)
                 .padding(.bottom, Space.s2)
                 .onGeometryChange(for: CGFloat.self) {
                     $0.frame(in: .global).maxY

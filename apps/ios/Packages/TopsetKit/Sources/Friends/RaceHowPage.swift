@@ -89,7 +89,7 @@ struct RaceHowPage: View {
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
-        .trailInk(light)
+        .onSky(light)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, Space.s5)
         // Clear of the back button.

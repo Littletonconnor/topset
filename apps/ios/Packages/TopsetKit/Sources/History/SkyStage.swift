@@ -17,7 +17,7 @@ struct SkyStage<Words: View, Chart: View, Ground: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             words
-                .foregroundStyle(light.ink)
+                .onSky(light)
                 .padding(.horizontal, Space.s5)
                 .padding(.top, place.top + Space.s1)
             chart

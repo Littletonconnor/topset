@@ -136,11 +136,6 @@ private struct TrailPainter {
     }
 }
 
-extension View {
-    /// Words over the trail, in the ink its sky needs.
-    public func trailInk(_ light: TrailLight) -> some View { foregroundStyle(light.ink) }
-}
-
 #Preview {
     VStack(spacing: Space.s4) {
         ForEach(TrailLight.allCases, id: \.self) { light in

@@ -18,6 +18,8 @@ struct StackPainter {
     var added: [Int: Int] = [:]
     /// Plates taken off the top of a stack, by stack: only their outline is left.
     var gone: [Int: Int] = [:]
+    /// A word or a figure stands over each stack, so the sky and its plate are the ones words read on.
+    var hasLabels = false
     let light: TrailLight
 
     private var size: CGSize { shape.size }
@@ -63,8 +65,8 @@ struct StackPainter {
     }
 
     func paint(in context: GraphicsContext) {
-        let painter = LandPainter(size: size, light: light, sun: sun)
-        painter.sky(in: context)
+        let painter = LandPainter(size: size, light: light, sun: sun, plate: hasLabels ? light.wordPlate : nil)
+        painter.sky(bands: hasLabels ? light.wordSky : nil, in: context)
         painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: shape.ground + 4), in: context)
         painter.haze(foot: shape.ground, height: size.height * 0.3, opacity: 0.5, in: context)
         let line = { (x: CGFloat) in shape.ground + 1.5 * sin(x / max(size.width, 1) * 6) }

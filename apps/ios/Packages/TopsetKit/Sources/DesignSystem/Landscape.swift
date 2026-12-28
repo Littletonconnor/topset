@@ -101,7 +101,7 @@ public struct Landscape: View {
                 size: size, light: light, sun: plate ?? stage?.plate(in: size) ?? layout?.sun ?? low)
             let floor = stage.map { size.height - $0.foot } ?? layout?.floor ?? size.height * 0.86
             let edge = { (x: CGFloat) in floor + 1.5 * sin(x / max(size.width, 1) * 6) }
-            painter.sky(hasWords: layout?.hasWordsBeside == true, in: context)
+            painter.sky(in: context)
             let hills = hills
             painter.mountains(.init(peaks: hills.far, inks: light.far, foot: floor + 4), in: context)
             painter.haze(foot: floor, height: size.height * 0.26, opacity: 0.45, in: context)

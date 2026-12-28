@@ -70,7 +70,7 @@ struct CardioSkyScene: View {
                 if let top = bar.top, !typeSize.isAccessibilitySize {
                     Text(verbatim: top)
                         .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
-                        .foregroundStyle(light.ink)
+                        .onSky(light)
                         .inFixedShape()
                         .fixedSize()
                         .padding(.bottom, height + 2)

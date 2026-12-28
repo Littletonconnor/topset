@@ -39,7 +39,7 @@ public struct KeptSun: View {
                     Text("By morning")
                         .font(.topsetFootnote.weight(.semibold))
                         .inFixedShape()
-                        .foregroundStyle(light.ink)
+                        .onSky(light)
                         .position(spot)
                 }
             }

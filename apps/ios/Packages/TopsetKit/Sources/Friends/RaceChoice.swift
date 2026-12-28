@@ -53,7 +53,7 @@ struct RaceChoice: View {
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .trailInk(light)
+            .onSky(light)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding([.horizontal, .top], Space.s4)
             // The tallest words on the shelf set the height of every tile.

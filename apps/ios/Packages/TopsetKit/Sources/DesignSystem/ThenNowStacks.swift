@@ -53,12 +53,12 @@ public struct ThenNowStacks: View {
                 Canvas { context, _ in
                     StackPainter(
                         shape: shape, done: counts, easy: [], isAhead: false,
-                        added: [2: max(0, plates.now - plates.then)], light: light
+                        added: [2: max(0, plates.now - plates.then)], hasLabels: true, light: light
                     )
                     .paint(in: context)
                 }
                 ForEach(Array([then, now].enumerated()), id: \.offset) { index, stack in
-                    Text(verbatim: stack.text).font(.topsetTitle3).monospacedDigit().foregroundStyle(light.ink)
+                    Text(verbatim: stack.text).font(.topsetTitle3).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)
                     Text(verbatim: stack.day).font(.topsetFootnote.weight(.semibold)).foregroundStyle(.white)
                         .position(x: shape.across(index + 1), y: proxy.size.height - 23)

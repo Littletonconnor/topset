@@ -42,7 +42,7 @@ struct SetLineView: View {
         var text = Text(verbatim: "")
         for (index, group) in line.groups.enumerated() {
             if index > 0 {
-                text = Self.join(text, Text(verbatim: SetLine.separator(group)).foregroundStyle(Palette.ink3))
+                text = Self.join(text, Text(verbatim: SetLine.separator(group)).foregroundStyle(Palette.ink2))
             }
             text = Self.join(text, Self.text(group))
         }

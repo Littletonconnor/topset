@@ -66,10 +66,10 @@ private struct RecordTile: View {
             Spacer(minLength: 78)
             HStack(spacing: Space.s2) {
                 LeaderFace(person: board.holder.person, size: 34).overlay { Circle().stroke(.white, lineWidth: 2) }
-                Text(verbatim: board.holder.person.name).font(.topsetHeadline).foregroundStyle(.white).maxLines(1)
+                Text(verbatim: board.holder.person.name).font(.topsetHeadline).maxLines(1).onGround(light)
             }
         }
-        .foregroundStyle(light.ink)
+        .onSky(light)
         .padding(Space.s3)
         .frame(maxWidth: .infinity, minHeight: 176, alignment: .topLeading)
         .background { picture }

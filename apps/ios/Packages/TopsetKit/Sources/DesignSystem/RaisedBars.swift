@@ -79,7 +79,7 @@ public struct RaisedBars<Face: View>: View {
             Text(verbatim: percent == 0 ? String(localized: "Start") : "+\(percent)%")
                 .font(.topsetFootnote.weight(.semibold))
                 .inFixedShape()
-                .foregroundStyle(light.ink)
+                .onGround(light)
                 .frame(width: 60, alignment: .trailing)
                 .position(x: shape.room.size.width - 14 - 30, y: shape.height(Double(percent)))
         }
