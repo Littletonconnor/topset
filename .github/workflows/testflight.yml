@@ -238,16 +238,18 @@ jobs:
   # Asks for the upload again when GitHub had no Mac for it. ios-retry.yml does
   # this for uploads a person started, but GitHub tells no workflow about the end
   # of a run that testflight-auto.yml started, so those have to ask for themselves.
-  # A dropped upload can count as failed here, though its job reads cancelled, so both get in; the step checks which.
+  # What a dropped upload counts as here is not written down anywhere: neither "failure" nor "cancelled" let
+  # builds 678 and 679 in. So every ending but success gets in, and the step reads GitHub's own note on the job.
   again:
     needs: [gate, upload]
     if: >-
-      !cancelled() && (needs.upload.result == 'failure' || needs.upload.result == 'cancelled') &&
+      always() && needs.gate.outputs.go == 'true' && needs.upload.result != 'success' &&
       github.event_name == 'workflow_dispatch' && github.actor == 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: write
+      checks: read
     steps:
       - name: Ask for the upload again
         env:
@@ -260,11 +262,13 @@ jobs:
           TRIES: ${{ inputs.tries || '0' }}
         run: |
           set -euo pipefail
-          # A dropped upload never ran a step. One that ran out of time did.
-          dropped=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
-            --jq '[.jobs[] | select(.name == "upload" and .conclusion == "cancelled" and (.steps | length) == 0)] | length')
-          if [[ "$dropped" == "0" ]]; then
-            echo "The upload had a Mac, so the result stands."
+          # A dropped upload never ran a step and says so in a note. One that somebody cancelled has no such note.
+          job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs?per_page=100" \
+            --jq 'first(.jobs[] | select(.name == "upload" and (.steps | length) == 0)) | .id')
+          note=""
+          [[ -z "$job" ]] || note=$(gh api "repos/$REPO/check-runs/$job/annotations" --jq '.[].message')
+          if [[ "$note" != *"not acquired by Runner"* ]]; then
+            echo "The upload had a Mac or was cancelled, so the result stands."
             exit 0
           fi
           # Each wait is 15 minutes, so ten tries ride out a few hours without Macs.
