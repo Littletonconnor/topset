@@ -58,10 +58,14 @@ struct GymTests {
         #expect(gym.ownEquipment == ["Tractor pull rig"])
     }
 
-    @Test("the dumbbell range never runs backwards")
+    @Test("the dumbbell range never runs backwards or below a pound")
     func range() {
         let gym = Gym(name: "Home", kind: .home, isDefault: true)
         gym.dumbbellMinLb = 60
         #expect(gym.input.dumbbells.maxLb == 60)
+        gym.dumbbellMinLb = -5
+        gym.dumbbellMaxLb = 0
+        #expect(gym.input.dumbbells.minLb == 1)
+        #expect(gym.input.dumbbells.maxLb == 1)
     }
 }

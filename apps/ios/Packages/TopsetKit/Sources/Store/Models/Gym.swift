@@ -112,10 +112,12 @@ extension Gym {
 
     /// What the load math needs.
     public var input: GymInput {
-        GymInput(
+        // A number half typed can read 0 or less until the field is left.
+        let lightest = max(1, dumbbellMinLb)
+        return GymInput(
             barLb: barLb,
             platesLb: platesLb,
-            dumbbells: .init(minLb: dumbbellMinLb, maxLb: max(dumbbellMinLb, dumbbellMaxLb), stepLb: dumbbellStepLb),
+            dumbbells: .init(minLb: lightest, maxLb: max(lightest, dumbbellMaxLb), stepLb: dumbbellStepLb),
             machineStepLb: machineStepLb
         )
     }
