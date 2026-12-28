@@ -24,6 +24,8 @@ public actor SyncEngine {
     var pulledRecentAt: Date?
     /// When friends' pages, clubs, runs together and last month's awards were last read.
     var pulledFriendDetailsAt: Date?
+    /// What the last read left on the phone; nil asks for everything whole.
+    var heldParts: HeldParts?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
     /// Workouts this pass sent, which it needn't read back.
@@ -43,36 +45,31 @@ public actor SyncEngine {
             .map(\.element)
         var sent = 0
         sentWorkouts = []
-        for entry in due where entry.notBefore <= now {
-            let key = entry.key
-            let revision = entry.revision
-            do {
-                try await send(entry, using: api, athleteID: athleteID, now: now)
-                acknowledge(key: key, revision: revision)
-                sent += 1
-            } catch APIError.unauthorized {
+        for batch in Self.batches(of: due.filter { $0.notBefore <= now }) {
+            let tries = batch.map { (entry: $0, key: $0.key, revision: $0.revision) }
+            let failures = await send(batch, using: api, athleteID: athleteID, now: now)
+            let accepted = tries.filter { failures[$0.key] == nil }
+            acknowledge(Dictionary(accepted.map { ($0.key, $0.revision) }, uniquingKeysWith: { first, _ in first }))
+            sent += accepted.count
+            if failures.values.contains(where: { $0 as? APIError == .unauthorized }) {
                 save()
                 return .needsSignIn
-            } catch  where Outbox.isCancellation(error) || Task.isCancelled {
-                // The pass was stopped, not refused: the change waits, due as before, with no penalty.
-                Self.log.info("Sync pass stopped: \(String(describing: error), privacy: .public)")
+            }
+            if let stop = failures.values.first(where: { Outbox.isCancellation($0) || Task.isCancelled }) {
+                // The pass was stopped, not refused: the changes wait, due as before, with no penalty.
+                Self.log.info("Sync pass stopped: \(String(describing: stop), privacy: .public)")
                 break
-            } catch {
-                entry.attempts += 1
-                let failure = Outbox.failure(for: error)
-                entry.lastError = failure.rawValue
-                // A refusal won't change by resending; look again tomorrow in case the server does.
-                let wait = failure == .refused ? 86_400 : Outbox.backoff(attempts: entry.attempts)
-                entry.notBefore = now.addingTimeInterval(wait)
-                Self.log.error(
-                    "Sync of \(entry.key, privacy: .public) failed: \(String(describing: error), privacy: .public)")
-                Diagnostics.report(error, area: "sync.\(entry.kind)")
+            }
+            for (entry, key, _) in tries {
+                if let error = failures[key] { postpone(entry, after: error, now: now) }
             }
         }
         guard !Task.isCancelled else {
             save()
             return .sent(count: sent, remaining: waitingCount())
         }
+        // What a change did on the server may touch any part.
+        if sent > 0 { heldParts = nil }
         guard await readServer(using: api, now: now) else {
             save()
             return .needsSignIn
@@ -81,7 +78,7 @@ public actor SyncEngine {
         return .sent(count: sent, remaining: waitingCount())
     }
 
-    private func send(_ entry: OutboxEntry, using api: TopsetAPI, athleteID: AthleteID, now: Date) async throws {
+    func send(_ entry: OutboxEntry, using api: TopsetAPI, athleteID: AthleteID, now: Date) async throws {
         switch entry.kind {
         case .putSession:
             try await sendWorkout(entry.recordID, using: api, athleteID: athleteID, now: now)
@@ -120,8 +117,7 @@ public actor SyncEngine {
     /// Copies the server's drafts to the phone: new ones arrive, and ones the
     /// AI withdrew or that expired close. A draft the lifter decided on this
     /// phone keeps that decision until the server has heard it.
-    func pullProposals(using api: TopsetAPI) async throws {
-        let drafts = try await api.proposals(status: nil)
+    func take(_ drafts: ProposalList) {
         Diagnostics.reportUnreadable(drafts.unreadable, area: "sync.proposals")
         let records = drafts.proposals
         let local = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<Proposal>()) } ?? []
@@ -142,27 +138,6 @@ public actor SyncEngine {
             }
             guard existing.decidedAt == nil || record.status != .pending else { continue }
             existing.update(from: record)
-        }
-    }
-
-    /// Removes an entry the server has accepted, unless a newer change landed
-    /// on it while the request was out: then it stays, due now, so the newer
-    /// change is sent too. Reads through a fresh context, because this actor's
-    /// own context still holds the entry as it was before the request.
-    private func acknowledge(key: String, revision: Int) {
-        let fresh = ModelContext(modelContainer)
-        var descriptor = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.key == key })
-        descriptor.fetchLimit = 1
-        guard let current = Diagnostics.attempt({ try fresh.fetch(descriptor) })?.first, current.revision == revision
-        else {
-            return
-        }
-        fresh.delete(current)
-        do {
-            try fresh.save()
-        } catch {
-            Self.log.error("Could not clear a sent change: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "sync.acknowledge")
         }
     }
 

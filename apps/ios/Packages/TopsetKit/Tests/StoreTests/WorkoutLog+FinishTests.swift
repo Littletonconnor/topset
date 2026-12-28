@@ -53,6 +53,23 @@ struct WorkoutLogFinishTests {
         #expect(next.sets.allSatisfy { $0.loadLb == 185 && $0.reps == 12 })
     }
 
+    @Test("a new lift done twice in one workout has one set of figures, from both")
+    func sameLiftTwice() throws {
+        let workout = log.start()
+        let bench = try #require(Catalog.exercise("barbell-bench-press"))
+        for loadLb in [135.0, 185] {
+            for set in log.add(bench, to: workout, for: athlete).orderedSets {
+                log.update(set, loadLb: loadLb, reps: 8)
+                log.log(set, via: .row, restSeconds: 0)
+            }
+        }
+        let result = try #require(log.finish(workout))
+        #expect(result.nextTimes.count == 2)
+        let stats = try container.mainContext.fetch(FetchDescriptor<ExerciseStats>())
+        #expect(stats.count == 1)
+        #expect(stats.first?.lastSets.allSatisfy { $0.loadLb == 185 } == true)
+    }
+
     @Test("a lift with no set logged is counted as skipped")
     func skipped() throws {
         let workout = log.start()

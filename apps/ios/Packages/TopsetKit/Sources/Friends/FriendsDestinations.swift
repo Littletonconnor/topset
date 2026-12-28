@@ -49,7 +49,9 @@ struct FriendPageDestinations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .navigationDestination(for: FriendPageRoute.self) { FriendPageScreen(friendID: $0.friendID, sync: sync) }
+            .navigationDestination(for: FriendPageRoute.self) {
+                FriendPageScreen(friendID: $0.friendID, sync: sync).timed(as: .friend)
+            }
             .navigationDestination(for: FriendWorkoutRoute.self) { FriendWorkoutScreen(workout: $0.workout) }
             .navigationDestination(for: FriendWorkoutsRoute.self) { FriendWorkoutsScreen(friendID: $0.friendID) }
             .navigationDestination(for: FriendLiftsRoute.self) { FriendLiftsScreen(friendID: $0.friendID) }
@@ -75,7 +77,9 @@ struct FriendsDestinations: ViewModifier {
             .modifier(LeaderDestinations(sync: sync, starts: .init(workout: onStartWorkout, run: onTrackRun)))
             .navigationDestination(for: RaceRoute.self) { route in
                 RaceScreen(
-                    raceID: route.raceID, sync: sync, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout)
+                    raceID: route.raceID, sync: sync, onTrackRun: onTrackRun, onStartWorkout: onStartWorkout
+                )
+                .timed(as: .challenge)
             }
             .navigationDestination(for: OlderChallengeRoute.self) { route in
                 OlderChallengeScreen(challengeID: route.challengeID, sync: sync)

@@ -47,7 +47,10 @@ extension SyncEngine {
     /// Connect your AI moves on), and one revoked elsewhere closes. The switches
     /// stay as the lifter set them while a change of theirs is still unsent.
     public func pullConnections(using api: TopsetAPI, now: Date = .now) async throws {
-        let records = try await api.connections()
+        take(try await api.connections(), now: now)
+    }
+
+    func take(_ records: [AIConnectionRecord], now: Date) {
         let local = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<AIConnection>()) } ?? []
         let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
         let unsent = Set(

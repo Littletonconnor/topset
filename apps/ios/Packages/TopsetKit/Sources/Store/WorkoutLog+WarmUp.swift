@@ -46,7 +46,7 @@ extension WorkoutLog {
     /// standard gym in their unit. Reads the profile, so screens read it when
     /// the workout opens, never on a tap.
     public var gym: GymInput {
-        Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        lifter?.defaultGym?.input ?? WeightUnit.current.standardGym
     }
 
     /// A lift Topset isn't sure of yet: its working sets move its load. Reads

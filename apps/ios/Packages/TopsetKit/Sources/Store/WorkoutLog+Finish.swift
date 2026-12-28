@@ -10,7 +10,11 @@ extension WorkoutLog {
     /// discarded instead, and returns nil, so it never counts as a day trained.
     @discardableResult
     public func finish(_ workout: Workout, at date: Date = .now) -> WorkoutResult? {
-        let watch = Stopwatch()
+        var watch = Stopwatch()
+        // Everything is read before the first row is deleted.
+        let reading = readingOnce()
+        let earlier = reading.readAhead(finishing: workout)
+        let readMs = watch.lap()
         let skipped = workout.exercises.count { !$0.sets.contains(where: \.isLogged) }
         for exercise in workout.exercises {
             for set in exercise.sets where !set.isLogged { context.delete(set) }
@@ -27,13 +31,10 @@ extension WorkoutLog {
         workout.restEndsAt = nil
         var bests: [WorkoutResult.Best] = []
         var nextTimes: [WorkoutResult.NextTime] = []
-        let athlete = Profile(context: context).current()
-        let loading = LoadingSettings(
-            athlete: athlete, nearFailure: nearFailureSessions(), offset: ratingOffset(before: workout.startedAt))
-        // The lifts' first guesses come from the same few lifts, each read once.
-        let reading = readingOnce()
+        let loading = reading.loadingSettings(before: workout.startedAt)
         for exercise in done {
-            let outcome = reading.progress(exercise, in: workout, loading: loading)
+            let outcome = reading.progress(
+                exercise, in: workout, loading: loading, earlier: earlier[exercise.exerciseID])
             if let best = outcome.best {
                 bests.append(
                     .init(
@@ -43,7 +44,9 @@ extension WorkoutLog {
             nextTimes.append(outcome.next)
         }
         let figures = WorkoutQuery.figures(of: workout)
+        let writeMs = watch.lap()
         commit(workout, at: date)
+        let saveMs = watch.lap()
         hearMaxDay(workout, at: date)
         nextTimes = percentNextTimes(nextTimes, after: workout, at: date)
         followStillRunning(from: nil)
@@ -52,6 +55,7 @@ extension WorkoutLog {
             [
                 "exercises": .int(done.count), "bests": .int(bests.count),
                 "minutes": .int(Int(date.timeIntervalSince(workout.startedAt) / 60)),
+                "read_ms": .double(readMs), "write_ms": .double(writeMs), "save_ms": .double(saveMs),
             ])
         return WorkoutResult(
             workoutID: workout.id,
@@ -94,6 +98,28 @@ extension WorkoutLog {
     /// Sessions of a lift the progression rule reads: enough for a third
     /// stall (three runs of 3, each against the 6 sessions before it).
     static let progressionHistory = 15
+
+    /// Reads what finishing a workout asks for, and returns each logged
+    /// lift's sessions before it, as many as the progression rule reads.
+    private func readAhead(finishing workout: Workout) -> [String: [WorkoutExercise]] {
+        let lifts = Set(workout.exercises.filter { $0.sets.contains(where: \.isLogged) }.map(\.exerciseID))
+        guard !lifts.isEmpty else { return [:] }
+        var earlier: [String: [WorkoutExercise]] = [:]
+        for id in lifts {
+            let sessions = ExerciseStatsQuery.exposures(
+                of: id, before: workout.startedAt, in: context, limit: Self.progressionHistory)
+            earlier[id] = sessions
+            firstReads?.keep(sessions.prefix(ExerciseStatsQuery.recentSessions).map(\.exposure), of: id)
+        }
+        readAhead(of: lifts, calibrating: { _, _ in true }, before: workout.startedAt)
+        _ = ratingOffset(before: workout.startedAt)
+        return earlier
+    }
+
+    private func loadingSettings(before date: Date) -> LoadingSettings {
+        let nearFailure = firstReads?.nearFailure { nearFailureSessions() } ?? nearFailureSessions()
+        return LoadingSettings(athlete: lifter, nearFailure: nearFailure, offset: ratingOffset(before: date))
+    }
 
     /// Runs the progression rule for one exercise and updates its stats.
     /// Pass `earlier` when its sessions before this workout are already read.
@@ -169,10 +195,11 @@ extension WorkoutLog {
 
     /// The lift's stats row, made on its first workout.
     private func statsRow(for exercise: WorkoutExercise, in workout: Workout) -> ExerciseStats {
-        if let stats = ExerciseStatsQuery.stats(for: exercise.exerciseID, in: context) { return stats }
+        if let stats = self.stats(of: exercise.exerciseID) { return stats }
         let created = ExerciseStats(
             exerciseID: exercise.exerciseID, name: exercise.name, performedAt: workout.startedAt)
         context.insert(created)
+        firstReads?.keep([exercise.exerciseID: created], for: [exercise.exerciseID])
         return created
     }
 
@@ -191,41 +218,5 @@ extension WorkoutLog {
         stats.bestE1RMLb = top.e1rmLb
         stats.setBest(sets[top.setIndex])
         stats.bestAt = date
-    }
-}
-
-/// The lifter's settings the progression math runs with: their rule for
-/// workouts outside a program, their default gym and their weight steps.
-struct LoadingSettings {
-    var rule: ProgressionRule
-    var gym: GymInput
-    var steps: LoadSteps
-    /// Recent workouts with a near-failure set, read once for every lift.
-    var nearFailure: Int
-    /// The lifter's experience, which puts a new lifter's barbell compounds on linear progression.
-    var experience: String?
-    /// The lifter's rating offset before this workout, read once for every lift.
-    var offset: RatingOffset?
-
-    init(athlete: Athlete?, nearFailure: Int, offset: RatingOffset? = nil) {
-        rule = athlete?.preferences?.progressionRule ?? .double()
-        gym = athlete?.defaultGym?.input ?? .standard
-        steps = athlete?.preferences?.steps ?? .standard
-        self.nearFailure = nearFailure
-        experience = athlete?.experience.rawValue
-        self.offset = offset
-    }
-
-    /// The input with its lift's own pace, read against the lifter's experience (intermediate when unset).
-    func paced(_ input: NextTargetInput, mechanic: Mechanic?) -> NextTargetInput {
-        var paced = input
-        let level = experience.flatMap(Experience.init(rawValue:)) ?? .intermediate
-        paced.pacePctPerWeek = input.historyPace(experience: level, mechanic: mechanic ?? .compound)
-        return paced
-    }
-
-    /// Whether this lifter's lift progresses linearly.
-    func linear(_ loadingType: LoadingType, compound: Bool) -> Bool {
-        linearFor(experience: experience, loadingType: loadingType, compound: compound)
     }
 }
