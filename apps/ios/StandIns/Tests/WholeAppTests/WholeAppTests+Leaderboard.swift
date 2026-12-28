@@ -28,8 +28,7 @@ extension WholeAppTests {
                 var problems: [String] = []
                 for tap in ["Leaderboard"] + page.taps {
                     problems += await app.problems()
-                    guard let button = app.reading.buttons.last(where: { $0.words.contains(tap) && $0.isEnabled })
-                    else {
+                    guard let button = await app.button(saying: tap) else {
                         problems.append("no \(tap) among \(app.reading.buttons.map(\.words).prefix(60))")
                         break
                     }
@@ -55,8 +54,7 @@ extension WholeAppTests {
             ]
             for (view, says) in views {
                 let app = try OpenApp("first-friend", on: "leaderboard-\(view)")
-                await app.reading.settle(limit: 20)
-                app.reading.buttons.last { $0.words.contains("Leaderboard") }?.tap()
+                await app.button(saying: "Leaderboard")?.tap()
                 for problem in Set(await app.problems()) { Issue.record("\(view): \(problem)") }
                 for line in says {
                     #expect(
