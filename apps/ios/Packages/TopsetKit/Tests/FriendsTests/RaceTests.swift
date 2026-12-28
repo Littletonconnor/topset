@@ -131,9 +131,9 @@ struct RaceTests {
         #expect(next?.me.minutes == 0, "next week starts at none")
     }
 
-    @Test("every kind is picked from one shelf, once")
+    @Test("every kind is in one section, once")
     func sections() {
-        #expect(Race.Kind.lifting + Race.Kind.cardio + Race.Kind.either == Race.Kind.allCases)
+        #expect(RaceGroup.allCases.flatMap(\.kinds) == Race.Kind.allCases)
     }
 
     @Test("a tug of war counts sets of each person's own plan, never past it, and only when both are counted")
