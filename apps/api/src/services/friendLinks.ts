@@ -13,6 +13,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { isBlockedBetween } from "./friendships.ts";
+import { dropPictures } from "./linkPictures.ts";
 import { APP_ORIGIN } from "./openLink.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -50,6 +51,7 @@ export async function needsProfile(deps: Deps, caller: Caller): Promise<Failure 
 async function storeCode(deps: Deps, caller: Caller): Promise<FriendLink> {
   const code = newCode();
   const meta = writeMeta(caller, deps.now());
+  await dropPictures(deps, caller, { links: friendLinks });
   await deps.db
     .insert(friendLinks)
     .values({ ...meta, code })

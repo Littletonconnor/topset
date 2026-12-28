@@ -17,3 +17,6 @@ export const schemeLink = (kind: LinkKind, id: string): string => `topset://${ki
 
 /** https://mcp.gettopset.app/p/<code>: the page of a program sent to a friend. */
 export const programLink = (code: string): string => `${APP_ORIGIN}/p/${code}`;
+
+/** https://mcp.gettopset.app/w/<code>: the page of a workout or PR a lifter sent. */
+export const workoutLink = (code: string): string => `${APP_ORIGIN}/w/${code}`;

@@ -3,10 +3,11 @@
 // Its title and picture are also what Messages shows in the link's preview.
 import { Hono } from "hono";
 import { FriendCode } from "@topset/schema/friends.ts";
-import { friendLinkOwner } from "../services/friendLinks.ts";
+import { friendLinkOwner, normalCode } from "../services/friendLinks.ts";
+import { pictureVersion } from "../services/linkPictures.ts";
 import { APP_ORIGIN } from "../services/openLink.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
-import { FRIEND_LINK_IMAGE_PATH } from "./pageImages.ts";
+import { FRIEND_LINK_IMAGE_PATH, linkPicturePath } from "./pageImages.ts";
 import { escaped, linkPage, page, STACK } from "./pageStyle.ts";
 
 /**
@@ -47,13 +48,13 @@ export function previewTags(link: { title: string; description: string; image: s
 }
 
 /** "Train with Sam on Topset": what the two get, a button into the app, and what to do without it. */
-export function friendLinkPage(name: string, code: string): string {
+export function friendLinkPage(name: string, code: string, image: string): string {
   const title = `Train with ${escaped(firstName(name))} on Topset`;
   const rows = TOGETHER.map(([what, how]) => `<div><dt>${what}</dt><dd>${how}</dd></div>`).join("");
   const head = previewTags({
     title,
     description: "See each other’s week, compare lifts and set challenges.",
-    image: FRIEND_LINK_IMAGE_PATH,
+    image,
     opens: `${APP_ORIGIN}/f/${code}`,
   });
   const body = `<main>${STACK}<h1>${title}</h1><dl>${rows}</dl><a class="go" href="topset://friends/${code}">Open in Topset</a><p class="note">New to Topset? Put it on your iPhone, then open this link again to add ${escaped(firstName(name))}. You each choose what the other sees.</p></main>`;
@@ -74,6 +75,7 @@ export function friendLinkRoutes(options: Pick<HttpOptions, "deps">) {
     if (!code.success || name === null) {
       return c.html(GONE, 404);
     }
-    return c.html(friendLinkPage(name, code.data));
+    const picture = linkPicturePath(code.data, await pictureVersion(deps, normalCode(code.data)));
+    return c.html(friendLinkPage(name, code.data, picture ?? FRIEND_LINK_IMAGE_PATH));
   });
 }

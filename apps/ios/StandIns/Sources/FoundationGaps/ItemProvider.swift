@@ -1,6 +1,7 @@
 // How another app hands Topset a file.
 import Foundation
 
+public enum NSItemProviderRepresentationVisibility: Int, Sendable { case all, team, group, ownProcess }
 public final class NSItemProvider: NSObject, @unchecked Sendable {
     let data: Data?
     public let registeredTypeIdentifiers: [String]
@@ -11,6 +12,10 @@ public final class NSItemProvider: NSObject, @unchecked Sendable {
         registeredTypeIdentifiers = [typeIdentifier].compactMap(\.self)
     }
     public convenience init(object: Any) { self.init() }
+    public func registerDataRepresentation(
+        forTypeIdentifier identifier: String, visibility: NSItemProviderRepresentationVisibility,
+        loadHandler: @escaping @Sendable (@escaping @Sendable (Data?, (any Error)?) -> Void) -> Progress?
+    ) {}
     public func hasItemConformingToTypeIdentifier(_ identifier: String) -> Bool {
         registeredTypeIdentifiers.contains(identifier)
     }

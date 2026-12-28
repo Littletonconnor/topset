@@ -1,34 +1,24 @@
 // Profile photos between friends. A row here is the lifter's yes:
 // the app sends a photo only while they show it to friends, and taking it back
 // deletes it. Only friends read it, so removing or blocking hides it at once.
-import { createHash } from "node:crypto";
 import { eq, inArray } from "drizzle-orm";
-import { PHOTO_MAX_BYTES } from "@topset/schema/friendPhotos.ts";
 import type { FriendPhoto, FriendPhotos, PhotoSpec } from "@topset/schema/friendPhotos.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { profilePhotos } from "../db/profilePhotos.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { failure } from "./failures.ts";
+import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { areFriends, friendIdsOf } from "./friendships.ts";
+import { readJpeg } from "./jpeg.ts";
 import { writeMeta } from "./rows.ts";
-
-/** How every JPEG file starts: the bytes FF D8 FF. */
-const JPEG_START = Buffer.from("/9j/", "base64");
-
-const versionOf = (jpeg: Buffer): string => createHash("sha256").update(jpeg).digest("hex").slice(0, 16);
 
 /** Stores the caller's photo for their friends, in place of any before it. */
 export async function putPhoto(deps: Deps, caller: Caller, spec: PhotoSpec): Promise<Failure | null> {
-  const jpeg = Buffer.from(spec.jpeg_base64, "base64");
-  if (jpeg.length > PHOTO_MAX_BYTES || !jpeg.subarray(0, JPEG_START.length).equals(JPEG_START)) {
-    return failure("invalid_input", {
-      message: "That isn't a photo Topset can show.",
-      fix: "Send a JPEG of at most 200 KB.",
-    });
+  const photo = readJpeg(spec);
+  if (isFailure(photo)) {
+    return photo;
   }
   const meta = writeMeta(caller, deps.now());
-  const photo = { jpeg, version: versionOf(jpeg) };
   await deps.db
     .insert(profilePhotos)
     .values({ ...meta, ...photo })

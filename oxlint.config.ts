@@ -525,9 +525,20 @@ export default defineConfig({
     "topset/service-caller": [
       "error",
       // None acts for a user: one checks the database is up, one opens the connections before the server
-      // listens, one finds the caller from a token, and two read what a friend's link shows on the
-      // page a signed-out visitor opens from it: its owner's name, or the program they sent.
-      { allow: ["pingDatabase", "openConnections", "callerForToken", "friendLinkOwner", "openProgramLink"] },
+      // listens, one finds the caller from a token, and the rest read what a sent link shows on the
+      // page a signed-out visitor opens from it: its owner's name, the program or workout they sent, and its picture.
+      {
+        allow: [
+          "pingDatabase",
+          "openConnections",
+          "callerForToken",
+          "friendLinkOwner",
+          "openProgramLink",
+          "openWorkoutLink",
+          "pictureVersion",
+          "linkPicture",
+        ],
+      },
     ],
     "typescript/consistent-type-assertions": ["error", { assertionStyle: "never" }],
     "vitest/valid-expect": ["error", { maxArgs: 2 }],

@@ -70,6 +70,7 @@ public struct AddFriendsSheet: View {
             .task { if link == nil, sync.configuration != nil { await sync.loadFriendLink() } }
             .cue(.success, trigger: copied)
             .task(id: link?.url) { drawCode() }
+            .modifier(FriendLinkPicture(sync: sync, link: link))
         }
     }
 

@@ -27,7 +27,12 @@ struct TrainTogetherRow: View {
             }
         }
         .cardSurface()
-        .sheet(item: $sending) { LinkShareSheet($0) }
+        .sheet(item: $sending) { link in
+            LinkShareSheet(link) { picture in
+                LinkBook(context: context).keep(picture, for: link.url)
+                onRoute(.sendNow)
+            }
+        }
         .onAppear(perform: read)
         .onChange(of: states.first?.version) { read() }
     }
@@ -40,7 +45,8 @@ struct TrainTogetherRow: View {
     private func send() {
         guard Profile(context: context).current()?.hasAccount == true else { return onRoute(.signIn) }
         sending = SharedLink(
-            url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name))
+            url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name),
+            scene: .program(name: program.name, lines: program.linkLines, days: program.linkDays))
         onRoute(.sendNow)
     }
 }

@@ -10,6 +10,7 @@ LoggingTests.SetCheckTests/everyKindSurvives a database file on disk
 # Drawing. The stand-ins have no pixels.
 DesignSystemTests.ComponentGalleryTests SwiftUI drawing each component
 DesignSystemTests.LiftSceneTests/feet the pixels of each drawing
+DesignSystemTests.LinkSceneTests/jpeg the picture of each link
 DesignSystemTests.RackCrowdTests/everyone the outline of drawn text
 HomeTests.HomeScreenTests SwiftUI laying out a screen
 HistoryTests.FriendLiftScreenTests/asks SwiftUI showing a screen
