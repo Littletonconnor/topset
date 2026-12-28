@@ -44,6 +44,7 @@ export const TABLES = [
   "sessions",
   "sets",
   "settings",
+  "subscriptions",
   "suppressions",
   "workout_links",
 ] as const;
