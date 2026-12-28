@@ -24,7 +24,7 @@ extension WorkoutLog {
         let later = sets.drop { $0.id != set.id }.dropFirst().filter { $0.type.isWork }
         let coming = later.filter { $0.loadLb == set.loadLb }
         guard !coming.isEmpty, !later.contains(where: \.isLogged) else { return nil }
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = gymInput
         var progress = Self.progress(before: set, in: sets, target: target, ratingOffset: appliedOffset(for: workout))
         // A lighter session, or a lift coming back from something that hurt, stays light: an easy set is the plan.
         // A percent stays the percent: only its max moves, and only between workouts.

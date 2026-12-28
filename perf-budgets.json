@@ -22,6 +22,16 @@
       "reason": "Below Apple's noticeable-hang range, so the tap feels like it caused the change."
     },
     {
+      "id": "kept_values",
+      "path": "Lift out the lifter's goals, answers and choices for sync to compare",
+      "limit": 8,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of ten, with 200 answers and choices on the phone; sync does it on the main thread seconds after a set is logged, and everything after it off that thread",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/KeptValuesTests.swift",
+      "reason": "One frame, so a sync pass never holds up a tap."
+    },
+    {
       "id": "watch_tap_handler",
       "path": "Log set on the Watch: applied, saved and encoded for the phone, on the main thread",
       "limit": 8,
