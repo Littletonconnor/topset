@@ -40,8 +40,13 @@ test("a budget may leave only through the retired list, with a reason", () => {
 });
 
 test("the limits the app warns at match the budgets, and each one has a budget", () => {
-  const limits = { hangs: 250, home_ready: 600, resume_workout: 150, server_answer: 3000 };
-  const budgets = [ios, ...Object.entries(limits).map(([id, limit]) => ({ ...ios, id, limit }))];
+  const budgets = [
+    ios,
+    { ...ios, id: "resume_workout", limit: 150 },
+    { ...ios, id: "home_ready", limit: 600 },
+    { ...ios, id: "server_answer", limit: 3000 },
+    { ...ios, id: "hangs", limit: 250 },
+  ];
   const swift = [
     "static let logSet = 50.0",
     "static let openWorkout = 150.0",
