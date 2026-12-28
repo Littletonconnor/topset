@@ -40,6 +40,7 @@ export const friendships = topset
       primaryKey({ columns: [table.athleteId, table.friendId] }),
       foreignKey({ columns: [table.athleteId], foreignColumns: [athletes.id] }),
       foreignKey({ columns: [table.friendId], foreignColumns: [athletes.id] }),
+      index().on(table.friendId),
     ],
   )
   .enableRLS();
