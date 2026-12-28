@@ -63,11 +63,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/proposals/{id}/reject`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/reject/post(rejectProposal)`.
     func rejectProposal(_ input: Operations.RejectProposal.Input) async throws -> Operations.RejectProposal.Output
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     ///
     /// - Remark: HTTP `GET /v1/latest`.
     /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
     func getLatest(_ input: Operations.GetLatest.Input) async throws -> Operations.GetLatest.Output
+    /// The features turned on for the lifter.
+    ///
+    /// - Remark: HTTP `GET /v1/features`.
+    /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
+    func listFeatures(_ input: Operations.ListFeatures.Input) async throws -> Operations.ListFeatures.Output
     /// Every program with its versions and overrides, drafts left out.
     ///
     /// - Remark: HTTP `GET /v1/programs`.
@@ -593,7 +598,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     ///
     /// - Remark: HTTP `GET /v1/latest`.
     /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
@@ -605,6 +610,13 @@ extension APIProtocol {
             query: query,
             headers: headers
         ))
+    }
+    /// The features turned on for the lifter.
+    ///
+    /// - Remark: HTTP `GET /v1/features`.
+    /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
+    package func listFeatures(headers: Operations.ListFeatures.Input.Headers = .init()) async throws -> Operations.ListFeatures.Output {
+        try await listFeatures(Operations.ListFeatures.Input(headers: headers))
     }
     /// Every program with its versions and overrides, drafts left out.
     ///
@@ -4801,7 +4813,7 @@ package enum Operations {
             }
         }
     }
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     ///
     /// - Remark: HTTP `GET /v1/latest`.
     /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
@@ -4824,6 +4836,8 @@ package enum Operations {
                 package var friends: Swift.String?
                 /// - Remark: Generated from `#/paths/v1/latest/GET/query/challenges`.
                 package var challenges: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/features`.
+                package var features: Swift.String?
                 /// - Remark: Generated from `#/paths/v1/latest/GET/query/reports_since`.
                 package var reportsSince: Foundation.Date?
                 /// Creates a new `Query`.
@@ -4836,6 +4850,7 @@ package enum Operations {
                 ///   - insights:
                 ///   - friends:
                 ///   - challenges:
+                ///   - features:
                 ///   - reportsSince:
                 package init(
                     proposals: Swift.String? = nil,
@@ -4845,6 +4860,7 @@ package enum Operations {
                     insights: Swift.String? = nil,
                     friends: Swift.String? = nil,
                     challenges: Swift.String? = nil,
+                    features: Swift.String? = nil,
                     reportsSince: Foundation.Date? = nil
                 ) {
                     self.proposals = proposals
@@ -4854,6 +4870,7 @@ package enum Operations {
                     self.insights = insights
                     self.friends = friends
                     self.challenges = challenges
+                    self.features = features
                     self.reportsSince = reportsSince
                 }
             }
@@ -5076,6 +5093,218 @@ package enum Operations {
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
             package var forbidden: Operations.GetLatest.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The features turned on for the lifter.
+    ///
+    /// - Remark: HTTP `GET /v1/features`.
+    /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
+    package enum ListFeatures {
+        package static let id: Swift.String = "listFeatures"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/features/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFeatures.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFeatures.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListFeatures.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.ListFeatures.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/features/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/features/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FeatureList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FeatureList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeatures.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeatures.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Their names. One left out is off.
+            ///
+            /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListFeatures.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListFeatures.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/features/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/features/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeatures.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeatures.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListFeatures.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListFeatures.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/features/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/features/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeatures.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeatures.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListFeatures.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ListFeatures.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -25330,6 +25559,8 @@ extension Components {
         package typealias LifterGoalID = Swift.String
         /// - Remark: Generated from `#/components/schemas/MetricID`.
         package typealias MetricID = Swift.String
+        /// - Remark: Generated from `#/components/schemas/NamedPersonID`.
+        package typealias NamedPersonID = Swift.String
         /// - Remark: Generated from `#/components/schemas/NoteID`.
         package typealias NoteID = Swift.String
         /// - Remark: Generated from `#/components/schemas/ProgramID`.
@@ -38818,6 +39049,46 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/Latest/challenges`.
             package var challenges: Components.Schemas.Latest.ChallengesPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/features`.
+            package struct FeaturesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/features/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/features/value`.
+                package var value: Components.Schemas.FeatureList?
+                /// Creates a new `FeaturesPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.FeatureList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.FeatureList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/features`.
+            package var features: Components.Schemas.Latest.FeaturesPayload
             /// Creates a new `Latest`.
             ///
             /// - Parameters:
@@ -38828,6 +39099,7 @@ extension Components {
             ///   - insights:
             ///   - friends:
             ///   - challenges:
+            ///   - features:
             package init(
                 proposals: Components.Schemas.Latest.ProposalsPayload,
                 connections: Components.Schemas.Latest.ConnectionsPayload,
@@ -38835,7 +39107,8 @@ extension Components {
                 goals: Components.Schemas.Latest.GoalsPayload,
                 insights: Components.Schemas.Latest.InsightsPayload,
                 friends: Components.Schemas.Latest.FriendsPayload,
-                challenges: Components.Schemas.Latest.ChallengesPayload
+                challenges: Components.Schemas.Latest.ChallengesPayload,
+                features: Components.Schemas.Latest.FeaturesPayload
             ) {
                 self.proposals = proposals
                 self.connections = connections
@@ -38844,6 +39117,7 @@ extension Components {
                 self.insights = insights
                 self.friends = friends
                 self.challenges = challenges
+                self.features = features
             }
             package enum CodingKeys: String, CodingKey {
                 case proposals
@@ -38853,6 +39127,7 @@ extension Components {
                 case insights
                 case friends
                 case challenges
+                case features
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -38884,6 +39159,10 @@ extension Components {
                     Components.Schemas.Latest.ChallengesPayload.self,
                     forKey: .challenges
                 )
+                self.features = try container.decode(
+                    Components.Schemas.Latest.FeaturesPayload.self,
+                    forKey: .features
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "proposals",
                     "connections",
@@ -38891,7 +39170,8 @@ extension Components {
                     "goals",
                     "insights",
                     "friends",
-                    "challenges"
+                    "challenges",
+                    "features"
                 ])
             }
         }
@@ -45948,6 +46228,31 @@ extension Components {
                     "detail",
                     "lines",
                     "jpeg_base64"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FeatureList`.
+        package struct FeatureList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FeatureList/features`.
+            package var features: [Swift.String]
+            /// Creates a new `FeatureList`.
+            ///
+            /// - Parameters:
+            ///   - features:
+            package init(features: [Swift.String]) {
+                self.features = features
+            }
+            package enum CodingKeys: String, CodingKey {
+                case features
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.features = try container.decode(
+                    [Swift.String].self,
+                    forKey: .features
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "features"
                 ])
             }
         }

@@ -1,8 +1,8 @@
-// The 25 MCP tools: name, scope, and the input and output each one promises.
+// The MCP tools: name, scope, and the input and output each one promises.
 // The server registers tools from this list, and `pnpm gen` writes their JSON
 // Schemas, so the contract and the server cannot list different tools.
 import { BODY_TOOLS } from "./bodyTools.ts";
-import * as feedback from "./readFeedback.ts";
+import { DEVELOPER_TOOLS } from "./developerTools.ts";
 import * as history from "./readHistory.ts";
 import * as plan from "./readPlan.ts";
 import * as search from "./searchExercises.ts";
@@ -10,7 +10,7 @@ import * as summary from "./readSummary.ts";
 import * as training from "./readTraining.ts";
 import * as log from "./writeLog.ts";
 import * as program from "./writeProgram.ts";
-import { developerRead, read, write, replacingWrite } from "./toolContract.ts";
+import { read, write, replacingWrite } from "./toolContract.ts";
 import type { ToolContract } from "./toolContract.ts";
 
 export const TOOLS: readonly ToolContract[] = [
@@ -174,13 +174,5 @@ export const TOOLS: readonly ToolContract[] = [
     input: log.RevertChangeInput,
     output: log.RevertChangeOutput,
   }),
-  developerRead({
-    name: "list_feedback",
-    title: "Lifter feedback",
-    scope: "training:read",
-    description:
-      "Developer only. Feedback lifters sent from Settings › Send feedback, newest first, with app version, device and screen. Pass since to see only what arrived after your last look. Pages with next_cursor.",
-    input: feedback.ListFeedbackInput,
-    output: feedback.ListFeedbackOutput,
-  }),
+  ...DEVELOPER_TOOLS,
 ];

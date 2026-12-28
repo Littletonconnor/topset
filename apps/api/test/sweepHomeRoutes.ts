@@ -1,5 +1,6 @@
 // The route sweep's cases for Home: the layout, goals, insights and the
 // lifter's actions on them. Part of ROUTE_CASES in sweepRoutes.ts.
+import { FeatureList } from "@topset/schema/features.ts";
 import { HomeLayout } from "@topset/schema/home.ts";
 import { InsightID, LifterGoalID, SuppressionID } from "@topset/schema/ids.ts";
 import { InsightList } from "@topset/schema/insight.ts";
@@ -67,6 +68,13 @@ export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     output: Latest,
     signedIn: true,
     make: (ctx) => new Request(`${ctx.url}/v1/latest`, { headers: ctx.headers }),
+  },
+  "GET /v1/features": {
+    budget: "mcp_read",
+    status: 200,
+    output: FeatureList,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/features`, { headers: ctx.headers }),
   },
   "PUT /v1/home/layout": {
     budget: "sync_push",

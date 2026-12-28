@@ -57,16 +57,21 @@ describe("bodies that replace a stored row", () => {
 });
 
 describe("MCP tools", () => {
-  test("there are 21 tools with unique names", () => {
+  test("there are 25 tools with unique names", () => {
     const names = TOOLS.map((tool) => tool.name);
-    expect(names).toHaveLength(21);
-    expect(new Set(names).size).toBe(21);
+    expect(names).toHaveLength(25);
+    expect(new Set(names).size).toBe(25);
   });
 
-  test("list_feedback is the one tool only the developer sees, and it only reads", () => {
+  test("the tools that work across lifters are only the developer's", () => {
     const developer = TOOLS.filter((tool) => tool.audience === "developer");
-    expect(developer.map((tool) => tool.name)).toEqual(["list_feedback"]);
-    expect(developer.every((tool) => tool.readOnly)).toBe(true);
+    expect(developer.map((tool) => tool.name)).toEqual([
+      "list_feedback",
+      "list_people",
+      "save_people",
+      "list_features",
+      "set_feature",
+    ]);
   });
 
   test.each(TOOLS.map((tool) => [tool.name, tool] as const))("%s takes and returns JSON objects", (_name, tool) => {
@@ -74,8 +79,10 @@ describe("MCP tools", () => {
     expect(z.toJSONSchema(tool.output, { io: "output" }).type).toBe("object");
   });
 
-  test("every write except withdraw_proposal requires a reason and an idempotency key", () => {
-    const writes = TOOLS.filter((tool) => !tool.readOnly && tool.name !== "withdraw_proposal");
+  test("every write to training except withdraw_proposal requires a reason and an idempotency key", () => {
+    const writes = TOOLS.filter(({ audience }) => audience === "lifter").filter(
+      (tool) => !tool.readOnly && tool.name !== "withdraw_proposal",
+    );
     for (const tool of writes) {
       const required = z.toJSONSchema(tool.input, { io: "input" }).required ?? [];
       expect(required, tool.name).toEqual(expect.arrayContaining(["reason", "idempotency_key"]));

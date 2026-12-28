@@ -20,8 +20,10 @@ enum Route: Sendable {
     case acceptProposal(id: String)
     /// Rejects a pending draft, with an optional note the AI reads.
     case rejectProposal(id: String)
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     case getLatest
+    /// The features turned on for the lifter.
+    case listFeatures
     /// Every program with its versions and overrides, drafts left out.
     case listPrograms
     /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
@@ -192,6 +194,7 @@ enum Route: Sendable {
         case .acceptProposal: "POST"
         case .rejectProposal: "POST"
         case .getLatest: "GET"
+        case .listFeatures: "GET"
         case .listPrograms: "GET"
         case .putProgram: "PUT"
         case .deleteProgram: "DELETE"
@@ -286,6 +289,7 @@ enum Route: Sendable {
         case .acceptProposal(let id): "v1/proposals/\(id)/accept"
         case .rejectProposal(let id): "v1/proposals/\(id)/reject"
         case .getLatest: "v1/latest"
+        case .listFeatures: "v1/features"
         case .listPrograms: "v1/programs"
         case .putProgram(let id): "v1/programs/\(id)"
         case .deleteProgram(let id): "v1/programs/\(id)"
@@ -380,6 +384,7 @@ enum Route: Sendable {
         case .acceptProposal: [200]
         case .rejectProposal: [200]
         case .getLatest: [200]
+        case .listFeatures: [200]
         case .listPrograms: [200]
         case .putProgram: [204]
         case .deleteProgram: [204]

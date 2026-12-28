@@ -4,6 +4,7 @@
 import type { BoundTool } from "./calls.ts";
 import { READ_TOOLS } from "./readTools.ts";
 import { WRITE_TOOLS } from "./writeTools.ts";
+import { DEVELOPER_PEOPLE_TOOLS } from "./developerTools.ts";
 import { listFeedbackTool } from "./listFeedback.ts";
 import { getBodyTool } from "./getBody.ts";
 import { addExerciseTool } from "./addExercise.ts";
@@ -15,6 +16,7 @@ function byName(tools: readonly BoundTool[]): Record<string, BoundTool> {
 export const TOOL_HANDLERS: Readonly<Record<string, BoundTool>> = {
   ...byName(READ_TOOLS),
   ...byName(WRITE_TOOLS),
+  ...byName(DEVELOPER_PEOPLE_TOOLS),
   list_feedback: listFeedbackTool,
   get_body: getBodyTool,
   add_exercise: addExerciseTool,

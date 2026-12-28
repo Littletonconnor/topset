@@ -40,6 +40,6 @@ Swift types are generated from it. README.md explains how the pieces fit.
   `attribution`. No index file: import from the file that defines a name.
 - `src/mcp/` tool inputs and outputs, `envelope.ts` for the shapes every tool
   shares, `toolContract.ts` what one tool promises, `tools.ts` the list of
-  all 25 (one only for the developer), and `prompts.ts` and `resources.ts`,
+  every one (`developerTools.ts` the ones only the developer sees), and `prompts.ts` and `resources.ts`,
   the nine prompts and five resources.
 - `scripts/gen.ts` the generator. `test/` fixture runner and contract tests.

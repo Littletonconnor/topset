@@ -337,6 +337,13 @@
       "when": 1798498891186,
       "tag": "0047_plain_history_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798499973973,
+      "tag": "0048_named_people",
+      "breakpoints": true
     }
   ]
 }

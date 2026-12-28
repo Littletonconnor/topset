@@ -758,7 +758,7 @@
     "/v1/latest": {
       "get": {
         "operationId": "getLatest",
-        "summary": "Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.",
+        "summary": "Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.",
         "parameters": [
           {
             "name": "proposals",
@@ -824,6 +824,15 @@
             }
           },
           {
+            "name": "features",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          {
             "name": "reports_since",
             "in": "query",
             "required": false,
@@ -851,6 +860,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/features": {
+      "get": {
+        "operationId": "listFeatures",
+        "summary": "The features turned on for the lifter.",
+        "responses": {
+          "200": {
+            "description": "Their names. One left out is off.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureList"
                 }
               }
             }
@@ -5350,6 +5402,10 @@
       "MetricID": {
         "type": "string",
         "pattern": "^met_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "NamedPersonID": {
+        "type": "string",
+        "pattern": "^per_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "NoteID": {
         "type": "string",
@@ -12513,6 +12569,22 @@
               "tag"
             ],
             "additionalProperties": false
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "tag": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "value": {
+                "$ref": "#/components/schemas/FeatureList"
+              }
+            },
+            "required": [
+              "tag"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -12522,7 +12594,8 @@
           "goals",
           "insights",
           "friends",
-          "challenges"
+          "challenges",
+          "features"
         ],
         "additionalProperties": false
       },
@@ -16309,6 +16382,22 @@
           "detail",
           "lines",
           "jpeg_base64"
+        ],
+        "additionalProperties": false
+      },
+      "FeatureList": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "features"
         ],
         "additionalProperties": false
       },
