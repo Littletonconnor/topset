@@ -65,6 +65,7 @@ enum Tour {
         Start(name: "history-no-program", screen: "history", seed: "no-program", taps: false),
         Start(name: "home-mid-workout", screen: "home", seed: "mid-workout"),
         Start(name: "home-layoff", screen: "home", seed: "layoff", taps: false),
+        Start(name: "home-time-off", screen: "home", seed: "time-off", taps: false),
         Start(name: "home-kilograms", screen: "home", seed: "kilograms", taps: false),
         Start(name: "home-year", screen: "home", seed: "year", taps: false),
         Start(name: "history-year", screen: "history", seed: "year", taps: false),
