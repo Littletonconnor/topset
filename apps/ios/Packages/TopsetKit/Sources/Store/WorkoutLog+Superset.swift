@@ -15,6 +15,8 @@ extension WorkoutLog {
     /// Returns the superset's letter.
     @discardableResult
     public func arrangeSuperset(_ lifts: [WorkoutExercise], restSeconds: Int?) -> String? {
+        // Undo hands back the lifts it held, and one may have been removed since.
+        let lifts = lifts.filter { !$0.isGone }
         guard let first = lifts.first, let workout = first.workout else { return nil }
         var seen = Set<String>()
         let chosen = lifts.filter { seen.insert($0.id).inserted }

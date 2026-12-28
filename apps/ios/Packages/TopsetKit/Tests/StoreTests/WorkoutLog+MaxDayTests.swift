@@ -87,6 +87,16 @@ struct WorkoutLogMaxDayTests {
         #expect(MaxDayRun.read(defaults)?.lifts.first?.missed == [])
     }
 
+    @Test("Undo of a miss leaves a workout finished meanwhile as it was lifted")
+    func missedThenFinished() throws {
+        let (workout, squat) = try testing()
+        log.log(try #require(work(squat).first), via: .row, restSeconds: 300)
+        let undo = try #require(log.miss(work(squat)[1]))
+        _ = log.finish(workout)
+        log.undo(undo)
+        #expect(work(squat).map(\.loadLb) == [285])
+    }
+
     @Test("stopping early keeps the best attempt, and finishing ends the build-up")
     func stopAndFinish() throws {
         let (workout, squat) = try testing()

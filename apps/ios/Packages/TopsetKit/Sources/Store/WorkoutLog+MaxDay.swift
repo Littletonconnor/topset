@@ -99,9 +99,10 @@ extension WorkoutLog {
         return MissedAttempt(exercise: exercise, loads: before)
     }
 
-    /// Takes a miss back: the attempts to come are as they were.
+    /// Takes a miss back: the attempts to come are as they were. A workout finished since has none to come.
     public func undo(_ missed: MissedAttempt) {
-        guard !missed.exercise.isGone, let workout = missed.exercise.workout, var run = MaxDayRun.read(defaults),
+        guard !missed.exercise.isGone, let workout = missed.exercise.workout, workout.status == .inProgress,
+            var run = MaxDayRun.read(defaults),
             let index = run.lifts.firstIndex(where: { $0.exerciseID == missed.exercise.exerciseID }),
             !run.lifts[index].missed.isEmpty
         else { return }

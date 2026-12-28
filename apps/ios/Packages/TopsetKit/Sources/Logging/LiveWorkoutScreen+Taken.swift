@@ -22,9 +22,11 @@ extension LiveWorkoutScreen {
         moveRow(next.id, before: lift)
         open = next.id
         Diagnostics.note("taken lift moved later", area: "workout")
+        // By id: any of the three may be removed before Undo is tapped.
+        let (moved, place, opened) = (next.id, after?.id, lift.id)
         toast = .undo(String(localized: "\(next.name) first")) {
-            moveRow(next.id, before: after)
-            open = lift.id
+            moveRow(moved, before: workout.exercises.first { $0.id == place })
+            if workout.exercises.contains(where: { $0.id == opened }) { open = opened }
         }
     }
 }

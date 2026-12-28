@@ -103,7 +103,7 @@ struct StarterSection: View {
         case .practice:
             isPartWay
                 ? String(localized: "Pick up where you left off")
-                : String(localized: "Learn how a workout goes on a made-up one")
+                : String(localized: "Try each step on a made-up workout")
         case .gym: String(localized: "Get weights you can load with the plates and dumbbells you have")
         case .ai: String(localized: "Claude or ChatGPT can read your log and suggest changes")
         }

@@ -54,7 +54,7 @@ struct GuideScreen: View {
         PracticeHero(
             "Practice the basics",
             detail: tried.isEmpty
-                ? Text("Learn how a workout goes on a made-up one") : Text("Pick up where you left off"),
+                ? Text("Try each step on a made-up workout") : Text("Pick up where you left off"),
             button: tried.isEmpty ? "Start" : "Continue", action: onPractice
         )
         .accessibilityIdentifier("guide-practice")
