@@ -2,7 +2,7 @@
   "description": "What a gym saved from the first ten-item list really has, and what an exercise needs that it lacks. Reads packages/catalog/equipment.json.",
   "full": [
     {
-      "name": "a commercial gym from the first list has what a commercial gym has",
+      "name": "all ten answers, as every gym starts, are everything on the list",
       "saved": [
         "band",
         "barbell",
@@ -25,9 +25,35 @@
         "sled",
         "medicine_ball",
         "lat_pulldown",
-        "bodyweight"
+        "bodyweight",
+        "atlas_stone",
+        "yoke",
+        "jacobs_ladder"
+      ],
+      "lacks": []
+    },
+    {
+      "name": "with an answer off, a commercial gym has the usual and nothing rare",
+      "saved": [
+        "band",
+        "barbell",
+        "bench",
+        "cable",
+        "dumbbell",
+        "machine",
+        "pullup_bar",
+        "smith_machine",
+        "squat_rack"
+      ],
+      "has": [
+        "incline_bench",
+        "rope_attachment",
+        "leg_press_machine",
+        "dip_bars",
+        "treadmill"
       ],
       "lacks": [
+        "kettlebell",
         "atlas_stone",
         "yoke",
         "jacobs_ladder"
