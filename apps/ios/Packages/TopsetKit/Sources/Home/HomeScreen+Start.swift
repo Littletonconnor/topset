@@ -66,7 +66,9 @@ extension HomeScreen {
     /// Start in reach without scrolling past every lift.
     @ViewBuilder
     var pinnedStart: some View {
-        if built, running.isEmpty, maxDay?.today(at: now) == nil, TodayCard.pinsStart(today, at: typeSize) {
+        if built, running.isEmpty, maxDay?.today(at: now) == nil, timeOff.ask == nil,
+            TodayCard.pinsStart(today, at: typeSize)
+        {
             TodayActions(
                 today: today, hasAI: !connections.isEmpty, minutes: short.workout?.minutes, easy: easySets,
                 onRoute: onRoute

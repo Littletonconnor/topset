@@ -17,9 +17,12 @@ public struct FriendInviteSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
+    @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var lookup: SyncService.InviteLookup?
     @State private var adding = false
     @State private var failed = false
+    /// Asking the lifter's name before they join, so the friend hears who did.
+    @State private var naming = false
 
     /// - Parameters:
     ///   - code: the code from the link, as typed in it; the server reads O as 0 and I or L as 1.
@@ -34,9 +37,23 @@ public struct FriendInviteSheet: View {
     public var body: some View {
         NavigationStack {
             // Larger text scrolls instead of being cut short.
-            ViewThatFits(in: .vertical) {
-                page
-                ScrollView { page }
+            Group {
+                if naming, let athlete = athletes.first, let coming {
+                    let name = FriendsText.firstName(coming.name)
+                    FirstNameAsk(
+                        detail: String(localized: "\(name) sees it when you join."),
+                        button: String(localized: "Add \(name)")
+                    ) { given in
+                        Profile(context: context).setName(given, for: athlete)
+                        naming = false
+                        Task { await add() }
+                    }
+                } else {
+                    ViewThatFits(in: .vertical) {
+                        page
+                        ScrollView { page }
+                    }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.bg)
@@ -91,7 +108,7 @@ public struct FriendInviteSheet: View {
                     .foregroundStyle(Palette.ink2)
                     .multilineTextAlignment(.center)
             }
-            PrimaryButton("Add \(FriendsText.firstName(invite.displayName))", detail: nil) { Task { await add() } }
+            PrimaryButton("Add \(FriendsText.firstName(invite.displayName))", detail: nil) { join() }
                 .working(adding)
         case .dead:
             message(
@@ -157,6 +174,10 @@ extension FriendInviteSheet {
         // With no signal the sheet says so, and no code can make that faster.
         if case .offline = answer { return }
         Diagnostics.timing("friend link opened", area: "friends", watch.wait(budget: Budget.answer))
+    }
+
+    private func join() {
+        if athletes.first?.isUnnamed == true { naming = true } else { Task { await add() } }
     }
 
     private func add() async {

@@ -30,7 +30,6 @@ struct LeaderboardCard: View {
     private func podium(_ light: TrailLight) -> some View {
         VStack(spacing: 0) {
             top(light).padding([.horizontal, .top], Space.s4)
-            // The room over it keeps the plate clear of the words.
             LeaderPodium(ranked: leaders.trophies, size: .card, light: light).padding(.vertical, Space.s4)
         }
         .background {

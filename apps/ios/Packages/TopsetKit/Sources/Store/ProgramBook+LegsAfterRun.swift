@@ -7,13 +7,14 @@ import Training
 /// to, and what the lifter picks to do about it.
 extension ProgramBook {
     /// The leg day today or tomorrow that a run asks to change. Nothing in a
-    /// lighter week, after two weeks away, or once that day was changed. Only
+    /// lighter week, after time off, or once that day was changed. Only
     /// the reads run on the main actor.
     public func legsAfterRun(at now: Date = .now) async -> LegsAfterRun? {
         guard let program = activeProgram(), let calendar = program.calendar else { return nil }
         let ran = recentRuns(at: now)
         // Most lifters don't run: nothing else to read.
-        guard !ran.isEmpty, let running = running(program, now: now), layoff(of: program, at: now) == nil
+        guard !ran.isEmpty, let running = running(program, now: now), layoff(of: program, at: now) == nil,
+            timeOff(of: program, at: now) == nil
         else { return nil }
         let week = calendar.week(of: now)
         let deload = program.current?.plan.deload?.weeks ?? []

@@ -87,7 +87,7 @@ public struct FriendsHomeSection: View {
                     .accessibilityLabel("Friends, See all")
                     .accessibilityInputLabels(["See all", "Friends"])
             } content: {
-                FriendsCard(home: home)
+                FriendsCard(home: home, sync: sync)
             }
         }
     }

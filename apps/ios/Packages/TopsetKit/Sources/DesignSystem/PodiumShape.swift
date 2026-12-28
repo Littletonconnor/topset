@@ -48,10 +48,13 @@ struct PodiumShape: Equatable {
     static let lowest = 3
     private static let margin: CGFloat = 16
 
-    /// Room for the tallest block with the largest cup on it.
+    /// Room for the tallest block, the largest cup on it and the plate behind that, so words over it never touch the plate.
     static func height(_ size: PodiumSize) -> CGFloat {
-        size.base + size.step * 3 + size.cup * scale(1) * TrophyCup.tall + 4
+        size.base + size.step * 3 + 3 + size.cup * scale(1) * TrophyCup.tall / 2 + plate(size)
     }
+
+    /// The radius of the plate behind the winner's cup.
+    static func plate(_ size: PodiumSize) -> CGFloat { size.cup * scale(1) * 0.9 }
 
     /// The winner's cup is the largest.
     static func scale(_ place: Int) -> CGFloat { place <= 1 ? 1.12 : place == 2 ? 0.92 : 0.8 }

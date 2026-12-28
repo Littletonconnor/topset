@@ -44,7 +44,7 @@ struct SearchKey: Sendable {
 
     /// One bit per first letter, so a row with no word starting like the
     /// query's words is skipped without comparing strings.
-    private static func initials(of words: [String]) -> UInt64 {
+    static func initials(of words: [String]) -> UInt64 {
         words.reduce(0) { bits, word in bits | 1 << UInt64((word.utf8.first ?? 0) % 64) }
     }
 

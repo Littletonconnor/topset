@@ -121,13 +121,14 @@ struct MissedMemory {
 
 extension ProgramBook {
     /// The earliest workout missed this week that something can be done about.
-    /// Nothing in a lighter week, after two weeks away, or on any days. Only the
+    /// Nothing in a lighter week, after time off, or on any days. Only the
     /// reads run on the main actor.
     public func missedDay(at now: Date = .now, defaults: UserDefaults = .standard) async -> MissedDay? {
         guard let program = activeProgram(), let calendar = program.calendar,
             program.current?.plan.deload?.weeks.contains(calendar.week(of: now)) != true,
             !calendar.isEasy(week: calendar.week(of: now)),
-            let running = running(program, now: now), layoff(of: program, at: now) == nil
+            let running = running(program, now: now), layoff(of: program, at: now) == nil,
+            timeOff(of: program, at: now) == nil
         else { return nil }
         let week = "\(program.id)/\(calendar.week(of: now))"
         let limit = Profile(context: context).current()?.sessionMinutes

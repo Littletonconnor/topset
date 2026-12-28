@@ -17,7 +17,7 @@ enum KeptKeys {
         "coach.memory",
         "checkIn.openedAt", "blockCheckIn.answeredAt",
         "workout.taken", "editSets.kept", "keptPlans",
-        "shortWorkouts.wholeByID", "shortWorkouts.running", "missedDays.until",
+        "shortWorkouts.wholeByID", "shortWorkouts.running", "missedDays.until", "timeOff.wentOn",
         "home.wholeDay", "home.shortPick",
         "recap.opened", "reminders.usualStart", "sleep.starts",
         "health.runs.settled", "health.runs.lateHeart",
@@ -29,7 +29,7 @@ enum KeptKeys {
         "run.speaks", "programs.follow-rest-setting", "cardioSpan",
         "askAI.client", "export.format", "export.range",
         "health.runs.skipped", "push-ups-added",
-        "friends.fullBar.seen", "friends.trail.behind",
+        "friends.fullBar.seen", "friends.joined.seen", "friends.trail.behind",
     ]
 
     /// The start of names that carry an id: a check-in's answers, a deck being played, an import's names.
