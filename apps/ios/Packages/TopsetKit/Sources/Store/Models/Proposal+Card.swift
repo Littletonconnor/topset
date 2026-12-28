@@ -57,13 +57,15 @@ extension Proposal {
 
     /// "11 weeks · 3 phases": a program of several says how long all of them take.
     private static func meta(phases: [PlanPhase]) -> String {
-        let weeks = phases.reduce(0) { $0 + $1.weeks }
-        return String(localized: "\(weeks) weeks · \(phases.count) phases")
+        "\(span(phases.reduce(0) { $0 + $1.weeks })) · \(String(localized: "\(phases.count) phases"))"
+    }
+
+    private static func span(_ weeks: Int) -> String {
+        weeks == 1 ? String(localized: "1 week") : String(localized: "\(weeks) weeks")
     }
 
     static func meta(weeks: Int, days: Int) -> String {
-        let span = weeks == 1 ? String(localized: "1 week") : String(localized: "\(weeks) weeks")
         let often = days == 1 ? String(localized: "1 day a week") : String(localized: "\(days) days a week")
-        return "\(span) · \(often)"
+        return "\(span(weeks)) · \(often)"
     }
 }
