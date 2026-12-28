@@ -286,6 +286,107 @@
    }
   },
   {
+   "name": "a lift that lacks equipment, then one the lifter took out",
+   "input": {
+    "weeks": 6,
+    "goal": "strength",
+    "schedule": "set_days",
+    "lifter": {
+     "weekdays": [
+      "mon",
+      "wed",
+      "fri"
+     ],
+     "session_minutes": 60,
+     "experience": "intermediate",
+     "constraints": []
+    },
+    "gym": {
+     "name": "Home gym"
+    },
+    "focus": [],
+    "new_lifts": 0,
+    "days": [
+     {
+      "name": "Squat",
+      "weekday": "mon",
+      "minutes": 50,
+      "exercises": [
+       {
+        "id": "squat",
+        "sets": 5
+       },
+       {
+        "id": "cable-fly",
+        "sets": 3
+       }
+      ]
+     },
+     {
+      "name": "Bench",
+      "weekday": "wed",
+      "minutes": 55,
+      "exercises": [
+       {
+        "id": "bench",
+        "sets": 5
+       },
+       {
+        "id": "row-out",
+        "sets": 3
+       }
+      ]
+     },
+     {
+      "name": "Deadlift",
+      "weekday": "fri",
+      "minutes": 45,
+      "exercises": [
+       {
+        "id": "deadlift",
+        "sets": 4
+       }
+      ]
+     }
+    ]
+   },
+   "expected": {
+    "fits": false,
+    "to_fix": 1,
+    "headline": "1 thing to fix",
+    "rows": [
+     {
+      "check": "days",
+      "title": "Days",
+      "detail": "3 a week: Mon, Wed, Fri",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "time",
+      "title": "Time",
+      "detail": "About 45–55 min a day. Yours are 60.",
+      "status": "ok",
+      "fix": null
+     },
+     {
+      "check": "kit",
+      "title": "Equipment",
+      "detail": "Barbell row isn't in Home gym. 1 more needs what Home gym lacks.",
+      "status": "fix",
+      "fix": "Swap Barbell row"
+     },
+     {
+      "check": "volume",
+      "title": "Sets per muscle",
+      "detail": "Strength needs fewer sets. 7 muscles are under the range for growth.",
+      "status": "ok",
+      "fix": null
+     }
+    ]
+   }
+  },
+  {
    "name": "off day, long day and a shoulder limit; a limit with no rule is a note",
    "input": {
     "weeks": 6,

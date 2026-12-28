@@ -76,14 +76,18 @@ extension ProgramFit {
     static func kitRow(_ input: Input) -> Row? {
         guard let gym = input.gym else { return nil }
         let short = input.days.flatMap { $0.exercises.filter { !$0.isInGym } }
-        guard let first = short.first else { return ok(.kit, "Equipment", "All in \(gym.name)") }
-        let others = short.count - 1
-        if short.contains(where: \.isRemoved) {
-            let more = others == 0 ? "" : " \(others) more \(others == 1 ? "isn't" : "aren't") either."
-            return fix(.kit, "Equipment", "\(first.name) isn't in \(gym.name).\(more)", fix: "Swap \(first.name)")
+        // A lift the lifter took out says more than one that only lacks a machine, so it is named first.
+        let removed = short.filter(\.isRemoved)
+        guard let first = removed.first ?? short.first else { return ok(.kit, "Equipment", "All in \(gym.name)") }
+        let lacking = short.count - max(1, removed.count)
+        let more = lacking > 0 ? " \(lacking) more \(lacking == 1 ? "needs" : "need") what \(gym.name) lacks." : ""
+        if !removed.isEmpty {
+            let others = removed.count - 1
+            let out = others > 0 ? " \(others) more \(others == 1 ? "isn't" : "aren't") either." : ""
+            let detail = "\(first.name) isn't in \(gym.name).\(out)\(more)"
+            return fix(.kit, "Equipment", detail, fix: "Swap \(first.name)")
         }
         let needs = first.missingEquipment.map { $0.replacingAll("_", with: " ") }.joined(separator: ", ")
-        let more = others > 0 ? " \(others) more need what \(gym.name) lacks." : ""
         return fix(.kit, "Equipment", "\(first.name) needs \(needs).\(more)", fix: "Swap \(first.name)")
     }
 
