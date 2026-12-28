@@ -12,6 +12,9 @@ extension DemoSeed {
         let calendar = Calendar.iso
         let monday = calendar.dateInterval(of: .weekOfYear, for: now)?.start ?? now
         importHistory(chestCSV(before: monday), into: context, at: now)
+        // Their level lifts have had a lighter week, so the week that's done asks about chest sets.
+        let level = FetchDescriptor<ExerciseStats>(predicate: #Predicate { $0.stalledAt != nil })
+        for stats in Diagnostics.attempt({ try context.fetch(level) }) ?? [] { stats.stallAnsweredAt = now }
         guard let startOn = calendar.date(byAdding: .day, value: -14, to: monday) else { return }
         ProgramBook(context: context).start(chestProgram, startOn: startOn, at: startOn)
     }

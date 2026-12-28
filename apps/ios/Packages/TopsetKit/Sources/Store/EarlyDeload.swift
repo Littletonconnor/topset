@@ -6,6 +6,7 @@ import Training
 /// A lighter week offered, never forced, when two or more lifts stall in the
 /// same calendar week: half the sets, 10% lighter. On a program it can
 /// become next week's sessions in one tap; without one it says what to do.
+/// Offered on the workout's summary, then once more with how the week went.
 /// The server offers the same to the lifter's AI in get_training_summary.
 public struct EarlyDeload: Hashable, Sendable {
     /// The stalled lifts, by exercise id, oldest stall first.
@@ -16,6 +17,8 @@ public struct EarlyDeload: Hashable, Sendable {
     /// program, or when the program ends this week.
     public var programID: String?
     public var week: Int?
+    /// That week has begun, with no workout in it yet.
+    public var isUnderWay = false
     /// What the first stalled lift comes down to that week; nil when it has no weight.
     public var lighterLb: Double?
 
@@ -35,16 +38,9 @@ public struct EarlyDeload: Hashable, Sendable {
         return String(localized: "\(joined) stalled this week.")
     }
 
-    /// "3 lifts stalled this week", where there is no room for their names.
-    public var count: String {
-        names.count == 1
-            ? String(localized: "1 lift stalled this week")
-            : String(localized: "\(names.count) lifts stalled this week")
-    }
-
     /// What the lighter week is, and when.
     public var detail: String {
-        let weights = weights
+        let weights = lighter ?? String(localized: "lighter weights")
         guard week == nil else {
             return String(localized: "Take next week lighter: up to 3 fewer sets a lift, and \(weights).")
         }
@@ -55,9 +51,9 @@ public struct EarlyDeload: Hashable, Sendable {
                     "Take this week lighter: up to 3 fewer sets a lift, and \(weights). Stop with 4 or more reps left.")
     }
 
-    /// "Back Squat at about 225 lb".
-    private var weights: String {
-        guard let lighterLb, let name = names.first else { return String(localized: "lighter weights") }
+    /// "Back Squat at about 225 lb"; nil for a lift with no weight.
+    var lighter: String? {
+        guard let lighterLb, let name = names.first else { return nil }
         return String(localized: "\(name) at about \(loadLabel(lighterLb))")
     }
 
@@ -75,40 +71,53 @@ public struct EarlyDeload: Hashable, Sendable {
     }
 }
 
-extension WorkoutLog {
-    /// The early deload to offer today, or nil: fewer than two lifts stalled
-    /// this week, the lifter already answered, or the program has a deload
-    /// this week or next. While losing weight a flat lift is the win, not a stall.
-    public func earlyDeload(at date: Date = .now, defaults: UserDefaults = .standard) -> EarlyDeload? {
+extension EarlyDeload {
+    /// The offer after the lifts that stalled in a span of days, or nil: fewer than two of them, the lifter
+    /// already answered, or the program is lighter around then anyway. While losing weight a flat lift is the
+    /// win, not a stall.
+    /// - Parameter next: the running program and its week that would run lighter; nil with no program.
+    static func find(
+        stalledIn span: DateInterval, next: (program: Program, week: Int)?, in context: ModelContext, at date: Date,
+        defaults: UserDefaults
+    ) -> EarlyDeload? {
         // Building up to a max day already has its own light week.
-        guard WeightGoal.running(defaults, at: date)?.direction != .lose, MaxDayRun.current(defaults, at: date) == nil,
-            let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date)
+        guard WeightGoal.running(defaults, at: date)?.direction != .lose, MaxDayRun.current(defaults, at: date) == nil
         else { return nil }
         let descriptor = FetchDescriptor<ExerciseStats>(
             predicate: #Predicate { $0.stalledAt != nil }, sortBy: [SortDescriptor(\.exerciseID)])
         let sore = SoreLift.resting(defaults)
         let stalled = (Diagnostics.attempt { try context.fetch(descriptor) } ?? []).filter { stats in
-            guard !sore.contains(stats.exerciseID), let at = stats.stalledAt, week.contains(at) else { return false }
+            guard !sore.contains(stats.exerciseID), let at = stats.stalledAt, at >= span.start, at < span.end
+            else { return false }
             guard let answered = stats.stallAnsweredAt else { return true }
-            return at.timeIntervalSince(answered) > EarlyDeload.quiet
+            return at.timeIntervalSince(answered) > quiet
         }
         .sorted { ($0.stalledAt ?? date) < ($1.stalledAt ?? date) }
-        guard stalled.count >= EarlyDeload.stalls else { return nil }
+        guard stalled.count >= stalls else { return nil }
         var offer = EarlyDeload(
             exerciseIDs: stalled.map(\.exerciseID), names: stalled.map(\.name), programID: nil, week: nil,
-            lighterLb: EarlyDeload.lighter(stalled.first))
-        if let program = ProgramBook(context: context).activeProgram(), let calendar = program.calendar,
-            calendar.hasStarted(now: date)
-        {
-            let now = calendar.week(of: date)
-            let planned = program.current?.plan.deload?.weeks ?? []
-            guard !planned.contains(now), !planned.contains(now + 1) else { return nil }
-            if now + 1 <= calendar.weeks {
-                offer.programID = program.id
-                offer.week = now + 1
+            lighterLb: lighter(stalled.first))
+        if let next, let calendar = next.program.calendar {
+            let planned = next.program.current?.plan.deload?.weeks ?? []
+            guard !planned.contains(next.week - 1), !planned.contains(next.week) else { return nil }
+            if next.week <= calendar.weeks {
+                offer.programID = next.program.id
+                offer.week = next.week
+                offer.isUnderWay = calendar.week(of: date) == next.week
             }
         }
         return offer
+    }
+}
+
+extension WorkoutLog {
+    /// The lighter week to offer once a workout is done, from the lifts that stalled this calendar week.
+    public func earlyDeload(at date: Date = .now, defaults: UserDefaults = .standard) -> EarlyDeload? {
+        guard let week = Calendar.iso.dateInterval(of: .weekOfYear, for: date) else { return nil }
+        let running = ProgramBook(context: context).activeProgram().flatMap { program in
+            program.calendar.flatMap { $0.hasStarted(now: date) ? (program: program, week: $0.week(of: date) + 1) : nil }
+        }
+        return EarlyDeload.find(stalledIn: week, next: running, in: context, at: date, defaults: defaults)
     }
 
     /// "Not now": the offer goes away, and its lifts wait two weeks before

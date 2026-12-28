@@ -50,6 +50,56 @@ extension WeekPage {
         }
     }
 
+    /// Says yes to the week's question. A weight goal is picked on its own page.
+    func take(_ change: WeekChange) {
+        guard let taken = ProgramBook(context: context).take(change, from: review) else {
+            fixTrouble = .outdated
+            return
+        }
+        if case .weight = change { onWeight() } else { finish(taken) }
+    }
+
+    /// The question's second button: not now, or the page behind it.
+    func other(_ change: WeekChange) {
+        switch change {
+        case .lighter, .weight: putAway(change)
+        case .maxes, .evenSets, .ownSets:
+            look = ChangeLook(change: change, version: program?.current?.number)
+            looked = look
+        }
+    }
+
+    /// The page behind a question closed: the week says what was done there, and is left alone after a no.
+    func closed(_ look: ChangeLook) {
+        if let taken = ProgramBook(context: context).taken(look.change, from: review, since: look.version) {
+            finish(taken)
+            return
+        }
+        Task {
+            let fresh = await CheckInBuilder.build(
+                in: context.container, programID: review.programID, week: review.week, at: .now)
+            if fresh?.change != look.change { putAway(look.change) }
+        }
+    }
+
+    private func putAway(_ change: WeekChange) {
+        ProgramBook(context: context).turnDown(change, from: review)
+        review.change = nil
+    }
+
+    private func finish(_ taken: WeekChange.Taken) {
+        done = Done(text: taken.text, taken: taken)
+        review.change = nil
+        Task { await reload() }
+    }
+
+    /// Puts the program back, and the question with it.
+    func undo(_ taken: WeekChange.Taken) {
+        ProgramBook(context: context).undo(taken, from: review)
+        done = nil
+        Task { await reload() }
+    }
+
     /// "Chest: 12 sets a week from next week".
     static func changed(_ group: MuscleGroup, to sets: Double) -> String {
         String(localized: "\(PlanReview.name(group)): \(HouseText.sets(sets)) sets a week from next week")

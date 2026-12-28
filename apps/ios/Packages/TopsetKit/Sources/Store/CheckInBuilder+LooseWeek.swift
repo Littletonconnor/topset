@@ -11,20 +11,26 @@ extension CheckInBuilder {
     /// The muscles worth a word when a week left them out, the biggest first.
     private static let bigGroups: [MuscleGroup] = [.back, .chest, .quads, .hamstrings, .shoulders]
 
-    /// The newest calendar week ready to look back on: this one from Sunday at 6 PM, else last week. Nil when
-    /// it has nothing to show, or every workout in it was a program's.
-    func looseWeek(at date: Date) -> WeeklyCheckIn? {
+    /// The newest calendar week ready to look back on: this one from Sunday at 6 PM, else last week.
+    func looseSpan(at date: Date) -> DateInterval? {
         let calendar = Calendar.iso
         guard let thisWeek = calendar.dateInterval(of: .weekOfYear, for: date),
             let sunday = calendar.date(byAdding: .day, value: 6, to: thisWeek.start)
         else { return nil }
-        if Self.isEvening(date, of: sunday, calendar: calendar) { return looseWeek(thisWeek) }
+        if Self.isEvening(date, of: sunday, calendar: calendar) { return thisWeek }
         return calendar.date(byAdding: .day, value: -7, to: date)
-            .flatMap { calendar.dateInterval(of: .weekOfYear, for: $0) }.flatMap(looseWeek)
+            .flatMap { calendar.dateInterval(of: .weekOfYear, for: $0) }
     }
 
-    /// The calendar week a date is in, over or not.
-    func looseWeek(_ span: DateInterval) -> WeeklyCheckIn? {
+    /// A calendar week's own number, "202652".
+    static func looseID(_ span: DateInterval) -> Int {
+        let day = Calendar.iso.dateComponents([.yearForWeekOfYear, .weekOfYear], from: span.start)
+        return (day.yearForWeekOfYear ?? 0) * 100 + (day.weekOfYear ?? 0)
+    }
+
+    /// A calendar week, over or not. Nil when it has nothing to show, or every workout in it was a program's.
+    /// - Parameter date: when it is looked back on, for the one thing it asks; nil for a week still under way.
+    func looseWeek(_ span: DateInterval, askedAt date: Date? = nil) -> WeeklyCheckIn? {
         let calendar = Calendar.iso
         let all = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: span)) } ?? []
         let lifted = all.filter(\.hasLift)
@@ -33,9 +39,8 @@ extension CheckInBuilder {
         else { return nil }
         let ids = Set(lifted.flatMap(\.exercises).map(\.exerciseID))
         let histories = BlockReviewer(context: context).histories(of: ids, before: span.end)
-        let day = calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: span.start)
         var week = WeeklyCheckIn(
-            programID: "", programName: "", week: (day.yearForWeekOfYear ?? 0) * 100 + (day.weekOfYear ?? 0), weeks: 0,
+            programID: "", programName: "", week: Self.looseID(span), weeks: 0,
             firstDay: span.start, lastDay: last, daysDone: lifted.count, daysPlanned: 0, goals: [], muscles: [])
         week.gains = Self.gains(histories, from: span.start)
         week.runs = all.count { workout in
@@ -43,7 +48,10 @@ extension CheckInBuilder {
         }
         week.leftOut = Self.leftOut(histories, from: span.start)
         week.isLatest = true
-        return week.gains.isEmpty && week.leftOut == nil ? nil : week
+        if let date, !defaults.bool(forKey: Self.answeredKey("", week: week.week)) {
+            week.change = looseChange(after: span, at: date)
+        }
+        return week.gains.isEmpty && week.leftOut == nil && week.change == nil ? nil : week
     }
 
     /// The biggest muscle with no sets of its own in a week that worked another one hard.
