@@ -167,4 +167,11 @@ export const FRIEND_ROUTES: readonly Route[] = [
     pathParams: { id: "AthleteID", sessionId: "SessionID" },
     responses: { 204: { description: "Nothing changed." }, ...lifterOnly },
   },
+  {
+    operationId: "getClubs",
+    method: "get",
+    path: "/v1/friends/clubs",
+    summary: "Retired: running clubs are gone. Answers an empty list, which older apps still read.",
+    responses: { 200: { description: "No clubs.", body: "RetiredClubs" }, ...lifterOnly },
+  },
 ];

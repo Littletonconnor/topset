@@ -48,6 +48,17 @@ final class OpenApp {
         WeightUnitSetting.shared.unit = .pounds
     }
 
+    /// The last button that says `words` and can be tapped. A card read off the main thread can arrive after the
+    /// screen looks settled, on a busy computer above all, so this waits up to two seconds for it.
+    func button(saying words: String) async -> ScreenReading.Tappable? {
+        for _ in 0..<100 {
+            await reading.settle(limit: 20)
+            if let button = reading.buttons.last(where: { $0.words.contains(words) && $0.isEnabled }) { return button }
+            try? await Task.sleep(for: .milliseconds(20))
+        }
+        return nil
+    }
+
     /// Everything wrong with the screen as it stands, one line each. Empty is a good screen.
     func problems() async -> [String] {
         var found: [String] = []

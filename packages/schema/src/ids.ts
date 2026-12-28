@@ -38,7 +38,6 @@ export const LifterGoalID = prefixedId("gol", "LifterGoalID");
 export const SuppressionID = prefixedId("sup", "SuppressionID");
 export const FriendReportID = prefixedId("frp", "FriendReportID");
 export const ChallengeID = prefixedId("chl", "ChallengeID");
-export const ClubID = prefixedId("clb", "ClubID");
 export const RanWithID = prefixedId("rnw", "RanWithID");
 export const CatalogExerciseID = z
   .string()
@@ -75,5 +74,4 @@ export type LifterGoalID = z.infer<typeof LifterGoalID>;
 export type SuppressionID = z.infer<typeof SuppressionID>;
 export type FriendReportID = z.infer<typeof FriendReportID>;
 export type ChallengeID = z.infer<typeof ChallengeID>;
-export type ClubID = z.infer<typeof ClubID>;
 export type RanWithID = z.infer<typeof RanWithID>;

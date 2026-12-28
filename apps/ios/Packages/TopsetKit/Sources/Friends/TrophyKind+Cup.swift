@@ -5,10 +5,10 @@ import Store
 
 /// The cup a challenge won stands for.
 extension TrophyKind {
-    /// Whether it is a challenge won. The rest are given along the way: a plan kept, a rematch and one week of a race.
+    /// Whether it is a challenge won. The rest are given along the way: a plan kept and a rematch.
     var isCup: Bool {
         switch self {
-        case .planKept, .rematchWon, .leagueWeek: false
+        case .planKept, .rematchWon: false
         default: true
         }
     }
@@ -20,12 +20,7 @@ extension TrophyKind {
         case .mostRepsWon: String(localized: "Most reps")
         case .hangWon: String(localized: "Dead hang")
         case .firstMilesWon: String(localized: "First there")
-        case .seasonChampion: String(localized: "12-week race")
-        case .milesRaceWon: String(localized: "4-week race")
-        case .milesGoalReached: String(localized: "\(ChallengeArrival.distanceTitle) goal")
-        case .weekTogether: String(localized: "Week together")
-        case .goalReached: String(localized: "Goal reached")
-        case .planKept, .rematchWon, .leagueWeek: ChallengeText.trophyName(self)
+        case .planKept, .rematchWon: ChallengeText.trophyName(self)
         default: race.map { RaceText.name($0) } ?? ""
         }
     }
@@ -48,9 +43,7 @@ extension TrophyKind {
         case .hangWon: .hang
         case .fastestMileWon: .mile
         case .firstMilesWon: .firstMiles
-        case .planKept, .rematchWon, .leagueWeek, .seasonChampion, .milesRaceWon, .milesGoalReached, .weekTogether,
-            .goalReached:
-            nil
+        case .planKept, .rematchWon: nil
         }
     }
 

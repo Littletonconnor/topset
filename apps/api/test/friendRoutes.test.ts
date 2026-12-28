@@ -121,6 +121,16 @@ describe("a cheer from an older app", () => {
   });
 });
 
+describe("the clubs an older app still reads", () => {
+  it("are an empty list, so the rest of its friends reads go on", async () => {
+    const ben = await lifter("Ben");
+    const headers = { authorization: `Bearer ${devToken(ben.athleteId)}` };
+    const answer = await fetch(`${served.url}/v1/friends/clubs`, { headers });
+    expect(answer.status).toBe(200);
+    expect(await answer.json()).toEqual({ clubs: [] });
+  });
+});
+
 describe("a lifter who signed in but hasn't finished setup", () => {
   it("is told their profile is missing, never a 500", async () => {
     const ben = await lifter("Ben");

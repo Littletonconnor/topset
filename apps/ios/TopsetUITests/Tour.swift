@@ -121,8 +121,6 @@ enum Tour {
             friend("races-lift", ["Friends", "Your bar’s higher"]), friend("races-invite", ["Friends", "Answer"]),
             friend("races-distance", ["Friends", "You’re 1.3 mi ahead"]),
             friend("races-several", ["Friends", "You’re 2nd of 3"]),
-            friend("races-together", ["Friends", "Week together with Jo"]),
-            friend("races-together-waiting", ["Friends", "Week together with Theo"]),
             friend("races-result", ["Your challenge with Jo is over"]),
             friend("races-lost", ["Friends", "Past challenges", "Riley won"]),
             friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),

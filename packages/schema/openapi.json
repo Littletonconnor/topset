@@ -3031,7 +3031,7 @@
     "/v1/friends/challenges/{challengeId}/leave": {
       "post": {
         "operationId": "leaveChallenge",
-        "summary": "Leaves a league or goal; points so far stay until Sunday. Idempotent.",
+        "summary": "Leaves a challenge with several friends, which goes on without them. Idempotent.",
         "parameters": [
           {
             "name": "challengeId",
@@ -3078,660 +3078,6 @@
           },
           "409": {
             "description": "A week or duel can only be paused.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs": {
-      "get": {
-        "operationId": "getClubs",
-        "summary": "Club invites and the clubs the lifter is in, each with this month's goal and distance.",
-        "responses": {
-          "200": {
-            "description": "The clubs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Clubs"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}": {
-      "put": {
-        "operationId": "makeClub",
-        "summary": "Makes a club and invites friends to it. Idempotent by id.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClubSpec"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The club.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Club"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Not a ClubSpec whose id matches the path.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Someone invited is not a friend.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The lifter is already in 3 clubs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "operationId": "deleteClub",
-        "summary": "Ends a club for everyone and removes its months. Only its maker, while a member.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted."
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Only the club's maker can delete it.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}/invite": {
-      "post": {
-        "operationId": "inviteToClub",
-        "summary": "Invites more of the lifter's own friends. Already invited or joined ones change nothing.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClubInvite"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The club.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Club"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The club would pass 30 people.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}/join": {
-      "post": {
-        "operationId": "joinClub",
-        "summary": "Joins a club the lifter was invited to. Idempotent.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The club.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Club"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The lifter is already in 3 clubs.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}/decline": {
-      "post": {
-        "operationId": "declineClub",
-        "summary": "Says no to a club invite, silently. Idempotent.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Declined."
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}/leave": {
-      "post": {
-        "operationId": "leaveClub",
-        "summary": "Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Left."
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}/name": {
-      "put": {
-        "operationId": "renameClub",
-        "summary": "Renames a club. Only its maker, or its earliest member once the maker left.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClubRename"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The club.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Club"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Not a ClubRename.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Someone else names this club.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/clubs/{clubId}/goal": {
-      "put": {
-        "operationId": "setClubGoal",
-        "summary": "Sets this month's goal. Only the club's maker, or its longest member once the maker left.",
-        "parameters": [
-          {
-            "name": "clubId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ClubID"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ClubGoal"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The club.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Club"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Not a ClubGoal.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such club for this lifter.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Someone else sets this club's goal.",
             "content": {
               "application/json": {
                 "schema": {
@@ -4908,6 +4254,49 @@
         ]
       }
     },
+    "/v1/friends/clubs": {
+      "get": {
+        "operationId": "getClubs",
+        "summary": "Retired: running clubs are gone. Answers an empty list, which older apps still read.",
+        "responses": {
+          "200": {
+            "description": "No clubs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RetiredClubs"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/photos": {
       "get": {
         "operationId": "getFriendPhotos",
@@ -5122,10 +4511,6 @@
       "ChangeID": {
         "type": "string",
         "pattern": "^chg_[0-9A-HJKMNP-TV-Z]{26}$"
-      },
-      "ClubID": {
-        "type": "string",
-        "pattern": "^clb_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "ConnectionID": {
         "type": "string",
@@ -14207,12 +13592,7 @@
         "enum": [
           "week",
           "duel",
-          "league",
-          "goal",
           "miles",
-          "miles_goal",
-          "miles_race",
-          "both",
           "minutes",
           "ball",
           "bingo",
@@ -14457,29 +13837,6 @@
               "null"
             ]
           },
-          "weeks_won": {
-            "default": null,
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "season_points": {
-            "default": null,
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "total_m": {
-            "default": null,
-            "type": [
-              "number",
-              "null"
-            ]
-          },
           "side": {
             "default": null,
             "type": [
@@ -14601,9 +13958,6 @@
           "days",
           "gain_weeks",
           "usual_pct",
-          "weeks_won",
-          "season_points",
-          "total_m",
           "side",
           "head_start_m",
           "squares",
@@ -14705,62 +14059,6 @@
               "$ref": "#/components/schemas/ChallengeMember"
             }
           },
-          "last_week": {
-            "default": null,
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "from": {
-                "type": "string",
-                "format": "date"
-              },
-              "to": {
-                "type": "string",
-                "format": "date"
-              },
-              "places": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "athlete_id": {
-                      "$ref": "#/components/schemas/AthleteID"
-                    },
-                    "display_name": {
-                      "type": "string"
-                    },
-                    "me": {
-                      "type": "boolean"
-                    },
-                    "score": {
-                      "type": "number"
-                    },
-                    "place": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    }
-                  },
-                  "required": [
-                    "athlete_id",
-                    "display_name",
-                    "me",
-                    "score",
-                    "place"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "from",
-              "to",
-              "places"
-            ],
-            "additionalProperties": false
-          },
           "ball": {
             "$ref": "#/components/schemas/BallNow"
           },
@@ -14811,7 +14109,6 @@
           "playing_for",
           "several",
           "members",
-          "last_week",
           "card",
           "deck"
         ],
@@ -14830,15 +14127,9 @@
         "enum": [
           "week_won",
           "duel_won",
-          "league_week",
-          "season_champion",
-          "goal_reached",
           "rematch_won",
           "miles_won",
-          "miles_goal_reached",
-          "miles_race_won",
           "plan_kept",
-          "week_together",
           "cardio_won",
           "ball_won",
           "bingo_won",
@@ -15065,14 +14356,7 @@
             "enum": [
               "week",
               "duel",
-              "league_week",
-              "season",
-              "goal",
               "miles",
-              "miles_goal",
-              "miles_week",
-              "miles_race",
-              "both",
               "minutes",
               "ball",
               "bingo",
@@ -15210,333 +14494,6 @@
         ],
         "additionalProperties": false
       },
-      "ClubSpec": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/ClubID"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40
-          },
-          "friend_ids": {
-            "maxItems": 29,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AthleteID"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "friend_ids"
-        ],
-        "additionalProperties": false
-      },
-      "ClubInvite": {
-        "type": "object",
-        "properties": {
-          "friend_ids": {
-            "minItems": 1,
-            "maxItems": 29,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AthleteID"
-            }
-          }
-        },
-        "required": [
-          "friend_ids"
-        ],
-        "additionalProperties": false
-      },
-      "ClubGoal": {
-        "type": "object",
-        "properties": {
-          "goal_m": {
-            "type": "number",
-            "exclusiveMinimum": 0,
-            "maximum": 10000000
-          }
-        },
-        "required": [
-          "goal_m"
-        ],
-        "additionalProperties": false
-      },
-      "ClubRename": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40
-          }
-        },
-        "required": [
-          "name"
-        ],
-        "additionalProperties": false
-      },
-      "ClubRunDay": {
-        "type": "object",
-        "properties": {
-          "local_date": {
-            "type": "string",
-            "format": "date"
-          },
-          "metres": {
-            "type": "number"
-          },
-          "seconds": {
-            "type": [
-              "number",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "local_date",
-          "metres",
-          "seconds"
-        ],
-        "additionalProperties": false
-      },
-      "ClubGoalChoices": {
-        "type": "object",
-        "properties": {
-          "usual_m": {
-            "type": "number"
-          },
-          "easy_m": {
-            "type": "number"
-          },
-          "challenging_m": {
-            "type": "number"
-          },
-          "stretch_m": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "usual_m",
-          "easy_m",
-          "challenging_m",
-          "stretch_m"
-        ],
-        "additionalProperties": false
-      },
-      "ClubMember": {
-        "type": "object",
-        "properties": {
-          "athlete_id": {
-            "$ref": "#/components/schemas/AthleteID"
-          },
-          "display_name": {
-            "type": "string"
-          },
-          "me": {
-            "type": "boolean"
-          },
-          "friend": {
-            "type": "boolean"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "invited",
-              "joined",
-              "declined"
-            ]
-          },
-          "invited_by": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "invited_on": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date"
-          },
-          "can_invite_again": {
-            "type": "boolean"
-          },
-          "metres": {
-            "type": "number"
-          },
-          "runs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClubRunDay"
-            }
-          },
-          "usual_m": {
-            "type": [
-              "number",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "athlete_id",
-          "display_name",
-          "me",
-          "friend",
-          "state",
-          "invited_by",
-          "invited_on",
-          "can_invite_again",
-          "metres",
-          "runs",
-          "usual_m"
-        ],
-        "additionalProperties": false
-      },
-      "ClubMonth": {
-        "type": "object",
-        "properties": {
-          "month": {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
-          },
-          "goal_m": {
-            "type": "number"
-          },
-          "metres": {
-            "type": "number"
-          },
-          "mine_m": {
-            "type": "number"
-          },
-          "reached": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "month",
-          "goal_m",
-          "metres",
-          "mine_m",
-          "reached"
-        ],
-        "additionalProperties": false
-      },
-      "Club": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "$ref": "#/components/schemas/ClubID"
-          },
-          "name": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string",
-            "enum": [
-              "invited",
-              "joined"
-            ]
-          },
-          "invited_by": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "maker": {
-            "type": "string"
-          },
-          "can_rename": {
-            "type": "boolean"
-          },
-          "can_delete": {
-            "type": "boolean"
-          },
-          "closes_on": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date"
-          },
-          "invite_ends_on": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "format": "date"
-          },
-          "can_edit_goal": {
-            "type": "boolean"
-          },
-          "month": {
-            "type": "string",
-            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
-          },
-          "goal_m": {
-            "type": "number"
-          },
-          "goal_choices": {
-            "$ref": "#/components/schemas/ClubGoalChoices"
-          },
-          "metres": {
-            "type": "number"
-          },
-          "members": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClubMember"
-            }
-          },
-          "months": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClubMonth"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "state",
-          "invited_by",
-          "maker",
-          "can_rename",
-          "can_delete",
-          "closes_on",
-          "invite_ends_on",
-          "can_edit_goal",
-          "month",
-          "goal_m",
-          "goal_choices",
-          "metres",
-          "members",
-          "months"
-        ],
-        "additionalProperties": false
-      },
-      "Clubs": {
-        "type": "object",
-        "properties": {
-          "clubs": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Club"
-            }
-          }
-        },
-        "required": [
-          "clubs"
-        ],
-        "additionalProperties": false
-      },
       "RanWithSpec": {
         "type": "object",
         "properties": {
@@ -15634,6 +14591,22 @@
           "friend_id",
           "display_name",
           "state"
+        ],
+        "additionalProperties": false
+      },
+      "RetiredClubs": {
+        "type": "object",
+        "properties": {
+          "clubs": {
+            "maxItems": 0,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "clubs"
         ],
         "additionalProperties": false
       },

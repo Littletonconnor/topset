@@ -22,7 +22,7 @@ public actor SyncEngine {
     var pulledLibraryAt: Date?
     /// When the last few weeks of workouts were last read from the server.
     var pulledRecentAt: Date?
-    /// When friends' pages, clubs, runs together and last month's awards were last read.
+    /// When friends' pages, runs together and last month's awards were last read.
     var pulledFriendDetailsAt: Date?
     /// What the last read left on the phone; nil asks for everything whole.
     var heldParts: HeldParts?

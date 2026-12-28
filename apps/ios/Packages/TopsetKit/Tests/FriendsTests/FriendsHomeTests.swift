@@ -58,10 +58,10 @@ struct FriendsHomeTests {
     }
 
     @Test(
-        "a result between two waits on Today until it is opened or two weeks old; other kinds only in Past challenges")
+        "a result between two waits on Today until it is opened or two weeks old")
     func resultIn() {
         let won = result(.week)
-        let challenges = ChallengesRecord(invites: [], running: [], past: [result(.goal), won], trophies: [])
+        let challenges = ChallengesRecord(invites: [], running: [], past: [won], trophies: [])
         #expect(FriendsHome.unseen(challenges, seen: [], today: "2026-12-21") == won)
         let lift = ChallengesRecord(invites: [], running: [], past: [result(.duel)], trophies: [])
         #expect(FriendsHome.unseen(lift, seen: [], today: "2026-12-21")?.kind == .duel)

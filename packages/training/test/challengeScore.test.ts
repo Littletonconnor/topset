@@ -1,11 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
   duelScore,
-  goalReached,
   groupOutcomes,
   outcomes,
   planPoints,
-  seasonPoints,
   usualGainPct,
   usualMonthlyGain,
 } from "../src/challengeScore.ts";
@@ -95,52 +93,27 @@ describe("results", () => {
     expect(outcomes([300, 240])).toEqual(["won", "lost"]);
     expect(outcomes([300, 300, 100])).toEqual(["tied", "tied", "lost"]);
   });
-  test("a season counts each member's best 10 of 12 weeks", () => {
-    expect(seasonPoints([0, 0, ...Array<number>(10).fill(300)])).toBe(3000);
-    expect(seasonPoints([100, 200])).toBe(300);
-  });
-  test("a goal is met when every planned day was trained", () => {
-    expect(goalReached(40, 40)).toBe(true);
-    expect(goalReached(39, 40)).toBe(false);
-    expect(goalReached(0, 0)).toBe(false);
-  });
 });
 
 describe("trophies and the record", () => {
   test("a win earns its kind's trophy, and a won rematch adds one", () => {
     expect(trophiesOf({ kind: "week", outcome: "won", rematch: false })).toEqual(["week_won"]);
     expect(trophiesOf({ kind: "duel", outcome: "won", rematch: true })).toEqual(["duel_won", "rematch_won"]);
-    expect(trophiesOf({ kind: "goal", outcome: "won", rematch: false })).toEqual(["goal_reached"]);
     expect(trophiesOf({ kind: "miles", outcome: "won", rematch: false })).toEqual(["miles_won"]);
     expect(trophiesOf({ kind: "minutes", outcome: "won", rematch: false })).toEqual(["cardio_won"]);
-    expect(trophiesOf({ kind: "miles_goal", outcome: "won", rematch: false })).toEqual(["miles_goal_reached"]);
-    expect(trophiesOf({ kind: "miles_race", outcome: "won", rematch: false })).toEqual(["miles_race_won"]);
-    expect(trophiesOf({ kind: "miles_week", outcome: "won", rematch: false })).toEqual([]);
-  });
-  test("a week together kept by both earns Plan kept and Week together, never a rematch win", () => {
-    const both = { kind: "both", outcome: "won", rematch: true, trained: 3, planned: 3 } as const;
-    expect(trophiesOf(both)).toEqual(["plan_kept", "week_together"]);
-    expect(headToHead([both])).toEqual({ won: 0, lost: 0, tied: 0 });
   });
   test("every planned day of a week trained keeps the plan, win or lose, listed first", () => {
     const kept = { trained: 4, planned: 4 };
     expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, ...kept })).toEqual(["plan_kept"]);
-    expect(trophiesOf({ kind: "league_week", outcome: "won", rematch: false, ...kept })).toEqual([
-      "plan_kept",
-      "league_week",
-    ]);
     expect(trophiesOf({ kind: "week", outcome: "won", rematch: false, trained: 5, planned: 4 })).toEqual([
       "plan_kept",
       "week_won",
     ]);
     expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, trained: 3, planned: 4 })).toEqual([]);
-    expect(trophiesOf({ kind: "goal", outcome: "won", rematch: false, ...kept })).toEqual(["goal_reached"]);
     expect(trophiesOf({ kind: "week", outcome: "lost", rematch: false, trained: null, planned: null })).toEqual([]);
   });
-  test("a tie earns nothing, except a shared top in a league week", () => {
+  test("a tie earns nothing", () => {
     expect(trophiesOf({ kind: "week", outcome: "tied", rematch: false })).toEqual([]);
-    expect(trophiesOf({ kind: "league_week", outcome: "tied", rematch: false })).toEqual(["league_week"]);
-    expect(trophiesOf({ kind: "season", outcome: "lost", rematch: false })).toEqual([]);
   });
   test("the record counts weeks, duels and miles duels only", () => {
     expect(
@@ -148,10 +121,7 @@ describe("trophies and the record", () => {
         { kind: "week", outcome: "won" },
         { kind: "duel", outcome: "lost" },
         { kind: "week", outcome: "tied" },
-        { kind: "league_week", outcome: "won" },
-        { kind: "goal", outcome: "won" },
         { kind: "miles", outcome: "won" },
-        { kind: "miles_goal", outcome: "won" },
       ]),
     ).toEqual({ won: 2, lost: 1, tied: 1 });
   });

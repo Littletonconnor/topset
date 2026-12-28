@@ -95,7 +95,7 @@ export const CHALLENGE_ROUTES: readonly Route[] = [
     operationId: "leaveChallenge",
     method: "post",
     path: "/v1/friends/challenges/{challengeId}/leave",
-    summary: "Leaves a league or goal; points so far stay until Sunday. Idempotent.",
+    summary: "Leaves a challenge with several friends, which goes on without them. Idempotent.",
     pathParams: { challengeId: "ChallengeID" },
     responses: {
       204: { description: "Left." },

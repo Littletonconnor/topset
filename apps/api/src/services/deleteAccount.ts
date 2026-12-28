@@ -1,7 +1,7 @@
 // You › Your data › Delete all data, and You › Account › Delete account. Both
 // remove rows outright rather than marking them deleted, because the lifter
 // asked for the data to be gone. Only the lifter calls them, from the app.
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
@@ -9,7 +9,6 @@ import { challengePlays } from "../db/challengePlays.ts";
 import { challengeResults } from "../db/challengeResults.ts";
 import { challengeMembers, challengePlans, challenges } from "../db/challenges.ts";
 import { changeEvents } from "../db/changes.ts";
-import { clubMembers, clubMonths, clubs } from "../db/clubs.ts";
 import type { Database } from "../db/client.ts";
 import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
@@ -75,9 +74,6 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   challengePlans,
   challengeMembers,
   challenges,
-  clubMonths,
-  clubMembers,
-  clubs,
   ranWith,
   cheers,
   friendships,
@@ -107,13 +103,9 @@ async function deleteFrom(tx: Transaction, tables: readonly Owned[], athleteId: 
 
 /**
  * Other lifters' rows that name this one: their friendship, cheers on its
- * workouts, blocks and reports of it, Ran with asks naming it, and every
- * membership of a club it made, which ends with it.
+ * workouts, blocks and reports of it, and Ran with asks naming it.
  */
 async function deleteMentions(tx: Transaction, athleteId: AthleteID): Promise<void> {
-  const made = tx.select({ id: clubs.id }).from(clubs).where(eq(clubs.athleteId, athleteId));
-  await tx.delete(clubMembers).where(inArray(clubMembers.clubId, made));
-  await tx.delete(clubMonths).where(inArray(clubMonths.clubId, made));
   await tx.delete(ranWith).where(eq(ranWith.friendId, athleteId));
   await tx.delete(friendships).where(eq(friendships.friendId, athleteId));
   await tx.delete(cheers).where(eq(cheers.ownerId, athleteId));

@@ -81,9 +81,6 @@ struct FriendsDestinations: ViewModifier {
                 )
                 .timed(as: .challenge)
             }
-            .navigationDestination(for: OlderChallengeRoute.self) { route in
-                OlderChallengeScreen(challengeID: route.challengeID, sync: sync)
-            }
             .navigationDestination(for: PastRacesRoute.self) { _ in PastRacesScreen(sync: sync) }
     }
 }

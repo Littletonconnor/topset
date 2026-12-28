@@ -3,7 +3,7 @@
 // that end a friendship use a lifter who was never added.
 import { FriendPage } from "@topset/schema/friendPage.ts";
 import { Friend, FriendInvite, FriendLink, FriendSharing } from "@topset/schema/friends.ts";
-import { FriendsTab } from "@topset/schema/friendsTab.ts";
+import { FriendsTab, RetiredClubs } from "@topset/schema/friendsTab.ts";
 import { FriendLifts } from "@topset/schema/friendLifts.ts";
 import { AthleteID, FriendReportID } from "@topset/schema/ids.ts";
 import type { SessionID } from "@topset/schema/ids.ts";
@@ -164,6 +164,13 @@ export const FRIEND_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
         headers: json(ctx),
         body: JSON.stringify({ id: newId("frp", FriendReportID), reason: "spam" }),
       }),
+  },
+  "GET /v1/friends/clubs": {
+    budget: "mcp_read",
+    status: 200,
+    output: RetiredClubs,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/friends/clubs`, { headers: ctx.headers }),
   },
   "PUT /v1/friends/:id/workouts/:sessionId/cheer": {
     budget: "sync_push",

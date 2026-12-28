@@ -5,12 +5,12 @@ import Testing
 
 @Suite("Which trophies are cups")
 struct TrophyKindCupTests {
-    @Test("each challenge won is a cup; a plan kept, a rematch and one week of a race are not")
+    @Test("each challenge won is a cup; a plan kept and a rematch are not")
     func cups() {
         #expect(
             TrophyKind.allCases.filter { !$0.isCup }
                 == TrophyKind.allCases.filter {
-                    [.planKept, .rematchWon, .leagueWeek].contains($0)
+                    [.planKept, .rematchWon].contains($0)
                 })
     }
 

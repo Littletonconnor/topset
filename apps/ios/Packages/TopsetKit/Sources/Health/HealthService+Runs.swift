@@ -8,7 +8,7 @@ import os
 
 // Runs, walks, rides, classes and swims other apps save to Apple Health (Strava,
 // Garmin, Peloton, Apple Watch): read on each refresh and, once allowed, the moment
-// Health has a new one, so a Strava runner's miles count in clubs without
+// Health has a new one, so a Strava runner's miles count in challenges without
 // opening Topset. The same outing saved by two apps comes in once.
 extension HealthService {
     private nonisolated static let runLog = Logger(subsystem: "app.topset.Topset", category: "health")

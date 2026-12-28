@@ -110,12 +110,11 @@ struct RaceTests {
         #expect(earlier?.me.metres == 700, "the phone hasn't read back that far")
     }
 
-    @Test("walks and runs come from the server, and kinds that aren't between two are left out")
+    @Test("walks and runs come from the server, and every kind is a race")
     func kinds() {
         #expect(race(.miles, [member("me", metres: 1000), member("r", metres: 5000)])?.friend.metres == 5000)
         for kind in ChallengeKind.allCases {
-            let isOlder = [.league, .goal, .milesGoal, .milesRace, .both].contains(kind)
-            #expect((race(kind, [member("me"), member("r")]) == nil) == isOlder)
+            #expect(race(kind, [member("me"), member("r")]) != nil)
         }
     }
 

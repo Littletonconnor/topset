@@ -159,9 +159,10 @@ describe("starting", () => {
     expect((await startChallenge(today(), ana, spec({ friend_ids: [stranger.athleteId] })))?.error.code).toBe(
       "not_found",
     );
-    const two = spec({ kind: "both", friend_ids: [ben.athleteId, stranger.athleteId] });
-    expect((await startChallenge(today(), ana, two))?.error.code).toBe("invalid_input");
-    const twice = spec({ kind: "goal", friend_ids: [ben.athleteId, ben.athleteId] });
+    const ten = Array.from({ length: 10 }, () => newId("ath", AthleteID));
+    const crowd = spec({ friend_ids: ten });
+    expect((await startChallenge(today(), ana, crowd))?.error.code).toBe("invalid_input");
+    const twice = spec({ friend_ids: [ben.athleteId, ben.athleteId] });
     expect((await startChallenge(today(), ana, twice))?.error.code).toBe("invalid_input");
     const pullUps = spec({ kind: "duel", friend_ids: [ben.athleteId], exercise_id: "pull-up", weeks: 4 });
     expect((await startChallenge(today(), ana, pullUps))?.error.code).toBe("not_allowed");
@@ -174,26 +175,5 @@ describe("starting", () => {
     const duel = spec({ kind: "duel", friend_ids: [ben.athleteId], exercise_id: "dumbbell-curl", weeks: 4 });
     expect((await startChallenge(today(), ana, duel))?.error.code).toBe("not_allowed");
     expect((await getChallenges(today(), ben)).invites).toEqual([]);
-  });
-
-  it("a fourth league can't be joined", async () => {
-    const { ana, ben } = await friends();
-    const cy = await lifter("Cy");
-    const { code } = await getFriendLink(today(), cy);
-    const added = await Promise.all([ana, ben].map(async (who) => acceptFriendInvite(today(), who, code)));
-    expect(added.some(isFailure)).toBe(false);
-    const leagues = [1, 2, 3].map(() => spec({ kind: "league", friend_ids: [ana.athleteId, cy.athleteId] }));
-    const joined = await Promise.all(
-      leagues.map(async (league) => [
-        await startChallenge(today(), ben, league),
-        await acceptChallenge(today(), ana, league.id),
-      ]),
-    );
-    expect(joined.flat()).toEqual([null, null, null, null, null, null]);
-    const fourth = spec({ kind: "league", friend_ids: [ana.athleteId, ben.athleteId] });
-    expect(await startChallenge(today(), cy, fourth)).toBeNull();
-    const refusal = await acceptChallenge(today(), ana, fourth.id);
-    expect(refusal?.error.code).toBe("not_allowed");
-    expect(refusal?.error.message).toBe("You're in 3 races already.");
   });
 });

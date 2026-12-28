@@ -10,7 +10,7 @@ import type { Lifter } from "./friendFigures.ts";
 import { plannedIn, programmedIn, programmedSetsIn } from "./friendPlan.ts";
 
 /** Kinds counted against a plan; distance, minutes, a duel's gain and the other games need none. */
-const PLAN_KINDS: ReadonlySet<string> = new Set(["week", "league", "goal", "both", "sun"]);
+const PLAN_KINDS: ReadonlySet<string> = new Set(["week", "sun"]);
 
 /** Days a week assumed for a lifter with no program and no usual days set. */
 const DEFAULT_DAYS = 3;

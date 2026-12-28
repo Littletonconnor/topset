@@ -18,7 +18,7 @@ public enum ChallengeArrival {
     /// "Miles" or "Km", to start a name: "Miles together".
     public static var distanceTitle: String { DistanceUnit.long.symbol() == .miles ? "Miles" : "Km" }
 
-    /// "Your challenge with Alex is over", "Your challenge with 3 friends is over", "This week of your 12-week race is over".
+    /// "Your challenge with Alex is over", "Your challenge with 3 friends is over".
     public static func title(_ result: ChallengeResultRecord) -> String {
         let others = result.members.filter { !$0.me }
         let with =
@@ -29,16 +29,9 @@ public enum ChallengeArrival {
         case .week, .miles, .minutes, .ball, .bingo, .sun, .relay, .match, .pushUps, .mostReps,
             .deck, .hang, .fastestMile, .firstMiles:
             return String(localized: "Your challenge\(with) is over")
-        case .both: return String(localized: "Your week together\(with) is over")
         case .duel:
             let lift = result.exerciseID.map { "\(Catalog.name($0)) challenge" } ?? "one lift challenge"
             return String(localized: "Your \(lift)\(with) is over")
-        case .leagueWeek: return String(localized: "This week of your 12-week race is over")
-        case .season: return String(localized: "Your 12-week race is over")
-        case .goal: return String(localized: "Your workouts together challenge is over")
-        case .milesGoal: return String(localized: "Your \(distanceWord) together challenge is over")
-        case .milesWeek: return String(localized: "This week of your 4-week race is over")
-        case .milesRace: return String(localized: "Your 4-week race is over")
         }
     }
 

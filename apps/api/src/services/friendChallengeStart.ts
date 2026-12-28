@@ -1,5 +1,5 @@
 // Starting a challenge: it invites friends and waits 3 days. The same people
-// run one of each kind at a time, and a lifter is in at most 3 leagues.
+// run one of each kind at a time.
 import { eq } from "drizzle-orm";
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import { bingoCard } from "@topset/training/bingo.ts";
@@ -10,39 +10,21 @@ import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { INVITE_DAYS, spanOf } from "./friendChallengeDates.ts";
 import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
-import { groupGoal } from "./friendMilesGoal.ts";
 import { optionProblem, optionsOf } from "./friendChallengeOptions.ts";
 import { datesProblem } from "./friendChallengePicked.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
-import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeRunning.ts";
+import { alreadyRunning, todayOf } from "./friendChallengeRunning.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { writeMeta } from "./rows.ts";
 
 const refused = (message: string, fix: string): Failure => failure("not_allowed", { message, fix });
 const invalid = (message: string): Failure => failure("invalid_input", { message, fix: "Send a whole ChallengeSpec." });
 
-/** How many friends each kind takes. */
-const PAIR = { min: 1, max: 1 };
-const GROUP = { min: 2, max: 11 };
-const RUN = { min: 1, max: 29 };
-/** With one friend or several. */
-const RIVALS = { min: 1, max: 9 };
-const GAMES = { ball: RIVALS, bingo: RIVALS, sun: RIVALS, relay: RIVALS, match: RIVALS };
-const FEATS = {
-  push_ups: RIVALS,
-  most_reps: RIVALS,
-  deck: RIVALS,
-  hang: RIVALS,
-  fastest_mile: RIVALS,
-  first_miles: RIVALS,
-};
-const RACES = { week: RIVALS, duel: RIVALS, miles: RIVALS, minutes: RIVALS, ...GAMES, ...FEATS };
-const FRIENDS = { ...RACES, both: PAIR, league: GROUP, goal: GROUP, miles_goal: RUN, miles_race: RUN };
-
+/** How many friends a challenge takes. */
+const FRIENDS_MAX = 9;
 function shapeProblem(spec: ChallengeSpec): Failure | null {
-  const { min, max } = FRIENDS[spec.kind];
-  if (spec.friend_ids.length < min || spec.friend_ids.length > max) {
-    return invalid(max === 1 ? "This kind is with one friend." : `This kind takes ${min} to ${max} friends.`);
+  if (spec.friend_ids.length > FRIENDS_MAX) {
+    return invalid(`A challenge takes 1 to ${FRIENDS_MAX} friends.`);
   }
   if (spec.kind === "duel" && (spec.exercise_id === null || (spec.weeks === null && spec.starts !== "dates"))) {
     return invalid("A challenge on one lift needs the lift, and 4 or 8 weeks or its dates.");
@@ -68,17 +50,14 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
     });
   }
   const asked = { friends: spec.friend_ids, kind: spec.kind, except: spec.id, span: spanOf(spec, today) };
-  if ((spec.friend_ids.length === 1 || spec.kind in RACES) && (await alreadyRunning(deps, caller, asked))) {
+  if (await alreadyRunning(deps, caller, asked)) {
     return refused("You already have one of these on those days.", "Pick other dates, or another kind.");
   }
   return (await kindProblem(deps, caller, spec)) ?? rematchProblem(deps, caller, spec);
 }
 
-/** The league limit and a duel's lift. */
+/** The lift of a duel or of most reps. */
 async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Promise<Failure | null> {
-  if (spec.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
-    return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to start another.");
-  }
   const onLift = spec.kind === "duel" || spec.kind === "most_reps";
   if (onLift && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
     return refused(
@@ -120,14 +99,11 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       invitedUntil: new Date(deps.now().getTime() + INVITE_DAYS * 86_400_000),
       rematchOf: spec.rematch_of,
       ...optionsOf(spec),
-      ...(spec.kind === "miles_goal" && {
-        goalM: spec.goal_m ?? (await groupGoal(deps, caller, { friendIds: spec.friend_ids, startsOn })),
-      }),
       even: spec.kind === "miles" && spec.even,
       headStart: spec.kind === "miles" && spec.head_start,
       playingFor: spec.playing_for,
       card: spec.kind === "bingo" ? bingoCard(spec.id) : null,
-      several: spec.kind in RACES && spec.friend_ids.length > 1,
+      several: spec.friend_ids.length > 1,
     });
     await tx
       .insert(challengeMembers)

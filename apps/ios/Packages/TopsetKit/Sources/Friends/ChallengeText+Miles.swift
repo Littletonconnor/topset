@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Training
 
-/// How runs read in a miles duel or a miles goal: distance in the lifter's
+/// How runs read in a miles duel: distance in the lifter's
 /// long unit, miles or kilometres, never a ranking.
 extension ChallengeText {
     /// "3.1 mi", or "3.1 mi · 62% of usual" in an evened miles duel.

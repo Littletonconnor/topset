@@ -21,7 +21,7 @@ public struct ChallengeSpecRecord: Codable, Hashable, Sendable {
     public var startsOn: String?
     public var endsOn: String?
     public var rematchOf: String?
-    /// The distance in metres of first to a distance, or of a miles goal, where nil lets the server suggest one.
+    /// The distance in metres of first to a distance.
     public var goalM: Double?
     /// Push-ups to get to, or 13, 26 or 52 cards.
     public var target: Int?

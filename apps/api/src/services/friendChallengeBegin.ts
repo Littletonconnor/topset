@@ -9,13 +9,11 @@ import { challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { firstDay, lastDay } from "./friendChallengeDates.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow } from "./friendChallengeLoad.ts";
-import { rivalKind } from "./friendChallengePast.ts";
 import { fixStarts } from "./friendFixStarts.ts";
 import { localDate } from "./periods.ts";
 
-/** Whether it still waits for answers. Leagues and goals never do: they begin with the first yes. */
-export const isWaiting = (challenge: Pick<ChallengeRow, "kind" | "begunAt">): boolean =>
-  rivalKind(challenge) && challenge.begunAt === null;
+/** Whether it still waits for answers. */
+export const isWaiting = (challenge: Pick<ChallengeRow, "begunAt">): boolean => challenge.begunAt === null;
 
 /** The days it runs when it begins on `today`. */
 function daysFrom(
@@ -30,7 +28,7 @@ function daysFrom(
   if (starts === "dates") {
     return { startsOn: today, endsOn: addDays(today, length) };
   }
-  const from = firstDay(kind, starts, today);
+  const from = firstDay(starts, today);
   return { startsOn: from, endsOn: lastDay(kind, from, Math.round((length + 1) / 7)) };
 }
 

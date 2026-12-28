@@ -7,26 +7,18 @@ extension ChallengeText {
     /// The case's order: trophies for showing up first, which anyone can earn,
     /// then wins, so it reads the same for everyone.
     static let trophyOrder: [TrophyKind] = [
-        .planKept, .weekTogether, .goalReached, .milesGoalReached, .weekWon, .duelWon, .leagueWeek, .seasonChampion,
-        .milesWon, .milesRaceWon, .cardioWon, .ballWon, .bingoWon, .matchWon, .sunKept, .relayFinished, .pushUpsWon,
-        .mostRepsWon,
-        .deckWon, .hangWon, .fastestMileWon, .firstMilesWon, .rematchWon,
+        .planKept, .weekWon, .duelWon, .milesWon, .cardioWon, .ballWon, .bingoWon, .matchWon, .sunKept,
+        .relayFinished, .pushUpsWon, .mostRepsWon, .deckWon, .hangWon, .fastestMileWon, .firstMilesWon, .rematchWon,
     ]
 
     static func trophyName(_ kind: TrophyKind) -> String {
         switch kind {
         case .weekWon: "Tug of war won"
         case .duelWon: "Raise the bar won"
-        case .leagueWeek: "12-week race week won"
-        case .seasonChampion: "Season champion"
-        case .goalReached: "Goal reached"
         case .rematchWon: "Rematch won"
         case .milesWon: "\(ChallengeArrival.distanceTitle) challenge won"
-        case .milesGoalReached: "\(ChallengeArrival.distanceTitle) goal reached"
-        case .milesRaceWon: "4-week race won"
         case .cardioWon: "All cardio challenge won"
         case .planKept: "Plan kept"
-        case .weekTogether: "Kept together"
         case .ballWon: "Pass the ball won"
         case .bingoWon: "Bingo won"
         case .sunKept: "Sun kept up"
@@ -41,15 +33,13 @@ extension ChallengeText {
         }
     }
 
-    /// Showing up is blue, a race on workouts red, and one on miles or cardio green; the older kinds keep the rest.
+    /// Showing up is blue, a race on workouts red, and one on miles or cardio green.
     static func trophyColor(_ kind: TrophyKind) -> PlateColor {
         switch kind {
-        case .planKept, .weekTogether: .blue
-        case .weekWon, .leagueWeek: .red
-        case .milesWon, .milesRaceWon, .milesGoalReached, .cardioWon: .green
+        case .planKept: .blue
+        case .weekWon: .red
+        case .milesWon, .cardioWon: .green
         case .duelWon: .purple
-        case .seasonChampion: .white
-        case .goalReached: .teal
         case .rematchWon, .sunKept: .yellow
         case .ballWon, .matchWon: .red
         case .bingoWon: .blue
@@ -63,16 +53,10 @@ extension ChallengeText {
         switch kind {
         case .weekWon: "trophy"
         case .duelWon: "figure.strengthtraining.traditional"
-        case .leagueWeek: "medal"
-        case .seasonChampion: "crown"
-        case .goalReached: "flag.checkered"
         case .rematchWon: "rosette"
         case .milesWon: "figure.run"
-        case .milesGoalReached: "point.topleft.down.to.point.bottomright.curvepath"
-        case .milesRaceWon: "flag.pattern.checkered"
         case .cardioWon: "figure.mixed.cardio"
         case .planKept: "checkmark.seal"
-        case .weekTogether: "person.2"
         case .ballWon: "figure.handball"
         case .bingoWon: "square.grid.3x3"
         case .sunKept: "sun.max"

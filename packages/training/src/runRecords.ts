@@ -15,7 +15,7 @@ export function isRun(exerciseId: string): boolean {
 /** The catalog's walks: the exercises a walk is logged as, outside first. A hike counts as a walk. */
 export const WALK_EXERCISES: readonly string[] = ["walk", "treadmill-walk", "incline-treadmill-walk", "hike"];
 
-/** True for an exercise that is a walk or a hike. Running challenges and clubs count runs only. */
+/** True for an exercise that is a walk or a hike. */
 export function isWalk(exerciseId: string): boolean {
   return WALK_EXERCISES.includes(exerciseId);
 }

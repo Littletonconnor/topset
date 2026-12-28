@@ -32,7 +32,7 @@ extension SyncEngine {
         }
     }
 
-    /// How often friends' pages, clubs, runs together and last month's awards
+    /// How often friends' pages, runs together and last month's awards
     /// are read. A page also reads itself when it opens, so only the copy
     /// shown for its first moment is ever this old.
     static let friendDetailsInterval: TimeInterval = 5 * 60
@@ -81,18 +81,16 @@ extension SyncEngine {
         pulledFriendDetailsAt = now
     }
 
-    /// The lifter's switches, clubs, runs together, last month's awards and friends' photos. A
+    /// The lifter's switches, runs together, last month's awards and friends' photos. A
     /// switch still waiting to go up keeps the phone's value.
     private func pullFriendDetails(into state: FriendsState, using api: TopsetAPI) async throws {
         async let sharing = api.friendSharing()
-        async let clubs = api.clubs()
         async let runs = api.runsTogether()
         await pullMonth(into: state, using: api)
         await pullLeaderboard(into: state, using: api)
         await pullPhotos(into: state, using: api)
         let latestSharing = try await sharing
         if !waiting(.putFriendSharing) { state.apply(latestSharing) }
-        state.apply(try await clubs)
         state.apply(try await runs)
     }
 

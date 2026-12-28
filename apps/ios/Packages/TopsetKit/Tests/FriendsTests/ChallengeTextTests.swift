@@ -43,19 +43,14 @@ struct ChallengeTextTests {
     func outcomes() {
         #expect(ChallengeText.outcome(result(.week, .won)) == "You won the challenge")
         #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the challenge")
-        #expect(ChallengeText.outcome(result(.leagueWeek, .tied)) == "Tied the race week")
-        #expect(ChallengeText.outcome(result(.goal, .won)) == "Goal reached")
+        #expect(ChallengeText.outcome(result(.week, .tied)) == "Tied the challenge")
         #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won the challenge")
-        #expect(ChallengeText.outcome(result(.milesGoal, .lost)) == "Miles goal missed")
     }
 
     @Test("runs read as distance, with the share of a usual week when evened")
     func distances() {
         #expect(ChallengeText.ran(metres: 8046.72, ofUsual: nil, unit: .pounds) == "5 mi")
         #expect(ChallengeText.ran(metres: 5000, ofUsual: 62.4, unit: .kilograms) == "5 km · 62% of usual")
-        #expect(ChallengeKind.both.isPair)
-        #expect(ChallengeKind.miles.friends == 1...9)
-        #expect(ChallengeKind.milesGoal.friends == 1...29)
     }
 
     @Test("a start within the week is its weekday, a later one its date, and one over waits as ended")

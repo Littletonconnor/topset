@@ -1,5 +1,5 @@
 // Challenge scoring. Plan points for showing up as
-// planned, a lift duel's gain paced by level, who won and a season's points. The server runs
+// planned, a lift duel's gain paced by level, and who won. The server runs
 // it; the phone shows the result. New bests score nothing: an honest RPE and a
 // deload taken on schedule never cost points.
 import { epleyRir } from "./e1rm.ts";
@@ -9,8 +9,6 @@ import { isRpe, rirFromRpe } from "./rpe.ts";
 
 /** Points for training every planned day of a week. */
 export const PLAN_POINTS = 300;
-/** Weeks of a 12-week season that count toward the champion. */
-export const SEASON_WEEKS_COUNTED = 10;
 
 const BEST_MAX_REPS = 10;
 const DUEL_MIN_RPE = 8;
@@ -106,18 +104,6 @@ export function groupOutcomes(scores: readonly number[]): Outcome[] {
   return scores.map((score) => (score === top ? atTopOutcome : "lost"));
 }
 
-/** A season's points: the sum of a member's best 10 weeks. */
-export function seasonPoints(weekly: readonly number[]): number {
-  return weekly
-    .toSorted((a, b) => b - a)
-    .slice(0, SEASON_WEEKS_COUNTED)
-    .reduce((sum, points) => sum + points, 0);
-}
-
-/** A goal is met when the group trained every planned day it counted. */
-export const goalReached = (trained: number, planned: number): boolean => planned > 0 && trained >= planned;
-
-type LiftResult = "week" | "duel" | "league_week" | "season" | "goal" | "both";
 /** Kinds with rules of their own, each in its own file. */
 export type GameKind =
   | "ball"
@@ -131,14 +117,13 @@ export type GameKind =
   | "hang"
   | "fastest_mile"
   | "first_miles";
-export type ResultKind = LiftResult | GameKind | "miles" | "miles_goal" | "miles_week" | "miles_race" | "minutes";
+export type ResultKind = "week" | "duel" | GameKind | "miles" | "minutes";
 export interface MemberResult {
   readonly kind: ResultKind;
-  /** For a goal, won means reached and lost means missed. */
   readonly outcome: Outcome;
   /** A rematch against the person who won the first one. */
   readonly rematch: boolean;
-  /** Days trained and planned in a week or a league week; null where the result kept none. */
+  /** Days trained and planned in a week; null where the result kept none. */
   readonly trained?: number | null;
   readonly planned?: number | null;
 }

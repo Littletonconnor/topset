@@ -33,7 +33,7 @@ public final class HealthService {
     private var reading = false
     /// Wakes Topset when another app saves a run to Health, even when it's closed.
     @ObservationIgnored var runObserver: HKObserverQuery?
-    /// Called after runs arrive that way, so they reach clubs and friends at once.
+    /// Called after runs arrive that way, so they reach friends at once.
     @ObservationIgnored var onNewRuns: (@MainActor () async -> Void)?
     /// The import under way, so a Health wake and a refresh never read and save at once.
     @ObservationIgnored var runImport: Task<Int, Never>?
