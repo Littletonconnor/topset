@@ -83,8 +83,6 @@ public struct HomeScreen: View {
     @State var bar: FinishWeek?
     /// The set to beat today, under its lift in Today's lineup.
     @State var beat: TodayLineup.Beat?
-    /// A lighter week to offer after two lifts stalled this week.
-    @State var deload: EarlyDeload?
     /// A workout missed this week, and what to do about it.
     @State var missed: MissedDay?
     /// A week missed while the lifter was away, until they say which week to go on from.
@@ -93,10 +91,6 @@ public struct HomeScreen: View {
     @State var legs: LegsAfterRun?
     /// Last week's check-in until it is opened, or the block's last week's, which holds the next block.
     @State var checkIn: WeeklyCheckIn?
-    /// A muscle whose six weeks of extra sets are over, until the lifter says what comes next.
-    @State var bringUp: BringUpRun?
-    /// A body weight pace that is off, a goal that is over, or the offer of one.
-    @State var weight: WeightAsk?
     /// A lift that hurt a week ago, until the lifter says whether it's better.
     @State var sore: SoreLift?
     /// The build-up to a max day under way, and whether to ask about moving it.
@@ -106,14 +100,6 @@ public struct HomeScreen: View {
     @AppStorage(MaxDayRun.changedAtKey) var maxDayChangedAt = 0.0
     /// When the lifter usually starts, while Today asks whether to remind them.
     @State var reminderAsk: UsualStart?
-    /// The number of sets a muscle did best on, when the program is on another.
-    @State var ownSets: OwnSetsFind?
-    /// When the lifter last answered that, so its row leaves Today.
-    @AppStorage(OwnSetsMemory.changedAtKey) var ownSetsChangedAt = 0.0
-    /// Maxes ready to step up, in a program written in percents.
-    @State var maxSteps: MaxSteps?
-    /// The last stretch the lifter kept their maxes after, so its row leaves Today.
-    @AppStorage(MaxSteps.answeredKey) var maxStepsAnswered = ""
     /// Set when a what’s-next answer is saved, so its row leaves.
     @AppStorage(BlockReviewer.answeredAtKey) var checkInAnsweredAt = 0.0
     /// Set when a check-in is opened, so its card leaves.
@@ -215,8 +201,6 @@ public struct HomeScreen: View {
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await once(\.rebuild, for: rebuildKey) { await rebuild() } }
-            .task(id: ownSetsKey) { await once(\.ownSets, for: ownSetsKey) { await readOwnSets() } }
-            .task(id: maxStepsKey) { await once(\.maxSteps, for: maxStepsKey) { await readMaxSteps() } }
             .onChange(of: recapsOpened) { highlights = found() }
             .onChange(of: progressKey) { arrangeProgress() }
             .onChange(of: insightKey, initial: true) { sortInsights() }

@@ -42,20 +42,12 @@ public enum HomeRoute: Equatable, Sendable {
     case body
     /// The running program's goals.
     case goals
-    /// Which way body weight should go.
-    case weight
     /// A lift that hurt, on its way back.
     case wayBack(exerciseID: String)
-    /// The number of sets a muscle did best on, with how to go back to it.
-    case ownSets(OwnSetsFind)
-    /// Maxes that step up after the weeks they held for.
-    case maxSteps(MaxSteps)
     /// The finished program again, from next Monday.
     case startAgain
     /// How a week went and the one thing for the next, or what's next in the program's last week.
     case week(WeeklyCheckIn)
-    /// What six weeks of extra sets did for a muscle, and what comes next.
-    case bringUp(programID: String)
     /// The build-up to a max day: how it is going, and moving its day.
     case maxDay
     /// The attempts, on the day.

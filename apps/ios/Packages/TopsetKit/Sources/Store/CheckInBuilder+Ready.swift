@@ -61,11 +61,21 @@ extension CheckInBuilder {
 
     /// The running program's newest finished week, or the last calendar week with no program.
     public func latest(at date: Date = .now, calendar: Calendar = .current) -> WeeklyCheckIn? {
-        guard let program = running(at: date) else { return looseWeek(at: date) }
+        guard let program = running(at: date) else {
+            return looseSpan(at: date).flatMap { looseWeek($0, askedAt: date) }
+        }
         let week = newestDone(of: program, at: date, calendar: calendar)
         // An easy week after a break has nothing to judge.
         guard week >= 1, program.calendar?.isEasy(week: week) != true else { return nil }
         return checkIn(for: program, week: week, at: date, calendar: calendar)
+    }
+
+    /// The newest finished week has been opened, told from its dates before anything of it is read.
+    func isNewestOpened(at date: Date, calendar: Calendar) -> Bool {
+        guard let program = running(at: date) else {
+            return looseSpan(at: date).map { opened("").contains(Self.looseID($0)) } ?? false
+        }
+        return opened(program.id).contains(newestDone(of: program, at: date, calendar: calendar))
     }
 
     /// The week a workout just finished has made ready, before the lifter has opened it.
@@ -93,7 +103,7 @@ extension CheckInBuilder {
 
     private func underWay(at date: Date) -> WeeklyCheckIn? {
         guard let program = running(at: date), let schedule = program.calendar, schedule.isInProgram(date) else {
-            return Calendar.iso.dateInterval(of: .weekOfYear, for: date).flatMap(looseWeek)
+            return Calendar.iso.dateInterval(of: .weekOfYear, for: date).flatMap { looseWeek($0) }
         }
         let week = schedule.week(of: date)
         return schedule.isEasy(week: week) ? nil : checkIn(for: program, week: week, at: date)

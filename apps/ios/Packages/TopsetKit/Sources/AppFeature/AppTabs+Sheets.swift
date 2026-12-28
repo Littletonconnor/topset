@@ -45,7 +45,8 @@ extension AppTabs {
                 onNew: { start in
                     programAfterSheet = start
                     self.sheet = nil
-                }, onClose: { self.sheet = nil }, onConnect: { self.sheet = .connectAI })
+                }, onClose: { self.sheet = nil }, onConnect: { self.sheet = .connectAI },
+                onWeight: { self.sheet = .weight })
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
         case .maxDay: MaxDayFlow { self.sheet = nil }
         case .goals: GoalsFlow { self.sheet = nil }
@@ -186,17 +187,17 @@ enum AppSheet: Identifiable, Hashable {
     case cardio
     /// How a week went, from Today, Workout complete, its notification or the program.
     case week(WeeklyCheckIn)
-    /// Bring up a muscle, from the program or Today.
+    /// Bring up a muscle, from the program.
     case bringUp(String)
     /// A day to test the big lifts, and the weeks to it, from Train or Today.
     case maxDay
     /// The running program's goals, from Today.
     case goals
-    /// The number of sets a muscle did best on, from Today.
+    /// The number of sets a muscle did best on. How a week went opens its own; this one is for screenshots.
     case ownSets(OwnSetsFind)
-    /// Maxes that step up after the weeks they held for, from Today.
+    /// Maxes that step up after the weeks they held for. How a week went opens its own; this one is for screenshots.
     case maxSteps(MaxSteps)
-    /// Which way body weight should go, from Today.
+    /// Which way body weight should go, from how a week went.
     case weight
     /// A lift that hurt, on its way back, from Today.
     case wayBack(String)

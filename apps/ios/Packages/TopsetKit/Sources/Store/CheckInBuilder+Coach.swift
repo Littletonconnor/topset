@@ -17,8 +17,8 @@ extension CheckInBuilder {
     private static let restSeconds = 20.0...900
 
     /// Puts the coach's answer on a finished week: the one thing to change
-    /// with its fix, else the week's other suggestion, else, when a lift went
-    /// up and every workout was done, that nothing needs changing.
+    /// with its fix, else a bigger question, else the week's other suggestion, else
+    /// body weight, else, when a lift went up and every workout was done, that nothing needs changing.
     /// - Parameter log: the program's lifts, and what the week's other suggestion reads, which the coach reads too.
     func answer(
         _ checkIn: inout WeeklyCheckIn, _ read: WeekRead, from log: (slots: [ReviewSlot], signals: CheckInInput),
@@ -28,7 +28,7 @@ extension CheckInBuilder {
         guard MaxDayRun.current(defaults, at: date) == nil else { return }
         let (slots, signals) = log
         guard read.week >= Self.coachWeeks else {
-            checkIn.suggestion = Self.suggestion(signals)
+            suggest(&checkIn, read, signals, at: date)
             return
         }
         let nights = nights(before: read.end)
@@ -38,12 +38,21 @@ extension CheckInBuilder {
         input.cardio = cardio.pieces
         checkIn.advice = advice(input, read, slots: slots, bedtime: bedtime(input, nights: nights))
         if checkIn.advice == nil {
-            checkIn.suggestion = Self.suggestion(signals)
-            if checkIn.suggestion == nil, !checkIn.asksWhatsNext, checkIn.daysDone >= checkIn.daysPlanned {
+            suggest(&checkIn, read, signals, at: date)
+            if checkIn.suggestion == nil, checkIn.change?.isTraining != true, !checkIn.asksWhatsNext,
+                checkIn.daysDone >= checkIn.daysPlanned
+            {
                 checkIn.steady = CoachSteady(input)
             }
         }
         if checkIn.advice != nil { checkIn.proof = proof(input, read, cardio: cardio) }
+    }
+
+    private func suggest(_ checkIn: inout WeeklyCheckIn, _ read: WeekRead, _ signals: CheckInInput, at date: Date) {
+        checkIn.change = change(after: read, at: date)
+        guard checkIn.change == nil else { return }
+        checkIn.suggestion = Self.suggestion(signals)
+        if checkIn.suggestion == nil { checkIn.change = weightChange(at: date) }
     }
 
     /// One thing to change a week. More sets come only from the coach's read, once effort and rest are fine.
