@@ -140,7 +140,7 @@ final class LiveMonthTests: XCTestCase {
             openWaiting(phone, "How week", optional: true)
             openWaiting(phone, "What’s next", optional: true)
             lookAround(phone)
-            phone.tap("Today", within: 2)
+            phone.goTo("Today", within: 2)
             train(phone, opening: true)
         }
     }
