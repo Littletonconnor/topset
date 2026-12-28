@@ -27,13 +27,10 @@ struct LeaderTrophies: View {
         }
     }
 
-    /// Places mean nothing while everyone has none.
-    private var hasPlaces: Bool { LeaderGap(ranked) != .open }
-
     var body: some View {
         VStack(spacing: 0) {
             ForEach(ranked) { entry in
-                if entry.id != ranked.first?.id { Divider().padding(.leading, hasPlaces ? 88 : 66) }
+                if entry.id != ranked.first?.id { Divider().padding(.leading, LeaderRowInset.divider) }
                 NavigationLink(value: TrophyShelfRoute(personID: entry.id)) { row(entry) }.buttonStyle(.plain)
             }
         }
@@ -42,9 +39,7 @@ struct LeaderTrophies: View {
     }
 
     private func row(_ entry: Leaders.Ranked) -> some View {
-        LeaderRow(
-            place: entry.hasNone ? nil : entry.place, person: entry.person, detail: nil, hasPlaces: hasPlaces
-        ) {
+        LeaderRow(place: entry.hasNone ? nil : entry.place, person: entry.person, detail: nil) {
             HStack(spacing: Space.s2) {
                 TrophyPlates(trophies: entry.person.trophies)
                 Text(verbatim: "\(entry.count)").font(.topsetTitle3).monospacedDigit()
@@ -59,27 +54,26 @@ struct LeaderTrophies: View {
     }
 }
 
-/// A place in a ranking: the number, the face, the name and what they have.
+/// Where the line between two rows starts: under the name.
+enum LeaderRowInset {
+    static let divider: CGFloat = 66
+}
+
+/// Someone in a ranking: the face, the name and what they have. The order says the place, so only VoiceOver reads it.
 struct LeaderRow<Trailing: View>: View {
     /// Nil for someone with nothing to rank.
     let place: Int?
     let person: Leaders.Person
     let detail: String?
-    /// Off where nobody in the list has a place, so the faces start at the edge.
-    var hasPlaces = true
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            if hasPlaces {
-                Text(verbatim: place.map { "\($0)" } ?? "").font(.topsetHeadline).monospacedDigit()
-                    .foregroundStyle(person.me ? Palette.ink : Palette.ink2)
-                    .frame(minWidth: 18)
-            }
             LeaderFace(person: person)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: person.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        .accessibilityLabel(Text(verbatim: place.map { "\($0), \(person.name)" } ?? person.name))
                     if let detail {
                         Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                     }
