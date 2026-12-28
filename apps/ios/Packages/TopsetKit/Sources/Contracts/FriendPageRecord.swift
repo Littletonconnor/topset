@@ -10,20 +10,17 @@ public struct SharedLiftRecord: Codable, Hashable, Sendable {
     /// Percent each one's est. max rose in 12 weeks; nil with no set 12 weeks ago, and in a copy saved before gains.
     public var myGainPct: Double?
     public var theirGainPct: Double?
-    /// Both train it often and hard enough to challenge each other on it.
-    public var canRace = false
 
     enum CodingKeys: String, CodingKey {
         case mine, theirs
         case myGainPct = "my_gain_pct"
         case theirGainPct = "their_gain_pct"
-        case canRace = "can_race"
         case exerciseID = "exercise_id"
     }
 }
 
 extension SharedLiftRecord {
-    /// A copy saved before gains has none of the last three.
+    /// A copy saved before gains has neither.
     public init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         self.init(
@@ -31,8 +28,7 @@ extension SharedLiftRecord {
             mine: try values.decodeIfPresent(String.self, forKey: .mine),
             theirs: try values.decodeIfPresent(String.self, forKey: .theirs),
             myGainPct: try values.decodeIfPresent(Double.self, forKey: .myGainPct),
-            theirGainPct: try values.decodeIfPresent(Double.self, forKey: .theirGainPct),
-            canRace: try values.decodeIfPresent(Bool.self, forKey: .canRace) ?? false)
+            theirGainPct: try values.decodeIfPresent(Double.self, forKey: .theirGainPct))
     }
 }
 

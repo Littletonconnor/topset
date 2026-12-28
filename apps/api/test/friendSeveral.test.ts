@@ -147,12 +147,9 @@ describe("who is in it", () => {
 });
 
 describe("one lift with several friends", () => {
-  it("fixes everyone's start, whenever they join, and needs a lift everyone trains", async () => {
+  it("fixes everyone's start, whenever they join", async () => {
     const { ana, ben, cy } = await group();
     const lift = { kind: "duel", weeks: 4 } as const;
-    const untrained = await startChallenge(today(), ana, spec([ben, cy], { ...lift, exercise_id: "dumbbell-curl" }));
-    expect(untrained?.error.message).toMatch(/^You all need 3 workouts/u);
-
     const page = await friendPage(today(), ana, ben.athleteId);
     const shared = isFailure(page) ? undefined : page.lifts.find((l) => l.can_race);
     const duel = spec([ben, cy], { ...lift, exercise_id: shared?.exercise_id ?? null });

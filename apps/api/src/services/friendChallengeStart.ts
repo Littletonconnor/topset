@@ -5,11 +5,10 @@ import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import { bingoCard } from "@topset/training/bingo.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
-import { exerciseById } from "./catalog.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { INVITE_DAYS, spanOf } from "./friendChallengeDates.ts";
-import { duelRefusal, duelStarts } from "./friendDuelStarts.ts";
+import { isRaceLift } from "./friendDuelStarts.ts";
 import { optionProblem, optionsOf } from "./friendChallengeOptions.ts";
 import { datesProblem } from "./friendChallengePicked.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
@@ -53,23 +52,17 @@ async function startProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Pr
   if (await alreadyRunning(deps, caller, asked)) {
     return refused("You already have one of these on those days.", "Pick other dates, or another kind.");
   }
-  return (await kindProblem(deps, caller, spec)) ?? rematchProblem(deps, caller, spec);
+  return liftProblem(spec) ?? rematchProblem(deps, caller, spec);
 }
 
 /** The lift of a duel or of most reps. */
-async function kindProblem(deps: Deps, caller: Caller, spec: ChallengeSpec): Promise<Failure | null> {
+function liftProblem(spec: ChallengeSpec): Failure | null {
   const onLift = spec.kind === "duel" || spec.kind === "most_reps";
-  if (onLift && exerciseById(spec.exercise_id ?? "")?.tracking !== "weight_reps") {
+  if (onLift && !isRaceLift(spec.exercise_id ?? "")) {
     return refused(
       "A challenge on one lift needs weight and reps.",
       "Pick a barbell, dumbbell, machine or cable lift.",
     );
-  }
-  if (spec.kind === "duel") {
-    // Checked before anyone is asked, not only when they say yes.
-    const startsOn = spanOf(spec, await todayOf(deps, caller)).from;
-    const duel = { exerciseId: spec.exercise_id ?? "", startsOn, others: spec.friend_ids };
-    return duelRefusal(await duelStarts(deps, caller, duel));
   }
   return null;
 }

@@ -1,97 +1,74 @@
-import Contracts
 import DesignSystem
 import Store
 import SwiftUI
-import Training
 
-/// Which lift Raise the bar is on, from the ones everyone in it trains.
+/// Which lift Raise the bar is on: the ones everyone in it trains, then the
+/// lifter's own, then every other, with a search over them all.
 struct RaceLiftPicker: View {
-    /// Each friend's first name.
-    let friends: [String]
-    let lifts: [SharedLiftRecord]
+    let lifts: RaceLifts
+    let isGroup: Bool
     @Binding var picked: String?
 
     @Environment(\.dismiss) private var dismiss
-
-    private var several: Bool { friends.count > 1 }
-
-    /// "with a set at RPE 8 or harder", or how few reps it leaves for a lifter who counts those.
-    private var hard: String {
-        EffortScale.current == .rpe
-            ? String(localized: "with a set at RPE 8 or harder")
-            : String(localized: "with a set that left 2 reps or fewer")
-    }
+    @State private var query = ""
+    /// Matches for the query, worked out once per keystroke rather than in `body`.
+    @State private var results: [CatalogExercise] = []
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
-                if lifts.isEmpty {
-                    Text(
-                        several
-                            ? "A lift shows here once you have all trained it three times in 8 weeks, \(hard)."
-                            : "A lift shows here once you have both trained it three times in 8 weeks, \(hard)."
-                    )
-                    .font(.topsetBody)
-                    .foregroundStyle(Palette.ink2)
-                } else {
-                    SectionLabel(several ? "Lifts you all train" : "Lifts you both train")
-                    VStack(spacing: 0) {
-                        ForEach(lifts, id: \.exerciseID) { shared in
-                            if shared.exerciseID != lifts.first?.exerciseID { Divider().padding(.leading, 72) }
-                            row(shared)
-                        }
+        List {
+            if query.isEmpty {
+                if !lifts.shared.isEmpty {
+                    Section(isGroup ? "Lifts you all train" : "Lifts you both train") {
+                        ForEach(lifts.shared) { row($0.id, detail: $0.line) }
                     }
-                    .cardSurface()
-                    Text(
-                        several
-                            ? "You all start at zero. The biggest gain in est. max wins, in percent, so a lighter bar can beat a heavier one."
-                            : "You both start at zero. The biggest gain in est. max wins, in percent, so a lighter bar can beat a heavier one."
-                    )
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                    .padding(.horizontal, Space.s1)
+                }
+                if !lifts.yours.isEmpty {
+                    Section(lifts.shared.isEmpty ? "Your lifts" : "Your other lifts") {
+                        ForEach(lifts.yours, id: \.self) { row($0) }
+                    }
+                }
+                Section(lifts.shared.isEmpty && lifts.yours.isEmpty ? "All lifts" : "All other lifts") {
+                    ForEach(lifts.others) { row($0.id, detail: $0.detail) }
+                }
+            } else {
+                Section("Results") {
+                    ForEach(results) { row($0.id, detail: $0.detail) }
                 }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
         }
+        .listStyle(.insetGrouped)
+        .scrollContentBackground(.hidden)
         .background(Palette.bg)
+        .searchable(text: $query, prompt: "Search lifts")
+        .toolbar {
+            // Under the thumb, as where a workout adds an exercise.
+            DefaultToolbarItem(kind: .search, placement: .bottomBar)
+        }
+        .onChange(of: query) { _, typed in results = Catalog.search(typed, in: RaceLifts.all) }
         .navigationTitle("Pick a lift")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func row(_ shared: SharedLiftRecord) -> some View {
+    private func row(_ id: String, detail: String? = nil) -> some View {
         Button {
-            picked = shared.exerciseID
+            picked = id
             dismiss()
         } label: {
             HStack(spacing: Space.s3) {
-                ExerciseIcon(shared.exerciseID, size: 44)
+                ExerciseIcon(id, size: 40)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: Catalog.name(shared.exerciseID)).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    // How the lifter and one friend compare; several have no one line for it.
-                    if let friend = friends.first, !several {
-                        Text(verbatim: SharedLiftText.line(shared, friend: friend))
-                            .font(.topsetFootnote)
-                            .foregroundStyle(Palette.ink2)
+                    Text(verbatim: Catalog.name(id)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    if let detail, !detail.isEmpty {
+                        Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
-                .maxLines(2)
-                .multilineTextAlignment(.leading)
                 Spacer(minLength: Space.s2)
-                Image(systemName: "checkmark")
-                    .font(.topsetHeadline)
-                    .foregroundStyle(.tint)
-                    .opacity(shared.exerciseID == picked ? 1 : 0)
-                    .accessibilityHidden(true)
+                if id == picked {
+                    Image(systemName: "checkmark").foregroundStyle(Palette.accentText).accessibilityHidden(true)
+                }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.vertical, Space.s2)
-            .frame(minHeight: 72)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(shared.exerciseID == picked ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(id == picked ? .isSelected : [])
+        .listRowBackground(Palette.surface1)
     }
 }

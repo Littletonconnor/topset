@@ -105,13 +105,13 @@ extension DemoFriends {
             "lifts": [
                 [
                     "exercise_id": "barbell-bench-press", "mine": "intermediate", "theirs": "advanced",
-                    "my_gain_pct": 4.1, "their_gain_pct": 2.6, "can_race": true,
+                    "my_gain_pct": 4.1, "their_gain_pct": 2.6,
                 ],
                 [
                     "exercise_id": "back-squat", "mine": "intermediate", "theirs": "intermediate", "my_gain_pct": 2.4,
-                    "their_gain_pct": 3.1, "can_race": true,
+                    "their_gain_pct": 3.1,
                 ],
-                ["exercise_id": "barbell-row", "mine": "novice", "theirs": "intermediate", "can_race": false],
+                ["exercise_id": "barbell-row", "mine": "novice", "theirs": "intermediate"],
             ],
             "trained": rileyLifts, "workouts": [rileyWorkout] + rileyEarlier,
             "record": ["won": 3, "lost": 2, "tied": 1],

@@ -11,10 +11,8 @@ struct RaceHowPage: View {
     let people: [FriendRecord]
     let colors: [String: PlateColor]
     let sides: [Race.Side]
-    /// The lifts everyone in it trains, for Raise the bar.
-    let lifts: [SharedLiftRecord]
-    /// The lift it was opened for, on until another is picked if they share it.
-    let wanted: String?
+    /// The lifts Raise the bar can be on.
+    let lifts: RaceLifts
     let sync: SyncService
     let onSent: () -> Void
 
@@ -27,38 +25,33 @@ struct RaceHowPage: View {
     @State private var sending = false
     @State private var refusal: String?
 
+    /// - Parameter wanted: the lift it was opened for, on until another is picked.
     init(
         kind: Race.Kind, people: [FriendRecord], colors: [String: PlateColor], sides: [Race.Side],
-        lifts: [SharedLiftRecord], wanted: String? = nil, sync: SyncService, onSent: @escaping () -> Void
+        lifts: RaceLifts, wanted: String? = nil, sync: SyncService, onSent: @escaping () -> Void
     ) {
         self.kind = kind
         self.people = people
         self.colors = colors
         self.sides = sides
         self.lifts = lifts
-        self.wanted = wanted
         self.sync = sync
         self.onSent = onSent
-        _aim = State(initialValue: .usual(kind))
+        _aim = State(
+            initialValue: kind == .lift ? RaceAim(exerciseID: lifts.first(wanted: wanted)) : .usual(kind))
         _dates = State(initialValue: ChallengeDates(days: kind.usualDays, fewest: kind.fewestDays))
     }
 
     private var friends: [FriendRecord] { people.filter { !$0.me } }
     private var names: [String] { friends.map(\.firstName) }
 
-    /// Raise the bar is on the first lift they share until another is picked.
-    private var chosen: RaceAim {
-        guard kind == .lift, aim.exerciseID == nil else { return aim }
-        return RaceAim(exerciseID: (lifts.first { $0.exerciseID == wanted } ?? lifts.first)?.exerciseID)
-    }
-
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 hero
                 VStack(spacing: Space.s4) {
-                    Card { RaceSteps(kind: kind, aim: chosen, isGroup: friends.count > 1) }
-                    RaceAimCard(kind: kind, aim: aimed, lifts: lifts, friends: names)
+                    Card { RaceSteps(kind: kind, aim: aim, isGroup: friends.count > 1) }
+                    RaceAimCard(kind: kind, aim: $aim, lifts: lifts, isGroup: friends.count > 1)
                     if kind == .distance, !friends.isEmpty {
                         HeadStartCard(isOn: $headStart, people: people, days: dates.days)
                     }
@@ -88,12 +81,10 @@ struct RaceHowPage: View {
         .cue(.selection, trigger: aim)
     }
 
-    private var aimed: Binding<RaceAim> { Binding(get: { chosen }, set: { aim = $0 }) }
-
     private var hero: some View {
         let light = TrailLight(at: .now)
         return VStack(spacing: Space.s1) {
-            Text(verbatim: RaceText.name(kind, aim: chosen)).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
+            Text(verbatim: RaceText.name(kind, aim: aim)).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
             Text(verbatim: RaceText.between(names)).font(.topsetBody)
         }
         .multilineTextAlignment(.center)
@@ -106,7 +97,7 @@ struct RaceHowPage: View {
         .padding(.bottom, Self.picture)
         .background {
             RacePicture(
-                kind: kind, sides: started, game: RaceGame(aim: chosen),
+                kind: kind, sides: started, game: RaceGame(aim: aim),
                 ready: kind == .workouts || kind == .distance || kind == .firstMiles,
                 place: .underWords(height: Self.picture), light: light, faceSize: 40)
         }
@@ -134,7 +125,7 @@ struct RaceHowPage: View {
                 send()
             }
             .working(sending)
-            .disabled(names.isEmpty || (kind == .lift && lifts.isEmpty))
+            .disabled(names.isEmpty)
             .practiceRing(.sendRace)
         }
         .padding(.horizontal, Space.s4)
@@ -143,7 +134,7 @@ struct RaceHowPage: View {
 
     private func send() {
         guard practice == nil else { return onSent() }
-        var spec = ChallengeSpecRecord(kind, aim: chosen, friends: friends.map(\.athleteID), dates: dates)
+        var spec = ChallengeSpecRecord(kind, aim: aim, friends: friends.map(\.athleteID), dates: dates)
         spec.headStart = kind == .distance && headStart
         spec.playingFor = PlayingForRow.sent(prize)
         sending = true

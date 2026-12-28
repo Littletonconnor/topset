@@ -83,10 +83,7 @@ export async function acceptChallenge(deps: Deps, caller: Caller, id: ChallengeI
   if (problem !== null) {
     return problem;
   }
-  const notFixed = await fixStarts(deps, caller, startOf(caller, found, today));
-  if (notFixed !== null) {
-    return notFixed;
-  }
+  await fixStarts(deps, caller, startOf(caller, found, today));
   await deps.db
     .update(challengeMembers)
     .set({ state: "joined", joinedAt: deps.now(), updatedAt: deps.now() })

@@ -1,4 +1,3 @@
-import Contracts
 import DesignSystem
 import Store
 import SwiftUI
@@ -8,8 +7,8 @@ import SwiftUI
 struct RaceAimCard: View {
     let kind: Race.Kind
     @Binding var aim: RaceAim
-    let lifts: [SharedLiftRecord]
-    let friends: [String]
+    let lifts: RaceLifts
+    let isGroup: Bool
 
     var body: some View {
         switch kind {
@@ -26,7 +25,14 @@ struct RaceAimCard: View {
         case .firstMiles:
             sizes("Distance", RaceAim.distances(), picked: $aim.metres) { FriendsText.distance($0, tenths: true) }
         case .mostReps: liftAndLoad
-        case .lift: sharedLift
+        case .lift:
+            VStack(alignment: .leading, spacing: Space.s2) {
+                anyLift
+                Text(verbatim: "\(RaceText.countingSets) \(RaceText.newToLift)")
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s4)
+            }
         default: EmptyView()
         }
     }
@@ -67,9 +73,9 @@ struct RaceAimCard: View {
         .frame(minHeight: 52)
     }
 
-    private var sharedLift: some View {
+    private var anyLift: some View {
         NavigationLink {
-            RaceLiftPicker(friends: friends, lifts: lifts, picked: $aim.exerciseID)
+            RaceLiftPicker(lifts: lifts, isGroup: isGroup, picked: $aim.exerciseID)
         } label: {
             HStack(spacing: Space.s2) {
                 SideBySide {

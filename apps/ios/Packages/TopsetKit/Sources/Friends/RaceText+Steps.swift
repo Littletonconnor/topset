@@ -9,7 +9,7 @@ extension RaceText {
     static func steps(_ kind: Race.Kind, aim: RaceAim, isGroup: Bool) -> [String] {
         kind.isFeat
             ? featSteps(kind, aim: aim, isGroup: isGroup)
-            : kind.isGame ? gameSteps(kind, isGroup: isGroup) : raceSteps(kind, isGroup: isGroup)
+            : kind.isGame ? gameSteps(kind, isGroup: isGroup) : raceSteps(kind, aim: aim)
     }
 
     private static func featSteps(_ kind: Race.Kind, aim: RaceAim, isGroup: Bool) -> [String] {
@@ -68,7 +68,7 @@ extension RaceText {
         }
     }
 
-    private static func raceSteps(_ kind: Race.Kind, isGroup: Bool) -> [String] {
+    private static func raceSteps(_ kind: Race.Kind, aim: RaceAim) -> [String] {
         switch kind {
         case .workouts:
             [
@@ -78,9 +78,8 @@ extension RaceText {
             ]
         case .lift:
             [
-                isGroup
-                    ? String(localized: "Pick a lift you all train.")
-                    : String(localized: "Pick a lift you both train."),
+                aim.exerciseID.map { String(localized: "Do \(Catalog.name($0)) in your workouts.") }
+                    ?? String(localized: "Do the lift in your workouts."),
                 String(localized: "Get stronger at it and your bar goes up."),
                 String(localized: "Whoever improves the most wins."),
             ]
@@ -99,6 +98,18 @@ extension RaceText {
                 String(localized: "Most minutes wins."),
             ]
         }
+    }
+
+    /// Which sets raise the bar: "Sets of 10 reps or fewer at RPE 8 or harder count."
+    static var countingSets: String {
+        EffortScale.current == .rpe
+            ? String(localized: "Sets of 10 reps or fewer at RPE 8 or harder count.")
+            : String(localized: "Sets of 10 reps or fewer that leave you 2 or fewer count.")
+    }
+
+    /// Where someone who hasn't done the lift hard in 12 weeks starts.
+    static var newToLift: String {
+        String(localized: "New to the lift? Your first workout with one sets your start.")
     }
 
     private static func gameSteps(_ kind: Race.Kind, isGroup: Bool) -> [String] {
