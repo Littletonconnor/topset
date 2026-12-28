@@ -5,16 +5,12 @@ import Foundation
 import Store
 import SwiftData
 import Training
-import UIKit
-import os
 
 /// The running workout on the Lock Screen and in the Dynamic Island. Started
 /// when a workout opens, updated from every write, ended on Finish or Discard.
 /// Its Log set button writes through `WorkoutLog`, like the dock.
 public enum WorkoutActivity {
-    private static let log = Logger(subsystem: "app.topset.Topset", category: "live-activity")
-    /// The workout one was already started for: a lifter who swiped it away doesn't get it back with every set.
-    private static var startedFor: String?
+    private static let shown = LiveActivityLine<WorkoutActivityAttributes>(area: "live-activity.start")
 
     /// What the activity shows for a workout as it stands.
     static func state(of workout: Workout) -> WorkoutActivityAttributes.ContentState {
@@ -81,22 +77,8 @@ public enum WorkoutActivity {
         let current = state(of: workout)
         let content = ActivityContent(state: current, staleDate: current.staleDate(at: .now))
         let id = workout.id
-        Task { await endActivities { $0 != id } }
-        if Activity<WorkoutActivityAttributes>.activities.contains(where: { $0.attributes.workoutID == id }) {
-            Task { await update(workoutID: id, to: content) }
-            return
-        }
-        guard startedFor != id, ActivityAuthorizationInfo().areActivitiesEnabled,
-            UIApplication.shared.applicationState != .background
-        else { return }
-        do {
-            let attributes = WorkoutActivityAttributes(workoutID: workout.id, startedAt: workout.startedAt)
-            _ = try Activity.request(attributes: attributes, content: content)
-            startedFor = id
-        } catch {
-            Self.log.error("Could not start the Live Activity: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "live-activity.start")
-        }
+        shown.end { $0.workoutID != id }
+        shown.show(.init(workoutID: id, startedAt: workout.startedAt), content) { $0.workoutID == id }
     }
 
     /// Whether the end of a rest should sound: Sound when rest ends. The app
@@ -112,27 +94,7 @@ public enum WorkoutActivity {
 
     /// Ends the workout's activity, or every one when `workoutID` is nil.
     public static func end(workoutID: String? = nil) {
-        if workoutID == nil || workoutID == startedFor { startedFor = nil }
-        Task { await endActivities { workoutID == nil || $0 == workoutID } }
-    }
-
-    // ActivityKit's activities are not Sendable, so they are looked up and
-    // ended or updated in one place off the main actor, never handed across.
-
-    @concurrent nonisolated private static func endActivities(where shouldEnd: @Sendable (String) -> Bool) async {
-        for activity in Activity<WorkoutActivityAttributes>.activities
-        where shouldEnd(activity.attributes.workoutID) {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        }
-    }
-
-    @concurrent nonisolated private static func update(
-        workoutID: String, to content: ActivityContent<WorkoutActivityAttributes.ContentState>
-    ) async {
-        for activity in Activity<WorkoutActivityAttributes>.activities
-        where activity.attributes.workoutID == workoutID {
-            await activity.update(content)
-        }
+        shown.end { workoutID == nil || $0.workoutID == workoutID }
     }
 
     /// Connects the Live Activity's button, Siri, Shortcuts and the controls to
