@@ -80,11 +80,17 @@ final class LifterChecksTests: XCTestCase {
         phone.waitForAll(of: "jordan")
     }
 
-    /// Today's row that asks for a new sign-in, scrolled into view; the workout comes first, so it can start below.
+    /// Today's card that asks for a new sign-in, scrolled into view: the workout comes first, so it starts below.
+    /// Its button is part of the card, so the card is found by its words.
     @MainActor private func askedToSignIn(_ phone: MonthPhone) -> MonthScreen.Node? {
         for _ in 0..<4 {
             Launch.settle(6)
-            if let ask = phone.find({ $0.label.hasPrefix("Sign in again") }) { return ask }
+            for _ in 0..<4 {
+                if let ask = phone.look().nodes.last(where: { $0.label.hasPrefix("Sign in again") }) {
+                    return phone.uncovered(ask)
+                }
+                phone.scrollDown()
+            }
             phone.scrollUp()
         }
         phone.problem("Today never asked to sign in again", keeping: "never-asked")
