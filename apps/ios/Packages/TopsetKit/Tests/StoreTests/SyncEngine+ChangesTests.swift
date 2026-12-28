@@ -57,10 +57,15 @@ struct SyncEngineChangesTests {
         TopsetAPI(baseURL: try #require(URL(string: "https://api.example.com")), token: "x", transport: changes)
     }
 
-    /// A finished workout from three months ago, as an AI logs one.
+    /// A finished workout from three months ago, as an AI logs one. Its lifts and sets have ids of their own:
+    /// two workouts sharing them would share the lifts too, and either could end up with none.
     func old() throws -> SessionRecord {
         var record = try SyncEngineRestoreTests.fixture()
         record.id = SessionID()
+        for lift in record.exercises.indices {
+            record.exercises[lift].id = SessionExerciseID()
+            for set in record.exercises[lift].sets.indices { record.exercises[lift].sets[set].id = SetID() }
+        }
         record.localDate = LocalDate.adding(days: -90, to: LocalDate.string(for: now))
         return record
     }
