@@ -12,6 +12,17 @@ import SwiftUI
 /// or a lift, a lift's plan from now on, your AI's change to today, and a
 /// lift's whole history, and the share card from the summary.
 extension AppTabs {
+    var accessoryBar: WorkoutAccessoryBar {
+        WorkoutAccessoryBar(
+            workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
+            onOpenRun: { runShown = true })
+    }
+
+    var practiceCover: PracticeCover {
+        PracticeCover(
+            athlete: athlete, start: $practice, onFindProgram: { programAfterSheet = .forMe }, onDismiss: afterPractice)
+    }
+
     var workoutLinks: WorkoutLinks {
         WorkoutLinks { link, onSaved in
             switch link {
@@ -137,6 +148,14 @@ extension AppTabs {
         guard let waiting = sheetAfterCover, workout == nil, !runShown, practice == nil else { return }
         sheetAfterCover = nil
         sheet = waiting
+    }
+
+    /// The practice has closed: Find my program from its end, or the sheet that waited.
+    func afterPractice() {
+        guard let start = programAfterSheet else { return openSheetAfterCover() }
+        programAfterSheet = nil
+        selection = .programs
+        programStart = start
     }
 
     /// Do this again from History: a new workout with the past one's lifts,

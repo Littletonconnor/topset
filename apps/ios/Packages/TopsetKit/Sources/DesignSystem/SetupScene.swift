@@ -9,8 +9,8 @@ public struct SetupScene: View {
         case goal
         /// Another app's export on its way into Topset.
         case oldWorkouts
-        /// A bench press with its set to check off, "135 × 10".
-        case practice(set: String)
+        /// A bench press, and Start or Continue.
+        case practice(button: String)
         /// A dumbbell and a loaded bar, in the lifter's unit.
         case gym(metric: Bool)
         /// A curl, and what an AI suggests for it.
@@ -45,9 +45,11 @@ public struct SetupScene: View {
                 }
         case .oldWorkouts:
             land.overlay { ExportHandOff() }
-        case .practice(let set):
-            LiftScene("barbell-bench-press", light: light, across: 0.62, share: 0.6, tallest: Self.tallest)
-                .overlay(alignment: .bottomLeading) { checked(set).padding(Space.s4) }
+        case .practice(let button):
+            LiftScene("barbell-bench-press", light: light, across: 0.68, share: 0.6, tallest: Self.tallest)
+                .overlay(alignment: .bottomLeading) {
+                    StartPill(title: Text(verbatim: button)).inFixedShape().padding(Space.s4)
+                }
         case .gym(let metric):
             land.overlay(alignment: .bottomTrailing) {
                 WeightBar(plates: [WeightPlate(metric ? 20 : 45, metric: metric)], leading: 8)

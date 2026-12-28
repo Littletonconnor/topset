@@ -10,19 +10,21 @@ extension GuideModel {
     var card: Practice.Card {
         let isLast = page == pages.last
         return Practice.Card(
-            step: Self.step(page, in: pages), words: words, isTried: isTried, hasBack: page != pages.first,
+            step: Self.step(page, in: pages), done: pages.map { tried.contains($0) || ($0 == page && isTried) },
+            page: pages.firstIndex(of: page) ?? 0, words: words, isTried: isTried, hasBack: page != pages.first,
             buttons: Practice.Card.Buttons(
                 next: isLast ? String(localized: "Done") : String(localized: "Next"),
                 leave: String(localized: "Close")))
     }
 
-    /// "Practice · 2 of 6".
+    /// "2 of 6".
     static func step(_ page: GuidePage, in pages: [GuidePage]) -> String {
-        String(localized: "Practice · \((pages.firstIndex(of: page) ?? 0) + 1) of \(pages.count)")
+        String(localized: "\((pages.firstIndex(of: page) ?? 0) + 1) of \(pages.count)")
     }
 
     private var words: GuideScript.Words {
         switch page {
+        case .form: script.form(isOpen: practice.isOpen(.howToSheet), wasRead: isTried)
         case .log: script.log(isLogged: isTried)
         case .rate: script.rate(rating)
         case .weight: script.weight(change: stage.nextTime?.change, sawReason: isTried)
@@ -36,6 +38,7 @@ extension GuideModel {
     private var isTried: Bool {
         guard isReady else { return false }
         return switch page {
+        case .form: practice.visited.contains(.howToSheet)
         case .log: firstSet?.isLogged ?? false
         case .rate: firstSet?.rpe != nil
         case .weight: practice.visited.contains(.resultSheet)
@@ -49,6 +52,7 @@ extension GuideModel {
     var target: Practice.Target? {
         guard isReady else { return nil }
         return switch page {
+        case .form: isTried ? nil : .liftMenu
         case .log: isTried ? nil : .logSet
         case .rate: rating == .waiting ? .rateSet : nil
         case .weight: isTried ? nil : .nextTime

@@ -18,6 +18,9 @@ final class GuideModel {
         let ai: String?
         /// Whether racing a friend is one of the pages.
         let hasRace: Bool
+
+        /// In their first year of lifting, or they haven't said how long it's been.
+        var mayBeNew: Bool { athlete.experience == .new || !athlete.basicsAnswered }
     }
 
     let pages: [GuidePage]
@@ -28,6 +31,10 @@ final class GuideModel {
     /// The practice under this page is the page's own.
     private(set) var isReady = true
     let practice = Practice()
+    /// The pages whose thing was done, this time or before the practice was last closed.
+    private(set) var tried: Set<GuidePage>
+    /// Past the last page: what was tried goes on the bar.
+    private(set) var isFinished = false
     /// The start-a-race or review sheet over the practice Today.
     var showsSheet = false
     /// That sheet came up since the page turned, so its absence means it was closed.
@@ -45,32 +52,41 @@ final class GuideModel {
     /// can't be made; the guide then steps aside.
     /// - Parameters:
     ///   - start: the page to open on.
-    ///   - onLeave: Close or Done.
+    ///     Nil opens the first one not yet tried.
+    ///   - tried: what was tried before the practice was last closed.
+    ///   - onLeave: Close, or the last page passed with nothing tried.
     static func make(
-        _ lifter: Lifter, startingOn start: GuidePage, onLeave: @escaping () -> Void
+        _ lifter: Lifter, startingOn start: GuidePage? = nil, tried: Set<GuidePage> = [],
+        onLeave: @escaping () -> Void
     ) async -> GuideModel? {
         let pages = pages(for: lifter)
-        let first = pages.contains(start) ? start : .log
+        let isOver = pages.allSatisfy(tried.contains)
+        let next = start.flatMap { pages.contains($0) ? $0 : nil } ?? pages.first { isOver || !tried.contains($0) }
+        guard let first = next else { return nil }
         let scene = first.scene(author: lifter.ai ?? "")
         guard let stage = await PracticeStage.make(scene, like: lifter.athlete) else { return nil }
-        let model = GuideModel(lifter, on: first, stage: stage, onLeave: onLeave)
+        let model = GuideModel(
+            lifter, on: first, stage: stage, tried: isOver ? [] : tried.intersection(pages), onLeave: onLeave)
         model.stages[scene] = stage
         return model
     }
 
     private static func pages(for lifter: Lifter) -> [GuidePage] {
         GuidePage.pages(
-            fixedWeights: lifter.athlete.preferences?.progression == .fixed, hasAI: lifter.ai != nil,
+            mayBeNew: lifter.mayBeNew, fixedWeights: lifter.athlete.preferences?.progression == .fixed,
+            hasAI: lifter.ai != nil,
             hasRace: lifter.hasRace)
     }
 
     private init(
-        _ lifter: Lifter, on first: GuidePage, stage: PracticeStage, onLeave: @escaping () -> Void
+        _ lifter: Lifter, on first: GuidePage, stage: PracticeStage, tried: Set<GuidePage>,
+        onLeave: @escaping () -> Void
     ) {
         pages = Self.pages(for: lifter)
         self.lifter = lifter
         self.onLeave = onLeave
         self.stage = stage
+        self.tried = tried
         page = first
         practice.onBack = { [weak self] in self?.turn(by: -1) }
         practice.onNext = { [weak self] in self?.turn(by: 1) }
@@ -83,7 +99,7 @@ final class GuideModel {
     private func turn(by step: Int) {
         guard let index = pages.firstIndex(of: page) else { return }
         guard pages.indices.contains(index + step) else {
-            if step > 0 { leave() }
+            if step > 0 { finish() }
             return
         }
         let next = pages[index + step]
@@ -121,6 +137,17 @@ final class GuideModel {
         self.stage = stage
         isReady = true
         arrive()
+    }
+
+    /// The card says this page's thing was done.
+    func keepTried() {
+        if card.isTried { tried.insert(page) }
+    }
+
+    private func finish() {
+        guard !tried.isEmpty else { return leave() }
+        Diagnostics.note("guide finished", area: "guide", ["tried": .int(tried.count), "pages": .int(pages.count)])
+        practice.withoutSheet { [weak self] in Motion.animate(.enter) { self?.isFinished = true } }
     }
 
     private func leave() {

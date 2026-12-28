@@ -20,6 +20,13 @@ struct GuideScriptTests {
         #expect(script.rate(.waiting).text.contains("Add RPE"))
     }
 
+    @Test("how to do a lift says where it is, how to read it, then when")
+    func form() {
+        #expect(script.form(isOpen: false, wasRead: false).text.contains("How to do it"))
+        #expect(script.form(isOpen: true, wasRead: true).title.contains("cues"))
+        #expect(script.form(isOpen: false, wasRead: true).text.contains("first set"))
+    }
+
     @Test("a rating that moves the next weight says which way and to what")
     func moves() {
         let up = script.rate(.rated(rpe: 6, fromLb: 135, toLb: 140))

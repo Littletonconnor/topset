@@ -10,6 +10,27 @@ struct GuideScript {
     /// A lifter in their first year reads the reps they had left, never RPE.
     let countsRepsLeft: Bool
 
+    /// - Parameters:
+    ///   - isOpen: How to do it is on screen.
+    ///   - wasRead: it was, and was closed.
+    func form(isOpen: Bool, wasRead: Bool) -> Words {
+        if isOpen {
+            return (
+                String(localized: "Watch it, then read the cues"),
+                String(localized: "They follow the rep from setup to the top. Tap the picture to see it again.")
+            )
+        }
+        return wasRead
+            ? (
+                String(localized: "Every lift has one"),
+                String(localized: "Open it before your first set of anything new. Next, log a set.")
+            )
+            : (
+                String(localized: "See how a lift is done"),
+                String(localized: "Tap ⋯ beside the name, then How to do it.")
+            )
+    }
+
     func log(isLogged: Bool) -> Words {
         isLogged
             ? (
@@ -20,7 +41,7 @@ struct GuideScript {
             : (
                 String(localized: "Log a set"),
                 String(
-                    localized: "Tap ✓ when you finish. Weight and reps are filled in, and a tap changes them.")
+                    localized: "Load each side to match the picture, lift, then tap ✓. Tap a number to change it.")
             )
     }
 

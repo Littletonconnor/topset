@@ -29,6 +29,9 @@ public enum StarterRow: String, CaseIterable, Sendable {
         var hasFriends: Bool
         var hasAI: Bool
 
+        /// A beginner, or someone who hasn't said and has no workouts to show otherwise.
+        var mayBeNew: Bool { isNew || (!basicsAnswered && !broughtIn) }
+
         public init(logged: Int, broughtIn: Bool, isNew: Bool, basicsAnswered: Bool, hasFriends: Bool, hasAI: Bool) {
             self.logged = logged
             self.broughtIn = broughtIn
@@ -49,7 +52,9 @@ public enum StarterRow: String, CaseIterable, Sendable {
     public static func shown(done: String, lifter: Lifter) -> [StarterRow] {
         let done = names(done)
         let isSettled = lifter.logged >= settledAfter
-        return allCases.filter { row in
+        // Someone who may never have lifted sees how a workout goes before anything else.
+        let order = lifter.mayBeNew ? [.practice] + allCases.filter { $0 != .practice } : allCases
+        return order.filter { row in
             guard !done.contains(row.rawValue) else { return false }
             return switch row {
             case .friends: !lifter.hasFriends

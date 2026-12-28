@@ -15,6 +15,7 @@ public struct LiftGuideSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.practice) private var practice
 
     /// - Parameters:
     ///   - muscles: what the lift trains, "Chest".
@@ -37,6 +38,7 @@ public struct LiftGuideSheet: View {
                 .padding(.bottom, Space.s6)
             }
             .background(Palette.bg)
+            .aboveGuideCard()
             // Solid under the title and ✕, so the lift's name never blurs behind them.
             .scrollEdgeEffectStyle(.hard, for: .top)
             .navigationTitle("How to do it")
@@ -47,7 +49,10 @@ public struct LiftGuideSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .practiceSpot(.howToSheet)
+        .guideCardInSheet()
+        // The guide's card covers the foot of the sheet, so half height would leave nothing to read.
+        .presentationDetents(practice == nil ? [.medium, .large] : [.large])
         .presentationDragIndicator(.visible)
     }
 

@@ -25,12 +25,14 @@ struct GuideModelTests {
             name: "Sam", account: .none, goal: .strength, experience: .intermediate)
     }
 
-    private func guide(ai: String? = nil, hasRace: Bool = true, on page: GuidePage = .log) async throws -> GuideModel {
+    private func guide(
+        ai: String? = nil, hasRace: Bool = true, on page: GuidePage? = .log, tried: Set<GuidePage> = []
+    ) async throws -> GuideModel {
         let calls = calls
         return try #require(
             await GuideModel.make(
                 GuideModel.Lifter(athlete: athlete, ai: ai, hasRace: hasRace), startingOn: page,
-                onLeave: { calls.left += 1 }))
+                tried: tried, onLeave: { calls.left += 1 }))
     }
 
     @Test("a page turns with the tap, before its practice is made, and stays within the tap budget")
@@ -42,7 +44,7 @@ struct GuideModelTests {
             let model = try await guide(on: .rate)
             fastest = min(fastest, clock.measure { model.practice.onNext() })
             #expect(model.page == .weight)
-            #expect(model.card.step == "Practice · 3 of 5")
+            #expect(model.card.step == "3 of 5")
             #expect(!model.isReady)
             #expect(model.target == nil)
             await model.opening?.value
@@ -89,7 +91,7 @@ struct GuideModelTests {
     @Test("logging the set changes the card and takes the ring away")
     func logs() async throws {
         let model = try await guide()
-        #expect(model.card.step == "Practice · 1 of 5")
+        #expect(model.card.step == "1 of 5")
         #expect(!model.card.isTried)
         #expect(!model.card.hasBack)
         #expect(model.target == .logSet)
@@ -101,7 +103,7 @@ struct GuideModelTests {
         #expect(model.target == nil)
     }
 
-    @Test("Next works without trying anything, and Done on the last page closes it")
+    @Test("Next works without trying anything, and Done on the last page then closes it")
     func nextToTheEnd() async throws {
         let model = try await guide()
         for page in [GuidePage.rate, .weight, .swap, .race] {
@@ -112,13 +114,6 @@ struct GuideModelTests {
         #expect(calls.left == 0)
         model.practice.onNext()
         #expect(calls.left == 1)
-    }
-
-    @Test("on the first day the last page is the swap")
-    func firstDay() async throws {
-        let model = try await guide(hasRace: false, on: .swap)
-        #expect(model.card.step == "Practice · 4 of 4")
-        #expect(model.card.next == "Done")
     }
 
     @Test("a page passed without logging has its set logged, so there is one to rate")

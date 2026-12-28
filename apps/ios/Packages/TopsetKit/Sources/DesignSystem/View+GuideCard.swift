@@ -123,7 +123,7 @@ private struct GuideCardDock: ViewModifier {
             let reach = followsScreen ? max(0, geometry.safeAreaInsets.bottom - Self.inset) : 0
             let bottom = followsScreen ? Self.screenCorner : Radius.dock
             // Hills under the buttons, or only along the foot when there are none.
-            GuideCardSky(hills: (overKeypad ? 30 : 84) + reach)
+            GuideCardSky(hills: (overKeypad ? 30 : 70) + reach)
                 .clipShape(
                     UnevenRoundedRectangle(
                         topLeadingRadius: Radius.dock, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom,

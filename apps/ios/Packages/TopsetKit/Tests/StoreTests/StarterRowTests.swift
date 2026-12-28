@@ -19,14 +19,14 @@ struct StarterRowTests {
         #expect(shown() == [.friends, .history, .practice, .gym, .ai])
     }
 
-    @Test("someone in their first year has no other app to bring workouts from")
+    @Test("someone in their first year sees practice first, and has no other app to bring workouts from")
     func newLifter() {
-        #expect(shown("", { $0.isNew = true }) == [.friends, .practice, .gym, .ai])
+        #expect(shown("", { $0.isNew = true }) == [.practice, .friends, .gym, .ai])
     }
 
-    @Test("what they train for comes right after a friend, until they have said or settled in")
+    @Test("until they say how long they have lifted, practice comes first and asking comes after a friend")
     func about() {
-        #expect(shown("", { $0.basicsAnswered = false }) == [.friends, .about, .history, .practice, .gym, .ai])
+        #expect(shown("", { $0.basicsAnswered = false }) == [.practice, .friends, .about, .history, .gym, .ai])
         #expect(
             !shown(
                 "",

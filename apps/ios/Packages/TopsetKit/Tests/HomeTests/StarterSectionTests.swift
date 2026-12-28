@@ -1,14 +1,15 @@
 import Store
 import Testing
-import Training
 
 @testable import Home
 
 @Suite("Get set up on Today")
 struct StarterSectionTests {
-    @Test("the practice card shows the first set practice asks for, in the lifter's unit")
-    func practice() {
-        #expect(StarterSection.practiceSet(unit: .pounds) == "135 × 10")
-        #expect(StarterSection.practiceSet(unit: .kilograms) == "60 × 10")
+    @Test("a practice closed half way asks to be picked up again")
+    func partWay() {
+        #expect(StarterSection.detail(.practice, isPartWay: true) != StarterSection.detail(.practice))
+        #expect(StarterSection.practiceButton(isPartWay: true) == "Continue")
+        #expect(StarterSection.practiceButton(isPartWay: false) == "Start")
+        #expect(StarterSection.detail(.gym, isPartWay: true) == StarterSection.detail(.gym))
     }
 }
