@@ -41,6 +41,11 @@ struct FriendWorkoutsRoute: Hashable {
     let friendID: String
 }
 
+/// A friend's friends, pushed from the count on their page.
+struct TheirFriendsRoute: Hashable {
+    let friendID: String
+}
+
 /// A friend's page and what it pushes about their lifts and workouts, for every stack that opens one.
 struct FriendPageDestinations: ViewModifier {
     let sync: SyncService
@@ -60,6 +65,9 @@ struct FriendPageDestinations: ViewModifier {
             }
             .navigationDestination(for: FriendLiftsRoute.self) {
                 FriendLiftsScreen(friendID: $0.friendID).timed(as: .friendLifts)
+            }
+            .navigationDestination(for: TheirFriendsRoute.self) {
+                TheirFriendsScreen(friendID: $0.friendID, sync: sync).timed(as: .theirFriends)
             }
             .navigationDestination(for: FriendLiftRoute.self) { lift?.page($0).timed(as: .friendLift) }
     }

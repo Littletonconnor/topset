@@ -30,6 +30,8 @@ export const FRIEND_SCHEMAS = {
   Cheerer: friends.Cheerer,
   FriendWorkout: friends.FriendWorkout,
   Friend: friends.Friend,
+  FriendOfFriend: friends.FriendOfFriend,
+  FriendAsk: friends.FriendAsk,
   StrengthRow: friends.StrengthRow,
   StrengthBoard: friends.StrengthBoard,
   WeekPlate: friends.WeekPlate,

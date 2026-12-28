@@ -12,6 +12,7 @@ extension FriendRecord {
             me: try values.decode(Bool.self, forKey: .me),
             friendsSince: try values.decodeIfPresent(Date.self, forKey: .friendsSince),
             joinedYou: try values.decodeIfPresent(Bool.self, forKey: .joinedYou) ?? false,
+            saidYes: try values.decodeIfPresent(Bool.self, forKey: .saidYes) ?? false,
             week: try values.decodeIfPresent(FriendWeekRecord.self, forKey: .week),
             lifts: try values.decodeIfPresent([String].self, forKey: .lifts) ?? [],
             days: try values.decodeIfPresent([String].self, forKey: .days) ?? [],

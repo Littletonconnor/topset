@@ -42,16 +42,20 @@ public struct FriendSharingRecord: Codable, Hashable, Sendable {
     public var workouts: Bool
     public var strength: Bool
     public var weights: Bool
+    public var friendsOfFriends: FriendsOfFriends
 
     /// What the phone goes by until the server has answered. A new account shares weights, but someone who
     /// joined before that keeps them off until they say yes, so a switch moved early never turns them on.
     public static let defaults = FriendSharingRecord(days: true, workouts: true, strength: true, weights: false)
 
-    public init(days: Bool, workouts: Bool, strength: Bool, weights: Bool) {
+    public init(
+        days: Bool, workouts: Bool, strength: Bool, weights: Bool, friendsOfFriends: FriendsOfFriends = .untold
+    ) {
         self.days = days
         self.workouts = workouts
         self.strength = strength
         self.weights = weights
+        self.friendsOfFriends = friendsOfFriends
     }
 }
 
@@ -74,6 +78,8 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
     public var friendsSince: Date?
     /// They opened a link the reader sent, so the reader hears that they joined.
     public var joinedYou = false
+    /// They said yes when the reader asked to add them.
+    public var saidYes = false
     /// nil when this friend doesn't share days trained.
     public var week: FriendWeekRecord?
     /// The lifts History can show of theirs; empty unless they share days and strength.
@@ -91,6 +97,7 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
         case displayName = "display_name"
         case friendsSince = "friends_since"
         case joinedYou = "joined_you"
+        case saidYes = "said_yes"
         case usualWeekM = "usual_week_m"
     }
 }
@@ -225,13 +232,15 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
     public var gains: [StrengthBoardRecord]?
     /// The reader's running program and the friends on it; nil with none.
     public var together: ProgramTogetherRecord?
+    /// Friends of friends who asked to add the reader, oldest first; nil in a copy saved before asking.
+    public var asks: [FriendAskRecord]?
 
     public static let empty = FriendsTabRecord(people: [], latest: [], strength: [])
 
     public init(
         people: [FriendRecord], latest: [FriendWorkoutRecord], mine: [FriendWorkoutRecord]? = nil,
         week: WeekTogetherRecord? = nil, strength: [StrengthBoardRecord], gains: [StrengthBoardRecord]? = nil,
-        together: ProgramTogetherRecord? = nil
+        together: ProgramTogetherRecord? = nil, asks: [FriendAskRecord]? = nil
     ) {
         self.people = people
         self.latest = latest
@@ -240,6 +249,7 @@ public struct FriendsTabRecord: Codable, Hashable, Sendable {
         self.strength = strength
         self.gains = gains
         self.together = together
+        self.asks = asks
     }
 }
 

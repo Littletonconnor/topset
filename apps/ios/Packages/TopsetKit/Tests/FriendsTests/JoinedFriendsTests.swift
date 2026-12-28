@@ -65,6 +65,18 @@ struct JoinedFriendsTests {
         #expect(two.title == "2 friends joined")
     }
 
+    @Test("someone who said yes when asked is news to the lifter who asked them")
+    func saidYes() throws {
+        var kim = try friend("kim", "Kim", joinedYou: false)
+        kim.saidYes = true
+        let news = try #require(joined([kim]))
+        #expect(news.title == "You and Kim are friends" && news.button == "Challenge Kim")
+        #expect(news.detail(sharesDays: false) == "They said yes")
+        #expect(try #require(joined([kim, try friend("sam", "Sam")])).title == "You’re friends with Kim and Sam")
+        kim.displayName = "Lifter"
+        #expect(try #require(joined([kim])).title == "You have a new friend")
+    }
+
     @Test("a side that hides its workouts is not said to show them")
     func hidden() throws {
         var hides = try friend("sam", "Sam")
