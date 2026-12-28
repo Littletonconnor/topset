@@ -10,7 +10,8 @@ struct CardioKindPicker: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Space.s4) {
+            // Lazy: every kind has a drawing, and the sheet must not wait for the ones below the screen.
+            LazyVStack(alignment: .leading, spacing: Space.s4) {
                 CardioKindList(search: search, groups: CardioKindList.every, selected: selected, onPick: onPick)
             }
             .padding(.horizontal, Space.s4)

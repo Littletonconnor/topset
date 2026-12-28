@@ -28,7 +28,8 @@ public struct CardioSheet: View {
     public var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: Space.s4) {
+                // Lazy: every kind has a drawing, and the sheet must not wait for the ones below the screen.
+                LazyVStack(alignment: .leading, spacing: Space.s4) {
                     if search.isEmpty {
                         tiles
                         pastRow
