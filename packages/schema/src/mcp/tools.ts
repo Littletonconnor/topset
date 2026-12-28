@@ -57,7 +57,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Current program",
     scope: "training:read",
     description:
-      "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, which week the lifter is in, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
+      "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, which week the lifter is in, adherence, recent proposals, and the programs run before it. A change to the program is addressed by the keys and version it returns.",
     input: plan.GetProgramInput,
     output: plan.GetProgramOutput,
   }),

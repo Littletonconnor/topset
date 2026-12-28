@@ -51,7 +51,9 @@ export const GetAthleteOutput = z.object({
 });
 
 export const GetProgramInput = z.strictObject({
-  program_id: ProgramID.optional().describe("A program id, prg_…. Leave out for the active program."),
+  program_id: ProgramID.optional().describe(
+    "A program id, prg_…, one from past included. Leave out for the active program.",
+  ),
   detail: z
     .enum(["outline", "full"])
     .default("outline")
@@ -87,6 +89,15 @@ export const AdjustedDay = z.object({
   by: z.string(),
 });
 
+/** A program the lifter ran before and trained on. */
+const PastProgram = z.object({
+  id: ProgramID,
+  name: z.string(),
+  started_on: LocalDate,
+  ended_on: LocalDate,
+  weeks: z.number().int().describe("How long it was written to run; a stopped one ended sooner."),
+});
+
 export const GetProgramOutput = z.object({
   ...readEnvelope,
   program: z.object({
@@ -97,6 +108,8 @@ export const GetProgramOutput = z.object({
     version: z.number().int().min(1),
     weeks: z.number().int(),
     started_on: LocalDate.nullable(),
+    /** The last day it ran; null while it runs. */
+    ended_on: LocalDate.nullable(),
     deload: z.object({ weeks: z.array(z.number().int()), display: z.string() }).nullable(),
     progression: z.enum(["double", "fixed", "ai"]),
     /** "Set days" or "Any days · 4 a week": on any days, next_session is the first day not done this week. */
@@ -149,4 +162,7 @@ export const GetProgramOutput = z.object({
       }),
     ),
   }),
+  past: z
+    .array(PastProgram)
+    .describe("Programs the lifter ran before, the last to end first. Read one with program_id."),
 });

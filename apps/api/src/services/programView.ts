@@ -1,17 +1,18 @@
 // get_program: the program as it stands, where the lifter is in it, each
 // slot's next target, and the stable keys an AI addresses changes by.
-import type { ProgramID } from "@topset/schema/ids.ts";
 import type { GetProgramInput, GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
 import type { z } from "zod";
 import type { Caller, Deps } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import { exerciseNames } from "./customExercises.ts";
+import { findProgram } from "./findProgram.ts";
 import { num } from "./display.ts";
-import { failure } from "./failures.ts";
+import { isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions } from "./history.ts";
 import { blockOf } from "./periods.ts";
 import { adherence } from "@topset/training/adherence.ts";
+import { formatDay } from "@topset/training/display.ts";
 import { blockRuns, isEasyDay } from "@topset/training/blockRuns.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
@@ -22,9 +23,9 @@ import { weeksLine } from "./programDisplay.ts";
 import { programProposals } from "./programProposals.ts";
 import { lighterDays, prescriptionLine, slotNext } from "./programSlots.ts";
 import type { SlotContext } from "./programSlots.ts";
-import { getActiveProgram, getProgram } from "./programs.ts";
 import type { ActiveProgram } from "./programs.ts";
-import { envelope, readContext } from "./readContext.ts";
+import { envelope } from "./readContext.ts";
+
 import { getSetup, setupCaveats } from "./setup.ts";
 import { rampedWeek } from "./programRamp.ts";
 import { slotInWeek } from "./programWeeks.ts";
@@ -37,6 +38,10 @@ type Output = z.input<typeof GetProgramOutput>;
 function headlineOf(found: ActiveProgram, week: number | null, today: string): string {
   const { program, version } = found;
   const block = blockOf(found);
+  const { started_on: start, ended_on: end } = program;
+  if (program.status !== "active" && start !== null && end !== null) {
+    return `${program.name}, version ${version.number}. Ran ${formatDay(start)} – ${formatDay(end)}.`;
+  }
   const easy = block !== null && isEasyDay(blockRuns(block.start, block.resumes), today);
   const where = week === null ? "Not started" : `Week ${week} of ${version.weeks}`;
   if (easy && week !== null) {
@@ -75,22 +80,6 @@ function daysOf(found: ActiveProgram, slots: DaysContext) {
   }));
 }
 
-async function findProgram(deps: Deps, caller: Caller, id: ProgramID | undefined): Promise<ActiveProgram | Failure> {
-  const found = id === undefined ? await getActiveProgram(deps, caller) : await getProgram(deps, caller, id);
-  if (found !== null) {
-    return found;
-  }
-  return id === undefined
-    ? failure("not_found", {
-        message: "The lifter has no active program.",
-        fix: "Read get_athlete, then build one with validate_program and propose_program.",
-      })
-    : failure("not_found", {
-        message: `No program with id ${id}.`,
-        fix: "Leave out program_id for the active program.",
-      });
-}
-
 /** The program's own sessions: completed, since it started, on one of its days. */
 export async function programSessions(deps: Deps, caller: Caller, scope: { found: ActiveProgram; today: string }) {
   const start = scope.found.program.started_on;
@@ -116,12 +105,12 @@ export async function programView(
   caller: Caller,
   input: z.output<typeof GetProgramInput>,
 ): Promise<Output | Failure> {
-  const found = await findProgram(deps, caller, input.program_id);
-  if ("error" in found) {
-    return found;
+  const asked = await findProgram(deps, caller, input.program_id);
+  if (isFailure(asked)) {
+    return asked;
   }
-  const [context, setup, adjustments] = await Promise.all([
-    readContext(deps, caller),
+  const { context, found, past, until } = asked;
+  const [setup, adjustments] = await Promise.all([
     getSetup(deps, caller),
     loadDayAdjustments(deps, caller, found.program.id),
   ]);
@@ -132,7 +121,7 @@ export async function programView(
     a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
   );
   const [loaded, names, proposals] = await Promise.all([
-    programSessions(deps, caller, { found, today: context.today }),
+    programSessions(deps, caller, { found, today: until }),
     exerciseNames(deps, caller, [...exerciseIds, ...swapIds]),
     programProposals(deps, caller, {
       programId: found.program.id,
@@ -145,8 +134,8 @@ export async function programView(
   const { week, nextWeek, position } = positionOf(scope, sessions, context);
   // From the program's first day, whose weeks pair planned and logged days.
   const from = block?.start ?? context.today;
-  const planned = scope === null ? [] : plannedInputs(plannedDays(scope, { from, to: context.today }));
-  const done = adherence({ planned, sessions, from, to: context.today, as_of: context.today, week_from: from, block });
+  const planned = scope === null ? [] : plannedInputs(plannedDays(scope, { from, to: until }));
+  const done = adherence({ planned, sessions, from, to: until, as_of: context.today, week_from: from, block });
   const known = { athlete: context.athlete, sessions: all, nearFailure: nearFailureSessions(all), asOf: context.today };
   const calibrations = liftCalibrations(exerciseIds, known);
   const { experience } = context.athlete;
@@ -159,7 +148,7 @@ export async function programView(
   return {
     ...envelope(context, { headline: headlineOf(found, week, context.today), caveats }),
     program: programHeader(found),
-    position,
+    position: found.program.ended_on === null ? position : null,
     adherence: {
       block: done.display,
       sessions: `${num(done.sessions_done)} of ${num(done.sessions_planned)}`,
@@ -167,5 +156,6 @@ export async function programView(
     days: daysOf(found, shown),
     adjusted: scope === null ? [] : adjustedDays(scope, week ?? 1, names),
     proposals,
+    past,
   };
 }

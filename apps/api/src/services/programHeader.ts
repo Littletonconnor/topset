@@ -37,6 +37,7 @@ export function programHeader(found: ActiveProgram): z.input<typeof GetProgramOu
     version: found.version.number,
     weeks: found.version.weeks,
     started_on: found.program.started_on,
+    ended_on: found.program.ended_on,
     deload: deloadOf(found),
     progression: found.version.progression.kind,
     schedule: {

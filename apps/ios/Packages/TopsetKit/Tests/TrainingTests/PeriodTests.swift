@@ -33,8 +33,8 @@ struct PeriodTests {
     }
 
     @Test(
-        "a block that starts on a Sunday runs Sunday to Saturday; a resumed one runs from the day it resumed",
-        arguments: ["sunday_start", "resumed"])
+        "a block that starts on a Sunday runs Sunday to Saturday; a resumed one runs from the day it resumed; a stopped one ends that day",
+        arguments: ["sunday_start", "resumed", "stopped"])
     func otherStarts(_ name: String) throws {
         let doc = try rawFixture("periods")[name]
         let block: BlockInput = try doc["block"].decode()
