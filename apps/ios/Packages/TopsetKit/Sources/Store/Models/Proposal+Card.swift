@@ -12,6 +12,7 @@ extension Proposal {
     struct CardFacts: Sendable {
         let title: String
         let meta: String?
+        var lift: String?
     }
 
     /// One entry per draft revision seen; drafts are few and small.
@@ -24,6 +25,9 @@ extension Proposal {
 
     /// The facts under a new program's title: "8 weeks · 5 days a week".
     public var cardMeta: String? { cardFacts.meta }
+
+    /// The lift a new program opens with, for its picture.
+    public var cardLift: String? { cardFacts.lift }
 
     /// Lowercase, after the AI's name: "Claude · new program".
     public var cardKind: String {
@@ -47,7 +51,7 @@ extension Proposal {
     static func facts(title: String, payload: ProposalRecord.Payload?) -> CardFacts {
         guard case .newProgram(let spec)? = payload else { return CardFacts(title: title, meta: nil) }
         let name = title == "\(spec.name), \(spec.weeks) weeks" ? spec.name : title
-        return CardFacts(title: name, meta: meta(weeks: spec.weeks, days: spec.days.count))
+        return CardFacts(title: name, meta: meta(weeks: spec.weeks, days: spec.days.count), lift: spec.leadLift)
     }
 
     static func meta(weeks: Int, days: Int) -> String {

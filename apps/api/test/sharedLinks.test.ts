@@ -128,13 +128,6 @@ describe("a workout link", () => {
     expect((await page).status).toBe(200);
   });
 
-  it("can't be taken over by another lifter", async () => {
-    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
-    await put(ana, "M1NE000001/workout", lowerDay());
-    expect(await put(ben, "M1NE000001/workout", lowerDay({ name: "Upper" }))).toBe(409);
-    expect(await (await open("/w/M1NE000001")).text()).toContain("Ana finished Lower");
-  });
-
   it("stops when the workout is deleted, and when the account is", async () => {
     const ana = await lifter("Ana");
     const [workout] = await deps().db.select().from(sessions).where(eq(sessions.athleteId, ana.athleteId));
@@ -147,5 +140,29 @@ describe("a workout link", () => {
     expect((await open("/w/G0NE000002")).status).toBe(200);
     await deleteAccount(deps(), ana);
     expect((await open("/images/links/G0NE000002")).status).toBe(404);
+  });
+});
+
+describe("a workout link sent twice", () => {
+  it("can't be taken over by another lifter", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    await put(ana, "M1NE000001/workout", lowerDay());
+    expect(await put(ben, "M1NE000001/workout", lowerDay({ name: "Upper" }))).toBe(409);
+    expect(await (await open("/w/M1NE000001")).text()).toContain("Ana finished Lower");
+    const { code } = await getFriendLink(deps(), ana);
+    await put(ana, `${code}/picture`, { jpeg_base64: jpegOf(2) });
+    expect(await put(ben, `${code}/workout`, lowerDay())).toBe(409);
+    expect((await pictureOf(`/f/${code}`)).bytes).toBe(jpegOf(2));
+  });
+
+  it("sent again with weights hidden, loses them from its page and its picture", async () => {
+    const ana = await lifter("Ana");
+    await put(ana, "AGA1N00001/workout", lowerDay());
+    const lines = [{ name: "Back Squat", figure: "3 sets", best: true }];
+    expect(await put(ana, "AGA1N00001/workout", lowerDay({ lines, jpeg_base64: jpegOf(5) }))).toBe(204);
+    const html = await (await open("/w/AGA1N00001")).text();
+    expect(html).toContain("<span>3 sets</span>");
+    expect(html).not.toContain("255 lb");
+    expect((await pictureOf("/w/AGA1N00001")).bytes).toBe(jpegOf(5));
   });
 });

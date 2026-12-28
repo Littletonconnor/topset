@@ -57,6 +57,7 @@ public enum ComponentGallery {
             Entry(id: "picture-cards", view: AnyView(pictureCards)),
             Entry(id: "picture-cards-largest-text", view: AnyView(weightCard.dynamicTypeSize(.accessibility5))),
             Entry(id: "setup-cards", view: AnyView(setupCards)),
+            Entry(id: "waiting-cards", view: AnyView(waitingCards)),
             Entry(id: "picture-asks", view: AnyView(pictureAsks)),
             Entry(id: "loads-edge-on", view: AnyView(loadsEdgeOn)),
         ] + gear

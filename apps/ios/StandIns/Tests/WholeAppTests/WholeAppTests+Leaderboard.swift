@@ -69,7 +69,7 @@ extension WholeAppTests {
         func news() async throws {
             // The words that are waiting, which See of the list's two opens them, what their page says, and the way out.
             let waiting = [
-                (row: "with Jo is over", see: 0, says: "Your 8th trophy", out: ["See how it went", "Done"]),
+                (row: "against Jo", see: 0, says: "Your 8th trophy", out: ["See how it went", "Done"]),
                 (row: "You took a record", see: 1, says: "The squat record is yours", out: ["Done"]),
             ]
             for (row, see, says, out) in waiting {

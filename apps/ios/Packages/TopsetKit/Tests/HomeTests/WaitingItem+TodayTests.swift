@@ -15,6 +15,11 @@ struct WaitingItemTodayTests {
         let item = WaitingItem.reminder(try #require(UsualStart(starts))) {}
         #expect(item.title == ReminderText.question(try #require(UsualStart(starts))))
         #expect(item.button == "Remind me")
+        guard case .clock(let minutes) = item.picture else {
+            Issue.record("The picture is not a clock")
+            return
+        }
+        #expect(item.title.contains(ReminderText.time(minutes)))
     }
 
     private func review(week: Int, next: BlockCheckIn? = nil) -> WeeklyCheckIn {
@@ -62,8 +67,11 @@ struct WaitingItemTodayTests {
         #expect(item.title == "Move max day back a week?")
         #expect(item.detail == "You missed a week of heavy sets.")
         #expect(item.button == "Move it" && item.decline?.title == "Keep it")
-        #expect(item.picture != nil)
-        #expect(Calendar.current.dateComponents([.day], from: run.date, to: ask.laterDate).day == 7)
+        guard case .days(let from, let to) = item.picture else {
+            Issue.record("The picture is not the two days")
+            return
+        }
+        #expect(Calendar.current.dateComponents([.day], from: from, to: to).day == 7)
     }
 
     @Test("a lift on hold asks yes or no, and each answer does its own thing")

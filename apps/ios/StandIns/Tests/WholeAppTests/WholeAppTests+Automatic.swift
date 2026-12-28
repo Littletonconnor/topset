@@ -42,7 +42,7 @@ extension WholeAppTests {
         @Test("a friend's ask goes once it is answered, and turns that one on")
         func ask() async throws {
             let app = try OpenApp("friends", on: "home")
-            for problem in Set(await follow(["more"], in: app)) { Issue.record("\(problem)") }
+            for problem in Set(await follow(["See all"], in: app)) { Issue.record("\(problem)") }
             #expect(app.reading.words.contains { $0.contains("Maya turned on Fastest mile") })
             #expect(app.reading.words.contains { $0.contains("3 on") })
             app.reading.buttons.last { $0.words == "Join" }?.tap()

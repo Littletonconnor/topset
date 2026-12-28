@@ -77,7 +77,9 @@ extension HomeScreen {
     /// What needs the lifter's answer: signing in again, the one thing Topset asks now, and any AI's drafts.
     /// What friends ask comes after them.
     var waiting: [WaitingItem] {
-        var items = [needsSignIn ? WaitingItem.signIn { onRoute(.signIn) } : nil, asked].compactMap(\.self)
+        var items = [
+            needsSignIn ? WaitingItem.signIn(name: athletes.first?.displayName ?? "") { onRoute(.signIn) } : nil, asked,
+        ].compactMap(\.self)
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }
