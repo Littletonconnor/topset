@@ -5,7 +5,14 @@ import type { Transaction } from "../db/client.ts";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { InsightID } from "@topset/schema/ids.ts";
 import { KIND_OF_TEMPLATE } from "@topset/schema/insight.ts";
-import type { Insight, InsightSeries, InsightTemplate, InsightTopic, Suppression } from "@topset/schema/insight.ts";
+import type {
+  Insight,
+  InsightList,
+  InsightSeries,
+  InsightTemplate,
+  InsightTopic,
+  Suppression,
+} from "@topset/schema/insight.ts";
 import { insights, suppressions } from "../db/home.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { instantOrNull, metaOf } from "./rows.ts";
@@ -101,6 +108,12 @@ export async function activeSuppressions(deps: Deps, caller: Caller): Promise<Su
     .where(and(eq(suppressions.athleteId, caller.athleteId), isNull(suppressions.deletedAt)));
   const now = deps.now();
   return rows.filter((row) => row.until === null || row.until > now).map(toSuppression);
+}
+
+/** What Home and Settings list: insights from every AI, newest first, and the blocks the lifter's dismissals made. */
+export async function homeInsights(deps: Deps, caller: Caller): Promise<InsightList> {
+  const [rows, held] = await Promise.all([liveInsights(deps, caller), activeSuppressions(deps, caller)]);
+  return { insights: rows.map(toInsight), suppressions: held };
 }
 
 const sameTopic = (a: InsightTopic | null, b: InsightTopic) => a !== null && a.kind === b.kind && a.id === b.id;

@@ -55,6 +55,20 @@ describe("warming up", () => {
     await server.close();
   });
 
+  it("opens a closed connection again before anyone asks for it", async () => {
+    const server = createServer(envFor(database.url), recorder().logger);
+    await server.warmUp();
+    const name = new URL(database.url).pathname.slice(1);
+    const pool = await openTo(database.url);
+    await server.deps.db.execute(
+      sql`select pg_terminate_backend(pid) from pg_stat_activity where datname = ${name} and pid <> pg_backend_pid() and query = 'select 1' limit 1`,
+    );
+    const stop = server.stayWarm(20);
+    await expect.poll(async () => openTo(database.url)).toBe(pool);
+    stop();
+    await server.close();
+  });
+
   it("lets the server start, and says so, when the database can't be reached", async () => {
     const { lines, logger } = recorder();
     const server = createServer(envFor(NO_DATABASE), logger);

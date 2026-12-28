@@ -25,6 +25,7 @@ const stopPulse = startPulse(logger);
 
 // Railway sends requests here only once this listens, so nobody waits for the warm-up.
 await server.warmUp();
+const stopKeeping = server.stayWarm();
 
 const http = serve({ fetch: server.app.fetch, port: env.PORT }, (info) => {
   logger.log("info", "listening", {
@@ -39,6 +40,7 @@ const http = serve({ fetch: server.app.fetch, port: env.PORT }, (info) => {
 async function shutdown(signal: string) {
   logger.log("info", "stopping", { signal });
   stopPulse();
+  stopKeeping();
   http.close();
   let code = 0;
   try {

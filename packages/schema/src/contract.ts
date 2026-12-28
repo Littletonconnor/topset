@@ -12,6 +12,7 @@ import * as attribution from "./attribution.ts";
 import * as exercise from "./exercise.ts";
 import * as ids from "./ids.ts";
 import * as log from "./log.ts";
+import * as latest from "./latest.ts";
 import * as notes from "./notes.ts";
 import * as oauth from "./oauth.ts";
 import * as primitives from "./primitives.ts";
@@ -153,6 +154,7 @@ export const NAMED_SCHEMAS = {
   SessionList: routes.SessionList,
   SessionSaved: routes.SessionSaved,
   ProposalList: routes.ProposalList,
+  Latest: latest.Latest,
   ProgramList: syncRoutes.ProgramList,
   CustomExerciseList: syncRoutes.CustomExerciseList,
   UndoResult: syncRoutes.UndoResult,

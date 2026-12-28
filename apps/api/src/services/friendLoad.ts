@@ -1,11 +1,10 @@
 // Loads the caller and their friends for the Friends tab in a fixed number of
 // queries, however many friends there are: profiles, latest weigh-ins, active
-// programs, six months of sets and the last two weeks' workouts, each one
-// query across every lifter. Callers pass only lifters checked to be friends.
+// programs and the last two weeks' workouts, each one query across every
+// lifter, and six months of sets only when they changed (friendSessions.ts). Callers pass only lifters checked to be friends.
 import { and, desc, eq, gte, inArray, isNull } from "drizzle-orm";
 import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { LEVEL_DAYS } from "@topset/training/liftStrength.ts";
-import { isRun } from "@topset/training/runRecords.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { athletes } from "../db/athletes.ts";
 import { metrics } from "../db/metrics.ts";
@@ -14,10 +13,12 @@ import { sessions } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { LATEST_DAYS } from "./friendFigures.ts";
 import type { Lifter, WorkoutHead } from "./friendFigures.ts";
-import { bestsOf, effortsOf, unloadedRepsOf } from "./friendEfforts.ts";
-import { cardioTimeOf, isOuting, runsOf, setsByDay, sortWorkouts } from "./friendOutings.ts";
+import { effortsOf } from "./friendEfforts.ts";
 import { plannedIn } from "./friendPlan.ts";
-import { historyOf, liftsBySession, loadFriendSessions } from "./history.ts";
+import { keptSessions } from "./friendSessions.ts";
+import { countedIn, trainingFrom, trainingOf } from "./friendTraining.ts";
+import type { Counted, FriendTraining } from "./friendTraining.ts";
+import { loadFriendSessions } from "./history.ts";
 import { localDate } from "./periods.ts";
 import { toProgram, toVersion } from "./programs.ts";
 
@@ -123,21 +124,30 @@ interface LoadScope {
   readonly recentDays?: number;
 }
 
+/** Reads six months of the lifters' sets, and answers what each one's come to in the days that count. */
+async function trainingFor(
+  deps: Deps,
+  caller: Caller,
+  scope: LoadScope & { readonly from: string; readonly to: string },
+): Promise<(id: AthleteID, days: Omit<Counted, "appOnly">) => FriendTraining> {
+  const { friendIds, exerciseIds, from, to, appOnly = false } = scope;
+  if (exerciseIds === undefined) {
+    const kept = await keptSessions(deps, caller, { friendIds, from, to });
+    return (id, days) => trainingOf(kept.get(id) ?? [], { ...days, appOnly });
+  }
+  const read = await loadFriendSessions(deps, caller, { friendIds, own: true, exerciseIds, from, to });
+  return (id, days) => trainingFrom(countedIn(read.get(id) ?? [], { ...days, appOnly }));
+}
+
 /** The caller first, then each friend still on Topset, with every figure the tab draws from. */
 export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope): Promise<Lifter[]> {
   const { friendIds, recentDays = LATEST_DAYS } = scope;
   const now = deps.now();
   // Everyone's today is within a day of UTC's, so nothing waits on their time zones: read a day wide, trim below.
   const utc = localDate(now, "UTC");
-  const [profiles, loaded, active, recent] = await Promise.all([
+  const [profiles, trainingIn, active, recent] = await Promise.all([
     profilesOf(deps, caller, friendIds),
-    loadFriendSessions(deps, caller, {
-      friendIds,
-      exerciseIds: scope.exerciseIds ?? null,
-      from: addDays(utc, -LEVEL_DAYS - 1),
-      to: addDays(utc, 1),
-      appOnly: scope.appOnly ?? false,
-    }),
+    trainingFor(deps, caller, { ...scope, from: addDays(utc, -LEVEL_DAYS - 1), to: addDays(utc, 1) }),
     activeOf(deps, caller, friendIds),
     recentOf(deps, caller, { friendIds, from: addDays(utc, -recentDays - 1) }),
   ]);
@@ -149,31 +159,16 @@ export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope):
   const ordered = [...profiles.filter(isCaller), ...profiles.filter((entry) => !isCaller(entry))];
   return ordered.map(({ row, bodyweightLb }) => {
     const today = todays.get(row.id) ?? earliest;
-    const own = (loaded.get(row.id) ?? []).filter(
-      (session) => session.local_date >= historyFrom && session.local_date <= today,
-    );
-    const { lifting, outings, cardioOnly } = sortWorkouts(own);
-    const history = historyOf(own);
-    const lifts = liftsBySession(own, history);
+    const { own, outings, cardioOnly, ...figures } = trainingIn(row.id, { from: historyFrom, to: today });
     const heads = new Map<string, Pick<WorkoutHead, "startedAt" | "endedAt">>(
       (recent.get(row.id) ?? []).map((head) => [head.id, head]),
     );
     const plan = { active: active.get(row.id) ?? null, usualDays: row.schedule.days.length };
-    return {
+    return Object.assign(figures, {
       id: row.id,
       athlete: { display_name: row.displayName, sex: row.sex, birth_year: row.birthYear, bodyweight_lb: bodyweightLb },
       today,
-      history,
-      lifts,
-      days: [...new Set(own.map((session) => session.local_date))],
-      liftDays: [...new Set(lifting.map((session) => session.local_date))],
-      liftSets: setsByDay(lifting),
-      moved: runsOf(own, isOuting),
-      runs: runsOf(own, isRun),
-      cardio: cardioTimeOf(own),
-      efforts: () => effortsOf(own, { heads, lifts, tz: row.tz }),
-      bests: () => bestsOf(own),
-      unloadedReps: unloadedRepsOf(own),
+      efforts: () => effortsOf(own, { heads, lifts: figures.lifts, tz: row.tz }),
       planned: plannedIn(plan, { from: weekStart(today), to: addDays(weekStart(today), 6) }),
       plan,
       recent: (recent.get(row.id) ?? [])
@@ -181,6 +176,6 @@ export async function loadLifters(deps: Deps, caller: Caller, scope: LoadScope):
         .map((head) =>
           Object.assign(head, { outingMetres: outings.get(head.id) ?? null, lifted: !cardioOnly.has(head.id) }),
         ),
-    };
+    });
   });
 }

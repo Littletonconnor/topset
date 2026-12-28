@@ -4,8 +4,8 @@
   "drawingWork": 57,
   "bareCounts": 107,
   "tests": {
-    "@topset/api": 1092,
-    "@topset/schema": 197,
+    "@topset/api": 1109,
+    "@topset/schema": 199,
     "@topset/scripts": 251,
     "@topset/tokens": 13,
     "@topset/training": 1135

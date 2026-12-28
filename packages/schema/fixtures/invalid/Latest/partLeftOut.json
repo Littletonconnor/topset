@@ -1,0 +1,11 @@
+{
+  "why": "A part that hasn't changed is sent with its tag and a null value; leaving it out would read as a server that lost it.",
+  "input": {
+    "proposals": { "tag": "0f1e2d3c4b5a6978", "value": null },
+    "connections": { "tag": "1f1e2d3c4b5a6978", "value": null },
+    "reports": { "tag": "2f1e2d3c4b5a6978", "value": null },
+    "goals": { "tag": "3f1e2d3c4b5a6978", "value": null },
+    "insights": { "tag": "4f1e2d3c4b5a6978", "value": null },
+    "friends": { "tag": "5f1e2d3c4b5a6978", "value": null }
+  }
+}

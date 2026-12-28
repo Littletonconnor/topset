@@ -141,7 +141,7 @@ The server runs stateless: each request builds a server, registers the tools, an
 
 Drizzle ORM defines tables in TypeScript and writes queries in a builder that mirrors SQL clause by clause, so the query in the code is the query sent [[20]](#sources). Drizzle Kit compares the table definitions with the last migration and writes the next migration as a plain SQL file, which is committed and reviewed (part 1).
 
-The driver is postgres.js. It keeps its own pool, and uses prepared statements by default, which the Supabase session pooler supports and the transaction pooler does not [[20]](#sources) [[21]](#sources). The pool is small (five connections by default, set by `DATABASE_POOL_MAX`), because one long-running process serves every request (part 2). The version is postgres.js 3; version 4 was published on 8 December 2026 [[22]](#sources), and Drizzle's documentation is written against version 3.
+The driver is postgres.js. It keeps its own pool, and uses prepared statements by default, which the Supabase session pooler supports and the transaction pooler does not [[20]](#sources) [[21]](#sources). The pool is small (five connections by default, set by `DATABASE_POOL_MAX`), because one long-running process serves every request (part 2). Its connections stay open until the next deploy and are touched every minute (`apps/api/src/keepConnections.ts`), so the first request after a quiet spell never waits for a new one. The version is postgres.js 3; version 4 was published on 8 December 2026 [[22]](#sources), and Drizzle's documentation is written against version 3.
 
 ### 10. Postgres 17 in Docker, locally and in CI
 

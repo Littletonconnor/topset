@@ -1,7 +1,7 @@
 // The lifter's completed sessions as packages/training reads them, from one
 // query over sets, their exercise and session. Every progress figure (PRs,
 // trends, flags, summaries) is computed from this by liftHistory.
-import { and, asc, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { liftHistory } from "@topset/training/exposures.ts";
 import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
@@ -17,6 +17,7 @@ interface MutableSession {
   status: "completed";
   bodyweight_lb: number | null;
   day_key: string | null;
+  imported: boolean;
   exercises: { exercise_id: string; slot_key: string | null; sets: SetInput[] }[];
 }
 
@@ -34,20 +35,19 @@ export interface LoggedSession {
   }[];
 }
 
+/** A session as friends' pages read it: an imported one never scores in a challenge. */
+export interface FriendSession extends LoggedSession {
+  readonly imported: boolean;
+}
+
 interface SessionQuery {
   readonly exerciseIds: readonly ExerciseID[] | null;
   readonly to: string;
   readonly from?: string;
-  /** Leave out imported workouts, which never score in a challenge. */
-  readonly appOnly?: boolean;
 }
 
 /** Each lifter's rows: the caller's, and the friends' the caller may read once checked. */
-async function rowsFor(
-  deps: Deps,
-  caller: Caller,
-  query: SessionQuery & { readonly friendIds?: readonly AthleteID[] },
-) {
+async function rowsFor(deps: Deps, query: SessionQuery & { readonly lifterIds: readonly AthleteID[] }) {
   return (
     deps.db
       .select({
@@ -56,6 +56,7 @@ async function rowsFor(
         localDate: sessions.localDate,
         bodyweightLb: sessions.bodyweightLb,
         dayKey: sessions.dayKey,
+        source: sessions.source,
         entryId: sessionExercises.id,
         exerciseId: sessionExercises.exerciseId,
         slotKey: sessionExercises.slotKey,
@@ -77,14 +78,13 @@ async function rowsFor(
       .where(
         and(
           // On sessions, so Postgres starts from its (athlete, date) index rather than testing each set's lifter.
-          inArray(sessions.athleteId, [caller.athleteId, ...(query.friendIds ?? [])]),
+          inArray(sessions.athleteId, [...query.lifterIds]),
           eq(sessions.status, "completed"),
           isNull(sessions.deletedAt),
           isNull(sessionExercises.deletedAt),
           isNull(sets.deletedAt),
           lte(sessions.localDate, query.to),
           query.from === undefined ? undefined : gte(sessions.localDate, query.from),
-          query.appOnly === true ? ne(sessions.source, "import") : undefined,
           query.exerciseIds === null ? undefined : inArray(sessionExercises.exerciseId, [...query.exerciseIds]),
         ),
       )
@@ -94,11 +94,12 @@ async function rowsFor(
 }
 
 /** Groups one query's rows into each lifter's sessions, oldest first. */
-function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, LoggedSession[]> {
+function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, FriendSession[]> {
   const byLifter = new Map<AthleteID, MutableSession[]>();
   const bySession = new Map<string, MutableSession>();
   const entries = new Map<string, MutableSession["exercises"][number]>();
-  for (const { athleteId, sessionId, localDate, bodyweightLb, dayKey, entryId, exerciseId, slotKey, ...set } of rows) {
+  for (const { athleteId, sessionId, localDate, bodyweightLb, dayKey, source, ...row } of rows) {
+    const { entryId, exerciseId, slotKey, ...set } = row;
     const key = `${athleteId}:${sessionId}`;
     let session = bySession.get(key);
     if (session === undefined) {
@@ -108,6 +109,7 @@ function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, Logg
         status: "completed",
         bodyweight_lb: bodyweightLb,
         day_key: dayKey,
+        imported: source === "import",
         exercises: [],
       };
       bySession.set(key, session);
@@ -134,19 +136,20 @@ function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, Logg
  * oldest first, holding only the given exercises (every exercise when null).
  */
 export async function loadSessions(deps: Deps, caller: Caller, query: SessionQuery): Promise<LoggedSession[]> {
-  return grouped(await rowsFor(deps, caller, query)).get(caller.athleteId) ?? [];
+  return grouped(await rowsFor(deps, { ...query, lifterIds: [caller.athleteId] })).get(caller.athleteId) ?? [];
 }
 
 /**
- * The same for the caller and lifters already checked to be their friends,
- * in one query, by lifter; the Friends tab reads every friend at once.
+ * The same for lifters already checked to be the caller's friends, and for the
+ * caller too unless `own` is false, in one query, by lifter.
  */
 export async function loadFriendSessions(
   deps: Deps,
   caller: Caller,
-  query: SessionQuery & { readonly friendIds: readonly AthleteID[] },
-): Promise<Map<AthleteID, LoggedSession[]>> {
-  return grouped(await rowsFor(deps, caller, query));
+  query: SessionQuery & { readonly friendIds: readonly AthleteID[]; readonly own: boolean },
+): Promise<Map<AthleteID, FriendSession[]>> {
+  const lifterIds = [...(query.own ? [caller.athleteId] : []), ...query.friendIds];
+  return grouped(await rowsFor(deps, { ...query, lifterIds }));
 }
 
 /** Each lift's exposures, oldest first, with PRs, from packages/training. */
