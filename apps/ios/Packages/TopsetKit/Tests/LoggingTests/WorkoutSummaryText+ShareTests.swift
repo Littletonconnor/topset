@@ -31,7 +31,7 @@ struct WorkoutSummaryTextShareTests {
     func summaryPicks() {
         let small = best("barbell-bench-press", e1rm: 202, previous: 200)
         let big = best("back-squat", e1rm: 300, previous: 270)
-        let workout = SharedWorkout(name: "Lower A", day: "Thursday", detail: "48 min", lines: [])
+        let workout = SharedWorkout(name: "Lower A", detail: "48 min", lines: [])
         let squat = SharedBest(exerciseID: "back-squat", name: "Back Squat", set: big.best.set)
         let both = WorkoutSummaryText.shareMoments(result(bests: [small, big]), workout: workout)
         #expect(both == [.workout(workout), .best(squat)])

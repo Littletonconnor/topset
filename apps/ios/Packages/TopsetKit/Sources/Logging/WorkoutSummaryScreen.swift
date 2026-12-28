@@ -120,8 +120,10 @@ struct WorkoutSummaryScreen: View {
         .sheet(item: $opened) { next in LiftResultSheet(next: next, best: result.best(for: next.exerciseID)) }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button("Share", systemImage: "square.and.arrow.up") { sharing = true }
-                    .disabled(practice != nil)
+                Button(workout.note == nil ? "Add a note" : "Edit note", systemImage: "square.and.pencil") {
+                    writingNote = true
+                }
+                .disabled(practice != nil)
             }
         }
         .cueOnAppear(.workoutDone)
@@ -175,9 +177,7 @@ struct WorkoutSummaryScreen: View {
 
     private var dock: some View {
         HStack(spacing: Space.s2) {
-            SecondaryButton(workout.note == nil ? "Add a note" : "Edit note", systemImage: "square.and.pencil") {
-                writingNote = true
-            }
+            SecondaryButton("Share", systemImage: "square.and.arrow.up") { sharing = true }
             if week?.isReady == true {
                 PrimaryButton("See your week", action: onWeek)
             } else {

@@ -1,7 +1,7 @@
 import Foundation
 import Training
 
-/// A finished workout as something to share: its day, length and sets, then
+/// A finished workout as something to share: its length and sets, then
 /// every lift once with its top set. Built from the log alone, so the summary
 /// and a past day in History share the same card.
 public enum WorkoutShare {
@@ -31,7 +31,7 @@ public enum WorkoutShare {
                 sets: exercise.orderedSets.filter(\.isLogged).counted, isBest: bests.contains(exercise.exerciseID))
         }
         var moment = moment(
-            name: workout.name, startedAt: workout.startedAt, seconds: figures.durationSeconds, lifts: lifts)
+            name: workout.name, seconds: figures.durationSeconds, lifts: lifts)
         moment.workoutID = workout.id
         return moment
     }
@@ -47,12 +47,12 @@ public enum WorkoutShare {
     }
 
     /// - Parameter seconds: the workout's length; 0 for an imported one that has none.
-    static func moment(name: String, startedAt: Date, seconds: Int, lifts: [Lift]) -> SharedWorkout {
+    static func moment(name: String, seconds: Int, lifts: [Lift]) -> SharedWorkout {
         let trained = merged(lifts).filter { !working($0.sets).isEmpty }
         let lines = trained.map { lift in
             SharedWorkout.Line(
-                exerciseID: lift.exerciseID, name: lift.name, set: topSet(lift),
-                figure: figure(lift), figureWithoutWeights: count(working(lift.sets).count, "set"),
+                exerciseID: lift.exerciseID, name: lift.name, figure: figure(lift),
+                figureWithoutWeights: count(working(lift.sets).count, "set"),
                 isBest: lift.isBest, sets: working(lift.sets).count)
         }
         let time = seconds > 0 ? "\(max(1, Int((Double(seconds) / 60).rounded()))) min" : nil
@@ -61,8 +61,7 @@ public enum WorkoutShare {
         let done = [sets, newBests == 0 ? nil : count(newBests, "PR")].compactMap { $0 }
         let detail = ((time.map { [$0] } ?? []) + done).joined(separator: " · ")
         return SharedWorkout(
-            name: name, day: startedAt.formatted(.dateTime.weekday(.wide).month(.wide).day()), detail: detail,
-            lines: lines, tally: done.joined(separator: ", "))
+            name: name, detail: detail, lines: lines, tally: done.joined(separator: ", "))
     }
 
     /// A lift done twice in the workout reads once, where it first came.
