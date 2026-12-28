@@ -27,6 +27,9 @@ public struct PrescriptionPatch: Hashable, Sendable {
     public var progression: PlanProgression??
     public var warmups: Prescription.Warmups?
     public var note: String??
+    /// Every working set in order; empty makes every set the same, and so does a
+    /// change to the sets, reps, style or weight that leaves this out.
+    public var bySet: [SetDose]?
     /// The weeks the lift is written out for; empty makes every week the same.
     public var byWeek: [WeekDose]?
 
@@ -63,6 +66,8 @@ public struct PrescriptionPatch: Hashable, Sendable {
         Self.set(progression, \.progression, on: &next)
         Self.set(warmups, \.warmups, on: &next)
         Self.set(note, \.note, on: &next)
+        Self.set(bySet, \.bySet, on: &next)
+        next = next.settledSets(from: prescription)
         guard let byWeek else { return next.settled(from: prescription) }
         next.byWeek = byWeek
         return next

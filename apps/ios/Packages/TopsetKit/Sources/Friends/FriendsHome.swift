@@ -17,6 +17,8 @@ struct FriendsHome: Equatable {
     let full: FullBar?
     /// Nil until the leaderboard is on the phone.
     let leaders: Leaders?
+    private let tab: FriendsTabRecord
+    let sharesDays: Bool
 
     static let empty = FriendsHome(key: -1, tab: .empty, challenges: .empty, today: "")
 
@@ -28,12 +30,17 @@ struct FriendsHome: Equatable {
         self.today = today
         self.own = own
         self.leaders = leaders
+        self.tab = tab
+        self.sharesDays = sharesDays
         week = FriendsWeek(tab: tab, own: own, monday: Self.monday(of: today), sharesDays: sharesDays)
         let week = self.week
         race = challenges.running.compactMap { Race($0, week: week) }.filter { $0.from <= today && $0.to >= today }
             .min { $0.gap < $1.gap }
         full = FullBar(week, monday: Self.monday(of: today))
     }
+
+    /// Friends who just joined from the lifter's link, until the card is tapped.
+    func joined(seen: String) -> JoinedFriends? { JoinedFriends(tab, seen: seen, today: today) }
 
     private static func monday(of today: String) -> String {
         LocalDate.date(from: today).map { FriendsWeek.monday(of: $0) } ?? ""

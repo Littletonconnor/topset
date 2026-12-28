@@ -17,6 +17,7 @@ public struct DeletedSet {
     let viaRaw: String
     let plannedLoadLb: Double?
     let plannedReps: Int?
+    let ownReps: Bounds?
     let editCount: Int
     let createdAt: Date
     let exercise: WorkoutExercise
@@ -36,6 +37,7 @@ public struct DeletedSet {
         viaRaw = set.viaRaw
         plannedLoadLb = set.plannedLoadLb
         plannedReps = set.plannedReps
+        ownReps = set.ownReps
         editCount = set.editCount
         createdAt = set.createdAt
         self.exercise = exercise
@@ -54,6 +56,7 @@ public struct DeletedSet {
         set.viaRaw = viaRaw
         set.plannedLoadLb = plannedLoadLb
         set.plannedReps = plannedReps
+        set.ownReps = ownReps
         set.editCount = editCount
         set.createdAt = createdAt
         set.updatedAt = .now

@@ -40,6 +40,28 @@ extension WholeAppTests {
             await app.close()
         }
 
+        @Test("a ready-made program moves to other days on its own page, and starts from there")
+        func movesADay() async throws {
+            let app = try OpenApp("just-signed-up", on: "home")
+            await app.reading.settle(limit: 20)
+            for words in ["Find my program", "Muscle all over", "Under a year", "3 days"] {
+                tap(words, in: app)
+                await app.reading.settle(limit: 20)
+            }
+            await wait(for: "When you train", in: app)
+            // Off Friday and on to Tuesday, by the letters on the strip.
+            for letter in ["F", "T"] {
+                tap(letter, in: app)
+                await app.reading.settle(limit: 20)
+            }
+            #expect(app.reading.buttons.contains { $0.words.hasPrefix("Tue Full Body") })
+            tap("Start", in: app)
+            await wait(for: "Week 1", in: app)
+            #expect(!app.reading.words.contains("When you train"), "It didn't start: \(app.reading.words)")
+            #expect(await app.problems() == [])
+            await app.close()
+        }
+
         /// Work off the main thread, such as finding a program, finishes in its own time on a busy machine.
         private func wait(for words: String, in app: OpenApp) async {
             for _ in 0..<50 {
@@ -50,7 +72,8 @@ extension WholeAppTests {
         }
 
         private func tap(_ words: String, in app: OpenApp) {
-            let button = app.reading.buttons.first { $0.words.hasPrefix(words) && $0.isEnabled }
+            let buttons = app.reading.buttons.filter(\.isEnabled)
+            let button = buttons.first { $0.words == words } ?? buttons.first { $0.words.hasPrefix(words) }
             #expect(button != nil, "No \(words) to tap in \(app.reading.buttons.map(\.words))")
             button?.tap()
         }

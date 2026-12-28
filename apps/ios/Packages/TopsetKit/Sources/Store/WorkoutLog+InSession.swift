@@ -70,9 +70,11 @@ extension WorkoutLog {
     }
 
     /// The target of one set: a first set that went a step up ahead of the
-    /// rest aims for the fewer reps it starts from there.
+    /// rest aims for the fewer reps it starts from there, and one with reps of
+    /// its own aims for those.
     static func target(of exercise: WorkoutExercise, at set: WorkoutSet) -> (reps: Bounds, rpe: Bounds)? {
         guard var target = Self.target(of: exercise) else { return nil }
+        if let own = set.ownReps { return (own, target.rpe) }
         if let planned = exercise.targetLoadLb, let load = set.loadLb, exercise.scheme != .topBackoff,
             let reps = FirstSets.reps(at: load, from: planned, range: target.reps)
         {

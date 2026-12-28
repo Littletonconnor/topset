@@ -57,7 +57,8 @@ struct LinkBookTests {
         let hidden = try #require(ShareMoment.best(best).linkSpec(weights: false, jpeg: picture))
         let body = try #require(String(bytes: JSONEncoder().encode(hidden), encoding: .utf8))
         #expect(body.contains("\"detail\":null"), "the server asks for every key")
-        #expect(!body.contains("255"))
+        #expect(hidden.lines.isEmpty)
+        #expect(!body.contains("lb"))
     }
 
     @Test("nothing goes up for a picture that couldn't be drawn")

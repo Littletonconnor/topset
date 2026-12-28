@@ -9,6 +9,7 @@ import UIKit
 /// QR code to scan in person, Share for Messages, and Copy. Messages shows the link's preview, and tapping it
 /// opens Topset at "Add Sam as a friend?". Opens from Home, Friends and
 /// You › Friends.
+/// A lifter with no name yet gives it first, so the link says whose it is.
 /// Once there are friends, they're listed here too, each opening their page.
 public struct AddFriendsSheet: View {
     private let sync: SyncService
@@ -16,6 +17,7 @@ public struct AddFriendsSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
+    @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var copied = 0
     @State private var failed = false
     @State private var asking = false
@@ -34,6 +36,14 @@ public struct AddFriendsSheet: View {
     }
 
     public var body: some View {
+        if let athlete = athletes.first, athlete.isUnnamed, sync.configuration != nil {
+            LinkNameStep(athlete: athlete)
+        } else {
+            linkPage
+        }
+    }
+
+    private var linkPage: some View {
         NavigationStack {
             Form {
                 Section {
@@ -42,7 +52,7 @@ public struct AddFriendsSheet: View {
                 if let link {
                     linkSection(link)
                 } else if sync.configuration == nil {
-                    signInSection
+                    FriendSignIn(onSignIn: onSignIn)
                 } else {
                     FriendLinkWaiting()
                 }
@@ -67,7 +77,11 @@ public struct AddFriendsSheet: View {
             } message: {
                 Text("Your old link and QR code stop working. Friends you already have stay.")
             }
-            .task { if link == nil, sync.configuration != nil { await sync.loadFriendLink() } }
+            .task {
+                guard sync.configuration != nil else { return }
+                // A name just given goes up ahead of the link.
+                await sync.loadFriendLink()
+            }
             .cue(.success, trigger: copied)
             .task(id: link?.url) { drawCode() }
             .modifier(FriendLinkPicture(sync: sync, link: link))
@@ -150,8 +164,15 @@ public struct AddFriendsSheet: View {
         guard let url = link?.url, code?.url != url, let image = QRCode.image(for: url) else { return }
         code = (url, image)
     }
+}
 
-    private var signInSection: some View {
+/// An account comes first: friends see each other through it.
+private struct FriendSignIn: View {
+    let onSignIn: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
         Section {
             VStack(alignment: .leading, spacing: Space.s3) {
                 Text("Sign in to add friends")

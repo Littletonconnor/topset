@@ -15,8 +15,9 @@ final class FindProgramTests: XCTestCase {
             button.tap()
         }
         XCTAssertTrue(
-            app.staticTexts["Why it fits you"].waitForExistence(timeout: 10), "The program's page opened empty")
-        let day = starting("Mon, Upper A", in: app)
+            app.staticTexts["When you train"].waitForExistence(timeout: 10), "The program's page opened empty")
+        // Day 1 is today on a day this lifter trains, else Monday.
+        let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", ", Upper A")).firstMatch
         XCTAssertTrue(day.waitForExistence(timeout: 5), "The program shows no days")
         for _ in 0..<4 where !day.isHittable { app.swipeUp() }
         day.tap()
@@ -32,7 +33,7 @@ final class FindProgramTests: XCTestCase {
         XCTAssertTrue(program.waitForExistence(timeout: 10), "The shelves opened empty")
         program.tap()
         XCTAssertTrue(
-            app.staticTexts["Why it fits you"].waitForExistence(timeout: 10), "The program's page opened empty")
+            app.staticTexts["When you train"].waitForExistence(timeout: 10), "The program's page opened empty")
     }
 
     @MainActor private func starting(_ label: String, in app: XCUIApplication) -> XCUIElement {

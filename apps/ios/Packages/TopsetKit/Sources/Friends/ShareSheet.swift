@@ -22,6 +22,7 @@ public struct ShareSheet: View {
     @State private var background: ShareCard.Background = .white
     @State private var weights = true
     @State private var sending: SharedLink?
+    @State private var naming = false
 
     /// - Parameters:
     ///   - moments: what the lifter can share, the one shown first in front; never empty.
@@ -55,6 +56,11 @@ public struct ShareSheet: View {
             }
             .sheet(item: $sending) { link in
                 LinkShareSheet(link) { keep($0, for: link.url) }
+            }
+            .asksFirstName(isPresented: $naming) { name in
+                if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
+            } then: {
+                sendLink(moments[picked])
             }
         }
     }
@@ -103,7 +109,12 @@ public struct ShareSheet: View {
         }
     }
 
+    /// Its title says whose workout it is, so a lifter who hasn't said gives a first name on the way.
     private func sendLink(_ moment: ShareMoment) {
+        guard athletes.first?.isUnnamed != true else {
+            naming = true
+            return
+        }
         sending = SharedLink(
             url: LinkBook(context: context).newWorkoutLink(), title: moment.linkTitle(from: name),
             scene: moment.linkScene(weights: weights, gym: WorkoutLog(context: context).gym))

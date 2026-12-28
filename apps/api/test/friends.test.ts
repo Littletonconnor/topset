@@ -39,6 +39,11 @@ async function befriend(a: Lifter, b: Lifter) {
   return added;
 }
 
+/** Everyone on the reader's tab, and whether the reader is told they joined. */
+async function joined(reader: Lifter) {
+  return FriendsTab.parse(await friendsTab(deps(), reader)).people.map((p) => [p.display_name, p.joined_you]);
+}
+
 async function pair() {
   const ana = await lifter("Ana");
   const ben = await lifter("Ben");
@@ -89,6 +94,21 @@ describe("a friend link", () => {
     expect(bens.people.map((p) => p.display_name)).toEqual(["Ben", "Ana"]);
     const { code } = await getFriendLink(deps(), ben);
     expect(await getFriendInvite(deps(), ana, code)).toMatchObject({ already_friends: true });
+  });
+
+  it("tells its owner who joined through it, and never the one who joined", async () => {
+    const { ana, ben } = await pair();
+    expect(await joined(ben)).toEqual([
+      ["Ben", false],
+      ["Ana", true],
+    ]);
+    expect(await joined(ana)).toEqual([
+      ["Ana", false],
+      ["Ben", false],
+    ]);
+    // Ben opening Ana's link later changes nothing: they were friends already.
+    await befriend(ben, ana);
+    expect(await joined(ana)).toContainEqual(["Ben", false]);
   });
 });
 

@@ -147,7 +147,7 @@ export async function befriend(
       .insert(friendships)
       .values([
         { ...meta, friendId: owner.id },
-        { ...meta, athleteId: owner.id, friendId: caller.athleteId },
+        { ...meta, athleteId: owner.id, friendId: caller.athleteId, joinedYou: true },
       ])
       .onConflictDoNothing();
   }
@@ -157,6 +157,7 @@ export async function befriend(
     display_name: owner.name,
     me: false,
     friends_since: since?.toISOString() ?? null,
+    joined_you: false,
     week: null,
     days: [],
     lifts: [],

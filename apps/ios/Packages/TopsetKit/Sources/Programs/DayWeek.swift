@@ -110,7 +110,7 @@ struct DayWeek: Equatable {
 
     /// "Was 185 lb", "Was 3 sets at 185 lb"; nil when the weight is the same, or there was none.
     private static func was(_ before: Prescription, now: Prescription) -> String? {
-        guard let old = before.target.loadLb, old != now.target.loadLb, let weight = PlanText.load(before) else {
+        guard let old = before.target.loadLb, old != now.target.loadLb, let weight = PlanText.heaviest(before) else {
             return nil
         }
         guard before.sets != now.sets else { return String(localized: "Was \(weight)") }

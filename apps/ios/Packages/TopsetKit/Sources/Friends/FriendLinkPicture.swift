@@ -20,7 +20,8 @@ struct FriendLinkPicture: ViewModifier {
     }
 
     private var face: Face {
-        Face(link: link, name: athletes.first.map { FriendsText.firstName($0.displayName) } ?? "")
+        let named = athletes.first { !$0.isUnnamed }
+        return Face(link: link, name: named.map { FriendsText.firstName($0.displayName) } ?? "")
     }
 
     func body(content: Content) -> some View {

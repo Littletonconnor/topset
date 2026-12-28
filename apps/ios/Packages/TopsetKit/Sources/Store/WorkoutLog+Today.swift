@@ -77,11 +77,10 @@ extension WorkoutLog {
             let kit = InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps)
             let start = TodayReading.start(plannedLb: planned, groups: Self.groups(of: lift), day: day, kit: kit)
             guard let reason = start.because else { continue }
-            let moving = lift.orderedSets.filter { $0.type.isWork && $0.loadLb == planned }
+            let moving = lift.orderedSets.filter { $0.type.isWork && ($0.loadLb == planned || $0.ownReps != nil) }
             guard !moving.isEmpty else { continue }
-            for set in moving {
-                previous.append((set, planned))
-                set.loadLb = start.loadLb
+            previous += lift.shift(moving, from: planned, to: start.loadLb) {
+                Loads.snap($0, loadingType: catalog.loadingType, gym: gym)
             }
             because = because ?? reason
             first = first ?? start.loadLb
