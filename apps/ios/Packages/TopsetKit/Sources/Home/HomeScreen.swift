@@ -6,16 +6,14 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Home (the Today tab), as a summary like Apple's Health: this week's
-/// days at the top, lifted against planned; Today's card with the day's
-/// lifts and its one blue button, in view without scrolling. Before there is
-/// anything to start, Get set up stands above them. Under Today's card, three
-/// titled sections, always in this order: Waiting on you, everything that
-/// needs an answer; Friends; and Your progress, last, this week's news and the
-/// numbers the lifter pinned, three cards with the rest behind See all. A
-/// section with nothing to say isn't there, so Home is complete with no AI, no
-/// friends, no Health and no history. While a workout runs, the workout bar above the tabs
-/// takes the place of Today's card.
+/// Home (the Today tab), always in this order so a lifter learns where things
+/// are: this week's days, lifted against planned; Waiting on you, only while
+/// something needs an answer; the program's workout, or a way to start one;
+/// and Friends. Get set up stands above the way to start until there is a
+/// program, and under Today's card after. A section with nothing to say isn't
+/// there, so Home is complete with no AI, no friends, no Health and no
+/// history. How training is going lives in History. While a workout runs, the
+/// workout bar above the tabs takes the place of Today's card.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
@@ -23,7 +21,7 @@ public struct HomeScreen: View {
     let restoredSoFar: Int?
     /// The account's session has ended on this phone, so nothing new reaches it.
     let needsSignIn: Bool
-    /// Friends, above Your progress. `AppFeature` builds it, since features never
+    /// Friends, last on the page. `AppFeature` builds it, since features never
     /// import each other.
     let friends: () -> AnyView
     /// Hands Home's list what friends are waiting on the lifter for: a challenge to
@@ -31,18 +29,15 @@ public struct HomeScreen: View {
     let waitingFriends: (_ list: @escaping ([WaitingItem]) -> AnyView) -> AnyView
 
     @Environment(\.modelContext) var context
-    @Environment(\.openURL) var openURL
     @Environment(\.pageTimer) var pageTimer
     @Query var running: [Workout]
     @Query var recent: [Workout]
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
     @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
-    /// The day of sleep, HRV or weight saved last: a new one means Home's numbers may have moved.
+    /// The day of sleep, HRV or weight saved last: a new one may change how the week went.
     @Query(HomeData.latestHealth()) var latestHealth: [BodyMetric]
     @Query var goals: [LifterGoal]
-    @Query(sort: \HomeInsight.updatedAt, order: .reverse) var insights: [HomeInsight]
-    @Query var layouts: [HomeLayoutState]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
     @Query var athletes: [Athlete]
     @Query var friendsStates: [FriendsState]
@@ -53,24 +48,16 @@ public struct HomeScreen: View {
     /// What each of Today's reads was last worked out from.
     @State var marks = HomeMarks()
     @State var sheet: HomeSheet?
-    /// Your progress on Today, and What changed behind See all: worked out when
-    /// what they draw changes, never in `body`.
-    @State var progressCards: [ProgressItem] = []
-    @State var changes: [ProgressItem] = []
-    /// Your progress is open, from See all.
-    @State var showsProgress = false
+    /// Where the screen's room for the page ends, above the tab bar.
+    @State var pageBottom = CGFloat.infinity
+    /// Today's Start is still below what the lifter sees, so one is held in reach.
+    @State var startIsBelow = false
     /// Worked out when the data changes, never in `body`.
     @State var today = HomeToday.noProgram
     /// What this week changed about today's session, and why.
     @State var todayNote: String?
-    @State var stacked: [HomeInsight] = []
-    @State var pinned: [String: HomeInsight] = [:]
-    /// The layout's items, decoded once each time the layout is saved.
-    @State var items: [HomeItemRecord] = []
     /// This week's days lifted against planned, for the week card.
     @State var week = WeekPlan(data: HomeData())
-    /// What Topset noticed in the log, for Your progress.
-    @State var highlights: [HomeHighlight] = []
     /// The workout to come as it would open: this week's sets and each lift's starting load.
     @State var opening: OpeningDay?
     /// The times today's workout can be cut to, the one picked, and the workout it leaves.
@@ -112,11 +99,6 @@ public struct HomeScreen: View {
     @AppStorage(StarterRow.doneKey) var starterDone = ""
     /// What was tried in a practice closed half way.
     @AppStorage(PracticeProgress.key) var practiceTried = ""
-    /// The recaps opened so far, whose cards have left Your progress.
-    @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
-    /// A finding the lifter just cleared, off Home until its Undo goes.
-    @State var clearing = PendingClear()
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.practice) var practice
     @State var toast: ToastMessage?
@@ -142,23 +124,18 @@ public struct HomeScreen: View {
     /// Today's cards, top to bottom, exactly the phone's width.
     private var page: some View {
         VStack(alignment: .leading, spacing: Space.s5) {
-            if starterLeads { starter }
             if built {
                 WeekStrip(week: week) { onRoute(.calendar) }
             }
             if connectivity.isOffline { offlineLine }
             if let restoredSoFar { restoringLine(restoredSoFar) }
+            waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
+            if starterLeads { starter }
             // While a workout runs, the bar above the tabs is the way back to it,
             // so Home leaves out Today's card rather than say the same thing twice.
-            // Right under the week, so its Start sits above the tab bar on
-            // first sight whatever check-ins and drafts wait below it.
             if built, running.isEmpty { mainCard }
-            waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
             if !starterLeads { starter }
-            if built {
-                friends()
-                progress
-            }
+            if built { friends() }
         }
         .padding(.horizontal, Space.s4)
         .padding(.top, Space.s2)
@@ -168,8 +145,6 @@ public struct HomeScreen: View {
     }
 
     public var body: some View {
-        // Read here, not in the destination's closure, so an open page keeps up with the log.
-        let progressScreen = self.progressScreen
         NavigationStack {
             ScrollView {
                 page
@@ -179,36 +154,20 @@ public struct HomeScreen: View {
             .background(Palette.bg)
             // Solid under the bar once scrolled, so cards never show through the title.
             .scrollEdgeEffectStyle(.hard, for: .top)
-            .toast($toast) { commitClearing() }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .global).maxY
+            } action: {
+                pageBottom = $0
+            }
+            .toast($toast)
             .safeAreaBar(edge: .bottom) { pinnedStart }
             .aboveGuideCard()
-            .onDisappear {
-                commitClearing()
-                toast = nil
-            }
-            // Backgrounded or closed before the toast went: the clear still counts.
-            .onChange(of: scenePhase) { _, phase in
-                if phase != .active { commitClearing() }
-            }
-            .navigationDestination(isPresented: $showsProgress) {
-                progressScreen.timed(as: .progress).toast($toast) { commitClearing() }
-                    .onDisappear {
-                        commitClearing()
-                        toast = nil
-                    }
-            }
+            .onDisappear { toast = nil }
             .navigationTitle("Today")
             .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await once(\.rebuild, for: rebuildKey) { await rebuild() } }
-            .onChange(of: recapsOpened) { highlights = found() }
-            .onChange(of: progressKey) { arrangeProgress() }
-            .onChange(of: insightKey, initial: true) { sortInsights() }
-            .onChange(of: layouts.first?.updatedAt, initial: true) {
-                items = layouts.first?.items ?? []
-            }
         }
-        // On the stack, so Your progress opens the same sheets Today does.
         .sheet(item: $sheet) { content(for: $0) }
     }
 }
@@ -220,13 +179,10 @@ public struct HomeScreen: View {
 
 extension HomeRoute {
     /// The card on Today this route zooms out of: Start zooms from Today's
-    /// card into the live workout, a lift's widget into its history, the
-    /// Bodyweight widget into Body. The rest switch tabs or slide.
+    /// card into the live workout. The rest switch tabs or slide.
     public var zoomID: String? {
         switch self {
         case .startWorkout, .startDay, .doAgain, .startMaxDay: "home-today"
-        case .exercise(let id): "home-exercise-\(id)"
-        case .body: "home-body"
         default: nil
         }
     }

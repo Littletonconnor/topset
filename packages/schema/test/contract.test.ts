@@ -57,10 +57,10 @@ describe("bodies that replace a stored row", () => {
 });
 
 describe("MCP tools", () => {
-  test("there are 25 tools with unique names", () => {
+  test("there are 21 tools with unique names", () => {
     const names = TOOLS.map((tool) => tool.name);
-    expect(names).toHaveLength(25);
-    expect(new Set(names).size).toBe(25);
+    expect(names).toHaveLength(21);
+    expect(new Set(names).size).toBe(21);
   });
 
   test("list_feedback is the one tool only the developer sees, and it only reads", () => {

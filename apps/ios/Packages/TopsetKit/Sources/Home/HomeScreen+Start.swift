@@ -11,10 +11,6 @@ extension HomeScreen {
         MoreMenu {
             if running.isEmpty, let shortTime { ShortTimeMenu(time: shortTime) }
             Button("Cardio", systemImage: "figure.mixed.cardio") { onRoute(.trackRun) }
-            Button("Edit Pinned", systemImage: "pin") { sheet = .editPinned }
-            if !connections.isEmpty {
-                Button("Your AI on Today", systemImage: "sparkles") { sheet = .aiSettings }
-            }
         }
     }
 
@@ -22,7 +18,8 @@ extension HomeScreen {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
             isEasyWeek: data.program?.isEasy == true, hasAI: !connections.isEmpty, opening: opening,
-            short: short.workout, easy: easySets, beat: beat, bar: bar, onRoute: onRoute
+            short: short.workout, easy: easySets, beat: beat, bar: bar, onRoute: onRoute, foot: pageBottom,
+            onStartBelow: { startIsBelow = $0 }
         )
         .zoomSource(HomeRoute.startWorkout.zoomID)
     }
@@ -56,26 +53,42 @@ extension HomeScreen {
 
     /// ✕ on a card: it goes for good, with an Undo.
     private func hide(_ row: StarterRow) {
-        commitClearing()
         finish(row)
         toast = .undo(String(localized: "Hid \(StarterSection.title(row))")) {
             Motion.animate(.layout) { starterDone = StarterRow.removing(row, from: starterDone) }
         }
     }
 
-    /// Start in reach without scrolling past every lift.
-    @ViewBuilder
+    /// Start in reach without scrolling past what waits on the lifter, or every lift.
     var pinnedStart: some View {
-        if built, running.isEmpty, maxDay?.today(at: now) == nil, timeOff.ask == nil,
-            TodayCard.pinsStart(today, at: typeSize)
-        {
-            TodayActions(
-                today: today, hasAI: !connections.isEmpty, minutes: short.workout?.minutes, easy: easySets,
-                onRoute: onRoute
-            )
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s2)
+        // The stack stays while the button comes and goes, so it can slide.
+        ZStack {
+            if built, running.isEmpty, maxDay?.today(at: now) == nil, timeOff.ask == nil {
+                if TodayCard.pinsStart(today, at: typeSize) {
+                    TodayActions(
+                        today: today, hasAI: !connections.isEmpty, minutes: short.workout?.minutes, easy: easySets,
+                        onRoute: onRoute
+                    )
+                    .padding(.horizontal, Space.s4)
+                    .padding(.bottom, Space.s2)
+                } else if TodayCard.holdsStart(today, isBelow: startIsBelow) {
+                    heldStart
+                }
+            }
         }
+        .motion(.layout, value: startIsBelow)
+    }
+
+    private var heldStart: some View {
+        let main = TodayActions.main(today, minutes: short.workout?.minutes, easy: easySets)
+        return CardButton(
+            verbatim: main.title, main.isPlanned ? .filled : .tinted, systemImage: main.systemImage
+        ) {
+            onRoute(main.route)
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.bottom, Space.s2)
+        .motionTransition(.slide(.bottom))
     }
 
     /// While a returning lifter's workouts come back from their account.

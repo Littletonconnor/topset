@@ -54,56 +54,23 @@ struct LeaderboardCard: View {
     }
 }
 
-/// The same on Today, one line tall: the cup the lifter has won most stands on the ground in front of the plate.
-/// Before they have one it is whoever leads'; before anyone does, someone doing the lift the page opens on, or the first
-/// cup there is to win.
+/// The same on Today, one line tall and gold: the cup the lifter has won most, in front of the plate. Before they have
+/// one it is whoever leads'; before anyone does, someone doing the lift the page opens on, or the first cup there is to win.
 struct LeaderboardStrip: View {
     let leaders: Leaders
 
-    private static let cup: CGFloat = 64
-    /// From the trailing edge to the middle of the cup, and from the bottom to its foot.
-    private static let middle: CGFloat = 92
-    private static let under: CGFloat = 7
-
     var body: some View {
-        let light = TrailLight(at: .now)
         NavigationLink(value: LeaderboardRoute()) {
-            HStack(spacing: Space.s3) {
-                LeaderCardWords(leaders: leaders, light: light)
-                Color.clear.frame(width: Self.middle + Self.cup / 2 - Space.s4 - Space.s6, height: 1)
-                Chevron(on: light)
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.vertical, Space.s3)
-            .frame(minHeight: 104)
-            .background {
-                if let record = leaders.openingRecord {
-                    LiftScene(record.picture, light: light, across: 0.75)
-                } else {
-                    trophy(light)
-                }
-            }
-            .clipShape(.rect(cornerRadius: Radius.xl))
-            .contentShape(.rect(cornerRadius: Radius.xl))
+            GoldCard("Leaderboard", detail: LeaderCardWords.standing(leaders), picture: picture)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 
-    private func trophy(_ light: TrailLight) -> some View {
-        Landscape(
-            light: light,
-            stage: .init(
-                foot: 16, up: Self.under + Self.cup * TrophyCup.tall * 0.56, trailing: Self.middle, radius: 44)
-        )
-        .overlay(alignment: .bottomTrailing) {
-            TrophyCup(
-                (leaders.me?.trophies.first ?? leaders.trophies.first?.person.trophies.first)?.kind.mark ?? .open
-            )
-            .frame(width: Self.cup, height: Self.cup * TrophyCup.tall)
-            .padding(.trailing, Self.middle - Self.cup / 2)
-            .padding(.bottom, Self.under)
-        }
+    private var picture: GoldCard.Picture {
+        if let record = leaders.openingRecord { return .lift(record.picture) }
+        let trophy = leaders.me?.trophies.first ?? leaders.trophies.first?.person.trophies.first
+        return .cup(trophy?.kind.mark ?? .open)
     }
 }
 
@@ -112,7 +79,7 @@ private struct LeaderCardWords: View {
     let leaders: Leaders
     let light: TrailLight
 
-    private var standing: String {
+    static func standing(_ leaders: Leaders) -> String {
         leaders.opensOnRecords
             ? RecordText.headline(leaders.records)
             : LeaderGap(leaders.trophies).map { LeaderText.trophies($0) } ?? ""
@@ -121,7 +88,7 @@ private struct LeaderCardWords: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Leaderboard").font(.topsetTitle3)
-            Text(verbatim: standing)
+            Text(verbatim: Self.standing(leaders))
                 .font(.topsetCallout)
         }
         .onSky(light)

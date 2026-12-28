@@ -38239,9 +38239,6 @@ extension Components {
                     case notOwner = "not_owner"
                     case notAllowed = "not_allowed"
                     case rateLimited = "rate_limited"
-                    case unsupportedNumber = "unsupported_number"
-                    case stackFull = "stack_full"
-                    case suppressed = "suppressed"
                 }
                 /// - Remark: Generated from `#/components/schemas/ToolError/error/code`.
                 package var code: Components.Schemas.ToolError._ErrorPayload.CodePayload

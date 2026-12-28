@@ -26,7 +26,7 @@ extension HomeScreen {
         marks[keyPath: mark] = next
     }
 
-    /// Changes whenever anything a widget draws does. A hash, because Home
+    /// Changes whenever anything Today draws does. A hash, because Home
     /// works this out every time it draws, over twelve weeks of workouts.
     var rebuildKey: Int {
         var key = Hasher()
@@ -56,7 +56,6 @@ extension HomeScreen {
             key.combine(goal.loadLb)
             key.combine(goal.reps)
         }
-        key.combine(insights.isEmpty)
         key.combine(checkInAnsweredAt)
         key.combine(checkInOpenedAt)
         key.combine(weightChangedAt)
@@ -74,31 +73,5 @@ extension HomeScreen {
         key.combine(stats.stallAnsweredAt)
         key.combine(stats.nextLoadLb)
         key.combine(stats.nextClimb)
-    }
-
-    /// Changes whenever the news, the pinned charts, or the AI connection does.
-    var progressKey: ProgressKey {
-        ProgressKey(
-            news: highlights, items: items, hasAI: !connections.isEmpty)
-    }
-
-    struct ProgressKey: Equatable {
-        let news: [HomeHighlight]
-        let items: [HomeItemRecord]
-        let hasAI: Bool
-    }
-
-    /// Changes whenever an insight's place on Home does.
-    var insightKey: Int {
-        var key = Hasher()
-        key.combine(LocalDate.string(for: now))
-        for insight in insights {
-            key.combine(insight.id)
-            key.combine(insight.status)
-            key.combine(insight.updatedAt)
-            key.combine(insight.pinned)
-            key.combine(insight.hiddenUntil)
-        }
-        return key.finalize()
     }
 }

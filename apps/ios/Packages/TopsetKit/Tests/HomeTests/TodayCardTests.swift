@@ -145,7 +145,6 @@ struct TodayCardTests {
         #expect(TodayLineup.shown(of: day(5), beat: nil, under: "Two sets of each lift to start.") == 4)
     }
 
-    @MainActor
     @Test("in a deload week the card says so and takes its length from the shorter workout")
     func deload() {
         let day = ProgramDay(

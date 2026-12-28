@@ -54,11 +54,9 @@ public enum ComponentGallery {
             Entry(id: "bar-glyphs", view: AnyView(barGlyphs)),
             Entry(id: "scene-choices", view: AnyView(sceneChoices)),
             Entry(id: "picture-tiles", view: AnyView(pictureTiles)),
-            Entry(id: "picture-cards", view: AnyView(pictureCards)),
-            Entry(id: "picture-cards-largest-text", view: AnyView(weightCard.dynamicTypeSize(.accessibility5))),
+            Entry(id: "gold-cards", view: AnyView(goldCards)),
             Entry(id: "setup-cards", view: AnyView(setupCards)),
             Entry(id: "waiting-cards", view: AnyView(waitingCards)),
-            Entry(id: "picture-asks", view: AnyView(pictureAsks)),
             Entry(id: "loads-edge-on", view: AnyView(loadsEdgeOn)),
         ] + gear
     }

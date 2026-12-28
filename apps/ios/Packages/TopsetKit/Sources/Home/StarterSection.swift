@@ -19,29 +19,10 @@ struct StarterSection: View {
 
     @Environment(\.skyTime) private var skyTime
 
-    /// Narrow enough that the next card shows at the edge.
-    private static let width: CGFloat = 290
-
     var body: some View {
         let light = TrailLight(at: skyTime ?? .now)
         TitledSection("Get set up") {
-            ScrollView(.horizontal) {
-                HStack(spacing: Space.s3) {
-                    ForEach(rows, id: \.self) { row in
-                        card(row, light: light)
-                            // The last one left fills the page.
-                            .containerRelativeFrame(.horizontal) { page, _ in
-                                rows.count == 1 ? page : min(page, Self.width)
-                            }
-                    }
-                }
-                // Every card is as tall as the one with the most words.
-                .fixedSize(horizontal: false, vertical: true)
-                .scrollTargetLayout()
-            }
-            .scrollTargetBehavior(.viewAligned)
-            .scrollIndicators(.hidden)
-            .scrollClipDisabled()
+            CardShelf(rows, width: 290) { card($0, light: light) }
         }
     }
 

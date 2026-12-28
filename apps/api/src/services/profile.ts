@@ -8,6 +8,7 @@ import { exerciseById } from "./catalog.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { loadText, plural, shortDate } from "./display.ts";
 import { isUnnamed } from "./athletes.ts";
+import { goalDisplay, listGoals } from "./homeLayout.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
 
@@ -33,10 +34,11 @@ function connectionOf(caller: Caller) {
 }
 
 export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.input<typeof GetAthleteOutput>> {
-  const [context, setup, weighed] = await Promise.all([
+  const [context, setup, weighed, goals] = await Promise.all([
     readContext(deps, caller),
     getSetup(deps, caller),
     latestBodyweight(deps, caller),
+    listGoals(deps, caller),
   ]);
   const { athlete } = context;
   const bodyweight = weighed?.value ?? athlete.bodyweight_lb;
@@ -70,6 +72,9 @@ export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.inpu
       bodyweight_display: bodyweight === null ? null : bodyweightLine(bodyweight, weighed),
       units: setup.settings.units,
     },
+    goals: goals.flatMap(({ id, target, by, status }) =>
+      status === "removed" ? [] : [{ id, target, by, status, display: goalDisplay(target) }],
+    ),
     gym: { ...setup.gym, removed_exercises: setup.gym.removed_exercises.length },
     training_settings: { progression: setup.settings.default_progression.kind, rpe_prompt: setup.settings.rpe_prompt },
     connection: connectionOf(caller),

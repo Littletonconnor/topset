@@ -6,24 +6,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Home's sections: building the data, growing an untouched Home, and the
-/// lifter's edits. Every edit writes to the phone at once through `HomeBoard`.
+/// What Today shows, worked out from the log, and what needs the lifter's answer.
 extension HomeScreen {
-    var board: HomeBoard { HomeBoard(context: context) }
-
-    var actions: PinnedActions {
-        PinnedActions(
-            route: onRoute,
-            remove: { id in edit(items.filter { $0.id != id }) },
-            edit: { sheet = .editPinned })
-    }
-
-    func edit(_ next: [HomeItemRecord]) {
-        board.save(items: next, byLifter: true)
-        items = next
-    }
-
-    /// Works out the widgets' data off the main actor, then lets an untouched Home grow.
+    /// Reads the week and today's workout off the main actor, then what to ask.
     func rebuild() async {
         // Read side by side, off the main actor: Today shows once both are in.
         let container = context.container
@@ -33,7 +18,6 @@ extension HomeScreen {
         async let due = CheckInBuilder.due(in: container, at: date)
         data = await loaded
         week = WeekPlan(data: data)
-        highlights = found()
         let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
             let nextWeek = Calendar.current.date(byAdding: .day, value: 7, to: now) ?? now
@@ -55,9 +39,6 @@ extension HomeScreen {
         sore = SoreLift.due(at: now)
         reminderAsk = practice == nil && restoredSoFar == nil ? await ReminderNotes.ask(in: context, now: now) : nil
         openToday()
-        grow()
-        // The numbers may have moved with the same news and the same charts.
-        arrangeProgress()
         if !built {
             Diagnostics.note(
                 "today shown", area: "home", ["ms": .double(opened.total), "workouts": .int(recent.count)])
@@ -107,25 +88,6 @@ extension HomeScreen {
             return .reminder(reminderAsk) { onRoute(.remindMe) }
         }
         return nil
-    }
-
-    /// The AI stack's three newest findings, and the ones the lifter pinned,
-    /// leaving out one just cleared while its Undo shows.
-    func sortInsights() {
-        let shown = insights.filter { $0.id != clearing.id }
-        stacked = Array(shown.filter { $0.isStacked(at: now) }.prefix(3))
-        pinned = Dictionary(shown.filter(\.pinned).map { ($0.id, $0) }) { first, _ in first }
-        arrangeProgress()
-    }
-
-    /// Until the lifter edits Pinned, each chart joins it once it has something to show.
-    func grow() {
-        guard layouts.first?.editedAt == nil else { return }
-        let next = HomeStarter.grown(
-            items, experience: athletes.first?.experience ?? .intermediate, workouts: data.workouts, facts: data.facts)
-        guard next != items else { return }
-        board.save(items: next, byLifter: false)
-        items = next
     }
 }
 

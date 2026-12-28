@@ -1,12 +1,12 @@
 {
   "lintOverrides": 7,
   "swiftLintOverrides": 7,
-  "drawingWork": 50,
-  "bareCounts": 105,
+  "drawingWork": 47,
+  "bareCounts": 104,
   "tests": {
-    "@topset/api": 1184,
-    "@topset/schema": 207,
-    "@topset/scripts": 269,
+    "@topset/api": 1143,
+    "@topset/schema": 195,
+    "@topset/scripts": 273,
     "@topset/tokens": 13,
     "@topset/training": 1176
   }

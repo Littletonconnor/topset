@@ -4,7 +4,6 @@
 // the tool list comes from the tool contracts and can't drift from the server.
 // Plain HTML, no script.
 import { BODY_TOOLS } from "@topset/schema/mcp/bodyTools.ts";
-import { HOME_TOOLS } from "@topset/schema/mcp/homeTools.ts";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import type { ToolContract } from "@topset/schema/mcp/toolContract.ts";
 import { Hono } from "hono";
@@ -14,7 +13,7 @@ import { fold, staticPage } from "./staticPage.ts";
 /** The address every AI app adds. */
 export const MCP_ADDRESS = "https://mcp.gettopset.app/v1";
 
-const lifterTools = [...TOOLS, ...BODY_TOOLS, ...HOME_TOOLS].filter((tool) => tool.audience === "lifter");
+const lifterTools = [...TOOLS, ...BODY_TOOLS].filter((tool) => tool.audience === "lifter");
 
 const list = (tools: readonly ToolContract[]): string =>
   `<ul>${tools.map((tool) => `<li>${tool.title}</li>`).join("")}</ul>`;

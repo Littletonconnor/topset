@@ -38,7 +38,6 @@ extension AppTabs {
         case .aboutYou: AboutYouSheet(athlete: athlete)
         case .importHistory: ImportHistoryFlow(onAdded: show)
         case .importStopped(let arrival): closable(ImportStoppedScreen(arrival) { self.sheet = nil })
-        case .report(let id): closable(ReportLookupScreen(id: id))
         case .week(let review):
             WeekPage(
                 review: review,
@@ -49,7 +48,6 @@ extension AppTabs {
                 onWeight: { self.sheet = .weight })
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
         case .maxDay: MaxDayFlow { self.sheet = nil }
-        case .goals: GoalsFlow { self.sheet = nil }
         case .ownSets(let find):
             OwnSetsScreen(find: find) { taken in
                 // The change shows on this week of the program, with its Undo.
@@ -58,9 +56,7 @@ extension AppTabs {
         case .maxSteps(let steps): MaxStepsScreen(steps: steps) { self.sheet = nil }
         case .weight: WeightFlow { self.sheet = nil }
         case .wayBack(let id): WayBackScreen(exerciseID: id) { self.sheet = nil }
-        case .recap(let period): closable(RecapScreen(period: period))
         case .firstMonth: closable(FirstMonthScreen())
-        case .body: BodyFlow(permissions: permissions) { self.sheet = nil }
         case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
         case .health:
             NavigationStack {
@@ -74,8 +70,7 @@ extension AppTabs {
         case .friendInvite(let code): friendInvite(code)
         case .sharedProgram(let code): sharedProgram(code)
         case .challengeResult(let id): RaceResultScreen(resultID: id, sync: sync)
-        case .exercise(let id): exerciseSheet(id, day: nil)
-        case .exerciseDay(let id, let day): exerciseSheet(id, day: day)
+        case .exercise(let id): exerciseSheet(id)
         }
     }
 
@@ -90,10 +85,9 @@ extension AppTabs {
             onOpen: { selection = .programs })
     }
 
-    /// An exercise's history, opened on a day when one is given.
-    private func exerciseSheet(_ id: String, day: String?) -> some View {
+    private func exerciseSheet(_ id: String) -> some View {
         NavigationStack {
-            ExerciseScreen(exerciseID: id, day: day)
+            ExerciseScreen(exerciseID: id)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(role: .close) { self.sheet = nil }
@@ -159,8 +153,6 @@ enum AppSheet: Identifiable, Hashable {
     case review(String)
     case editProposal(String)
     case exercise(String)
-    /// An exercise's history opened on one day, that day's sets first.
-    case exerciseDay(String, day: String)
     case connectAI
     /// Sign in, for a lifter who started without an account.
     case signIn
@@ -174,9 +166,6 @@ enum AppSheet: Identifiable, Hashable {
     /// A shared export that brought nothing in, and why.
     case importStopped(HistoryImporter.Arrival)
     case changeLog
-    case report(String)
-    /// Body weight, measurements and photos.
-    case body
     /// The lifter's gym, from Today.
     case gym
     /// Apple Health, once the first workout is done.
@@ -191,8 +180,6 @@ enum AppSheet: Identifiable, Hashable {
     case bringUp(String)
     /// A day to test the big lifts, and the weeks to it, from Train or Today.
     case maxDay
-    /// The running program's goals, from Today.
-    case goals
     /// The number of sets a muscle did best on. How a week went opens its own; this one is for screenshots.
     case ownSets(OwnSetsFind)
     /// Maxes that step up after the weeks they held for. How a week went opens its own; this one is for screenshots.
@@ -201,9 +188,7 @@ enum AppSheet: Identifiable, Hashable {
     case weight
     /// A lift that hurt, on its way back, from Today.
     case wayBack(String)
-    /// A finished month's or year's recap, from Today.
-    case recap(RecapPeriod)
-    /// A new lifter's first month, from Today.
+    /// A new lifter's first month. History opens its own; this one is for screenshots.
     case firstMonth
     /// Your friend link, QR code and what friends see.
     case addFriends

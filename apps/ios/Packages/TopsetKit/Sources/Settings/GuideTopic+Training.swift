@@ -104,16 +104,6 @@ extension GuideTopic {
                     "Open the calendar and tap a day to see its sets. Do this again starts the same workout today, and Edit sets in ⋯ fixes a number you typed wrong.",
                 place: "History › Calendar", picture: .week),
             GuideTopic(
-                id: "pinned", symbol: "pin", lift: "overhead-press", title: "Pin the numbers you care about",
-                text:
-                    "Choose the numbers Today shows under Your progress, such as sets per muscle or body weight. See all opens their full charts.",
-                place: "Today › ⋯ › Edit Pinned",
-                picture: .rows([
-                    GuideRow(title: "Records", trail: .toggle(true)),
-                    GuideRow(title: "Sets per muscle", trail: .toggle(true)),
-                    GuideRow(title: "Body weight", trail: .toggle(false)),
-                ])),
-            GuideTopic(
                 id: "body", symbol: "scalemass", lift: "bodyweight-squat", title: "Track your body",
                 text:
                     "Log weight, measurements and photos. Weight reads as an average, so one heavy morning doesn't throw it off.",

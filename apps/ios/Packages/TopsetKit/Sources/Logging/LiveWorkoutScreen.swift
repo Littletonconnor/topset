@@ -1,4 +1,5 @@
 import Activities
+import Contracts
 import DesignSystem
 import Foundation
 import Store
@@ -34,6 +35,8 @@ struct LiveWorkoutScreen: View {
     @Environment(\.practice) var practice
     /// The program day this workout is; nil without a program. See `loadPlan`.
     @State var plan: WorkoutPlan?
+    /// The weeks ahead of each lift done at a percent of a max, by slot, read with `plan` for Why this weight.
+    @State var percentWeeks: [String: [ProgramSpec.PercentWeek]] = [:]
     /// An AI is connected, so the toolbar offers Ask your AI. Read with `plan`, never while logging.
     @State var hasAI = false
     /// The way back from the last change: "Saved as version 4", loads Topset moved.

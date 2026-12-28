@@ -7,7 +7,6 @@
 import { GetAthleteOutput } from "@topset/schema/mcp/readPlan.ts";
 import { GetTrainingSummaryOutput } from "@topset/schema/mcp/readSummary.ts";
 import { GetExerciseProgressOutput, GetSessionsOutput } from "@topset/schema/mcp/readTraining.ts";
-import { GetHomeContextOutput } from "@topset/schema/mcp/writeHome.ts";
 import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
 import { simulate } from "@topset/training/test/simulation.ts";
 import type { Year } from "@topset/training/test/simYear.ts";
@@ -85,7 +84,7 @@ async function checkIn(ai: Ai, at: { unit: string; today: string }): Promise<Map
   // (autovacuum analyzes it); this one fills in seconds, so it is told to.
   // Without it, reads planned for empty tables reach seconds by year end.
   await deps.db.execute(sql`analyze`);
-  await read(ai, { tool: "get_home_context", unit }, GetHomeContextOutput);
+  await read(ai, { tool: "get_athlete", unit }, GetAthleteOutput);
   await read(ai, { tool: "get_training_summary", args: { period, series: true }, unit }, GetTrainingSummaryOutput);
   const month = await read(
     ai,
