@@ -5,7 +5,7 @@ name: Month
 # loses signal (LiveMonthTests). It fails when a step isn't there, a tap does
 # nothing or the server is missing a workout, and lists each on the run's page.
 # A failed run emails the repo's owner. It is no check on pull requests: it takes
-# a Mac over an hour, so only a change to the month itself plays it there.
+# a Mac over an hour, so only a change to the month itself plays it there, and only at night.
 
 on:
   schedule:
@@ -28,7 +28,28 @@ permissions:
   contents: read
 
 jobs:
+  # It holds a Mac for an hour or more, so a push by day leaves the Macs to builds and uploads. It plays on the
+  # pull request's next push at night.
+  night:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      plays: ${{ steps.hour.outputs.plays }}
+    steps:
+      - id: hour
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          hour=$((10#$(TZ=America/Los_Angeles date +%H)))
+          if [[ "$EVENT" != pull_request ]] || ((hour >= 22 || hour < 5)); then
+            echo "plays=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "It is day in California. Push at night to play this." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
   month:
+    needs: night
+    if: needs.night.outputs.plays == 'true'
     runs-on: xcode-27
     timeout-minutes: 180
     steps:
