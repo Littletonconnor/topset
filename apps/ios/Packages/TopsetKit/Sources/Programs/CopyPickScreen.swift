@@ -25,7 +25,7 @@ struct CopyPickScreen: View {
                     } label: {
                         Label {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                                Text(verbatim: program.fullName).font(.topsetHeadline).foregroundStyle(Palette.ink)
                                 Text(verbatim: Self.detail(program)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                             }
                         } icon: {
@@ -45,7 +45,7 @@ struct CopyPickScreen: View {
 
     /// Finished ones first, newest first; the running one last.
     private var ordered: [Program] {
-        programs.filter { $0.status != .active } + programs.filter { $0.status == .active }
+        programs.filter { $0.status != .active && !$0.isOnlyAhead } + programs.filter { $0.status == .active }
     }
 
     /// "Finished · 4 days a week · 8 weeks".

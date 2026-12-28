@@ -13,6 +13,8 @@ public struct ProgramRecord: Decodable, Hashable, Sendable {
         public var endedOn: String?
         /// Each time it picked up again after a stop; nil from a server that doesn't keep them.
         public var resumes: [ProgramResume]?
+        /// Which phase of a longer program it is; nil for a program with one.
+        public var phase: ProgramPhase?
         public var origin: ProgramUpload.Origin
         public var createdAt: Date
         /// Who made the program: the AI that drafted it, or the lifter.
@@ -20,8 +22,8 @@ public struct ProgramRecord: Decodable, Hashable, Sendable {
 
         public init(
             id: ProgramID, name: String, goal: String, status: ProgramUpload.Status, startedOn: String?,
-            endedOn: String?, resumes: [ProgramResume]? = nil, origin: ProgramUpload.Origin, createdAt: Date,
-            createdBy: Actor? = nil
+            endedOn: String?, resumes: [ProgramResume]? = nil, phase: ProgramPhase? = nil,
+            origin: ProgramUpload.Origin, createdAt: Date, createdBy: Actor? = nil
         ) {
             self.id = id
             self.name = name
@@ -30,13 +32,14 @@ public struct ProgramRecord: Decodable, Hashable, Sendable {
             self.startedOn = startedOn
             self.endedOn = endedOn
             self.resumes = resumes
+            self.phase = phase
             self.origin = origin
             self.createdAt = createdAt
             self.createdBy = createdBy
         }
 
         enum CodingKeys: String, CodingKey {
-            case id, name, goal, status, origin, resumes
+            case id, name, goal, status, origin, resumes, phase
             case startedOn = "started_on"
             case endedOn = "ended_on"
             case createdAt = "created_at"

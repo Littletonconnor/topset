@@ -16,7 +16,8 @@ type Past = z.input<typeof GetProgramOutput>["past"];
 
 /** A past program as get_program lists it. */
 function pastLine({ program, version }: ActiveProgram): Past {
-  const { id, name, started_on, ended_on } = program;
+  const { id, started_on, ended_on, phase } = program;
+  const name = phase === null ? program.name : `${program.name}, ${phase.name}`;
   return started_on === null || ended_on === null ? [] : [{ id, name, started_on, ended_on, weeks: version.weeks }];
 }
 

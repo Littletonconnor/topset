@@ -35,12 +35,14 @@ struct DraftReview {
             title = spec.name
             when = "New program · \(time)"
             // The three figures say the length, days and start, so no line repeats them.
-            subtitle = nil
+            let phases = spec.phases
+            subtitle = phases.isEmpty ? nil : String(localized: "\(phases.count) phases")
             // A new program stands on its own: its weekly sets have no before.
             review = after.map { PlanReview(from: nil, to: $0, exercise: input) }
             summary = [
-                ReviewSummary.Cell("Weeks", value: "\(spec.weeks)"),
-                ReviewSummary.Cell("Days a week", value: "\(spec.days.count)"),
+                ReviewSummary.Cell(
+                    "Weeks", value: "\(phases.isEmpty ? spec.weeks : phases.reduce(0) { $0 + $1.weeks })"),
+                ReviewSummary.Cell("Days a week", value: Self.daysAWeek(phases) ?? "\(spec.days.count)"),
                 ReviewSummary.Cell("Starts", value: day),
             ]
             isStale = false
@@ -84,6 +86,13 @@ struct DraftReview {
             footer = "Undo either choice from the change log."
         }
         clearNote = Self.clear(review)
+    }
+
+    /// "4", or "3–4" when the phases differ; nil for a program with one.
+    static func daysAWeek(_ phases: [PlanPhase]) -> String? {
+        let counts = phases.map(\.days.count)
+        guard let least = counts.min(), let most = counts.max() else { return nil }
+        return least == most ? "\(least)" : "\(least)–\(most)"
     }
 
     /// "Thu, Dec 11" for a local date, or the date as sent if it can't be read.

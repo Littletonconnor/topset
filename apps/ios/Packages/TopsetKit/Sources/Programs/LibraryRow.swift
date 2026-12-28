@@ -20,11 +20,17 @@ struct LibraryRow: View {
                 planned: program.current?.plan.days.count ?? 0)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
-                Text(verbatim: Self.detail(program, run: run)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .maxLines(1)
             }
             Spacer(minLength: 0)
         }
+    }
+
+    /// The detail, after the phase's name for a program of several.
+    private var line: String {
+        let detail = Self.detail(program, run: run)
+        return program.phase.map { "\($0.name) · \(detail)" } ?? detail
     }
 
     /// "Week 3 of 8", "Starts Dec 14", "Sep 1 – Oct 26 · 30 of 32 workouts" or

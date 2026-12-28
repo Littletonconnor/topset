@@ -13,7 +13,8 @@ import type { Failure } from "./failures.ts";
 import { plural, shortDate } from "./display.ts";
 import { newId } from "./ids.ts";
 import { getActiveProgram } from "./programs.ts";
-import { checkProgram } from "./programValidate.ts";
+import { checkPhases, firstPhase, phasesFollow, storedSpec } from "./programPhases.ts";
+import type { ValidatedPhases } from "./programPhases.ts";
 import { PROPOSAL_LIFETIME_DAYS, appLink, insertProposal } from "./proposals.ts";
 import { readContext } from "./readContext.ts";
 import { getSetup } from "./setup.ts";
@@ -70,6 +71,7 @@ async function insertDraft(
     status: "draft",
     currentVersionId: versionId,
     startedOn: draft.startOn,
+    phase: firstPhase(draft.spec, programId),
     origin: "ai",
   });
   await tx.insert(programVersions).values({
@@ -89,27 +91,34 @@ async function insertDraft(
   return programId;
 }
 
-/** The review card for a new program: one line per day. */
-function newProgramDiff(days: readonly ProgramDay[]): Diff {
+/** The review card for a new program: one line per day, a later phase's days under its name. */
+function newProgramDiff({ days, later }: ValidatedPhases): Diff {
+  const phases = [{ days, where: "" }, ...later.map((phase) => ({ days: phase.days, where: `${phase.name}: ` }))];
   return {
     from_version: null,
     to_version: 1,
     effective_from_week: 1,
-    items: days.map((day) => ({
-      kind: "day_added",
-      where: day.name,
-      slot_key: null,
-      from: null,
-      to: `${day.name} · ${plural(day.prescriptions.length, "exercise")}`,
-    })),
+    items: phases.flatMap((phase) =>
+      phase.days.map((day) => ({
+        kind: "day_added" as const,
+        where: `${phase.where}${day.name}`,
+        slot_key: null,
+        from: null,
+        to: `${day.name} · ${plural(day.prescriptions.length, "exercise")}`,
+      })),
+    ),
     unchanged: null,
   };
 }
 
 /** What accepting does, so the model can tell the lifter before they tap. */
-function acceptMessage(lifter: string, startOn: string, running: string | null): string {
+function acceptMessage(
+  lifter: string,
+  { spec, startOn }: { spec: ProgramSpec; startOn: string },
+  running: string | null,
+): string {
   const ends = running === null ? "" : ` and ends ${running}`;
-  return `Sent to the app for review. Nothing changes until ${lifter} accepts it; accepting starts it on ${shortDate(startOn)}${ends}.`;
+  return `Sent to the app for review. Nothing changes until ${lifter} accepts it; accepting starts it on ${shortDate(startOn)}${ends}.${phasesFollow(spec, startOn)}`;
 }
 
 export async function proposeProgram(deps: Deps, caller: Caller, input: Input): Promise<Output | Failure> {
@@ -123,7 +132,7 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
     getSetup(deps, caller),
     getActiveProgram(deps, caller),
   ]);
-  const checked = checkProgram(input.program, {
+  const checked = checkPhases(input.program, {
     athlete: context.athlete,
     setup,
     today: context.today,
@@ -152,11 +161,8 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
         baseVersionId: null,
         title,
         reason: input.reason,
-        // The days as the version stores them, keyed and snapped, so every
-        // reader of the draft (the app's review, the accept) sees one exercise
-        // per slot under the same keys the draft program has.
-        payload: { ...input.program, days: checked.days },
-        diff: newProgramDiff(checked.days),
+        payload: storedSpec(input.program, checked),
+        diff: newProgramDiff(checked),
         warnings: checked.output.warnings.map((warning) => warning.message),
         expiresAt: new Date(write.now.getTime() + PROPOSAL_LIFETIME_DAYS * DAY_MS),
         idempotencyKey: input.idempotency_key,
@@ -165,7 +171,7 @@ export async function proposeProgram(deps: Deps, caller: Caller, input: Input): 
         status: "pending",
         change_id: changeId,
         app_link: appLink(row.id),
-        message: acceptMessage(lifterName(context.athlete), startOn, active?.program.name ?? null),
+        message: acceptMessage(lifterName(context.athlete), draft, active?.program.name ?? null),
         warnings: [...row.warnings, ...warnings],
         proposal: { id: row.id, kind: "new_program", title },
       };

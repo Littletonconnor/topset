@@ -26,6 +26,7 @@ export function toProgram(row: ProgramRow): Program {
     started_on: row.startedOn,
     ended_on: row.endedOn,
     resumes: row.resumes,
+    phase: row.phase,
     origin: row.origin,
   };
 }

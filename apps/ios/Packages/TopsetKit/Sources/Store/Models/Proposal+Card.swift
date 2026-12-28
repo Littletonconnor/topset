@@ -51,12 +51,21 @@ extension Proposal {
     static func facts(title: String, payload: ProposalRecord.Payload?) -> CardFacts {
         guard case .newProgram(let spec)? = payload else { return CardFacts(title: title, meta: nil) }
         let name = title == "\(spec.name), \(spec.weeks) weeks" ? spec.name : title
-        return CardFacts(title: name, meta: meta(weeks: spec.weeks, days: spec.days.count), lift: spec.leadLift)
+        let line = spec.phases.isEmpty ? meta(weeks: spec.weeks, days: spec.days.count) : meta(phases: spec.phases)
+        return CardFacts(title: name, meta: line, lift: spec.leadLift)
+    }
+
+    /// "11 weeks · 3 phases": a program of several says how long all of them take.
+    private static func meta(phases: [PlanPhase]) -> String {
+        "\(span(phases.reduce(0) { $0 + $1.weeks })) · \(String(localized: "\(phases.count) phases"))"
+    }
+
+    private static func span(_ weeks: Int) -> String {
+        weeks == 1 ? String(localized: "1 week") : String(localized: "\(weeks) weeks")
     }
 
     static func meta(weeks: Int, days: Int) -> String {
-        let span = weeks == 1 ? String(localized: "1 week") : String(localized: "\(weeks) weeks")
         let often = days == 1 ? String(localized: "1 day a week") : String(localized: "\(days) days a week")
-        return "\(span) · \(often)"
+        return "\(span(weeks)) · \(often)"
     }
 }

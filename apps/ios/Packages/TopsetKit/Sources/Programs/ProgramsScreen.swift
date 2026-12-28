@@ -23,6 +23,8 @@ public struct ProgramsScreen: View {
     @State private var cardNext: ProgramCard.Next?
     /// The workouts done in each week of its program, for the card's stacks.
     @State private var doneByWeek: [Int] = []
+    /// Its phases, when it has several.
+    @State var phases: ProgramPhases?
     @Query private var friends: [FriendsState]
     /// The friends on that program and how this week stands; nil without any.
     @State private var together: TogetherWeek?
@@ -102,6 +104,7 @@ public struct ProgramsScreen: View {
         .onChange(of: nextKey, initial: true) {
             cardNext = nextForCard()
             doneByWeek = stacksForCard()
+            phases = current.flatMap { ProgramPhases.read(of: $0, in: context) }
             together = TogetherWeek.read(in: context)
         }
         .onChange(of: friends.first?.version) { together = TogetherWeek.read(in: context) }
@@ -133,34 +136,13 @@ public struct ProgramsScreen: View {
         onRoute(.connectAI)
     }
 
-    /// Debug builds launched with -TopsetScreen programs-<page> open that page.
-    private func openTour() {
-        switch ScreenTour.page(in: "programs") {
-        case "program": if let current { path.append(current) }
-        case "week":
-            if let current, let week = CheckInBuilder.weeks(of: current).first {
-                path.append(OpenedWeek(program: current, week: week))
-            }
-        case "build": newProgram = .build
-        case "ask": newProgram = .ask
-        case "coach": newProgram = .coachProgram
-        case "find": newProgram = .forMe
-        case "ready": newProgram = .readyMade
-        case "library": path.append(ProgramsPath.library)
-        case "together": path.append(ProgramsPath.together)
-        case "cardio-target": path.append(ProgramsPath.cardioTarget)
-        case "changelog": path.append(ProgramsPath.changeLog)
-        default: break
-        }
-    }
-
     private var hub: some View {
         List {
             TitledListSection("Lifting") {
                 if let current {
                     ProgramCard(
                         program: current, next: cardNext, done: doneByWeek, isTraining: !running.isEmpty,
-                        together: together,
+                        together: together, phases: phases, onOpenNext: { openNextPhase(of: current) },
                         onOpen: { path.append(current) }, onStart: { onRoute(.startDay($0)) })
                 } else {
                     EmptyProgramCard(
@@ -204,6 +186,8 @@ extension ProgramsScreen {
         let startedOn: String?
         let resumes: Int
         let version: Int
+        /// The later phases' own dates and versions: one edited or deleted redraws the card.
+        let ahead: [String]
         let today: Date
         let overrides: Set<String>
     }
@@ -213,8 +197,15 @@ extension ProgramsScreen {
             workouts: recent.count, newest: recent.first?.id, revs: recent.reduce(0) { $0 + $1.rev },
             program: current?.id, startedOn: current?.startedOn,
             resumes: current?.resumes.count ?? 0, version: current?.current?.number ?? 0,
+            ahead: current.map(ahead) ?? [],
             today: Calendar.current.startOfDay(for: .now),
             overrides: Set((current?.overrides ?? []).filter(\.isActive).map(\.id)))
+    }
+
+    private func ahead(of current: Program) -> [String] {
+        guard current.phase != nil else { return [] }
+        return programs.filter { $0.isOnlyAhead && $0.phase?.seriesID == current.phase?.seriesID }
+            .map { "\($0.id) \($0.startedOn) \($0.versions.count)" }
     }
 
     fileprivate func stacksForCard() -> [Int] {

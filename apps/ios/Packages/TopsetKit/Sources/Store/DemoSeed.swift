@@ -47,6 +47,8 @@ public enum DemoSeed {
         case longRun = "long-run"
         /// Four weeks into lifting for the first time: Today opens their first month.
         case firstMonth = "first-month"
+        /// Three weeks into the first of three phases, with a program of three more from Claude to review.
+        case phases
         /// An account made a moment ago and nothing else: Today offers a program and Get set up.
         case justSignedUp = "just-signed-up"
         /// First day with a program: it starts today, nothing logged.
@@ -114,6 +116,8 @@ public enum DemoSeed {
             importHistory(csv(now: now, weeks: 7), into: context, at: now)
             runClaudeProgram(startOn: weeks(-7, from: monday), in: context, at: now)
             setGoals(in: context, at: now)
+        case .phases:
+            runPhases(startOn: weeks(-2, from: monday), in: context, at: now)
         case .stuck:
             runStuckProgram(for: athlete, in: context, at: now)
         case .shortSleep, .moreRuns, .allGood:
@@ -140,9 +144,7 @@ public enum DemoSeed {
         case .store, .storeWorkout:
             logStoreBlocks(for: athlete, in: context, at: now)
         }
-        if scenario == .runner {
-            logRuns(in: context, at: now)
-        }
+        if scenario == .runner { logRuns(in: context, at: now) }
         addFriends(for: scenario, in: context, at: now)
         if scenario == .gaining { gainTooFast(in: context, at: now, defaults: defaults) }
         if scenario == .sore { hurtShoulder(in: context, at: now, defaults: defaults) }

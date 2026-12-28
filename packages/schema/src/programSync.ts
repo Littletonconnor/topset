@@ -7,6 +7,7 @@ import { ChangeAction } from "./audit.ts";
 import { ChangeID, ProgramID, SessionOverrideID, VersionID } from "./ids.ts";
 import { Instant, LocalDate } from "./primitives.ts";
 import { Program, ProgramVersion } from "./program.ts";
+import { ProgramPhase } from "./programPhase.ts";
 import { ProgramResumes } from "./programResume.ts";
 import { SessionOverride, SessionOverrideUpload } from "./sessionOverride.ts";
 
@@ -69,6 +70,8 @@ export const ProgramUpload = z.object({
   ended_on: LocalDate.nullable(),
   /** Each time it picked up again after a stop, oldest first; left out by phones from before stopping. */
   resumes: ProgramResumes.default([]),
+  /** Which phase of a longer program this is; left out by phones from before phases, which leaves it as stored. */
+  phase: ProgramPhase.nullable().optional(),
   origin: Program.shape.origin,
   versions: z.array(ProgramVersionUpload).max(100),
   overrides: z.array(SessionOverrideUpload).max(100),

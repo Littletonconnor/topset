@@ -90,7 +90,10 @@ extension BlockReviewer {
         let descriptor = FetchDescriptor<Program>(
             predicate: #Predicate { $0.name == name && $0.createdAt <= created },
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
-        return Diagnostics.attempt { try context.fetch(descriptor) } ?? [program]
+        let programs = Diagnostics.attempt { try context.fetch(descriptor) } ?? [program]
+        // The phases accepted with it that come after it haven't run.
+        let ahead = Set(context.laterPhases(of: program).map(\.id))
+        return programs.filter { !ahead.contains($0.id) }
     }
 
     /// What the ending block was: one week is a test, a heavy block keeps its main lifts at 6 reps or fewer.

@@ -19,6 +19,11 @@
       "kind": "set_days",
       "display": "Set days"
     },
+    "phase": {
+      "number": 1,
+      "of": 2,
+      "name": "Build"
+    },
     "origin": "Built in Topset"
   },
   "position": {
@@ -183,6 +188,24 @@
     "pending": [],
     "recent": []
   },
+  "phases": [
+    {
+      "id": "prg_01M8QEDC000000000000000001",
+      "number": 1,
+      "name": "Build",
+      "weeks": 12,
+      "starts_on": "2026-11-30",
+      "ended_on": null
+    },
+    {
+      "id": "prg_01JCX8T4Q9M2W7D1B5R6K3N0PZ",
+      "number": 2,
+      "name": "Heavier",
+      "weeks": 4,
+      "starts_on": "2027-01-25",
+      "ended_on": null
+    }
+  ],
   "past": [
     {
       "id": "prg_01JQ0000000000000000000009",

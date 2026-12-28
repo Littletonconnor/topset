@@ -146,6 +146,8 @@ public struct ProposalReviewScreen: View {
         of draft: DraftReview, record: ProposalRecord, proposal: Proposal, keyed: ProgramSpec?
     ) -> some View {
         switch record.payload {
+        case .newProgram(let spec) where !spec.phases.isEmpty:
+            DraftPhases(spec: spec, author: proposal.authorName)
         case .newProgram(let spec):
             VStack(alignment: .leading, spacing: Space.s6) {
                 // The keyed plan: a spec as an AI sent it may leave every slot

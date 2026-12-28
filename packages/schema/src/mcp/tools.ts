@@ -100,7 +100,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Propose a program",
     scope: "program:propose",
     description:
-      "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. validate_program checks the same draft without saving it. One pending proposal per connection: a new one replaces your earlier pending one.",
+      "A whole new program as a draft. The lifter accepts, edits or rejects it in the app; accepting starts it on start_on and ends the program they run now. A program whose lifts or days change part of the way carries every phase in later_phases: accepted once, each starts when the one before it ends. validate_program checks the same draft without saving it. One pending proposal per connection: a new one replaces your earlier pending one.",
     input: program.ProposeProgramInput,
     output: program.ProposeProgramOutput,
   }),

@@ -28,6 +28,10 @@ function deloadOf({ version }: ActiveProgram) {
   return { weeks: deload.weeks, display: `Week ${weeks}: ${parts.join(", ") || "lighter"}` };
 }
 
+function phaseOf({ program: { phase } }: ActiveProgram) {
+  return phase === null ? null : { number: phase.number, of: phase.of, name: phase.name };
+}
+
 export function programHeader(found: ActiveProgram): z.input<typeof GetProgramOutput>["program"] {
   return {
     id: found.program.id,
@@ -44,6 +48,7 @@ export function programHeader(found: ActiveProgram): z.input<typeof GetProgramOu
       kind: found.version.schedule,
       display: scheduleLine(found.version.schedule, found.version.days.length),
     },
+    phase: phaseOf(found),
     origin: originOf(found),
   };
 }

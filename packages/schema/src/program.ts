@@ -1,9 +1,10 @@
 // The plan: rules, prescriptions, days, and the frozen versions they live in.
 import { z } from "zod";
-import { Actor, rowMeta } from "./attribution.ts";
-import { ExerciseID, ProgramID, ProposalID, SessionID, VersionID } from "./ids.ts";
+import { rowMeta } from "./attribution.ts";
+import { ExerciseID, ProgramID, ProposalID, VersionID } from "./ids.ts";
 import { DayKey, Goal, Lb, LocalDate, Range, Reason, SlotKey, Weekday } from "./primitives.ts";
 import { ProgramFocus } from "./programFocus.ts";
+import { MAX_PHASES, PhaseName, ProgramPhase } from "./programPhase.ts";
 import { ProgramResumes } from "./programResume.ts";
 import { SetScheme, setStyleDefaults, setStyleFields } from "./setStyle.ts";
 import { Target } from "./target.ts";
@@ -15,7 +16,7 @@ export const ProgressionDouble = z.object({
   miss_limit: z.number().int().min(1).max(4).default(2),
   miss_action: z.enum(["hold", "drop_5", "drop_10"]).default("hold"),
 });
-/** Loads change only when the lifter or an accepted Proposal changes them. */
+/** Only the lifter or an accepted Proposal changes loads. */
 export const ProgressionFixed = z.object({ kind: z.literal("fixed") });
 /** No automatic change; the AI proposes loads weekly, and the fallback runs after 10 quiet days. */
 export const ProgressionAi = z.object({
@@ -75,10 +76,7 @@ export const Prescription = PrescriptionFields.extend({
   ...doseDefaults,
 });
 
-/**
- * set_days: each day on its weekday. any_days: the days run in order on
- * whichever days the lifter trains, and the week is done once every day is.
- */
+/** set_days: each day on its weekday. any_days: in order on whichever days the lifter trains; the week is done once every day is. */
 export const Schedule = z.enum(["set_days", "any_days"]);
 
 /** "Push A" on Wednesday. Array order is the order in the week (from the program's first day) and in the day. */
@@ -104,14 +102,9 @@ export const ProgramDaySpec = ProgramDay.extend({ prescriptions: z.array(Prescri
   day_key: true,
 });
 
-/** What a person or an AI sends to create a program. */
-export const ProgramSpec = z.object({
-  name: z.string().min(1).max(60),
-  goal: Goal,
+/** How a program, or one phase of it, runs from its first week to its last. */
+const plan = {
   weeks: z.number().int().min(1).max(26),
-  start_on: LocalDate.optional().describe(
-    "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
-  ),
   deload: Deload.nullable().default(null),
   ramp: z
     .boolean()
@@ -125,6 +118,29 @@ export const ProgramSpec = z.object({
   progression: ProgressionRule.default({ kind: "double", miss_limit: 2, miss_action: "hold" }),
   focus: ProgramFocus,
   days: z.array(ProgramDaySpec).min(1).max(7),
+};
+
+/** A phase after the first, with its own weeks and days. It has no date: it starts the day after the one before it ends. */
+export const PhaseSpec = z.object({ name: PhaseName, ...plan });
+
+/** What a person or an AI sends to create a program. */
+export const ProgramSpec = z.object({
+  name: z.string().min(1).max(60),
+  goal: Goal,
+  start_on: LocalDate.optional().describe(
+    "First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.",
+  ),
+  ...plan,
+  phase_name: PhaseName.optional().describe(
+    'What the first phase is for, such as "Build", when later_phases has any. weeks and days above are the first phase\'s.',
+  ),
+  later_phases: z
+    .array(PhaseSpec)
+    .max(MAX_PHASES - 1)
+    .optional()
+    .describe(
+      "The phases after the first, in order, for a program whose lifts, days or sets change part of the way. The lifter accepts once, and each phase starts the day after the one before it ends. Leave out when one week of days runs throughout; write weeks that only change sets, reps or percents in by_week.",
+    ),
 });
 
 /** The named plan. One active at a time; a draft exists only while a new-program Proposal is pending. */
@@ -140,6 +156,8 @@ export const Program = z.object({
   ended_on: LocalDate.nullable(),
   /** Each time it picked up again after a stop, oldest first. Empty for a program that ran straight through. */
   resumes: ProgramResumes,
+  /** Which phase of a longer program this is; null for a program with one. */
+  phase: ProgramPhase.nullable(),
   /** Display only: "Built by ChatGPT". */
   origin: z.enum(["built", "ai", "import"]),
 });
@@ -170,31 +188,12 @@ export const ProgramVersion = z.object({
   days: z.array(ProgramDay).min(1).max(7),
 });
 
-/** What the next session pre-fills: 190 × 6–8. Unique per program and slot. */
-export const NextTarget = z.object({
-  ...rowMeta,
-  program_id: ProgramID,
-  slot_key: SlotKey,
-  load_lb: Lb.nullable(),
-  /** null for exercises without reps. */
-  reps: Range.nullable(),
-  /** Seconds per set, for exercises with time. */
-  seconds: Range.nullable().default(null),
-  /** Metres per set, for exercises with distance. */
-  distance_m: Range.nullable().default(null),
-  decision: z.enum(["add_load", "add_reps", "add_time", "add_distance", "hold", "drop", "deload", "first_time"]),
-  /** House voice: "Hit 8, 8, 8. Adding 5 lb." */
-  because: z.string().min(1).max(80),
-  set_by: Actor,
-  from_session_id: SessionID.nullable(),
-});
-
 export type ProgressionRule = z.infer<typeof ProgressionRule>;
 export type Prescription = z.infer<typeof Prescription>;
 export type ProgramDay = z.infer<typeof ProgramDay>;
 export type Deload = z.infer<typeof Deload>;
 export type Schedule = z.infer<typeof Schedule>;
+export type PhaseSpec = z.infer<typeof PhaseSpec>;
 export type ProgramSpec = z.infer<typeof ProgramSpec>;
 export type Program = z.infer<typeof Program>;
 export type ProgramVersion = z.infer<typeof ProgramVersion>;
-export type NextTarget = z.infer<typeof NextTarget>;

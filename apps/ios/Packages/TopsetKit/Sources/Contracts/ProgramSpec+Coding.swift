@@ -137,6 +137,8 @@ extension ProgramSpec: Codable {
     enum CodingKeys: String, CodingKey {
         case name, goal, weeks, deload, ramp, schedule, progression, focus, days
         case startOn = "start_on"
+        case phaseName = "phase_name"
+        case laterPhases = "later_phases"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -151,6 +153,8 @@ extension ProgramSpec: Codable {
         progression = try container.decodeIfPresent(PlanProgression.self, forKey: .progression) ?? .double()
         focus = try container.decodeIfPresent([String].self, forKey: .focus) ?? []
         days = try container.decode([ProgramDay].self, forKey: .days)
+        phaseName = try container.decodeIfPresent(String.self, forKey: .phaseName)
+        laterPhases = try container.decodeIfPresent([PlanPhase].self, forKey: .laterPhases) ?? []
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -167,5 +171,8 @@ extension ProgramSpec: Codable {
         // Optional with a default: left out when the block brings up no muscle.
         if !focus.isEmpty { try container.encode(focus, forKey: .focus) }
         try container.encode(days, forKey: .days)
+        // Optional: left out by a program with one phase.
+        try container.encodeIfPresent(phaseName, forKey: .phaseName)
+        if !laterPhases.isEmpty { try container.encode(laterPhases, forKey: .laterPhases) }
     }
 }

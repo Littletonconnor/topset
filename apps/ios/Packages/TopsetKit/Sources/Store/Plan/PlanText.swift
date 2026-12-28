@@ -217,3 +217,10 @@ public enum PlanText {
         "starting \(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))"
     }
 }
+
+extension PlanText {
+    /// "Back Squat 4 × 6–8": the lift a week opens with, which says what a phase is for.
+    public static func lead(_ days: [ProgramDay]) -> String? {
+        days.lazy.flatMap(\.prescriptions).first.map { "\(Catalog.name($0.exerciseID)) \(setsAndReps($0))" }
+    }
+}

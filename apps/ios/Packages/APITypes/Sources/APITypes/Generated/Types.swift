@@ -29731,18 +29731,135 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/PhaseSpec`.
+        package struct PhaseSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/weeks`.
+            package var weeks: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/deload`.
+            package var deload: Components.Schemas.Deload?
+            /// Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/ramp`.
+            package var ramp: Swift.Bool
+            /// set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/schedule`.
+            @frozen package enum SchedulePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case setDays = "set_days"
+                case anyDays = "any_days"
+            }
+            /// set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/schedule`.
+            package var schedule: Components.Schemas.PhaseSpec.SchedulePayload
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/progression`.
+            package var progression: Components.Schemas.ProgressionRule
+            /// Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/focus`.
+            package var focus: [Components.Schemas.Muscle]
+            /// - Remark: Generated from `#/components/schemas/PhaseSpec/days`.
+            package var days: [Components.Schemas.ProgramDaySpec]
+            /// Creates a new `PhaseSpec`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - weeks:
+            ///   - deload:
+            ///   - ramp: Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
+            ///   - schedule: set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
+            ///   - progression:
+            ///   - focus: Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
+            ///   - days:
+            package init(
+                name: Swift.String,
+                weeks: Swift.Int,
+                deload: Components.Schemas.Deload? = nil,
+                ramp: Swift.Bool,
+                schedule: Components.Schemas.PhaseSpec.SchedulePayload,
+                progression: Components.Schemas.ProgressionRule,
+                focus: [Components.Schemas.Muscle],
+                days: [Components.Schemas.ProgramDaySpec]
+            ) {
+                self.name = name
+                self.weeks = weeks
+                self.deload = deload
+                self.ramp = ramp
+                self.schedule = schedule
+                self.progression = progression
+                self.focus = focus
+                self.days = days
+            }
+            package enum CodingKeys: String, CodingKey {
+                case name
+                case weeks
+                case deload
+                case ramp
+                case schedule
+                case progression
+                case focus
+                case days
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.weeks = try container.decode(
+                    Swift.Int.self,
+                    forKey: .weeks
+                )
+                self.deload = try container.decodeIfPresent(
+                    Components.Schemas.Deload.self,
+                    forKey: .deload
+                )
+                self.ramp = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .ramp
+                )
+                self.schedule = try container.decode(
+                    Components.Schemas.PhaseSpec.SchedulePayload.self,
+                    forKey: .schedule
+                )
+                self.progression = try container.decode(
+                    Components.Schemas.ProgressionRule.self,
+                    forKey: .progression
+                )
+                self.focus = try container.decode(
+                    [Components.Schemas.Muscle].self,
+                    forKey: .focus
+                )
+                self.days = try container.decode(
+                    [Components.Schemas.ProgramDaySpec].self,
+                    forKey: .days
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "name",
+                    "weeks",
+                    "deload",
+                    "ramp",
+                    "schedule",
+                    "progression",
+                    "focus",
+                    "days"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/ProgramSpec`.
         package struct ProgramSpec: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/name`.
             package var name: Swift.String
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/goal`.
             package var goal: Components.Schemas.Goal
-            /// - Remark: Generated from `#/components/schemas/ProgramSpec/weeks`.
-            package var weeks: Swift.Int
             /// First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
             ///
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/start_on`.
             package var startOn: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/weeks`.
+            package var weeks: Swift.Int
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/deload`.
             package var deload: Components.Schemas.Deload?
             /// Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
@@ -29768,53 +29885,69 @@ extension Components {
             package var focus: [Components.Schemas.Muscle]
             /// - Remark: Generated from `#/components/schemas/ProgramSpec/days`.
             package var days: [Components.Schemas.ProgramDaySpec]
+            /// What the first phase is for, such as "Build", when later_phases has any. weeks and days above are the first phase's.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/phase_name`.
+            package var phaseName: Swift.String?
+            /// The phases after the first, in order, for a program whose lifts, days or sets change part of the way. The lifter accepts once, and each phase starts the day after the one before it ends. Leave out when one week of days runs throughout; write weeks that only change sets, reps or percents in by_week.
+            ///
+            /// - Remark: Generated from `#/components/schemas/ProgramSpec/later_phases`.
+            package var laterPhases: [Components.Schemas.PhaseSpec]?
             /// Creates a new `ProgramSpec`.
             ///
             /// - Parameters:
             ///   - name:
             ///   - goal:
-            ///   - weeks:
             ///   - startOn: First day of week 1, YYYY-MM-DD: any day from today on, today included. Each week runs 7 days from it, so a Sunday start runs Sunday to Saturday; put day 1 of the split on that weekday. Left out, the program starts next Monday.
+            ///   - weeks:
             ///   - deload:
             ///   - ramp: Ramp the weeks: each slot's RPE climbs about a point by the end of every run of weeks between deloads, and a muscle gains a set a week while every exercise for it meets its target, up to 20 a week. Write week 1; Topset works out the rest.
             ///   - schedule: set_days: each day has its weekday. any_days: no weekdays; the lifter trains the days in order on any days, as many a week as there are days, and the week is done once each is. Use any_days when the lifter says their days vary; leave weekday null on every day.
             ///   - progression:
             ///   - focus: Up to two muscles the lifter asked to bring up, such as side_delts. Give each about 4 more weekly sets than the rest and put its lift first or second in its days; validate_program's fit checks both.
             ///   - days:
+            ///   - phaseName: What the first phase is for, such as "Build", when later_phases has any. weeks and days above are the first phase's.
+            ///   - laterPhases: The phases after the first, in order, for a program whose lifts, days or sets change part of the way. The lifter accepts once, and each phase starts the day after the one before it ends. Leave out when one week of days runs throughout; write weeks that only change sets, reps or percents in by_week.
             package init(
                 name: Swift.String,
                 goal: Components.Schemas.Goal,
-                weeks: Swift.Int,
                 startOn: Swift.String? = nil,
+                weeks: Swift.Int,
                 deload: Components.Schemas.Deload? = nil,
                 ramp: Swift.Bool,
                 schedule: Components.Schemas.ProgramSpec.SchedulePayload,
                 progression: Components.Schemas.ProgressionRule,
                 focus: [Components.Schemas.Muscle],
-                days: [Components.Schemas.ProgramDaySpec]
+                days: [Components.Schemas.ProgramDaySpec],
+                phaseName: Swift.String? = nil,
+                laterPhases: [Components.Schemas.PhaseSpec]? = nil
             ) {
                 self.name = name
                 self.goal = goal
-                self.weeks = weeks
                 self.startOn = startOn
+                self.weeks = weeks
                 self.deload = deload
                 self.ramp = ramp
                 self.schedule = schedule
                 self.progression = progression
                 self.focus = focus
                 self.days = days
+                self.phaseName = phaseName
+                self.laterPhases = laterPhases
             }
             package enum CodingKeys: String, CodingKey {
                 case name
                 case goal
-                case weeks
                 case startOn = "start_on"
+                case weeks
                 case deload
                 case ramp
                 case schedule
                 case progression
                 case focus
                 case days
+                case phaseName = "phase_name"
+                case laterPhases = "later_phases"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -29826,13 +29959,13 @@ extension Components {
                     Components.Schemas.Goal.self,
                     forKey: .goal
                 )
-                self.weeks = try container.decode(
-                    Swift.Int.self,
-                    forKey: .weeks
-                )
                 self.startOn = try container.decodeIfPresent(
                     Swift.String.self,
                     forKey: .startOn
+                )
+                self.weeks = try container.decode(
+                    Swift.Int.self,
+                    forKey: .weeks
                 )
                 self.deload = try container.decodeIfPresent(
                     Components.Schemas.Deload.self,
@@ -29858,17 +29991,87 @@ extension Components {
                     [Components.Schemas.ProgramDaySpec].self,
                     forKey: .days
                 )
+                self.phaseName = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .phaseName
+                )
+                self.laterPhases = try container.decodeIfPresent(
+                    [Components.Schemas.PhaseSpec].self,
+                    forKey: .laterPhases
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "name",
                     "goal",
-                    "weeks",
                     "start_on",
+                    "weeks",
                     "deload",
                     "ramp",
                     "schedule",
                     "progression",
                     "focus",
-                    "days"
+                    "days",
+                    "phase_name",
+                    "later_phases"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ProgramPhase`.
+        package struct ProgramPhase: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ProgramPhase/series_id`.
+            package var seriesId: Components.Schemas.ProgramID
+            /// - Remark: Generated from `#/components/schemas/ProgramPhase/number`.
+            package var number: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ProgramPhase/of`.
+            package var of: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/ProgramPhase/name`.
+            package var name: Swift.String
+            /// Creates a new `ProgramPhase`.
+            ///
+            /// - Parameters:
+            ///   - seriesId:
+            ///   - number:
+            ///   - of:
+            ///   - name:
+            package init(
+                seriesId: Components.Schemas.ProgramID,
+                number: Swift.Int,
+                of: Swift.Int,
+                name: Swift.String
+            ) {
+                self.seriesId = seriesId
+                self.number = number
+                self.of = of
+                self.name = name
+            }
+            package enum CodingKeys: String, CodingKey {
+                case seriesId = "series_id"
+                case number
+                case of
+                case name
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.seriesId = try container.decode(
+                    Components.Schemas.ProgramID.self,
+                    forKey: .seriesId
+                )
+                self.number = try container.decode(
+                    Swift.Int.self,
+                    forKey: .number
+                )
+                self.of = try container.decode(
+                    Swift.Int.self,
+                    forKey: .of
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "series_id",
+                    "number",
+                    "of",
+                    "name"
                 ])
             }
         }
@@ -29973,6 +30176,8 @@ extension Components {
             package typealias ResumesPayload = [Components.Schemas.Program.ResumesPayloadPayload]
             /// - Remark: Generated from `#/components/schemas/Program/resumes`.
             package var resumes: Components.Schemas.Program.ResumesPayload
+            /// - Remark: Generated from `#/components/schemas/Program/phase`.
+            package var phase: Components.Schemas.ProgramPhase?
             /// - Remark: Generated from `#/components/schemas/Program/origin`.
             @frozen package enum OriginPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case built = "built"
@@ -29999,6 +30204,7 @@ extension Components {
             ///   - startedOn:
             ///   - endedOn:
             ///   - resumes:
+            ///   - phase:
             ///   - origin:
             package init(
                 id: Components.Schemas.ProgramID,
@@ -30016,6 +30222,7 @@ extension Components {
                 startedOn: Swift.String? = nil,
                 endedOn: Swift.String? = nil,
                 resumes: Components.Schemas.Program.ResumesPayload,
+                phase: Components.Schemas.ProgramPhase? = nil,
                 origin: Components.Schemas.Program.OriginPayload
             ) {
                 self.id = id
@@ -30033,6 +30240,7 @@ extension Components {
                 self.startedOn = startedOn
                 self.endedOn = endedOn
                 self.resumes = resumes
+                self.phase = phase
                 self.origin = origin
             }
             package enum CodingKeys: String, CodingKey {
@@ -30051,6 +30259,7 @@ extension Components {
                 case startedOn = "started_on"
                 case endedOn = "ended_on"
                 case resumes
+                case phase
                 case origin
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -30115,6 +30324,10 @@ extension Components {
                     Components.Schemas.Program.ResumesPayload.self,
                     forKey: .resumes
                 )
+                self.phase = try container.decodeIfPresent(
+                    Components.Schemas.ProgramPhase.self,
+                    forKey: .phase
+                )
                 self.origin = try container.decode(
                     Components.Schemas.Program.OriginPayload.self,
                     forKey: .origin
@@ -30135,6 +30348,7 @@ extension Components {
                     "started_on",
                     "ended_on",
                     "resumes",
+                    "phase",
                     "origin"
                 ])
             }
@@ -31228,6 +31442,8 @@ extension Components {
             package typealias ResumesPayload = [Components.Schemas.ProgramUpload.ResumesPayloadPayload]
             /// - Remark: Generated from `#/components/schemas/ProgramUpload/resumes`.
             package var resumes: Components.Schemas.ProgramUpload.ResumesPayload
+            /// - Remark: Generated from `#/components/schemas/ProgramUpload/phase`.
+            package var phase: Components.Schemas.ProgramPhase?
             /// - Remark: Generated from `#/components/schemas/ProgramUpload/origin`.
             @frozen package enum OriginPayload: String, Codable, Hashable, Sendable, CaseIterable {
                 case built = "built"
@@ -31252,6 +31468,7 @@ extension Components {
             ///   - startedOn:
             ///   - endedOn:
             ///   - resumes:
+            ///   - phase:
             ///   - origin:
             ///   - versions:
             ///   - overrides:
@@ -31264,6 +31481,7 @@ extension Components {
                 startedOn: Swift.String,
                 endedOn: Swift.String? = nil,
                 resumes: Components.Schemas.ProgramUpload.ResumesPayload,
+                phase: Components.Schemas.ProgramPhase? = nil,
                 origin: Components.Schemas.ProgramUpload.OriginPayload,
                 versions: [Components.Schemas.ProgramVersionUpload],
                 overrides: [Components.Schemas.SessionOverrideUpload],
@@ -31276,6 +31494,7 @@ extension Components {
                 self.startedOn = startedOn
                 self.endedOn = endedOn
                 self.resumes = resumes
+                self.phase = phase
                 self.origin = origin
                 self.versions = versions
                 self.overrides = overrides
@@ -31289,6 +31508,7 @@ extension Components {
                 case startedOn = "started_on"
                 case endedOn = "ended_on"
                 case resumes
+                case phase
                 case origin
                 case versions
                 case overrides
@@ -31324,6 +31544,10 @@ extension Components {
                     Components.Schemas.ProgramUpload.ResumesPayload.self,
                     forKey: .resumes
                 )
+                self.phase = try container.decodeIfPresent(
+                    Components.Schemas.ProgramPhase.self,
+                    forKey: .phase
+                )
                 self.origin = try container.decode(
                     Components.Schemas.ProgramUpload.OriginPayload.self,
                     forKey: .origin
@@ -31348,6 +31572,7 @@ extension Components {
                     "started_on",
                     "ended_on",
                     "resumes",
+                    "phase",
                     "origin",
                     "versions",
                     "overrides",

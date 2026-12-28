@@ -31,6 +31,15 @@ struct StackShapeTests {
         #expect(abs(light.midX - full.midX) < 0.001)
     }
 
+    @Test("phases stand apart by one gap, and every pin keeps to the picture")
+    func phases() {
+        let shape = StackShape(size: CGSize(width: 370, height: 236), weeks: 11, planned: 4, phases: [4, 4, 3])
+        #expect(abs(shape.across(2) - shape.across(1) - shape.column) < 0.001)
+        #expect(abs(shape.across(5) - shape.across(4) - shape.column - StackShape.phaseGap) < 0.001)
+        #expect(abs(shape.across(9) - shape.across(8) - shape.column - StackShape.phaseGap) < 0.001)
+        #expect(abs(shape.across(11) + shape.column / 2 - (370 - StackShape.margin)) < 0.001)
+    }
+
     @Test("a day's name stands clear of its pin and under the words at the top", arguments: 1...6)
     func names(lifts: Int) {
         let shape = StackShape(size: CGSize(width: 358, height: 256), weeks: 7, planned: 6)

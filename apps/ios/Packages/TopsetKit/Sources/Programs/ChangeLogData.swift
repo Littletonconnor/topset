@@ -18,7 +18,7 @@ struct ChangeLogData {
         let active = programs.first { $0.status == .active }
         self.active = active
         timeline = active.map { ProgramTimeline(program: $0, entries: changes, now: now).rows } ?? []
-        earlier = programs.filter { $0.status != .active }
+        earlier = programs.filter { $0.status != .active && !$0.isOnlyAhead }
             .sorted { ($0.endedAt ?? $0.updatedAt) > ($1.endedAt ?? $1.updatedAt) }
         waiting = proposals.filter { $0.isPending(now: now) }
         rejected = Array(changes.filter { $0.action == .proposalRejected && $0.revertedAt == nil }.prefix(10))

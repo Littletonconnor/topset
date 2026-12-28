@@ -225,6 +225,10 @@ public struct ProgramSpec: Hashable, Sendable {
     /// Up to two muscles this block brings up, as the catalog names them: "side_delts".
     public var focus: [String]
     public var days: [ProgramDay]
+    /// What the first phase is for, "Build", when there are later ones: the weeks and days here are the first's.
+    public var phaseName: String?
+    /// The phases after the first, in order. Only a new program's draft has them; accepted, each is its own program.
+    public var laterPhases: [PlanPhase]
 
     /// The program's first lift, which stands for it in pictures; nil before it has one.
     public var leadLift: String? { days.lazy.flatMap(\.prescriptions).first?.exerciseID }
@@ -239,7 +243,9 @@ public struct ProgramSpec: Hashable, Sendable {
         schedule: PlanSchedule = .setDays,
         progression: PlanProgression = .double(),
         focus: [String] = [],
-        days: [ProgramDay]
+        days: [ProgramDay],
+        phaseName: String? = nil,
+        laterPhases: [PlanPhase] = []
     ) {
         self.name = name
         self.goal = goal
@@ -251,5 +257,7 @@ public struct ProgramSpec: Hashable, Sendable {
         self.progression = progression
         self.focus = focus
         self.days = days
+        self.phaseName = phaseName
+        self.laterPhases = laterPhases
     }
 }

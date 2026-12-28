@@ -15,6 +15,7 @@ import { adherence } from "@topset/training/adherence.ts";
 import { formatDay } from "@topset/training/display.ts";
 import { blockRuns, isEasyDay } from "@topset/training/blockRuns.ts";
 import { loadDayAdjustments } from "./dayAdjustments.ts";
+import { phaseList } from "./programSeries.ts";
 import { plannedDays, plannedInputs } from "./plan.ts";
 import { adjustedDays } from "./programAdjustments.ts";
 import { easyLine, positionOf } from "./programPosition.ts";
@@ -35,6 +36,12 @@ import type { Setup } from "./setup.ts";
 
 type Output = z.input<typeof GetProgramOutput>;
 
+/** "Week 3 of 4", after "Phase 1 of 3, Build." in a program with phases. */
+function weekLine({ program: { phase }, version }: ActiveProgram, week: number | null): string {
+  const at = week === null ? "Not started" : `Week ${week} of ${version.weeks}`;
+  return phase === null ? at : `Phase ${phase.number} of ${phase.of}, ${phase.name}. ${at}`;
+}
+
 function headlineOf(found: ActiveProgram, week: number | null, today: string): string {
   const { program, version } = found;
   const block = blockOf(found);
@@ -43,7 +50,7 @@ function headlineOf(found: ActiveProgram, week: number | null, today: string): s
     return `${program.name}, version ${version.number}. Ran ${formatDay(start)} – ${formatDay(end)}.`;
   }
   const easy = block !== null && isEasyDay(blockRuns(block.start, block.resumes), today);
-  const where = week === null ? "Not started" : `Week ${week} of ${version.weeks}`;
+  const where = weekLine(found, week);
   if (easy && week !== null) {
     return `${program.name}, version ${version.number}. ${easyLine(week, version.weeks)}.`;
   }
@@ -100,6 +107,10 @@ function outsideCatalog(ids: readonly string[], names: ReadonlyMap<string, strin
   return unknown.length === 0 ? [] : [`No next targets for deleted exercises: ${unknown.join(", ")}.`];
 }
 
+/** The lifts swapped in for one dated day. */
+const swappedIn = (adjustments: Awaited<ReturnType<typeof loadDayAdjustments>>): string[] =>
+  adjustments.flatMap((a) => a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])));
+
 export async function programView(
   deps: Deps,
   caller: Caller,
@@ -117,17 +128,15 @@ export async function programView(
   const block = blockOf(found);
   const scope = block === null ? null : { version: found.version, block, adjustments };
   const exerciseIds = found.version.days.flatMap((day) => day.prescriptions.map((slot) => slot.exercise_id));
-  const swapIds = adjustments.flatMap((a) =>
-    a.changes.flatMap((op) => (op.op === "swap_exercise" ? [op.exercise_id] : [])),
-  );
-  const [loaded, names, proposals] = await Promise.all([
+  const [loaded, names, proposals, phases] = await Promise.all([
     programSessions(deps, caller, { found, today: until }),
-    exerciseNames(deps, caller, [...exerciseIds, ...swapIds]),
+    exerciseNames(deps, caller, [...exerciseIds, ...swappedIn(adjustments)]),
     programProposals(deps, caller, {
       programId: found.program.id,
       versionId: found.version.id,
       tz: context.athlete.tz,
     }),
+    phaseList(deps, caller, found),
   ]);
   const { program: sessions, all } = loaded;
   const lifts = historyOf(all);
@@ -138,8 +147,8 @@ export async function programView(
   const done = adherence({ planned, sessions, from, to: until, as_of: context.today, week_from: from, block });
   const known = { athlete: context.athlete, sessions: all, nearFailure: nearFailureSessions(all), asOf: context.today };
   const calibrations = liftCalibrations(exerciseIds, known);
-  const { experience } = context.athlete;
   const { today } = context;
+  const { experience } = context.athlete;
   const slots = { today, version: found.version, setup, lifts, sessions, block, nextWeek, calibrations, experience };
   const at = nextWeek ?? week;
   const ramped = rampedWeek({ version: found.version, block, sessions, week: at });
@@ -156,6 +165,7 @@ export async function programView(
     days: daysOf(found, shown),
     adjusted: scope === null ? [] : adjustedDays(scope, week ?? 1, names),
     proposals,
+    phases,
     past,
   };
 }

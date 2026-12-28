@@ -33,6 +33,12 @@ struct ProposalCardTests {
         #expect(Proposal(Self.record(title: "Strength block 2")).cardTitle == "Strength block 2")
     }
 
+    @Test("a program of several phases says the weeks of all of them")
+    func phases() {
+        let facts = Proposal.facts(title: "Winter Strength", payload: .newProgram(ProgramBookTests.phased))
+        #expect(facts.meta == "5 weeks · 3 phases")
+    }
+
     @Test("a card reads its draft once, then well under a frame per draw")
     func fast() throws {
         let draft = Proposal(Self.record(title: "Strength block 2"))

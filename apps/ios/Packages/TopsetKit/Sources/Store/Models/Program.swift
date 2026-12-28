@@ -30,6 +30,11 @@ public final class Program {
     public var endedAt: Date?
     /// Each time it picked up again after a stop, as JSON. Read through `resumes`.
     var resumesData: Data?
+    /// The first phase's program id, on every phase of a longer program; nil for a program with one.
+    var phaseSeries: String?
+    var phaseNumber: Int?
+    var phaseCount: Int?
+    var phaseName: String?
     /// The code in the link that sends this program to a friend, made on this phone the first time it is sent.
     var linkCode: String?
     public var createdAt: Date

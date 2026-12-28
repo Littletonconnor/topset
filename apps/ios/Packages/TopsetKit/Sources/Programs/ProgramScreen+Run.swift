@@ -18,7 +18,8 @@ extension ProgramScreen {
                 if let plan = program.current?.plan {
                     ProgramStacks(
                         plan: plan, current: nil, title: countdown,
-                        detail: String(localized: "\(plan.weeks) weeks ahead"), selected: $week)
+                        detail: String(localized: "\(weeksAhead(plan)) weeks ahead"), selected: pickedWeek,
+                        phases: phases)
                 }
                 StartDateRow(
                     date: start,
@@ -35,6 +36,9 @@ extension ProgramScreen {
             }
         }
     }
+
+    /// Every phase's weeks.
+    private func weeksAhead(_ plan: ProgramSpec) -> Int { phases?.parts.reduce(0) { $0 + $1.weeks } ?? plan.weeks }
 
     /// "Week 1 starts in 2 days", or "tomorrow".
     private var countdown: String {
@@ -79,6 +83,20 @@ extension ProgramScreen {
     private var versionsLine: String {
         let count = program.versions.count
         return count == 1 ? "1 version" : "\(count) versions"
+    }
+
+    /// Start while it runs; once it is over, picking it up or running it again.
+    @ViewBuilder var dock: some View {
+        // Only over the week it starts in: looking ahead or back is not training.
+        if isActive, running.isEmpty, week == currentWeek || startsLater, let next = nextDay {
+            PrimaryButton("Start \(next.name)", systemImage: "play.fill", detail: nil) {
+                onRoute(.startDay(next))
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
+        } else if !program.isInUse, !isPhaseBehind {
+            finishedDock
+        }
     }
 
     /// Stopped with weeks to go: pick up at the week it stopped in, the one blue

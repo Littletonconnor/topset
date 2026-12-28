@@ -96,8 +96,10 @@ public struct ProgramBook {
 
     @discardableResult
     func start(_ plan: ProgramSpec, startOn: Date, by author: Authorship, at date: Date) -> Program {
+        let spec = plan
         var plan = fillingMaxes(plan, at: date)
         plan.days = PlanKeys.assigningKeys(plan.days)
+        (plan.phaseName, plan.laterPhases) = (nil, [])
         plan.startOn = LocalDate.string(for: startOn)
         let previous = activeProgram()
         let waits = makeWay(forStartOn: startOn, at: date)
@@ -120,6 +122,7 @@ public struct ProgramBook {
         entry.replacedProgramID = previous?.id
         context.insert(entry)
         upload(program, at: date)
+        addPhases(spec, after: program, by: author, at: date)
         save()
         refitMaxDay(at: date)
         return program
@@ -146,6 +149,7 @@ public struct ProgramBook {
         guard let current = program.current else { return nil }
         var plan = fillingMaxes(draft.plan, at: date)
         plan.days = PlanKeys.assigningKeys(plan.days)
+        (plan.phaseName, plan.laterPhases) = (nil, [])
         plan.startOn = program.startedOn
         let items = PlanDiff.items(from: current.plan, to: plan, exerciseName: Catalog.name)
         guard !items.isEmpty else { return nil }
@@ -166,6 +170,8 @@ public struct ProgramBook {
                 detail: line + author.decision(accepted: author.accepted), programID: program.id,
                 proposalID: author.proposalID, beforeVersion: current.number, afterVersion: number, at: date))
         upload(program, at: date)
+        nameAlike(program, at: date)
+        relinkPhases(after: program, at: date)
         save()
         return version
     }

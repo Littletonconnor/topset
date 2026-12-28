@@ -48,6 +48,14 @@
         4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
         5, 4, 5, 4, 5, 4, 5, 4, 4, 5, 5, 4, 5
       ]
+    },
+    {
+      "date": "2026-12-28",
+      "change": "Programs of several phases: phase_name and later_phases in propose_program, phase and phases in get_program. Replies to the 50 asks match main's (get_program gains phase: null and phases: []), so the scores carry over",
+      "scores": [
+        4, 5, 5, 5, 5, 4, 4, 5, 4, 5, 4, 4, 4, 4, 5, 4, 4, 5, 5, 5, 5, 5, 5, 4, 5, 5, 5, 5, 5, 4, 4, 5, 4, 5, 5, 5, 4,
+        5, 4, 5, 4, 5, 4, 5, 4, 4, 5, 5, 4, 5
+      ]
     }
   ]
 }

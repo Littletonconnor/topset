@@ -21,7 +21,8 @@ extension Program {
         return ProgramUpload(
             id: id, name: name, goal: goal.rawValue, status: status.upload, startedOn: startedOn,
             endedOn: status == .active ? nil : endedAt.map { LocalDate.string(for: $0) }, resumes: resumes,
-            origin: origin == Actor.you.name ? .built : .ai, versions: versions, overrides: Array(overrides),
+            phase: phase, origin: origin == Actor.you.name ? .built : .ai, versions: versions,
+            overrides: Array(overrides),
             changes: Array(changes))
     }
 

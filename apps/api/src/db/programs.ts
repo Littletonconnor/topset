@@ -2,6 +2,7 @@
 // writes the next number, so the days live in one JSON document per version.
 import { foreignKey, integer, jsonb, primaryKey, text, boolean, date, unique } from "drizzle-orm/pg-core";
 import type { Deload, ProgramDay, ProgressionRule } from "@topset/schema/program.ts";
+import type { ProgramPhase } from "@topset/schema/programPhase.ts";
 import type { ProgramResume } from "@topset/schema/programResume.ts";
 import { athletes } from "./athletes.ts";
 import { rowColumns } from "./columns.ts";
@@ -21,6 +22,8 @@ export const programs = topset
       startedOn: date("started_on", { mode: "string" }),
       endedOn: date("ended_on", { mode: "string" }),
       resumes: jsonb("resumes").$type<ProgramResume[]>().notNull().default([]),
+      /** Which phase of a longer program this is; null for a program with one. */
+      phase: jsonb("phase").$type<ProgramPhase>(),
       origin: text("origin", { enum: ["built", "ai", "import"] }).notNull(),
     },
     (table) => [

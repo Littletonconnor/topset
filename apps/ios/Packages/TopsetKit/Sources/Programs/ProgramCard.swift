@@ -18,6 +18,10 @@ struct ProgramCard: View {
     var isTraining = false
     /// The friends running it too; nil while the lifter runs it alone, and then nothing shows.
     var together: TogetherWeek?
+    /// Every phase of a program that has several, worked out with `next`.
+    var phases: ProgramPhases?
+    /// Opens the phase that comes after this one.
+    var onOpenNext: () -> Void = {}
     let onOpen: () -> Void
     let onStart: (ProgramDay) -> Void
 
@@ -32,6 +36,10 @@ struct ProgramCard: View {
                 }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s4)
+            }
+            if let phase = phases?.next(after: program) {
+                Divider().padding(.horizontal, Space.s4)
+                PageRow("\(phase.name) is next", systemImage: "calendar", detail: phase.when(), action: onOpenNext)
             }
             if let together {
                 Divider().padding(.horizontal, Space.s4)
@@ -49,8 +57,11 @@ struct ProgramCard: View {
             if let plan, let calendar = program.calendar {
                 let started = calendar.hasStarted()
                 ProgramStacks(
-                    plan: plan, done: done, current: started ? calendar.currentWeek() : nil, title: program.name,
-                    detail: "\(Self.eyebrow(calendar)) · \(started ? ProgramStacks.tally(done, of: plan) : meta)")
+                    plan: plan, done: done, current: phases?.current ?? (started ? calendar.currentWeek() : nil),
+                    title: program.name,
+                    detail: Self.phaseDetail(program.phase, calendar: calendar)
+                        ?? "\(Self.eyebrow(calendar)) · \(started ? ProgramStacks.tally(done, of: plan) : meta)",
+                    phases: phases)
                 if let next { nextRow(next) }
             } else {
                 VStack(alignment: .leading, spacing: Space.s1) {
@@ -79,7 +90,7 @@ struct ProgramCard: View {
             if let first = next.day.prescriptions.first { ExerciseIcon(first.exerciseID, size: 64) }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: next.label).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: "\(count) exercise\(count == 1 ? "" : "s") · ~\(minutes) min")
+                Text(verbatim: "\(opensPhase(next) ?? "\(count) exercise\(count == 1 ? "" : "s")") · ~\(minutes) min")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: 0)
@@ -87,6 +98,27 @@ struct ProgramCard: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
+    }
+
+    /// "First day of Heavier", on the workout a later phase opens with.
+    private func opensPhase(_ next: Next) -> String? {
+        guard let phase = program.phase, phase.number > 1, done.allSatisfy({ $0 == 0 }),
+            program.calendar?.week(of: next.date) == 1
+        else { return nil }
+        return String(localized: "First day of \(phase.name)")
+    }
+
+    /// "Phase 1 of 3 · week 3 of 4", or "3 phases · Starts Monday · in 2 days"; nil for a program with one.
+    static func phaseDetail(_ phase: ProgramPhase?, calendar: ProgramCalendar, now: Date = .now) -> String? {
+        guard let phase else { return nil }
+        guard calendar.hasStarted(now: now) else {
+            return String(localized: "\(phase.of) phases · \(eyebrow(calendar, now: now))")
+        }
+        let week = calendar.currentWeek(now: now)
+        guard !calendar.isEasy(week: week) else {
+            return String(localized: "Phase \(phase.number) of \(phase.of) · easy week")
+        }
+        return String(localized: "Phase \(phase.number) of \(phase.of) · week \(week) of \(calendar.weeks)")
     }
 
     /// When `next` is worked out for.
