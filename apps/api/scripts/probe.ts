@@ -26,8 +26,10 @@ async function fieldOf(response: Response, key: string): Promise<unknown> {
     : undefined;
 }
 
+/** One request, tried again when no answer came at all: a dropped connection is not a broken service. */
 async function get(url: string, init: RequestInit = {}): Promise<Response> {
-  return fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const ask = async () => fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  return ask().catch(ask);
 }
 
 async function check(name: string, run: () => Promise<string | null>): Promise<Outcome> {

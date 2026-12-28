@@ -3,6 +3,7 @@
 import { serve } from "@hono/node-server";
 import { readEnv } from "./config/env.ts";
 import { startCrashReporting } from "./crashReporting.ts";
+import { finishRequests } from "./finishRequests.ts";
 import { createLogger } from "./log.ts";
 import { startPulse } from "./processPulse.ts";
 import { createServer } from "./server.ts";
@@ -36,12 +37,18 @@ const http = serve({ fetch: server.app.fetch, port: env.PORT }, (info) => {
   });
 });
 
-/** Closes the pool, sends what crash reporting still holds, and exits. */
+/** Longer than any request takes, and inside the 20 seconds Railway waits (.railway/railway.ts). */
+const FINISH_MS = 10_000;
+
+/** Answers what is already here, closes the pool, sends what crash reporting still holds, and exits. */
 async function shutdown(signal: string) {
   logger.log("info", "stopping", { signal });
   stopPulse();
   stopKeeping();
-  http.close();
+  const finished = await finishRequests(http, FINISH_MS);
+  if (!finished) {
+    logger.log("warn", "requests cut off", { waited_ms: FINISH_MS });
+  }
   let code = 0;
   try {
     await server.close();

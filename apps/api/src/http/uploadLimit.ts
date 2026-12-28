@@ -1,8 +1,8 @@
 // How much one lifter may send in a day, with every AI they connected. A
 // request's size and rate have their own ceilings (requestLimits.ts), but at
 // full size and full rate one account could still fill the database in minutes.
-// The count lives in this process's memory: the API runs as one replica, and a
-// restart only starts the day again.
+// The count lives in this process's memory: with two servers a lifter gets at
+// most twice the limit, and a restart only starts the day again.
 import type { Context } from "hono";
 import { createMiddleware } from "hono/factory";
 import type { Logger } from "../log.ts";
