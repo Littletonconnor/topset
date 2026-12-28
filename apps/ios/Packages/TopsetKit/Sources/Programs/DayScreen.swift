@@ -114,10 +114,10 @@ struct DayScreen: View {
 
     private func menu(_ row: DayWeek.Row) -> some View {
         MoreMenu("More for \(Catalog.name(row.shown.exerciseID))", placement: .inline) { menuItems(row) }
-        // The circle's middle sits on the middle of the exercise's name.
-        .padding(.top, Space.s1)
-        .padding(.leading, -Space.s3)
-        .padding(.trailing, Space.s2)
+            // The circle's middle sits on the middle of the exercise's name.
+            .padding(.top, Space.s1)
+            .padding(.leading, -Space.s3)
+            .padding(.trailing, Space.s2)
     }
 
     @ViewBuilder

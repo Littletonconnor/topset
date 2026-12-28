@@ -163,7 +163,9 @@ public struct SupersetSheet<AllExercises: View>: View {
             Text("Three or more lifts make a giant set.")
         }
     }
+}
 
+extension SupersetSheet {
     private var restSection: some View {
         Section("Rest after each round") {
             Picker("Rest after each round", selection: $restSeconds) {
@@ -182,9 +184,7 @@ public struct SupersetSheet<AllExercises: View>: View {
             .frame(maxWidth: .infinity)
         }
     }
-}
 
-extension SupersetSheet {
     fileprivate func row(_ lift: Lift, letter: String) -> some View {
         HStack(spacing: Space.s3) {
             StepNumber(letter: letter)

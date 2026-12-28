@@ -175,7 +175,9 @@ struct SlotEditorSheet: View {
             set: { value in draft.reps = WireRange(min: min(value, draft.reps?.min ?? value), max: value) }
         )
     }
+}
 
+extension SlotEditorSheet {
     /// Common rests, plus the current one if it is not among them.
     static func rests(including current: Int?) -> [Int] {
         Set([30, 45, 60, 90, 120, 150, 180, 240, 300] + [current].compactMap(\.self)).sorted()

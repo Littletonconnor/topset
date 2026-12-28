@@ -51,7 +51,8 @@ extension AIOnHomeScreen {
     static func intro(_ client: AIClient) -> String {
         switch client.scheduleStyle {
         case .askInChat, .pasteIntoTask:
-            String(localized: "\(client.name) looks back each week and when a program ends, and posts what it finds here.")
+            String(
+                localized: "\(client.name) looks back each week and when a program ends, and posts what it finds here.")
         case .askWhenYouLike:
             String(localized: "\(client.name) looks back when you ask, and posts what it finds here.")
         }

@@ -148,14 +148,6 @@ struct NewProgramSheet: View {
         AskAIScreen(athlete: athletes.first, topic: .coachProgram, onConnect: onConnect)
     }
 
-    /// What else an empty program can start from.
-    private var starts: BasicsForm.Starts {
-        guard start == .build, kept == nil, copiedFrom == nil else { return .init() }
-        return .init(
-            history: historyPlan.map { plan in { startFromHistory(plan) } },
-            copy: programs.isEmpty ? nil : { path.append(.copyPick) })
-    }
-
     /// From your last 4 weeks: the program Topset made, to review, with Edit to change it first.
     private func builtForYou(_ draft: PlanDraft) -> some View {
         BuildReviewScreen(draft: draft, label: String(localized: "Review"), choosesSchedule: true, onSave: save)
@@ -164,12 +156,6 @@ struct NewProgramSheet: View {
                     Button("Edit") { path.append(.week) }
                 }
             }
-    }
-
-    private func startFromHistory(_ plan: ProgramSpec) {
-        draft = newDraft(plan)
-        path = [.fromHistory]
-        Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
     }
 
     private func begin() {
@@ -200,6 +186,20 @@ struct NewProgramSheet: View {
 }
 
 extension NewProgramSheet {
+    /// What else an empty program can start from.
+    private var starts: BasicsForm.Starts {
+        guard start == .build, kept == nil, copiedFrom == nil else { return .init() }
+        return .init(
+            history: historyPlan.map { plan in { startFromHistory(plan) } },
+            copy: programs.isEmpty ? nil : { path.append(.copyPick) })
+    }
+
+    private func startFromHistory(_ plan: ProgramSpec) {
+        draft = newDraft(plan)
+        path = [.fromHistory]
+        Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
+    }
+
     private func copy(_ program: Program) {
         draft = PlanDraft.copy(
             of: program, experience: athletes.first?.experience ?? .intermediate, startingLoad: startingLoad)

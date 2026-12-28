@@ -9,11 +9,10 @@ import Training
 @MainActor
 @Suite("Goal card")
 struct GoalWidgetTests {
-    private func lift(_ name: String, now: Double?, target: Double, reps: Int? = nil, reached: Bool = false)
-        -> GoalProgress
-    {
+    private func lift(_ name: String, now: Double?, target: Double, reps: Int? = nil) -> GoalProgress {
         GoalProgress(
-            source: .program, name: name, currentLb: now, targetLb: target, reached: reached, exerciseID: "deadlift",
+            source: .program, name: name, currentLb: now, targetLb: target, reached: (now ?? 0) >= target,
+            exerciseID: "deadlift",
             reps: reps)
     }
 
@@ -27,7 +26,7 @@ struct GoalWidgetTests {
         #expect(GoalWidget.title(set) == "Deadlift \(loadLabel(315, whole: true)) × 5")
         #expect(GoalWidget.verdict(set) == .neutral("Log a heavy set to see how far"))
         #expect(GoalWidget.verdict(weight(nil, target: 185)) == .neutral("Weigh in to see how far"))
-        let reached = lift("Squat", now: 320, target: 315, reached: true)
+        let reached = lift("Squat", now: 320, target: 315)
         #expect(GoalWidget.verdict(reached) == .up("Reached"))
         #expect(GoalWidget.label(reached) == "Goal reached" && GoalWidget.detail(reached) == "Squat")
     }

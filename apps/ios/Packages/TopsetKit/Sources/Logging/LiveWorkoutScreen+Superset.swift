@@ -99,7 +99,8 @@ extension LiveWorkoutScreen {
     /// Back to separate lifts, with Undo; from now on, the program's too.
     func ungroup(_ lift: WorkoutExercise, for howLong: HowLong) {
         let undo = Motion.animate(.layout) { log.ungroup(lift) }
-        if howLong == .fromNowOn, let plan, let changes = supersetChanges([], previous: undo.lifts, rest: nil, plan: plan),
+        if howLong == .fromNowOn, let plan,
+            let changes = supersetChanges([], previous: undo.lifts, rest: nil, plan: plan),
             let entry = ProgramBook(context: context).saveFromNowOn(changes, plan: plan)
         {
             savedFromNowOn(entry)

@@ -108,7 +108,8 @@ struct VersionScreen: View {
             return Action(
                 title: "Undo this change",
                 footer:
-                    "Your program goes back to version \(previous.number)’s plan, saved as version \(next). Nothing is deleted.")
+                    "Your program goes back to version \(previous.number)’s plan, saved as version \(next). Nothing is deleted."
+            )
         }
         return Action(
             title: "Go back to this version",

@@ -21,7 +21,8 @@ struct HomeDataGoalsTests {
     }
 
     private func own(_ id: String?, _ load: Double) -> LifterGoal {
-        LifterGoal(target: .init(kind: id == nil ? "bodyweight" : "e1rm", exerciseID: id, loadLb: load), by: nil, at: now)
+        LifterGoal(
+            target: .init(kind: id == nil ? "bodyweight" : "e1rm", exerciseID: id, loadLb: load), by: nil, at: now)
     }
 
     private func shown(_ goals: [LifterGoal], weight: WeightGoal? = nil, maxes: [String: Double]) -> GoalProgress? {
@@ -36,7 +37,9 @@ struct HomeDataGoalsTests {
 
     @Test("the running program's closest goal comes first, against what the lift is worth at those reps")
     func closest() throws {
-        let goals = [programGoal("back-squat", 400), programGoal("deadlift", 315), programGoal("overhead-press", 1, of: "old")]
+        let goals = [
+            programGoal("back-squat", 400), programGoal("deadlift", 315), programGoal("overhead-press", 1, of: "old"),
+        ]
         let goal = try #require(shown(goals, maxes: ["back-squat": 300, "deadlift": 350]))
         #expect(goal.source == .program)
         #expect(goal.exerciseID == "deadlift")
