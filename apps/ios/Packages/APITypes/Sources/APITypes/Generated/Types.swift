@@ -38,6 +38,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/sessions/{id}`.
     /// - Remark: Generated from `#/paths//v1/sessions/{id}/delete(deleteSession)`.
     func deleteSession(_ input: Operations.DeleteSession.Input) async throws -> Operations.DeleteSession.Output
+    /// Every body metric the lifter has, for a phone they just signed in on.
+    ///
+    /// - Remark: HTTP `GET /v1/metrics`.
+    /// - Remark: Generated from `#/paths//v1/metrics/get(listMetrics)`.
+    func listMetrics(_ input: Operations.ListMetrics.Input) async throws -> Operations.ListMetrics.Output
     /// Adds or replaces body metrics from one source, matched by external id. Idempotent.
     ///
     /// - Remark: HTTP `POST /v1/metrics`.
@@ -213,6 +218,26 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/suppressions/{id}`.
     /// - Remark: Generated from `#/paths//v1/suppressions/{id}/delete(deleteSuppression)`.
     func deleteSuppression(_ input: Operations.DeleteSuppression.Input) async throws -> Operations.DeleteSuppression.Output
+    /// What the app keeps for the lifter, changed since a time or all of it.
+    ///
+    /// - Remark: HTTP `GET /v1/kept`.
+    /// - Remark: Generated from `#/paths//v1/kept/get(getKept)`.
+    func getKept(_ input: Operations.GetKept.Input) async throws -> Operations.GetKept.Output
+    /// Stores the values that changed on the phone. Idempotent; the last one sent wins.
+    ///
+    /// - Remark: HTTP `PUT /v1/kept`.
+    /// - Remark: Generated from `#/paths//v1/kept/put(putKept)`.
+    func putKept(_ input: Operations.PutKept.Input) async throws -> Operations.PutKept.Output
+    /// One photo or route.
+    ///
+    /// - Remark: HTTP `GET /v1/kept/file`.
+    /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)`.
+    func getKeptFile(_ input: Operations.GetKeptFile.Input) async throws -> Operations.GetKeptFile.Output
+    /// Stores one photo or route, or deletes it. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/kept/file`.
+    /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
+    func putKeptFile(_ input: Operations.PutKeptFile.Input) async throws -> Operations.PutKeptFile.Output
     /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
     ///
     /// - Remark: HTTP `GET /v1/friends/challenges`.
@@ -474,6 +499,13 @@ extension APIProtocol {
             path: path,
             headers: headers
         ))
+    }
+    /// Every body metric the lifter has, for a phone they just signed in on.
+    ///
+    /// - Remark: HTTP `GET /v1/metrics`.
+    /// - Remark: Generated from `#/paths//v1/metrics/get(listMetrics)`.
+    package func listMetrics(headers: Operations.ListMetrics.Input.Headers = .init()) async throws -> Operations.ListMetrics.Output {
+        try await listMetrics(Operations.ListMetrics.Input(headers: headers))
     }
     /// Adds or replaces body metrics from one source, matched by external id. Idempotent.
     ///
@@ -896,6 +928,58 @@ extension APIProtocol {
         try await deleteSuppression(Operations.DeleteSuppression.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// What the app keeps for the lifter, changed since a time or all of it.
+    ///
+    /// - Remark: HTTP `GET /v1/kept`.
+    /// - Remark: Generated from `#/paths//v1/kept/get(getKept)`.
+    package func getKept(
+        query: Operations.GetKept.Input.Query = .init(),
+        headers: Operations.GetKept.Input.Headers = .init()
+    ) async throws -> Operations.GetKept.Output {
+        try await getKept(Operations.GetKept.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Stores the values that changed on the phone. Idempotent; the last one sent wins.
+    ///
+    /// - Remark: HTTP `PUT /v1/kept`.
+    /// - Remark: Generated from `#/paths//v1/kept/put(putKept)`.
+    package func putKept(
+        headers: Operations.PutKept.Input.Headers = .init(),
+        body: Operations.PutKept.Input.Body
+    ) async throws -> Operations.PutKept.Output {
+        try await putKept(Operations.PutKept.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// One photo or route.
+    ///
+    /// - Remark: HTTP `GET /v1/kept/file`.
+    /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)`.
+    package func getKeptFile(
+        query: Operations.GetKeptFile.Input.Query,
+        headers: Operations.GetKeptFile.Input.Headers = .init()
+    ) async throws -> Operations.GetKeptFile.Output {
+        try await getKeptFile(Operations.GetKeptFile.Input(
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Stores one photo or route, or deletes it. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/kept/file`.
+    /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
+    package func putKeptFile(
+        headers: Operations.PutKeptFile.Input.Headers = .init(),
+        body: Operations.PutKeptFile.Input.Body
+    ) async throws -> Operations.PutKeptFile.Output {
+        try await putKeptFile(Operations.PutKeptFile.Input(
+            headers: headers,
+            body: body
         ))
     }
     /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
@@ -3074,6 +3158,218 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Every body metric the lifter has, for a phone they just signed in on.
+    ///
+    /// - Remark: HTTP `GET /v1/metrics`.
+    /// - Remark: Generated from `#/paths//v1/metrics/get(listMetrics)`.
+    package enum ListMetrics {
+        package static let id: Swift.String = "listMetrics"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/metrics/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListMetrics.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListMetrics.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListMetrics.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.ListMetrics.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/metrics/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/metrics/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.MetricList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.MetricList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListMetrics.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListMetrics.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The metrics.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/get(listMetrics)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListMetrics.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListMetrics.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/metrics/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/metrics/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListMetrics.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListMetrics.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/get(listMetrics)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListMetrics.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListMetrics.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/metrics/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/metrics/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListMetrics.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListMetrics.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/metrics/get(listMetrics)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListMetrics.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ListMetrics.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -12715,6 +13011,1135 @@ package enum Operations {
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
             package var forbidden: Operations.DeleteSuppression.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// What the app keeps for the lifter, changed since a time or all of it.
+    ///
+    /// - Remark: HTTP `GET /v1/kept`.
+    /// - Remark: Generated from `#/paths//v1/kept/get(getKept)`.
+    package enum GetKept {
+        package static let id: Swift.String = "getKept"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/kept/GET/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/GET/query/since`.
+                package var since: Foundation.Date?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - since:
+                package init(since: Foundation.Date? = nil) {
+                    self.since = since
+                }
+            }
+            package var query: Operations.GetKept.Input.Query
+            /// - Remark: Generated from `#/paths/v1/kept/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetKept.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetKept.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetKept.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            package init(
+                query: Operations.GetKept.Input.Query = .init(),
+                headers: Operations.GetKept.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Kept)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Kept {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKept.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKept.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The values, and each file's version.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/get(getKept)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetKept.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetKept.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/GET/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/GET/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKept.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKept.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// since is not an instant.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/get(getKept)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.GetKept.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.GetKept.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKept.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKept.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/get(getKept)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetKept.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetKept.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKept.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKept.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/get(getKept)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetKept.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetKept.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stores the values that changed on the phone. Idempotent; the last one sent wins.
+    ///
+    /// - Remark: HTTP `PUT /v1/kept`.
+    /// - Remark: Generated from `#/paths//v1/kept/put(putKept)`.
+    package enum PutKept {
+        package static let id: Swift.String = "putKept"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/kept/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutKept.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutKept.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutKept.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/kept/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.KeptItemsSpec)
+            }
+            package var body: Operations.PutKept.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            package init(
+                headers: Operations.PutKept.Input.Headers = .init(),
+                body: Operations.PutKept.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/put(putKept)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutKept.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/put(putKept)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutKept.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutKept.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutKept.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a whole KeptItemsSpec.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/put(putKept)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutKept.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutKept.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutKept.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutKept.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/put(putKept)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutKept.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutKept.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutKept.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutKept.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/put(putKept)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutKept.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutKept.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// One photo or route.
+    ///
+    /// - Remark: HTTP `GET /v1/kept/file`.
+    /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)`.
+    package enum GetKeptFile {
+        package static let id: Swift.String = "getKeptFile"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/kept/file/GET/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/GET/query/key`.
+                package var key: Swift.String
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - key:
+                package init(key: Swift.String) {
+                    self.key = key
+                }
+            }
+            package var query: Operations.GetKeptFile.Input.Query
+            /// - Remark: Generated from `#/paths/v1/kept/file/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetKeptFile.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetKeptFile.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetKeptFile.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            package init(
+                query: Operations.GetKeptFile.Input.Query,
+                headers: Operations.GetKeptFile.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.KeptFile)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.KeptFile {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKeptFile.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKeptFile.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The file.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetKeptFile.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetKeptFile.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKeptFile.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKeptFile.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// key is not a kept key.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.GetKeptFile.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.GetKeptFile.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKeptFile.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKeptFile.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetKeptFile.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetKeptFile.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKeptFile.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKeptFile.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetKeptFile.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetKeptFile.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetKeptFile.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetKeptFile.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such file, or the lifter deleted it.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.GetKeptFile.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.GetKeptFile.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stores one photo or route, or deletes it. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/kept/file`.
+    /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
+    package enum PutKeptFile {
+        package static let id: Swift.String = "putKeptFile"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/kept/file/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutKeptFile.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutKeptFile.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutKeptFile.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/kept/file/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.KeptFileSpec)
+            }
+            package var body: Operations.PutKeptFile.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            package init(
+                headers: Operations.PutKeptFile.Input.Headers = .init(),
+                body: Operations.PutKeptFile.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored, or deleted.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutKeptFile.Output.NoContent)
+            /// Stored, or deleted.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutKeptFile.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutKeptFile.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutKeptFile.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a whole KeptFileSpec, or the lifter's space is full.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutKeptFile.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutKeptFile.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutKeptFile.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutKeptFile.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutKeptFile.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutKeptFile.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/kept/file/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/kept/file/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutKeptFile.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutKeptFile.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutKeptFile.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutKeptFile.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -35769,6 +37194,344 @@ extension Components {
                     "device",
                     "screen",
                     "sent_at"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Kept`.
+        package struct Kept: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Kept/items`.
+            package var items: [Components.Schemas.KeptItem]
+            /// - Remark: Generated from `#/components/schemas/Kept/files`.
+            package var files: [Components.Schemas.KeptFileStamp]
+            /// - Remark: Generated from `#/components/schemas/Kept/as_of`.
+            package var asOf: Foundation.Date
+            /// Creates a new `Kept`.
+            ///
+            /// - Parameters:
+            ///   - items:
+            ///   - files:
+            ///   - asOf:
+            package init(
+                items: [Components.Schemas.KeptItem],
+                files: [Components.Schemas.KeptFileStamp],
+                asOf: Foundation.Date
+            ) {
+                self.items = items
+                self.files = files
+                self.asOf = asOf
+            }
+            package enum CodingKeys: String, CodingKey {
+                case items
+                case files
+                case asOf = "as_of"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.items = try container.decode(
+                    [Components.Schemas.KeptItem].self,
+                    forKey: .items
+                )
+                self.files = try container.decode(
+                    [Components.Schemas.KeptFileStamp].self,
+                    forKey: .files
+                )
+                self.asOf = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .asOf
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "items",
+                    "files",
+                    "as_of"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/KeptItem`.
+        package struct KeptItem: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/KeptItem/key`.
+            package var key: Swift.String
+            /// - Remark: Generated from `#/components/schemas/KeptItem/value`.
+            package var value: Swift.String?
+            /// Creates a new `KeptItem`.
+            ///
+            /// - Parameters:
+            ///   - key:
+            ///   - value:
+            package init(
+                key: Swift.String,
+                value: Swift.String? = nil
+            ) {
+                self.key = key
+                self.value = value
+            }
+            package enum CodingKeys: String, CodingKey {
+                case key
+                case value
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.key = try container.decode(
+                    Swift.String.self,
+                    forKey: .key
+                )
+                self.value = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .value
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "key",
+                    "value"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/KeptItemsSpec`.
+        package struct KeptItemsSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/KeptItemsSpec/items`.
+            package var items: [Components.Schemas.KeptItem]
+            /// Creates a new `KeptItemsSpec`.
+            ///
+            /// - Parameters:
+            ///   - items:
+            package init(items: [Components.Schemas.KeptItem]) {
+                self.items = items
+            }
+            package enum CodingKeys: String, CodingKey {
+                case items
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.items = try container.decode(
+                    [Components.Schemas.KeptItem].self,
+                    forKey: .items
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "items"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/KeptFileStamp`.
+        package struct KeptFileStamp: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/KeptFileStamp/key`.
+            package var key: Swift.String
+            /// - Remark: Generated from `#/components/schemas/KeptFileStamp/version`.
+            package var version: Swift.String?
+            /// Creates a new `KeptFileStamp`.
+            ///
+            /// - Parameters:
+            ///   - key:
+            ///   - version:
+            package init(
+                key: Swift.String,
+                version: Swift.String? = nil
+            ) {
+                self.key = key
+                self.version = version
+            }
+            package enum CodingKeys: String, CodingKey {
+                case key
+                case version
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.key = try container.decode(
+                    Swift.String.self,
+                    forKey: .key
+                )
+                self.version = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .version
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "key",
+                    "version"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/KeptFileSpec`.
+        package struct KeptFileSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/KeptFileSpec/key`.
+            package var key: Swift.String
+            /// - Remark: Generated from `#/components/schemas/KeptFileSpec/bytes_base64`.
+            package var bytesBase64: OpenAPIRuntime.Base64EncodedData?
+            /// Creates a new `KeptFileSpec`.
+            ///
+            /// - Parameters:
+            ///   - key:
+            ///   - bytesBase64:
+            package init(
+                key: Swift.String,
+                bytesBase64: OpenAPIRuntime.Base64EncodedData? = nil
+            ) {
+                self.key = key
+                self.bytesBase64 = bytesBase64
+            }
+            package enum CodingKeys: String, CodingKey {
+                case key
+                case bytesBase64 = "bytes_base64"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.key = try container.decode(
+                    Swift.String.self,
+                    forKey: .key
+                )
+                self.bytesBase64 = try container.decodeIfPresent(
+                    OpenAPIRuntime.Base64EncodedData.self,
+                    forKey: .bytesBase64
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "key",
+                    "bytes_base64"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/KeptFile`.
+        package struct KeptFile: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/KeptFile/key`.
+            package var key: Swift.String
+            /// - Remark: Generated from `#/components/schemas/KeptFile/bytes_base64`.
+            package var bytesBase64: OpenAPIRuntime.Base64EncodedData
+            /// Creates a new `KeptFile`.
+            ///
+            /// - Parameters:
+            ///   - key:
+            ///   - bytesBase64:
+            package init(
+                key: Swift.String,
+                bytesBase64: OpenAPIRuntime.Base64EncodedData
+            ) {
+                self.key = key
+                self.bytesBase64 = bytesBase64
+            }
+            package enum CodingKeys: String, CodingKey {
+                case key
+                case bytesBase64 = "bytes_base64"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.key = try container.decode(
+                    Swift.String.self,
+                    forKey: .key
+                )
+                self.bytesBase64 = try container.decode(
+                    OpenAPIRuntime.Base64EncodedData.self,
+                    forKey: .bytesBase64
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "key",
+                    "bytes_base64"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/StoredMetric`.
+        package struct StoredMetric: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/type`.
+            package var _type: Components.Schemas.MetricType
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/value`.
+            package var value: Swift.Double
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/measured_at`.
+            package var measuredAt: Foundation.Date
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/local_date`.
+            package var localDate: Swift.String
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/external_id`.
+            package var externalId: Swift.String
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/provider`.
+            @frozen package enum ProviderPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case appleHealth = "apple_health"
+                case manual = "manual"
+            }
+            /// - Remark: Generated from `#/components/schemas/StoredMetric/provider`.
+            package var provider: Components.Schemas.StoredMetric.ProviderPayload
+            /// Creates a new `StoredMetric`.
+            ///
+            /// - Parameters:
+            ///   - _type:
+            ///   - value:
+            ///   - measuredAt:
+            ///   - localDate:
+            ///   - externalId:
+            ///   - provider:
+            package init(
+                _type: Components.Schemas.MetricType,
+                value: Swift.Double,
+                measuredAt: Foundation.Date,
+                localDate: Swift.String,
+                externalId: Swift.String,
+                provider: Components.Schemas.StoredMetric.ProviderPayload
+            ) {
+                self._type = _type
+                self.value = value
+                self.measuredAt = measuredAt
+                self.localDate = localDate
+                self.externalId = externalId
+                self.provider = provider
+            }
+            package enum CodingKeys: String, CodingKey {
+                case _type = "type"
+                case value
+                case measuredAt = "measured_at"
+                case localDate = "local_date"
+                case externalId = "external_id"
+                case provider
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self._type = try container.decode(
+                    Components.Schemas.MetricType.self,
+                    forKey: ._type
+                )
+                self.value = try container.decode(
+                    Swift.Double.self,
+                    forKey: .value
+                )
+                self.measuredAt = try container.decode(
+                    Foundation.Date.self,
+                    forKey: .measuredAt
+                )
+                self.localDate = try container.decode(
+                    Swift.String.self,
+                    forKey: .localDate
+                )
+                self.externalId = try container.decode(
+                    Swift.String.self,
+                    forKey: .externalId
+                )
+                self.provider = try container.decode(
+                    Components.Schemas.StoredMetric.ProviderPayload.self,
+                    forKey: .provider
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "type",
+                    "value",
+                    "measured_at",
+                    "local_date",
+                    "external_id",
+                    "provider"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MetricList`.
+        package struct MetricList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MetricList/metrics`.
+            package var metrics: [Components.Schemas.StoredMetric]
+            /// Creates a new `MetricList`.
+            ///
+            /// - Parameters:
+            ///   - metrics:
+            package init(metrics: [Components.Schemas.StoredMetric]) {
+                self.metrics = metrics
+            }
+            package enum CodingKeys: String, CodingKey {
+                case metrics
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.metrics = try container.decode(
+                    [Components.Schemas.StoredMetric].self,
+                    forKey: .metrics
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "metrics"
                 ])
             }
         }

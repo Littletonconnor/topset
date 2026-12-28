@@ -2,8 +2,9 @@
 // Topset. Each batch belongs to one source per athlete, made on its first
 // upload; each metric is matched by its external id, so a resent day replaces
 // its value instead of adding another, and a deleted one is marked deleted.
-import { sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { MetricBatch, MetricUpload } from "@topset/schema/body.ts";
+import type { MetricList } from "@topset/schema/kept.ts";
 import { DataSourceID, MetricID } from "@topset/schema/ids.ts";
 import { dataSources, metrics } from "../db/metrics.ts";
 import type { Transaction } from "../db/client.ts";
@@ -73,4 +74,44 @@ export async function saveMetrics(deps: Deps, caller: Caller, batch: MetricBatch
         },
       });
   });
+}
+
+/** Every metric the caller's phones sent and haven't deleted, oldest first. */
+export async function listMetrics(deps: Deps, caller: Caller): Promise<MetricList> {
+  const rows = await deps.db
+    .select({
+      type: metrics.type,
+      value: metrics.value,
+      measuredAt: metrics.measuredAt,
+      localDate: metrics.localDate,
+      externalId: metrics.externalId,
+      provider: dataSources.provider,
+    })
+    .from(metrics)
+    .innerJoin(dataSources, and(eq(dataSources.athleteId, metrics.athleteId), eq(dataSources.id, metrics.sourceId)))
+    .where(
+      and(
+        eq(metrics.athleteId, caller.athleteId),
+        isNull(metrics.deletedAt),
+        isNotNull(metrics.externalId),
+        inArray(dataSources.provider, ["apple_health", "manual"]),
+      ),
+    )
+    .orderBy(asc(metrics.localDate), asc(metrics.externalId));
+  return {
+    metrics: rows.flatMap((row) =>
+      row.externalId === null || (row.provider !== "apple_health" && row.provider !== "manual")
+        ? []
+        : [
+            {
+              type: row.type,
+              value: row.value,
+              measured_at: row.measuredAt.toISOString(),
+              local_date: row.localDate,
+              external_id: row.externalId,
+              provider: row.provider,
+            },
+          ],
+    ),
+  };
 }
