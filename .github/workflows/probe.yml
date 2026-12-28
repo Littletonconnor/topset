@@ -3,8 +3,8 @@ name: Production probe
 # Checks the live API from outside every three hours: health, the OAuth
 # metadata AI apps read, that MCP asks for sign-in, that Supabase's data API
 # answers no rows, and, once the test athlete's secrets are set, that they can
-# sign in and read their programs. Each scheduled run tells Sentry how it went,
-# and Sentry emails Connor when one fails or never runs.
+# sign in and read their programs. Each run tells Sentry how it went, and
+# Sentry emails Connor when one fails or none has run for a day.
 
 on:
   schedule:
@@ -40,9 +40,24 @@ jobs:
           PROBE_PASSWORD: ${{ secrets.PROBE_PASSWORD }}
 
       # Sentry's cron monitor "Topset's sign-in check". The key is the iPhone app's public one
-      # (CrashReportingKey.swift), which can only send reports.
-      - if: always() && github.event_name == 'schedule'
+      # (CrashReportingKey.swift), which can only send reports. GitHub skips many scheduled runs, up to
+      # ten hours in a row, so only a whole day without one counts as missing.
+      - if: always() && github.event_name != 'pull_request'
         env:
           CHECK_IN: https://o297905.ingest.us.sentry.io/api/4512587342479360/cron/production-probe/90b5f7baa66ef59b5ea982d6a79436ce/
           RESULT: ${{ job.status == 'success' && 'ok' || 'error' }}
-        run: curl --silent --show-error --fail --retry 3 "$CHECK_IN?status=$RESULT"
+        run: |
+          curl --silent --show-error --fail --retry 3 "$CHECK_IN" \
+            --header 'Content-Type: application/json' \
+            --data @- <<JSON
+          {
+            "status": "$RESULT",
+            "monitor_config": {
+              "schedule": { "type": "interval", "value": 1, "unit": "day" },
+              "checkin_margin": 60,
+              "max_runtime": 10,
+              "failure_issue_threshold": 1,
+              "recovery_threshold": 1
+            }
+          }
+          JSON

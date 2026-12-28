@@ -2,6 +2,8 @@
 // of requests costs Topset a bounded amount of CPU, memory and bandwidth:
 // a largest body, a request rate per address for anything not signed in, and
 // a request rate per signed-in lifter (the app and all their AIs together).
+// Checking a token comes first, so a lifter behind a limited address gets in:
+// about a quarter of a millisecond, and no database (RFC 0010, part 4).
 // Buckets live in this process's memory: with two servers a client gets at most
 // twice its limit, and a restart only hands it a fresh minute.
 import type { Context, MiddlewareHandler, Next } from "hono";
