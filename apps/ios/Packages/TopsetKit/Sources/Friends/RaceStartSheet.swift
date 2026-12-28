@@ -97,6 +97,7 @@ struct RaceStartSheet: View {
                         RaceTiles(group: group, kinds: picks.first(group), sides: sides, line: picks.line) {
                             path.append(.how($0))
                         }
+                        .id(group)
                     }
                     allRow
                 }
