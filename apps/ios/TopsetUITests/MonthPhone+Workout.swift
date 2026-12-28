@@ -200,11 +200,23 @@ extension MonthPhone {
         saved += 1
         Launch.settle(2)
         if keeping { keepPage("summary", screens: 4, back: false) }
-        tap("Done")
+        leaveSummary(keeping: keeping)
         Launch.settle(1.5)
         for name in ["Don’t Allow", "Not now", "Close"] where look().button(name) != nil {
             keep("asks-after-workout")
             tap(name, within: 1)
+        }
+    }
+
+    /// The week's last workout leads to how the week went; any other goes back to Today.
+    private func leaveSummary(keeping: Bool) {
+        if look().button("See your week") != nil {
+            tap("See your week")
+            Launch.settle(2)
+            if keeping { keepPage("week", screens: 3, back: false) }
+            tap("Close")
+        } else {
+            tap("Done")
         }
     }
 }

@@ -10,18 +10,23 @@ import Training
 /// the program's goals behind a row, and "What's next?" in the last week.
 extension ProgramScreen {
     /// True for a week the lifter can look back on.
-    var isWeekOver: Bool { CheckInBuilder.weeks(of: program).contains(week) }
+    var isWeekOver: Bool { week <= doneThrough || CheckInBuilder.weeks(of: program).contains(week) }
 
     @ViewBuilder var weekFollowUp: some View {
-        if isWeekOver {
+        // The last week keeps asking what's next until it is over.
+        if isWeekOver, week != currentWeek || lastWeek == nil {
             WeekReview(program: program, week: week, onRoute: onRoute).id(week)
+        }
+        // A week done early is still this week, so its goals stay in reach.
+        if isWeekOver, week != currentWeek {
+            EmptyView()
         } else if showsGoalsRow || lastWeek != nil || showsBringUp {
             VStack(spacing: 0) {
                 if let lastWeek, let next = lastWeek.nextBlock {
                     PageRow(
                         "What’s next?", systemImage: "arrow.forward.circle",
                         detail: Self.nextLine(next, answered: ProgramBook(context: context).answer(to: next) != nil)
-                    ) { onRoute(.whatsNext(lastWeek)) }
+                    ) { onRoute(.week(lastWeek)) }
                 }
                 if lastWeek != nil, showsGoalsRow { Divider().padding(.leading, PageRow.inset) }
                 if showsGoalsRow {
@@ -79,6 +84,7 @@ extension ProgramScreen {
     func loadGoals() async {
         bringUp = BringUpRow(
             BringUpRun.current(for: program), experience: Profile(context: context).current()?.experience)
+        doneThrough = CheckInBuilder(context: context).newestDone(of: program)
         ownSetsTaken = isActive ? ProgramBook(context: context).ownSetsTaken(in: program) : nil
         if showsGoalsRow {
             await ProgramBook(context: context).setMissingGoals()

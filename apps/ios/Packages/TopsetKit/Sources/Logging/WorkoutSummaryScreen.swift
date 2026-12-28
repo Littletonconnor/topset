@@ -14,8 +14,9 @@ import Training
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
-    var permissions: SystemPermissions = .none
     var links: WorkoutLinks = .none
+    /// Opens how the week went, from its last workout.
+    let onWeek: () -> Void
     let onDone: () -> Void
     /// The moment, the lists and the lifts, worked out once from the result.
     private let summary: WorkoutSummaryText.Summary
@@ -26,13 +27,12 @@ struct WorkoutSummaryScreen: View {
 
     init(
         result: WorkoutResult, workout: Workout, week: FinishWeek? = nil, effort: EffortScale = .rpe,
-        permissions: SystemPermissions = .none,
-        links: WorkoutLinks = .none, onDone: @escaping () -> Void
+        links: WorkoutLinks = .none, onWeek: @escaping () -> Void = {}, onDone: @escaping () -> Void
     ) {
         self.result = result
         self.workout = workout
-        self.permissions = permissions
         self.links = links
+        self.onWeek = onWeek
         self.onDone = onDone
         self.week = week
         summary = WorkoutSummaryText.Summary(result, week: week, effort: effort)
@@ -92,7 +92,6 @@ struct WorkoutSummaryScreen: View {
                 if !summary.workOn.isEmpty {
                     SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
                 }
-                if practice == nil { WeeklySummaryOffer(permissions: permissions) }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)
@@ -166,7 +165,11 @@ struct WorkoutSummaryScreen: View {
             SecondaryButton(workout.note == nil ? "Add a note" : "Edit note", systemImage: "square.and.pencil") {
                 writingNote = true
             }
-            PrimaryButton("Done", action: onDone)
+            if week?.isReady == true {
+                PrimaryButton("See your week", action: onWeek)
+            } else {
+                PrimaryButton("Done", action: onDone)
+            }
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)

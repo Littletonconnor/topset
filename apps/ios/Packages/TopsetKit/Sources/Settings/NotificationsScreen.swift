@@ -39,7 +39,7 @@ struct NotificationsScreen: View {
             Section {
                 reminderRows
                 Toggle(isOn: $preferences.notifyWeeklySummary) {
-                    labelled("Weekly summary", detail: "Sunday at 6 PM: workouts and sets")
+                    labelled("Your week", detail: "6 PM on its last day, unless you’ve looked")
                 }
                 Toggle(isOn: $preferences.notifyChallengeResults) {
                     labelled("Challenge results", detail: "Once, when a challenge ends")
@@ -66,7 +66,7 @@ struct NotificationsScreen: View {
         .onChange(of: preferences.notifyWeeklySummary) { _, on in
             if on, !allowed { turnOn() }
             save()
-            WeeklySummary.schedule(in: context)
+            Task { await WeeklySummary.schedule(in: context) }
         }
         .onChange(of: preferences.notifyReminder) { _, on in
             // With no usual start yet, the picker's own time.

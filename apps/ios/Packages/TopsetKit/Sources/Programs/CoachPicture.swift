@@ -5,14 +5,12 @@ import SwiftUI
 import Training
 
 /// The picture that shows the week's answer, drawn from what the lifter did:
-/// their nights, their weeks of cardio, the muscle's sets on a bar, or
-/// the lift that went up. An answer with none has no picture.
+/// their nights, their weeks of cardio, or the muscle's sets on a bar. An answer with none has no picture.
 struct CoachPicture: View {
     private enum Kind {
         case nights(WeekProof, CoachSleep)
         case weeks(WeekProof)
         case sets(from: Double, to: Double, words: (now: String, aim: String))
-        case lift(CoachSteady)
     }
 
     private let kind: Kind?
@@ -25,17 +23,6 @@ struct CoachPicture: View {
             kind = CoachText.setsNow(answer).map {
                 Kind.sets(from: answer.from ?? 0, to: answer.to ?? 0, words: $0)
             }
-        }
-    }
-
-    /// A week to change nothing shows good nights, else steady cardio, else the lift that went up.
-    init(_ steady: CoachSteady, proof: WeekProof?) {
-        if steady.cleared.sleepMin != nil, let proof, let sleep = proof.sleep {
-            kind = .nights(proof, sleep)
-        } else if steady.cleared.cardio != nil, let proof {
-            kind = .weeks(proof)
-        } else {
-            kind = .lift(steady)
         }
     }
 
@@ -58,10 +45,6 @@ struct CoachPicture: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-        case .lift(let steady):
-            SceneCard(
-                steady.exerciseId, title: Text(verbatim: CoachText.set(steady.set)),
-                detail: Text(verbatim: Catalog.name(steady.exerciseId)))
         case nil: EmptyView()
         }
     }

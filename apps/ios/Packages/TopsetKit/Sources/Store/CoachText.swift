@@ -15,8 +15,8 @@ public enum CoachText {
         case .gap: return gap(answer.job).title
         case .stoppingEarly: return String(localized: "You’re stopping too early")
         case .shortRest: return String(localized: "Rest longer on \(lift)")
-        case .shortSleep: return String(localized: "Sleep more this week")
-        case .moreCardio: return String(localized: "Do fewer leg sets this week")
+        case .shortSleep: return String(localized: "Sleep more")
+        case .moreCardio: return String(localized: "Do fewer leg sets")
         case .tired: return String(localized: "Take a lighter week")
         case .moreSets:
             return isPlural(muscle(answer))

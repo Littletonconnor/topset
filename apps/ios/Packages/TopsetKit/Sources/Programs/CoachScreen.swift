@@ -130,20 +130,14 @@ public struct CoachScreen: View {
 
     private func take() {
         guard !isAsking else { return }
-        guard ProgramBook(context: context).take(advice, from: review) else {
-            isOutdated = true
-            return
-        }
-        guard case .sleepEarlier(let bedtime) = advice.fix.step else {
-            onClose(true)
-            return
-        }
         isAsking = true
         Task {
-            if await BedReminder.turnOn(bedtime, in: context, permissions: permissions) {
-                onClose(true)
-            } else {
-                isMuted = true
+            switch await ProgramBook(context: context).takeAndRemind(advice, from: review, permissions: permissions) {
+            case .taken: onClose(true)
+            case .muted: isMuted = true
+            case .outdated:
+                isOutdated = true
+                isAsking = false
             }
         }
     }

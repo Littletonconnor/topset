@@ -7,34 +7,13 @@ import Training
 
 /// What Today has waiting for the lifter, a row each in `WaitingSection`.
 extension WaitingItem {
-    /// How last week went, until it is opened or a week has passed; in a
+    /// How the week went, once it is ready and until it is opened; in a
     /// program's last week, what's next.
     static func week(_ review: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "week", title: title(review), detail: detail(review),
+            id: "week", title: WeekText.title(review), detail: detail(review),
             button: review.asksWhatsNext ? String(localized: "Choose") : String(localized: "See"),
             mark: symbol(review.asksWhatsNext ? "arrow.forward.circle" : "calendar"), open: open)
-    }
-
-    /// The one thing to fix after last week, until it is answered or a week has passed.
-    static func coach(_ advice: CoachAdvice, open: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "coach", title: CoachText.title(advice.answer), detail: CoachText.detail(advice.answer),
-            button: String(localized: "See"),
-            mark: Group {
-                if let lift = advice.problemLift {
-                    ExerciseIcon(lift, size: WaitingRow.mark)
-                } else {
-                    symbol(advice.symbol)
-                }
-            }, open: open)
-    }
-
-    /// A week with nothing to change, until it is opened or a week has passed.
-    static func steady(_ steady: CoachSteady, open: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "steady", title: CoachText.steadyTitle, detail: CoachText.steadyDetail(steady),
-            button: String(localized: "See"), mark: symbol("checkmark.circle"), open: open)
     }
 
     /// A workout missed this week: the pill does the best thing about it, the row opens every choice.
@@ -124,15 +103,9 @@ extension WaitingItem {
             mark: AIMark(client: draft.authorName.lowercased(), size: WaitingRow.mark), open: open)
     }
 
-    /// "How week 3 went", or "What's next?" in the program's last week.
-    static func title(_ review: WeeklyCheckIn) -> String {
-        review.asksWhatsNext
-            ? String(localized: "What’s next?") : String(localized: "How week \(review.week) went")
-    }
-
-    /// "4 of 4 workouts · 1 suggestion", or "Upper Lower ends Sunday" in its last week.
+    /// "2 lifts went up", or "Upper Lower ends Sunday" in its last week.
     static func detail(_ review: WeeklyCheckIn, now: Date = .now) -> String {
-        guard let next = review.nextBlock else { return review.summary }
+        guard let next = review.nextBlock else { return WeekText.headline(review) }
         return String(localized: "\(review.programName) ends \(next.endsText(now: now))")
     }
 

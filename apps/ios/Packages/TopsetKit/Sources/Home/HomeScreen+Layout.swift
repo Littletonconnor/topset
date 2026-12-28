@@ -74,7 +74,7 @@ extension HomeScreen {
         return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first, at: now))
     }
 
-    /// What needs the lifter's answer: how last week went or the one thing to fix after it, a lighter week after two
+    /// What needs the lifter's answer: how the week went, a lighter week after two
     /// stalls, and any AI's drafts. What friends ask comes after them.
     var waiting: [WaitingItem] {
         var items = [maxDayItem].compactMap(\.self)
@@ -85,15 +85,8 @@ extension HomeScreen {
         if let legs, running.isEmpty {
             items.append(.legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) }))
         }
-        if let checkIn, let advice = checkIn.advice {
-            items.append(.coach(advice) { onRoute(.coach(checkIn)) })
-        } else if let checkIn, let steady = checkIn.steady {
-            items.append(.steady(steady) { onRoute(.coach(checkIn)) })
-        } else if let checkIn {
-            items.append(
-                .week(checkIn) { onRoute(checkIn.asksWhatsNext ? .whatsNext(checkIn) : .week(checkIn.week)) })
-        }
-        // One thing to change at a time: the coach's answer already weighed a lighter week.
+        if let checkIn { items.append(.week(checkIn) { onRoute(.week(checkIn)) }) }
+        // One thing to change at a time: the week's fix already weighed a lighter week.
         if let deload, checkIn?.advice == nil { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
         if let sore {
             items.append(

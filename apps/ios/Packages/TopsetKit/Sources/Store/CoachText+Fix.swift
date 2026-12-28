@@ -55,7 +55,7 @@ extension CoachText {
             return advice.fix.changes.isEmpty ? String(localized: "Got it") : String(localized: "Rest longer")
         case .lighterWeek: return String(localized: "Make it lighter")
         case .sleepEarlier(let bedtime): return String(localized: "Remind me at \(clock(bedtime.reminder))")
-        case .fewerLegSets: return String(localized: "Change this week")
+        case .fewerLegSets: return String(localized: "Change my leg days")
         }
     }
 
@@ -84,7 +84,7 @@ extension CoachText {
             case .restLonger(let seconds): String(localized: "Rest \(PlanText.rest(seconds)) between sets")
             case .lighterWeek: String(localized: "Next week runs lighter")
             case .sleepEarlier: fix(advice).title
-            case .fewerLegSets(let count): String(localized: "\(sets(count)) of each leg lift this week")
+            case .fewerLegSets(let count): String(localized: "\(sets(count)) of each leg lift")
             }
         guard let proof = advice.proof else { return (title, nil) }
         let by = taken.at.addingTimeInterval(Double(CoachAdvice.proofWeeks * 7) * 86_400)

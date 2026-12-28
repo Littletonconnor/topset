@@ -56,32 +56,20 @@ public struct CheckInBuilder {
         return Diagnostics.attempt { try context.fetch(descriptor) }?.first
     }
 
-    /// The week Today offers: in the program's last week, that week's, which
-    /// asks what's next; otherwise last week's, until it is opened, or its
-    /// coach's answer is answered, or a week has passed.
+    /// The week Today offers, until it is opened: in the program's last week, that week's, which asks what's
+    /// next; otherwise the newest week that is ready, for as long as it is the newest.
     public func due(at date: Date = .now, calendar: Calendar = .current) -> WeeklyCheckIn? {
         let reviewer = BlockReviewer(context: context)
-        guard let program = reviewer.activeProgram(), let schedule = program.calendar,
-            schedule.hasStarted(now: date), !schedule.isStopped(on: date)
-        else { return nil }
-        let week = schedule.week(of: date)
-        if week == schedule.weeks, reviewer.offer(at: date, defaults: defaults, calendar: calendar) != nil {
-            return checkIn(for: program, week: week, at: date, calendar: calendar)
+        if let program = running(at: date), let schedule = program.calendar, schedule.week(of: date) == schedule.weeks {
+            if reviewer.offer(at: date, defaults: defaults, calendar: calendar) != nil {
+                return checkIn(for: program, week: schedule.weeks, at: date, calendar: calendar)
+            }
+            // What's next is answered: nothing more to ask until the next run has a week behind it.
+            if reviewer.checkIn(for: program, at: date, calendar: calendar) != nil { return nil }
         }
-        let last = week - 1
-        // An easy week after a break has nothing to judge.
-        guard last >= 1, last <= schedule.weeks, !schedule.isEasy(week: last) else { return nil }
-        let isRead = opened(program.id).contains(last)
-        guard !isRead || !defaults.bool(forKey: Self.answeredKey(program.id, week: last)) else { return nil }
-        let review = checkIn(for: program, week: last, at: date, calendar: calendar)
-        // The coach's answer waits for one of its own, however often the week is opened.
-        return isRead && review?.advice == nil ? nil : review
-    }
-
-    /// The weeks with a check-in, newest first: every finished week, and the
-    /// running week once it is the block's last.
-    public func weeks(of program: Program, at date: Date = .now) -> [Int] {
-        Self.weeks(of: program, at: date)
+        guard let week = latest(at: date, calendar: calendar), !opened(week.programID).contains(week.week)
+        else { return nil }
+        return week
     }
 
     /// The finished weeks, newest first, up to where a stopped program stopped, from the program's own dates:
@@ -107,23 +95,32 @@ public struct CheckInBuilder {
         let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: last)) ?? last
         let read = WeekRead(
             program: program, plan: plan, schedule: schedule, week: week, end: end,
-            histories: reviewer.histories(of: Set(plan.days.flatMap(\.prescriptions).map(\.exerciseID)), before: end))
+            histories: reviewer.histories(
+                of: Set(plan.days.flatMap(\.prescriptions).map(\.exerciseID)).union(trained(from: first, to: end)),
+                before: end))
         let goals = goalLines(read)
         let days = dayCounts(plan: plan, schedule: schedule, through: week)
+        let isLighter = { (week: Int) in plan.deload?.weeks.contains(week) == true }
         let saved = report(from: first, to: last)
         var checkIn = WeeklyCheckIn(
             programID: program.id, programName: program.name, week: week, weeks: schedule.weeks, firstDay: first,
             lastDay: last, daysDone: days.done, daysPlanned: days.planned,
             goals: goals.map(\.line), muscles: [], reportID: saved?.id, reportHeadline: saved?.headline)
+        checkIn.gains = Self.gains(read.histories, from: first, goals: checkIn.goals.map(\.exerciseID))
+        checkIn.isLighter = isLighter(week)
+        checkIn.isNextLighter = week < schedule.weeks && isLighter(week + 1)
+        checkIn.isLatest = program.status == .active && newestDone(of: program, at: date, calendar: calendar) == week
+        checkIn.isNextUnderWay = date >= end
         if week == schedule.weeks, date < end {
+            checkIn.total = .init(done: days.inAll, planned: days.planned * schedule.weeks)
             checkIn.nextBlock = reviewer.checkIn(for: program, at: date, calendar: calendar)
             checkIn.results = results(read, goals: checkIn.goals)
         }
         let slots = reviewSlots(read, reviewer: reviewer)
         checkIn.muscles = muscleLines(read, slots: slots, reviewer: reviewer)
-        // A change starts next week, so only the week just finished has one to suggest, and the
+        // A change starts next week, so only the newest finished week has one to suggest, and the
         // last week holds its changes for what's next.
-        guard program.status == .active, week + 1 < schedule.weeks, schedule.week(of: date) == week + 1,
+        guard checkIn.isLatest, week + 1 < schedule.weeks,
             !defaults.bool(forKey: Self.answeredKey(program.id, week: week))
         else { return checkIn }
         var input = CheckInInput()
@@ -138,6 +135,11 @@ public struct CheckInBuilder {
         input.weeksLeft = read.trainingWeeks - read.weeksDone
         answer(&checkIn, read, from: (slots, input), at: date)
         return checkIn
+    }
+
+    /// Every exercise of the week's lifting workouts, on the program or not.
+    private func trained(from first: Date, to end: Date) -> Set<String> {
+        Set(lifted(in: DateInterval(start: first, end: max(first, end))).flatMap(\.exercises).map(\.exerciseID))
     }
 
     /// The weeks of this program whose check-in was opened.

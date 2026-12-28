@@ -27,8 +27,10 @@ struct WaitingItemTodayTests {
 
     @Test("a finished week says how it went")
     func week() {
-        #expect(WaitingItem.title(review(week: 3)) == "How week 3 went")
-        #expect(WaitingItem.detail(review(week: 3)) == "4 of 4 workouts")
+        let item = WaitingItem.week(review(week: 3)) {}
+        #expect(item.title == "How week 3 went")
+        #expect(item.detail == "Every workout done")
+        #expect(item.button == "See")
     }
 
     @Test("the last week asks what's next and says when the program ends")
@@ -37,28 +39,8 @@ struct WaitingItemTodayTests {
         let next = BlockCheckIn(
             programID: "prg_1", programName: "Upper Lower", weeks: 6, endsOn: now,
             startsOn: now.addingTimeInterval(86_400))
-        #expect(WaitingItem.title(review(week: 6, next: next)) == "What’s next?")
+        #expect(WaitingItem.week(review(week: 6, next: next)) {}.title == "What’s next?")
         #expect(WaitingItem.detail(review(week: 6, next: next), now: now) == "Upper Lower ends today")
-    }
-
-    @Test("the coach's answer names the problem and the lift it shows on")
-    func coach() {
-        var answer = CoachAnswer(kind: .moreSets, key: "more_sets:chest")
-        answer.group = .chest
-        answer.exerciseId = "barbell-bench-press"
-        answer.weeks = 3
-        let item = WaitingItem.coach(CoachAdvice(answer, fix: CoachFix(.addSets(2)))) {}
-        #expect(item.title == "Your chest needs more sets")
-        #expect(item.detail == "Barbell Bench Press stuck 3 weeks")
-    }
-
-    @Test("a week with nothing in the way says to change nothing, and why")
-    func steady() {
-        let steady = CoachSteady(
-            exerciseId: "back-squat", set: GoalSet(loadLb: 255, reps: 5), lifts: 3, cleared: .init())
-        let item = WaitingItem.steady(steady) {}
-        #expect(item.title == "Change nothing this week")
-        #expect(item.detail == "Back Squat went up to 255 × 5")
     }
 
     @Test("body weight is offered to be picked, and read once its goal is over")

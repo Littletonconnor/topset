@@ -12,7 +12,7 @@ public struct WorkoutFlow: View {
     private let workout: Workout
     private let athlete: Athlete?
     private let links: WorkoutLinks
-    private let permissions: SystemPermissions
+    private let onWeek: () -> Void
     private let onClose: () -> Void
     @State private var result: WorkoutResult?
     /// The week the finished workout filled, read once the summary is on screen, so the Finish tap only
@@ -23,16 +23,16 @@ public struct WorkoutFlow: View {
     /// - Parameters:
     ///   - links: how Ask your AI, a lift's plan from now on and your AI's
     ///     change to today are drawn; `AppFeature` passes them in.
-    ///   - permissions: the system prompts, for the weekly summary offer.
+    ///   - onWeek: closes the workout and opens how the week went, once its last workout is done.
     ///   - finished: opens straight on Workout complete, as the guide does.
     public init(
-        workout: Workout, athlete: Athlete?, links: WorkoutLinks = .none, permissions: SystemPermissions = .none,
-        finished: WorkoutResult? = nil, onClose: @escaping () -> Void
+        workout: Workout, athlete: Athlete?, links: WorkoutLinks = .none, finished: WorkoutResult? = nil,
+        onWeek: @escaping () -> Void = {}, onClose: @escaping () -> Void
     ) {
         self.workout = workout
         self.athlete = athlete
         self.links = links
-        self.permissions = permissions
+        self.onWeek = onWeek
         self.onClose = onClose
         _result = State(initialValue: finished)
     }
@@ -48,7 +48,7 @@ public struct WorkoutFlow: View {
             } else if let result {
                 WorkoutSummaryScreen(
                     result: result, workout: workout, week: week, effort: EffortScale(athlete),
-                    permissions: permissions, links: links, onDone: onClose
+                    links: links, onWeek: onWeek, onDone: onClose
                 )
                 .task { week = FinishWeek.read(context) }
             } else {

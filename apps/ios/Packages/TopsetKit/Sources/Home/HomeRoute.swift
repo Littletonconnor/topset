@@ -52,12 +52,8 @@ public enum HomeRoute: Equatable, Sendable {
     case maxSteps(MaxSteps)
     /// The finished program again, from next Monday.
     case startAgain
-    /// How a finished week of the running program went, on its page.
-    case week(Int)
-    /// The one thing holding the lifter back after last week, with its fix.
-    case coach(WeeklyCheckIn)
-    /// "What's next?", in the program's last week.
-    case whatsNext(WeeklyCheckIn)
+    /// How a week went and the one thing for the next, or what's next in the program's last week.
+    case week(WeeklyCheckIn)
     /// What six weeks of extra sets did for a muscle, and what comes next.
     case bringUp(programID: String)
     /// The build-up to a max day: how it is going, and moving its day.

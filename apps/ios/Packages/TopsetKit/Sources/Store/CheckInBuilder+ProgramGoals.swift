@@ -18,7 +18,7 @@ extension CheckInBuilder {
         let reviewer = BlockReviewer(context: context)
         let set = goals(of: program.id)
         let lifts = Self.goalLifts(plan, goals: set)
-        let finished = max(0, min(schedule.weeks, schedule.week(of: date) - 1))
+        let finished = newestDone(of: program, at: date)
         let isLighter = { (week: Int) in plan.deload?.weeks.contains(week) == true }
         let read = GoalsRead(
             histories: reviewer.histories(of: Set(lifts.map(\.id)), before: date),

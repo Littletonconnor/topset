@@ -39,7 +39,7 @@ extension ProgramBookTests {
     }
 
     private func review(_ defaults: UserDefaults) throws -> WeeklyCheckIn {
-        try #require(CheckInBuilder(context: container.mainContext, defaults: defaults).due(at: Self.day(0)))
+        try #require(CheckInBuilder(context: container.mainContext, defaults: defaults).latest(at: Self.day(0)))
     }
 
     @Test("hard, rested sets that stay stuck need more of them, and one tap adds a lift that Undo takes away")
@@ -57,8 +57,9 @@ extension ProgramBookTests {
         #expect(week.suggestion == nil)
         #expect(CoachText.title(advice.answer) == "Your chest needs more sets")
 
-        // Opened without an answer, it still waits.
+        // Opened without an answer, its row leaves Today and the page still has it.
         book.markRead(week, defaults: defaults)
+        #expect(CheckInBuilder(context: container.mainContext, defaults: defaults).due(at: Self.day(0)) == nil)
         #expect(try review(defaults).advice == advice)
 
         #expect(book.take(advice, from: week, defaults: defaults, at: Self.day(0)))

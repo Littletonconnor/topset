@@ -44,21 +44,6 @@ extension CoachText {
         )
     }
 
-    // MARK: A week to change nothing
-
-    public static var steadyTitle: String { String(localized: "Change nothing this week") }
-
-    /// "Back Squat went up to 255 × 5".
-    public static func steadyDetail(_ steady: CoachSteady) -> String {
-        String(localized: "\(Catalog.name(steady.exerciseId)) went up to \(set(steady.set))")
-    }
-
-    /// The same with the sleep behind it: "You slept 7 hours a night, and Back Squat went up to 255 × 5."
-    public static func steadyLead(_ steady: CoachSteady) -> String {
-        guard let slept = steady.cleared.sleepMin else { return "\(steadyDetail(steady))." }
-        return String(localized: "You slept \(hours(slept)) a night, and \(steadyDetail(steady)).")
-    }
-
     // MARK: Times and amounts
 
     /// "In bed by 10:45 PM".

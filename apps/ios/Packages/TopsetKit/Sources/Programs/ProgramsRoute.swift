@@ -18,8 +18,8 @@ public enum ProgramsRoute: Equatable, Sendable {
     case connectAI
     /// Start a workout from a program day.
     case startDay(ProgramDay)
-    /// "What's next?", in the program's last week.
-    case whatsNext(WeeklyCheckIn)
+    /// How a week went, on its own page, with what's next in the program's last week.
+    case week(WeeklyCheckIn)
     /// Bring up a muscle in this program, or see how it is going.
     case bringUp(programID: String)
     /// Six weeks to a day that tests the big lifts: set one up, or see how it is going.
