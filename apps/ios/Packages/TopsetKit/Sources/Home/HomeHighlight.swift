@@ -4,8 +4,7 @@ import Foundation
 import Store
 import Training
 
-/// One thing Topset noticed in the log, as a card's words and picture: a lift's
-/// estimated max moving, a record this week, your month's challenge, or last month's recap. Topset works these out
+/// One thing Topset noticed in the log, as a card's words and picture: the weight on a lift moving, a record this week, your month's challenge, or last month's recap. Topset works these out
 /// itself, so Your progress fills in with no AI.
 struct HomeHighlight: Identifiable, Equatable {
     /// What stands behind the words.
@@ -42,20 +41,17 @@ struct HomeHighlight: Identifiable, Equatable {
         let praised = isNews ? record?.exerciseID : nil
         let moved = data.liftRanking.lazy.filter { !pinned.contains($0) }.compactMap { data.lifts[$0] }
             .first { lift in
-                guard let change = lift.trendChangeLb else { return false }
-                return change < 0 || lift.exerciseID != praised
+                guard let gain = lift.news else { return false }
+                return gain.progress < 0 || lift.exerciseID != praised
             }
-        if let lift = moved, let change = lift.trendChangeLb, let now = lift.trend.last {
+        if let lift = moved, let gain = lift.news {
             let id = lift.exerciseID
-            let amount = loadText(abs(change), whole: true)
+            let points = (lift.number?.line ?? []).filter { $0.date >= data.now.addingTimeInterval(-HomeData.window) }
             found.append(
                 HomeHighlight(
-                    id: "strength-\(id)", label: lift.name,
-                    figure: .init(
-                        change > 0 ? String(localized: "Up \(amount)") : String(localized: "Down \(amount)"),
-                        WeightUnit.current.symbol),
-                    detail: String(localized: "Est. max \(loadLabel(now, whole: true)) · 12 weeks"),
-                    picture: .lift(id, points: lift.trend), route: .exercise(id: id)))
+                    id: "strength-\(id)", label: lift.name, figure: figure(gain),
+                    detail: String(localized: "Since \(gain.from), now \(gain.measure.text(gain.now))"),
+                    picture: .lift(id, points: rising(points, gain.measure)), route: .exercise(id: id)))
         }
         if isNews, let record {
             // The same words as a pinned Records chart.
@@ -68,6 +64,24 @@ struct HomeHighlight: Identifiable, Equatable {
         }
         if let month = monthChallenge(data) { found.append(month) }
         return found
+    }
+
+    /// "Up 20 lb" or "Up 3 reps", or "20 lb less help" on an assisted lift.
+    private static func figure(_ gain: LiftGain) -> PictureWords.Figure {
+        let size = abs(gain.progress)
+        let (number, unit) = (gain.measure.number(size), gain.measure.unit(size) ?? "")
+        let isUp = gain.progress > 0
+        guard gain.measure != .help else {
+            return .init(gain.size, isUp ? String(localized: "less help") : String(localized: "more help"))
+        }
+        return .init(isUp ? String(localized: "Up \(number)") : String(localized: "Down \(number)"), unit)
+    }
+
+    /// The number at each workout as the page would have read it then, so one easy day is no dip; higher is better.
+    private static func rising(_ points: [LiftNumber.Point], _ measure: LiftMeasure) -> [Double] {
+        points.indices.compactMap { index in
+            LiftNumber.current(Array(points[...index]), measure).map { measure.lessIsBetter ? -$0 : $0 }
+        }
     }
 
     /// The first recap not opened yet: "Your November recap" / "14 days trained", over that month's plates.

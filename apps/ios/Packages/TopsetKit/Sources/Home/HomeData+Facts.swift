@@ -81,12 +81,10 @@ nonisolated extension HomeData {
         lastNight = LastNight(days, today: LocalDate.string(for: now))
         sleepWeek = Self.sleepWeek(days, now: now)
         sleepNights = days.count { $0.kind == .sleepMin }
-        let lastWeighIns = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.suffix(12)
-        weighIns = lastWeighIns.map(\.value)
-        weighInsSince = lastWeighIns.first.flatMap { LocalDate.date(from: $0.localDate) }
         bodyweights = days.filter { $0.kind == .bodyweightLb }.sorted { $0.localDate < $1.localDate }.map {
             BodyEntry(localDate: $0.localDate, value: $0.value)
         }
+        bodyTrend = BodyTrend.of(bodyweights)
     }
 
     /// Nil with no night recorded in the last seven.

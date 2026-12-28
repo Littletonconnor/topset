@@ -37,17 +37,18 @@ public struct MonthPlates: View {
         .accessibilityHidden(true)
     }
 
-    /// Where each day goes: seven to a row, against the trailing edge.
+    /// Where each day goes: seven to a row, against the trailing edge, with the same room over the first week as under the last.
     static func spots(leading: Int, days: Int, in size: CGSize) -> [CGRect] {
         let rows = max((leading + days + 6) / 7, 1)
         let step = min(size.width / 7, size.height / CGFloat(rows))
         let side = step * 0.8
         let edge = size.width - step * 7
+        let top = (size.height - step * CGFloat(rows)) / 2
         return (0..<days).map { day in
             let place = leading + day
             return CGRect(
                 x: edge + step * CGFloat(place % 7) + (step - side) / 2,
-                y: step * CGFloat(place / 7) + (step - side) / 2, width: side, height: side)
+                y: top + step * CGFloat(place / 7) + (step - side) / 2, width: side, height: side)
         }
     }
 

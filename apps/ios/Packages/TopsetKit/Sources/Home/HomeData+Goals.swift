@@ -50,11 +50,15 @@ nonisolated extension HomeData {
     }
 
     private static func ownGoal(_ goal: LifterGoal, lift: Lift?, bodyweights: [BodyEntry]) -> GoalProgress {
-        let weighed = bodyweights.compactMap { entry in
-            LocalDate.date(from: entry.localDate).map { GoalProgress.Point(date: $0, pounds: entry.value) }
+        // The 7-day average, as Body leads with, never one morning's weigh-in.
+        let weighed: [GoalProgress.Point] = bodyweights.indices.compactMap { index in
+            guard let date = LocalDate.date(from: bodyweights[index].localDate),
+                let average = BodyTrend.average7d(sorted: bodyweights[...index])
+            else { return nil }
+            return GoalProgress.Point(date: date, pounds: average)
         }
         let isLift = goal.exerciseID != nil
-        let now = isLift ? lift?.e1rmLb : bodyweights.last?.value
+        let now = isLift ? lift?.e1rmLb : weighed.last?.pounds
         return GoalProgress(
             source: .own, name: goal.exerciseID.map(Catalog.name) ?? String(localized: "Body weight"), currentLb: now,
             targetLb: goal.loadLb, reached: goal.status == .reached || (isLift && (now ?? 0) >= goal.loadLb),

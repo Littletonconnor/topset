@@ -26,7 +26,7 @@ struct LiftDotsTests {
         LiftDots(history(loads.map { ($0.0, set($0.1)) }), since: .distantPast)
     }
 
-    func since(_ offset: Int) -> String { ExerciseScreen.since(day(offset)) }
+    func since(_ offset: Int) -> String { LiftGain.sinceText(day(offset)) }
 
     @Test("a dot for every workout at its heaviest working set")
     func heaviest() {

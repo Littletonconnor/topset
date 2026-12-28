@@ -66,7 +66,7 @@ struct LiftListRow: View {
         if let number, let now = number.now {
             let measure = number.measure
             // The caption says reps already.
-            let value = measure == .reps ? measure.number(now) : LiftDots.text(now, measure)
+            let value = measure == .reps ? measure.number(now) : measure.text(now)
             return Figure(value: value, caption: measure.title)
         }
         if let set = stat.bestSet { return Figure(value: set, caption: String(localized: "Best set")) }

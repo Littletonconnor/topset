@@ -73,7 +73,8 @@ struct HomeDataTests {
         let first = try #require(bench.points.first)
         #expect(bench.e1rmLb > first)
         #expect(bench.trend == bench.points)
-        #expect(bench.trendChangeLb == bench.e1rmLb - first)
+        #expect(bench.number?.now == 205)
+        #expect(bench.gain?.gained == "20 lb")
         #expect(data.liftRanking.first == "barbell-bench-press")
         #expect(data.workouts == 2)
     }
@@ -95,7 +96,7 @@ struct HomeDataTests {
         #expect(goal.currentLb == nil)
         #expect(goal.targetLb == 185)
         #expect(!goal.reached)
-        #expect(data.weighIns.isEmpty)
+        #expect(data.bodyTrend == nil)
     }
 
     @Test("an empty log gives every widget its empty state")

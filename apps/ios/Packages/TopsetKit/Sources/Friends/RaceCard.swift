@@ -27,15 +27,18 @@ struct RaceCard: View {
         // Read as the card draws, so the words' ink is the ink of the sky behind them.
         let light = TrailLight(at: .now)
         let picture = Self.pictureUnderWords(race.kind)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: RaceText.title(race, today: today)).font(.topsetTitle3)
-            Text(verbatim: RaceText.detail(race, today: today)).font(.topsetFootnote)
+        return HStack(alignment: .top, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: RaceText.title(race, today: today)).font(.topsetTitle3)
+                Text(verbatim: RaceText.detail(race, today: today)).font(.topsetFootnote)
+            }
+            .maxLines(2)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .trailInk(light)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Chevron(on: light).padding(.top, Space.s1)
         }
-        .maxLines(2)
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .trailInk(light)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding([.horizontal, .top], Space.s4)
         .padding(.bottom, picture)
         .background {

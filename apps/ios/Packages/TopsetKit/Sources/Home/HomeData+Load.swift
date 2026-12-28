@@ -9,10 +9,13 @@ import Training
 /// actor, so opening Home and every tap stay within their budgets while the
 /// e1RM lines and set counts are worked out.
 nonisolated extension HomeData {
+    /// The 12 weeks of workouts read whole.
+    static let window: TimeInterval = 84 * 86_400
+
     @concurrent
     static func load(from container: ModelContainer, now: Date) async -> HomeData {
         let context = ModelContext(container)
-        let window = DateInterval(start: now.addingTimeInterval(-84 * 86_400), end: now.addingTimeInterval(86_400))
+        let window = DateInterval(start: now.addingTimeInterval(-Self.window), end: now.addingTimeInterval(86_400))
         var recent = WorkoutQuery.completed(in: window)
         recent.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = read { try context.fetch(recent) } ?? []
@@ -47,7 +50,9 @@ nonisolated extension HomeData {
             firstMonth: firstMonth(in: context, now: now, first: firstWorkoutAt, recent: workouts),
             programWorkouts: programWorkouts(active, before: window, in: context),
             recordSets: recordSets ?? [])
-        return HomeData(inputs, now: now)
+        var data = HomeData(inputs, now: now)
+        data.readNews(in: context, now: now)
+        return data
     }
 
     /// The running program's workouts, when it began before the 12 weeks read above; nil when those hold them all.

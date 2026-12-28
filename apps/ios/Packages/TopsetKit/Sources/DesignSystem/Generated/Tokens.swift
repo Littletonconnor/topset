@@ -107,6 +107,11 @@ public enum Palette {
     public static let record = dynamic(
         dark: (0xFFD60A, 1), light: (0x8A6400, 1),
         highContrast: (dark: (0xFFE04D, 1), light: (0x614600, 1)))
+    /// A new best drawn as a shape: a ring, a bar, an outline or a band, the gold of the plates in
+    /// New bests. Words beside it are `record`.
+    public static let recordShape = dynamic(
+        dark: (0xFFD60A, 1), light: (0xF2B300, 1),
+        highContrast: (dark: (0xFFE04D, 1), light: (0x8A6400, 1)))
     /// Pause on a live run or walk, as Apple's Workout app: the system yellow, as a tinted fill
     /// under its own ink.
     public static let paused = dynamic(dark: (0xFFD60A, 1), light: (0xA87A00, 1))

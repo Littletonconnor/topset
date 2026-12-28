@@ -7,16 +7,8 @@ import Training
 @testable import Store
 
 @MainActor
-@Suite("Waiting on you")
-struct WaitingSectionTests {
-    @Test("three rows show, and Show more holds the rest until it is tapped")
-    func cap() {
-        #expect(WaitingSection.hidden(of: 0, showsAll: false) == 0)
-        #expect(WaitingSection.hidden(of: 3, showsAll: false) == 0)
-        #expect(WaitingSection.hidden(of: 5, showsAll: false) == 2)
-        #expect(WaitingSection.hidden(of: 5, showsAll: true) == 0)
-    }
-
+@Suite("What waits on Today")
+struct WaitingItemTodayTests {
     @Test("the reminder is asked once with the time it would come")
     func reminder() throws {
         let starts = [18 * 60, 18 * 60, 18 * 60].map { UsualStart.Start(minutes: $0, isWeekend: false, day: "") }

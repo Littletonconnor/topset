@@ -11,14 +11,29 @@ import Training
 struct HomeHighlightTests {
     private let now = Date(timeIntervalSince1970: 1_797_400_000)
 
-    /// Back squat's line, oldest first; empty for a lift with none yet.
-    private func data(trend: [Double], recordAgo days: Double?) -> HomeData {
+    /// A lift done at each weight, two weeks apart and the last one today, at an est. max of a sixth more.
+    private func lift(_ id: String, _ name: String, _ loads: [Double], trend: [Double]? = nil) -> HomeData.Lift {
+        var lift = HomeData.Lift(
+            exerciseID: id, name: name, e1rmLb: 0, points: [], trend: trend ?? loads.map { $0 * 7 / 6 }, asOf: now)
+        let sessions = loads.enumerated().map { index, load in
+            (
+                id: "\(index)", date: now.addingTimeInterval(Double(index - loads.count + 1) * 14 * 86_400),
+                sets: [SetInput(type: .working, loadLb: load, reps: 5, rpe: nil)]
+            )
+        }
+        lift.read(
+            ExerciseHistory(
+                sessions, traits: .init(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)),
+            now: now)
+        return lift
+    }
+
+    /// Back squat's weights, oldest first; none for a lift with nothing yet.
+    private func data(loads: [Double], recordAgo days: Double?) -> HomeData {
         var data = HomeData()
         data.now = now
         data.liftRanking = ["back-squat"]
-        data.lifts["back-squat"] = HomeData.Lift(
-            exerciseID: "back-squat", name: "Back squat", e1rmLb: 315, points: [300, 340, 315], trend: trend,
-            asOf: now)
+        data.lifts["back-squat"] = lift("back-squat", "Back squat", loads)
         data.latestRecord = days.map {
             HomeData.Record(
                 exerciseID: "bench-press", name: "Bench press", setText: "225 × 5",
@@ -27,31 +42,41 @@ struct HomeHighlightTests {
         return data
     }
 
-    @Test("a lift whose line moved is a highlight, its number and line the ones its page shows")
-    func strength() {
-        let found = HomeHighlight.from(data(trend: [300, 305, 320], recordAgo: nil))
+    @Test("a lift whose weight moved is a highlight, its number and gain the ones its row in History shows")
+    func strength() throws {
+        let up = data(loads: [260, 260, 260, 265, 280, 285], recordAgo: nil)
+        let gain = try #require(up.lifts["back-squat"]?.gain)
+        let found = HomeHighlight.from(up)
         #expect(found.count == 1)
         #expect(found.first?.label == "Back squat")
-        #expect(found.first?.figure == .init("Up 20", WeightUnit.current.symbol))
-        #expect(found.first?.picture == .lift("back-squat", points: [300, 305, 320]))
-        #expect(found.first?.detail?.hasPrefix("Est. max 320") == true)
+        #expect(found.first?.figure == .init("Up 25", WeightUnit.current.symbol))
+        #expect(gain.gained == "25 lb")
+        #expect(found.first?.picture == .lift("back-squat", points: [260, 260, 260, 265, 280, 285]))
+        #expect(found.first?.detail == "Since \(gain.from), now 285 lb")
         #expect(found.first?.route == .exercise(id: "back-squat"))
         #expect(
-            HomeHighlight.from(data(trend: [320, 300], recordAgo: nil)).first?.figure
-                == .init("Down 20", WeightUnit.current.symbol))
+            HomeHighlight.from(data(loads: [320, 320, 320, 290, 290, 290], recordAgo: nil)).first?.figure
+                == .init("Down 30", WeightUnit.current.symbol))
     }
 
-    @Test("a line within 4% is flat, as on the lift's page, and old records are old news")
+    @Test("a weight within 4% is flat, as on the lift's page, and old records are old news")
     func quiet() {
-        #expect(HomeHighlight.from(data(trend: [300, 311], recordAgo: 9)).isEmpty)
-        #expect(HomeHighlight.from(data(trend: [], recordAgo: nil)).isEmpty)
+        #expect(HomeHighlight.from(data(loads: [300, 300, 300, 305, 310], recordAgo: 9)).isEmpty)
+        #expect(HomeHighlight.from(data(loads: [], recordAgo: nil)).isEmpty)
     }
 
-    @Test("a lift already on a pinned Est. max card is skipped for the next one that moved")
-    func skipsPinned() {
-        var both = data(trend: [300, 320], recordAgo: nil)
-        both.lifts["deadlift"] = HomeData.Lift(
-            exerciseID: "deadlift", name: "Deadlift", e1rmLb: 405, points: [430, 405], trend: [430, 405], asOf: now)
+    @Test("fewer pounds for more reps isn't news of a lift going down")
+    func moreReps() {
+        var data = data(loads: [300, 300, 300, 270, 270, 270], recordAgo: nil)
+        #expect(HomeHighlight.from(data).count == 1)
+        data.lifts["back-squat"]?.trend = [345, 350]
+        #expect(HomeHighlight.from(data).isEmpty)
+    }
+
+    @Test("a lift already named by a look back is skipped for the next one that moved")
+    func skips() {
+        var both = data(loads: [300, 300, 300, 330], recordAgo: nil)
+        both.lifts["deadlift"] = lift("deadlift", "Deadlift", [400, 400, 400, 430])
         both.liftRanking = ["back-squat", "deadlift"]
         #expect(HomeHighlight.from(both, skipping: ["back-squat"]).map(\.id) == ["strength-deadlift"])
         #expect(HomeHighlight.from(both, skipping: ["back-squat", "deadlift"]).isEmpty)
@@ -59,38 +84,32 @@ struct HomeHighlightTests {
 
     @Test("a lift far down the ranking still gets the highlight when the ones above it held")
     func deepRanking() {
-        var many = data(trend: [315, 315], recordAgo: nil)
+        var many = data(loads: [315, 315], recordAgo: nil)
         let held = ["deadlift", "barbell-bench-press", "overhead-press", "barbell-row"]
-        for id in held {
-            many.lifts[id] = HomeData.Lift(
-                exerciseID: id, name: id, e1rmLb: 200, points: [199, 200], trend: [199, 200], asOf: now)
-        }
-        many.lifts["romanian-deadlift"] = HomeData.Lift(
-            exerciseID: "romanian-deadlift", name: "Romanian deadlift", e1rmLb: 255, points: [240, 255],
-            trend: [240, 255],
-            asOf: now)
+        for id in held { many.lifts[id] = lift(id, id, [200, 200]) }
+        many.lifts["romanian-deadlift"] = lift("romanian-deadlift", "Romanian deadlift", [240, 255])
         many.liftRanking = ["back-squat"] + held + ["romanian-deadlift"]
         #expect(HomeHighlight.from(many, skipping: ["back-squat"]).map(\.id) == ["strength-romanian-deadlift"])
     }
 
     @Test("a record this week is a highlight")
     func record() {
-        let found = HomeHighlight.from(data(trend: [], recordAgo: 2))
+        let found = HomeHighlight.from(data(loads: [], recordAgo: 2))
         #expect(found.map(\.label) == ["New best · Bench press"])
         #expect(found.first?.figure == .init("225 × 5"))
         #expect(found.first?.isToday == false)
-        #expect(HomeHighlight.from(data(trend: [], recordAgo: 0)).first?.label == "New best today")
+        #expect(HomeHighlight.from(data(loads: [], recordAgo: 0)).first?.label == "New best today")
         #expect(found.first?.route == .exercise(id: "bench-press"))
         #expect(found.first?.isRecord == true)
     }
 
     @Test("a lift going up isn't praised beside its own new best, though one going down still shows")
     func onePraise() {
-        var up = data(trend: [300, 320], recordAgo: nil)
+        var up = data(loads: [300, 300, 300, 330], recordAgo: nil)
         up.latestRecord = HomeData.Record(
             exerciseID: "back-squat", name: "Back squat", setText: "255 × 6", date: now.addingTimeInterval(-86_400))
         #expect(HomeHighlight.from(up).map(\.isRecord) == [true])
-        up.lifts["back-squat"]?.trend = [320, 300]
+        up.lifts["back-squat"] = lift("back-squat", "Back squat", [320, 320, 320, 290, 290, 290])
         #expect(HomeHighlight.from(up).first?.id == "strength-back-squat")
     }
 }
@@ -98,7 +117,7 @@ struct HomeHighlightTests {
 extension HomeHighlightTests {
     @Test("your month's challenge asks one day more than the months before, and says when it is done")
     func monthChallenge() throws {
-        var month = data(trend: [], recordAgo: nil)
+        var month = data(loads: [], recordAgo: nil)
         month.months = [MonthDays(back: 0, now: now, trainedOn: [])]
         month.monthsBefore = [12, 13, 14]
         let asked = try #require(HomeHighlight.monthChallenge(month))

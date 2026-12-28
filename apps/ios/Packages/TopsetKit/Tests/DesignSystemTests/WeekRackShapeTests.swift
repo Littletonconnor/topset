@@ -27,4 +27,13 @@ struct WeekRackShapeTests {
     func count() {
         #expect(WeekRackBar(id: "a", color: .red, weeks: [true, false, true]).count == 2)
     }
+
+    @Test("the plate is behind the middle of the rack, never taller than it", arguments: [2, 5, 12])
+    func plate(bars: Int) {
+        let shape = WeekRackShape(width: 402, bars: bars, weeks: 13)
+        let picture = CGSize(width: 402, height: shape.height + 300)
+        let sun = Landscape.Stage.rack(bars: bars, foot: 52).plate(in: picture)
+        #expect(abs(sun.midY - (picture.height - 52 - shape.height / 2)) < 0.01)
+        #expect(sun.height <= shape.height)
+    }
 }

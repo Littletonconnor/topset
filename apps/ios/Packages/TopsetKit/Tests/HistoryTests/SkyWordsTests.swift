@@ -33,7 +33,7 @@ struct SkyWordsTests {
     func now() {
         let words = SkyWords(lift([[set(135, 8)], [set(145, 8)]]))
         #expect(words.number == "145" && words.unit == "lb")
-        #expect(words.change == .better("10 lb", since: ExerciseScreen.since(day(0))))
+        #expect(words.change == .better("10 lb", since: LiftGain.sinceText(day(0))))
     }
 
     @Test("a touched workout is its weight, day and reps, and every weight when there were several")

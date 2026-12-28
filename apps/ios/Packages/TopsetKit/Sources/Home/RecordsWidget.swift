@@ -42,13 +42,13 @@ struct RecordsWidget: View {
         return String(localized: "New best · \(data.latestRecord?.name ?? "")")
     }
 
-    /// "10 lb up since Nov 19", or the day it was set when there is nothing it was heavier than.
-    /// On the day itself the label is the news, so the lift is named here: "Back Squat, 10 lb up".
+    /// "Up 10 lb since Nov 19", or the day it was set when there is nothing it was heavier than.
+    /// On the day itself the label is the news, so the lift is named here: "Back Squat, up 10 lb".
     var detail: String? {
         guard let record = data.latestRecord else { return nil }
         let up = record.gain.map { loadLabel($0.pounds) }
-        if isToday { return up.map { String(localized: "\(record.name), \($0) up") } ?? record.name }
+        if isToday { return up.map { String(localized: "\(record.name), up \($0)") } ?? record.name }
         guard let up, let gain = record.gain else { return String(localized: "On \(record.dayText)") }
-        return String(localized: "\(up) up since \(gain.since.formatted(.dateTime.month(.abbreviated).day()))")
+        return String(localized: "Up \(up) since \(gain.since.formatted(.dateTime.month(.abbreviated).day()))")
     }
 }
