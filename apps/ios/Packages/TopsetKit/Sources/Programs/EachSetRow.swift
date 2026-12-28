@@ -62,7 +62,7 @@ struct EachSetRow: View {
 
     @ViewBuilder private var loadBox: some View {
         if let pct = dose.pct {
-            NumberBox("Set \(number) percent", shown: decimalText(pct), unit: "%", in: EachSet.percents) {
+            NumberBox("Percent, set \(number)", shown: decimalText(pct), unit: "%", in: EachSet.percents) {
                 var next = dose
                 next.pct = $0
                 onChange(next)
@@ -70,7 +70,7 @@ struct EachSetRow: View {
         } else {
             let unit = WeightUnit.current
             NumberBox(
-                "Set \(number) weight", shown: loadText(dose.loadLb ?? 0), unit: unit.symbol,
+                "Weight, set \(number)", shown: loadText(dose.loadLb ?? 0), unit: unit.symbol,
                 in: 1...unit.fromPounds(1500)
             ) {
                 var next = dose
@@ -83,7 +83,7 @@ struct EachSetRow: View {
     private var repsBox: some View {
         let reps = StartingPlan.range(Bounds(min: dose.reps.min, max: dose.reps.max))
         return NumberBox(
-            "Set \(number) reps", shown: pastReps ? "\(reps)+" : reps, unit: nil, in: EachSet.reps
+            "Reps, set \(number)", shown: pastReps ? "\(reps)+" : reps, unit: nil, in: EachSet.reps
         ) {
             var next = dose
             next.reps = WireRange(min: $0.rounded(), max: $0.rounded())

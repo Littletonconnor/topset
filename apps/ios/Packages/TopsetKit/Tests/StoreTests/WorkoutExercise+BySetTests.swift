@@ -19,12 +19,12 @@ struct WorkoutExerciseBySetTests {
         defaults = try #require(UserDefaults(suiteName: "by-set-\(UUID().uuidString)"))
     }
 
-    private static func sets(_ rows: [(pct: Double, reps: Double)]) -> [SetDose] {
+    nonisolated private static func sets(_ rows: [(pct: Double, reps: Double)]) -> [SetDose] {
         rows.map { SetDose(reps: WireRange(min: $0.reps, max: $0.reps), pct: $0.pct) }
     }
 
     /// Three weeks of 5/3/1 off a 315 max, then an easy week.
-    static func plan(maxLb: Double? = 315) -> ProgramSpec {
+    nonisolated static func plan(maxLb: Double? = 315) -> ProgramSpec {
         let squat = Prescription(
             slotKey: "", exerciseID: "back-squat", sets: 3, reps: WireRange(min: 5, max: 5),
             target: .percentOfE1RM(85, maxLb: maxLb), amrapLast: true,
