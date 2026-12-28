@@ -49,9 +49,12 @@ extension WholeAppTests {
                 await app.reading.settle(limit: 20)
             }
             await wait(for: "When you train", in: app)
-            tap("Friday", in: app)
-            tap("Saturday", in: app)
-            await wait(for: "Saturday", in: app)
+            // Off Friday and on to Tuesday, by the letters on the strip.
+            for letter in ["F", "T"] {
+                tap(letter, in: app)
+                await app.reading.settle(limit: 20)
+            }
+            #expect(app.reading.buttons.contains { $0.words.hasPrefix("Tue Full Body") })
             tap("Start", in: app)
             await wait(for: "Week 1", in: app)
             #expect(!app.reading.words.contains("When you train"), "It didn't start: \(app.reading.words)")
@@ -69,7 +72,8 @@ extension WholeAppTests {
         }
 
         private func tap(_ words: String, in app: OpenApp) {
-            let button = app.reading.buttons.first { $0.words.hasPrefix(words) && $0.isEnabled }
+            let buttons = app.reading.buttons.filter(\.isEnabled)
+            let button = buttons.first { $0.words == words } ?? buttons.first { $0.words.hasPrefix(words) }
             #expect(button != nil, "No \(words) to tap in \(app.reading.buttons.map(\.words))")
             button?.tap()
         }
