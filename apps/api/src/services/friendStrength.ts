@@ -15,6 +15,7 @@ export interface Person {
   readonly since: Date | null;
   /** They opened a link the reader sent. */
   readonly joinedYou: boolean;
+  readonly saidYes: boolean;
 }
 
 /** Everyone's level and gain on one lift. */

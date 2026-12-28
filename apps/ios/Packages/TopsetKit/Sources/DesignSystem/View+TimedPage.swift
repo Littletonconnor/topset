@@ -4,7 +4,7 @@ import SwiftUI
 public enum TimedPage: String, Sendable {
     case friend, leaderboard, challenge, lift, cardio
     // Friends.
-    case friends, friendWorkout, friendWorkouts, friendLifts, friendLift, trail, together
+    case friends, friendWorkout, friendWorkouts, friendLifts, friendLift, theirFriends, trail, together
     case automaticChallenges, automaticChallenge, pastChallenges, trophies, record, latestBests, beside
     // Today and History.
     case progress, calendar, importedNames, recap, firstMonth

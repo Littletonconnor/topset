@@ -46,6 +46,10 @@ public final class OutboxEntry {
         case blockFriend = "block_friend"
         /// Record id "<friend id>:<report id>:<reason>".
         case reportFriend = "report_friend"
+        /// Asking a friend's friend to be friends, and the answer to someone who asked. Record id: their athlete id.
+        case askFriend = "ask_friend"
+        case acceptFriendAsk = "accept_friend_ask"
+        case declineFriendAsk = "decline_friend_ask"
         /// Challenges: record id, the challenge's id.
         case declineChallenge = "decline_challenge"
         case pauseChallenge = "pause_challenge"
@@ -75,7 +79,8 @@ public final class OutboxEntry {
             case .putProfile: 0
             case .putExercise, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
                 .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression, .putFriendSharing,
-                .removeFriend, .blockFriend, .reportFriend, .declineChallenge,
+                .removeFriend, .blockFriend, .reportFriend, .askFriend, .acceptFriendAsk, .declineFriendAsk,
+                .declineChallenge,
                 .pauseChallenge, .leaveChallenge, .playChallenge, .putAutomatic, .putPhoto, .deletePhoto:
                 1
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 2

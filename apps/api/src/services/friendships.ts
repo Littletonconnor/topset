@@ -6,7 +6,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { FriendReportSpec, FriendSharing } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { cheers, friendBlocks, friendReports, friendSharing, friendships } from "../db/friends.ts";
+import { cheers, friendBlocks, friendReports, friendRequests, friendSharing, friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -67,9 +67,22 @@ export async function removeFriend(deps: Deps, caller: Caller, other: AthleteID)
   });
 }
 
+/** Forgets that either asked the other to be friends. */
+export async function forgetAsks(db: Pick<Deps["db"], "delete">, a: AthleteID, b: AthleteID): Promise<void> {
+  await db
+    .delete(friendRequests)
+    .where(
+      or(
+        and(eq(friendRequests.athleteId, a), eq(friendRequests.askedId, b)),
+        and(eq(friendRequests.athleteId, b), eq(friendRequests.askedId, a)),
+      ),
+    );
+}
+
 /** Removes the friend and stops either side adding the other again. */
 export async function blockFriend(deps: Deps, caller: Caller, other: AthleteID): Promise<void> {
   await removeFriend(deps, caller, other);
+  await forgetAsks(deps.db, caller.athleteId, other);
   await deps.db
     .insert(friendBlocks)
     .values({ ...writeMeta(caller, deps.now()), blockedId: other })
@@ -94,12 +107,16 @@ export async function reportFriend(
   await blockFriend(deps, caller, report.other);
 }
 
-const switchesOf = (row: FriendSharing): FriendSharing => ({
+const switchesOf = (row: Omit<FriendSharing, "friends_of_friends">): FriendSharing => ({
   days: row.days,
   workouts: row.workouts,
   strength: row.strength,
   weights: row.weights,
 });
+
+/** A stored row as the app reads it: the friends of friends switch is missing until the lifter was told of it. */
+const sharingIn = (row: typeof friendSharing.$inferSelect): FriendSharing =>
+  row.friendsOfFriends === null ? switchesOf(row) : { ...switchesOf(row), friends_of_friends: row.friendsOfFriends };
 
 /**
  * What the caller and each of the given lifters share with friends; a lifter
@@ -119,7 +136,7 @@ export async function sharingOf(
           .select()
           .from(friendSharing)
           .where(inArray(friendSharing.athleteId, [...ids]));
-  const found = new Map(rows.map((row) => [row.athleteId, switchesOf(row)]));
+  const found = new Map(rows.map((row) => [row.athleteId, sharingIn(row)]));
   return new Map(ids.map((id) => [id, found.get(id) ?? DEFAULT_SHARING]));
 }
 
@@ -127,9 +144,11 @@ export async function getFriendSharing(deps: Deps, caller: Caller): Promise<Frie
   return (await sharingOf(deps, caller, [])).get(caller.athleteId) ?? DEFAULT_SHARING;
 }
 
+/** Stores the switches. One an older app doesn't know keeps what it was. */
 export async function putFriendSharing(deps: Deps, caller: Caller, sharing: FriendSharing): Promise<void> {
   const meta = writeMeta(caller, deps.now());
-  const switches = switchesOf(sharing);
+  const known = sharing.friends_of_friends;
+  const switches = { ...switchesOf(sharing), ...(known === undefined ? {} : { friendsOfFriends: known }) };
   await deps.db
     .insert(friendSharing)
     .values({ ...meta, ...switches })

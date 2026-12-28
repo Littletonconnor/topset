@@ -6,7 +6,8 @@ import SwiftUI
 
 /// What friends are waiting on the lifter for, handed to the Waiting on you shelf on Today and at the top of Friends
 /// as cards: a challenge that just ended, a record taken from a friend, a challenge to answer, a friend asking whether
-/// they ran together, and once, that friends will see their weights. The caller draws the shelf; what each card opens
+/// they ran together, someone asking to be friends, and once each, that friends will see their weights and that friends
+/// of friends can find them. The caller draws the shelf; what each card opens
 /// is here.
 public struct FriendsWaiting: View {
     private let sync: SyncService
@@ -15,6 +16,7 @@ public struct FriendsWaiting: View {
     @Query private var states: [FriendsState]
     @State private var answering: Race?
     @State private var asked: RanWithAskRecord?
+    @State private var adding: FriendAskRecord?
     @State private var revealing: RaceResultRoute?
     /// A record just taken from a friend, and the one whose page is open.
     @State private var taken: RecordTaken?
@@ -37,7 +39,9 @@ public struct FriendsWaiting: View {
     public var body: some View {
         waiting.onChange(of: states.first?.version, initial: true) {
             taken = states.first.flatMap { RecordTaken.unseen($0) }
-            if FriendsBook(context: context).shareWeightsOnceTold() { sync.schedule() }
+            let book = FriendsBook(context: context)
+            let shares = book.shareWeightsOnceTold()
+            if book.letFriendsOfFriendsFindOnceTold() || shares { sync.schedule() }
         }
     }
 
@@ -57,6 +61,7 @@ public struct FriendsWaiting: View {
                     }
                 }
                 .sheet(item: $asked) { ask in RanWithAskSheet(ask: ask, sync: sync) }
+                .sheet(item: $adding) { ask in FriendAskSheet(ask: ask, sync: sync) }
                 .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
                 .fullScreenCover(item: $showing) { RecordTakenScreen(taken: $0) }
                 .fullScreenCover(item: $won) { AutomaticWonScreen(win: $0, sync: sync) }
@@ -67,13 +72,15 @@ public struct FriendsWaiting: View {
     }
 
     private var isOpen: Bool {
-        answering != nil || asked != nil || revealing != nil || showing != nil || showsSharing || won != nil
+        answering != nil || asked != nil || adding != nil || revealing != nil || showing != nil || showsSharing
+            || won != nil
     }
 
     /// Only reads the week when something waits, so Today costs nothing extra without it.
     private func rows(for state: FriendsState) -> [WaitingItem] {
         let challenges = state.challenges
         let asks = state.runsTogether.asks
+        let adds = state.tab.asks ?? []
         let today = LocalDate.string(for: .now)
         let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
         let month = AutomaticWonScreen.unseen(state, today: today)
@@ -82,7 +89,7 @@ public struct FriendsWaiting: View {
             state, colors: colors, book: AutomaticBook(context: context), sync: sync)
         guard
             !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
-                || month != nil || automatic != nil
+                || month != nil || automatic != nil || !adds.isEmpty || state.tellsAboutFriendsOfFriends
         else { return [] }
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
@@ -96,10 +103,14 @@ public struct FriendsWaiting: View {
         }
         if let taken { rows.append(.record(taken) { showing = taken }) }
         for race in races { rows.append(.challenge(race) { answering = race }) }
+        for ask in adds { rows.append(.friendAsk(ask) { adding = ask }) }
         if let automatic { rows.append(automatic) }
         for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
         if state.tellsAboutWeights {
             rows.append(.weights(FriendsBook(context: context), sync: sync) { showsSharing = true })
+        }
+        if state.tellsAboutFriendsOfFriends {
+            rows.append(.friendsOfFriends(FriendsBook(context: context), sync: sync) { showsSharing = true })
         }
         return rows
     }

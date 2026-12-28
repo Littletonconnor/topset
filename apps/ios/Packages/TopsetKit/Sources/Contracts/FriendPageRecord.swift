@@ -92,9 +92,11 @@ public struct FriendPageRecord: Codable, Hashable, Sendable {
     public var trophies: [TrophyCountRecord]?
     /// Runs together this month and the reader's distance on them; nil before any.
     public var runsTogether: RunsTogetherCount?
+    /// This friend's friends, the reader last; nil while they keep them to themselves, and in a copy saved before it.
+    public var friends: [FriendOfFriendRecord]?
 
     enum CodingKeys: String, CodingKey {
-        case friend, lifts, trained, workouts, record, trophies
+        case friend, lifts, trained, workouts, record, trophies, friends
         case lastMonthDays = "last_month_days"
         case runsTogether = "runs_together"
     }

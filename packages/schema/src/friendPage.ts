@@ -2,7 +2,7 @@
 // workouts, each filtered by the friend's sharing switches.
 import { z } from "zod";
 import { HeadToHead, TrophyCount } from "./challengeParts.ts";
-import { Friend, FriendWorkout, LiftLevelName } from "./friends.ts";
+import { Friend, FriendOfFriend, FriendWorkout, LiftLevelName } from "./friends.ts";
 import { Lb, LocalDate } from "./primitives.ts";
 
 export const SharedLift = z.object({
@@ -58,6 +58,11 @@ export const FriendPage = z.object({
    */
   trained: z.array(TrainedLift).default([]),
   workouts: z.array(FriendWorkout),
+  /**
+   * This friend's friends: people the reader could ask first, then the friends they share, the reader last.
+   * Only those who let friends of friends see them. Null while this friend doesn't.
+   */
+  friends: z.array(FriendOfFriend).nullable().default(null),
   /** Runs the reader and this friend ran together this month, and their distance; null before any. */
   runs_together: z
     .object({ runs: z.number().int().min(1), metres: z.number() })

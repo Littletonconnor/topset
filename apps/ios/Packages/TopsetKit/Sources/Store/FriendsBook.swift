@@ -34,6 +34,7 @@ public struct FriendsBook {
     public func setSharing(_ sharing: FriendSharingRecord, at date: Date = .now) {
         let state = state() ?? insertState(at: date)
         if sharing.weights { state.weightsToldAt = nil }
+        if sharing.friendsOfFriends != .untold { state.findableToldAt = nil }
         state.apply(sharing)
         Outbox.enqueue(.putFriendSharing, recordID: "me", in: context, at: date)
         commit("friends.sharing")
@@ -59,13 +60,14 @@ public struct FriendsBook {
     /// - Returns: Whether there is a change to send.
     public func shareWeightsOnceTold(at date: Date = .now) -> Bool {
         guard let state = state(), state.tellsAboutWeights, let told = state.weightsToldAt,
-            date.timeIntervalSince(told) >= Self.weightsNotice
+            date.timeIntervalSince(told) >= Self.notice
         else { return false }
         shareWeights(at: date)
         return true
     }
 
-    private static let weightsNotice: TimeInterval = 24 * 3600
+    /// A day to change it before something the lifter was told of starts.
+    static let notice: TimeInterval = 24 * 3600
 
     /// Notes that the lifter saw the page for a record they took, so it shows once.
     public func sawRecord(_ id: String) {
@@ -102,6 +104,7 @@ public struct FriendsBook {
             var tab = state.tab
             let planned = tab.people.first { $0.athleteID == friendID }?.week?.planned
             tab.people.removeAll { $0.athleteID == friendID }
+            tab.asks?.removeAll { $0.athleteID == friendID }
             tab.latest.removeAll { $0.athleteID == friendID }
             tab.week = tab.week?.without(friendID, planned: planned)
             tab.strength = tab.strength.map { board in
@@ -121,7 +124,7 @@ public struct FriendsBook {
         }
     }
 
-    private func pageState(of friendID: String) -> FriendPageState? {
+    func pageState(of friendID: String) -> FriendPageState? {
         var descriptor = FetchDescriptor<FriendPageState>(predicate: #Predicate { $0.id == friendID })
         descriptor.fetchLimit = 1
         return Diagnostics.attempt { try context.fetch(descriptor) }?.first

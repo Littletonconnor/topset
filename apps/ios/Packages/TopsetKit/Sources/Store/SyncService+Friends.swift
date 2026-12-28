@@ -60,6 +60,16 @@ extension SyncService {
         }
     }
 
+    /// Reads a friend's list of friends and the photos on it into the phone.
+    public func refreshFriends(of id: String, now: Date = .now) async {
+        _ = await friendsRequest(area: "friends.of-friend") { api in
+            // The page was usually read a moment ago, when it opened, so its photos can start at once.
+            try await self.engine.pullPhotos(ofFriendsOf: id, using: api)
+            try await self.engine.pullFriendPage(id, using: api, now: now)
+            try await self.engine.pullPhotos(ofFriendsOf: id, using: api)
+        }
+    }
+
     /// Reads the leaderboard into the phone; the page shows the last copy meanwhile.
     public func refreshLeaderboard() async {
         _ = await friendsRequest(area: "friends.leaderboard") { api in

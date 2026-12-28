@@ -1,5 +1,5 @@
 // /v1/friends: the lifter's friend link, adding through someone
-// else's, the Friends tab, a friend's page, the sharing switches, and
+// else's or by asking a friend's friend, the Friends tab, a friend's page, the sharing switches, and
 // remove, block and report, and challenges. Thin: parse, call a service. An AI's token is
 // refused on every route, and MCP has no friends tools.
 import { Hono } from "hono";
@@ -14,6 +14,7 @@ import {
   replaceFriendLink,
 } from "../services/friendLinks.ts";
 import { friendPage, friendsTab } from "../services/friendReads.ts";
+import { acceptAsk, askFriend, declineAsk } from "../services/friendRequests.ts";
 import {
   blockFriend,
   getFriendSharing,
@@ -74,11 +75,43 @@ function linkRoutes(options: Pick<HttpOptions, "deps">) {
       const sharing = await readBody(c, FriendSharing);
       if (!sharing.success) {
         return c.json(
-          { error: "invalid_input", message: "Send all four switches: days, workouts, strength, weights." },
+          {
+            error: "invalid_input",
+            message: "Send the switches: days, workouts, strength, weights, and friends_of_friends once it is known.",
+          },
           400,
         );
       }
       await putFriendSharing(deps, c.get("caller"), sharing.data);
+      return c.body(null, 204);
+    });
+}
+
+/** Asking a friend's friend, and answering someone who asked. */
+function requestRoutes(options: Pick<HttpOptions, "deps">) {
+  const { deps } = options;
+  return new Hono<HttpEnv>()
+    .put("/requests/:id", async (c) => {
+      const id = AthleteID.safeParse(c.req.param("id"));
+      if (!id.success) {
+        return notFound(c);
+      }
+      const refused = await askFriend(deps, c.get("caller"), id.data);
+      return refused === null ? c.body(null, 204) : refuse(c, refused);
+    })
+    .post("/requests/:id/accept", async (c) => {
+      const id = AthleteID.safeParse(c.req.param("id"));
+      if (!id.success) {
+        return notFound(c);
+      }
+      const refused = await acceptAsk(deps, c.get("caller"), id.data);
+      return refused === null ? c.body(null, 204) : refuse(c, refused);
+    })
+    .delete("/requests/:id", async (c) => {
+      const id = AthleteID.safeParse(c.req.param("id"));
+      if (id.success) {
+        await declineAsk(deps, c.get("caller"), id.data);
+      }
       return c.body(null, 204);
     });
 }
@@ -144,6 +177,7 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .route("/", friendPhotoRoutes(options))
     .route("/", ranWithRoutes(options))
     .route("/", linkRoutes(options))
+    .route("/", requestRoutes(options))
     .route("/", retiredRoutes)
     .route("/", friendRoutes(options));
 }

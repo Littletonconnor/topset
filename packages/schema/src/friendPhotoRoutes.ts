@@ -14,7 +14,7 @@ export const FRIEND_PHOTO_ROUTES: readonly Route[] = [
     operationId: "getFriendPhotos",
     method: "get",
     path: "/v1/friends/photos",
-    summary: "Which friends show a photo, and each photo's version.",
+    summary: "Which friends, and people asking to be friends, show a photo, and each photo's version.",
     responses: { 200: { description: "The versions.", body: "FriendPhotos" }, ...lifterOnly },
   },
   {
@@ -40,11 +40,12 @@ export const FRIEND_PHOTO_ROUTES: readonly Route[] = [
     operationId: "getFriendPhoto",
     method: "get",
     path: "/v1/friends/{id}/photo",
-    summary: "One friend's photo, or the lifter's own.",
+    summary:
+      "The photo of a friend, of someone in a friend's list or who asked to add the lifter, or the lifter's own.",
     pathParams: { id: "AthleteID" },
     responses: {
       200: { description: "The photo.", body: "FriendPhoto" },
-      404: { description: "Not friends, or they show no photo.", body: "HttpError" },
+      404: { description: "Nobody the lifter can see, or they show no photo.", body: "HttpError" },
       ...lifterOnly,
     },
   },
