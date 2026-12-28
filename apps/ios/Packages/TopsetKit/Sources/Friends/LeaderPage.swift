@@ -107,7 +107,7 @@ struct RankHeadline: View {
             Text(verbatim: title).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
             Text(verbatim: line).font(.topsetCallout)
         }
-        .foregroundStyle(light.ink)
+        .onSky(light)
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, Space.s4)
