@@ -91,7 +91,7 @@ export const Insight = z.object({
   status: InsightStatus,
   /** The lifter pinned it into their widgets. */
   pinned: z.boolean(),
-  /** Why it ended, from resolve_insight. */
+  /** Why it ended. */
   outcome: z.string().max(140).nullable(),
   /** When a temporary insight leaves, or a persistent one unpinned. */
   expires_at: Instant.nullable(),

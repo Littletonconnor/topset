@@ -4,7 +4,6 @@
 import { BODY_TOOLS } from "./bodyTools.ts";
 import * as feedback from "./readFeedback.ts";
 import * as history from "./readHistory.ts";
-import { HOME_TOOLS } from "./homeTools.ts";
 import * as plan from "./readPlan.ts";
 import * as search from "./searchExercises.ts";
 import * as summary from "./readSummary.ts";
@@ -175,7 +174,6 @@ export const TOOLS: readonly ToolContract[] = [
     input: log.RevertChangeInput,
     output: log.RevertChangeOutput,
   }),
-  ...HOME_TOOLS,
   developerRead({
     name: "list_feedback",
     title: "Lifter feedback",

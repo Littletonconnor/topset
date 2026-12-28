@@ -28,6 +28,20 @@ extension ProgramBook {
         findProgram(plan.programID)?.current?.plan.prescription(slotKey)
     }
 
+    /// The weights of each of the day's lifts done at a percent of a max, by
+    /// slot, over the weeks that max holds for.
+    public func percentWeeks(in plan: WorkoutPlan) -> [String: [ProgramSpec.PercentWeek]] {
+        guard let spec = findProgram(plan.programID)?.current?.plan,
+            let day = spec.days.first(where: { $0.dayKey == plan.dayKey }),
+            case let slots = day.prescriptions.filter({ $0.target.percent != nil }), !slots.isEmpty
+        else { return [:] }
+        let gym = Profile(context: context).gym
+        return Dictionary(
+            slots.map { slot in
+                (slot.slotKey, spec.percentWeeks(of: slot, in: plan.week, gym: gym))
+            }, uniquingKeysWith: { first, _ in first })
+    }
+
     /// Saves edits to the day as the next version, from the workout's week to
     /// the end. Returns the change-log line that undoes it, or nil when the
     /// edits don't apply or change nothing.

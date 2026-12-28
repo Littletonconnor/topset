@@ -169,7 +169,7 @@ export async function storeReport(write: Write, report: ReportToStore): Promise<
     status: "saved",
     change_id: changeId,
     app_link: reportLink(id),
-    message: `Saved to Topset. ${opening(report.athleteName)} sees it on Home.`,
+    message: `Saved to Topset. ${opening(report.athleteName)} finds it in History.`,
     warnings: [],
     report: summary,
     figures: report.figures,

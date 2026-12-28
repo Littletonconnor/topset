@@ -1,12 +1,16 @@
 // Shared setup for Home's end-to-end tests: two seeded lifters, a served app, and a clock that moves a second
 // each time it is read, so "since you last asked" has an order.
 import { afterAll, beforeAll, beforeEach } from "vitest";
+import { InsightID } from "@topset/schema/ids.ts";
 import { insights, suppressions } from "../src/db/home.ts";
 import { devToken } from "../src/services/auth.ts";
+import { writer } from "../src/services/caller.ts";
 import type { Deps } from "../src/services/caller.ts";
+import { newId } from "../src/services/ids.ts";
+import { writeMeta } from "../src/services/rows.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { connectAi, write } from "./aiConnection.ts";
+import { connectAi } from "./aiConnection.ts";
 import { SEED_NOW, createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 import { mcpAs } from "./mcpClient.ts";
@@ -52,16 +56,24 @@ export function useHomeWorld(): void {
   });
 }
 
-export const trend = (extra: Record<string, unknown> = {}) => ({
-  template: "trend",
-  topic: { kind: "exercise", id: "back-squat" },
-  lifecycle: { kind: "persistent" },
-  headline: "Squat keeps climbing this block",
-  figures: [{ metric: "e1rm", exercise_id: "back-squat", period: "this_block" }],
-  action: { kind: "open_exercise", exercise_id: "back-squat" },
-  ...write("Squat trend for Home"),
-  ...extra,
-});
+/** A finding an AI posted before the tools for it went: old app builds still read and answer these. */
+export async function finding(database: TestDatabase, athlete = sam): Promise<InsightID> {
+  const connection = await connectAi(database.deps, athlete);
+  const id = newId("ins", InsightID);
+  await database.deps.db.insert(insights).values({
+    id,
+    ...writeMeta(connection, SEED_NOW),
+    connectionId: writer(connection),
+    author: "Claude",
+    template: "trend",
+    topic: { kind: "exercise", id: "back-squat" },
+    lifecycle: { kind: "persistent" },
+    headline: "Squat keeps climbing this block",
+    figures: [],
+    status: "active",
+  });
+  return id;
+}
 
 export async function as(athlete = sam, scopes?: Parameters<typeof connectAi>[2]) {
   return mcpAs(world().deps, await connectAi(world().deps, athlete, scopes));

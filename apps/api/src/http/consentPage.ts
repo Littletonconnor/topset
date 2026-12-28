@@ -19,7 +19,6 @@ const CHOICES = [
   ["program:propose", "Draft programs and changes", "Programs always wait for you to accept in the app."],
   ["log:write", "Log workouts you describe", "Each one shows who logged it, and you can undo it."],
   ["notes:write", "Save recaps and notes", "How your weeks and programs went, kept in Topset."],
-  ["home:write", "Post findings to Today", "Short findings on the Today tab. You can pin, dismiss or silence any."],
 ] as const;
 
 const STYLE = `main{max-width:440px;margin:0 auto;padding:48px 20px 24px}h1{font-size:28px}

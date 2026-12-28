@@ -30,21 +30,40 @@ struct FriendsHomeTests {
             FriendsTabRecord.self, from: Data(#"{"people": \#(people), "latest": [], "strength": []}"#.utf8))
     }
 
-    @Test("the card's challenge is one under way, never one sent, asked for or still to start")
-    func race() throws {
-        let home = FriendsHome(
+    private func cards(
+        invites: [ChallengeRecord] = [], running: [ChallengeRecord], automatic: AutomaticChallengesRecord = .off
+    ) throws -> [String] {
+        FriendsHome(
             key: 1, tab: try tab(),
-            challenges: ChallengesRecord(
-                invites: [
-                    challenge("sent", state: .invited, invitedMe: false),
-                    challenge("mine", state: .invited, invitedMe: true),
-                ],
-                running: [
-                    challenge("next", state: .running, invitedMe: false, days: ("2026-12-21", "2026-12-27")),
-                    challenge("run", state: .running, invitedMe: false),
-                ], past: [], trophies: []),
-            today: "2026-12-17")
-        #expect(home.race?.id == "run")
+            challenges: ChallengesRecord(invites: invites, running: running, past: [], trophies: []),
+            today: "2026-12-17", automatic: automatic
+        ).cards.map(\.id)
+    }
+
+    @Test("a card for every challenge: the soonest to end first, then ones to start, then ones sent, never one asked")
+    func order() throws {
+        let ids = try cards(
+            invites: [
+                challenge("mine", state: .invited, invitedMe: true),
+                challenge("sent", state: .invited, invitedMe: false),
+            ],
+            running: [
+                challenge("next", state: .running, invitedMe: false, days: ("2026-12-21", "2026-12-27")),
+                challenge("long", state: .running, invitedMe: false, days: ("2026-12-14", "2027-01-10")),
+                challenge("week", state: .running, invitedMe: false),
+                challenge("over", state: .running, invitedMe: false, days: ("2026-12-07", "2026-12-13")),
+            ])
+        #expect(ids == ["week", "long", "next", "sent"])
+    }
+
+    @Test("challenges that start themselves have a card too, among the ones under way")
+    func automatic() throws {
+        let sample = AutomaticSample.self
+        let automatic = AutomaticChallengesRecord(challenges: [
+            sample.challenge(.miles, [sample.stood("Maya", 1, 9000), sample.stood("Sam", 2, 3000)])
+        ])
+        let ids = try cards(running: [challenge("run", state: .running, invitedMe: false)], automatic: automatic)
+        #expect(ids.count == 2 && ids.first == "run")
     }
 
     private func result(_ kind: ChallengeResultRecord.Kind) -> ChallengeResultRecord {

@@ -12,10 +12,6 @@ public enum HomeRoute: Equatable, Sendable {
     case doAgain(workoutID: String, size: WorkoutSize = .init())
     /// An AI's draft, on its review screen.
     case review(proposalID: String)
-    /// An exercise's history and chart.
-    case exercise(id: String)
-    /// An exercise's history opened on one day ("2026-12-14"), that day's sets first.
-    case exerciseDay(id: String, day: String)
     /// Apple Health's permission sheet.
     case connectHealth
     /// Connect your AI's three screens.
@@ -30,18 +26,10 @@ public enum HomeRoute: Equatable, Sendable {
     case importHistory
     /// The gym suggested weights snap to.
     case gym
-    /// One of the AI's saved reports.
-    case report(id: String)
-    /// The History tab: every lift.
-    case history
-    /// History's calendar on this month, from the week, your month's challenge and the Days trained card.
+    /// History's calendar on this month, from the week.
     case calendar
     /// Track a run, a class or any other cardio.
     case trackRun
-    /// Body weight, measurements and photos, from the Bodyweight widget.
-    case body
-    /// The running program's goals.
-    case goals
     /// A lift that hurt, on its way back.
     case wayBack(exerciseID: String)
     /// The finished program again, from next Monday.
@@ -52,10 +40,6 @@ public enum HomeRoute: Equatable, Sendable {
     case maxDay
     /// The attempts, on the day.
     case startMaxDay
-    /// A finished month's or year's recap.
-    case recap(RecapPeriod)
-    /// A new lifter's first month: day 1 beside now.
-    case firstMonth
     /// Yes to a reminder before the usual start on workout days.
     case remindMe
     /// Sign in again, once the account's session has ended here.

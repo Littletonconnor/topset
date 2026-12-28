@@ -82,57 +82,6 @@ extension ExerciseMenu {
     }
 }
 
-/// Why this weight, from the lift's ⋯ menu: a titled part for each thing
-/// behind today's load, each with what it means and what to do.
-/// Explains only, so it has a close button and no Done.
-struct ExplainSheet: View {
-    let title: LocalizedStringKey
-    let lift: WorkoutExercise
-    let parts: [WhyThisWeight.Part]
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s4) {
-                    SceneCard(lift.exerciseID, title: Text(verbatim: lift.name), size: .strip)
-                    ForEach(parts, id: \.self) { part in
-                        explained(part)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, Space.s5)
-                .padding(.top, Space.s2)
-            }
-            .background(Palette.bg)
-            .navigationTitle(Text(title))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button(role: .close) { dismiss() }
-                }
-            }
-        }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-    }
-
-    /// The state as a headline, today's line under it, then what it means.
-    private func explained(_ part: WhyThisWeight.Part) -> some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            Text(verbatim: part.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            if let reason = part.reason {
-                Text(verbatim: reason).font(.topsetBody).foregroundStyle(Palette.ink)
-            }
-            if let detail = part.detail {
-                Text(verbatim: detail).font(.topsetBody).foregroundStyle(Palette.ink2)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// Add weight on a bodyweight lift logged in reps alone; Bodyweight only on
 /// one with weight added. Nothing on a lift that always logs a weight.
 struct LoadSwitch: View {

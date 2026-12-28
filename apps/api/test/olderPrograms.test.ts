@@ -3,7 +3,6 @@
 // reads or changes the plan must read them as the schema's defaults.
 import { GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
 import { GetSessionsOutput } from "@topset/schema/mcp/readTraining.ts";
-import { GetHomeContextOutput } from "@topset/schema/mcp/writeHome.ts";
 import { ProposeProgramChangeOutput } from "@topset/schema/mcp/writeProgram.ts";
 import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -64,7 +63,6 @@ describe("a program saved before its slots had each set's own weight", () => {
     const older = okOf(await mcp.call("get_program", { detail: "full" }), GetProgramOutput);
     expect(lines(older)).toEqual(lines(today));
     expect(older.days[0]?.slots[0]?.full).toMatchObject({ by_set: null, by_week: null });
-    okOf(await mcp.call("get_home_context", {}), GetHomeContextOutput);
     okOf(await mcp.call("get_sessions", {}), GetSessionsOutput);
   });
 

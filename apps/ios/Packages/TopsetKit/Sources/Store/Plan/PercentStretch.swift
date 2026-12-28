@@ -66,8 +66,20 @@ extension ProgramSpec {
 
     /// The highest percent a lift is written at in a week.
     private func writtenPct(of exerciseID: String, in week: Int) -> Double? {
-        days.flatMap(\.prescriptions).filter { $0.exerciseID == exerciseID }
-            .compactMap { $0.inWeek(week).target.percent?.pct }.max()
+        Written(exerciseID: exerciseID).pct(in: self, week: week)
+    }
+
+    /// A lift as the program writes it: on all its days, or in one slot alone.
+    private struct Written {
+        let exerciseID: String
+        var slotKey: String?
+
+        /// The highest percent it is written at in a week.
+        func pct(in plan: ProgramSpec, week: Int) -> Double? {
+            plan.days.flatMap(\.prescriptions)
+                .filter { $0.exerciseID == exerciseID && (slotKey == nil || $0.slotKey == slotKey) }
+                .compactMap { $0.inWeek(week).target.percent?.pct }.max()
+        }
     }
 
     /// The max a lift's percents are of; nil until one is set.
@@ -108,8 +120,18 @@ extension ProgramSpec {
     /// heaviest day, at `maxLb` or the plan's own max; empty with no max.
     public func percentWeeks(of exerciseID: String, in week: Int, maxLb: Double? = nil, gym: GymInput) -> [PercentWeek]
     {
-        guard let heaviest = writtenPct(of: exerciseID, in: 0),
-            let max = maxLb ?? self.maxLb(of: exerciseID), let exercise = Catalog.exercise(exerciseID),
+        percentWeeks(of: Written(exerciseID: exerciseID), in: week, maxLb: maxLb, gym: gym)
+    }
+
+    /// The same for one slot alone, whose day may be lighter than the lift's heaviest.
+    func percentWeeks(of slot: Prescription, in week: Int, gym: GymInput) -> [PercentWeek] {
+        percentWeeks(
+            of: Written(exerciseID: slot.exerciseID, slotKey: slot.slotKey), in: week, maxLb: nil, gym: gym)
+    }
+
+    private func percentWeeks(of lift: Written, in week: Int, maxLb: Double?, gym: GymInput) -> [PercentWeek] {
+        guard let heaviest = lift.pct(in: self, week: 0),
+            let max = maxLb ?? self.maxLb(of: lift.exerciseID), let exercise = Catalog.exercise(lift.exerciseID),
             let stretch = PercentStretch.all(in: self).first(where: { $0.weeks.contains(week) })
         else { return [] }
         let slot = PercentSlot(pct: heaviest, reps: nil, amrapLast: false)
@@ -117,7 +139,7 @@ extension ProgramSpec {
             let pct =
                 ramp && !writesPercents
                 ? slot.week(.init(week: week, weeks: weeks, deloads: deload?.weeks ?? [])).pct
-                : writtenPct(of: exerciseID, in: week) ?? heaviest
+                : lift.pct(in: self, week: week) ?? heaviest
             return PercentWeek(
                 week: week, pct: pct, loadLb: Self.load(pct: pct, maxLb: max, exercise: exercise, gym: gym),
                 isLighter: stretch.lighter.contains(week))

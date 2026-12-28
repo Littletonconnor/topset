@@ -34,6 +34,13 @@ struct RaisedBarShapeTests {
         }
     }
 
+    @Test("the plate behind the rack stays a gap under a card's words", arguments: [68, 104, 120])
+    func plate(height: CGFloat) {
+        let room = PictureRoom(CGSize(width: 312, height: 190), place: .underWords(height: height))
+        let shape = RaisedBarShape(highest: 3, count: 2, room: room)
+        #expect(shape.sun.minY >= room.top + RaisedBarShape.gap - 0.001)
+    }
+
     @Test("a hole for every half percent, and only a full screen has them numbered")
     func holes() {
         let card = RaisedBarShape(highest: 2, count: 2, room: rooms[1])

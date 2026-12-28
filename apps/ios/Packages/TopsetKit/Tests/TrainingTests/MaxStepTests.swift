@@ -68,6 +68,19 @@ struct MaxStepTests {
         #expect(MaxStep(maxLb: 315, size: Self.size, sessions: [session], heaviest: 3).to == 315)
     }
 
+    @Test("sets taken heavier than planned are a miss only when they were worth less than the plan")
+    func heavier() {
+        func reason(_ reps: Int) -> MaxStep.Reason {
+            var session = Self.session(week: 3, load: 265, reps: 3, did: [5])
+            session.sets.append(SetInput(type: .working, loadLb: 275, reps: reps, rpe: nil))
+            return MaxStep(maxLb: 315, size: Self.size, sessions: [session], heaviest: 3).reason
+        }
+        #expect(reason(3) == .made)
+        #expect(reason(2) == .made)
+        #expect(reason(1) == .missed(week: 3))
+        #expect(reason(0) == .missed(week: 3))
+    }
+
     @Test("without the heaviest week, it stays and nothing is called a miss")
     func notDone() {
         let step = MaxStep(maxLb: 315, size: Self.size, sessions: Array(Self.made.prefix(2)), heaviest: 3)

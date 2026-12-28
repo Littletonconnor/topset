@@ -30,7 +30,7 @@ public struct HealthPrimerScreen: View {
     public var body: some View {
         SetupScaffold(
             title: "Save workouts to Health",
-            subtitle: "They count in Fitness, and your sleep shows on Today.",
+            subtitle: "They count in Fitness, and your steps show on Cardio.",
             scene: "outdoor-run",
             primary: "Continue",
             footnote: "iOS asks next. You choose each item.",
@@ -47,9 +47,8 @@ public struct HealthPrimerScreen: View {
                     "Body", detail: "Body weight, waist and body fat, for pull-ups and your Body page",
                     systemImage: "scalemass")
                 PrimerRow(
-                    "Resting heart rate", detail: "Latest reading, in You › Health and wearables", systemImage: "heart")
-                PrimerRow("HRV", detail: "Against your usual, in Your progress", systemImage: "waveform.path.ecg")
-                PrimerRow("Sleep", detail: "Against your usual, on Today", systemImage: "bed.double")
+                    "Heart rate, HRV and sleep", detail: "Latest readings, in You › Health and wearables",
+                    systemImage: "heart")
                 PrimerRow("Steps", detail: "By day, month and year, on Cardio", systemImage: "shoeprints.fill")
             } header: {
                 SectionLabel("Topset reads")

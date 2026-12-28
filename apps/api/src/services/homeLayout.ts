@@ -1,6 +1,5 @@
 // The lifter's Home layout and goals. Only the lifter writes them, from the
-// phone's outbox; AIs read them through get_home_context and never move a
-// widget.
+// phone's outbox; AIs read the goals in get_athlete.
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { HomeLayout, HomeLayoutSpec } from "@topset/schema/home.ts";
 import type { LifterGoal, LifterGoalSpec } from "@topset/schema/lifterGoal.ts";

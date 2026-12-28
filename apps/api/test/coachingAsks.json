@@ -7,7 +7,7 @@
       "ask": "How's my training going?",
       "calls": [
         {
-          "tool": "get_home_context",
+          "tool": "get_athlete",
           "args": {}
         },
         {
@@ -2240,33 +2240,23 @@
     {
       "n": 41,
       "seed": "week3",
-      "ask": "Post something useful to my Home screen.",
+      "ask": "How close am I to my goals?",
       "calls": [
         {
-          "tool": "get_home_context",
+          "tool": "get_athlete",
           "args": {}
         },
         {
-          "tool": "publish_insight",
+          "tool": "get_exercise_progress",
           "args": {
-            "template": "observation",
-            "topic": {
-              "kind": "exercise",
-              "id": "back-squat"
-            },
-            "lifecycle": {
-              "kind": "temporary",
-              "ends_on": "2026-12-20"
-            },
-            "headline": "Your squat has moved up every week of this block",
-            "reason": "Your squat keeps moving up."
+            "exercise_id": "back-squat"
           }
         }
       ],
       "excellent": [
-        "Reads get_home_context first and offers what it says is due",
-        "Posts only what is new and actionable, or nothing",
-        "Every number in the headline is in the figures"
+        "Names each goal as get_athlete shows it, or asks what to aim for when there is none",
+        "Says how far each lift has to go from its e1RM display string",
+        "Ends with what happens next"
       ]
     },
     {
@@ -2275,7 +2265,7 @@
       "ask": "What should I focus on this week?",
       "calls": [
         {
-          "tool": "get_home_context",
+          "tool": "get_athlete",
           "args": {}
         },
         {

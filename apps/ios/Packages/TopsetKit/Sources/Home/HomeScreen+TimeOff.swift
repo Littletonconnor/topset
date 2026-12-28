@@ -53,8 +53,6 @@ extension HomeScreen {
     ) {
         write(ProgramBook(context: context))
         timeOff.answers += 1
-        // One toast at a time: a finding still held by the last one is cleared for good.
-        commitClearing()
         toast = .undo(done) {
             undo(ProgramBook(context: context))
             timeOff.answers += 1

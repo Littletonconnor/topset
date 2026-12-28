@@ -14,7 +14,9 @@ extension LiveWorkoutScreen {
     /// and after a sheet that reaches the program; never per set, so logging
     /// stays inside its budget.
     func loadPlan() {
-        plan = ProgramBook(context: context).plan(of: workout)
+        let book = ProgramBook(context: context)
+        plan = book.plan(of: workout)
+        percentWeeks = plan.map { book.percentWeeks(in: $0) } ?? [:]
         hasAI = Profile(context: context).hasConnection
     }
 

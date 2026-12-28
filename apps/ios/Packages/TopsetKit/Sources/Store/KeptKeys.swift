@@ -19,7 +19,7 @@ enum KeptKeys {
         "workout.taken", "editSets.kept", "keptPlans",
         "shortWorkouts.wholeByID", "shortWorkouts.running", "missedDays.until", "timeOff.wentOn",
         "home.wholeDay", "home.shortPick",
-        "recap.opened", "reminders.usualStart", "sleep.starts",
+        "reminders.usualStart", "sleep.starts",
         "health.runs.settled", "health.runs.lateHeart",
     ]
 

@@ -1,4 +1,4 @@
-// The ten prompts, as the lifter starts them from Claude's or ChatGPT's
+// The nine prompts, as the lifter starts them from Claude's or ChatGPT's
 // prompt menu. Each is one user message that names the tools to read, in
 // order, and the shape of the answer. A prompt is listed only when the
 // connection has the scopes its tools need, and its words adapt to the
@@ -15,7 +15,6 @@ import { formatRange, GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import { exerciseById, searchCatalog } from "../services/catalog.ts";
 import { adjustToday, changeExercise, changeProgram } from "./editPrompts.ts";
 import { bringInProgram } from "./bringInProgram.ts";
-import { homeCheck } from "./homeCheck.ts";
 import type { EditPromptArgs } from "./editPrompts.ts";
 
 const SUGGESTIONS = 10;
@@ -164,7 +163,6 @@ export function registerPrompts(server: McpServer, caller: Caller): void {
     );
   }
   registerEditPrompts(server, caller, listed);
-  register("home_check", () => homeCheck(caller));
 }
 
 type Listed = (name: string) => { shown: boolean; config: { title: string; description: string } };

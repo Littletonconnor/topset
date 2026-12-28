@@ -95,10 +95,8 @@ describe("tools/list", () => {
       "propose_program",
       "propose_program_change",
       "propose_session_adjustment",
-      "resolve_insight",
       "revert_change",
       "save_report",
-      "update_insight",
       "withdraw_proposal",
     ]);
   });

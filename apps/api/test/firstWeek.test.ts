@@ -3,7 +3,6 @@
 // and the lifter accepts, the first workout, and the next week's check-in.
 import { ProgramID } from "@topset/schema/ids.ts";
 import { GetAthleteOutput, GetProgramOutput } from "@topset/schema/mcp/readPlan.ts";
-import { GetHomeContextOutput } from "@topset/schema/mcp/writeHome.ts";
 import { ProposeProgramOutput } from "@topset/schema/mcp/writeProgram.ts";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
@@ -87,15 +86,13 @@ beforeAll(async () => {
 
 afterAll(async () => database.drop());
 
-/** Day one: the AI is told what setup skipped, and nothing is due before any training. */
+/** Day one: the AI is told what setup skipped. */
 async function dayOne() {
   const athlete = okOf(await ai().call("get_athlete"), GetAthleteOutput);
   expect(athlete.headline).toBe("New lifter, training for muscle, training days not set, 60 min.");
   expect(athlete.caveats).toEqual(
     expect.arrayContaining([expect.stringContaining("No name given"), expect.stringContaining("any_days")]),
   );
-  const home = okOf(await ai().call("get_home_context"), GetHomeContextOutput);
-  expect(home.due).toEqual([]);
 }
 
 /** Day one: the first program goes for review without calling them by the stand-in name. */
@@ -152,20 +149,12 @@ async function firstWorkout() {
   now = new Date("2026-12-16T15:00:00Z");
   const after = okOf(await ai().call("get_program"), GetProgramOutput);
   const dayB = after.days.find((day) => day.day_key === "day-b")?.slots[0];
-  expect(dayB?.next?.because).toMatch(/^Est\. max \d+\. Start at \d+\.$/);
-}
-
-/** The next week: the first week's check-in is due. */
-async function nextWeek() {
-  now = new Date("2026-12-22T15:00:00Z");
-  const home = okOf(await ai().call("get_home_context"), GetHomeContextOutput);
-  return home.due.map((item) => item.series);
+  return dayB?.next?.because;
 }
 
 // One test, in order: each day reads what the day before wrote.
 it("walks a new lifter's first week with an AI", async () => {
   await dayOne();
   await firstProgram();
-  await firstWorkout();
-  expect(await nextWeek()).toEqual(["weekly_check_in"]);
+  expect(await firstWorkout()).toMatch(/^Est\. max \d+\. Start at \d+\.$/);
 });

@@ -46,7 +46,6 @@ public struct FirstMonthScreen: View {
     }
 
     private func load() async {
-        RecapOffer.markOpened(FirstMonth.openedKey)
         let read = await FirstMonth.load(from: context.container)
         month = read
         guard let read else { return }

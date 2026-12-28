@@ -2,8 +2,8 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Friends on Today: whoever just joined from the lifter's link, once; then the closest challenge with both of you in its picture, or a row of faces while
-/// none is on, then the way into the leaderboard. A week with every planned workout done adds a row that opens the lifter's full bar.
+/// Friends on Today: the way into the leaderboard, on its gold card; whoever just joined from the lifter's link, once; then
+/// every challenge the lifter is in, a card each to swipe through, or a row of faces while none is on. A week with every planned workout done adds a row that opens the lifter's full bar.
 struct FriendsCard: View {
     let home: FriendsHome
     let sync: SyncService
@@ -18,19 +18,21 @@ struct FriendsCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            if let joined = home.joined(seen: seenJoined) {
+            if let leaders = home.leaders { LeaderboardStrip(leaders: leaders) }
+            let joined = home.joined(seen: seenJoined)
+            if let joined {
                 JoinedCard(joined: joined, sharesDays: home.sharesDays, colors: home.week.colors) {
                     starting = joined.start
                     hide(joined)
                 } onHide: {
                     hide(joined)
                 }
-            } else if let race = home.race {
-                RaceCard(race: race, today: home.today)
-            } else {
+            }
+            if !home.cards.isEmpty {
+                ChallengeShelf(cards: home.cards, today: home.today)
+            } else if joined == nil {
                 FriendFaces(week: home.week)
             }
-            if let leaders = home.leaders { LeaderboardStrip(leaders: leaders) }
             if let full = home.full, full.id != seenFull { fullRow(full) }
         }
         .fullScreenCover(item: $full) { FullBarScreen(full: $0) }

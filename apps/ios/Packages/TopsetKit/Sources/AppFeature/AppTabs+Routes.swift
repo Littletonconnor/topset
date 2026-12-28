@@ -16,8 +16,6 @@ extension AppTabs {
         case .startDay(let day, let size): workout = log.start(day, for: athlete, size: size)
         case .doAgain(let id, let size): workout = log.again(id, for: athlete, size: size)
         case .review(let id): sheet = .review(id)
-        case .exercise(let id): sheet = .exercise(id)
-        case .exerciseDay(let id, let day): sheet = .exerciseDay(id, day: day)
         case .connectHealth: connectHealth()
         case .connectAI: sheet = .connectAI
         case .practice: practice = PracticeStart(hasRace: false)
@@ -25,23 +23,17 @@ extension AppTabs {
         case .addFriends: sheet = .addFriends
         case .importHistory: sheet = .importHistory
         case .gym: sheet = .gym
-        case .report(let id): sheet = .report(id)
-        case .history: selection = .history
         case .calendar:
             selection = .history
             calendarAsked = true
         case .trackRun: open(ProgramsRoute.trackRun)
-        case .body: sheet = .body
         case .startAgain:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
         case .week(let review): sheet = .week(review)
         case .maxDay: sheet = .maxDay
         case .startMaxDay: workout = MaxDayRun.current().map { log.startMaxDay($0) }
-        case .goals: sheet = .goals
         case .wayBack(let id): sheet = .wayBack(id)
-        case .recap(let period): sheet = .recap(period)
-        case .firstMonth: sheet = .firstMonth
         case .remindMe: remindMe()
         case .signIn: sheet = .signIn
         case .newProgram(let start):

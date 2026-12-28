@@ -43,6 +43,30 @@ enum WhyThisWeight {
         var linear = false
         /// Reps left in a lifter's first year, RPE after.
         var effort = EffortScale.rpe
+        /// The weight on the next working set.
+        var todayLb: Double?
+        /// The weight the workout opened with.
+        var plannedLb: Double?
+        /// The heaviest of last time's working sets, and the reps they got.
+        var lastLb: Double?
+        var lastReps: [Int] = []
+        var plannedSets = 0
+        /// The next weight up this gym can load.
+        var nextLb: Double?
+        /// The weight the lift's own history gives, which a lighter day sits under.
+        var earnedLb: Double?
+        /// More weight is more work: not so for assisted lifts, holds and lifts done in reps alone.
+        var climbs = false
+        /// The weight goes up on reps, by Topset's rule: not a fixed weight, or one the lifter's AI sets.
+        var movesByReps = true
+        /// The weight is on top of the lifter's own.
+        var addsWeight = false
+        /// Each set has a weight and reps of its own.
+        var setBySet = false
+        /// A top set with lighter sets after it.
+        var topSetOnly = false
+        /// Set for a weight that is a percent of a max.
+        var percent: Percent?
     }
 
     /// Nil when there's nothing to say, and then the menu has no Why this weight.
@@ -50,17 +74,18 @@ enum WhyThisWeight {
         var parts: [Part] = []
         if let state = facts.learning, let part = learning(state, facts) { parts.append(part) }
         if let reason = facts.reason.map(facts.effort.reworded), let part = rule(reason, facts) { parts.append(part) }
-        if facts.onBlocks {
-            parts.append(
-                Part(
-                    title: String(localized: "Set up on blocks"),
-                    detail: String(
-                        localized:
-                            "Plates smaller than full size leave the bar low. Raise it on blocks or stacked plates so it starts at mid-shin."
-                    )))
-        }
+        if facts.onBlocks { parts.append(onBlocksPart) }
         return parts.isEmpty ? nil : parts
     }
+
+    static let targetTitle = String(localized: "Today's target")
+
+    static let onBlocksPart = Part(
+        title: String(localized: "Set up on blocks"),
+        detail: String(
+            localized:
+                "Plates smaller than full size leave the bar low. Raise it on blocks or stacked plates so it starts at mid-shin."
+        ))
 
     /// The rule behind the reason, when Topset knows which one set it.
     private static func rule(_ reason: String, _ facts: Facts) -> Part? {
@@ -81,7 +106,7 @@ enum WhyThisWeight {
                             "Strength holds for 4 weeks off, then fades about 1% a week. A lighter first day finds your level, and the load climbs back fast."
                     ))
             }
-            return Part(title: String(localized: "Today's target"), reason: reason)
+            return Part(title: targetTitle, reason: reason)
         }
         if facts.oneSetAtATime {
             return Part(

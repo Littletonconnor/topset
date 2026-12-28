@@ -13,7 +13,7 @@ public struct FrontBar: View {
     public init(plates: [WeightPlate], toGo: [WeightPlate] = []) {
         let on = WeightPlate.fitting(plates)
         settled = on.count
-        self.plates = on + GoalBar.fitting(toGo, beyond: on)
+        self.plates = on + Self.fitting(toGo, beyond: on)
     }
 
     public var body: some View {
@@ -40,6 +40,19 @@ public struct FrontBar: View {
             }
         }
         .accessibilityHidden(true)
+    }
+
+    /// The plates still to go on that the sleeve has room for.
+    static func fitting(_ toGo: [WeightPlate], beyond on: [WeightPlate]) -> [WeightPlate] {
+        var room = BarLayout.room - length(on)
+        return toGo.sorted { $0.weight > $1.weight }.prefix { plate in
+            room -= length([plate])
+            return room >= 0
+        }
+    }
+
+    private static func length(_ plates: [WeightPlate]) -> CGFloat {
+        plates.reduce(0) { $0 + WeightPlate.sizes[$1.size].thickness }
     }
 
     /// The width everything on it is measured for; a narrower one is drawn smaller.

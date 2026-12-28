@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Constraint } from "../athlete.ts";
 import { ProposalStatus, Scope } from "../audit.ts";
 import { ProgramID, ProposalID } from "../ids.ts";
+import { GoalLines } from "../lifterGoal.ts";
 import { DayKey, Goal, Instant, Lb, LocalDate, SlotKey, Weekday, WeightUnit } from "../primitives.ts";
 import { Prescription, Schedule } from "../program.ts";
 import { PhaseName, ProgramPhase } from "../programPhase.ts";
@@ -29,6 +30,7 @@ export const GetAthleteOutput = z.object({
       "The unit the lifter reads loads in. Write loads in your words and reasons in it; every `_lb` field stays pounds.",
     ),
   }),
+  goals: GoalLines,
   gym: z.object({
     name: z.string(),
     bar_lb: Lb,

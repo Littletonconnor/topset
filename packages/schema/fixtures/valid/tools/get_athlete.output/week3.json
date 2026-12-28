@@ -25,6 +25,15 @@
     "bodyweight_display": "185 lb (9 Dec)",
     "units": "lb"
   },
+  "goals": [
+    {
+      "id": "gol_01JQ0000000000000000000002",
+      "target": { "kind": "e1rm", "exercise_id": "back-squat", "load_lb": 315 },
+      "by": null,
+      "status": "active",
+      "display": "Back Squat 315"
+    }
+  ],
   "gym": {
     "name": "Commercial gym",
     "bar_lb": 45,
