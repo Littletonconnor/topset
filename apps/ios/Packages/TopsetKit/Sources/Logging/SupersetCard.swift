@@ -48,6 +48,7 @@ struct SupersetCard: View {
                         typing: actions.typing?.set.id == set.id ? actions.typing : nil,
                         takesRPE: actions.takesRPE(set),
                         plates: actions.plates(set),
+                        heavier: actions.heavier(set),
                         hold: actions.hold?.setID == set.id ? actions.hold : nil,
                         actions: actions.sets
                     )

@@ -37,6 +37,7 @@ extension WorkoutLog {
             progress: progress,
             kit: InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps))
         guard let because = next.because else { return nil }
+        let nextLb = max(next.loadLb, Self.provenPlan(before: set, in: sets, target: target) ?? 0)
         let change: LoadChange
         if let fewer = next.reps {
             let moving = coming.compactMap { each in each.reps.flatMap { $0 > fewer ? (set: each, reps: $0) : nil } }
@@ -44,13 +45,24 @@ extension WorkoutLog {
             change = LoadChange(because: because, loadLb: lifted, reps: fewer, previousReps: moving)
             for each in moving { each.set.reps = fewer }
         } else {
-            change = LoadChange(because: because, loadLb: next.loadLb, previous: coming.map { ($0, lifted) })
-            for each in coming { each.loadLb = next.loadLb }
+            change = LoadChange(because: because, loadLb: nextLb, previous: coming.map { ($0, lifted) })
+            for each in coming { each.loadLb = nextLb }
         }
         commit(workout)
         let note: StaticString = next.reps == nil ? "loads adjusted" : "reps adjusted"
         Diagnostics.note(note, area: "workout", ["sets": .int(coming.count)])
         return change
+    }
+
+    /// The planned load, when `set` went heavier than it after an earlier set got its reps there: easing
+    /// goes back to what the lifter showed today they can do, never under it. Nil otherwise.
+    private static func provenPlan(
+        before set: WorkoutSet, in sets: [WorkoutSet], target: (reps: Bounds, rpe: Bounds)
+    ) -> Double? {
+        guard let planned = set.plannedLoadLb, let lifted = set.loadLb, lifted > planned else { return nil }
+        let earlier = sets.prefix { $0.id != set.id }.filter { $0.type.isWork && $0.isLogged && !$0.loadInDoubt }
+        let isProven = earlier.contains { $0.loadLb == planned && Double($0.reps ?? 0) >= target.reps.min }
+        return isProven ? planned : nil
     }
 
     /// Puts the loads and reps `adjustLoads` moved back, on sets not yet logged and still there.

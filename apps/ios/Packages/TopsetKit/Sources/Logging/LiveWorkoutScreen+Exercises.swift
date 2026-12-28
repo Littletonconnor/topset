@@ -163,6 +163,7 @@ extension LiveWorkoutScreen {
             hold: hold,
             newBestBand: newBestBand,
             plates: { set in plates(for: set) },
+            heavier: { set in heavierRow(for: set) },
             gym: gym,
             best: { exercise in
                 exercise.liveBest(

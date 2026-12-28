@@ -46,6 +46,8 @@ struct LiveWorkoutScreen: View {
     @State var minutesLeft: [Int] = []
     /// A lighter day offered after a heavy first working set, shown in that lift's card until taken or passed.
     @State var lighterDay: LighterDay?
+    /// Heavier sets offered after one well past its reps, by lift; see `offerHeavier`.
+    @State var heavier: [WorkoutExercise.ID: HeavierSets] = [:]
     @State var sheet: Sheet?
     /// The rest bar swiped down to a pill; stays that way for the workout.
     @State var restTucked = false
