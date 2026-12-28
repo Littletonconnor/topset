@@ -63,6 +63,11 @@ struct RaceAim: Equatable {
         return unit == .pounds ? [10 * long, marathon, 50 * long] : [15 * long, marathon, 80 * long]
     }
 
+    /// How far apart the small plates along a trail are: 5 miles, or 5 km.
+    static func milestone(_ unit: WeightUnit = .current) -> Double {
+        5 * DistanceUnit.long.symbol(unit: unit).metres
+    }
+
     private static let marathon = 42_195.0
 
     // MARK: How it reads

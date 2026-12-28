@@ -48,6 +48,11 @@ struct RaisedBarShape: Equatable {
     /// How far down a gain is. A slip stays on the hole it started from.
     func height(_ gain: Double) -> CGFloat { start - step * CGFloat(max(0, gain)) }
 
+    /// How far a bar's ends hang back, in points, while it still has some way to go.
+    func whip(from gain: Double, to end: Double) -> CGFloat {
+        min(max(height(gain) - height(end), 0) * 0.16, 7 * unit)
+    }
+
     /// Across, for the pin of whoever is in this place, the lowest on the left.
     func pin(_ index: Int) -> CGFloat {
         guard count > 1 else { return middle }

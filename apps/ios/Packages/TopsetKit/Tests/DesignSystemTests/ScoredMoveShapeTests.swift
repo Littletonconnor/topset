@@ -39,4 +39,15 @@ struct ScoredMoveShapeTests {
             #expect((shape.lifter == nil) == (room.isCard || room.height < 330))
         }
     }
+
+    @Test("the marks under the cards make the board taller, still inside the picture")
+    func marks() throws {
+        for room in rooms {
+            let board = { ScoredMoveShape(room: room, scores: 2, isOnTrack: false, feet: 0.6, hasMarks: $0).board }
+            let marked = try #require(board(true))
+            let plain = try #require(board(false))
+            #expect(marked.frame.height / marked.unit > plain.frame.height / plain.unit)
+            #expect(marked.frame.maxY + marked.legs < room.foot)
+        }
+    }
 }

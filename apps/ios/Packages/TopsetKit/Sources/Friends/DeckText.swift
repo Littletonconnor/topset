@@ -29,7 +29,7 @@ enum DeckText {
             case 13: "K"
             default: "\(card.rank)"
             }
-        return playing(suit(card.suit), mark)
+        return playing(suit(card.suit), mark, reps: card.reps)
     }
 
     /// One of each suit, to show what the deck is.
@@ -37,7 +37,7 @@ enum DeckText {
         playing(.hearts, "9"), playing(.spades, "K"), playing(.diamonds, "4"), playing(.clubs, "A"),
     ]
 
-    private static func playing(_ suit: PlayingCard.Suit, _ mark: String) -> PlayingCard {
+    private static func playing(_ suit: PlayingCard.Suit, _ mark: String, reps: Int = 0) -> PlayingCard {
         let move =
             switch suit {
             case .hearts: "push-up"
@@ -45,7 +45,7 @@ enum DeckText {
             case .diamonds: "bodyweight-lunge"
             case .clubs: "sit-up"
             }
-        return PlayingCard(suit, mark, exerciseID: move)
+        return PlayingCard(suit, mark, exerciseID: move, reps: reps)
     }
 
     private static func suit(_ suit: PlayingCardRecord.Suit) -> PlayingCard.Suit {

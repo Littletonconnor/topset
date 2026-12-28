@@ -39,7 +39,7 @@ public struct TrailValley<Face: View>: View {
             let size = proxy.size
             let trail = TrailDepth(
                 size: size, horizon: size.height * 0.33, foot: TrailDepth.foot(height: size.height, covered: covered),
-                furthest: way.reached ?? walkers.first?.metres ?? 0, finish: way.finish)
+                furthest: way.reached ?? walkers.first?.metres ?? 0, finish: way.finish, most: way.most)
             let crowd = memo.crowd(walkers, on: trail) {
                 TrailCrowd(walkers, width: size.width) { metres in
                     let depth = trail.depth(metres)
@@ -48,12 +48,12 @@ public struct TrailValley<Face: View>: View {
             }
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    ValleyPainter(
-                        trail: trail, light: light, mine: walkers.first { $0.id == me }?.metres, words: words,
-                        way: way
-                    )
-                    .paint(in: context)
+                    ValleyPainter(trail: trail, light: light, words: words).land(in: context)
                 }
+                ValleyRoad(
+                    trail: trail, light: light, way: way, furthest: trail.furthest,
+                    mine: walkers.first { $0.id == me }?.metres ?? -1
+                )
                 .clipped()
                 if let mark = way.marks.first, let note = way.note {
                     let spot = trail.point(trail.depth(mark))

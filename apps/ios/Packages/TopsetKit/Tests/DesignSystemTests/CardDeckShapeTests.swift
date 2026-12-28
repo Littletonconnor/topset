@@ -32,4 +32,12 @@ struct CardDeckShapeTests {
         let shape = CardDeckShape(room: rooms[0], count: 4)
         #expect(shape.turn(0) == -shape.turn(3) && shape.turn(0) < 0)
     }
+
+    @Test("a pack thins with its last cards, and an empty one shows no edges")
+    func pack() {
+        let shape = CardDeckShape(room: rooms[0], count: 1)
+        #expect(shape.pack(40) == CardDeckShape.mostEdges)
+        #expect(shape.pack(3) == 3)
+        #expect(shape.pack(-1) == 0)
+    }
 }

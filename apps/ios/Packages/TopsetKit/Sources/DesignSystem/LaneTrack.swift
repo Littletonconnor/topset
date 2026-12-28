@@ -52,9 +52,7 @@ public struct LaneTrack<Face: View>: View {
                 }
                 ForEach(lanes, id: \.element.id) { lane, runner in
                     let mine = runner.id == me
-                    LaneFill(
-                        shape: shape, lane: lane, color: mine ? Palette.accent : .white.opacity(0.3),
-                        minutes: runner.minutes)
+                    LaneFill(shape: shape, lane: lane, mine: mine, minutes: runner.minutes)
                 }
                 Canvas { context, size in
                     LanePainter(shape: shape, light: light).lines(in: context)
@@ -79,13 +77,13 @@ public struct LaneTrack<Face: View>: View {
     private func labels(on shape: LaneShape) -> some View {
         if !shape.room.isCard {
             ForEach(shape.marks.dropFirst(), id: \.self) { minutes in
-                let end = shape.point(CGFloat(shape.lanes), minutes)
+                let end = shape.label(minutes, clearOf: runners.last?.minutes ?? 0)
                 Text(verbatim: Self.label(Int(minutes)))
                     .font(.topsetFootnote.weight(.semibold))
                     .inFixedShape()
                     .onGround(light)
                     .frame(width: 70, alignment: .leading)
-                    .position(x: min(end.x + 9, shape.room.size.width - 44) + 35, y: end.y)
+                    .position(x: min(end.x, shape.room.size.width - 56) + 35, y: end.y)
             }
         }
     }
@@ -96,62 +94,6 @@ public struct LaneTrack<Face: View>: View {
             ? Duration.seconds(minutes * 60).formatted(.units(allowed: [.minutes], width: .abbreviated))
             : Duration.seconds(minutes * 60).formatted(
                 .units(allowed: [.hours, .minutes], width: .narrow, maximumUnitCount: 2))
-    }
-}
-
-/// One lane, from the start to where its runner is.
-private struct LaneFill: View, Animatable {
-    let shape: LaneShape
-    let lane: Int
-    let color: Color
-    var minutes: Double
-
-    var animatableData: Double {
-        get { minutes }
-        set { minutes = newValue }
-    }
-
-    var body: some View {
-        LanePainter.band(shape, lanes: CGFloat(lane) + 0.06...CGFloat(lane) + 0.94, minutes: 0...max(0, minutes))
-            .fill(color)
-    }
-}
-
-/// Draws the track and its white lines.
-private struct LanePainter {
-    let shape: LaneShape
-    let light: TrailLight
-
-    static func band(_ shape: LaneShape, lanes: ClosedRange<CGFloat>, minutes: ClosedRange<Double>) -> Path {
-        LandPainter.shape([
-            shape.point(lanes.lowerBound, minutes.lowerBound), shape.point(lanes.upperBound, minutes.lowerBound),
-            shape.point(lanes.upperBound, minutes.upperBound), shape.point(lanes.lowerBound, minutes.upperBound),
-        ])
-    }
-
-    func ground(in context: GraphicsContext) {
-        let (lanes, whole) = (CGFloat(shape.lanes), shape.edge...shape.end)
-        context.fill(Self.band(shape, lanes: -0.05...lanes + 0.05, minutes: whole), with: .color(.white))
-        context.fill(
-            Self.band(shape, lanes: 0...lanes, minutes: whole),
-            with: LandPainter.down(light.clay, from: shape.point(0, shape.end).y, to: shape.room.size.height))
-    }
-
-    func lines(in context: GraphicsContext) {
-        let lanes = CGFloat(shape.lanes)
-        for lane in 1..<max(shape.lanes, 1) {
-            let (middle, half) = (CGFloat(lane), 0.012 * lanes)
-            context.fill(
-                Self.band(shape, lanes: middle - half...middle + half, minutes: shape.edge...shape.end),
-                with: .color(.white))
-        }
-        for minutes in shape.marks {
-            let (from, to) = (shape.point(0, minutes), shape.point(lanes, minutes))
-            let tall = (minutes == 0 ? 5 : 2.2) * shape.scale(minutes) + 0.6
-            context.fill(
-                Path(CGRect(x: from.x, y: from.y - tall / 2, width: to.x - from.x, height: tall)),
-                with: .color(.white.opacity(minutes == 0 ? 1 : 0.75)))
-        }
     }
 }
 

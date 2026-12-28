@@ -60,6 +60,15 @@ struct LaneShape: Equatable {
     /// Where it fades into the distance.
     var end: Double { span * 1.15 }
 
+    /// Where a line's label starts: beside the track, or beside the pin on the last lane where that covers it.
+    func label(_ minutes: Double, clearOf last: Double) -> CGPoint {
+        let end = point(CGFloat(lanes), minutes)
+        let (tip, face) = (point(CGFloat(lanes) - 0.5, last), face(last))
+        let covers = tip.y - face * 1.5...tip.y
+        let beside = tip.x + PinOutline.radius(face: face) + 5
+        return CGPoint(x: covers.contains(end.y) ? max(end.x + 9, beside) : end.x + 9, y: end.y)
+    }
+
     /// The lines across it: every half hour, or further apart when there would be a crowd of them.
     var marks: [Double] {
         let every = [30.0, 60, 120, 300, 600].first { span / $0 <= 6 } ?? 1200

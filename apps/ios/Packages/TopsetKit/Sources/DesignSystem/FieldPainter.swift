@@ -10,6 +10,8 @@ struct FieldPainter {
     let horizon: CGFloat
     /// The plate in the sky.
     let sun: CGRect
+    /// Drawn on the plate, behind the mountains.
+    var onPlate: ((GraphicsContext) -> Void)?
 
     /// Across, and how tall as a part of `reach`; the middle stays open for the plate.
     private static let far: [(x: CGFloat, height: CGFloat)] = [
@@ -22,6 +24,7 @@ struct FieldPainter {
     func paint(in context: GraphicsContext) {
         let painter = LandPainter(size: size, light: light, sun: sun)
         painter.sky(depth: horizon * 1.1, in: context)
+        onPlate?(context)
         for peak in Self.far { mountain(peak, wide: 0.5, inks: light.far, in: context) }
         painter.haze(foot: horizon + 4, height: reach * 0.3, opacity: 0.35, in: context)
         for peak in Self.near { mountain(peak, wide: 0.4, inks: light.near, in: context) }

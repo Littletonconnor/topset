@@ -11,6 +11,9 @@ public struct TugOfWar<Face: View>: View {
     private let light: TrailLight
     private let place: PicturePlace
     private let face: (String, CGFloat) -> Face
+    /// Everyone pulls.
+    @State private var appeared = false
+    @Environment(\.isSettled) private var isSettled
 
     /// - Parameters:
     ///   - left: who pulls to the left, by id, the nearest to the middle first.
@@ -30,6 +33,9 @@ public struct TugOfWar<Face: View>: View {
         self.face = face
     }
 
+    /// 0 while the rope hangs a little, 1 for a tight one.
+    private var taut: Double { appeared || isSettled ? 1 : 0 }
+
     public var body: some View {
         GeometryReader { proxy in
             let shape = TugShape(
@@ -40,10 +46,11 @@ public struct TugOfWar<Face: View>: View {
                     TugPainter(shape: shape, light: light).line(in: context)
                     LandPainter(size: size, light: light, sun: .zero).grain(in: context)
                 }
+                TugSkids(shape: shape, light: light, moved: shape.moved(pull))
                 ZStack(alignment: .topLeading) {
                     Canvas { context, _ in TugPainter(shape: shape, light: light).tails(in: context) }
                     people(in: shape)
-                    Canvas { context, _ in TugPainter(shape: shape, light: light).rope(in: context) }
+                    TugRope(shape: shape, light: light, taut: taut)
                     pins(in: shape)
                 }
                 .offset(x: shape.moved(pull))
@@ -51,6 +58,8 @@ public struct TugOfWar<Face: View>: View {
         }
         .clipped()
         .motion(.layout, value: pull)
+        .motion(.weight, value: taut)
+        .onAppear { appeared = true }
         .accessibilityHidden(true)
     }
 
@@ -78,79 +87,35 @@ public struct TugOfWar<Face: View>: View {
     }
 }
 
-/// Draws the rope, its red ribbon and the line on the ground.
-private struct TugPainter {
+/// The marks under everyone's feet, part of the way to where the rope has taken them.
+private struct TugSkids: View, Animatable {
     let shape: TugShape
     let light: TrailLight
+    var moved: CGFloat
 
-    private static let fibre = TrailLight.color(0xE9D3A6)
-    private static let twist = TrailLight.color(0x8A6A3A).opacity(0.55)
-
-    /// Chalked where the ribbon started.
-    func line(in context: GraphicsContext) {
-        let (middle, ground, unit) = (shape.middle, shape.ground, shape.unit)
-        context.fill(
-            LandPainter.shape([
-                CGPoint(x: middle - 3 * unit, y: ground - 9 * unit),
-                CGPoint(x: middle + 3 * unit, y: ground - 9 * unit),
-                CGPoint(x: middle + 5.5 * unit, y: ground + 13 * unit),
-                CGPoint(x: middle - 5.5 * unit, y: ground + 13 * unit),
-            ]), with: .color(.white.opacity(0.9)))
+    var animatableData: CGFloat {
+        get { moved }
+        set { moved = newValue }
     }
 
-    /// Behind the last on each side, so they go under the lifters.
-    func tails(in context: GraphicsContext) {
-        for side in PartnerSide.allCases { hemp(LandCurve.path(through: shape.tail(side)), in: context) }
+    var body: some View {
+        Canvas { context, _ in TugPainter(shape: shape, light: light).skids(moved: moved, in: context) }
+    }
+}
+
+/// The rope in everyone's hands as it tightens.
+private struct TugRope: View, Animatable {
+    let shape: TugShape
+    let light: TrailLight
+    var taut: Double
+
+    var animatableData: Double {
+        get { taut }
+        set { taut = newValue }
     }
 
-    func rope(in context: GraphicsContext) {
-        let from = shape.hands(.me, max(0, shape.left - 1))
-        let to = shape.hands(.friend, max(0, shape.right - 1))
-        hemp(
-            Path { path in
-                path.move(to: from)
-                path.addLine(to: to)
-            }, in: context)
-        for (side, count) in [(PartnerSide.me, shape.left), (.friend, shape.right)] {
-            for index in 0..<count { fist(at: shape.hands(side, index), in: context) }
-        }
-        ribbon(in: context)
-    }
-
-    private func hemp(_ path: Path, in context: GraphicsContext) {
-        let unit = shape.unit
-        var raised = context
-        raised.addFilter(.shadow(color: light.shadow.opacity(0.4), radius: 2, y: 2))
-        raised.stroke(path, with: .color(light.line), style: StrokeStyle(lineWidth: 6 * unit, lineJoin: .round))
-        context.stroke(path, with: .color(Self.fibre), style: StrokeStyle(lineWidth: 4.6 * unit, lineJoin: .round))
-        context.stroke(
-            path, with: .color(Self.twist), style: StrokeStyle(lineWidth: 4.6 * unit, dash: [2 * unit, 4.5 * unit]))
-    }
-
-    /// Hands closed over the rope.
-    private func fist(at hands: CGPoint, in context: GraphicsContext) {
-        let body = light.lifter.body
-        context.fill(
-            Path(ellipseIn: CGRect(center: hands, radius: 6 * shape.unit)), with: .color(light.line))
-        context.fill(
-            Path(ellipseIn: CGRect(center: hands, radius: 4.9 * shape.unit)),
-            with: .color(Color(red: body.x, green: body.y, blue: body.z)))
-    }
-
-    private func ribbon(in context: GraphicsContext) {
-        let (unit, middle, height) = (shape.unit, shape.middle, shape.rope)
-        let red = PlateColor.red.fill
-        context.fill(
-            Path(
-                roundedRect: CGRect(x: middle - 4 * unit, y: height - 4.5 * unit, width: 8 * unit, height: 9 * unit),
-                cornerRadius: 2 * unit), with: .color(red))
-        let ends: [(CGFloat, CGFloat)] = [(-3.4, 3), (3.4, 3), (7, 31), (1, 26), (-5, 32)]
-        context.fill(
-            LandPainter.shape(ends.map { CGPoint(x: middle + $0.0 * unit, y: height + $0.1 * unit) }),
-            with: .linearGradient(
-                Gradient(colors: [red, red.mix(with: light.shadow, by: 0.2), red]),
-                startPoint: CGPoint(x: middle - 6 * unit, y: height), endPoint: CGPoint(x: middle + 7 * unit, y: height)
-            ))
+    var body: some View {
+        Canvas { context, _ in TugPainter(shape: shape, light: light).rope(taut: taut, in: context) }
     }
 }
 

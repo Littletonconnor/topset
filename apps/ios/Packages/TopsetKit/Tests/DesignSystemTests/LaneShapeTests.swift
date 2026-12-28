@@ -40,4 +40,14 @@ struct LaneShapeTests {
         #expect(LaneShape(most: 95, lanes: 2, room: rooms[1]).marks == [0, 30, 60, 90])
         #expect(LaneShape(most: 2000, lanes: 2, room: rooms[1]).marks.count <= 7)
     }
+
+    @Test("a line's label moves over when the last lane's pin would cover it")
+    func labels() {
+        // Lanes narrower than a pin.
+        let shape = LaneShape(most: 95, lanes: 5, room: rooms[3])
+        let clear = shape.label(60, clearOf: 0)
+        #expect(clear.x == shape.point(5, 60).x + 9)
+        #expect(shape.label(30, clearOf: 20).x > shape.label(30, clearOf: 95).x - 0.001)
+        #expect(shape.label(60, clearOf: 55).x > clear.x)
+    }
 }

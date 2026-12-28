@@ -53,12 +53,11 @@ public struct RaisedBars<Face: View>: View {
                     LandPainter(size: size, light: light, sun: .zero).grain(in: context)
                 }
                 labels(on: shape)
+                if let mine = bars.first(where: { $0.id == me }) {
+                    PassedHoles(shape: shape, light: light, gain: mine.gain)
+                }
                 ForEach(bars) { bar in
-                    Canvas { context, size in
-                        RaisedBarPainter(shape: shape, light: light).bar(bar.color, in: size, context)
-                    }
-                    .frame(width: shape.reach * 2, height: 70 * shape.unit)
-                    .position(x: shape.middle, y: shape.height(bar.gain))
+                    ClimbingBar(shape: shape, light: light, color: bar.color, end: bar.gain, gain: bar.gain)
                 }
                 ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                     let tip = CGPoint(x: shape.pin(index), y: shape.height(bar.gain) - 2.5 * shape.unit)
@@ -86,90 +85,43 @@ public struct RaisedBars<Face: View>: View {
     }
 }
 
-/// Draws the rack and one bar on it.
-private struct RaisedBarPainter {
+/// The holes the lifter's own bar has passed, lit as it goes up.
+private struct PassedHoles: View, Animatable {
     let shape: RaisedBarShape
     let light: TrailLight
+    var gain: Double
 
-    func rack(in context: GraphicsContext) {
-        let (size, unit, floor) = (shape.room.size, shape.unit, shape.floor)
-        let ink = RackInks(light)
-        // The gym's floor, over the front of the land.
-        let mat: [Color] =
-            light == .day
-            ? [TrailLight.color(0xC9D3D6), TrailLight.color(0x8FA0A6)]
-            : [light.line.mix(with: light.rim, by: 0.26), light.line.mix(with: .black, by: 0.25)]
-        context.fill(
-            Path(CGRect(x: 0, y: floor, width: size.width, height: size.height - floor)),
-            with: LandPainter.down(mat, from: floor, to: size.height))
-        context.fill(
-            Path(CGRect(x: 0, y: floor - 2 * unit, width: size.width, height: 3 * unit)), with: .color(light.line))
-        for x in [shape.middle - shape.half, shape.middle + shape.half] { upright(at: x, ink, in: context) }
-        box(
-            CGRect(
-                x: shape.middle - shape.half - 7 * unit, y: shape.crown - 2 * unit, width: (shape.half + 7 * unit) * 2,
-                height: 11 * unit), 4 * unit, ink.post, in: context)
+    var animatableData: Double {
+        get { gain }
+        set { gain = newValue }
     }
 
-    private func upright(at x: CGFloat, _ ink: RackInks, in context: GraphicsContext) {
-        let unit = shape.unit
-        let post = CGRect(
-            x: x - 7 * unit, y: shape.crown, width: 14 * unit, height: shape.floor - shape.crown + 4 * unit)
-        context.fill(
-            Path(roundedRect: post, cornerRadius: 3 * unit),
-            with: .linearGradient(
-                Gradient(colors: [
-                    ink.post.mix(with: .white, by: 0.22), ink.post, ink.post.mix(with: .black, by: 0.3),
-                ]), startPoint: CGPoint(x: post.minX, y: 0), endPoint: CGPoint(x: post.maxX, y: 0)))
-        for hole in shape.holes {
-            context.fill(
-                Path(ellipseIn: CGRect(center: CGPoint(x: x, y: hole.height), radius: 2.4 * unit)),
-                with: .color(.white.opacity(hole.isWhole ? 0.95 : 0.45)))
+    var body: some View {
+        Canvas { context, _ in RaisedBarPainter(shape: shape, light: light).passed(to: gain, in: context) }
+    }
+}
+
+/// One bar on its way to its hole. Its ends hang back while it climbs, and level out as it lands.
+private struct ClimbingBar: View, Animatable {
+    let shape: RaisedBarShape
+    let light: TrailLight
+    let color: PlateColor
+    /// Where it is going, in percent.
+    let end: Double
+    var gain: Double
+
+    var animatableData: Double {
+        get { gain }
+        set { gain = newValue }
+    }
+
+    var body: some View {
+        Canvas { context, size in
+            RaisedBarPainter(shape: shape, light: light)
+                .bar(color, whip: shape.whip(from: gain, to: end), in: size, context)
         }
-        box(
-            CGRect(x: x - 22 * unit, y: shape.floor + unit, width: 44 * unit, height: 7 * unit), 3 * unit, ink.post,
-            in: context)
-    }
-
-    /// A bar across the middle of `size`, on its two hooks.
-    func bar(_ color: PlateColor, in size: CGSize, _ context: GraphicsContext) {
-        let (unit, middle) = (shape.unit, CGPoint(x: size.width / 2, y: size.height / 2))
-        for side in [CGFloat(-1), 1] {
-            box(
-                CGRect(
-                    x: middle.x + side * shape.half - 9 * unit, y: middle.y + unit, width: 18 * unit, height: 6 * unit),
-                2 * unit, PlateColor.yellow.fill, in: context)
-        }
-        let rod = CGRect(x: 0, y: middle.y - 2.6 * unit, width: size.width, height: 5.2 * unit)
-        context.fill(
-            Path(roundedRect: rod, cornerRadius: 2 * unit),
-            with: LandPainter.down([light.steel.bright, light.steel.dark], from: rod.minY, to: rod.maxY))
-        // From the end in: how far, half its height, and how thick.
-        let plates: [(from: CGFloat, half: CGFloat, thick: CGFloat)] = [(11.5, 21, 8), (22, 31, 11), (34, 31, 11)]
-        for side in [CGFloat(-1), 1] {
-            for plate in plates {
-                let x = middle.x + side * (shape.reach - plate.from * unit)
-                disc(
-                    CGRect(
-                        x: x - plate.thick * unit / 2, y: middle.y - plate.half * unit, width: plate.thick * unit,
-                        height: plate.half * 2 * unit), color.fill, in: context)
-            }
-        }
-    }
-
-    /// A plate from the side, lit from above.
-    private func disc(_ rect: CGRect, _ color: Color, in context: GraphicsContext) {
-        let shape = Path(roundedRect: rect, cornerRadius: 3.4 * self.shape.unit)
-        context.fill(
-            shape,
-            with: LandPainter.down(
-                [color.mix(with: .white, by: 0.4), color, color.mix(with: .black, by: 0.35)], from: rect.minY,
-                to: rect.maxY))
-        context.stroke(shape, with: .color(light.line.opacity(0.55)), lineWidth: 0.9 * self.shape.unit)
-    }
-
-    private func box(_ rect: CGRect, _ radius: CGFloat, _ color: Color, in context: GraphicsContext) {
-        context.fill(Path(roundedRect: rect, cornerRadius: radius), with: .color(color))
+        .frame(width: shape.reach * 2 + 4, height: 90 * shape.unit)
+        .position(x: shape.middle, y: shape.height(gain))
     }
 }
 

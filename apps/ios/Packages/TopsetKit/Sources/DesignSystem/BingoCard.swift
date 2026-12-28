@@ -38,13 +38,11 @@ public struct BingoCard: View {
         let ink = line.contains(index) ? PlateColor.yellow.fill : PlateColor.blue.fill
         context.fill(
             Path(roundedRect: square, cornerRadius: shape.square * 0.2),
-            with: .color(isTicked ? ink : TrailLight.color(0xE4EBEE)))
+            with: .color(isTicked ? ink.mix(with: .white, by: 0.72) : TrailLight.color(0xE4EBEE)))
         guard isTicked else { return }
-        // A plate from the front: its lip, its face and its bore.
-        for (share, color) in [(0.33, Color.white), (0.25, ink), (0.21, .white), (0.07, ink)] {
-            context.fill(
-                Path(ellipseIn: CGRect(center: square.center, radius: shape.square * share)), with: .color(color))
-        }
+        let color: PlateColor = line.contains(index) ? .yellow : .blue
+        BumperFace(color: color.fill, light: light)
+            .paint(at: square.center, radius: shape.square * 0.36, in: context)
     }
 }
 

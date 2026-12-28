@@ -18,12 +18,14 @@ struct ScoredMoveShape: Equatable {
     /// Under this, a board and a lifter don't both fit.
     private static let roomForBoth: CGFloat = 330
 
-    /// - Parameter feet: how far down the drawing the lifter's feet are, 0 to 1.
-    init(room: PictureRoom, scores: Int, isOnTrack: Bool, feet: CGFloat) {
+    /// - Parameters:
+    ///   - feet: how far down the drawing the lifter's feet are, 0 to 1.
+    ///   - hasMarks: a row of marks under the cards fills on the way to a number.
+    init(room: PictureRoom, scores: Int, isOnTrack: Bool, feet: CGFloat, hasMarks: Bool = false) {
         let size = room.size
         // As low as `LiftSceneLayout` lets anyone stand.
         let ground = min(room.foot - room.height * (room.isCard ? 0.07 : 0.14), size.height * 0.93)
-        let board = scores > 0 ? ScoreboardShape(room: room, count: scores) : nil
+        let board = scores > 0 ? ScoreboardShape(room: room, count: scores, hasMarks: hasMarks) : nil
         let hasLifter = board == nil || (!room.isCard && room.height > Self.roomForBoth)
         // From the feet up to the board, or most of the way to the words.
         let above = board.map { $0.frame.maxY + 10 } ?? room.down(room.isCard ? 0.02 : 0.16)
@@ -52,6 +54,7 @@ struct ScoredMoveShape: Equatable {
 /// A flip board with a card for each person.
 struct ScoreboardShape: Equatable {
     let count: Int
+    let hasMarks: Bool
     /// One of the picture's own points: a card is 92 of them tall.
     let unit: CGFloat
     let frame: CGRect
@@ -60,21 +63,25 @@ struct ScoreboardShape: Equatable {
     var legs: CGFloat
 
     private static let card = CGSize(width: 104, height: 92)
-    private static let (gap, edge): (CGFloat, CGFloat) = (14, 10)
+    private static let (gap, edge): (CGFloat, CGFloat) = (14, 11)
+    /// The marks along the foot, and the space over them.
+    private static let marks: CGFloat = 13
 
-    init(room: PictureRoom, count: Int) {
+    init(room: PictureRoom, count: Int, hasMarks: Bool = false) {
         self.count = count
+        self.hasMarks = hasMarks
         let across = CGFloat(count) * Self.card.width + CGFloat(count - 1) * Self.gap + Self.edge * 2
         let face = min(46, room.height * (room.isCard ? 0.21 : 0.1))
         let pin = PinOutline.height(face: face)
+        let tall = Self.card.height + Self.edge * 2 + (hasMarks ? Self.marks : 0)
         // The board, the rings over it and the pins, with a little land under it on a card.
         let left = room.isCard ? room.height * 0.88 - pin : room.height * 0.27
-        unit = min(1.05, left / (Self.card.height + Self.edge * 2 + 14), (room.size.width - 32) / across)
+        unit = min(1.05, left / (tall + 14), (room.size.width - 32) / across)
         faceSize = face
         let top = room.top + pin + 17 * unit + (room.isCard ? 2 : 8)
         frame = CGRect(
             x: (room.size.width - across * unit) / 2, y: top - Self.edge * unit, width: across * unit,
-            height: (Self.card.height + Self.edge * 2) * unit)
+            height: tall * unit)
         legs = 34 * unit
     }
 

@@ -49,7 +49,8 @@ struct RacePicture: View {
         let walkers = now.map { TrailWalker(id: $0.id, metres: $0.along) }
         switch place {
         case .card, .underWords:
-            TrailStrip(walkers: walkers, me: me, light: light, faceSize: faceSize, place: place) {
+            let way = TrailWay(every: RaceAim.milestone(), most: furthest)
+            TrailStrip(walkers: walkers, me: me, light: light, faceSize: faceSize, place: place, way: way) {
                 face($0.id, faceSize)
             }
         case .screen(let covered, let words):
@@ -64,8 +65,11 @@ struct RacePicture: View {
         let ahead = sides.filter { RaceText.headStart($0) != nil }
         return TrailWay(
             marks: ahead.map(\.headStart), note: ahead.count == 1 ? ahead.first.map(RaceText.startedHere) : nil,
-            mineFrom: sides.first(where: \.me)?.headStart ?? 0)
+            mineFrom: sides.first(where: \.me)?.headStart ?? 0, every: RaceAim.milestone(), most: furthest)
     }
+
+    /// Where whoever is ahead ends up, once everyone has set off.
+    private var furthest: Double? { sides.map(\.along).max() }
 
     private var me: String? { sides.first(where: \.me)?.id }
 

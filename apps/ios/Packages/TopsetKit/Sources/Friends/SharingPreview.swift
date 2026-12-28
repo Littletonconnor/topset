@@ -37,6 +37,7 @@ struct SharingPreview: View {
                     plates: (0..<days).map { _ in LoadedBar.Plate(color: .blue, name: FriendsText.firstName(name)) },
                     planned: planned
                 )
+                .clipShape(.rect(cornerRadius: Radius.md))
                 .motionTransition(.fade)
             }
             if sharing.strength {

@@ -28,7 +28,7 @@ struct DeckRunTests {
     func cards() {
         let king = PlayingCardRecord(suit: .hearts, rank: 13, reps: 10)
         #expect(DeckText.order(king) == "10 push-ups" && DeckText.count(8, of: 26) == "Card 9 of 26")
-        #expect(DeckText.card(king) == PlayingCard(.hearts, "K", exerciseID: "push-up"))
+        #expect(DeckText.card(king) == PlayingCard(.hearts, "K", exerciseID: "push-up", reps: 10))
         #expect(DeckText.card(PlayingCardRecord(suit: .clubs, rank: 1, reps: 11)).suit == .clubs)
         for card in DeckText.fan { #expect(DrawingFeet.height(of: ExerciseIconMap.drawing(for: card.exerciseID)) > 0) }
     }

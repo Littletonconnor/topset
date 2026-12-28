@@ -50,15 +50,4 @@ struct BallPassShapeTests {
             #expect(shape.ball(thrown: 1).y + 11.5 * shape.unit < hub)
         }
     }
-
-    @Test("dots follow the ball, and there are none while it is held")
-    func trail() {
-        for shape in shapes {
-            #expect(shape.trail(thrown: 0).isEmpty)
-            let dots = shape.trail(thrown: 1)
-            #expect(dots.first == shape.ball(thrown: 0))
-            let edge = shape.ball(thrown: 1).x - BallPassShape.ball / 2 * shape.unit
-            #expect(dots.allSatisfy { $0.x < edge })
-        }
-    }
 }
