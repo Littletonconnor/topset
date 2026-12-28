@@ -46,7 +46,7 @@ extension LiveMonthTests {
         }
         phone.log("starts \(start.label)")
         phone.press(phone.uncovered(start))
-        Launch.settle(1)
+        phone.waitForWorkout()
         phone.keep("workout")
         if opening {
             phone.scrollDown()

@@ -50,7 +50,7 @@ struct WorkoutExport {
         do {
             try await builder.beginCollection(at: span.start)
             try await builder.addMetadata([HKMetadataKeyExternalUUID: tag.id, HKMetadataKeyWorkoutBrandName: tag.name])
-            if let distance, store.authorizationStatus(for: distance.type) == .sharingAuthorized {
+            if let distance, await store.maySave(distance.type) {
                 let quantity = HKQuantity(unit: .meter(), doubleValue: distance.metres)
                 try await builder.addSamples([
                     HKQuantitySample(type: distance.type, quantity: quantity, start: span.start, end: span.end)
@@ -76,7 +76,8 @@ struct WorkoutExport {
             predicates: [.workout(mine)], sortDescriptors: [SortDescriptor(\.startDate)], limit: 1)
         do {
             guard let workout = try await query.result(for: store).first else { return }
-            for (type, _) in workout.allStatistics where store.authorizationStatus(for: type) == .sharingAuthorized {
+            for type in workout.allStatistics.keys {
+                guard await store.maySave(type) else { continue }
                 _ = try await store.deleteObjects(of: type, predicate: HKQuery.predicateForObjects(from: workout))
             }
             try await store.delete(workout)

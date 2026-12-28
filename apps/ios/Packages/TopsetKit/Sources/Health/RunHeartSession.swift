@@ -20,20 +20,22 @@ final class RunHeartSession {
 
     /// Starts a session. After a crash iOS may still hold the last one, so a
     /// reopened run asks for that first and starts its own when there is none.
+    /// Returns at once: a slow answer from Health never holds up the run's screen.
     func start(
         _ configuration: HKWorkoutConfiguration, at start: Date, reopening: Bool,
         onBeat: @escaping @MainActor (Double, Date) -> Void
     ) {
-        guard HKHealthStore.isHealthDataAvailable(),
-            store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
-        else { return }
         relay = HeartRelay { bpm, date in Task { @MainActor in onBeat(bpm, date) } }
         self.configuration = configuration
         generation += 1
-        guard reopening else {
-            begin(configuration, at: start)
-            return
+        let mine = generation
+        Task {
+            guard await store.maySave(HKObjectType.workoutType()), generation == mine else { return }
+            if reopening { recover(at: start) } else { begin(configuration, at: start) }
         }
+    }
+
+    private func recover(at start: Date) {
         let mine = generation
         store.recoverActiveWorkoutSession { @Sendable [weak self] recovered, error in
             if let error {

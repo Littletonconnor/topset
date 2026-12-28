@@ -114,6 +114,13 @@ extension MonthPhone {
         }
     }
 
+    /// Waits for a workout just started to open, and logs how long it took: a screen held up by iOS shows here first.
+    func waitForWorkout() {
+        let start = Date()
+        while look().button("Minimize") == nil, Date().timeIntervalSince(start) < 60 { Launch.settle(1) }
+        log("workout open after \(Int(Date().timeIntervalSince(start))) s")
+    }
+
     /// iOS asks about notifications at the first rest of all.
     private func answerFirstRest(_ logged: Int) {
         if day == 1, logged < 3 { answerSystem() }
