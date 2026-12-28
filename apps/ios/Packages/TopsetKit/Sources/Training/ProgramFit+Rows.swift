@@ -75,10 +75,15 @@ extension ProgramFit {
 
     static func kitRow(_ input: Input) -> Row? {
         guard let gym = input.gym else { return nil }
-        let short = input.days.flatMap { $0.exercises.filter { !$0.missingEquipment.isEmpty } }
+        let short = input.days.flatMap { $0.exercises.filter { !$0.isInGym } }
         guard let first = short.first else { return ok(.kit, "Equipment", "All in \(gym.name)") }
+        let others = short.count - 1
+        if short.contains(where: \.isRemoved) {
+            let more = others == 0 ? "" : " \(others) more \(others == 1 ? "isn't" : "aren't") either."
+            return fix(.kit, "Equipment", "\(first.name) isn't in \(gym.name).\(more)", fix: "Swap \(first.name)")
+        }
         let needs = first.missingEquipment.map { $0.replacingAll("_", with: " ") }.joined(separator: ", ")
-        let more = short.count > 1 ? " \(short.count - 1) more need what \(gym.name) lacks." : ""
+        let more = others > 0 ? " \(others) more need what \(gym.name) lacks." : ""
         return fix(.kit, "Equipment", "\(first.name) needs \(needs).\(more)", fix: "Swap \(first.name)")
     }
 

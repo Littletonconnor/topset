@@ -27,7 +27,10 @@ export const SearchExercisesInput = z.strictObject({
   movement_pattern: MovementPattern.optional().describe("Only this movement pattern."),
   muscle: Muscle.optional().describe("Only exercises that work this muscle, primary or secondary."),
   equipment: Equipment.optional().describe("Only exercises that use this equipment."),
-  available_only: z.boolean().default(true).describe("Only exercises the lifter's default gym has the equipment for."),
+  available_only: z
+    .boolean()
+    .default(true)
+    .describe("Only exercises in the lifter's gym: it has the equipment and they haven't taken the exercise out."),
   limit: z.number().int().min(1).max(25).default(10).describe("Most results to return."),
 });
 

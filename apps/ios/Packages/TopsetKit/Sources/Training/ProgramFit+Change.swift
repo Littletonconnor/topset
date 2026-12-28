@@ -27,7 +27,7 @@ extension ProgramFit {
                 let day = input.days.firstIndex(of: worst)
             else { return nil }
             return trim(worst, to: limit).map { .trim(day: day, by: $0) }
-        case .kit: return swapChange(input) { !$0.missingEquipment.isEmpty }
+        case .kit: return swapChange(input) { !$0.isInGym }
         case .limit:
             guard let limit = input.lifter.constraints.first(where: { capitalized($0.area) == row.title }),
                 let rule = LimitRules.rule(area: limit.area, note: limit.note)

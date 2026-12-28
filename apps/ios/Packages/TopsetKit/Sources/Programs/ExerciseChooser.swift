@@ -7,8 +7,8 @@ import SwiftUI
 import Training
 
 /// Add exercises to a day (several at once) or pick one to swap in. Recent
-/// exercises and close matches come first; the catalog is searchable by name
-/// or alias.
+/// exercises and close matches come first; everything in the lifter's gym is
+/// searchable by name or alias.
 struct ExerciseChooser: View {
     enum Mode {
         case add
@@ -20,6 +20,7 @@ struct ExerciseChooser: View {
     let onPick: ([CatalogExercise]) -> Void
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @Query(ExerciseStatsQuery.recent(limit: 200)) private var stats: [ExerciseStats]
     @State private var query = ""
     @State private var picked: [CatalogExercise] = []
@@ -29,8 +30,8 @@ struct ExerciseChooser: View {
     /// The lifter's own exercises, re-read when one is made here.
     @State private var custom = Catalog.customExercises
 
-    /// Lifts, holds, carries and assisted lifts. Cardio is tracked on its own, never in a program day.
-    private static let plannable = Catalog.lifts
+    /// What the lifter's gym has, read as the sheet opens.
+    @State private var gym = GymLifts()
 
     var body: some View {
         NavigationStack {
@@ -49,7 +50,7 @@ struct ExerciseChooser: View {
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 }
                 .safeAreaBar(edge: .top) {
-                    // A search covers the whole catalog, so the chips step aside while typing.
+                    // A search covers every muscle, so the chips step aside while typing.
                     if query.isEmpty { FilterChips(MuscleFilter.allCases, selection: $muscle) { $0.title } }
                 }
                 .safeAreaBar(edge: .bottom) {
@@ -64,6 +65,7 @@ struct ExerciseChooser: View {
                         .padding(.bottom, Space.s2)
                     }
                 }
+                .onAppear { gym = Profile(context: context).gymLifts }
                 .cue(.selection, trigger: picked.count)
                 .sheet(isPresented: $creating) {
                     CustomExerciseSheet(name: query) { exercise in
@@ -76,17 +78,15 @@ struct ExerciseChooser: View {
     }
 
     private var exerciseList: some View {
-        // Each list is filtered once per pass; the whole catalog per chip is
-        // filtered once per launch (RFC 0008: a chip tap stays under 8 ms).
+        // Each list is filtered once per pass; each chip's lifts are
+        // filtered once per gym (RFC 0008: a chip tap stays under 8 ms).
         // Search results ignore the chip, so a search never comes back empty
         // because of a filter the lifter forgot.
         let suggested = query.isEmpty ? shown(suggestions) : []
         let recentShown = query.isEmpty ? shown(recent) : []
         let customShown = query.isEmpty ? shown(custom) : []
-        let results =
-            query.isEmpty
-            ? muscle.catalog
-            : Catalog.search(query, in: custom + Self.plannable)
+        let offered = gym.list(muscle)
+        let results = query.isEmpty ? GymLifts.Found() : gym.search(query, own: custom)
         return List {
             if case .swap(let replacing) = mode, query.isEmpty {
                 SceneSection(
@@ -96,7 +96,7 @@ struct ExerciseChooser: View {
             } else if query.isEmpty {
                 SceneSection(
                     SceneCard(
-                        muscle.liftID, title: Text("^[\(muscle.catalog.count) exercise](inflect: true)"),
+                        muscle.liftID, title: Text("^[\(offered.count) exercise](inflect: true)"),
                         detail: Text("Search, or pick a muscle."), size: .strip))
             }
             if !suggested.isEmpty {
@@ -109,13 +109,22 @@ struct ExerciseChooser: View {
                 Section(label: "Your exercises") { ForEach(customShown) { row($0) } }
             }
             Section(query.isEmpty ? "All exercises" : "Results") {
-                ForEach(results) { row($0) }
+                ForEach(query.isEmpty ? offered : results.lifts) { row($0) }
+            }
+            if !results.removed.isEmpty {
+                Section(label: "Removed from your gym") {
+                    ForEach(results.removed) { lift in
+                        RemovedLiftRow(lift.id, name: lift.name, detail: lift.detail) {
+                            gym = Profile(context: context).addBack(lift.id)
+                        }
+                    }
+                }
             }
             Section {
                 Button("New exercise", systemImage: "plus") { creating = true }
                     .listRowBackground(Palette.surface1)
             } footer: {
-                Text(results.isEmpty && Catalog.namesCardio(query) ? CardioPlace.note : "Can't find it? Make your own.")
+                Text(namesCardio(results) ? CardioPlace.note : "Can't find it? Make your own.")
             }
         }
     }
@@ -145,7 +154,7 @@ struct ExerciseChooser: View {
     }
 
     private var recent: [CatalogExercise] {
-        stats.prefix(8).compactMap { Catalog.exercise($0.exerciseID) }
+        stats.prefix(8).map(\.exerciseID).filter(gym.has).compactMap(Catalog.exercise)
     }
 
     private func row(_ exercise: CatalogExercise) -> some View {
@@ -172,6 +181,13 @@ struct ExerciseChooser: View {
         }
         .listRowBackground(Palette.surface1)
         .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+}
+
+extension ExerciseChooser {
+    /// The search found no lift because it names cardio.
+    private func namesCardio(_ results: GymLifts.Found) -> Bool {
+        !query.isEmpty && results.lifts.isEmpty && Catalog.namesCardio(query)
     }
 
     /// "Chest · Barbell · 185 × 8, 8, 8", or "Never done"; a hold, carry,

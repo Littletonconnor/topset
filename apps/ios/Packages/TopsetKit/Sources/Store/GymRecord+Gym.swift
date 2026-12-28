@@ -8,7 +8,7 @@ extension GymRecord {
         let name = gym.name.trimmingCharacters(in: .whitespaces)
         self.init(
             id: id,
-            name: name.isEmpty ? "Gym" : String(name.prefix(40)),
+            name: name.isEmpty ? Gym.usualName : String(name.prefix(40)),
             isDefault: gym.isDefault,
             barLb: gym.barLb,
             platesLb: gym.platesLb.filter { $0 > 0 },
@@ -17,7 +17,8 @@ extension GymRecord {
                 stepLb: max(0.5, gym.dumbbellStepLb)),
             machineStepLb: max(0.5, gym.machineStepLb),
             equipment: gym.equipmentRaw.sorted(),
-            ownEquipment: gym.ownEquipment
+            ownEquipment: gym.ownEquipment,
+            removedExercises: gym.removedExercises
         )
     }
 }

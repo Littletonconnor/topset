@@ -61,9 +61,10 @@ extension GuideTopic {
                         lead: .symbol("list.bullet"), title: "Everything", detail: "Sets, programs, notes and reports"),
                 ])),
             GuideTopic(
-                id: "gym", symbol: "dumbbell", lift: "dumbbell-shrug", title: "Set your gym and units",
-                text: "Tell Topset which bars and plates you have. It only asks for weights you can load.",
-                place: "You › Units and equipment",
+                id: "gym", symbol: "dumbbell", lift: "dumbbell-shrug", title: "Set up your gym",
+                text:
+                    "Take out the exercises you skip, and set your bar, plates and dumbbells. Search, swaps and new programs keep to what's left.",
+                place: "You › My gym",
                 picture: .rows([
                     GuideRow(title: "Bar", trail: .value(GuidePicture.load(lb: 45, kg: 20))),
                     GuideRow(title: "Smallest plate", trail: .value(GuidePicture.load(lb: 2.5, kg: 1.25))),

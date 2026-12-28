@@ -70,7 +70,7 @@ export async function athleteProfile(deps: Deps, caller: Caller): Promise<z.inpu
       bodyweight_display: bodyweight === null ? null : bodyweightLine(bodyweight, weighed),
       units: setup.settings.units,
     },
-    gym: setup.gym,
+    gym: { ...setup.gym, removed_exercises: setup.gym.removed_exercises.length },
     training_settings: { progression: setup.settings.default_progression.kind, rpe_prompt: setup.settings.rpe_prompt },
     connection: connectionOf(caller),
   };

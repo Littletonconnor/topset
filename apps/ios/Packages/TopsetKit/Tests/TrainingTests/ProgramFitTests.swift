@@ -10,6 +10,22 @@ struct ProgramFitTests {
         var primaryMuscles: [String]
         var secondaryMuscles: [String]
         var missingEquipment: [String]
+        /// The fixture names it only on a lift taken out.
+        var isRemoved: Bool
+
+        private enum CodingKeys: CodingKey {
+            case name, movementPattern, primaryMuscles, secondaryMuscles, missingEquipment, removed
+        }
+
+        init(from decoder: any Decoder) throws {
+            let row = try decoder.container(keyedBy: CodingKeys.self)
+            name = try row.decode(String.self, forKey: .name)
+            movementPattern = try row.decodeIfPresent(String.self, forKey: .movementPattern)
+            primaryMuscles = try row.decode([String].self, forKey: .primaryMuscles)
+            secondaryMuscles = try row.decode([String].self, forKey: .secondaryMuscles)
+            missingEquipment = try row.decode([String].self, forKey: .missingEquipment)
+            isRemoved = try row.decodeIfPresent(Bool.self, forKey: .removed) ?? false
+        }
     }
 
     private struct Slot: Decodable {
@@ -50,7 +66,7 @@ struct ProgramFitTests {
                             ProgramFit.Exercise(
                                 id: slot.id, name: $0.name, sets: slot.sets, movementPattern: $0.movementPattern,
                                 primaryMuscles: $0.primaryMuscles, secondaryMuscles: $0.secondaryMuscles,
-                                missingEquipment: $0.missingEquipment)
+                                missingEquipment: $0.missingEquipment, isRemoved: $0.isRemoved)
                         }
                     })
             }

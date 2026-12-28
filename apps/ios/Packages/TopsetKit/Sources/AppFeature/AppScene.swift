@@ -90,6 +90,7 @@ public struct AppScene: Scene {
             ScreenTour.prepare(container.mainContext)
         #endif
         Self.registerCustomExercises(in: container)
+        if let lifter { Profile(context: container.mainContext).keepOneGym(of: lifter) }
         Diagnostics.note(
             "launch steps timed", area: "launch",
             [

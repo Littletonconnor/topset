@@ -5,6 +5,9 @@ import Training
 
 /// The typed side of the generated `Gym`: what the screens and plate math read.
 extension Gym {
+    /// What the lifter's gym is called until they name it.
+    public static let usualName = String(localized: "My gym")
+
     /// A new gym of one kind, its bar, plates and dumbbells in `unit`. A
     /// commercial one starts with every piece of equipment on.
     public convenience init(
@@ -50,6 +53,9 @@ extension Gym {
                 removing: Set(old.subtracting(newValue).map(\.rawValue)), items: EquipmentList.items)
         }
     }
+
+    /// No cables and no machines, as in a garage.
+    public var isAtHome: Bool { kit.isDisjoint(with: ["cable", "machine"]) }
 
     /// The lifter chose the list themselves.
     private var isPicked: Bool { equipmentRaw.contains(GymGear.picked) }
@@ -119,13 +125,6 @@ extension Gym {
 public enum GymType: String, CaseIterable, Sendable {
     case commercial
     case home
-
-    public var title: String {
-        switch self {
-        case .commercial: "Commercial gym"
-        case .home: "Home gym"
-        }
-    }
 
     var equipment: [GymEquipment] {
         switch self {

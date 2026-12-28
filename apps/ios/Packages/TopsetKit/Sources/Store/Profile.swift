@@ -4,7 +4,7 @@ import SwiftData
 import Training
 import os
 
-/// The lifter's own record, their preferences and gyms: made as they sign up,
+/// The lifter's own record, their preferences and gym: made as they sign up,
 /// on sensible defaults, then edited from Today and Settings. Every write saves at once.
 @MainActor
 public struct Profile {
@@ -43,7 +43,7 @@ public struct Profile {
         context.insert(athlete)
         let unit = WeightUnit.forRegion(region)
         athlete.preferences = Preferences(units: unit)
-        athlete.gyms = [Gym(name: GymType.commercial.title, kind: .commercial, isDefault: true, unit: unit)]
+        athlete.gyms = [Gym(name: Gym.usualName, kind: .commercial, isDefault: true, unit: unit)]
         save()
         return athlete
     }
@@ -61,7 +61,7 @@ public struct Profile {
     public func defaultGym(of athlete: Athlete) -> Gym {
         if let gym = athlete.defaultGym { return gym }
         let made = Gym(
-            name: GymType.commercial.title, kind: .commercial, isDefault: true, unit: preferences(of: athlete).units)
+            name: Gym.usualName, kind: .commercial, isDefault: true, unit: preferences(of: athlete).units)
         athlete.gyms.append(made)
         save()
         return made
@@ -77,54 +77,6 @@ public struct Profile {
         athlete.basicsAnswered = true
         save()
         Diagnostics.note("basics answered", area: "onboarding")
-    }
-
-    // MARK: Gyms
-
-    /// Sets where they train, from Find my program. "Both" keeps a
-    /// commercial gym as the default and adds a home gym.
-    public func setGyms(commercial: Bool, home: Bool, for athlete: Athlete) {
-        let primary = defaultGym(of: athlete)
-        let kind: GymType = commercial ? .commercial : .home
-        if primary.name == GymType.commercial.title || primary.name == GymType.home.title {
-            primary.name = kind.title
-            primary.becomes(kind)
-            let heaviest = preferences(of: athlete).units.standardGym.dumbbells.maxLb
-            primary.dumbbellMaxLb = kind == .home ? heaviest / 2 : heaviest
-        }
-        let hasHome = athlete.gyms.contains { $0.name == GymType.home.title && !$0.isDefault }
-        if commercial, home, !hasHome {
-            athlete.gyms.append(
-                Gym(name: GymType.home.title, kind: .home, isDefault: false, unit: preferences(of: athlete).units))
-        }
-        save()
-    }
-
-    /// Adds a gym; the first one becomes the default.
-    @discardableResult
-    public func addGym(named name: String, kind: GymType, for athlete: Athlete) -> Gym {
-        let gym = Gym(
-            name: String(name.prefix(40)), kind: kind, isDefault: athlete.gyms.isEmpty,
-            unit: preferences(of: athlete).units)
-        athlete.gyms.append(gym)
-        save()
-        return gym
-    }
-
-    /// Makes this gym the one suggested weights snap to.
-    public func makeDefault(_ gym: Gym, for athlete: Athlete) {
-        for other in athlete.gyms { other.isDefault = other.id == gym.id }
-        save()
-    }
-
-    /// Removes a gym. The last one stays: suggestions always need somewhere to snap to.
-    public func remove(_ gym: Gym, from athlete: Athlete) {
-        guard athlete.gyms.count > 1 else { return }
-        let wasDefault = gym.isDefault
-        athlete.gyms.removeAll { $0.id == gym.id }
-        context.delete(gym)
-        if wasDefault, let first = athlete.gyms.min(by: { $0.createdAt < $1.createdAt }) { first.isDefault = true }
-        save()
     }
 
     // MARK: Limits

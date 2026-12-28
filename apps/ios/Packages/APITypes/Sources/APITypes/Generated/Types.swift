@@ -27246,6 +27246,8 @@ extension Components {
             package var equipment: Components.Schemas.Gym.EquipmentPayload
             /// - Remark: Generated from `#/components/schemas/Gym/own_equipment`.
             package var ownEquipment: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/Gym/removed_exercises`.
+            package var removedExercises: [Components.Schemas.ExerciseID]?
             /// Creates a new `Gym`.
             ///
             /// - Parameters:
@@ -27265,6 +27267,7 @@ extension Components {
             ///   - machineStepLb:
             ///   - equipment:
             ///   - ownEquipment:
+            ///   - removedExercises:
             package init(
                 id: Components.Schemas.GymID,
                 athleteId: Components.Schemas.AthleteID,
@@ -27281,7 +27284,8 @@ extension Components {
                 dumbbells: Components.Schemas.Gym.DumbbellsPayload,
                 machineStepLb: Components.Schemas.Lb,
                 equipment: Components.Schemas.Gym.EquipmentPayload,
-                ownEquipment: [Swift.String]? = nil
+                ownEquipment: [Swift.String]? = nil,
+                removedExercises: [Components.Schemas.ExerciseID]? = nil
             ) {
                 self.id = id
                 self.athleteId = athleteId
@@ -27299,6 +27303,7 @@ extension Components {
                 self.machineStepLb = machineStepLb
                 self.equipment = equipment
                 self.ownEquipment = ownEquipment
+                self.removedExercises = removedExercises
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -27317,6 +27322,7 @@ extension Components {
                 case machineStepLb = "machine_step_lb"
                 case equipment
                 case ownEquipment = "own_equipment"
+                case removedExercises = "removed_exercises"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -27384,6 +27390,10 @@ extension Components {
                     [Swift.String].self,
                     forKey: .ownEquipment
                 )
+                self.removedExercises = try container.decodeIfPresent(
+                    [Components.Schemas.ExerciseID].self,
+                    forKey: .removedExercises
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "athlete_id",
@@ -27400,7 +27410,8 @@ extension Components {
                     "dumbbells",
                     "machine_step_lb",
                     "equipment",
-                    "own_equipment"
+                    "own_equipment",
+                    "removed_exercises"
                 ])
             }
         }
@@ -28097,6 +28108,8 @@ extension Components {
             package var equipment: Components.Schemas.GymSpec.EquipmentPayload
             /// - Remark: Generated from `#/components/schemas/GymSpec/own_equipment`.
             package var ownEquipment: [Swift.String]?
+            /// - Remark: Generated from `#/components/schemas/GymSpec/removed_exercises`.
+            package var removedExercises: [Components.Schemas.ExerciseID]?
             /// Creates a new `GymSpec`.
             ///
             /// - Parameters:
@@ -28109,6 +28122,7 @@ extension Components {
             ///   - machineStepLb:
             ///   - equipment:
             ///   - ownEquipment:
+            ///   - removedExercises:
             package init(
                 id: Components.Schemas.GymID,
                 name: Swift.String,
@@ -28118,7 +28132,8 @@ extension Components {
                 dumbbells: Components.Schemas.GymSpec.DumbbellsPayload,
                 machineStepLb: Components.Schemas.Lb,
                 equipment: Components.Schemas.GymSpec.EquipmentPayload,
-                ownEquipment: [Swift.String]? = nil
+                ownEquipment: [Swift.String]? = nil,
+                removedExercises: [Components.Schemas.ExerciseID]? = nil
             ) {
                 self.id = id
                 self.name = name
@@ -28129,6 +28144,7 @@ extension Components {
                 self.machineStepLb = machineStepLb
                 self.equipment = equipment
                 self.ownEquipment = ownEquipment
+                self.removedExercises = removedExercises
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -28140,6 +28156,7 @@ extension Components {
                 case machineStepLb = "machine_step_lb"
                 case equipment
                 case ownEquipment = "own_equipment"
+                case removedExercises = "removed_exercises"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -28179,6 +28196,10 @@ extension Components {
                     [Swift.String].self,
                     forKey: .ownEquipment
                 )
+                self.removedExercises = try container.decodeIfPresent(
+                    [Components.Schemas.ExerciseID].self,
+                    forKey: .removedExercises
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "name",
@@ -28188,7 +28209,8 @@ extension Components {
                     "dumbbells",
                     "machine_step_lb",
                     "equipment",
-                    "own_equipment"
+                    "own_equipment",
+                    "removed_exercises"
                 ])
             }
         }

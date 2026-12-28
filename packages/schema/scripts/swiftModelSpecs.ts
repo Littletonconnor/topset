@@ -105,6 +105,7 @@ export const SWIFT_MODELS: readonly SwiftModelSpec[] = [
       "dumbbells.max_lb": { name: "dumbbellMaxLb", default: "100" },
       "dumbbells.step_lb": { name: "dumbbellStepLb", default: "5" },
       machine_step_lb: { default: "5" },
+      removed_exercises: { name: "removedExercises", type: "[String]", default: "[]" },
     },
     local: ["public var athlete: Athlete? = nil", "public var createdAt: Date = Date.now"],
   },

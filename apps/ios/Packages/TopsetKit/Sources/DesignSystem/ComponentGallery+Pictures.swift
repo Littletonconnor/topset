@@ -190,16 +190,11 @@ extension ComponentGallery {
     }
 
     @MainActor static var pictureTiles: some View {
-        VStack(spacing: Space.s3) {
-            GearGrid(
-                GearPicture.allCases, metric: false, title: { $0.rawValue }, isOn: { $0 != .pullupBar },
-                onTap: { _ in })
-            PlatePicker(
-                plates: [45, 35, 25, 10, 5, 2.5].map { .init(loadLb: $0, stamped: $0, name: "") },
-                selected: [45, 25, 10, 5, 2.5], metric: false
-            ) { _ in }
-            .padding(Space.s4)
-            .cardSurface()
-        }
+        PlatePicker(
+            plates: [45, 35, 25, 10, 5, 2.5].map { .init(loadLb: $0, stamped: $0, name: "") },
+            selected: [45, 25, 10, 5, 2.5], metric: false
+        ) { _ in }
+        .padding(Space.s4)
+        .cardSurface()
     }
 }

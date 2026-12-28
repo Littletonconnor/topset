@@ -2,12 +2,15 @@
 // before the app has synced either; the caller is told when a default stood in.
 import { and, eq, isNull } from "drizzle-orm";
 import type { Gym, Settings } from "@topset/schema/athlete.ts";
+import type { ExerciseID } from "@topset/schema/ids.ts";
 import { gyms, settings } from "../db/settings.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { fullKit } from "./gymKit.ts";
 
 export type GymSetup = Pick<Gym, "name" | "bar_lb" | "plates_lb" | "dumbbells" | "machine_step_lb" | "equipment"> & {
   readonly own_equipment: string[];
+  /** Lifts the lifter took out of their gym. */
+  readonly removed_exercises: readonly ExerciseID[];
 };
 export type SettingsSetup = Pick<
   Settings,
@@ -36,6 +39,7 @@ export const DEFAULT_GYM: GymSetup = {
     ]),
   ],
   own_equipment: [],
+  removed_exercises: [],
 };
 
 export const DEFAULT_SETTINGS: SettingsSetup = {
@@ -86,6 +90,7 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
             machine_step_lb: gym.machineStepLb,
             equipment: [...fullKit(gym.equipment)],
             own_equipment: gym.ownEquipment,
+            removed_exercises: gym.removedExercises,
           },
     settings:
       row === undefined

@@ -99,7 +99,7 @@ public struct SettingsScreen: View {
             FriendsRow { onRoute(.friends) }
         }
         Section(label: "Training") {
-            row(.units, "Units and equipment", detail: Self.unitsSummary(athlete), symbol: "ruler")
+            row(.gym, "My gym", detail: Self.gymSummary(athlete), symbol: "ruler")
             row(
                 .training, "Weights, rest and effort", detail: Self.trainingSummary(athlete.preferences),
                 symbol: "dumbbell")
@@ -140,7 +140,7 @@ public struct SettingsScreen: View {
     private func destination(_ page: SettingsPage, athlete: Athlete) -> some View {
         switch page {
         case .profile: ProfileScreen(athlete: athlete)
-        case .units: UnitsScreen(athlete: athlete)
+        case .gym: GymScreen(gym: Profile(context: context).defaultGym(of: athlete), athlete: athlete)
         case .training: TrainingScreen(athlete: athlete, preferences: preferences(of: athlete))
         case .connections:
             ConnectionsScreen { onRoute(.connect($0)) }

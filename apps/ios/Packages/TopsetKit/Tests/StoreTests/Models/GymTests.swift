@@ -35,9 +35,9 @@ struct GymTests {
         #expect(gym.kit.isSuperset(of: ["yoke", "rope_attachment", "leg_press_machine", "treadmill"]))
         gym.equipment.insert(.pullupBar)
         #expect(gym.kit == everything)
-        gym.equipment = GymKit.machines.set(false, in: gym.equipment)
+        gym.equipment.subtract([.machine, .smithMachine])
         #expect(gym.kit.isDisjoint(with: ["machine", "leg_press_machine", "neck_machine"]))
-        gym.equipment = GymKit.machines.set(true, in: gym.equipment)
+        gym.equipment.formUnion([.machine, .smithMachine])
         #expect(gym.kit == everything)
     }
 

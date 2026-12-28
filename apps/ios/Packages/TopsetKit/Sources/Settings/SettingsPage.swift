@@ -8,7 +8,8 @@ enum SettingsPage: Hashable {
     /// One measure's entries, by `MetricKind` raw value.
     case measurement(String)
     case photos
-    case units
+    /// The exercises, equipment and weights the lifter trains with.
+    case gym
     case training
     case connections
     /// One AI connection, by id, so its row can open it.
@@ -32,7 +33,7 @@ enum SettingsPage: Hashable {
     /// The page a `-TopsetScreen settings-<name>` launch opens.
     init?(tour name: String) {
         let pages: [String: SettingsPage] = [
-            "profile": .profile, "body": .body, "photos": .photos, "units": .units, "training": .training,
+            "profile": .profile, "body": .body, "photos": .photos, "gym": .gym, "training": .training,
             "connections": .connections,
             "health": .health, "notifications": .notifications, "sounds": .sounds,
             "appearance": .appearance,

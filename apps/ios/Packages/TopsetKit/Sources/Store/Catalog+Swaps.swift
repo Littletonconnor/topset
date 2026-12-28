@@ -7,11 +7,16 @@ import Training
 public struct SwapFit: Sendable {
     /// Catalog equipment names the gym has; nil means any gym.
     public var equipment: [String]?
+    /// Lifts the lifter took out of their gym.
+    public var removed: Set<String>
     public var avoidPatterns: [String]
     public var logged: Set<String>
 
-    public init(equipment: [String]? = nil, avoidPatterns: [String] = [], logged: Set<String> = []) {
+    public init(
+        equipment: [String]? = nil, removed: Set<String> = [], avoidPatterns: [String] = [], logged: Set<String> = []
+    ) {
         self.equipment = equipment
+        self.removed = removed
         self.avoidPatterns = avoidPatterns
         self.logged = logged
     }
@@ -23,12 +28,12 @@ public struct SwapFit: Sendable {
     @MainActor
     public static func lifter(in context: ModelContext) -> SwapFit {
         let athlete = Profile(context: context).current()
-        let gym = athlete?.defaultGym?.kit
+        let gym = athlete?.defaultGym?.lifts
         let limits = athlete?.limits ?? []
         let logged =
             Diagnostics.attempt { try context.fetch(FetchDescriptor<ExerciseStats>()) }?.map(\.exerciseID) ?? []
         return SwapFit(
-            equipment: gym.map { Array($0) },
+            equipment: gym.map { Array($0.kit) }, removed: gym?.removed ?? [],
             avoidPatterns: Swaps.avoidedPatterns(limits.map { ($0.area, $0.note) }),
             logged: Set(logged))
     }
@@ -37,11 +42,11 @@ public struct SwapFit: Sendable {
 extension Catalog {
     /// Lifts to swap in for this one, best first: the same main muscle, then
     /// the same movement, then lifts done before, then lifts that work the
-    /// muscle at long lengths, each fitting the gym and the lifter's limits.
+    /// muscle at long lengths, each in the lifter's gym and within their limits.
     public static func alternatives(to id: String, limit: Int = 12, fit: SwapFit = .any) -> [CatalogExercise] {
         guard let original = exercise(id) else { return [] }
         // A lift swaps for a lift: cardio is never offered inside a workout.
-        let pool = (all + customExercises).filter { $0.isLift == original.isLift }
+        let pool = (all + customExercises).filter { $0.isLift == original.isLift && !fit.removed.contains($0.id) }
         let limits = Swaps.Limits(
             equipment: fit.equipment, avoidPatterns: fit.avoidPatterns, logged: fit.logged, limit: limit)
         return Swaps.candidates(for: original.swapInput, in: pool.map(\.swapInput), limits: limits)

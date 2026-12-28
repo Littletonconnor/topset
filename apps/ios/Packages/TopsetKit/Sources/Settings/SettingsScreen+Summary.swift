@@ -65,12 +65,11 @@ extension SettingsScreen {
         return parts.isEmpty ? "Weight, measurements, photos" : parts.joined(separator: " · ")
     }
 
-    /// "Pounds · Downtown Gym".
-    static func unitsSummary(_ athlete: Athlete) -> String {
-        let gym = athlete.defaultGym?.name.trimmingCharacters(in: .whitespaces) ?? ""
-        let unit =
-            athlete.preferences?.units == .kilograms ? String(localized: "Kilograms") : String(localized: "Pounds")
-        return ([unit] + (gym.isEmpty ? [] : [gym])).joined(separator: " · ")
+    /// "1,688 exercises · Pounds".
+    static func gymSummary(_ athlete: Athlete) -> String {
+        let count = GymLifts(athlete.defaultGym).list().count
+        let lifts = count == 1 ? String(localized: "1 exercise") : String(localized: "\(count) exercises")
+        return "\(lifts) · \(GymScreen.title(athlete.preferences?.units ?? .pounds))"
     }
 
     /// "Add reps, then weight · RPE on working sets", or "reps left on working sets" in a lifter's first year.

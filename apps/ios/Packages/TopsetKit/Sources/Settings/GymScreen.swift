@@ -4,145 +4,135 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One gym: its name, equipment, bar and plates, and dumbbell range, as
-/// plain grouped rows. Numbers are typed, not stepped. Changes save as they
-/// are made.
+/// You › My gym: the exercises the lifter trains with, by muscle, then what
+/// their weights load on. A search takes any exercise out or adds it back.
+/// Changes save as they are made.
 struct GymScreen: View {
     @Bindable var gym: Gym
     let athlete: Athlete
 
     @Environment(\.modelContext) private var context
-    /// The weight steps followed the default gym as the screen opened, so
-    /// changing its plates or dumbbells moves them too.
-    @State private var stepsFollow = false
-
-    private var unit: WeightUnit { WeightUnit.current }
+    @State private var query = ""
+    /// Matches in the whole catalog, worked out once per keystroke.
+    @State private var results: [CatalogExercise] = []
 
     var body: some View {
+        let lifts = gym.lifts
         Form {
-            Section {
-                LabeledContent("Name") {
-                    TextField("Name", text: $gym.name)
-                        .multilineTextAlignment(.trailing)
-                        .foregroundStyle(Palette.ink2)
-                }
+            if query.isEmpty {
+                SceneSection(
+                    SceneCard(
+                        MuscleFilter.all.liftID, title: Text("^[\(lifts.list().count) exercise](inflect: true)"),
+                        detail: Text("Search, swaps and new programs use these.")))
+                exercisesSection(lifts)
+                weightsSection
+                nameSection
+            } else {
+                GymLiftsSection(results, lifts: lifts, isSearch: true) { save($0) }
             }
-            Section(label: "Equipment") {
-                GearGrid(
-                    GymKit.allCases, metric: unit == .kilograms, title: { $0.title },
-                    isOn: { $0.isOn(in: gym.equipment) }, onTap: { toggle($0) }
-                )
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-            Section {
-                NavigationLink {
-                    GymEquipmentScreen(gym: gym)
-                } label: {
-                    LabeledContent("All equipment", value: Self.equipmentSummary(gym))
-                }
-            }
-            barbellSection
-            Section(label: "Dumbbells") {
-                NumberField(
-                    "Lightest", value: $gym.dumbbellMinLb, unit: WeightUnit.current.symbol,
-                    scale: WeightUnit.current.fromPounds(1), in: 1...250)
-                NumberField(
-                    "Heaviest", value: $gym.dumbbellMaxLb, unit: WeightUnit.current.symbol,
-                    scale: WeightUnit.current.fromPounds(1), in: 1...250)
-                Picker("Steps", selection: $gym.dumbbellStepLb) {
-                    ForEach(unit.dumbbellSteps, id: \.self) { Text(verbatim: loadLabel($0)).tag($0) }
-                }
-                .tint(Palette.ink2)
-            }
-            defaultSection
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
-        .navigationTitle(gym.name)
+        .searchable(text: $query, prompt: "Search exercises")
+        .onChange(of: query) { _, typed in results = Catalog.search(typed, in: Catalog.lifts) }
+        .navigationTitle(Text(verbatim: gym.name))
         .navigationBarTitleDisplayMode(.inline)
         .onDisappear {
             gym.name = String(gym.name.trimmingCharacters(in: .whitespaces).prefix(40))
-            gym.dumbbellMinLb = min(max(1, gym.dumbbellMinLb), 250)
-            gym.dumbbellMaxLb = min(max(gym.dumbbellMinLb, gym.dumbbellMaxLb), 250)
-            if gym.name.isEmpty { gym.name = GymType.home.title }
+            if gym.name.isEmpty { gym.name = Gym.usualName }
             Profile(context: context).save()
         }
-        .onAppear { stepsFollow = Profile(context: context).stepsFollowGym(athlete) }
-        .onChange(of: gym.barLb) { save() }
-        .onChange(of: gym.platesLb) { save() }
-        .onChange(of: gym.dumbbellMinLb) { save() }
-        .onChange(of: gym.dumbbellMaxLb) { save() }
-        .onChange(of: gym.dumbbellStepLb) { save() }
     }
 
-    /// The bar, and the plates owned in pairs as the plates themselves, to tap.
-    private var barbellSection: some View {
-        Section {
-            Picker("Bar", selection: $gym.barLb) {
-                ForEach(unit.bars, id: \.self) { Text(verbatim: loadLabel($0)).tag($0) }
-            }
-            .tint(Palette.ink2)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Plates").foregroundStyle(Palette.ink)
-                PlatePicker(
-                    plates: unit.plates.map { plate in
-                        .init(
-                            loadLb: plate, stamped: unit.stamped(plate),
-                            name: String(localized: "\(loadLabel(plate)) plates"))
-                    }, selected: gym.platesLb, metric: unit == .kilograms
-                ) { plates in
-                    // Sizes the strip doesn't show stay as they were.
-                    let unshown = gym.platesLb.filter { !unit.plates.contains($0) }
-                    gym.platesLb = (plates + unshown).sorted(by: >)
+    private func exercisesSection(_ lifts: GymLifts) -> some View {
+        Section(label: "Exercises") {
+            ForEach(MuscleFilter.allCases.filter { $0 != .all }) { muscle in
+                NavigationLink {
+                    GymMuscleScreen(gym: gym, muscle: muscle)
+                } label: {
+                    HStack(spacing: Space.s3) {
+                        ExerciseIcon(muscle.liftID, size: 40)
+                        LabeledContent(
+                            muscle.title, value: Self.count(lifts.list(muscle).count, of: muscle.catalog.count))
+                    }
                 }
             }
-            .padding(.vertical, Space.s1)
-        } header: {
-            SectionLabel("Barbell")
+            NavigationLink {
+                GymEquipmentScreen(gym: gym)
+            } label: {
+                LabeledContent("Equipment", value: Self.equipmentSummary(gym))
+            }
         }
     }
 
-    /// Make this the default, or a note once it is.
-    @ViewBuilder
-    private var defaultSection: some View {
+    private var weightsSection: some View {
+        Section(label: "Weights") {
+            Picker("Units", selection: units) {
+                ForEach(WeightUnit.allCases, id: \.self) { Text(verbatim: Self.title($0)).tag($0) }
+            }
+            .pickerStyle(.menu)
+            .tint(Palette.accentText)
+            NavigationLink {
+                GymBarScreen(gym: gym, athlete: athlete)
+            } label: {
+                LabeledContent("Bar and plates", value: String(localized: "\(loadLabel(gym.barLb)) bar"))
+            }
+            NavigationLink {
+                GymDumbbellsScreen(gym: gym, athlete: athlete)
+            } label: {
+                LabeledContent("Dumbbells", value: Self.dumbbellsSummary(gym))
+            }
+        }
+    }
+
+    private var nameSection: some View {
         Section {
-            if gym.isDefault {
-                Label("This is the default gym", systemImage: "checkmark.circle.fill")
+            LabeledContent("Name") {
+                TextField("Name", text: $gym.name)
+                    .multilineTextAlignment(.trailing)
                     .foregroundStyle(Palette.ink2)
-            } else {
-                Button("Make this the default gym") {
-                    Profile(context: context).makeDefault(gym, for: athlete)
-                    save()
-                }
-                .fontWeight(.semibold)
-                .foregroundStyle(Palette.accentText)
             }
         }
     }
 
-    private func toggle(_ kit: GymKit) {
-        gym.equipment = kit.set(!kit.isOn(in: gym.equipment), in: gym.equipment)
-        save()
+    /// The lifter's unit; choosing one converts their gym and steps at once.
+    private var units: Binding<WeightUnit> {
+        Binding(
+            get: { athlete.preferences?.units ?? .pounds },
+            set: { unit in Profile(context: context).setUnits(unit, for: athlete) }
+        )
     }
 
-    private func save() {
-        let profile = Profile(context: context)
-        if stepsFollow, gym.isDefault { profile.useGymSteps(for: athlete) }
-        profile.save()
+    private func save(_ lifts: GymLifts) {
+        gym.lifts = lifts
+        Profile(context: context).save()
     }
 
-    /// "118 of 145", and what the lifter added: "118 of 145 + 2 of your own".
+    // MARK: Words
+
+    /// "Pounds", "Kilograms".
+    static func title(_ unit: WeightUnit) -> String {
+        switch unit {
+        case .pounds: String(localized: "Pounds")
+        case .kilograms: String(localized: "Kilograms")
+        }
+    }
+
+    /// "All 153", or "145 of 153" once some are out.
+    static func count(_ kept: Int, of all: Int) -> String {
+        kept == all ? String(localized: "All \(all)") : String(localized: "\(kept) of \(all)")
+    }
+
+    /// "All 145", or "118 of 145 + 2 of your own" with what the lifter turned off and added.
     static func equipmentSummary(_ gym: Gym) -> String {
-        let listed = String(localized: "\(EquipmentList.owned(in: gym.kit)) of \(EquipmentList.count)")
+        let listed = count(EquipmentList.owned(in: gym.kit), of: EquipmentList.count)
         let own = gym.ownEquipment.count
         return own == 0 ? listed : String(localized: "\(listed) + \(own) of your own")
     }
 
-    /// "All equipment", or "118 of 145 pieces" once something is off.
-    static func summary(_ gym: Gym) -> String {
-        let owned = EquipmentList.owned(in: gym.kit)
-        return owned == EquipmentList.count
-            ? String(localized: "All equipment") : String(localized: "\(owned) of \(EquipmentList.count) pieces")
+    /// "5–100 lb".
+    static func dumbbellsSummary(_ gym: Gym) -> String {
+        let range = gym.input.dumbbells
+        return "\(loadText(range.minLb))–\(loadLabel(range.maxLb))"
     }
 }

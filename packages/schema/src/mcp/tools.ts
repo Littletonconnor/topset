@@ -66,7 +66,7 @@ export const TOOLS: readonly ToolContract[] = [
     title: "Search exercises",
     scope: "training:read",
     description:
-      "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to what the lifter's gym can load; or looks up every lift of a program at once with names. Its ids are the ones the program and log tools take.",
+      "Finds exercise ids by name, alias, movement pattern, muscle or equipment, limited by default to the exercises the lifter keeps in their gym; or looks up every lift of a program at once with names. Its ids are the ones the program and log tools take.",
     input: search.SearchExercisesInput,
     output: search.SearchExercisesOutput,
   }),
