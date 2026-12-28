@@ -51,11 +51,16 @@ public struct MaxStep: Hashable, Sendable {
             self.sets = sets.filter { $0.type != .warmup }
         }
 
-        /// A set short of its reps, or one done lighter than planned.
+        /// A set short of its reps, or one done lighter than planned. One done heavier is
+        /// short only when it was worth less than the plan: 285 × 2 is as good as 275 × 3.
         var isMissed: Bool {
             sets.enumerated().contains { index, set in
                 let plan = planned.indices.contains(index) ? planned[index] : Planned(loadLb: loadLb, reps: reps)
-                return (set.reps ?? 0) < plan.reps || (set.loadLb ?? 0) < plan.loadLb - 0.5
+                let load = set.loadLb ?? 0
+                guard let reps = set.reps, reps > 0, load >= plan.loadLb - 0.5 else { return plan.reps > 0 }
+                guard load > plan.loadLb + 0.5 else { return reps < plan.reps }
+                return E1RM.epley(loadLb: load, reps: reps, rir: 0)
+                    < E1RM.epley(loadLb: plan.loadLb, reps: plan.reps, rir: 0)
             }
         }
 

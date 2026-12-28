@@ -117,7 +117,11 @@ extension LiveWorkoutScreen {
             guard !set.isLogged else {
                 // RPE added after the check, or corrected to a harder one, moves the
                 // sets still to come, as logging does.
-                if movesNext, !isAttempt(set) { adjustLoads(after: set, with: log) }
+                if movesNext, !isAttempt(set) {
+                    adjustLoads(after: set, with: log)
+                } else {
+                    offerHeavier(after: set, with: log)
+                }
                 return
             }
             if hold?.setID == set.id { hold = nil }
@@ -184,6 +188,7 @@ extension LiveWorkoutScreen {
             open = first.id
         }
         firstBackFromBreak = exercises.first { back.contains($0.exerciseID) }?.id
+        readHeavier()
     }
 
     /// The same lifts read through the lifter's rating offset, once it is

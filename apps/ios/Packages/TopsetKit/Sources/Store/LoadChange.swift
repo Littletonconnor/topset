@@ -14,13 +14,17 @@ public struct LoadChange {
     /// How many lifts moved: one, unless a light day started several lighter.
     public let lifts: Int
 
-    init(because: String, loadLb: Double, previous: [(set: WorkoutSet, loadLb: Double)], lifts: Int = 1) {
+    /// Another load, and on a big step up fewer reps with it.
+    init(
+        because: String, loadLb: Double, previous: [(set: WorkoutSet, loadLb: Double)], lifts: Int = 1,
+        previousReps: [(set: WorkoutSet, reps: Int)] = []
+    ) {
         self.because = because
         self.loadLb = loadLb
         self.previous = previous
         self.lifts = lifts
+        self.previousReps = previousReps
         reps = nil
-        previousReps = []
     }
 
     /// The same load for fewer reps.
