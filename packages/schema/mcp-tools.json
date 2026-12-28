@@ -3002,7 +3002,7 @@
     {
       "name": "get_program",
       "title": "Current program",
-      "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, which week the lifter is in, adherence, and recent proposals. A change to the program is addressed by the keys and version it returns.",
+      "description": "The program: its days and slots with stable day_key and slot_key, each slot's next target and why, which week the lifter is in, adherence, recent proposals, and the programs run before it. A change to the program is addressed by the keys and version it returns.",
       "scope": "training:read",
       "audience": "lifter",
       "annotations": {
@@ -3017,7 +3017,7 @@
         "type": "object",
         "properties": {
           "program_id": {
-            "description": "A program id, prg_…. Leave out for the active program.",
+            "description": "A program id, prg_…, one from past included. Leave out for the active program.",
             "type": "string",
             "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
           },
@@ -3110,6 +3110,17 @@
                   }
                 ]
               },
+              "ended_on": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "deload": {
                 "anyOf": [
                   {
@@ -3178,6 +3189,7 @@
               "version",
               "weeks",
               "started_on",
+              "ended_on",
               "deload",
               "progression",
               "schedule",
@@ -4170,6 +4182,44 @@
               "recent"
             ],
             "additionalProperties": false
+          },
+          "past": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^prg_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "started_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "ended_on": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "weeks": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "How long it was written to run; a stopped one ended sooner."
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "started_on",
+                "ended_on",
+                "weeks"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Programs the lifter ran before, the last to end first. Read one with program_id."
           }
         },
         "required": [
@@ -4183,7 +4233,8 @@
           "adherence",
           "days",
           "adjusted",
-          "proposals"
+          "proposals",
+          "past"
         ],
         "additionalProperties": false
       }

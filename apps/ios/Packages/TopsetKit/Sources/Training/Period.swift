@@ -53,6 +53,8 @@ public struct BlockInput: Codable, Hashable, Sendable {
     public var weeks: Int
     public var deloadWeeks: [Int]
     public var resumes: [BlockResume]?
+    /// The last day it ran, once it was stopped or replaced; its later weeks never happened.
+    public var endedOn: String?
 
     /// One stretch of weeks: week `week` starts on `from`, through `until`.
     struct Run {
@@ -83,11 +85,13 @@ public struct BlockInput: Codable, Hashable, Sendable {
 
     public var end: String {
         let last = runs.last ?? Run(from: start, week: 1, until: nil)
-        return LocalDay.adding(7 * (weeks - last.week + 1) - 1, to: last.from)
+        let planned = LocalDay.adding(7 * (weeks - last.week + 1) - 1, to: last.from)
+        return min(planned, endedOn ?? planned)
     }
 
-    /// Week 1, 2 … of the block a date falls in, or nil outside it or while it was stopped.
+    /// Week 1, 2 … of the block a date falls in, or nil outside it, while it was stopped or once it ended.
     public func week(of localDate: String) -> Int? {
+        if let endedOn, localDate > endedOn { return nil }
         guard let run = run(of: localDate) else { return nil }
         let days = LocalDay.daysBetween(run.from, localDate)
         let week = Int((Double(days) / 7).rounded(.down)) + run.week

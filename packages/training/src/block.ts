@@ -32,14 +32,17 @@ export interface BlockWeeksInput {
 /** One row per block week that has started by `as_of`, week 1 first. */
 export function blockWeeks({ block, planned, sessions, as_of }: BlockWeeksInput): BlockWeek[] {
   const runs = blockRuns(block.start, block.resumes);
-  const last = as_of < blockEnd(block) ? as_of : blockEnd(block);
+  const end = blockEnd(block);
+  const last = as_of < end ? as_of : end;
   const rows: BlockWeek[] = [];
   for (let week = 1; week <= block.weeks; week += 1) {
     const from = weekFirstDay(runs, week);
     if (from > last) {
       break;
     }
-    const a = adherence({ planned, sessions, from, to: addDays(from, 6), as_of, block });
+    // A program stopped mid-week: the days after it belong to whatever came next.
+    const weekEnd = addDays(from, 6);
+    const a = adherence({ planned, sessions, from, to: end < weekEnd ? end : weekEnd, as_of, block });
     rows.push({
       week,
       from,

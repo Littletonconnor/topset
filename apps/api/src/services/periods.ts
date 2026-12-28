@@ -29,12 +29,17 @@ export function blockOf(found: ActiveProgram | null): BlockInput | null {
     weeks: found.version.weeks,
     deload_weeks: found.version.deload?.weeks ?? [],
     resumes: found.program.resumes,
+    ended_on: found.program.ended_on ?? undefined,
   };
 }
 
-/** The span a period names today, or a not_found failure for a block period with no started program. */
+/**
+ * The span a period means today, or a not_found failure for a block period
+ * with no started program. `block` is the program the period is about: the
+ * last one for last_block, else the active one.
+ */
 export function spanOf(period: PeriodInput, today: string, block: BlockInput | null): Span | Failure {
-  const span = resolvePeriod({ period, today, block, previous_block: null });
+  const span = resolvePeriod({ period, today, block, previous_block: block });
   if (span !== null) {
     return span;
   }
