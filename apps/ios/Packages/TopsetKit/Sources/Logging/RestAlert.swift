@@ -100,13 +100,14 @@ enum RestAlert {
     }
 
     /// Clears a "Rest over" already shown, when the lifter is back in the app.
+    /// Off the main thread: iOS keeps them in another process, and coming back must not wait for it.
     static func clearDelivered() {
-        center?.removeDeliveredNotifications(withIdentifiers: [identifier])
+        Task.detached(priority: .utility) { center?.removeDeliveredNotifications(withIdentifiers: [identifier]) }
     }
 
     /// The notification center, only inside the app: elsewhere, such as the
     /// test runner, `current()` raises an exception and ends the process.
-    private static var center: UNUserNotificationCenter? {
+    nonisolated private static var center: UNUserNotificationCenter? {
         Bundle.main.bundleURL.pathExtension == "app" ? .current() : nil
     }
 }

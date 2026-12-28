@@ -146,10 +146,7 @@ struct AppTabs: View {
             switch phase {
             case .active:
                 cameIn = .now
-                closeForgotten()
-                freshenNow()
-                WorkoutActivity.clearRestOver()
-                runs.reopen()
+                handleReturn()
                 // After the first frame: it reads the database, and launch must not wait for it.
                 Task { await catchUpProgram() }
                 Task { await bringInShared() }
