@@ -1,7 +1,7 @@
 name: iOS retry
 
-# Puts the iOS check, the Sunday month or a TestFlight upload back in the queue
-# when GitHub had no Mac for it. GitHub drops a job that waits too long for a runner and marks
+# Puts the iOS check, the Sunday month, the lifters' checks, the App Store photos
+# or a TestFlight upload back in the queue when GitHub had no Mac for it. GitHub drops a job that waits too long for a runner and marks
 # the run failed, so main and pull requests showed red for code that was never
 # built, and an upload had to be asked for again by hand. A build, a test or an
 # upload that really failed is left alone. The photo sets (the flows job) go
@@ -14,7 +14,7 @@ name: iOS retry
 
 on:
   workflow_run:
-    workflows: [iOS, Month, TestFlight]
+    workflows: [iOS, Month, Lifters, App Store photos, TestFlight]
     types: [completed]
 
 permissions:
@@ -45,10 +45,11 @@ jobs:
               | select(.conclusion == "cancelled" and (.steps | length) == 0)
               | select(.name | startswith($name)) | .id' <<< "$jobs"
           }
-          # An iOS run has build-and-test, a Month run month and a TestFlight run upload.
-          job=$(dropped build-and-test)
-          [[ -n "$job" ]] || job=$(dropped month)
-          [[ -n "$job" ]] || job=$(dropped upload)
+          # Each workflow has one of these; check:repo fails when a Mac job is missing.
+          for name in build-and-test month lifters store upload; do
+            job=$(dropped "$name")
+            [[ -z "$job" ]] || break
+          done
           photos=$(dropped flows)
           failed=$(jq '[.jobs[] | select(.conclusion == "failure")] | length' <<< "$jobs")
           if [[ -z "$job" && ( -z "$photos" || "$failed" != 0 ) ]]; then

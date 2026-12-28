@@ -1,28 +1,54 @@
+<div align="center">
+
+<img src=".github/assets/icon.png" width="88" alt="Topset's app icon: three stacked bars, the top one blue." />
+
 # Topset
 
-A strength-training log for iPhone that tells you what to lift next, and lets your own AI read your training.
+**Log the set. Know what's next.**
 
-<p align="center">
-  <img src=".github/assets/app-workout.png" width="24%" alt="A workout under way: bench press sets with weight, reps and RPE, and a rest timer naming the next set." />
-  <img src=".github/assets/app-today.png" width="24%" alt="The Today tab: this week's days, today's lifts with their weights, and a Start button." />
-  <img src=".github/assets/app-lift.png" width="24%" alt="A lift's page: next time's target and a chart of its estimated max over six months." />
-  <img src=".github/assets/app-draft.png" width="24%" alt="A program drafted by Claude, with a fit check and buttons to accept, edit or reject it." />
-</p>
+A strength-training log for iPhone that works out your next workout from your last one,<br />and lets your own AI read your training and draft programs.
 
-Topset records each set as a weight, a number of reps and an effort rating, then works out the next workout from them. Programs, progression, charts and records are complete on their own, with no AI connected.
+[What it does](#what-it-does) · [How it fits together](#how-it-fits-together) · [Getting started](#getting-started) · [Development](#development) · [Help](https://mcp.gettopset.app/support)
+
+<br />
+
+<img src=".github/assets/app-today.png" width="24%" alt="The Today tab: this week's days, today's five lifts with their weights, and a Start button." />
+<img src=".github/assets/app-workout.png" width="24%" alt="A workout under way: back squat sets with weight, reps and RPE, the plates to load, and a rest timer naming the next set." />
+<img src=".github/assets/app-lift.png" width="24%" alt="Bench press over a year: a dot for every workout, up 60 lb, with next time's weight and reps below." />
+<img src=".github/assets/app-draft.png" width="24%" alt="A five-day strength program drafted by Claude, with buttons to accept it, reject it or edit it first." />
+
+</div>
+
+Topset records each set as a weight, a number of reps and an effort rating, then sets the weight and reps for next time. Programs, progression, charts and records are complete on their own, with no AI connected.
 
 Lifters who already use Claude, ChatGPT or another AI app can connect it. Topset runs a server for the [Model Context Protocol](https://modelcontextprotocol.io) (MCP), the open standard AI apps use to reach outside tools. The AI reads the training log and drafts programs; the lifter accepts, edits or rejects each draft in the app. Topset never runs a model of its own.
 
-**Status:** in active development. Version 1.0 went to App Store review on 18 December 2026.
+> [!NOTE]
+> Topset is in active development and is not on the App Store yet.
 
 ## What it does
 
-- **Logs a workout quickly.** One tap logs a set as planned. Everything is written to the phone first, so logging works with no signal and syncs later.
-- **Decides the next target.** Each lift moves up, holds or drops by fixed rules, with a one-line reason. The rules are described in [Training formulas](packages/training/FORMULAS.md).
+- **Logs a set in one tap.** Every set is written to the phone first, so logging works with no signal and syncs later.
+- **Decides what comes next.** Each lift moves up, holds or drops by fixed rules, with a one-line reason. The rules are in [Training formulas](packages/training/FORMULAS.md).
+- **Finds a program.** Answer a few questions to get a ready-made one, build your own, or have your AI draft it.
 - **Fits the gym.** Suggested weights are ones your bar, plates, dumbbells and machines can make, in pounds or kilograms.
-- **Shows progress.** Estimated maxes, records, sets per muscle, body weight and how each week of a program went.
-- **Works across the iPhone.** Live Activities, widgets, Siri, Control Center and Apple Health.
+- **Shows progress.** Every lift, record and body weight over time, and how each week of a program went.
+- **Tracks cardio.** Runs, walks, rides and classes, with distance, mile time and heart rate.
+- **Brings in friends.** Share a program, start a challenge or compare records on a leaderboard.
+- **Works across the iPhone and Apple Watch.** Live Activities, widgets, Siri, Control Center and Apple Health.
 - **Opens the log to your AI.** The lifter chooses what each connection may read and write, and every change an AI makes is attributed and can be undone.
+- **Keeps your data yours.** Import workouts from another app, and export everything as CSV or JSON.
+
+<div align="center">
+
+<img src=".github/assets/app-train.png" width="24%" alt="The Train tab: a strength program in week 5 of 8, drawn as plates stacked for each week, with cardio below." />
+<img src=".github/assets/app-summary.png" width="24%" alt="A finished workout: four of four this week, a new best on bench press, and next time's weight." />
+<img src=".github/assets/app-history.png" width="24%" alt="The History tab: each lift's weight and how much it has gone up since October." />
+<img src=".github/assets/app-cardio.png" width="24%" alt="A year of cardio: 94 hours, with charts for steps and mile time." />
+
+<sub>The training shown is made up.</sub>
+
+</div>
 
 ## How it fits together
 
@@ -39,7 +65,7 @@ The app and the server never define the same thing twice. Data shapes are writte
 
 | Folder                                   | What it is                                                              | Built with                  |
 | ---------------------------------------- | ----------------------------------------------------------------------- | --------------------------- |
-| [`apps/ios`](apps/ios)                   | The iPhone app, its widgets and its share extension                     | Swift, SwiftUI, SwiftData   |
+| [`apps/ios`](apps/ios)                   | The iPhone and Apple Watch apps, widgets, share sheet                   | Swift, SwiftUI, SwiftData   |
 | [`apps/api`](apps/api)                   | The REST API the app syncs with and the MCP server AI apps connect to   | TypeScript, Hono, Drizzle   |
 | [`packages/schema`](packages/schema)     | The contract: every entity, route and MCP tool                          | TypeScript, Zod             |
 | [`packages/training`](packages/training) | The training math: estimated max, volume, readiness, progression        | TypeScript, no dependencies |
