@@ -1,3 +1,4 @@
+import DesignSystem
 import Store
 import SwiftUI
 
@@ -18,8 +19,19 @@ struct DiagnosticsTrail: ViewModifier {
     /// The tabs shown since launch: a tab's first visit builds its screen, a later one only shows it again.
     @State private var visited: Set<AppTab> = []
 
+    /// A page inside a tab: its name, which the code gives it, and its wait.
+    private static let pageTimer = PageTimer { page, took in
+        Diagnostics.timing(
+            "page shown", area: "navigation", Wait(took, budget: Budget.hang),
+            [
+                "page": .name(page.rawValue),
+                "low_power": .bool(ProcessInfo.processInfo.isLowPowerModeEnabled),
+            ])
+    }
+
     func body(content: Content) -> some View {
         content
+            .environment(\.pageTimer, Self.pageTimer)
             .onChange(of: scenePhase, initial: true) {
                 switch scenePhase {
                 case .active:

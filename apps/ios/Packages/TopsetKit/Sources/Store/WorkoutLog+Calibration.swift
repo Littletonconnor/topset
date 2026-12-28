@@ -62,10 +62,12 @@ extension WorkoutLog {
     /// The same, for a lift outside a workout (its page in History): from
     /// every session before `date`.
     public func calibration(of exerciseID: String, before date: Date = .now) -> Calibration? {
-        let own = ExerciseStatsQuery.exposures(of: exerciseID, before: date, in: context, limit: .max)
+        let own =
+            firstReads?.wholeHistory(of: exerciseID)
+            ?? ExerciseStatsQuery.exposures(of: exerciseID, before: date, in: context, limit: .max).map(\.exposure)
         return calibration(
             of: exerciseID, before: date, asOf: LocalDate.string(for: date),
-            known: KnownHistory(own: own.map(\.exposure), ownLimit: .max))
+            known: KnownHistory(own: own, ownLimit: .max))
     }
 
     /// What a caller has already read, so calibration doesn't read it again.
@@ -91,13 +93,12 @@ extension WorkoutLog {
                 histories[id] = Array(own.prefix(known.ownLimit))
                 continue
             }
-            let read = { ExerciseStatsQuery.exposures(of: id, before: started, in: context).map(\.exposure) }
-            histories[id] = firstReads?.exposures(of: id, read) ?? read()
+            histories[id] = recentExposures(of: id, before: started)
         }
-        let athlete = Profile(context: context).current()
+        let athlete = lifter
         let lifter = CalibrationLifter(
             experience: athlete?.experience ?? .intermediate, sex: athlete?.sexRaw,
-            bodyweightLb: BodyQuery.latestBodyweight(in: context) ?? athlete?.bodyweightLb,
+            bodyweightLb: latestBodyweight ?? athlete?.bodyweightLb,
             nearFailureSessions: known.nearFailure ?? firstReads?.nearFailure { nearFailureSessions() }
                 ?? nearFailureSessions(),
             ratingOffset: known.offset ?? knownOffset(before: started))

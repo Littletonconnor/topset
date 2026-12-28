@@ -106,19 +106,7 @@ extension SyncService {
     /// between, reading only the latest workouts, so the screen keeps drawing.
     func rebuildStats(for exercises: Set<String>) async {
         let bests = await engine.bests(for: exercises)
-        let log = WorkoutLog(context: container.mainContext)
-        // Only the main actor's share is counted, not the yields between lifts, so a hang report can rule it in or out.
-        var watch = Stopwatch()
-        var mainThreadMs = 0.0
-        for id in exercises.sorted() {
-            _ = watch.lap()
-            log.rebuildStats(for: [id], bests: bests)
-            mainThreadMs += watch.lap()
-            await Task.yield()
-        }
-        _ = watch.lap()
-        log.save()
-        mainThreadMs += watch.lap()
+        let mainThreadMs = await WorkoutLog.rebuildStatsTogether(for: exercises, bests: bests, in: container)
         Diagnostics.note(
             "stats rebuilt", area: "sync", ["lifts": .int(exercises.count), "main_thread_ms": .double(mainThreadMs)])
     }

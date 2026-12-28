@@ -39,8 +39,8 @@ public struct HistoryImporter {
 
     /// The same import with the planning and writing off the main thread: a
     /// background model actor writes the batch, then the main actor registers
-    /// the new exercises and works out the touched lifts' figures again, one
-    /// lift at a time with a yield between, so the screen keeps drawing.
+    /// the new exercises and works out the touched lifts' figures again
+    /// between the frames, which the screens see once, when all are saved.
     func importInBackground(_ file: HistoryFile, fileName: String, at date: Date = .now) async -> ImportBatch? {
         let taken = snapshot()
         let plan = await Task.detached(priority: .userInitiated) {
@@ -50,21 +50,21 @@ public struct HistoryImporter {
         let writer = ImportWriter(modelContainer: context.container)
         let written = await writer.write(plan, from: file, fileName: fileName, at: date)
         Catalog.register(written.made)
-        let log = WorkoutLog(context: context)
-        for id in written.touched.sorted() {
-            log.rebuildStats(for: [id], bests: written.bests)
-            await Task.yield()
-        }
-        return finish(written, plan: plan, source: file.source)
+        let mainThreadMs = await WorkoutLog.rebuildStatsTogether(
+            for: written.touched, bests: written.bests, in: context.container)
+        return finish(written, plan: plan, source: file.source, mainThreadMs: mainThreadMs)
     }
 
-    private func finish(_ written: Written, plan: Plan, source: HistoryFile.Source) -> ImportBatch? {
+    private func finish(
+        _ written: Written, plan: Plan, source: HistoryFile.Source, mainThreadMs: Double = 0
+    ) -> ImportBatch? {
         save()
         Diagnostics.note(
             "history imported", area: "import",
             [
                 "source": .name(source.rawValue), "workouts": .int(plan.fresh.count),
-                "duplicates": .int(plan.duplicates),
+                "duplicates": .int(plan.duplicates), "lifts": .int(written.touched.count),
+                "main_thread_ms": .double(mainThreadMs),
             ])
         return batch(written.batchID)
     }

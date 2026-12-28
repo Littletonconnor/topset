@@ -92,9 +92,9 @@ public struct HistoryScreen: View {
                 HistoryCalendar(onAgain: onAgain, links: links).id(route.asked)
             }
             .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in ImportedNamesScreen() }
-            .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen() }
+            .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen().timed(as: .cardio) }
             .navigationDestination(for: ExerciseScreen.Route.self) { route in
-                ExerciseScreen(exerciseID: route.exerciseID, day: route.day)
+                ExerciseScreen(exerciseID: route.exerciseID, day: route.day).timed(as: .lift)
             }
             .navigationDestination(for: RecapRoute.self) { route in recap(route.period) }
             .navigationDestination(for: FirstMonthScreen.Route.self) { _ in FirstMonthScreen() }

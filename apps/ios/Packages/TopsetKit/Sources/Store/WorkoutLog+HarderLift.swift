@@ -14,11 +14,10 @@ extension WorkoutLog {
         at place: (gym: GymInput, date: Date)
     ) -> HarderLift.Start? {
         guard let ids = HarderLift.of[exercise.id], let reps = target.reps,
-            (Profile(context: context).current()?.preferences?.progression ?? .double) == .double
+            (lifter?.preferences?.progression ?? .double) == .double
         else { return nil }
-        let done = ExerciseStatsQuery.stats(for: Set(ids), in: context)
         // In the pairs' order, so two that give the same load always name the same lift.
-        let harder = ids.compactMap { done[$0] }.map { stats in
+        let harder = ids.compactMap { stats(of: $0) }.map { stats in
             HarderLift.Done(
                 name: Catalog.name(stats.exerciseID), localDate: LocalDate.string(for: stats.lastPerformedAt),
                 sets: stats.lastSets)

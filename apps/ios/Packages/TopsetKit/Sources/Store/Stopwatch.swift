@@ -21,6 +21,10 @@ public struct Wait: Sendable {
         self.ms = ms
         self.budget = budget
     }
+
+    public init(_ duration: Duration, budget: Double) {
+        self.init(ms: Stopwatch.milliseconds(duration), budget: budget)
+    }
 }
 
 /// Times the steps of one stretch of work, such as a launch, for a note:

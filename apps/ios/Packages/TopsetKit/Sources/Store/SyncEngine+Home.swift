@@ -32,7 +32,14 @@ extension SyncEngine {
     /// with no layout yet (a new install) takes the one another phone sent.
     func pullHome(using api: TopsetAPI, now: Date) async throws {
         async let goals = api.goals()
-        let list = try await api.insights()
+        let insights = try await api.insights()
+        take(insights)
+        try await pullLayout(using: api, now: now)
+        take(try await goals, now: now)
+        save()
+    }
+
+    func take(_ list: InsightList) {
         let unsent = Set(
             (Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<HomeInsightEvent>()) } ?? []).map(\.insightID)
         )
@@ -51,9 +58,6 @@ extension SyncEngine {
             modelContext.delete(insight)
         }
         takeBlocks(list.suppressions)
-        try await pullLayout(using: api, now: now)
-        takeGoals(try await goals, now: now)
-        save()
     }
 
     /// Brings the phone's blocks in line with the server's: new ones arrive, lifted ones go.
@@ -71,13 +75,13 @@ extension SyncEngine {
         for block in local where !live.contains(block.id) { modelContext.delete(block) }
     }
 
-    private func pullLayout(using api: TopsetAPI, now: Date) async throws {
+    func pullLayout(using api: TopsetAPI, now: Date) async throws {
         if fetchOne(HomeLayoutState.self, id: HomeLayoutState.rowID) == nil, let record = try await api.homeLayout() {
             modelContext.insert(HomeLayoutState(record: record, at: now))
         }
     }
 
-    private func takeGoals(_ records: [LifterGoalRecord], now: Date) {
+    func take(_ records: [LifterGoalRecord], now: Date) {
         let known = Set((Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<LifterGoal>()) } ?? []).map(\.id))
         for record in records where !known.contains(record.id.rawValue) {
             modelContext.insert(LifterGoal(record, at: now))
