@@ -3,8 +3,9 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// Whom to challenge: a row of faces to tap, one or several, and a link for someone not
-/// here yet. Every face has a check, so it is plain that more than one can be in it.
+/// Whom to challenge: who is in it, titled like the sections below, over a row of faces to
+/// tap, one or several, and a link for someone not here yet. Every face has a check, so it is
+/// plain that more than one can be in it.
 struct RaceFriendPicker: View {
     let friends: [FriendRecord]
     let colors: [String: PlateColor]
@@ -13,6 +14,37 @@ struct RaceFriendPicker: View {
     let onInvite: () -> Void
 
     var body: some View {
+        VStack(spacing: Space.s3) {
+            title
+            faces
+        }
+    }
+
+    private var title: some View {
+        let names = picked.compactMap { id in friends.first { $0.athleteID == id }?.firstName }
+        let title = Text(verbatim: RaceText.whoIsIn(names, of: friends.count))
+            .font(.topsetTitle3)
+            .foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader)
+        let hint = Text("Tap more for a group").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+        let canGrow = names.count == 1 && friends.count > 1
+        // A long name or large text puts the hint under it.
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                title.fixedSize()
+                Spacer(minLength: 0)
+                if canGrow { hint.fixedSize() }
+            }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                title
+                if canGrow { hint }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, Space.s4)
+    }
+
+    private var faces: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: Space.s4) {
                 ForEach(friends) { friend in
@@ -42,7 +74,6 @@ struct RaceFriendPicker: View {
                 }
             }
             .padding(.horizontal, Space.s4)
-            .padding(.top, Space.s2)
         }
         .scrollIndicators(.hidden)
     }
