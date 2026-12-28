@@ -111,10 +111,14 @@ public enum Catalog {
     private static func closest(
         to query: SearchWords.Query, slack: Int, in positions: some Sequence<Int>, of rows: [Keys]
     ) -> [Int] {
-        positions
-            .compactMap { row in rows[row].meant.distance(to: query, slack: slack).map { (row: row, distance: $0) } }
-            .sorted { $0.distance != $1.distance ? $0.distance < $1.distance : $0.row < $1.row }
-            .map(\.row)
+        // In steps, each with its type: as one chain the compiler gives up on it.
+        var near: [(distance: SearchWords.Distance, row: Int)] = []
+        for row in positions {
+            guard let distance = rows[row].meant.distance(to: query, slack: slack) else { continue }
+            near.append((distance, row))
+        }
+        near.sort { $0.distance == $1.distance ? $0.row < $1.row : $0.distance < $1.distance }
+        return near.map(\.row)
     }
 
     /// True when a search among lifts found nothing because what it names is cardio: "treadmill", "spin".
