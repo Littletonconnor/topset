@@ -35,7 +35,6 @@ extension ProgramBookTests {
     }
 
     private func dates(_ phases: [Program]) -> [String] { phases.map(\.startedOn) }
-
     private func days(_ offsets: Int...) -> [String] { offsets.map { LocalDate.string(for: Self.day($0)) } }
 
     @Test("accepting a draft of three phases runs the first and keeps the rest waiting, dated one after another")
@@ -50,8 +49,8 @@ extension ProgramBookTests {
         #expect(phases.compactMap(\.phase?.name) == ["More Reps", "Heavier", "Peak"])
         #expect(phases.map(\.name) == Array(repeating: "Winter Strength", count: 3))
         #expect(dates(phases) == days(0, 14, 28))
+        #expect(phases.map { $0.current?.plan.leadLift } == ["barbell-bench-press", "back-squat", "deadlift"])
         #expect(first.current?.plan.laterPhases.isEmpty == true)
-        #expect(phases[1].current?.plan.leadLift == "back-squat")
         #expect(phases[1].current?.proposalID == draft.id)
         #expect(try changes().count == 1, "one accept, one line")
     }

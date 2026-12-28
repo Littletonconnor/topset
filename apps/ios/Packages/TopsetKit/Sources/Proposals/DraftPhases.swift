@@ -7,12 +7,16 @@ import Training
 
 /// A draft's phases, each a tap from its own days. One Accept takes them all.
 struct DraftPhases: View {
-    let spec: ProgramSpec
+    let phases: [Phase]
     /// The AI that drafted it: "Claude".
     let author: String
 
+    init(spec: ProgramSpec, author: String) {
+        phases = Self.dated(spec)
+        self.author = author
+    }
+
     var body: some View {
-        let phases = Self.dated(spec)
         VStack(alignment: .leading, spacing: Space.s3) {
             TitledSection("Phases") {
                 VStack(spacing: 0) {
@@ -44,10 +48,20 @@ struct DraftPhases: View {
         let start: Date
 
         /// "4 weeks from Mon, Jan 4".
-        var when: String {
-            let day = start.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-            return plan.weeks == 1
-                ? String(localized: "1 week from \(day)") : String(localized: "\(plan.weeks) weeks from \(day)")
+        let when: String
+        /// "Jan 4".
+        let day: String
+
+        init(id: Int, name: String, plan: ProgramSpec, start: Date) {
+            self.id = id
+            self.name = name
+            self.plan = plan
+            self.start = start
+            day = start.formatted(.dateTime.month(.abbreviated).day())
+            let first = start.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            when =
+                plan.weeks == 1
+                ? String(localized: "1 week from \(first)") : String(localized: "\(plan.weeks) weeks from \(first)")
         }
     }
 
@@ -74,8 +88,7 @@ private struct DraftPhasePage: View {
                 ReviewSummary([
                     ReviewSummary.Cell("Weeks", value: "\(phase.plan.weeks)"),
                     ReviewSummary.Cell("Days a week", value: "\(phase.plan.days.count)"),
-                    ReviewSummary.Cell(
-                        "Starts", value: phase.start.formatted(.dateTime.month(.abbreviated).day())),
+                    ReviewSummary.Cell("Starts", value: phase.day),
                 ])
                 NewProgramSummary(plan: phase.plan, author: author)
                 PlanReview(from: nil, to: phase.plan) { Catalog.exercise($0)?.input }.sections(newProgram: true)
