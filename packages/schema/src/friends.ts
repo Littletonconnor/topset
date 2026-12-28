@@ -1,12 +1,17 @@
 // Friends: what one lifter reads about the lifters they added,
-// filtered by each friend's sharing switches. Friendship is mutual and made
-// only through a friend link. Nothing here reaches MCP.
+// filtered by each friend's sharing switches. Friendship is mutual, and made
+// through a friend link or by saying yes to a friend of a friend who asked.
+// Nothing here reaches MCP.
 import { z } from "zod";
 import { AthleteID, FriendReportID, SessionID } from "./ids.ts";
+import { PhotoVersion } from "./friendPhotos.ts";
 import { Instant, Lb, LocalDate, Rpe } from "./primitives.ts";
 
 /** A lifter can have at most this many friends. */
 export const FRIENDS_MAX = 100;
+
+/** Friends of friends a lifter can ask in 24 hours: plenty for one gym's crowd, too few to spam with. */
+export const FRIEND_ASKS_A_DAY = 20;
 
 /** The link a lifter sends: mcp.gettopset.app/f/<code>. */
 export const FriendCode = z.string().regex(/^[A-Za-z0-9]{10}$/, "Expected a 10-character friend code");
@@ -32,6 +37,12 @@ export const FriendSharing = z.object({
   workouts: z.boolean(),
   strength: z.boolean(),
   weights: z.boolean(),
+  /**
+   * Friends of friends may see this lifter's name and photo in a friend's list, and ask to add them.
+   * Missing until the app has told the lifter so, and nobody sees them there before that. A phone that
+   * leaves it out changes nothing.
+   */
+  friends_of_friends: z.boolean().optional(),
 });
 
 /** Everything starts on: adding a friend shares it all, and the app says so before the tap. */
@@ -86,6 +97,8 @@ export const Friend = z.object({
   friends_since: Instant.nullable(),
   /** They became friends by opening a link the reader sent, so the reader's app can say they joined. */
   joined_you: z.boolean().default(false),
+  /** They became friends by saying yes when the reader asked, so the reader's app can say so. */
+  said_yes: z.boolean().default(false),
   /** null when this friend doesn't share days trained. */
   week: FriendWeek.nullable(),
   /** Every lift they trained in the last 12 weeks, so a friend's page knows which it can open; empty unless they share days and strength. */
@@ -109,6 +122,27 @@ export const StrengthRow = z.object({
 });
 
 export const StrengthBoard = z.object({ exercise_id: z.string(), rows: z.array(StrengthRow) });
+
+/** Someone in a friend's list of friends: a name and a photo, never their training. */
+export const FriendOfFriend = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  /** `asked` once the reader asked to add them, whatever they answered. */
+  standing: z.enum(["me", "friend", "asked", "stranger"]),
+  /** The version of the photo they show, for the app to read; null when they show none. */
+  photo: PhotoVersion.nullable(),
+  /** The reader's other friends who know them too, A to Z. */
+  mutual: z.array(z.string()),
+});
+
+/** Someone who asked to be the reader's friend, waiting for an answer. */
+export const FriendAsk = z.object({
+  athlete_id: AthleteID,
+  display_name: z.string(),
+  asked_at: Instant,
+  /** The friends they share, A to Z. */
+  mutual: z.array(z.string()),
+});
 
 /** One finished lifting day on the week's shared bar. */
 export const WeekPlate = z.object({
@@ -152,6 +186,8 @@ export type StrengthBoard = z.infer<typeof StrengthBoard>;
 export type FriendLift = z.infer<typeof FriendLift>;
 export type FriendWorkout = z.infer<typeof FriendWorkout>;
 export type Friend = z.infer<typeof Friend>;
+export type FriendOfFriend = z.infer<typeof FriendOfFriend>;
+export type FriendAsk = z.infer<typeof FriendAsk>;
 export type StrengthRow = z.infer<typeof StrengthRow>;
 export type WeekTogether = z.infer<typeof WeekTogether>;
 export type FriendReportSpec = z.infer<typeof FriendReportSpec>;

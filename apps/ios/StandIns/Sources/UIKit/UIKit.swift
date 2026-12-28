@@ -78,6 +78,10 @@ open class UIWindowScene: UIScene { public var windows: [UIWindow] { [] } }
     open func addChild(_ controller: UIViewController) {}
     open func didMove(toParent parent: UIViewController?) {}
 }
+@MainActor open class UINavigationController: UIViewController {
+    public init() { super.init(nibName: nil, bundle: nil) }
+    public required init?(coder: NSCoder) { super.init(coder: coder) }
+}
 open class UIGestureRecognizer: NSObject {
     public enum State: Int, Sendable { case possible, began, changed, ended, cancelled, failed }
     public var state: State { .possible }
@@ -115,4 +119,5 @@ public final class UIPasteboard: NSObject, @unchecked Sendable {
     public static let general = UIPasteboard()
     public var string: String?
     public var url: URL?
+    public func setData(_ data: Data, forPasteboardType pasteboardType: String) {}
 }

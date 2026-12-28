@@ -98,18 +98,25 @@ extension MonthPhone {
             keeping: "not-all-here")
     }
 
-    /// Plays one check and logs whether anything went wrong in it. The next starts from a fresh launch after one
-    /// that failed, so whatever it left open is out of the way.
-    func check(_ name: String, _ play: () -> Void) {
+    /// Plays one check and logs whether anything went wrong in it. After one that failed, the next starts on an
+    /// emptied phone signed in as `lifter`, so one failure doesn't fail the rest.
+    func check(_ name: String, as lifter: String, _ play: () -> Void) {
         let before = problems.count
         log("— \(name)")
+        if startsOver {
+            startsOver = false
+            leave()
+            app.terminate()
+            launch(fresh: true)
+            if signIn(as: "\(lifter)@example.com") {
+                waitForAll(of: lifter)
+                goTo("Today")
+            }
+        }
         play()
         keep("end")
         log("CHECK \(problems.count == before ? "passed" : "FAILED"): \(name)")
-        guard problems.count > before else { return }
-        leave()
-        app.terminate()
-        launch()
+        startsOver = problems.count > before
     }
 
     /// While on, nothing more can be written to the phone, as when it is full.

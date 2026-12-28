@@ -39,6 +39,8 @@ public final class FriendsState {
     private var photoChoiceRaw: String = "undecided"
     /// When the lifter was first told that friends will see their weights; nil before, and once friends do.
     var weightsToldAt: Date?
+    /// When the lifter was first told that friends of friends can find them; nil before, and once they can or can't.
+    var findableToldAt: Date?
     /// Goes up by one whenever the tab, or the challenges
     /// are written, so a screen can keep what it worked out from them until then.
     public internal(set) var version: Int = 0
@@ -85,6 +87,13 @@ public final class FriendsState {
     public var holdsWeightsBack: Bool {
         guard let known = knownSharing else { return false }
         return known.strength && !known.weights
+    }
+
+    /// The lifter hasn't been told on any phone that friends of friends can find them, so nobody does yet.
+    /// One thing is told at a time, and weights come first.
+    public var tellsAboutFriendsOfFriends: Bool {
+        guard hasFriends, let known = knownSharing else { return false }
+        return known.friendsOfFriends == .untold && !tellsAboutWeights
     }
 
     /// Whether the next friend added will see the lifter's lifts, and so their weights. Until the phone has

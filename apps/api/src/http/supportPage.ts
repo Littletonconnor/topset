@@ -24,7 +24,7 @@ const QUESTIONS = [
   ],
   [
     "How do I add friends and challenge them?",
-    "On Today, open Friends, tap + and send your invite link. Once a friend joins, you see each other's workouts and a leaderboard of records. Tap + › New challenge to start one with a friend or several, such as the fastest mile or first to 100 push-ups. To choose what you share, tap + › Add friends › What friends see.",
+    "On Today, open Friends, tap + and send your invite link. Once a friend joins, you see each other's workouts and a leaderboard of records. Tap + › New challenge to start one with a friend or several, such as the fastest mile or first to 100 push-ups. To add someone a friend knows, open that friend and tap how many friends they have. To choose what you share, tap + › Add friends › What friends see.",
   ],
   ["How do I change the weight unit?", "You › My gym."],
   [

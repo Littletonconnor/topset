@@ -4,7 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: their last three months over yours, the lifts and workouts they did,
+/// A friend's page: how many friends they have, their last three months over yours, the lifts and workouts they did,
 /// then you and them side by side. Opens from the last copy on the phone and reads a fresh one behind it. The ⋯ menu holds Remove friend,
 /// Block and Report; Challenge starts one with them.
 struct FriendPageScreen: View {
@@ -104,6 +104,29 @@ struct FriendPageScreen: View {
     }
 
     private func header(_ friend: FriendRecord) -> some View {
+        VStack(spacing: 0) {
+            title(friend)
+            if let friends = page?.friends {
+                NavigationLink(value: TheirFriendsRoute(friendID: friendID)) {
+                    HStack(spacing: Space.s1) {
+                        Text(verbatim: TheirFriends.count(friends))
+                        Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
+                    }
+                    .font(.topsetCallout.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.tint)
+                    .frame(minHeight: HitTarget.min)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, -Space.s2)
+                .padding(.bottom, -Space.s3)
+            }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func title(_ friend: FriendRecord) -> some View {
         VStack(spacing: Space.s1) {
             FriendFace(id: friend.athleteID, name: friend.displayName, size: 72, color: week.colors[friend.athleteID])
             Text(verbatim: friend.displayName)
@@ -111,7 +134,6 @@ struct FriendPageScreen: View {
                 .foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
     }

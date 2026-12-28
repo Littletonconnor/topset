@@ -2,7 +2,7 @@
 // boards, and the friends who run the reader's program with them.
 import { z } from "zod";
 import { ProgramTogether } from "./friendProgram.ts";
-import { Friend, FriendWorkout, StrengthBoard, WeekTogether } from "./friends.ts";
+import { Friend, FriendAsk, FriendWorkout, StrengthBoard, WeekTogether } from "./friends.ts";
 
 export const FriendsTab = z.object({
   /** The reader first, then friends by share of plan. Empty when there are no friends. */
@@ -17,6 +17,8 @@ export const FriendsTab = z.object({
   gains: z.array(StrengthBoard).default([]),
   /** The reader's running program and the friends on it with them; null with none. */
   together: ProgramTogether.nullable().default(null),
+  /** Friends of friends who asked to add the reader, oldest first. There can be some with no friends yet. */
+  asks: z.array(FriendAsk).default([]),
 });
 
 /** GET /v1/friends/clubs: running clubs are gone, and an older app still reads its list, which stays empty. */

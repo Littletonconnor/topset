@@ -1,7 +1,7 @@
 // A lifter's friend link and adding someone through theirs.
 // Each lifter has one live link; making a new one retires the old. Accepting a
 // link makes the friendship both ways at once, so neither side has a request
-// to answer.
+// to answer; asking a friend's friend is in friendRequests.ts.
 import { randomBytes } from "node:crypto";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { FRIENDS_MAX } from "@topset/schema/friends.ts";
@@ -12,7 +12,7 @@ import { friendLinks, friendships } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { isBlockedBetween } from "./friendships.ts";
+import { forgetAsks, isBlockedBetween } from "./friendships.ts";
 import { dropPictures } from "./linkPictures.ts";
 import { APP_ORIGIN } from "./openLink.ts";
 import { writeMeta } from "./rows.ts";
@@ -130,11 +130,14 @@ async function refusal(deps: Deps, caller: Caller, owner: AthleteID): Promise<Fa
   return null;
 }
 
-/** Makes the owner of a link the caller opened their friend, both ways; one they already have stays as it is. */
+/**
+ * Makes the owner of a link the caller opened their friend, both ways; one they already have stays as it is.
+ * `asked` is for someone who asked the caller instead, and is told the caller said yes.
+ */
 export async function befriend(
   deps: Deps,
   caller: Caller,
-  owner: { readonly id: AthleteID; readonly name: string },
+  owner: { readonly id: AthleteID; readonly name: string; readonly asked?: boolean },
 ): Promise<Friend | Failure> {
   const known = await friendSince(deps, caller, owner.id);
   if (known === null) {
@@ -143,13 +146,17 @@ export async function befriend(
       return refused;
     }
     const meta = writeMeta(caller, deps.now());
-    await deps.db
-      .insert(friendships)
-      .values([
-        { ...meta, friendId: owner.id },
-        { ...meta, athleteId: owner.id, friendId: caller.athleteId, joinedYou: true },
-      ])
-      .onConflictDoNothing();
+    const news = owner.asked === true ? { saidYes: true } : { joinedYou: true };
+    await deps.db.transaction(async (tx) => {
+      await tx
+        .insert(friendships)
+        .values([
+          { ...meta, friendId: owner.id },
+          { ...meta, athleteId: owner.id, friendId: caller.athleteId, ...news },
+        ])
+        .onConflictDoNothing();
+      await forgetAsks(tx, caller.athleteId, owner.id);
+    });
   }
   const since = known ?? (await friendSince(deps, caller, owner.id));
   return {
@@ -158,6 +165,7 @@ export async function befriend(
     me: false,
     friends_since: since?.toISOString() ?? null,
     joined_you: false,
+    said_yes: false,
     week: null,
     days: [],
     lifts: [],

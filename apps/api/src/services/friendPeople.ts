@@ -15,7 +15,12 @@ async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[
     ids.length === 0
       ? []
       : await deps.db
-          .select({ id: friendships.friendId, at: friendships.createdAt, joinedYou: friendships.joinedYou })
+          .select({
+            id: friendships.friendId,
+            at: friendships.createdAt,
+            joinedYou: friendships.joinedYou,
+            saidYes: friendships.saidYes,
+          })
           .from(friendships)
           .where(and(eq(friendships.athleteId, caller.athleteId), inArray(friendships.friendId, [...ids])));
   return new Map(rows.map((row) => [row.id, row]));
@@ -40,5 +45,6 @@ export async function peopleOf(
     shares: lifter.id === caller.athleteId ? everything : (sharing.get(lifter.id) ?? DEFAULT_SHARING),
     since: since.get(lifter.id)?.at ?? null,
     joinedYou: since.get(lifter.id)?.joinedYou ?? false,
+    saidYes: since.get(lifter.id)?.saidYes ?? false,
   }));
 }

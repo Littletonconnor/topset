@@ -36,10 +36,10 @@ struct ShareMomentLinkTests {
     func workout() {
         let lines = (1...8).map {
             SharedWorkout.Line(
-                exerciseID: "lift-\($0)", name: "Lift", set: "", figure: "", figureWithoutWeights: "", sets: $0)
+                exerciseID: "lift-\($0)", name: "Lift", figure: "", figureWithoutWeights: "", sets: $0)
         }
         let moment = ShareMoment.workout(
-            SharedWorkout(name: "Lower", day: "", detail: "", lines: lines, tally: "36 sets"))
+            SharedWorkout(name: "Lower", detail: "", lines: lines, tally: "36 sets"))
         #expect(
             moment.linkScene(weights: true, gym: nil)
                 == .workout(

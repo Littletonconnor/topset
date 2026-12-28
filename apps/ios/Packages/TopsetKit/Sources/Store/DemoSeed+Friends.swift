@@ -20,7 +20,8 @@ extension DemoSeed {
             if let tab = demo.firstFriendTab { state.apply(tab, at: now) }
             state.apply(demo.firstDayLeaderboard)
             // Friends since before weights went with every lift, so they are told first.
-            state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: false))
+            state.apply(
+                FriendSharingRecord(days: true, workouts: true, strength: true, weights: false, friendsOfFriends: .on))
             return
         }
         if var tab = demo.tab {
@@ -29,7 +30,8 @@ extension DemoSeed {
             }
             state.apply(tab, at: now)
         }
-        state.apply(FriendSharingRecord(days: true, workouts: true, strength: true, weights: true))
+        state.apply(
+            FriendSharingRecord(days: true, workouts: true, strength: true, weights: true, friendsOfFriends: .on))
         if let challenges = scenario == .games ? demo.games : demo.challenges { state.apply(challenges) }
         state.apply(scenario == .games ? demo.automaticWon : demo.automatic)
         if let runs = demo.runs { state.apply(runs) }

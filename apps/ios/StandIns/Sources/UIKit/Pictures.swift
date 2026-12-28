@@ -100,6 +100,12 @@ public final class UIFont: NSObject, Sendable {
     }
 }
 public final class UIImage: NSObject, @unchecked Sendable {
+    /// What a view drawn as a picture holds here, so code that sends one carries on as on an iPhone.
+    private var drawn: Data?
+    public convenience init(standInFor name: String) {
+        self.init()
+        drawn = Data(name.utf8)
+    }
     public class SymbolConfiguration: NSObject {}
     public class Configuration: NSObject {}
     public var size: CGSize { .zero }
@@ -118,8 +124,8 @@ public final class UIImage: NSObject, @unchecked Sendable {
         cgImage = nil
     }
     public init?(systemName: String) { return nil }
-    public func pngData() -> Data? { nil }
-    public func jpegData(compressionQuality: CGFloat) -> Data? { nil }
+    public func pngData() -> Data? { drawn }
+    public func jpegData(compressionQuality: CGFloat) -> Data? { drawn }
     public func draw(in rect: CGRect) {}
 }
 public final class UIGraphicsImageRendererFormat: NSObject {

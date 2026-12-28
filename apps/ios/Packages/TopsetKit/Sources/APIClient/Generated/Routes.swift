@@ -160,14 +160,20 @@ enum Route: Sendable {
     case uncheerWorkout(id: String, sessionId: String)
     /// Retired: running clubs are gone. Answers an empty list, which older apps still read.
     case getClubs
-    /// Which friends show a photo, and each photo's version.
+    /// Which friends, and people asking to be friends, show a photo, and each photo's version.
     case getFriendPhotos
     /// Shows the lifter's photo to their friends. Idempotent.
     case putPhoto
     /// Stops showing the lifter's photo, and deletes it from the server. Idempotent.
     case deletePhoto
-    /// One friend's photo, or the lifter's own.
+    /// The photo of a friend, of someone in a friend's list or who asked to add the lifter, or the lifter's own.
     case getFriendPhoto(id: String)
+    /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
+    case askFriend(id: String)
+    /// Says yes to someone who asked: friends, both ways. Idempotent.
+    case acceptFriendAsk(id: String)
+    /// Says no to someone who asked. They aren't told. Idempotent.
+    case declineFriendAsk(id: String)
     /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
     case putLinkPicture(code: String)
     /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
@@ -259,6 +265,9 @@ enum Route: Sendable {
         case .putPhoto: "PUT"
         case .deletePhoto: "DELETE"
         case .getFriendPhoto: "GET"
+        case .askFriend: "PUT"
+        case .acceptFriendAsk: "POST"
+        case .declineFriendAsk: "DELETE"
         case .putLinkPicture: "PUT"
         case .putWorkoutLink: "PUT"
         }
@@ -350,6 +359,9 @@ enum Route: Sendable {
         case .putPhoto: "v1/friends/photo"
         case .deletePhoto: "v1/friends/photo"
         case .getFriendPhoto(let id): "v1/friends/\(id)/photo"
+        case .askFriend(let id): "v1/friends/requests/\(id)"
+        case .acceptFriendAsk(let id): "v1/friends/requests/\(id)/accept"
+        case .declineFriendAsk(let id): "v1/friends/requests/\(id)"
         case .putLinkPicture(let code): "v1/links/\(code)/picture"
         case .putWorkoutLink(let code): "v1/links/\(code)/workout"
         }
@@ -441,6 +453,9 @@ enum Route: Sendable {
         case .putPhoto: [204]
         case .deletePhoto: [204]
         case .getFriendPhoto: [200]
+        case .askFriend: [204]
+        case .acceptFriendAsk: [204]
+        case .declineFriendAsk: [204]
         case .putLinkPicture: [204]
         case .putWorkoutLink: [204]
         }

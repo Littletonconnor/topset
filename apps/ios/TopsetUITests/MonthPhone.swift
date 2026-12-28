@@ -19,6 +19,8 @@ final class MonthPhone {
     var problems: [String] = []
     /// Workouts finished and runs added, which the server should end up with.
     var saved = 0
+    /// Whether the last check failed, so the next begins on an emptied phone.
+    var startsOver = false
     private var ahead: TimeInterval = 0
 
     init?(environment: [String: String] = ProcessInfo.processInfo.environment) {
@@ -71,7 +73,8 @@ final class MonthPhone {
         let answer = folder.appending(path: "answer")
         try? FileManager.default.removeItem(at: answer)
         try? Data(question.utf8).write(to: folder.appending(path: "question"), options: .atomic)
-        for _ in 0..<40 {
+        // A busy Mac has taken a minute to answer.
+        for _ in 0..<240 {
             Launch.settle(0.5)
             if let data = try? Data(contentsOf: answer) { return String(decoding: data, as: UTF8.self) }
         }
