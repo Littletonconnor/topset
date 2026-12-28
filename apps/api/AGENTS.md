@@ -71,6 +71,13 @@ the AI's tools, so the two can never disagree.
   Postgres; each test file makes its own database.
 - `pnpm vitest run test/<file>`: one test file.
 - `pnpm db:migrate`: apply migrations to `DATABASE_URL` (Railway's pre-deploy).
+- `pnpm db:rehearse <folder>` from the root: fill a database with the released
+  version (a checkout of the `server` branch), migrate it with this one, and
+  check that both still answer and nothing was lost. CI runs it before every
+  release, so removing something the released server reads takes two releases:
+  stop reading it, then remove it.
+- `pnpm db:load`: 10,000 lifters and 500 open phones on a local server, timed
+  (flags in `scripts/loadTest.ts`).
 - `pnpm db:demo`: make the three demo lifters' accounts in production and
   rebuild their data dated from today (`scripts/seeds/demo.ts`), plus the
   directory reviewers' account when `REVIEW_PASSWORD` is set. Needs

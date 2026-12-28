@@ -93,8 +93,16 @@ jobs:
           TURBO_CONCURRENCY: "1"
       - run: pnpm check:tests
 
+      # Tries the change on a copy of what lifters run now, before the release job hands it to Railway: the
+      # released version fills a database, this one migrates it, and both must still answer with nothing lost.
+      - run: |
+          git fetch --depth 1 origin server
+          git worktree add --detach "$RUNNER_TEMP/released" FETCH_HEAD
+          pnpm --dir "$RUNNER_TEMP/released" install --frozen-lockfile --ignore-scripts
+          pnpm db:rehearse "$RUNNER_TEMP/released"
+
   # Railway deploys the `server` branch, which only this job moves: to each commit of main whose server
-  # checks passed. It waits for nothing the server isn't built from, so a red iPhone build never holds back
+  # checks and rehearsal passed. It waits for nothing the server isn't built from, so a red iPhone build never holds back
   # a server fix. The push carries every commit since the last release, so a server change that landed on a
   # failing main ships with the fix. An older run that finishes late can't move the branch back: git refuses
   # a push that isn't a fast-forward, and that is not a failure.
