@@ -84,7 +84,7 @@ public struct EditSetsScreen: View {
         return Section {
             ForEach(sets) { set in
                 EditSetRow(
-                    set: set, label: WorkoutProgress.label(of: set, in: sets),
+                    set: set, sets: sets, label: WorkoutProgress.label(of: set, in: sets),
                     columns: lift.wrappedValue.exercise.columns, asksRPE: asksRPE(set),
                     typing: typing?.set.id == set.id ? typing : nil
                 ) { type(set, of: lift.wrappedValue.exercise, $0) }
@@ -130,6 +130,7 @@ public struct EditSetsScreen: View {
     private func takeTyped() {
         guard let typing, typing.canLog else { return }
         self.typing = nil
+        typing.set.loadInDoubt = false
         write(typing.values, to: typing.set)
     }
 

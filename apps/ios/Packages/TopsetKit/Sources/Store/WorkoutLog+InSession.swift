@@ -15,7 +15,8 @@ extension WorkoutLog {
     /// rating offset. Nil when nothing moved.
     @discardableResult
     public func adjustLoads(after set: WorkoutSet, learning: Bool) -> LoadChange? {
-        guard set.isLogged, set.type.isWork, let exercise = set.exercise, let workout = exercise.workout,
+        guard set.isLogged, set.type.isWork, !set.loadInDoubt, let exercise = set.exercise,
+            let workout = exercise.workout,
             let catalog = Catalog.exercise(exercise.exerciseID), let reps = set.reps,
             let lifted = set.loadLb ?? (catalog.tracking == .reps ? 0 : nil),
             let target = Self.target(of: exercise, at: set)

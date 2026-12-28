@@ -4,6 +4,7 @@ extension LoggedSetRecord {
     enum CodingKeys: String, CodingKey {
         case id, position, type, amrap, reps, side, rpe, planned
         case loadLb = "load_lb"
+        case loadInDoubt = "load_in_doubt"
         case durationS = "duration_s"
         case distanceM = "distance_m"
         case completedAt = "completed_at"
@@ -18,6 +19,7 @@ extension LoggedSetRecord {
         position = try container.decode(Int.self, forKey: .position)
         type = try container.decodeIfPresent(SetType.self, forKey: .type) ?? .working
         loadLb = try container.decodeIfPresent(Double.self, forKey: .loadLb)
+        loadInDoubt = try container.decodeIfPresent(Bool.self, forKey: .loadInDoubt) ?? false
         reps = try container.decodeIfPresent(Int.self, forKey: .reps)
         durationS = try container.decodeIfPresent(Double.self, forKey: .durationS)
         distanceM = try container.decodeIfPresent(Double.self, forKey: .distanceM)
@@ -36,6 +38,7 @@ extension LoggedSetRecord {
         try container.encode(type, forKey: .type)
         try container.encode(false, forKey: .amrap)
         try container.encode(loadLb, forKey: .loadLb)
+        try container.encode(loadInDoubt, forKey: .loadInDoubt)
         try container.encode(reps, forKey: .reps)
         try container.encodeNil(forKey: .side)
         try container.encode(durationS, forKey: .durationS)

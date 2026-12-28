@@ -46,6 +46,8 @@ public struct LoggedSetRecord: Codable, Hashable, Sendable {
     public var position: Int
     public var type: SetType
     public var loadLb: Double?
+    /// The load looks mistyped, and the lifter hasn't fixed or confirmed it.
+    public var loadInDoubt: Bool
     public var reps: Int?
     /// Seconds, for holds and cardio.
     public var durationS: Double?
@@ -64,6 +66,7 @@ public struct LoggedSetRecord: Codable, Hashable, Sendable {
         position: Int,
         type: SetType,
         loadLb: Double?,
+        loadInDoubt: Bool = false,
         reps: Int?,
         durationS: Double? = nil,
         distanceM: Double? = nil,
@@ -78,6 +81,7 @@ public struct LoggedSetRecord: Codable, Hashable, Sendable {
         self.position = position
         self.type = type
         self.loadLb = loadLb
+        self.loadInDoubt = loadInDoubt
         self.reps = reps
         self.durationS = durationS
         self.distanceM = distanceM

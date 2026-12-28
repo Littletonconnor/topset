@@ -58,10 +58,10 @@ extension BlockReviewer {
         let workouts = Diagnostics.attempt { try context.fetch(descriptor) } ?? []
         // Every set in the window in one read, grouped by exercise: walking each
         // exercise's `sets` reads the store once per exercise.
-        var sets: [PersistentIdentifier: [SetInput]] = [:]
+        var sets: [PersistentIdentifier: [WorkoutSet]] = [:]
         for set in Diagnostics.attempt({ try context.fetch(WorkoutQuery.sets(in: window)) }) ?? [] where set.isLogged {
             guard let exercise = set.exercise?.persistentModelID else { continue }
-            sets[exercise, default: []].append(set.input)
+            sets[exercise, default: []].append(set)
         }
         var histories: [String: [Exposure]] = [:]
         for workout in workouts {
@@ -69,7 +69,7 @@ extension BlockReviewer {
                 guard histories[exercise.exerciseID, default: []].count < Self.reviewSessions else { continue }
                 histories[exercise.exerciseID, default: []].append(
                     Exposure(
-                        localDate: workout.localDate, sets: sets[exercise.persistentModelID] ?? [],
+                        localDate: workout.localDate, sets: (sets[exercise.persistentModelID] ?? []).counted,
                         deload: workout.deload))
             }
         }

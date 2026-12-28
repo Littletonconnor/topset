@@ -21,7 +21,8 @@ public struct LiftEdit: Identifiable {
     /// Whether any number, set or count differs from what the workout has.
     var isChanged: Bool {
         let saved = exercise.orderedSets.filter(\.isLogged)
-        return saved.map(\.id) != sets.map(\.id) || zip(saved, sets).contains { $0.input != $1.input }
+        return saved.map(\.id) != sets.map(\.id)
+            || zip(saved, sets).contains { $0.input != $1.input || $0.loadInDoubt != $1.loadInDoubt }
     }
 }
 
@@ -66,12 +67,15 @@ extension WorkoutLog {
                 continue
             }
             set.position = index + 1
-            guard set.input != copy.input else { continue }
+            guard set.input != copy.input || set.loadInDoubt != copy.loadInDoubt else { continue }
+            let retyped = set.loadLb != copy.loadLb
             set.loadLb = copy.loadLb
             set.reps = copy.reps
             set.durationS = copy.durationS
             set.distanceM = copy.distanceM
             set.rpe = copy.rpe
+            set.loadInDoubt = copy.loadInDoubt
+            if retyped { judgeLoad(of: set) }
             set.editCount += 1
             set.updatedAt = date
         }

@@ -1,0 +1,103 @@
+{
+  "about": "countedSets: a weight that looks mistyped is left out until the lifter fixes or confirms it. Shared with the Swift port.",
+  "cases": [
+    {
+      "name": "nothing in doubt changes nothing",
+      "sets": [
+        {
+          "type": "warmup",
+          "load_lb": 95,
+          "reps": 5,
+          "rpe": null,
+          "load_in_doubt": false
+        },
+        {
+          "type": "working",
+          "load_lb": 185,
+          "reps": 8,
+          "rpe": 8,
+          "load_in_doubt": false
+        }
+      ],
+      "expected": [
+        {
+          "type": "warmup",
+          "load_lb": 95
+        },
+        {
+          "type": "working",
+          "load_lb": 185
+        }
+      ]
+    },
+    {
+      "name": "1,850 typed for 185 keeps its reps and loses its weight",
+      "sets": [
+        {
+          "type": "working",
+          "load_lb": 185,
+          "reps": 8,
+          "rpe": 8,
+          "load_in_doubt": false
+        },
+        {
+          "type": "working",
+          "load_lb": 1850,
+          "reps": 8,
+          "rpe": 8,
+          "load_in_doubt": true
+        },
+        {
+          "type": "working",
+          "load_lb": 185,
+          "reps": 8,
+          "rpe": 9,
+          "load_in_doubt": false
+        }
+      ],
+      "expected": [
+        {
+          "type": "working",
+          "load_lb": 185
+        },
+        {
+          "type": "working",
+          "load_lb": null
+        },
+        {
+          "type": "working",
+          "load_lb": 185
+        }
+      ]
+    },
+    {
+      "name": "the only working set in doubt is left out",
+      "sets": [
+        {
+          "type": "warmup",
+          "load_lb": 135,
+          "reps": 5,
+          "rpe": null,
+          "load_in_doubt": false
+        },
+        {
+          "type": "working",
+          "load_lb": 1850,
+          "reps": 8,
+          "rpe": 8,
+          "load_in_doubt": true
+        }
+      ],
+      "expected": [
+        {
+          "type": "warmup",
+          "load_lb": 135
+        },
+        {
+          "type": "warmup",
+          "load_lb": null
+        }
+      ]
+    }
+  ]
+}

@@ -45,7 +45,7 @@ nonisolated extension HomeData {
         var most = 0.0
         for set in done {
             let input = set.input
-            guard let day = set.exercise?.workout?.startedAt, day < setIt, input.type.isWork,
+            guard let day = set.exercise?.workout?.startedAt, day < setIt, input.type.isWork, !set.loadInDoubt,
                 (input.reps ?? 0) >= reps, let earlier = input.loadLb, earlier > 0, earlier >= most
             else { continue }
             // At the same weight, the last day it was lifted.

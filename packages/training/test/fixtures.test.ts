@@ -1,5 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { setE1rm } from "../src/e1rm.ts";
+import { countedSets } from "../src/loadInDoubt.ts";
+import type { LoggedLoad } from "../src/loadInDoubt.ts";
 import { snapLoad } from "../src/loads.ts";
 import type { SnapMode } from "../src/loads.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
@@ -31,6 +33,17 @@ describe("e1rm.json", () => {
   test.each((fixture("e1rm") as Cases<C>).cases)("$name", (c) => {
     const result = setE1rm(c.set, { tracking: c.tracking, loading_type: c.loading_type }, c.bodyweight_lb ?? null);
     expect(result).toMatchObject(c.expected);
+  });
+});
+
+describe("load-in-doubt.json", () => {
+  interface C {
+    name: string;
+    sets: LoggedLoad[];
+    expected: object[];
+  }
+  test.each((fixture("load-in-doubt") as Cases<C>).cases)("$name", (c) => {
+    expect(countedSets(c.sets)).toMatchObject(c.expected);
   });
 });
 

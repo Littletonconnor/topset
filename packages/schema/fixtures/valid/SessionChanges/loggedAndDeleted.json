@@ -70,7 +70,7 @@
               "min": 8,
               "max": 8
             },
-            "display": "3 \u00d7 6\u20138 @ 8 \u00b7 185 lb"
+            "display": "3 × 6–8 @ 8 · 185 lb"
           },
           "note": null,
           "sets": [
@@ -103,7 +103,8 @@
               "completed_at": "2026-12-02T18:08:00Z",
               "logged_via": "row",
               "planned": null,
-              "edit_count": 0
+              "edit_count": 0,
+              "load_in_doubt": false
             },
             {
               "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z22B",
@@ -137,7 +138,8 @@
                 "load_lb": 185,
                 "reps": 8
               },
-              "edit_count": 0
+              "edit_count": 0,
+              "load_in_doubt": false
             },
             {
               "id": "set_01JEB2W9K1C4F8T0V3M6Q7Z23B",
@@ -171,7 +173,8 @@
                 "load_lb": 185,
                 "reps": 8
               },
-              "edit_count": 0
+              "edit_count": 0,
+              "load_in_doubt": false
             },
             {
               "id": "set_01JEB2W9K1C4F8T0V3M6Q7M2N3",
@@ -202,7 +205,8 @@
               "completed_at": "2026-12-02T18:18:00Z",
               "logged_via": "row",
               "planned": null,
-              "edit_count": 0
+              "edit_count": 0,
+              "load_in_doubt": false
             }
           ]
         }

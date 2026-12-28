@@ -11,7 +11,7 @@ extension WorkoutExercise {
             ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
         guard
             let best = LiveBest.find(
-                sets: logged.map(\.input), traits: traits, previousBestLb: previousBestLb, isCalibrating: isCalibrating)
+                sets: logged.counted, traits: traits, previousBestLb: previousBestLb, isCalibrating: isCalibrating)
         else { return nil }
         return (best, logged[best.setIndex].id)
     }

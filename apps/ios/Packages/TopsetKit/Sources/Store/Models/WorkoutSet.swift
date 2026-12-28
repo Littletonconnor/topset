@@ -24,6 +24,8 @@ public final class WorkoutSet {
     public var position: Int
     var typeRaw: String
     public var loadLb: Double?
+    /// The weight looks mistyped, and the lifter hasn't fixed or confirmed it.
+    public var loadInDoubt = false
     public var reps: Int?
     /// Seconds held or worked, for holds and cardio. Sets logged before this
     /// field kept a hold's seconds in `reps`.
@@ -87,10 +89,15 @@ public final class WorkoutSet {
         Prefill.Row(type: type, loadLb: loadLb, reps: reps, durationS: durationS, distanceM: distanceM)
     }
 
-    /// The set as the training math reads it.
+    /// The set as logged, for showing it. What reads bests and targets takes a lift's `counted` sets.
     public var input: SetInput {
         SetInput(type: type, loadLb: loadLb, reps: reps, rpe: rpe, durationS: durationS, distanceM: distanceM)
     }
+}
+
+extension Sequence<WorkoutSet> {
+    /// One lift's sets as the training math reads them: a weight in doubt left out.
+    public var counted: [SetInput] { LoadInDoubt.counted(map { ($0.input, $0.loadInDoubt) }) }
 }
 
 extension WorkoutSet {

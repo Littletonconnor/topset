@@ -46,7 +46,7 @@ nonisolated enum LiftTrends {
                 let work = (logged[exercise.persistentModelID] ?? []).filter(\.type.isWork)
                 guard !work.isEmpty, let traits = Catalog.exercise(exercise.exerciseID)?.traits else { continue }
                 if workout.startedAt >= rankFrom { sets[exercise.exerciseID, default: 0] += work.count }
-                let inputs = work.map(\.input)
+                let inputs = work.counted
                 guard let best = E1RM.best(inputs, tracking: traits.tracking, loadingType: traits.loadingType)
                 else { continue }
                 points[exercise.exerciseID, default: []].append((workout.startedAt, best.e1rmLb, inputs[best.setIndex]))

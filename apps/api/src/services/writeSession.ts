@@ -56,6 +56,7 @@ function setColumns(set: LoggedSet, exercise: SessionExercise, meta: Meta) {
     type: set.type,
     amrap: set.amrap,
     loadLb: set.load_lb,
+    loadInDoubt: set.load_in_doubt,
     reps: set.reps,
     side: set.side,
     durationS: set.duration_s,

@@ -7,6 +7,8 @@ import Training
 /// focused box is ringed and shows what the keypad has typed.
 struct EditSetRow: View {
     let set: WorkoutSet
+    /// The lift's sets, to hold a weight that looks mistyped against.
+    let sets: [WorkoutSet]
     let label: String
     let columns: SetColumns
     let asksRPE: Bool
@@ -17,11 +19,18 @@ struct EditSetRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            boxes
+            if set.loadInDoubt { LoadQuestion(set: set, sets: sets).padding(.bottom, Space.s2) }
+        }
+    }
+
+    private var boxes: some View {
         let layout =
             typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.s2))
             : AnyLayout(HStackLayout(spacing: Space.s2))
-        layout {
+        return layout {
             SetBadge(label: label)
             ForEach(columns.columns, id: \.self) { column in
                 let field = SetEntry.Field(column)

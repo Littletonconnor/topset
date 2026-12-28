@@ -31,13 +31,13 @@ nonisolated extension HomeData {
     private static func sessions(
         _ sets: [WorkoutSet], since: Date
     ) -> [(id: String, date: Date, sets: [SetInput])] {
-        var sessions: [String: (id: String, date: Date, sets: [SetInput])] = [:]
+        var sessions: [String: (id: String, date: Date, sets: [WorkoutSet])] = [:]
         for set in sets where set.isLogged {
             guard let workout = set.exercise?.workout, workout.status == .completed, workout.startedAt >= since
             else { continue }
-            sessions[workout.id, default: (workout.id, workout.startedAt, [])].sets.append(set.input)
+            sessions[workout.id, default: (workout.id, workout.startedAt, [])].sets.append(set)
         }
-        return Array(sessions.values)
+        return sessions.values.map { ($0.id, $0.date, $0.sets.counted) }
     }
 }
 

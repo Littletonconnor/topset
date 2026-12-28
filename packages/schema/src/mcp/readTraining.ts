@@ -24,6 +24,12 @@ export const GetSessionsInput = z.strictObject({
 const SessionSet = z.object({
   type: SetType,
   load_lb: z.number().nullable(),
+  load_in_doubt: z
+    .literal(true)
+    .optional()
+    .describe(
+      "The load looks mistyped and the lifter hasn't confirmed it: it counts toward no best. Ask, don't quote it.",
+    ),
   reps: z.number().int().nullable(),
   rpe: Rpe.nullable(),
   duration_s: z.number().int().nullable(),

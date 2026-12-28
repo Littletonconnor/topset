@@ -28,7 +28,7 @@ public enum LifterMax {
             .filter { ($0.workout?.startedAt ?? .distantPast) >= since }
             .compactMap {
                 E1RM.best(
-                    $0.orderedSets.filter(\.isLogged).map(\.input), tracking: traits.tracking,
+                    $0.orderedSets.filter(\.isLogged).counted, tracking: traits.tracking,
                     loadingType: traits.loadingType)?.e1rmLb
             }
             .max()

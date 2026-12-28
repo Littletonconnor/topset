@@ -31,6 +31,7 @@ function loggedSet(set: SetInput, line: { athlete: AthleteID; position: number; 
     type: set.type,
     amrap: false,
     load_lb: set.load_lb,
+    load_in_doubt: false,
     reps: set.reps,
     side: null,
     duration_s: null,

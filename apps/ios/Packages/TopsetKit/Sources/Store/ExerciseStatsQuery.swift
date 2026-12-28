@@ -138,7 +138,7 @@ extension WorkoutExercise {
     /// on its workout's day, marked when that workout was a deload.
     var exposure: Exposure {
         Exposure(
-            localDate: workout?.localDate ?? "", sets: orderedSets.filter(\.isLogged).map(\.input),
+            localDate: workout?.localDate ?? "", sets: orderedSets.filter(\.isLogged).counted,
             deload: workout?.deload ?? false)
     }
 }

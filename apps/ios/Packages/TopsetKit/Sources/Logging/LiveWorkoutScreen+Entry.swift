@@ -140,6 +140,8 @@ extension LiveWorkoutScreen {
         if values.loadLb != set.loadLb || values.reps != set.reps {
             log.update(set, loadLb: values.loadLb, reps: values.reps)
         }
+        // Saved again as it was: the lifter looked, and the weight is right.
+        if !keepingBlanks, set.loadInDoubt, values.loadLb == planned { log.confirmLoad(of: set) }
         if values.durationS != nil || values.distanceM != nil,
             values.durationS != set.durationS || values.distanceM != set.distanceM
         {

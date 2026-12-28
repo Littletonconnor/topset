@@ -20,7 +20,7 @@ public enum LiftTrendQuery {
             Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? [])
         let rows = workouts.flatMap { workout in
             workout.orderedExercises.compactMap { exercise -> LiftTrend.Entry? in
-                let sets = (logged[exercise.persistentModelID] ?? []).map(\.input)
+                let sets = (logged[exercise.persistentModelID] ?? []).counted
                 guard !sets.isEmpty else { return nil }
                 return LiftTrend.Entry(
                     exerciseID: exercise.exerciseID, workoutID: workout.id, date: workout.startedAt, sets: sets)

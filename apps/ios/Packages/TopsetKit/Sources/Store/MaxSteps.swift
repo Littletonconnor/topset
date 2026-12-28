@@ -112,7 +112,7 @@ public struct MaxSteps: Hashable, Sendable, Identifiable {
                     found[lift.exerciseID, default: []].append(
                         MaxStep.Session(
                             week: calendar.week(of: workout.startedAt), maxLb: max, loadLb: load, reps: Int(reps),
-                            sets: lift.orderedSets.filter(\.isLogged).map(\.input)))
+                            sets: lift.orderedSets.filter(\.isLogged).counted))
                 }
             }
             return found

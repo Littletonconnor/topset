@@ -128,7 +128,7 @@ extension WorkoutLog {
     ) -> (
         best: PersonalBest?, previousBestLb: Double?, next: WorkoutResult.NextTime
     ) {
-        let logged = exercise.orderedSets.filter(\.isLogged).map(\.input)
+        let logged = exercise.orderedSets.filter(\.isLogged).counted
         let catalog = Catalog.exercise(exercise.exerciseID)
         let traits =
             catalog?.traits ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)

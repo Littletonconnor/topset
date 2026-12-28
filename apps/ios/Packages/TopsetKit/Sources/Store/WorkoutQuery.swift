@@ -107,7 +107,7 @@ public enum WorkoutQuery {
             WorkoutFigures.Exercise(
                 traits: Catalog.exercise(exercise.exerciseID)?.traits
                     ?? ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral),
-                sets: exercise.sets.filter(\.isLogged).map(\.input)
+                sets: exercise.sets.filter(\.isLogged).counted
             )
         }
         return WorkoutFigures.make(durationSeconds: Int(end.timeIntervalSince(workout.startedAt)), exercises: exercises)

@@ -6,6 +6,8 @@ import type { AthleteID, ExerciseID } from "@topset/schema/ids.ts";
 import { liftHistory } from "@topset/training/exposures.ts";
 import type { Exposure, LiftHistory } from "@topset/training/exposures.ts";
 import type { PrKind } from "@topset/training/prs.ts";
+import { countedSets } from "@topset/training/loadInDoubt.ts";
+import type { LoggedLoad } from "@topset/training/loadInDoubt.ts";
 import type { SetInput } from "@topset/training/types.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -18,7 +20,7 @@ interface MutableSession {
   bodyweight_lb: number | null;
   day_key: string | null;
   imported: boolean;
-  exercises: { exercise_id: string; slot_key: string | null; sets: SetInput[] }[];
+  exercises: { exercise_id: string; slot_key: string | null; sets: LoggedLoad[] }[];
 }
 
 /** A session as the math reads it (a SessionInput), plus each exercise's slot for progression. */
@@ -63,6 +65,7 @@ async function rowsFor(deps: Deps, query: SessionQuery & { readonly lifterIds: r
         type: sets.type,
         amrap: sets.amrap,
         load_lb: sets.loadLb,
+        load_in_doubt: sets.loadInDoubt,
         reps: sets.reps,
         rpe: sets.rpe,
         side: sets.side,
@@ -98,6 +101,7 @@ function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, Frie
   const byLifter = new Map<AthleteID, MutableSession[]>();
   const bySession = new Map<string, MutableSession>();
   const entries = new Map<string, MutableSession["exercises"][number]>();
+  const doubted = new Set<MutableSession["exercises"][number]>();
   for (const { athleteId, sessionId, localDate, bodyweightLb, dayKey, source, ...row } of rows) {
     const { entryId, exerciseId, slotKey, ...set } = row;
     const key = `${athleteId}:${sessionId}`;
@@ -127,6 +131,12 @@ function grouped(rows: Awaited<ReturnType<typeof rowsFor>>): Map<AthleteID, Frie
       session.exercises.push(entry);
     }
     entry.sets.push(set);
+    if (set.load_in_doubt) {
+      doubted.add(entry);
+    }
+  }
+  for (const entry of doubted) {
+    entry.sets = countedSets(entry.sets);
   }
   return byLifter;
 }

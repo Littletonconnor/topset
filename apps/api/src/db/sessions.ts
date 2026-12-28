@@ -103,6 +103,7 @@ export const sets = topset
       type: text("type", { enum: ["warmup", "working", "drop", "failure", "mini"] }).notNull(),
       amrap: boolean("amrap").notNull().default(false),
       loadLb: doublePrecision("load_lb"),
+      loadInDoubt: boolean("load_in_doubt").notNull().default(false),
       reps: integer("reps"),
       side: text("side", { enum: ["left", "right"] }),
       durationS: integer("duration_s"),

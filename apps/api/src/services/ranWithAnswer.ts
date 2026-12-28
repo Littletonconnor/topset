@@ -38,6 +38,7 @@ function copyOf(caller: Caller, run: RunTotals, now: Date): Session {
     type: "working" as const,
     amrap: false,
     load_lb: null,
+    load_in_doubt: false,
     reps: null,
     side: null,
     duration_s: run.seconds === null ? null : Math.max(1, Math.round(run.seconds)),

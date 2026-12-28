@@ -117,6 +117,7 @@ public struct WorkoutLog {
         set.completedAt = date
         set.via = via
         set.updatedAt = date
+        judgeLoad(of: set)
         if restSeconds > 0 {
             workout.restEndsAt = date.addingTimeInterval(TimeInterval(restSeconds))
             workout.restTotalSeconds = restSeconds
@@ -149,6 +150,7 @@ public struct WorkoutLog {
     public func unlog(_ set: WorkoutSet) {
         guard set.isLogged, let workout = set.exercise?.workout else { return }
         set.completedAt = nil
+        set.loadInDoubt = false
         set.rpe = nil
         for part in plannedParts(after: set) { context.delete(part) }
         commit(workout)
@@ -160,11 +162,16 @@ public struct WorkoutLog {
         if gathering != nil { queue(workout) }
         set.loadLb = loadLb
         set.reps = reps
-        if set.isLogged { set.editCount += 1 }
+        if set.isLogged {
+            set.editCount += 1
+            judgeLoad(of: set)
+        }
         set.updatedAt = .now
         commit(workout)
     }
+}
 
+extension WorkoutLog {
     /// Switches a set between warm-up and working, and moves it to where
     /// that kind goes: a new warm-up joins the warm-ups, after the last one
     /// and before the first working set; a new working set leads the working
@@ -172,7 +179,10 @@ public struct WorkoutLog {
     public func setType(_ set: WorkoutSet, _ type: SetType) {
         guard set.type != type, let exercise = set.exercise, let workout = exercise.workout else { return }
         set.type = type
-        if type == .warmup { set.rpe = nil }
+        if type == .warmup {
+            set.rpe = nil
+            set.loadInDoubt = false
+        }
         let rest = exercise.orderedSets.filter { $0.id != set.id }
         let index =
             type == .warmup
@@ -184,9 +194,6 @@ public struct WorkoutLog {
         commit(workout)
     }
 
-}
-
-extension WorkoutLog {
     /// Records true RPE on a set, or clears it. Warm-ups never carry one.
     public func rate(_ set: WorkoutSet, rpe: Double?) {
         guard let workout = set.exercise?.workout else { return }

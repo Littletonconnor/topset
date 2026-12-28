@@ -195,6 +195,7 @@ extension LoggedSetRecord {
             position: position,
             type: SetType(rawValue: set.type.rawValue) ?? .working,
             loadLb: SessionLimits.fitted(loadLb: set.loadLb),
+            loadInDoubt: set.loadInDoubt,
             reps: set.durationS == nil ? SessionLimits.fitted(reps: set.reps) : nil,
             durationS: SessionLimits.fitted(durationS: set.durationS),
             distanceM: SessionLimits.fitted(distanceM: set.distanceM),

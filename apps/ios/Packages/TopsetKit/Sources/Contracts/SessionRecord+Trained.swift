@@ -28,6 +28,7 @@ extension LoggedSetRecord {
         struct Numbers: Hashable, Sendable {
             let type: SetType
             let loadLb: Double?
+            let loadInDoubt: Bool
             let reps: Int?
             let durationS: Double?
             let distanceM: Double?
@@ -42,7 +43,9 @@ extension LoggedSetRecord {
     var trained: Trained {
         Trained(
             id: id,
-            numbers: .init(type: type, loadLb: loadLb, reps: reps, durationS: durationS, distanceM: distanceM),
+            numbers: .init(
+                type: type, loadLb: loadLb, loadInDoubt: loadInDoubt, reps: reps, durationS: durationS,
+                distanceM: distanceM),
             rpe: rpe, completedAt: completedAt)
     }
 }
