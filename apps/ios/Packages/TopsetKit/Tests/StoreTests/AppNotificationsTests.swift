@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import Training
 import UserNotifications
 
 @testable import Contracts
@@ -37,13 +38,20 @@ struct AppNotificationsTests {
         #expect(AppNotifications.workoutID(from: empty) == nil)
     }
 
-    @Test("the weekly summary leads with the AI's headline when there is one")
+    @Test("a week's notification says the workouts done and what went up")
     func weekly() {
-        #expect(AppNotifications.weekly(workouts: 3, sets: 42, headline: nil).title == "Your week")
-        let led = AppNotifications.weekly(workouts: 3, sets: 42, headline: "Every lift moved up")
-        #expect(led.title == "Every lift moved up")
-        #expect(led.body == "3 workouts, 42 sets this week.")
-        #expect(AppNotifications.weekly(workouts: 1, sets: 1, headline: nil).body == "1 workout, 1 set this week.")
+        var week = WeeklyCheckIn(
+            programID: "prg_1", programName: "Upper Lower", week: 3, weeks: 6, firstDay: .now, lastDay: .now,
+            daysDone: 3, daysPlanned: 4, goals: [], muscles: [])
+        #expect(AppNotifications.weekly(week).title == "Your week is ready")
+        #expect(AppNotifications.weekly(week).body == "3 of 4 workouts. See what to do next week.")
+        week.gains = [
+            .init(
+                exerciseID: "back-squat", name: "Back Squat", start: GoalSet(loadLb: 250, reps: 5),
+                now: GoalSet(loadLb: 255, reps: 5))
+        ]
+        #expect(AppNotifications.weekly(week).body == "3 of 4 workouts, and Back Squat went up")
+        #expect(AppNotifications.weekly(week).link == "topset://reports")
     }
 }
 

@@ -35,9 +35,7 @@ extension AppTabs {
         case .startAgain:
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
-        case .week(let week): openWeek(week)
-        case .coach(let review): sheet = .coach(review)
-        case .whatsNext(let review): sheet = .whatsNext(review)
+        case .week(let review): sheet = .week(review)
         case .bringUp(let id): sheet = .bringUp(id)
         case .maxDay: sheet = .maxDay
         case .startMaxDay: workout = MaxDayRun.current().map { log.startMaxDay($0) }
@@ -76,7 +74,7 @@ extension AppTabs {
         case .connectAI: sheet = .connectAI
         case .signIn: sheet = .signIn
         case .sendNow: sync.schedule(after: .zero)
-        case .whatsNext(let review): sheet = .whatsNext(review)
+        case .week(let review): sheet = .week(review)
         case .bringUp(let id): sheet = .bringUp(id)
         case .maxDay: sheet = .maxDay
         case .startWorkout: open(HomeRoute.startWorkout)

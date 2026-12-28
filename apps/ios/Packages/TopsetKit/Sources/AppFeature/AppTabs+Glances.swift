@@ -34,15 +34,21 @@ extension AppTabs {
         }
     }
 
-    /// The running program on its newest finished week, or this week before one has, from
-    /// Sunday's summary and links that once opened Reports. With no program, History has the week.
+    /// The newest week ready to look back on, from its notification, Workout complete and links that once opened
+    /// Reports. Before there is one, the program's week, or History with no program.
     func openLatestWeek() {
-        guard let program = ProgramBook(context: context).activeProgram() else {
-            sheet = nil
-            selection = .history
-            return
+        Task {
+            if let review = await CheckInBuilder.latest(in: context.container, at: .now) {
+                openSheet(.week(review))
+            } else if ProgramBook(context: context).activeProgram() != nil {
+                uncoverTabs()
+                openThisWeek()
+            } else {
+                uncoverTabs()
+                sheet = nil
+                selection = .history
+            }
         }
-        openWeek(CheckInBuilder.weeks(of: program).first ?? program.calendar?.currentWeek() ?? 1)
     }
 
     /// The running program on the week under way.
@@ -63,9 +69,7 @@ extension AppTabs {
         case .run: showRun()
         case .exercise(let id): openSheet(.exercise(id))
         case .proposal(let id): openSheet(.review(id))
-        case .reports:
-            uncoverTabs()
-            openLatestWeek()
+        case .reports: openLatestWeek()
         case .friend(let code): openSheet(.friendInvite(code))
         case .sharedProgram(let code): openSheet(.sharedProgram(code))
         case .challengeResult(let id): openSheet(.challengeResult(id))

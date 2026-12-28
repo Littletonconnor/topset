@@ -34,21 +34,13 @@ extension AppTabs {
         case .importHistory: ImportHistoryFlow(onAdded: show)
         case .importStopped(let arrival): closable(ImportStoppedScreen(arrival) { self.sheet = nil })
         case .report(let id): closable(ReportLookupScreen(id: id))
-        case .whatsNext(let review):
-            WhatsNextScreen(
+        case .week(let review):
+            WeekPage(
                 review: review,
                 onNew: { start in
                     programAfterSheet = start
                     self.sheet = nil
-                }, onClose: { self.sheet = nil })
-        case .coach(let review):
-            CoachScreen(
-                review: review,
-                onClose: { taken in
-                    // A fix taken shows on the week it came from, with its Undo.
-                    if taken { openWeek(review.week) } else { self.sheet = nil }
-                }, onConnect: { self.sheet = .connectAI })
-            SteadyWeekScreen(review: review) { self.sheet = nil }
+                }, onClose: { self.sheet = nil }, onConnect: { self.sheet = .connectAI })
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
         case .maxDay: MaxDayFlow { self.sheet = nil }
         case .goals: GoalsFlow { self.sheet = nil }
@@ -182,10 +174,8 @@ enum AppSheet: Identifiable, Hashable {
     case addCardio
     /// Start any cardio, from Train.
     case cardio
-    /// "What's next?", in the program's last week, from Today or the program.
-    case whatsNext(WeeklyCheckIn)
-    /// The one thing to fix after a week, from Today.
-    case coach(WeeklyCheckIn)
+    /// How a week went, from Today, Workout complete, its notification or the program.
+    case week(WeeklyCheckIn)
     /// Bring up a muscle, from the program or Today.
     case bringUp(String)
     /// A day to test the big lifts, and the weeks to it, from Train or Today.

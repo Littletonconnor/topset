@@ -7,7 +7,7 @@ import SwiftUI
 import Training
 
 /// One program, week first: which week you're in and the selected week's days
-/// as rows you tick through. A finished week says how it went under its days;
+/// as rows you tick through. A finished week opens how it went from under its days;
 /// this week and the ones ahead keep the program's goals behind a row. Then a
 /// waiting change from your AI. A day
 /// opens its exercises; Edit opens the editor; Start begins the
@@ -73,6 +73,8 @@ struct ProgramScreen: View {
     @State var bringUp = BringUpRow.none
     /// A muscle just moved to its own best number of sets, while that is news.
     @State var ownSetsTaken: OwnSetsMemory.Taken?
+    /// The newest week ready to look back on: this one once its last workout is done.
+    @State var doneThrough = 0
     /// The program's last week while it runs, which asks what's next; nil before it.
     @State var lastWeek: WeeklyCheckIn?
     /// When the lifter last answered what's next, so its row says so.

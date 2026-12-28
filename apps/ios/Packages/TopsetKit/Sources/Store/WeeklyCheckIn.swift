@@ -2,10 +2,11 @@ import Contracts
 import Foundation
 import Training
 
-/// How one week of a program went, built on the phone with no AI: the workouts
-/// done, how each goal is going, each muscle's sets against its range and at
-/// most one suggestion for the weeks ahead. The last week also carries what
-/// the program came to and the changes for running it again. Numbers only; the
+/// How one week went, built on the phone with no AI: the workouts done, the
+/// lifts that got better, how each goal is going, each muscle's sets against
+/// its range and at most one thing to change. The last week also carries what
+/// the program came to and the changes for running it again. With no program it
+/// is a calendar week. Numbers only; the
 /// screen writes the words in the lifter's unit.
 public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
     /// One block goal as the check-in reads it.
@@ -36,6 +37,12 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         public var isUp: Bool { now.loadLb > start.loadLb }
     }
 
+    /// Workouts done of workouts planned.
+    public struct Workouts: Hashable, Sendable {
+        public var done: Int
+        public var planned: Int
+    }
+
     /// A muscle group's weekly sets in the plan, against its range.
     public struct MuscleLine: Hashable, Sendable, Identifiable {
         public var group: MuscleGroup
@@ -45,6 +52,14 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         public var id: MuscleGroup { group }
     }
 
+    /// A big muscle a week with no program left out, beside the one it worked most.
+    public struct LeftOut: Hashable, Sendable {
+        public var group: MuscleGroup
+        public var trained: MuscleGroup
+        public var sets: Int
+    }
+
+    /// Empty for a calendar week with no program.
     public var programID: String
     public var programName: String
     public var week: Int
@@ -53,6 +68,20 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
     public var lastDay: Date
     public var daysDone: Int
     public var daysPlanned: Int
+    /// The workouts of the whole program so far, in its last week.
+    public var total: Workouts?
+    /// Runs in a week with no program.
+    public var runs = 0
+    /// The lifts that went up this week: the best set of the weeks before, and this week's.
+    public var gains: [LiftResult] = []
+    public var leftOut: LeftOut?
+    /// The program made this week lighter, or makes the next one lighter.
+    public var isLighter = false
+    public var isNextLighter = false
+    /// The newest week ready to look back on, so it can say what to do next.
+    public var isLatest = false
+    /// The week after it is under way.
+    public var isNextUnderWay = false
     public var goals: [GoalLine]
     public var muscles: [MuscleLine]
     /// The one thing holding the lifter back, with its fix; nil once answered,
@@ -75,6 +104,8 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
 
     public var id: String { "\(programID).\(week)" }
 
+    public var hasProgram: Bool { !programID.isEmpty }
+
     /// The program is in its last week: the question is what comes next, not how the week went.
     public var asksWhatsNext: Bool { nextBlock != nil }
 
@@ -88,17 +119,4 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
 
     /// Goals with enough sessions to say how they are going.
     public var goalsCounted: Int { goals.count { $0.progress != nil } }
-
-    /// "3 of 4 on pace"; nil with nothing to count.
-    public var goalsLine: String? {
-        goalsCounted == 0 ? nil : String(localized: "\(goalsOnPace) of \(goalsCounted) on pace")
-    }
-
-    /// "4 of 4 workouts · 1 suggestion", or how the goals are going when there is none.
-    public var summary: String {
-        let workouts = String(localized: "\(daysDone) of \(daysPlanned) workouts")
-        if suggestion != nil { return String(localized: "\(workouts) · 1 suggestion") }
-        guard goalsCounted > 0 else { return workouts }
-        return String(localized: "\(workouts) · \(goalsOnPace) of \(goalsCounted) goals on pace")
-    }
 }

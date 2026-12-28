@@ -32,7 +32,7 @@ struct SettingsScreenTests {
                 == "Drafts")
         #expect(
             SettingsScreen.notificationsSummary(drafts: true, reminders: true, weekly: true, challenges: true)
-                == "Reminders, weekly summary, challenge results, drafts")
+                == "Reminders, your week, challenge results, drafts")
         #expect(
             SettingsScreen.notificationsSummary(drafts: false, reminders: false, weekly: false, challenges: true)
                 == "Challenge results")

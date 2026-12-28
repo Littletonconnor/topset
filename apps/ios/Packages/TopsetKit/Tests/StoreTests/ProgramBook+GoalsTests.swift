@@ -115,7 +115,7 @@ extension ProgramBookTests {
         try logBench(sessions: 4, from: -13)
         book.setGoal(GoalSet(loadLb: 200, reps: 6), exerciseID: "barbell-bench-press", for: program)
         let builder = CheckInBuilder(context: container.mainContext, defaults: defaults)
-        #expect(builder.weeks(of: program, at: Self.day(0)) == [2, 1])
+        #expect(CheckInBuilder.weeks(of: program, at: Self.day(0)) == [2, 1])
         let checkIn = try #require(builder.checkIn(for: program, week: 2, at: Self.day(0)))
         #expect(checkIn.week == 2)
         #expect(checkIn.daysPlanned == 1)
@@ -146,12 +146,11 @@ extension ProgramBookTests {
         let builder = CheckInBuilder(context: container.mainContext, defaults: defaults)
         let week = try #require(builder.checkIn(for: program, week: 2, at: Self.day(0)))
         #expect(week.suggestion?.action == .addWeek)
-        #expect(week.summary == "0 of 1 workouts · 1 suggestion")
         #expect(try #require(builder.checkIn(for: program, week: 1, at: Self.day(0))).suggestion == nil)
         CheckInBuilder.setAnswered(true, on: week, defaults: defaults)
         let answered = try #require(builder.checkIn(for: program, week: 2, at: Self.day(0)))
         #expect(answered.suggestion == nil)
-        #expect(answered.summary == "0 of 1 workouts")
+        #expect(WeekText.workouts(answered) == "0 of 1 workouts")
     }
 
     @Test("a program stopped part of the way has only the weeks it ran")

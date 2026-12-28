@@ -5,11 +5,11 @@ import Training
 
 /// The one-line values under each row of You.
 extension SettingsScreen {
-    /// "Reminders, weekly summary", in the order the page lists them, or "Off".
+    /// "Reminders, your week", in the order the page lists them, or "Off".
     static func notificationsSummary(drafts: Bool, reminders: Bool, weekly: Bool, challenges: Bool) -> String {
         let on = [
             reminders ? String(localized: "reminders") : nil,
-            weekly ? String(localized: "weekly summary") : nil,
+            weekly ? String(localized: "your week") : nil,
             challenges ? String(localized: "challenge results") : nil,
             drafts ? String(localized: "drafts") : nil,
         ].compactMap { $0 }

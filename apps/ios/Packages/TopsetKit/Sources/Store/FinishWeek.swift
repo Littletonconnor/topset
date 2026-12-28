@@ -56,10 +56,12 @@ public struct FinishWeek: Equatable, Sendable {
     public let lifetime: Int
     /// Nil with no program, or after its last workout.
     public let next: NextWorkout?
+    /// This workout was the week's last one planned, and the lifter hasn't seen how the week went.
+    public let isReady: Bool
 
     public init(
         days: [Day], planned: Int?, deload: Bool, lifetime: Int, next: NextWorkout? = nil, plates: [Plate] = [],
-        isShared: Bool = false
+        isShared: Bool = false, isReady: Bool = false
     ) {
         self.days = days
         lifted = days.count(where: \.lifted)
@@ -69,6 +71,7 @@ public struct FinishWeek: Equatable, Sendable {
         self.next = next
         self.plates = plates
         self.isShared = isShared
+        self.isReady = isReady
     }
 
     /// The planned days still to come after today, not yet lifted.
@@ -112,7 +115,8 @@ public struct FinishWeek: Equatable, Sendable {
             days: days, planned: planned, deload: deload, lifetime: lifetime,
             next: program.flatMap { nextWorkout(in: $0, book: book, now: now) },
             plates: plates(workouts, since: interval.start, now: now, in: context),
-            isShared: FriendsBook(context: context).state().map { $0.hasFriends && $0.sharing.days } ?? false)
+            isShared: FriendsBook(context: context).state().map { $0.hasFriends && $0.sharing.days } ?? false,
+            isReady: CheckInBuilder(context: context).hasJustEnded(at: now))
     }
 
     /// The plates of any week, for its check-in.

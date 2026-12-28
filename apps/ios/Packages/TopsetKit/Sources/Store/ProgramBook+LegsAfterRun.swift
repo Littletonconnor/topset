@@ -82,10 +82,11 @@ extension ProgramBook {
             }
     }
 
-    /// The same for every leg day this week still has: the change-log lines it wrote.
+    /// The same for every leg day left in the week after the newest finished one: the change-log lines it wrote.
     func fewerLegSets(in program: Program, at now: Date) -> [ChangeEntry] {
-        guard let week = program.calendar?.week(of: now) else { return [] }
-        return CheckInBuilder(context: context).legDays(of: program, week: week).compactMap { day in
+        let builder = CheckInBuilder(context: context)
+        let week = builder.newestDone(of: program, at: now) + 1
+        return builder.legDays(of: program, week: week).compactMap { day in
             change(fewerSets(day, week: week, in: program), on: (day, week), in: program, at: now)
                 .flatMap(entry(adding:))
         }

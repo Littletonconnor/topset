@@ -106,7 +106,7 @@ struct AppTabs: View {
         .modifier(LiveRunCover(runs: runs, shown: $runShown, onDismiss: openSheetAfterCover))
         .modifier(PracticeCover(athlete: athlete, start: $practice, onDismiss: openSheetAfterCover))
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
-            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, permissions: permissions) { close() }
+            WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, onWeek: openLatestWeek) { close() }
                 .pageWidth()
                 .zoomFrom(zoomSource)
                 .onAppear { PerfProbe.mark("resume_workout") }
@@ -150,7 +150,7 @@ struct AppTabs: View {
                 WidgetRefresh.start(in: context)
                 // Never at launch: reminders only need to be right once the app is out of sight.
                 WorkoutReminders.update(in: context)
-                WeeklySummary.schedule(in: context)
+                Task { await WeeklySummary.schedule(in: context) }
                 BackgroundSync.flush(sync)
             default: break
             }

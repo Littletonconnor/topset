@@ -24,19 +24,13 @@ extension AppTabs {
             sheet = tourSheet(screen)
             if screen == "own-sets" { Task { await openOwnSets() } }
             if screen == "max-steps" { Task { await openMaxSteps() } }
-            if screen == "whats-next" || screen == "coach" { Task { await openWeekAnswer() } }
+            if screen == "week" { Task { await openWeekPage() } }
         }
     }
 
-    /// Needs a lifter in a program's last week, such as the last-week seed, or
-    /// one with an answer for the week, such as stuck or all-good.
-    private func openWeekAnswer() async {
-        guard let review = await CheckInBuilder.due(in: context.container, at: .now) else { return }
-        if review.asksWhatsNext {
-            sheet = .whatsNext(review)
-        } else if review.advice != nil || review.steady != nil {
-            sheet = .coach(review)
-        }
+    /// Needs a lifter with a finished week, such as stuck, or in a program's last week, such as last-week.
+    private func openWeekPage() async {
+        sheet = await CheckInBuilder.due(in: context.container, at: .now).map(AppSheet.week)
     }
 
     /// Needs a lifter with a number to go back to, such as the own-sets seed.

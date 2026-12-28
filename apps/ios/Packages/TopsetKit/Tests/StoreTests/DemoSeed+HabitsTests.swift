@@ -23,7 +23,7 @@ struct DemoSeedHabitsTests {
         let advice = try #require(review.advice)
         #expect(advice.answer.kind == .shortSleep)
         #expect(advice.answer.exerciseId == "back-squat")
-        #expect(CoachText.title(advice.answer) == "Sleep more this week")
+        #expect(CoachText.title(advice.answer) == "Sleep more")
         #expect(
             CoachText.lead(advice.answer, proof: review.proof)
                 == "Back Squat is stuck at 235 × 6, and you’ve slept an hour less for 2 weeks.")
@@ -49,7 +49,7 @@ struct DemoSeedHabitsTests {
         #expect(
             review.proof?.weeks.map { CoachText.number($0.amount, .metres) } == ["12", "12", "12", "12", "21", "21"])
         #expect(CoachText.cleared(advice.answer, in: review).map(\.title) == ["Lifting", "Sleep", "Weight"])
-        #expect(CoachText.button(advice) == "Change this week")
+        #expect(CoachText.button(advice) == "Change my leg days")
     }
 
     @Test("taking fewer leg sets cuts both leg days to two sets this week, and Undo puts them back")
@@ -87,7 +87,7 @@ struct DemoSeedHabitsTests {
         #expect(review.suggestion == nil)
         let steady = try #require(review.steady)
         #expect(steady.exerciseId == "back-squat")
-        #expect(CoachText.steadyLead(steady).hasPrefix("You slept 7 hours a night, and Back Squat went up to "))
-        #expect(CoachText.cleared(steady, in: review).map(\.title) == ["Lifting", "Sleep", "Runs"])
+        #expect(review.gains.contains { $0.exerciseID == "back-squat" })
+        #expect(WeekText.headline(review) == "\(review.gains.count) lifts went up")
     }
 }

@@ -43,7 +43,7 @@ extension CheckInBuilder {
                 checkIn.steady = CoachSteady(input)
             }
         }
-        if checkIn.advice != nil || checkIn.steady != nil { checkIn.proof = proof(input, read, cardio: cardio) }
+        if checkIn.advice != nil { checkIn.proof = proof(input, read, cardio: cardio) }
     }
 
     /// One thing to change a week. More sets come only from the coach's read, once effort and rest are fine.

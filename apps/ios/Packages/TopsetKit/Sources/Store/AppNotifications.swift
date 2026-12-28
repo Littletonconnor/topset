@@ -3,7 +3,7 @@ import Foundation
 import UserNotifications
 
 /// The app's own notifications: an AI's draft waiting,
-/// a workout left running, Sunday's weekly summary and a challenge's result. Each has its switch
+/// a workout left running, a week that is ready to look back on and a challenge's result. Each has its switch
 /// in Settings › Notifications and asks nothing of the server. The bedtime reminder has none: the
 /// lifter asks for it, and it stops after a week. Drafts are
 /// reviewed in the app, so no notification carries an Accept. New bests send
@@ -44,18 +44,9 @@ public enum AppNotifications {
             link: "topset://workout", workoutID: id)
     }
 
-    /// Sunday's summary. With an AI's latest check-in, its headline leads.
-    public static func weekly(workouts: Int, sets: Int, headline: String?) -> Message {
-        let trained = workouts == 1 ? String(localized: "1 workout") : String(localized: "\(workouts) workouts")
-        let done = sets == 1 ? String(localized: "1 set") : String(localized: "\(sets) sets")
-        let numbers =
-            workouts == 0
-            ? String(localized: "No workouts logged this week.")
-            : String(localized: "\(trained), \(done) this week.")
-        guard let headline, !headline.isEmpty else {
-            return Message(title: String(localized: "Your week"), body: numbers, link: "topset://reports")
-        }
-        return Message(title: headline, body: numbers, link: "topset://reports")
+    /// "Your week is ready" / "3 of 4 workouts, and Back Squat went up".
+    static func weekly(_ week: WeeklyCheckIn) -> Message {
+        Message(title: String(localized: "Your week is ready"), body: WeekText.news(week), link: "topset://reports")
     }
 
     /// "Your workouts challenge with Alex is over" / "See how it went.": the outcome
@@ -120,11 +111,11 @@ public enum AppNotifications {
 
     private static let queue = DispatchQueue(label: "app.topset.notifications", qos: .userInitiated)
 
-    /// Schedules the week's summary with its numbers so far, in place of the one set before.
+    /// Schedules the week's notification with its numbers so far, in place of the one set before.
     static func scheduleWeekly(_ message: Message, at date: Date) {
         dropWeekly()
         let content = content(of: message)
-        // A summary can wait: no sound, no lit screen.
+        // It can wait: no sound, no lit screen.
         content.interruptionLevel = .passive
         content.sound = nil
         let when = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: date)

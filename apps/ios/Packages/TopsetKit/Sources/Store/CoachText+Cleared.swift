@@ -21,14 +21,6 @@ extension CoachText {
         return lifting + habits(answer.cleared, review?.proof)
     }
 
-    /// Everything that went as it should in a week to change nothing.
-    public static func cleared(_ steady: CoachSteady, in review: WeeklyCheckIn) -> [Fact] {
-        let up =
-            steady.lifts == 1 ? String(localized: "1 lift went up") : String(localized: "\(steady.lifts) lifts went up")
-        let lifting = Fact(title: String(localized: "Lifting"), detail: "\(workouts(review)), \(up)")
-        return [lifting] + habits(steady.cleared, review.proof)
-    }
-
     /// "4 of 4 workouts, 2 reps left on most sets"; nil when workouts were missed and no set was rated.
     private static func lifting(_ cleared: CoachAnswer.Cleared, in review: WeeklyCheckIn?) -> Fact? {
         let done = review.flatMap { $0.daysDone >= $0.daysPlanned ? workouts($0) : nil }
