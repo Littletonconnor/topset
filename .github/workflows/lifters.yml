@@ -12,8 +12,9 @@ on:
     paths:
       - .github/workflows/lifters.yml
       - apps/ios/TopsetUITests/LifterChecks*
-      - apps/ios/TopsetUITests/MonthPhone+Account.swift
+      - apps/ios/TopsetUITests/MonthPhone*
       - apps/api/test/liveAccounts.ts
+      - apps/api/test/liveMonth*
       - apps/api/test/livePhone.ts
       - apps/api/test/liveQuestions.ts
 

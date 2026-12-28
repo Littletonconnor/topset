@@ -5,7 +5,7 @@ import XCTest
 extension MonthPhone {
     /// Signs in with an email code, from Welcome or a sign-in sheet. False when no code page ever showed.
     func signIn(as email: String) -> Bool {
-        tap("Continue with email")
+        guard tap("Continue with email") else { return false }
         enter(email)
         return sendCode()
     }
@@ -30,17 +30,18 @@ extension MonthPhone {
         press(row)
     }
 
-    /// Signs out from You › Account, once everything has reached the account.
-    func signOut() {
+    /// Signs out from You › Account, once everything has reached the account. False when it couldn't.
+    func signOut() -> Bool {
         openAccount()
         guard let button = find({ $0.label.hasPrefix("Sign out") }) else {
-            return problem("Account has no Sign out", keeping: "no-sign-out")
+            problem("Account has no Sign out", keeping: "no-sign-out")
+            return false
         }
         press(button)
-        guard waitFor("Everything has reached your account", within: 60) else { return }
+        guard waitFor("Everything has reached your account", within: 60) else { return false }
         keep("sign-out-asks")
         tap("Sign out")
-        _ = waitFor("Continue with email")
+        return waitFor("Continue with email")
     }
 
     /// What an answer about the phone or an account counts.
@@ -97,13 +98,18 @@ extension MonthPhone {
             keeping: "not-all-here")
     }
 
-    /// Plays one check and logs whether anything went wrong in it.
+    /// Plays one check and logs whether anything went wrong in it. The next starts from a fresh launch after one
+    /// that failed, so whatever it left open is out of the way.
     func check(_ name: String, _ play: () -> Void) {
         let before = problems.count
         log("— \(name)")
         play()
         keep("end")
         log("CHECK \(problems.count == before ? "passed" : "FAILED"): \(name)")
+        guard problems.count > before else { return }
+        leave()
+        app.terminate()
+        launch()
     }
 
     /// While on, nothing more can be written to the phone, as when it is full.

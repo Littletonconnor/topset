@@ -29,6 +29,8 @@ final class LifterChecksTests: XCTestCase {
         phone.check("One digit too many, left to the end") { tooHeavyAtTheEnd(phone) }
         phone.check("A friend’s link") { friendsLink(phone) }
         phone.check("The last program") { lastProgram(phone) }
+        phone.check("Practice, start to end") { practice(phone) }
+        phone.check("The cardio sheet") { cardio(phone) }
         if !phone.problems.isEmpty { XCTFail(phone.problems.joined(separator: "\n")) }
     }
 
@@ -46,14 +48,14 @@ final class LifterChecksTests: XCTestCase {
     @MainActor private func signedOutFromOutside(_ phone: MonthPhone) {
         phone.log(phone.server("end jordan"))
         reopenFromNothing(phone)
-        guard phone.waitFor("Sign in again", within: 60) else { return }
+        guard let ask = askedToSignIn(phone) else { return }
         phone.keep("sign-in-again")
         phone.waitForAll(of: "jordan")
-        phone.tap("Sign in again")
+        phone.press(ask)
         guard phone.signIn(as: "jordan@example.com") else { return }
         phone.goTo("Today", within: 20)
         Launch.settle(5)
-        if phone.look().says("Sign in again") {
+        if phone.find({ $0.label.hasPrefix("Sign in again") }) != nil {
             phone.problem("Today still asks to sign in again", keeping: "still-asks")
         }
         phone.waitForAll(of: "jordan")
@@ -63,8 +65,8 @@ final class LifterChecksTests: XCTestCase {
     @MainActor private func wrongAccount(_ phone: MonthPhone) {
         phone.log(phone.server("end jordan"))
         reopenFromNothing(phone)
-        guard phone.waitFor("Sign in again", within: 60) else { return }
-        phone.tap("Sign in again")
+        guard let ask = askedToSignIn(phone) else { return }
+        phone.press(ask)
         guard phone.signIn(as: "alex@example.com") else { return }
         _ = phone.waitFor("a different account")
         phone.keep("refused")
@@ -76,6 +78,17 @@ final class LifterChecksTests: XCTestCase {
         guard phone.sendCode() else { return }
         phone.goTo("Today", within: 20)
         phone.waitForAll(of: "jordan")
+    }
+
+    /// Today's row that asks for a new sign-in, scrolled into view; the workout comes first, so it can start below.
+    @MainActor private func askedToSignIn(_ phone: MonthPhone) -> MonthScreen.Node? {
+        for _ in 0..<4 {
+            Launch.settle(6)
+            if let ask = phone.find({ $0.label.hasPrefix("Sign in again") }) { return ask }
+            phone.scrollUp()
+        }
+        phone.problem("Today never asked to sign in again", keeping: "never-asked")
+        return nil
     }
 
     // MARK: An AI

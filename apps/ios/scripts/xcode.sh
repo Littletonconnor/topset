@@ -449,6 +449,12 @@ print_month() {
     cat "$1/$name" 2>/dev/null || true
     echo "ios: log-end $name"
   done
+  for file in "$1"/sample-*.txt; do
+    [[ -e "$file" ]] || continue
+    echo "ios: sample-begin $(basename "$file" .txt)"
+    gzip -c "$file" | base64 -b 76
+    echo "ios: sample-end"
+  done
   grep -E '"level":"(warn|error)"' "$1/api.log" 2>/dev/null | tail -100 || true
   echo "ios: log-begin app.log"
   xcrun simctl spawn "$simulator_id" log show --style compact --info --last 6h \
@@ -456,10 +462,23 @@ print_month() {
   echo "ios: log-end app.log"
 }
 
+# While a test plays, notes what Topset is busy with for half a minute each time
+# the test writes a name to $1/sampling. A simulator's app is an ordinary Mac
+# process, so `sample` names the lines a frozen screen waited for.
+note_work() {
+  local name
+  while sleep 0.3; do
+    [[ -e "$1/sampling" ]] || continue
+    name=$(cat "$1/sampling")
+    rm -f "$1/sampling"
+    sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >/dev/null 2>&1 || true
+  done
+}
+
 # Plays a UI test class ($1) against the real API on this machine, on a clock the
 # test turns, into build/$2. $3 is what the run's page says when all went well.
 live_tests() {
-  local folder="$PWD/build/$2-live" server status=0
+  local folder="$PWD/build/$2-live" server notes status=0
   rm -rf "$folder"
   mkdir -p "$folder/shots"
   # Eight zero bytes: no seconds ahead.
@@ -469,9 +488,11 @@ live_tests() {
   build_clock "$folder/clock.dylib"
   MONTH_FOLDER="$folder" node ../api/test/liveMonthServer.ts &
   server=$!
+  note_work "$folder" &
+  notes=$!
   export TEST_RUNNER_MONTH_FOLDER="$folder" TEST_RUNNER_MONTH_CLOCK_LIBRARY="$folder/clock.dylib"
   ui_tests "$1" "$2" || status=$?
-  kill "$server" 2>/dev/null || true
+  kill "$server" "$notes" 2>/dev/null || true
   print_month "$folder"
   # The run's page on GitHub opens with what went wrong, in plain words.
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then

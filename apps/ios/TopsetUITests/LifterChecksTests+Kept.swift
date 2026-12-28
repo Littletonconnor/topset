@@ -4,7 +4,7 @@ import XCTest
 extension LifterChecksTests {
     /// Alex sets a weight goal, a cardio target and a photo, signs out and signs in.
     @MainActor func signOutAndIn(_ phone: MonthPhone) {
-        phone.signOut()
+        guard phone.signOut() else { return }
         if let left = phone.onPhone(), left.workouts > 0 {
             phone.problem("\(left.workouts) workouts stayed after signing out", keeping: "left-behind")
         }
@@ -14,8 +14,7 @@ extension LifterChecksTests {
         setWeightGoal(phone)
         setCardioTarget(phone)
         choosePhoto(phone)
-        phone.signOut()
-        guard phone.signIn(as: "alex@example.com") else { return }
+        guard phone.signOut(), phone.signIn(as: "alex@example.com") else { return }
         phone.waitForAll(of: "alex")
         phone.goTo("Today")
         // What isn't training follows the workouts.

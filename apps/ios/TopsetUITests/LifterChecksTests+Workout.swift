@@ -35,8 +35,7 @@ extension LifterChecksTests {
 
     /// The first set logged ten times too heavy, asked about, and fixed.
     @MainActor func tooHeavy(_ phone: MonthPhone) {
-        phone.signOut()
-        guard phone.signIn(as: "riley@example.com") else { return }
+        guard phone.signOut(), phone.signIn(as: "riley@example.com") else { return }
         phone.waitForAll(of: "riley")
         phone.goTo("Today")
         phone.keepPage("riley-today")
@@ -63,6 +62,7 @@ extension LifterChecksTests {
 
     /// Two sets logged with no space, then space again. Every one is there after iOS ends the app.
     @MainActor func phoneFull(_ phone: MonthPhone) {
+        guard inWorkout(phone) else { return }
         guard let before = phone.onPhone()?.running else { return }
         phone.fill(true)
         defer { phone.fill(false) }
@@ -90,6 +90,13 @@ extension LifterChecksTests {
         if phone.onPhone()?.running != after { phone.problem("sets went as the app closed", keeping: "sets-gone") }
     }
 
+    /// Back in the running workout, which a check that failed may have left.
+    @MainActor private func inWorkout(_ phone: MonthPhone) -> Bool {
+        if phone.look().button("Minimize") != nil || phone.backToWorkout() { return true }
+        phone.problem("no workout is running", keeping: "no-workout")
+        return false
+    }
+
     @MainActor private func logNext(_ phone: MonthPhone) {
         guard let check = phone.look().check else { return phone.problem("no set to log", keeping: "no-check") }
         phone.tap(at: check.point)
@@ -100,6 +107,7 @@ extension LifterChecksTests {
 
     /// The last set is ten times too heavy, and Riley finishes without fixing it. Only the summary's Fix lets it count.
     @MainActor func tooHeavyAtTheEnd(_ phone: MonthPhone) {
+        guard inWorkout(phone) else { return }
         let before = phone.onPhone()?.lifts ?? []
         phone.train(.init(leaveSets: 1))
         guard let last = lines(phone).last(where: { !$0.node.label.contains("logged") }) else {
