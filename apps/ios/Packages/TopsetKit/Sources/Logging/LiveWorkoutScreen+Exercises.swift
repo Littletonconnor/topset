@@ -54,14 +54,13 @@ extension LiveWorkoutScreen {
     @ViewBuilder
     func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
         let item = entry.exercise
-        let why = WhyThisWeight.parts(whyFacts(entry))
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
             style: SetsSheet.name(of: item.scheme),
-            hasWhy: why != nil,
+            hasWhy: hasWhy(entry),
             hasCues: guided(item) != nil,
-            actions: menuActions(item, why: why ?? [])
+            actions: menuActions(entry)
         )
         exerciseRow(entry, menu: menu)
     }
@@ -195,12 +194,13 @@ extension LiveWorkoutScreen {
         return true
     }
 
-    /// What the ⋯ menu on `exercise` does.
-    func menuActions(_ exercise: WorkoutExercise, why: [WhyThisWeight.Part]) -> ExerciseMenu.Actions {
-        ExerciseMenu.Actions(
+    /// What the ⋯ menu on a lift does.
+    func menuActions(_ entry: WorkoutProgress.Entry) -> ExerciseMenu.Actions {
+        let exercise = entry.exercise
+        return ExerciseMenu.Actions(
             history: { sheet = .history(exercise) },
             howTo: { if let lift = guided(exercise) { sheet = .howTo(lift) } },
-            why: { sheet = .why(exercise, why) },
+            why: { if let story = WhyThisWeight.story(whyFacts(entry)) { sheet = .why(exercise, story) } },
             swap: { sheet = .swap(exercise) },
             hurts: { sheet = .hurts(exercise) },
             note: { sheet = .note(exercise) },

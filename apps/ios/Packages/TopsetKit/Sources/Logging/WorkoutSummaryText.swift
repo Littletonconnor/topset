@@ -66,7 +66,7 @@ enum WorkoutSummaryText {
         return ExerciseReadout.line(next.sets, columns: columns)
     }
 
-    private static func range(_ bounds: Bounds) -> String {
+    static func range(_ bounds: Bounds) -> String {
         let low = Int(bounds.min)
         let high = Int(bounds.max)
         return low == high ? "\(low)" : "\(low)–\(high)"

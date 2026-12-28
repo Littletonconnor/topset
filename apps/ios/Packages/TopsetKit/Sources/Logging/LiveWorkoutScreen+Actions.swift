@@ -19,8 +19,8 @@ extension LiveWorkoutScreen {
         case warmUp(WorkoutExercise)
         /// Sets…, from the lift's ⋯: style, warm-up, superset and added weight.
         case sets(WorkoutExercise)
-        /// Why this weight, from the lift's ⋯: the parts to show.
-        case why(WorkoutExercise, [WhyThisWeight.Part])
+        /// Why this weight, from the lift's ⋯: the picture and the words to show.
+        case why(WorkoutExercise, WhyThisWeight.Story)
         /// How to do it, from the lift's ⋯: its cues from expert coaches.
         case howTo(CatalogExercise)
         /// Superset with… on a lift on its own; Edit superset on one in a superset.
@@ -170,8 +170,8 @@ extension LiveWorkoutScreen {
             )
         case .sets(let exercise):
             setsSheet(exercise)
-        case .why(let exercise, let parts):
-            ExplainSheet(title: "Why this weight", lift: exercise, parts: parts)
+        case .why(let exercise, let story):
+            WhySheet(exerciseID: exercise.exerciseID, name: exercise.name, story: story, gym: gym)
         case .howTo(let exercise):
             LiftGuideSheet(
                 exerciseID: exercise.id, name: exercise.name, muscles: exercise.muscles,

@@ -169,13 +169,11 @@ enum DoubleProgression {
     /// The next load up this gym can load, or nil at the top of the rack.
     static func nextLoadUp(_ load: Double, _ input: NextTargetInput) -> Double? {
         let step = Loads.step(for: input.loadingType, steps: input.steps, prescriptionStepLb: input.prescription.stepLb)
-        if input.isAssisted {
-            let next = max(0, Loads.snap(load - step, loadingType: input.loadingType, gym: input.gym))
-            return next < load ? next : nil
+        guard input.isAssisted else {
+            return Loads.next(after: load, step: step, loadingType: input.loadingType, gym: input.gym)
         }
-        var next = Loads.snap(load + step, loadingType: input.loadingType, gym: input.gym)
-        if next <= load { next = Loads.snap(load + step, loadingType: input.loadingType, gym: input.gym, mode: .up) }
-        return next > load ? next : nil
+        let next = max(0, Loads.snap(load - step, loadingType: input.loadingType, gym: input.gym))
+        return next < load ? next : nil
     }
 
     static func times(_ count: Int) -> String {

@@ -34,4 +34,28 @@ struct PercentStretchTests {
         #expect(stretch.weeks == 1...6)
         #expect(plan.heaviestWeek(of: "back-squat", in: stretch) == 3)
     }
+
+    @Test("a lift on two days shows each day's own weights to that day's workout")
+    func eachSlot() throws {
+        var plan = MaxStepsTests.plan()
+        var light = plan.days[0]
+        light.name = "Light squat"
+        light.weekday = .thu
+        light.prescriptions[0].target = .percentOfE1RM(65, maxLb: 315)
+        plan.days.append(light)
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let book = ProgramBook(context: container.mainContext)
+        let monday = ProgramCalendar.nextMonday(after: .now)
+        let program = book.start(plan, startOn: monday)
+        let days = try #require(program.current?.plan.days)
+        let shown = days.map { day in
+            book.percentWeeks(
+                in: WorkoutPlan(
+                    programID: program.id, dayKey: day.dayKey, dayName: day.name, week: 1, lastWeek: 8, weekday: nil,
+                    date: monday, slotKeys: day.prescriptions.map(\.slotKey)))
+        }
+        #expect(shown[0][days[0].prescriptions[0].slotKey]?.map(\.pct) == [75, 80, 85, 65])
+        #expect(shown[1][days[1].prescriptions[0].slotKey]?.map(\.pct) == [55, 60, 65, 45])
+        #expect(shown.allSatisfy { $0.count == 1 })
+    }
 }

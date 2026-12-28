@@ -20,6 +20,11 @@ public enum LifterMax {
         return MaxStep.Size(up: round(unit) * (isBig ? 2 : 1), round: round(unit))
     }
 
+    /// What a max goes up to once every rep of its weeks is made.
+    public static func next(after maxLb: Double, for exercise: CatalogExercise) -> Double {
+        maxLb + size(exercise).up
+    }
+
     /// From the best set of the last 90 days, rounded down; nil with none that says.
     public static func recent(_ exerciseID: String, before date: Date = .now, in context: ModelContext) -> Double? {
         guard let traits = Catalog.exercise(exerciseID)?.traits else { return nil }
