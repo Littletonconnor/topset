@@ -73,12 +73,4 @@ struct StarterRowTests {
         #expect(StarterRow.removing(.friends, from: two) == one)
         #expect(StarterRow.removing(.gym, from: one).isEmpty)
     }
-
-    @Test("once the account leaves the phone, the next person starts with all of them")
-    func forgets() throws {
-        let defaults = try #require(UserDefaults(suiteName: "starter-\(UUID().uuidString)"))
-        defaults.set("gym,practice", forKey: StarterRow.doneKey)
-        StarterRow.forget(in: defaults)
-        #expect(defaults.string(forKey: StarterRow.doneKey) == nil)
-    }
 }

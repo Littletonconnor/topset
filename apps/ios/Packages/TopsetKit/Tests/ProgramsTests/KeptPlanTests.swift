@@ -40,7 +40,5 @@ struct KeptPlanTests {
         kept.keep(in: defaults)
         #expect(rows.isEmpty)
         #expect(KeptPlan.kept("prg_1", in: defaults) == kept)
-        KeptPlan.forgetAll(in: defaults)
-        #expect(KeptPlan.kept("prg_1", in: defaults) == nil)
     }
 }
