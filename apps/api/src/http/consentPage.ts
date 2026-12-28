@@ -5,6 +5,7 @@
 
 import { REVIEW_EMAIL } from "../services/reviewEmail.ts";
 import { brandMarks } from "./brandMarks.ts";
+import { scriptedPage } from "./pageSecurity.ts";
 import { markHtml, page, STACK } from "./pageStyle.ts";
 
 export interface ConsentPageConfig {
@@ -63,7 +64,6 @@ const fail=(text)=>{$("error").textContent=text;};
 const show=(name)=>{for(const s of ["signin","consent","setup"])$(s).hidden=s!==name;};
 const auth=(path,body)=>fetch(C.issuer+path,{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify(body)});
 const api=(path,init={})=>fetch(path,{...init,headers:{authorization:"Bearer "+sessionStorage.getItem("topset_token"),"content-type":"application/json"}});
-function takeLinkToken(){const h=new URLSearchParams(location.hash.slice(1));if(h.get("access_token")){sessionStorage.setItem("topset_token",h.get("access_token"));history.replaceState(null,"",location.pathname+location.search);}}
 async function load(){
   if(!id){fail("This page opens from your AI app's Connect button.");return;}
   if(!sessionStorage.getItem("topset_token")){show("signin");return;}
@@ -89,9 +89,9 @@ async function decide(approve){
   if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"That didn't go through. Start again from your AI app.");}
 }
 async function sendCode(){const email=$("email").value.trim();
-  const r=await fetch(C.issuer+"/otp?redirect_to="+encodeURIComponent(location.href),{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify({email,create_user:true})});
+  const r=await auth("/otp",{email,create_user:true});
   if(!r.ok){fail("Couldn't send the email. Wait a minute and try again.");return;}
-  fail("");$("sent").textContent="We emailed "+email+". Enter the code, or open the link in that email on this device.";step("code-form","Check your email");$("code").value="";$("code").focus();}
+  fail("");$("sent").textContent="We emailed "+email+". Enter the code from that email.";step("code-form","Check your email");$("code").value="";$("code").focus();}
 const step=(name,title)=>{for(const f of ["email-form","code-form","password-form"])$(f).hidden=f!==name;$("signin-title").textContent=title;};
 submit("email-form",async()=>{
   if($("email").value.trim().toLowerCase()===R){fail("");step("password-form","Sign in to Topset");$("password").focus();return;}
@@ -108,15 +108,19 @@ submit("password-form",async()=>{
   sessionStorage.setItem("topset_token",d.access_token);fail("");await load();});
 const choose=(approve)=>()=>busy([$("allow"),$("deny")],()=>decide(approve));
 $("allow").onclick=choose(true);$("deny").onclick=choose(false);
-takeLinkToken();load();`;
+load();`;
 }
 
-/** The whole page. The config is JSON-encoded into the script with "<" escaped, so no value can close the tag. */
-export function consentPage(config: ConsentPageConfig): string {
-  return page({
+/**
+ * The whole page, and the browser policy that lets only its own script run. The config is JSON-encoded into the
+ * script with "<" escaped, so no value can close the tag.
+ */
+export function consentPage(config: ConsentPageConfig): { readonly html: string; readonly policy: string } {
+  const code = script(config);
+  const html = page({
     title: "Connect your AI · Topset",
-    head: '<meta name="referrer" content="no-referrer">',
     style: STYLE,
-    body: `${BODY}<script>${script(config)}</script>`,
+    body: `${BODY}<script>${code}</script>`,
   });
+  return { html, policy: scriptedPage(code, new URL(config.issuer).origin) };
 }
