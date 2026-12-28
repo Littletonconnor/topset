@@ -4,8 +4,8 @@ import Store
 import SwiftUI
 
 /// Everyone the lifter trains with, four ways: challenges won, who holds each
-/// record, the weeks each finished their plan, and new bests. Each way opens
-/// with how the lifter stands and one picture of it.
+/// record, the weeks each finished their plan, and new bests. Each way says
+/// what it ranks, then how the lifter stands, over one picture of it.
 struct LeaderboardScreen: View {
     let sync: SyncService
     var starts = LeaderStarts()
@@ -23,33 +23,37 @@ struct LeaderboardScreen: View {
         }
     }
 
-    @State private var part = ScreenTour.page(in: "leaderboard").flatMap(Part.init(rawValue:)) ?? .trophies
+    /// The one tapped.
+    @State private var picked = ScreenTour.page(in: "leaderboard").flatMap(Part.init(rawValue:))
+    /// The one it opened on, kept so a trophy that arrives behind the page never turns it.
+    @State private var opened: Part?
     @State private var starting: RaceStart?
 
     var body: some View {
         LeadersReader(sync: sync) { leaders in
             // Read as the page draws, so the words' ink is the ink of the sky behind them.
-            page(leaders, light: TrailLight(at: .now))
-                .safeAreaBar(edge: .bottom) { button(leaders) }
+            let part = picked ?? opened ?? Self.first(leaders)
+            page(part, leaders, light: TrailLight(at: .now))
+                .safeAreaBar(edge: .bottom) { button(part, leaders) }
+                .onAppear { opened = opened ?? Self.first(leaders) }
         }
         .toolbar(.hidden, for: .tabBar)
         .sheet(item: $starting) { RaceStartSheet(start: $0, sync: sync) }
-        .cue(.selection, trigger: part)
+        .cue(.selection, trigger: picked)
     }
 
+    /// Trophies once somebody has one; until then the records, which fill from the first workout.
+    static func first(_ leaders: Leaders) -> Part { leaders.opensOnRecords ? .records : .trophies }
+
     @ViewBuilder
-    private func page(_ leaders: Leaders, light: TrailLight) -> some View {
+    private func page(_ part: Part, _ leaders: Leaders, light: TrailLight) -> some View {
         switch part {
         case .trophies:
             LeaderPage(title: title, light: light, backdrop: .land(LeaderTrophies.Sky.stage(leaders.trophies))) {
-                picker
+                picker(part)
                 LeaderTrophies.Sky(ranked: leaders.trophies, light: light)
             } rest: {
-                if LeaderGap(leaders.trophies) == .open {
-                    FirstWins { starting = RaceStart(friendID: onlyFriend(leaders)?.id, kind: $0) }
-                } else {
-                    LeaderTrophies(ranked: leaders.trophies)
-                }
+                LeaderTrophies(ranked: leaders.trophies)
             }
         case .records:
             let isOpen = leaders.records.isEmpty
@@ -59,9 +63,9 @@ struct LeaderboardScreen: View {
                     ? .lift("back-squat") : .land(.init(foot: 0, up: Space.s6, radius: 48)),
                 isNamedOnceScrolled: false
             ) {
-                picker
-                LeaderHeadline(
-                    measure: LeaderText.recordsMeasure, title: RecordText.headline(leaders.records), light: light
+                picker(part)
+                RankHeadline(
+                    title: LeaderText.recordsTitle, line: LeaderText.recordsLine(leaders.records), light: light
                 )
                 .padding(.bottom, isOpen ? LeaderHeadline.overLifter : Space.s6)
             } rest: {
@@ -71,7 +75,7 @@ struct LeaderboardScreen: View {
             LeaderPage(
                 title: title, light: light, backdrop: .land(.rack(bars: leaders.weeks.count, foot: LeaderWeeks.foot))
             ) {
-                picker
+                picker(part)
                 LeaderWeeks(leaders: leaders, light: light)
             } rest: {
                 WeekRules()
@@ -85,7 +89,7 @@ struct LeaderboardScreen: View {
                 title: title, light: light,
                 backdrop: .land(.stacks(most: leaders.bests.map(\.count).max() ?? 0))
             ) {
-                picker
+                picker(part)
                 LeaderBests.Sky(ranked: leaders.bests, light: light)
             } rest: {
                 LeaderBests(leaders: leaders)
@@ -104,8 +108,8 @@ struct LeaderboardScreen: View {
         Text(verbatim: words).font(.topsetFootnote).multilineTextAlignment(.center).frame(maxWidth: .infinity)
     }
 
-    private var picker: some View {
-        Picker("Show", selection: $part) {
+    private func picker(_ part: Part) -> some View {
+        Picker("Show", selection: Binding(get: { part }, set: { picked = $0 })) {
             ForEach(Part.allCases, id: \.self) { Text(verbatim: $0.name).tag($0) }
         }
         .pickerStyle(.segmented)
@@ -114,8 +118,8 @@ struct LeaderboardScreen: View {
 
     /// What to do about it: train, or challenge someone.
     @ViewBuilder
-    private func button(_ leaders: Leaders) -> some View {
-        if isTraining(leaders), let start = starts.workout {
+    private func button(_ part: Part, _ leaders: Leaders) -> some View {
+        if isTraining(part, leaders), let start = starts.workout {
             LeaderButton(title: String(localized: "Start workout"), systemImage: "play.fill", action: start)
         } else if let friend = onlyFriend(leaders) {
             LeaderButton(title: String(localized: "Challenge \(friend.name)"), systemImage: "flag.checkered") {
@@ -129,7 +133,7 @@ struct LeaderboardScreen: View {
     }
 
     /// A workout is what moves it: every finished week and new best, and the first record.
-    private func isTraining(_ leaders: Leaders) -> Bool {
+    private func isTraining(_ part: Part, _ leaders: Leaders) -> Bool {
         switch part {
         case .trophies: false
         case .records: leaders.records.isEmpty

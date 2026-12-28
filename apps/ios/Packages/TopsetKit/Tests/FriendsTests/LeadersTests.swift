@@ -77,6 +77,21 @@ struct LeadersTests {
         #expect(Sample.leaders(people, own: [TrophyCountRecord(kind: .planKept, count: 9)]).me?.won == 1)
     }
 
+    @Test("opens on the records only while nobody has a trophy, the lifter's own first")
+    func opening() {
+        let records = [
+            Sample.record(.pullUps, [("Jo", 14), ("Sam", 11)]), Sample.record(.fastestMile, [("Sam", 402)]),
+        ]
+        let none = Sample.leaders([Sample.leader("Sam"), Sample.leader("Jo")], records: records)
+        #expect(LeaderboardScreen.first(none) == .records)
+        #expect(none.openingRecord?.kind == .fastestMile)
+        let won = Sample.leaders([Sample.leader("Sam"), Sample.leader("Jo", won: 1)], records: records)
+        #expect(LeaderboardScreen.first(won) == .trophies)
+        #expect(won.openingRecord == nil)
+        let empty = Sample.leaders([Sample.leader("Sam"), Sample.leader("Jo")])
+        #expect(LeaderboardScreen.first(empty) == .trophies)
+    }
+
     @Test("a new best from someone no longer on it is dropped")
     func latest() {
         let best = { (who: String) in

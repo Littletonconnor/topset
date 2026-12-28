@@ -2,7 +2,8 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// Everyone by challenges won, the most first, with the plates from their cups. A row opens their shelf.
+/// Everyone by challenges won, the most first, with the plates from their cups; all at 0 until somebody wins. A row
+/// opens their shelf.
 struct LeaderTrophies: View {
     let ranked: [Leaders.Ranked]
 
@@ -12,10 +13,9 @@ struct LeaderTrophies: View {
         let light: TrailLight
 
         var body: some View {
-            LeaderHeadline(
-                measure: LeaderText.trophiesMeasure,
-                title: LeaderGap(ranked).map { LeaderText.trophies($0) } ?? "", light: light)
-            LeaderPodium(ranked: ranked, size: .page, light: light).padding(.bottom, Self.under)
+            RankHeadline(
+                title: LeaderText.trophiesTitle, line: LeaderText.trophiesLine(LeaderGap(ranked)), light: light)
+            LeaderPodium(ranked: ranked, size: .page, light: light, isOverList: true).padding(.bottom, Self.under)
         }
 
         /// Between the blocks and the end of the picture.
@@ -23,14 +23,17 @@ struct LeaderTrophies: View {
 
         static func stage(_ ranked: [Leaders.Ranked]) -> Landscape.Stage {
             LeaderGap(ranked) == .open
-                ? .firstTrophy(.page, foot: 72, under: under) : .podium(.page, foot: 72, under: under)
+                ? .firstTrophy(.page, foot: 72, under: under, hasFaces: false) : .podium(.page, foot: 72, under: under)
         }
     }
+
+    /// Places mean nothing while everyone has none.
+    private var hasPlaces: Bool { LeaderGap(ranked) != .open }
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(ranked) { entry in
-                if entry.id != ranked.first?.id { Divider().padding(.leading, 88) }
+                if entry.id != ranked.first?.id { Divider().padding(.leading, hasPlaces ? 88 : 66) }
                 NavigationLink(value: TrophyShelfRoute(personID: entry.id)) { row(entry) }.buttonStyle(.plain)
             }
         }
@@ -39,11 +42,13 @@ struct LeaderTrophies: View {
     }
 
     private func row(_ entry: Leaders.Ranked) -> some View {
-        LeaderRow(place: entry.hasNone ? nil : entry.place, person: entry.person, detail: nil) {
+        LeaderRow(
+            place: entry.hasNone ? nil : entry.place, person: entry.person, detail: nil, hasPlaces: hasPlaces
+        ) {
             HStack(spacing: Space.s2) {
                 TrophyPlates(trophies: entry.person.trophies)
-                Text(verbatim: entry.hasNone ? "" : "\(entry.count)").font(.topsetTitle3).monospacedDigit()
-                    .foregroundStyle(Palette.ink)
+                Text(verbatim: "\(entry.count)").font(.topsetTitle3).monospacedDigit()
+                    .foregroundStyle(entry.hasNone ? Palette.ink2 : Palette.ink)
                     .frame(minWidth: 26, alignment: .trailing)
                 Chevron()
             }
@@ -60,13 +65,17 @@ struct LeaderRow<Trailing: View>: View {
     let place: Int?
     let person: Leaders.Person
     let detail: String?
+    /// Off where nobody in the list has a place, so the faces start at the edge.
+    var hasPlaces = true
     @ViewBuilder let trailing: () -> Trailing
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: place.map { "\($0)" } ?? "").font(.topsetHeadline).monospacedDigit()
-                .foregroundStyle(person.me ? Palette.ink : Palette.ink2)
-                .frame(minWidth: 18)
+            if hasPlaces {
+                Text(verbatim: place.map { "\($0)" } ?? "").font(.topsetHeadline).monospacedDigit()
+                    .foregroundStyle(person.me ? Palette.ink : Palette.ink2)
+                    .frame(minWidth: 18)
+            }
             LeaderFace(person: person)
             SideBySide {
                 VStack(alignment: .leading, spacing: 2) {
@@ -112,12 +121,14 @@ struct LeaderPodium: View {
     let ranked: [Leaders.Ranked]
     let size: PodiumSize
     let light: TrailLight
+    /// The list under it has everyone and their count, so the blocks say who and the first trophy stands alone.
+    var isOverList = false
 
     var body: some View {
         if LeaderGap(ranked) == .open {
-            FirstTrophy(Self.everyone(ranked), size: size, light: light) { face($0, $1) }
+            FirstTrophy(isOverList ? [] : Self.everyone(ranked), size: size, light: light) { face($0, $1) }
         } else {
-            Podium(Self.blocks(ranked), size: size, light: light) { face($0, $1) }
+            Podium(Self.blocks(ranked, named: isOverList), size: size, light: light) { face($0, $1) }
         }
     }
 
@@ -130,14 +141,15 @@ struct LeaderPodium: View {
         ranked.sorted { $0.person.me && !$1.person.me }.map(\.id)
     }
 
-    static func blocks(_ ranked: [Leaders.Ranked]) -> [PodiumBlock] {
+    static func blocks(_ ranked: [Leaders.Ranked], named: Bool = false) -> [PodiumBlock] {
         let top = Array(ranked.prefix(3))
         // Second, first, third, as a podium stands.
         let order = top.count == 3 ? [top[1], top[0], top[2]] : top
         return order.map { entry in
             PodiumBlock(
                 id: entry.id, mark: entry.hasNone ? nil : entry.person.trophies.first?.kind.mark,
-                count: entry.count, place: entry.hasNone ? 3 : entry.place)
+                label: named ? entry.person.name : entry.hasNone ? "" : "\(entry.count)",
+                place: entry.hasNone ? 3 : entry.place)
         }
     }
 }

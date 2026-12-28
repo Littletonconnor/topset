@@ -17,11 +17,10 @@ struct LeaderBests: View {
         let light: TrailLight
 
         var body: some View {
-            LeaderHeadline(
-                measure: LeaderText.bestsMeasure,
-                title: LeaderGap(ranked).map { LeaderText.bests($0) } ?? String(localized: "Strength is private"),
-                light: light)
-            BestStacks(shown.map { BestStack(id: $0.id, count: $0.count) }, light: light) { id, size in
+            RankHeadline(
+                title: LeaderText.bestsTitle, line: LeaderText.bestsLine(LeaderGap(ranked)), light: light)
+            BestStacks(shown.map { BestStack(id: $0.id, name: $0.person.name, count: $0.count) }, light: light) {
+                id, size in
                 LeaderFace(person: ranked.first { $0.id == id }?.person, size: size)
             }
             .frame(height: BestStack.height(most: shown.map(\.count).max() ?? 0))
@@ -63,9 +62,12 @@ struct LeaderBests: View {
     }
 
     var body: some View {
-        if !leaders.latest.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                BestColumns()
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: 2) {
+                if !leaders.latest.isEmpty { BestColumns() }
+                Text("A new best is a lift’s est. max going up.").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+            if !leaders.latest.isEmpty {
                 VStack(spacing: 0) {
                     BestRows(bests: Array(leaders.latest.prefix(Self.first)))
                     if leaders.latest.count > Self.first {

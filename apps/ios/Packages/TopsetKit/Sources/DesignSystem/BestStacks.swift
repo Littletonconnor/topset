@@ -3,18 +3,21 @@ import SwiftUI
 /// Someone's new bests, for a stack of gold plates.
 public struct BestStack: Identifiable, Equatable, Sendable {
     public let id: String
+    /// Under the count.
+    let name: String
     let count: Int
 
     /// Nothing on the pin yet.
     var isEmpty: Bool { count == Self.none }
     private static let none = 0
 
-    public init(id: String, count: Int) {
+    public init(id: String, name: String, count: Int) {
         self.id = id
+        self.name = name
         self.count = count
     }
 
-    /// The ground under the pins, for the numbers.
+    /// The ground under the pins, for the numbers and names.
     public static let foot: CGFloat = 60
 
     /// Room for the tallest stack with its face, so a few new bests don't stand under an empty sky.
@@ -30,7 +33,7 @@ public struct BestStack: Identifiable, Equatable, Sendable {
 }
 
 /// Everyone's new bests as gold plates stacked on a pin, a plate each until there are too many to draw, the face of whoever
-/// set them on top and the count at the foot. It says nothing to VoiceOver: the page reads each stack.
+/// set them on top, the count and their name at the foot. It says nothing to VoiceOver: the page reads each stack.
 public struct BestStacks<Face: View>: View {
     private let stacks: [BestStack]
     private let light: TrailLight
@@ -57,16 +60,29 @@ public struct BestStacks<Face: View>: View {
                 ForEach(Array(stacks.enumerated()), id: \.element.id) { index, stack in
                     face(stack.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
                         .position(x: shape.across(index), y: shape.faceHeight(over: shape.plates(stack.count)))
-                    Text(verbatim: stack.isEmpty ? "" : "\(stack.count)")
-                        .font(shape.isTight ? .topsetHeadline : .topsetTitle2)
-                        .monospacedDigit()
-                        .foregroundStyle(.white)
-                        .dynamicTypeSize(...DynamicTypeSize.large)
+                    foot(of: stack, isTight: shape.isTight)
+                        .frame(width: shape.column)
                         .position(x: shape.across(index), y: shape.ground + BestStacksShape.foot / 2)
                 }
             }
         }
         .accessibilityHidden(true)
+    }
+
+    private func foot(of stack: BestStack, isTight: Bool) -> some View {
+        VStack(spacing: 0) {
+            // A space keeps the names in line where there's no number.
+            Text(verbatim: stack.isEmpty ? " " : "\(stack.count)")
+                .font(isTight ? .topsetHeadline : .topsetTitle2)
+                .monospacedDigit()
+            Text(verbatim: stack.name)
+                .font(isTight ? .topsetMicro : .topsetLabel)
+                .minimumScaleFactor(0.7)
+                .padding(.horizontal, 2)
+        }
+        .maxLines(1)
+        .foregroundStyle(.white)
+        .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
     private func paint(_ count: Int, at index: Int, _ shape: BestStacksShape, in context: GraphicsContext) {
@@ -153,9 +169,12 @@ struct BestStacksShape: Equatable {
 }
 
 #Preview {
-    BestStacks([BestStack(id: "A", count: 9), BestStack(id: "Y", count: 7), BestStack(id: "J", count: 0)], light: .day)
-    {
-        id, size in FriendFace(id: id, name: id, size: size, color: .purple)
+    BestStacks(
+        [
+            BestStack(id: "A", name: "Alex", count: 9), BestStack(id: "Y", name: "You", count: 7),
+            BestStack(id: "J", name: "Jo", count: 0),
+        ], light: .day
+    ) { id, size in FriendFace(id: id, name: id, size: size, color: .purple)
     }
     .frame(height: 320)
     .background { Landscape(light: .day, stage: .stacks(most: 9)) }

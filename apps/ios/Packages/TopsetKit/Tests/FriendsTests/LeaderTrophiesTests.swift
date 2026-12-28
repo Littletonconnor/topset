@@ -19,6 +19,13 @@ struct LeaderTrophiesTests {
         #expect(LeaderPodium.blocks(two.trophies).map(\.id) == ["Jo", "Sam"])
     }
 
+    @Test("the blocks say who, or how many where no list under them does")
+    func labels() {
+        let two = Sample.leaders([Sample.leader("Sam"), Sample.leader("Jo", won: 3)]).trophies
+        #expect(LeaderPodium.blocks(two, named: true).map(\.label) == ["Jo", "You"])
+        #expect(LeaderPodium.blocks(two).map(\.label) == ["3", ""])
+    }
+
     @Test("before anyone has won, everyone stands by the first trophy with the lifter first")
     func first() {
         let none = Sample.leaders([Sample.leader("Jo"), Sample.leader("Maya"), Sample.leader("Sam")])

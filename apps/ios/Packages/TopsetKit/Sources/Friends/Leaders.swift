@@ -58,6 +58,10 @@ struct Leaders: Equatable {
     let months: [DotWeeks.Month]
 
     var me: Person? { people.first(where: \.me) }
+    /// Nobody has a trophy to rank yet, and someone holds a record.
+    var opensOnRecords: Bool { LeaderGap(trophies) == .open && !records.isEmpty }
+    /// The one that stands for them on the way in.
+    var openingRecord: RecordBoard? { opensOnRecords ? RecordBoard.mostHeld(records).first : nil }
     func person(_ id: String) -> Person? { people.first { $0.id == id } }
     func record(_ id: String) -> RecordBoard? { records.first { $0.id == id } }
 

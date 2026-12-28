@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Whoever has won the most, on blocks: a cup each, their face on the front
-/// and how many they have won. It stands on the bottom of its frame over a
+/// and a label under it. It stands on the bottom of its frame over a
 /// `Landscape`, and says nothing to VoiceOver: the words beside it do.
 public struct Podium<Face: View>: View {
     private let blocks: [PodiumBlock]
@@ -53,12 +53,15 @@ public struct Podium<Face: View>: View {
     private func label(of block: PodiumBlock) -> some View {
         VStack(spacing: 2) {
             face(block.id, size.face).overlay { Circle().stroke(.white, lineWidth: 2) }
-            if block.mark != nil {
-                Text(verbatim: "\(block.count)")
-                    .font(size == .page ? .topsetTitle2 : .topsetHeadline)
+            if !block.label.isEmpty {
+                Text(verbatim: block.label)
+                    .font(size == .page ? .topsetTitle3 : .topsetHeadline)
                     .monospacedDigit()
                     .foregroundStyle(.white)
                     .dynamicTypeSize(...DynamicTypeSize.large)
+                    .maxLines(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, Space.s1)
             }
         }
         .padding(.top, Space.s2)
@@ -78,9 +81,9 @@ extension Landscape.Stage {
 #Preview {
     Podium(
         [
-            PodiumBlock(id: "Y", mark: .init("trophy", color: .red), count: 7, place: 2),
-            PodiumBlock(id: "M", mark: .init("figure.run", color: .green), count: 9, place: 1),
-            PodiumBlock(id: "A", mark: nil, count: 0, place: 3),
+            PodiumBlock(id: "Y", mark: .init("trophy", color: .red), label: "You", place: 2),
+            PodiumBlock(id: "M", mark: .init("figure.run", color: .green), label: "Maya", place: 1),
+            PodiumBlock(id: "A", mark: nil, label: "Alex", place: 3),
         ], size: .page, light: .day
     ) { id, size in FriendFace(id: id, name: id, size: size, color: .purple) }
     .background { Landscape(light: .day, stage: .podium(.page, foot: 70, under: 0)) }

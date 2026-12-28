@@ -13,13 +13,14 @@ struct LeaderWeeks: View {
     var body: some View {
         let ranked = leaders.weeks
         VStack(spacing: Space.s4) {
-            LeaderHeadline(
-                measure: LeaderText.weeksMeasure,
-                title: LeaderGap(ranked).map { LeaderText.weeks($0) } ?? String(localized: "Days are private"),
-                light: light)
+            RankHeadline(
+                title: LeaderText.weeksTitle, line: LeaderText.weeksLine(LeaderGap(ranked)), light: light)
             VStack(spacing: 0) {
                 WeekRack(
-                    ranked.map { WeekRackBar(id: $0.id, color: $0.person.color, weeks: $0.person.weeks ?? []) },
+                    ranked.map {
+                        WeekRackBar(
+                            id: $0.id, name: $0.person.name, color: $0.person.color, weeks: $0.person.weeks ?? [])
+                    },
                     light: light
                 ) { id, size in LeaderFace(person: leaders.person(id), size: size) }
                 .overlay { openers(ranked) }
