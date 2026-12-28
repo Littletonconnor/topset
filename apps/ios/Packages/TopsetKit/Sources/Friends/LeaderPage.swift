@@ -96,7 +96,27 @@ struct LeaderPage<Sky: View, Rest: View>: View {
     }
 }
 
-/// The first thing a leaderboard page says, over its sky: what it counts and since when, then how the lifter stands.
+/// The first thing each way of ranking says, over its sky: what it ranks, then since when and how the lifter stands.
+struct RankHeadline: View {
+    let title: String
+    let line: String
+    let light: TrailLight
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(verbatim: title).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
+            Text(verbatim: line).font(.topsetCallout)
+        }
+        .foregroundStyle(light.ink)
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Space.s4)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The first thing one record or one lifter's shelf says, over its sky: what it counts, then the figure or how the
+/// lifter stands.
 struct LeaderHeadline: View {
     let measure: String
     let title: String

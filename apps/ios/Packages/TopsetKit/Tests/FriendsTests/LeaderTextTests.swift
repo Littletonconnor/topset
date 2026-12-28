@@ -15,10 +15,24 @@ struct LeaderTextTests {
         #expect(LeaderText.trophies(.ahead(2, of: maya)) == "2 trophies ahead of Maya")
         #expect(LeaderText.trophies(.level(with: maya)) == "You and Maya are tied")
         #expect(LeaderText.trophies(.behind(1, maya)) == "1 trophy to catch Maya")
-        #expect(LeaderText.bests(.behind(15, maya)) == "15 new bests to catch Maya")
-        #expect(LeaderText.bests(.ahead(1, of: maya)) == "1 new best ahead of Maya")
-        #expect(LeaderText.weeks(.behind(1, maya)) == "1 more week to catch Maya")
-        #expect(LeaderText.weeks(.ahead(3, of: maya)) == "3 more weeks than Maya")
+    }
+
+    @Test("under what a view ranks: since when, then how the lifter stands")
+    func lines() {
+        #expect(LeaderText.trophiesLine(.behind(2, maya)) == "All time · 2 more to catch Maya")
+        #expect(LeaderText.trophiesLine(.open) == "Win one to take the lead")
+        #expect(LeaderText.weeksLine(.ahead(3, of: maya)) == "Last 13 weeks · 3 ahead of Maya")
+        #expect(LeaderText.weeksLine(.open) == "Finish this week to go first")
+        #expect(LeaderText.weeksLine(nil) == "Days are private")
+        #expect(LeaderText.bestsLine(.behind(15, maya)) == "Last 3 months · 15 more to catch Maya")
+        #expect(LeaderText.bestsLine(.level(with: maya)) == "Last 3 months · You and Maya are tied")
+        #expect(LeaderText.recordsLine([]) == "Set the first record")
+    }
+
+    @Test("over the records, whose they are")
+    func records() throws {
+        let mine = try LeaderboardSample.board(.lift, [("Sam", 332), ("Jo", 267)], exerciseID: "back-squat")
+        #expect(LeaderText.recordsLine([mine]) == "Last 3 months · You hold the squat record")
     }
 
     @Test("counts the trophy just won")

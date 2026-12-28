@@ -5,14 +5,15 @@ public struct PodiumBlock: Identifiable, Equatable, Sendable {
     public let id: String
     /// The cup on it; none while they have won nothing.
     let mark: TrophyCup.Mark?
-    let count: Int
+    /// Under the face: a name, or how many they have won. Empty says nothing.
+    let label: String
     /// 1 is the tallest block; two people level stand as high as each other.
     let place: Int
 
-    public init(id: String, mark: TrophyCup.Mark?, count: Int, place: Int) {
+    public init(id: String, mark: TrophyCup.Mark?, label: String, place: Int) {
         self.id = id
         self.mark = mark
-        self.count = count
+        self.label = label
         self.place = place
     }
 }

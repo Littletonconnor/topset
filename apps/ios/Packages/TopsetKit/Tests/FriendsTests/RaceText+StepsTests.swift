@@ -22,6 +22,9 @@ struct RaceTextStepsTests {
         let bench = RaceText.steps(.mostReps, aim: .usual(.mostReps, unit: .pounds), isGroup: false)
         #expect(bench.first?.hasSuffix("for Barbell Bench Press and have a spotter.") == true)
         #expect(RaceText.steps(.deck, aim: .usual(.deck), isGroup: false)[1] == "You both get the same deck.")
+        #expect(
+            RaceText.steps(.lift, aim: RaceAim(exerciseID: "deadlift"), isGroup: true).first
+                == "Do Deadlift in your workouts.")
     }
 
     @Test("under the faces, who is in it")

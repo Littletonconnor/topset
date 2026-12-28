@@ -117,7 +117,11 @@ struct RacePage: View {
                 ? String(localized: "Each side pulls with its average, and sets past your plan don’t pull.")
                 : String(localized: "Sets past your plan don’t pull.")
             return [RaceText.left(race.me).map { "\($0)." }, rule].compactMap { $0 }.joined(separator: " ")
-        case .lift: return String(localized: "Your bar goes up a hole for each half percent your est. max gains.")
+        case .lift:
+            let rule = String(localized: "Your bar goes up a hole for each half percent your est. max gains.")
+            // Only someone still at zero can be waiting for a first set that counts.
+            return ([rule, RaceText.countingSets] + (race.me.gain == 0 ? [RaceText.newToLift] : []))
+                .joined(separator: " ")
         case .distance: return String(localized: "Walks and runs count the same.")
         case .minutes: return String(localized: "Every kind of cardio counts.")
         case .ball, .bingo, .sun, .relay, .match: return GameText.note(race)

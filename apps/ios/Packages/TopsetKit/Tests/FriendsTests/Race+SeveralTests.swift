@@ -125,18 +125,6 @@ struct RaceSeveralTests {
         #expect(RaceText.challenge(["Maya", "Jo", "Theo"]) == "Challenge 3 friends")
     }
 
-    @Test("one lift is picked from what everyone trains")
-    func lifts() {
-        let lift = { (id: String, canRace: Bool) in
-            SharedLiftRecord(exerciseID: id, mine: nil, theirs: nil, canRace: canRace)
-        }
-        let maya = [lift("back-squat", true), lift("deadlift", true), lift("barbell-row", false)]
-        let jo = [lift("deadlift", true), lift("back-squat", false), lift("barbell-row", true)]
-        #expect(Race.lifts([maya, jo]).map(\.exerciseID) == ["deadlift"])
-        #expect(Race.lifts([maya]).map(\.exerciseID) == ["back-squat", "deadlift"])
-        #expect(Race.lifts([maya, []]).isEmpty)
-    }
-
     private func result(_ outcome: ChallengeOutcome, _ scores: [(String, Double, ChallengeOutcome)]) -> RaceResult? {
         var record = ChallengeResultRecord(
             challengeID: "chl_1", kind: .minutes, exerciseID: nil, from: monday, to: "2026-12-27", outcome: outcome,

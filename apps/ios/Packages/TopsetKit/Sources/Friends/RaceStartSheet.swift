@@ -8,7 +8,7 @@ import SwiftUI
 struct RaceStart: Identifiable {
     var friendID: String?
     var kind: Race.Kind?
-    /// The lift it is on, when everyone in it trains it.
+    /// The lift it is on.
     var exerciseID: String?
     var id: String { "\(friendID ?? "") \(kind.map { "\($0)" } ?? "") \(exerciseID ?? "")" }
 }
@@ -25,6 +25,7 @@ struct RaceStartSheet: View {
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
     @Query private var pages: [FriendPageState]
+    @Query(ExerciseStatsQuery.recent(limit: 40)) private var trained: [ExerciseStats]
     /// Everyone in it besides the lifter, in the order they were tapped.
     @State private var picked: [String]
     /// The first friend is in it until the lifter picks for themselves.
@@ -68,7 +69,7 @@ struct RaceStartSheet: View {
             if !hasOpened, !picked.isEmpty { opened = start.kind }
             hasOpened = hasOpened || !picked.isEmpty
         }
-        // The lifts you all train, for Raise the bar's page.
+        // The lifts you all train, for Raise the bar.
         .task(id: picked) { await readLifts() }
         .cue(.selection, trigger: picked)
     }
@@ -105,9 +106,13 @@ struct RaceStartSheet: View {
         }
     }
 
-    /// The lifts everyone in it trains hard enough to be challenged on.
-    private var lifts: [SharedLiftRecord] {
-        Race.lifts(picked.map { id in pages.first { $0.id == id }?.page?.lifts ?? [] })
+    /// The lifts it can be on, those everyone in it trains first.
+    private var lifts: RaceLifts {
+        RaceLifts(
+            trained: trained.map(\.exerciseID),
+            friends: people.filter { !$0.me }.map { friend in
+                (friend.firstName, pages.first { $0.id == friend.athleteID }?.page)
+            })
     }
 
     /// Reads the lifts of anyone just picked; those already on the phone show at once.

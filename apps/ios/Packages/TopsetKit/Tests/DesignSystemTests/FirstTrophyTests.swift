@@ -17,6 +17,16 @@ struct FirstTrophyTests {
         #expect(abs(sun.midY - (500 - 24 - shape.height + shape.cup.midY)) < 0.01)
     }
 
+    @Test("a block with nobody on it is lower, and the plate is still straight behind the cup")
+    func bare() {
+        let shape = FirstTrophyShape(width: 402, people: 0, size: .page)
+        #expect(shape.height < FirstTrophyShape(width: 402, people: 1, size: .page).height)
+        #expect(shape.front.width > shape.cup.width)
+        let sun = Landscape.Stage.firstTrophy(.page, foot: 60, under: 24, hasFaces: false)
+            .plate(in: CGSize(width: 402, height: 500))
+        #expect(abs(sun.midY - (500 - 24 - shape.height + shape.cup.midY)) < 0.01)
+    }
+
     @Test("everyone's face fits along the block", arguments: [2, 5, 10, 30], [CGFloat(288), 402])
     func faces(people: Int, width: CGFloat) {
         let shape = FirstTrophyShape(width: width, people: people, size: .page)

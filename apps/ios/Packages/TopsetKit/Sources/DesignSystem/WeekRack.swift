@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Everyone's weeks on one rack: a bar each with a plate for every week they
-/// finished their plan, so a gap is a week that got away. Faces stand at one
-/// end and the count at the other. It says nothing to VoiceOver: the page reads each bar.
+/// finished their plan, so a gap is a week that got away. Faces with their
+/// names stand at one end and the count at the other. It says nothing to VoiceOver: the page reads each bar.
 public struct WeekRack<Face: View>: View {
     private let bars: [WeekRackBar]
     private let light: TrailLight
@@ -31,8 +31,12 @@ public struct WeekRack<Face: View>: View {
                     for (index, bar) in bars.enumerated() { painter.bar(bar, at: index, in: context) }
                 }
                 ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
-                    face(bar.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
-                        .position(x: 36, y: shape.middle(index))
+                    VStack(spacing: 2) {
+                        face(bar.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
+                        name(bar.name, isLarge: shape.name > 15).frame(height: shape.name)
+                    }
+                    .frame(width: 68)
+                    .position(x: 36, y: shape.middle(index))
                     if bar.weeks.contains(true) {
                         count(bar.count).position(x: shape.width - 24, y: shape.middle(index))
                     }
@@ -41,6 +45,17 @@ public struct WeekRack<Face: View>: View {
         }
         .frame(height: Self.height(bars: bars.count))
         .accessibilityHidden(true)
+    }
+
+    private func name(_ name: String, isLarge: Bool) -> some View {
+        Text(verbatim: name)
+            .font(isLarge ? .topsetLabel : .topsetMicro)
+            .foregroundStyle(TrailLight.day.ink)
+            .dynamicTypeSize(...DynamicTypeSize.large)
+            .maxLines(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 6)
+            .background(.white.opacity(0.88), in: .capsule)
     }
 
     private func count(_ weeks: Int) -> some View {
@@ -116,8 +131,8 @@ private struct WeekRackPainter {
 #Preview {
     WeekRack(
         [
-            WeekRackBar(id: "M", color: .green, weeks: (0..<13).map { $0 != 5 }),
-            WeekRackBar(id: "Y", color: .blue, weeks: (0..<13).map { $0 % 4 != 3 }),
+            WeekRackBar(id: "M", name: "Maya", color: .green, weeks: (0..<13).map { $0 != 5 }),
+            WeekRackBar(id: "Y", name: "You", color: .blue, weeks: (0..<13).map { $0 % 4 != 3 }),
         ], light: .day
     ) { id, size in FriendFace(id: id, name: id, size: size, color: .green) }
     .background { Landscape(light: .day, stage: .init(foot: 0)) }

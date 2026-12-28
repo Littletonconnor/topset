@@ -10,17 +10,17 @@ extension WholeAppTests {
         func everyPage() async throws {
             // Each is the taps from Today to a page, and words that page has to say.
             let pages: [(view: String, taps: [String], says: String)] = [
-                ("trophies", [], "1 trophy to catch Maya"),
+                ("trophies", [], "All time · 1 more to catch Maya"),
                 ("trophies", ["1, Maya"], "Maya’s trophies"),
                 ("trophies", ["2, You"], "Your trophies"),
                 ("trophies", ["2, You", "Tug of war"], "Tug of war"),
-                ("records", [], "You hold 2 records"),
+                ("records", [], "Last 3 months · You hold 2 records"),
                 ("records", ["Bench press"], "to catch Riley"),
                 ("records", ["Fastest mile"], "to catch Maya"),
                 ("records", ["Most added"], "to catch Jo"),
-                ("weeks", [], "1 more week to catch Maya"),
+                ("weeks", [], "Last 13 weeks · 1 more to catch Maya"),
                 ("weeks", ["1, Maya"], "Weeks with the plan finished"),
-                ("bests", [], "2 new bests to catch Riley"),
+                ("bests", [], "Last 3 months · 2 more to catch Riley"),
                 ("bests", ["See all new bests"], "Overhead Press"),
             ]
             for page in pages {
@@ -47,7 +47,7 @@ extension WholeAppTests {
         @Test("says how to go first on every view while nobody has won, lifted or finished anything")
         func firstDay() async throws {
             let views = [
-                (view: "trophies", says: ["Win the first trophy", "Good ones to start with", "Challenge Riley"]),
+                (view: "trophies", says: ["Most challenges won", "Win one to take the lead", "Challenge Riley"]),
                 ("records", ["Set the first record", "Start workout"]),
                 ("weeks", ["Finish this week to go first", "How a week gets its plate"]),
                 ("bests", ["Set the first new best", "Start workout"]),

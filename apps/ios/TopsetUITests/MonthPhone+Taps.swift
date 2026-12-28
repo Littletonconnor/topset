@@ -26,6 +26,18 @@ extension MonthPhone {
         return false
     }
 
+    /// Goes to a tab. A page scrolled down shrinks the bar to the tab you are on, and a tap on it brings the rest back.
+    @discardableResult
+    func goTo(_ tab: String, within seconds: Double = 6, optional: Bool = false) -> Bool {
+        let screen = look()
+        let onBar = screen.nodes.filter { $0.kind == .button && screen.isTab($0) }
+        if onBar.count == 1, let only = onBar.first, only.label != tab {
+            press(only)
+            Launch.settle(0.8)
+        }
+        return tap(tab, within: seconds, optional: optional)
+    }
+
     /// Waits for `words` to show; a problem when they never do.
     func waitFor(_ words: String, within seconds: Double = 25, optional: Bool = false) -> Bool {
         let end = Date().addingTimeInterval(seconds)

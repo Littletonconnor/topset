@@ -126,15 +126,17 @@ enum RecordText {
 
     /// Over every record: "You hold the squat record", "You hold 3 records", "Riley holds 3 records".
     static func headline(_ boards: [RecordBoard]) -> String {
-        let mine = boards.filter(\.isMine)
-        if mine.count == 1 { return String(localized: "You hold the \(short(mine[0])) record") }
-        if mine.count > 1 { return String(localized: "You hold \(mine.count) records") }
-        let held = boards.reduce(into: [String: Int]()) { $0[$1.holder.person.id, default: 0] += 1 }
-        let most = boards.map(\.holder.person).max { held[$0.id, default: 0] < held[$1.id, default: 0] }
-        guard let most, let count = held[most.id] else { return String(localized: "Set the first record") }
-        return count == 1
-            ? String(localized: "\(most.name) holds a record")
-            : String(localized: "\(most.name) holds \(count) records")
+        let held = RecordBoard.mostHeld(boards)
+        guard let first = held.first else { return String(localized: "Set the first record") }
+        if first.holder.person.me {
+            return held.count == 1
+                ? String(localized: "You hold the \(short(first)) record")
+                : String(localized: "You hold \(held.count) records")
+        }
+        let name = first.holder.person.name
+        return held.count == 1
+            ? String(localized: "\(name) holds a record")
+            : String(localized: "\(name) holds \(held.count) records")
     }
 
     /// On Today, when the lifter takes one: "You took a record from Riley".
