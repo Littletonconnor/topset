@@ -94,7 +94,9 @@ extension MonthPhone {
     /// Types once a field is ready for it. A busy Mac can take seconds to put the cursor in one; a person taps it.
     func enter(_ text: String) {
         if !waitForCursor(8) {
-            app.textFields.firstMatch.tap()
+            let field = app.textFields.firstMatch
+            // A tap on a field that isn't there would end the whole test.
+            if field.exists { field.tap() }
             guard waitForCursor(8) else {
                 return problem("no field took the cursor to type “\(text)”", keeping: "no-cursor")
             }

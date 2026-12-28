@@ -10,8 +10,8 @@ import { newId } from "../src/services/ids.ts";
 import { PERCENT_BLOCK } from "./coachPrograms.ts";
 import { mcpAs } from "./mcpClient.ts";
 
-/** An AI sends the coach's four weeks of percents, as the lifter pasted them. */
-export async function sendCoachProgram(deps: Deps, athleteId: AthleteID): Promise<unknown> {
+/** An AI the lifter has just connected, allowed everything. */
+export async function connectLiveAi(deps: Deps, athleteId: AthleteID) {
   const lifter = userCaller(athleteId);
   const id = newId("con", ConnectionID);
   await deps.db.insert(aiConnections).values({
@@ -29,12 +29,19 @@ export async function sendCoachProgram(deps: Deps, athleteId: AthleteID): Promis
     postsToHome: false,
   });
   const caller = await connectionCaller(deps, lifter, id);
-  return caller === null
-    ? "no connection"
-    : mcpAs(deps, caller).call("propose_program", {
-        program: PERCENT_BLOCK,
-        as_written: true,
-        reason: "Your coach's four weeks, as written.",
-        idempotency_key: randomUUID(),
-      });
+  if (caller === null) {
+    throw new Error("The connection was just made");
+  }
+  return mcpAs(deps, caller);
+}
+
+/** An AI sends the coach's four weeks of percents, as the lifter pasted them. */
+export async function sendCoachProgram(deps: Deps, athleteId: AthleteID): Promise<unknown> {
+  const ai = await connectLiveAi(deps, athleteId);
+  return ai.call("propose_program", {
+    program: PERCENT_BLOCK,
+    as_written: true,
+    reason: "Your coach's four weeks, as written.",
+    idempotency_key: randomUUID(),
+  });
 }

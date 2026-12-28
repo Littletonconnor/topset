@@ -6,7 +6,7 @@ The app never ships with any of this. Xcode doesn't know the folder exists.
 
 ## How it runs
 
-`pnpm swift:test` runs [`scripts/linux.sh`](../scripts/linux.sh). It writes a package into `apps/ios/build/kit` from TopsetKit's own `Package.swift`, so a new target, a moved file or a changed compiler setting is picked up with nothing to update here. Then it builds every target with warnings as errors, including the widgets, the Apple Watch app and the UI tests, and runs the unit tests: today, then as if on the coming Sunday and on the last day of the month, because a test that only fails at a week's edge passes today and breaks main later. `TOPSET_DAYS_AHEAD=5 pnpm swift:test` starts from another day.
+`pnpm swift:test` runs [`scripts/linux.sh`](../scripts/linux.sh). It writes a package into `apps/ios/build/kit` from TopsetKit's own `Package.swift`, so a new target, a moved file or a changed compiler setting is picked up with nothing to update here. Then it builds every target with warnings as errors, an expression in the app that takes over 3 seconds to type-check among them (a Mac gives up on those), including the widgets, the Apple Watch app and the UI tests, and runs the unit tests: today, then as if on the coming Sunday and on the last day of the month, because a test that only fails at a week's edge passes today and breaks main later. `TOPSET_DAYS_AHEAD=5 pnpm swift:test` starts from another day.
 
 `pnpm check <file.swift>` compiles only the target that owns the file, or runs its tests if it is a test.
 

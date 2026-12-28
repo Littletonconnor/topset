@@ -75,8 +75,8 @@ public struct RatingOffset: Codable, Hashable, Sendable {
             CalibrationLifter(
                 experience: experience, sex: nil, bodyweightLb: nil,
                 nearFailureSessions: nearFailureDays(lifts, from: from, asOf: asOf)))
-        let seen = lifts.flatMap { readings($0, from: from, asOf: asOf) }
-            .sorted { $0.date == $1.date ? $0.reps < $1.reps : $0.date < $1.date }
+        var seen = lifts.flatMap { readings($0, from: from, asOf: asOf) }
+        seen.sort { ($0.date, $0.reps) < ($1.date, $1.reps) }
         var mu = prior.reps
         var variance = pow2(max(prior.sd, minPriorSpread))
         for reading in seen {

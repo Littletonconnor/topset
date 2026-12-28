@@ -99,9 +99,9 @@ for target in package.targets {
     target.dependencies.removeAll { if case .byNameItem(name: "Sentry", condition: _) = $0 { true } else { false } }
     target.dependencies += standIns.map { .target(name: $0) }
     target.linkerSettings = nil
-    target.swiftSettings = (target.swiftSettings ?? []) + [
-        .unsafeFlags(["-warnings-as-errors"])
-    ]
+    // App code this slow to type-check here is code a Mac's compiler gives up on. The next slowest takes 0.4 s.
+    let slow = target.type == .test ? [] : ["-Xfrontend", "-warn-long-expression-type-checking=3000"]
+    target.swiftSettings = (target.swiftSettings ?? []) + [.unsafeFlags(["-warnings-as-errors"] + slow)]
 }
 package.targets += [
     // The types generated from openapi.json, which no Mac build compiles: a schema they can't decode fails here.

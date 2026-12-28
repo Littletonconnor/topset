@@ -72,8 +72,8 @@ up a merge.
 - `.railway/railway.ts`: the Railway service that hosts the API (build,
   start, health check, region, variable names).
 - `rfc/`: how this repo is built and how the app should feel.
-- The roadmap is a Claude Doc, [Topset roadmap](https://claude.ai/artifact/XuUHdNRQ771SaXXAyEpZgw), never a file here:
-  only what Connor chose to build next, ideas To decide, and the picks Waiting on Connor. Keep it current.
+- The roadmap is a board, [Topset roadmap](https://claude.ai/artifact/ChVCc2cdRVYKwta3T8hLPG), never a file here: one card
+  for each piece of work, built once Connor says Build. Tick its checks and move the card as you go.
 
 `scripts/src/placement.ts` names the one home for each kind of file and
 `scripts/src/layers.ts` the imports each layer may make; `pnpm verify` fails on

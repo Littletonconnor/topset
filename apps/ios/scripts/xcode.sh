@@ -43,6 +43,10 @@
 #                                  Needs Node, pnpm install and a Postgres
 #                                  named by TEST_DATABASE_ADMIN_URL
 #                                  (month.yml plays it on Sunday nights)
+#   scripts/xcode.sh lifters       copies of the test lifters sign out and in,
+#                                  move phones, type a weight ten times too
+#                                  heavy and run out of space, the same way
+#                                  (LifterChecksTests); into build/lifters
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
 #                                  scrolled through, each screen one tap from
 #                                  it and a workout tapped through, for the
@@ -245,8 +249,8 @@ ui_tests() {
     -destination "$build_destination" -derivedDataPath "$derived_data" \
     "${settings[@]}" || return 65
   echo "ios: app and UI tests built, ${SECONDS}s in"
-  if [[ "$name" == month ]]; then
-    # The month's server is plain HTTP on this Mac, which iOS refuses by default.
+  if [[ "$name" == month || "$name" == lifters ]]; then
+    # Their server is plain HTTP on this Mac, which iOS refuses by default.
     plutil -replace NSAppTransportSecurity -json '{"NSAllowsLocalNetworking":true,"NSAllowsArbitraryLoads":true}' \
       "$derived_data/Build/Products/Debug-iphonesimulator/Topset.app/Info.plist"
   fi
@@ -327,15 +331,19 @@ print_flows() {
 # Builds the library that moves the app's clock: loaded into the simulator's
 # copy of Topset alone, it adds the seconds in the file named by MONTH_CLOCK to
 # every way of asking what time it is. A call made while answering one is left
-# alone, so nothing is moved twice.
+# alone, so nothing is moved twice. While the file named by MONTH_FULL exists,
+# the app can write to no file, as on a phone with no space left.
 build_clock() {
   xcrun --sdk iphonesimulator clang -dynamiclib -O2 -target arm64-apple-ios26.0-simulator \
     -framework CoreFoundation -x c - -o "$1" <<'C'
 #include <CoreFoundation/CoreFoundation.h>
 #include <fcntl.h>
 #include <math.h>
+#include <pthread.h>
+#include <signal.h>
 #include <stdlib.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
@@ -350,6 +358,28 @@ __attribute__((constructor)) static void open_clock(void) {
   void *held = mmap(NULL, sizeof(double), PROT_READ, MAP_SHARED, file, 0);
   if (held != MAP_FAILED) seconds = held;
   close(file);
+}
+
+static void *watch_space(void *path) {
+  struct rlimit before;
+  getrlimit(RLIMIT_FSIZE, &before);
+  for (int was = 0;; usleep(100000)) {
+    int full = access(path, F_OK) == 0;
+    if (full == was) continue;
+    struct rlimit none = {0, before.rlim_max};
+    setrlimit(RLIMIT_FSIZE, full ? &none : &before);
+    was = full;
+  }
+  return NULL;
+}
+
+__attribute__((constructor)) static void open_space(void) {
+  char *path = getenv("MONTH_FULL");
+  pthread_t thread;
+  if (!path) return;
+  // Going over the limit then fails the write in place of ending the app.
+  signal(SIGXFSZ, SIG_IGN);
+  pthread_create(&thread, NULL, watch_space, path);
 }
 
 static double ahead(void) { return depth == 0 && seconds ? floor(*seconds) : 0; }
@@ -419,11 +449,65 @@ print_month() {
     cat "$1/$name" 2>/dev/null || true
     echo "ios: log-end $name"
   done
+  for file in "$1"/sample-*.txt; do
+    [[ -e "$file" ]] || continue
+    echo "ios: sample-begin $(basename "$file" .txt)"
+    gzip -c "$file" | base64 -b 76
+    echo "ios: sample-end"
+  done
   grep -E '"level":"(warn|error)"' "$1/api.log" 2>/dev/null | tail -100 || true
+  # A build that failed never started a simulator.
+  [[ -n "${simulator_id:-}" ]] || return 0
   echo "ios: log-begin app.log"
   xcrun simctl spawn "$simulator_id" log show --style compact --info --last 6h \
     --predicate 'subsystem == "app.topset.Topset"' | tail -4000 || true
   echo "ios: log-end app.log"
+}
+
+# While a test plays, notes what Topset is busy with for half a minute each time
+# the test writes a name to $1/sampling. A simulator's app is an ordinary Mac
+# process, so `sample` names the lines a frozen screen waited for.
+note_work() {
+  local name
+  while sleep 0.3; do
+    [[ -e "$1/sampling" ]] || continue
+    name=$(cat "$1/sampling")
+    rm -f "$1/sampling"
+    sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >/dev/null 2>&1 || true
+  done
+}
+
+# Plays a UI test class ($1) against the real API on this machine, on a clock the
+# test turns, into build/$2. $3 is what the run's page says when all went well.
+live_tests() {
+  local folder="$PWD/build/$2-live" server notes status=0
+  rm -rf "$folder"
+  mkdir -p "$folder/shots"
+  # Eight zero bytes: no seconds ahead.
+  head -c 8 /dev/zero >"$folder/clock"
+  echo good >"$folder/signal"
+  : >"$folder/month.log"
+  build_clock "$folder/clock.dylib"
+  MONTH_FOLDER="$folder" node ../api/test/liveMonthServer.ts &
+  server=$!
+  note_work "$folder" &
+  notes=$!
+  export TEST_RUNNER_MONTH_FOLDER="$folder" TEST_RUNNER_MONTH_CLOCK_LIBRARY="$folder/clock.dylib"
+  ui_tests "$1" "$2" || status=$?
+  kill "$server" "$notes" 2>/dev/null || true
+  print_month "$folder"
+  # The run's page on GitHub opens with what went wrong, in plain words.
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    sed -n 's/^.*CHECK /- /p' "$folder/month.log" >>"$GITHUB_STEP_SUMMARY"
+    if grep -q '^PROBLEM' "$folder/month.log"; then
+      sed -n 's/^PROBLEM /- /p' "$folder/month.log" >>"$GITHUB_STEP_SUMMARY"
+    elif [[ $status -eq 0 ]]; then
+      echo "$3" >>"$GITHUB_STEP_SUMMARY"
+    else
+      echo "It never got going. The log says why." >>"$GITHUB_STEP_SUMMARY"
+    fi
+  fi
+  return $status
 }
 
 # In CI, print each MenuPlacementTests screenshot ("<screen>-menu", the
@@ -839,32 +923,10 @@ PY
     exit $status
     ;;
   month)
-    folder="$PWD/build/month-live"
-    rm -rf "$folder"
-    mkdir -p "$folder/shots"
-    # Eight zero bytes: no seconds ahead.
-    head -c 8 /dev/zero >"$folder/clock"
-    echo good >"$folder/signal"
-    : >"$folder/month.log"
-    build_clock "$folder/clock.dylib"
-    MONTH_FOLDER="$folder" node ../api/test/liveMonthServer.ts &
-    server=$!
-    export TEST_RUNNER_MONTH_FOLDER="$folder" TEST_RUNNER_MONTH_CLOCK_LIBRARY="$folder/clock.dylib"
-    status=0
-    ui_tests LiveMonthTests month || status=$?
-    kill "$server" 2>/dev/null || true
-    print_month "$folder"
-    # The run's page on GitHub opens with what went wrong, in plain words.
-    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-      if grep -q '^PROBLEM' "$folder/month.log"; then
-        sed -n 's/^PROBLEM /- /p' "$folder/month.log" >>"$GITHUB_STEP_SUMMARY"
-      elif [[ $status -eq 0 ]]; then
-        echo "Four weeks played and nothing went wrong." >>"$GITHUB_STEP_SUMMARY"
-      else
-        echo "The month never got going. The log says why." >>"$GITHUB_STEP_SUMMARY"
-      fi
-    fi
-    exit $status
+    live_tests LiveMonthTests month "Four weeks played and nothing went wrong."
+    ;;
+  lifters)
+    live_tests LifterChecksTests lifters "Every check passed."
     ;;
   flows)
     # Seven shards, so CI can run them side by side: FlowTourTests' tests
@@ -941,7 +1003,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

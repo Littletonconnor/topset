@@ -1,6 +1,6 @@
 import XCTest
 
-/// The phone LiveMonthTests lives with: Topset on a clock the test sets and a
+/// The phone LiveMonthTests and LifterChecksTests live with: Topset on a clock the test sets and a
 /// signal it turns down, a camera, and taps that go by what is on screen. The
 /// clock and the signal are files in `folder` that the app's clock library and
 /// apps/api/test/liveMonthServer.ts read. A tap that finds nothing, or
@@ -85,6 +85,7 @@ final class MonthPhone {
         app.launchArguments = ["-TopsetServer", "http://127.0.0.1:8790"] + (fresh ? ["-TopsetFresh", "YES"] : [])
         app.launchEnvironment = [
             "DYLD_INSERT_LIBRARIES": library, "MONTH_CLOCK": folder.appending(path: "clock").path,
+            "MONTH_FULL": folder.appending(path: "full").path,
         ]
         app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
