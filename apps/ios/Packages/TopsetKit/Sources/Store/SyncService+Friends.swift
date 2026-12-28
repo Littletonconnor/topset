@@ -67,6 +67,13 @@ extension SyncService {
         }
     }
 
+    /// Reads the challenges that start themselves into the phone; their pages show the last copy meanwhile.
+    public func refreshAutomatic() async {
+        _ = await friendsRequest(area: "friends.automatic") { api in
+            try await self.engine.pullAutomatic(using: api)
+        }
+    }
+
     /// Reads friends' last 6 months on a lift into the phone, when there is a friend to show.
     public func refreshFriendLifts(_ exerciseID: String, now: Date = .now) async -> FriendLiftsRead {
         let outcome = await friendsRequest(area: "friends.lifts") { api in

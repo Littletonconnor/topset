@@ -19,7 +19,12 @@ struct LeaderPage<Sky: View, Rest: View>: View {
         case land(Landscape.Stage)
         /// Someone doing this exercise.
         case lift(String)
+        /// Everyone in a lane of their own, under the title.
+        case track([Race.Side])
     }
+
+    /// How much of the sky the track has under the words.
+    static var trackHeight: CGFloat { 190 }
 
     @State private var isScrolled = false
 
@@ -65,12 +70,18 @@ struct LeaderPage<Sky: View, Rest: View>: View {
         switch backdrop {
         case .land(let stage): Landscape(light: light, stage: stage)
         case .lift(let exerciseID): LiftScene(exerciseID, light: light, share: 0.6, tallest: 200)
+        case .track(let sides):
+            RacePicture(kind: .minutes, sides: sides, place: .underWords(height: Self.trackHeight), light: light)
         }
     }
 
     private var isNamed: Bool {
-        if case .lift = backdrop, isNamedOnceScrolled { return isScrolled }
-        return true
+        switch backdrop {
+        case .land: true
+        case .lift: !isNamedOnceScrolled || isScrolled
+        // Its title is in the sky already.
+        case .track: isScrolled
+        }
     }
 
     /// Behind the title and the buttons once the page scrolls under them.

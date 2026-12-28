@@ -24,6 +24,13 @@ extension SyncEngine {
         case .declineChallenge: try await api.declineChallenge(entry.recordID)
         case .pauseChallenge: try await api.pauseChallenge(entry.recordID)
         case .leaveChallenge: try await api.leaveChallenge(entry.recordID)
+        case .putAutomatic:
+            guard let kind = AutomaticChallengesRecord.Kind(rawValue: entry.recordID),
+                let challenge = friendsState().automatic[kind]
+            else { return }
+            try await api.setAutomatic(kind, on: challenge.on)
+            // Where everyone stands comes back on this pass, not in a few minutes.
+            pulledFriendDetailsAt = nil
         case .playChallenge:
             guard let (challengeID, go) = ChallengeGo.read(entry.recordID) else { return }
             try await api.sendGo(go, in: challengeID)
@@ -88,6 +95,7 @@ extension SyncEngine {
         async let runs = api.runsTogether()
         await pullMonth(into: state, using: api)
         await pullLeaderboard(into: state, using: api)
+        await pullAutomatic(into: state, using: api)
         await pullPhotos(into: state, using: api)
         let latestSharing = try await sharing
         if !waiting(.putFriendSharing) { state.apply(latestSharing) }
@@ -150,6 +158,30 @@ extension SyncEngine {
             Self.log.error("Leaderboard read failed: \(String(describing: error), privacy: .public)")
             Diagnostics.report(error, area: "friends.leaderboard")
         }
+    }
+
+    /// The challenges that start themselves, best effort too. A switch still waiting to go up keeps the phone's copy.
+    private func pullAutomatic(into state: FriendsState, using api: TopsetAPI) async {
+        guard state.hasFriends else {
+            state.apply(nil as AutomaticChallengesRecord?)
+            return
+        }
+        do {
+            let latest = try await api.automaticChallenges()
+            if !waiting(.putAutomatic) { state.apply(latest) }
+        } catch {
+            Self.log.error("Automatic challenges read failed: \(String(describing: error), privacy: .public)")
+            Diagnostics.report(error, area: "friends.automatic")
+        }
+    }
+
+    /// Reads them as their page opens, so a walk just finished counts.
+    func pullAutomatic(using api: TopsetAPI) async throws {
+        let latest = try await api.automaticChallenges()
+        let state = friendsState()
+        guard state.hasFriends, !waiting(.putAutomatic) else { return }
+        state.apply(latest)
+        save()
     }
 
     /// Reads the leaderboard as its page opens, so a workout just finished is on it.

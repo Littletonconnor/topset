@@ -52,6 +52,8 @@ public final class OutboxEntry {
         case leaveChallenge = "leave_challenge"
         /// Record id "<challenge id>:<kind>:<amount>:<when>", as `ChallengeGo` writes it.
         case playChallenge = "play_challenge"
+        /// A challenge that starts itself, on or off: record id, its kind.
+        case putAutomatic = "put_automatic"
         /// The same program with friends. Record id "<program id>:<link code>" for a link made and one started from.
         case putProgramLink = "put_program_link"
         case joinProgram = "join_program"
@@ -70,7 +72,7 @@ public final class OutboxEntry {
             case .putExercise, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
                 .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression, .putFriendSharing,
                 .removeFriend, .blockFriend, .reportFriend, .declineChallenge,
-                .pauseChallenge, .leaveChallenge, .playChallenge, .putPhoto, .deletePhoto:
+                .pauseChallenge, .leaveChallenge, .playChallenge, .putAutomatic, .putPhoto, .deletePhoto:
                 1
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 2
             case .putProgram, .deleteProgram, .deleteExercise: 3

@@ -93,7 +93,8 @@ kit "${run[@]}"
 if [[ $# -eq 0 || "$*" == "test WholeAppTests" ]]; then
   # Side by side: each is a process, so none changes another's lifter.
   parts=()
-  for part in EveryScreen TapAround SameEverywhere Leaderboard BothLive; do
+  # Every suite there is, so a new one can't be left out and never run.
+  for part in $(sed -nE 's/^    struct ([A-Za-z]+) \{$/\1/p' StandIns/Tests/WholeAppTests/WholeAppTests+*.swift); do
     # On a Monday every demo lifter with a program has a workout for screens to agree on.
     ahead=${TOPSET_DAYS_AHEAD:-0}
     [[ $part == SameEverywhere ]] && ahead=$(((8 - $(date +%u)) % 7))

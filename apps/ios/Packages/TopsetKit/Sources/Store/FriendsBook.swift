@@ -112,6 +112,7 @@ public struct FriendsBook {
             tab.together = tab.together?.without(friendID)
             state.apply(tab, at: date)
             state.apply(state.leaderboard?.without(friendID))
+            state.apply(state.automatic.without(friendID))
         }
         if let page = pageState(of: friendID) { context.delete(page) }
         dropLifts(of: friendID, at: date)

@@ -9,6 +9,8 @@ import type { AthleteID } from "@topset/schema/ids.ts";
 import { challengeTrophy } from "@topset/training/challengeTrophies.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { challengeResults } from "../db/challengeResults.ts";
+import { monthsWon, withMonths } from "./automaticTrophies.ts";
+import type { MonthWon } from "./automaticTrophies.ts";
 import type { Caller, Deps } from "./caller.ts";
 import type { ResultRow } from "./friendChallengeLoad.ts";
 import { runsBetween } from "./friendMileRuns.ts";
@@ -23,8 +25,8 @@ import type { ActiveProgram } from "./programs.ts";
 
 const firstWeek = (today: string): string => addDays(weekStart(today), -7 * (LEADER_WEEKS - 1));
 
-/** One trophy for each challenge the rows won, however many results it left; the kind won most first. */
-export function challengesWon(rows: readonly ResultRow[]): TrophyCount[] {
+/** One trophy for each challenge the rows won, however many results it left. */
+function challengesWon(rows: readonly ResultRow[]): TrophyCount[] {
   const won = new Map<string, TrophyCount["kind"]>();
   for (const row of rows) {
     const kind = challengeTrophy(row);
@@ -36,23 +38,25 @@ export function challengesWon(rows: readonly ResultRow[]): TrophyCount[] {
   for (const kind of won.values()) {
     counts.set(kind, (counts.get(kind) ?? 0) + 1);
   }
-  return [...counts]
-    .map(([kind, count]) => ({ kind, count }))
-    .toSorted((a, b) => b.count - a.count || a.kind.localeCompare(b.kind));
+  return [...counts].map(([kind, count]) => ({ kind, count }));
 }
 
 interface Figures {
   readonly rows: readonly ResultRow[];
+  /** Every month anyone here won in a challenge that starts itself. */
+  readonly months: readonly MonthWon[];
   readonly ran: readonly ActiveProgram[];
 }
 
-function leaderOf({ lifter, me, shares }: Person, { rows, ran }: Figures): Leader {
+function leaderOf({ lifter, me, shares }: Person, { rows, months, ran }: Figures): Leader {
   const from = firstWeek(lifter.today);
   return {
     athlete_id: lifter.id,
     display_name: lifter.athlete.display_name,
     me,
-    trophies: challengesWon(rows),
+    trophies: withMonths(challengesWon(rows), months, lifter.id).toSorted(
+      (a, b) => b.count - a.count || a.kind.localeCompare(b.kind),
+    ),
     weeks: shares.days ? weeksFinished(lifter, ran, { from, weeks: LEADER_WEEKS }) : null,
     new_bests: shares.workouts && shares.strength ? newBestsIn(lifter, { from, to: lifter.today }) : null,
   };
@@ -68,9 +72,10 @@ export async function friendLeaderboard(deps: Deps, caller: Caller): Promise<Fri
     return { from: firstWeek(utc), people: [], records: [], bests: [] };
   }
   const ids: AthleteID[] = [caller.athleteId, ...friendIds];
-  const [people, results, ran, runs] = await Promise.all([
+  const [people, results, months, ran, runs] = await Promise.all([
     peopleOf(deps, caller, { friendIds }),
     deps.db.select().from(challengeResults).where(inArray(challengeResults.athleteId, ids)),
+    monthsWon(deps, caller, friendIds),
     programsSince(deps, caller, { friendIds, from }),
     runsBetween(deps, caller, { others: friendIds, days: { from, to: addDays(utc, 1) } }),
   ]);
@@ -82,6 +87,7 @@ export async function friendLeaderboard(deps: Deps, caller: Caller): Promise<Fri
       .map((person) =>
         leaderOf(person, {
           rows: results.filter((row) => row.athleteId === person.lifter.id),
+          months,
           ran: ran.get(person.lifter.id) ?? [],
         }),
       )

@@ -31,7 +31,8 @@ struct TrophyShelfScreen: View {
         .sheet(item: $starting) { RaceStartSheet(start: $0, sync: sync) }
         .sheet(item: $story) { trophy in
             TrophyStorySheet(
-                kind: trophy.kind, count: trophy.count, past: states.first?.challenges.past ?? [], sync: sync)
+                kind: trophy.kind, count: trophy.count, past: states.first?.challenges.past ?? [],
+                months: states.first?.automatic.wins ?? [], sync: sync)
         }
     }
 

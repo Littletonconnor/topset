@@ -31,6 +31,8 @@ public final class FriendsState {
     var monthData: Data?
     /// `FriendLeaderboardRecord` as JSON; nil before the first read, or without friends.
     var leaderboardData: Data?
+    /// `AutomaticChallengesRecord` as JSON; nil before the first read, or without friends.
+    var automaticData: Data?
     /// Records the lifter took from a friend and hasn't seen the page for, by record id.
     public internal(set) var takenRecords: [String] = []
     /// A `PhotoChoice` raw value.
@@ -39,7 +41,7 @@ public final class FriendsState {
     var weightsToldAt: Date?
     /// Goes up by one whenever the tab, or the challenges
     /// are written, so a screen can keep what it worked out from them until then.
-    public private(set) var version: Int = 0
+    public internal(set) var version: Int = 0
 
     public static let rowID = "friends"
 
