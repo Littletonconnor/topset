@@ -8,6 +8,20 @@ public enum ProgramQuery {
         FetchDescriptor<Program>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
     }
 
+    /// The program the lifter is on, with its versions in the same read: `current` looks at every one, and a program
+    /// changed twenty times would otherwise be twenty more reads. For a read of its own, not for @Query, which reads
+    /// again at each save.
+    public static func active() -> FetchDescriptor<Program> {
+        let active = Program.Status.active.rawValue
+        var descriptor = FetchDescriptor<Program>(
+            predicate: #Predicate { $0.statusRaw == active },
+            sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
+        )
+        descriptor.fetchLimit = 1
+        descriptor.relationshipKeyPathsForPrefetching = [\.versions]
+        return descriptor
+    }
+
     /// Drafts waiting for the lifter, newest first. Ones past their date are
     /// filtered on screen with `isPending(now:)`.
     public static func pendingProposals() -> FetchDescriptor<Proposal> {

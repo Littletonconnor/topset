@@ -80,6 +80,27 @@ struct OwnWeekTests {
         #expect(own.total(from: day(-7), to: day(0)) == nil)
     }
 
+    @Test("plans the days of the running program as last changed, not of one it replaced")
+    func planned() throws {
+        func day(_ name: String, _ weekday: Weekday) -> ProgramDay {
+            let bench = Prescription(
+                slotKey: "", exerciseID: "barbell-bench-press", sets: 3, reps: WireRange(min: 6, max: 8),
+                target: .load(lb: 135), rpe: WireRange(min: 8, max: 8), restSeconds: 120)
+            return ProgramDay(dayKey: "", name: name, weekday: weekday, prescriptions: [bench])
+        }
+        let book = ProgramBook(context: container.mainContext)
+        let start = now.addingTimeInterval(-10 * 86_400)
+        var plan = ProgramSpec(name: "Upper", goal: "muscle", weeks: 8, days: [day("Push", .mon)])
+        #expect(OwnWeek.read(in: container.mainContext, now: now).planned == nil)
+        book.start(plan, startOn: start, at: start)
+        plan.name = "Upper/Lower"
+        let running = book.start(plan, startOn: start, at: start.addingTimeInterval(60))
+        #expect(OwnWeek.read(in: container.mainContext, now: now).planned == 1)
+        plan.days = [day("Push", .mon), day("Pull", .wed), day("Legs", .fri)]
+        try #require(book.save(plan, to: running, at: start.addingTimeInterval(120)) != nil)
+        #expect(OwnWeek.read(in: container.mainContext, now: now).planned == 3)
+    }
+
     @Test("a full week reads inside its budget with 80 workouts on the phone")
     func budget() throws {
         // One file, not one per day: each import works out the whole history again, so 80 took two minutes.
