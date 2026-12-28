@@ -91,6 +91,7 @@ extension AppSheet {
         case .coach: "coach"
         case .bringUp: "bringUp"
         case .maxDay: "maxDay"
+        case .goals: "goals"
         case .ownSets: "ownSets"
         case .maxSteps: "maxSteps"
         case .wayBack: "wayBack"

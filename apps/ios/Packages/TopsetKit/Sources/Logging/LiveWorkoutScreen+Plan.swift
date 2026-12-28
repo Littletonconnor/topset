@@ -25,7 +25,8 @@ extension LiveWorkoutScreen {
     }
 
     /// Swaps today and, when asked, the program's slot from now on.
-    func swap(_ exercise: WorkoutExercise, to choice: CatalogExercise, fromNowOn: Bool) {
+    func swap(_ exercise: WorkoutExercise, to choice: CatalogExercise, for howLong: HowLong) {
+        let fromNowOn = howLong == .fromNowOn
         let wasOpen = exercise.id == open
         let slotKey = exercise.slotKey
         // For today alone and before a set of it: someone else was on it, most likely.

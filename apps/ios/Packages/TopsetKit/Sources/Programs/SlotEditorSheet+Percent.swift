@@ -35,7 +35,7 @@ extension SlotEditorSheet {
                 Text("Percent of max").tag(WeightSource.percent)
             }
             .tint(Palette.ink2)
-        } else if takesLoad {
+        } else if takesLoad, edit.weekStartLb == nil || hasLoad.wrappedValue {
             Toggle(loadToggleTitle, isOn: hasLoad).tint(Palette.accent)
         }
         if let percent = draft.target.percent {
@@ -44,13 +44,14 @@ extension SlotEditorSheet {
             NumberField(
                 "Your max", value: typedMax(percent.maxLb), unit: WeightUnit.current.symbol,
                 scale: WeightUnit.current.fromPounds(1), in: 0...1500)
-            Toggle("Last set as many as you can", isOn: $draft.amrapLast).tint(Palette.accent)
-        } else if takesLoad, hasLoad.wrappedValue {
+            Toggle("Last set as many as you can", isOn: $edit.draft.amrapLast).tint(Palette.accent)
+        } else if takesLoad, hasLoad.wrappedValue, edit.weekStartLb == nil {
             NumberField(
                 loadFieldTitle, value: load, unit: WeightUnit.current.symbol,
                 scale: WeightUnit.current.fromPounds(1),
                 in: 0...1500)
         }
+        weekWeight
     }
 
     private var effortSource: LocalizedStringKey {
@@ -116,12 +117,20 @@ extension SlotEditorSheet {
 
     /// What the last section says under it: the weight a percent makes, and what saving does.
     var note: String? {
-        let lines = [percentNote, draft == original ? nil : changeNote].compactMap(\.self)
+        let lines = [percentNote, savingNote].compactMap(\.self)
         return lines.isEmpty ? nil : lines.joined(separator: "\n")
+    }
+
+    /// What ✓ does when it asks nothing.
+    private var savingNote: String? {
+        if edit.thisWeek == nil { return edit.fromNowOn == nil ? nil : changeNote }
+        return edit.fromNowOn == nil
+            ? String(localized: "After this week, the weight goes by what you lift.") : nil
     }
 
     /// What set 1 lifts: the weight or percent set here, else the lifter's next one. Nil with none yet.
     var topLb: Double? {
+        if edit.weekStartLb != nil, let typed = edit.weekLb { return typed }
         guard let percent = draft.target.percent else { return draft.target.loadLb ?? nextLb }
         guard let maxLb = percent.maxLb, let exercise else { return nil }
         return ProgramSpec.load(pct: percent.pct, maxLb: maxLb, exercise: exercise, gym: Profile(context: context).gym)

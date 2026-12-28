@@ -15,8 +15,7 @@ struct ProgressItemTests {
     }
 
     private func pinned(_ types: [WidgetType]) -> [ProgressItem] {
-        let items = types.map { HomeItemRecord.widget(id: $0.rawValue, size: .small, widget: BuiltInWidget(type: $0)) }
-        return ProgressItem.pinned(items, insights: [:])
+        ProgressItem.pinned(types.map { .widget(id: $0.rawValue, type: $0) }, insights: [:])
     }
 
     @Test("Today shows three cards at most, the news before the pinned charts")
@@ -29,9 +28,9 @@ struct ProgressItemTests {
         #expect(ProgressItem.changes(findings: [], news: ["a", "b", "c", "d"].map(news)).count == 4)
     }
 
-    @Test("the pinned charts keep the lifter's order and leave out what the week strip draws")
+    @Test("the pinned charts keep the lifter's order")
     func order() {
-        #expect(pinned([.goal, .week, .volume, .calendar]).map(\.id) == ["pinned-goal", "pinned-volume"])
+        #expect(pinned([.goal, .volume]).map(\.id) == ["pinned-goal", "pinned-volume"])
     }
 
     @Test("a finding stands second, between two pictures, and first with no news")
@@ -50,13 +49,5 @@ struct ProgressItemTests {
         #expect(both.map(\.id) == ["record-bench", month.id])
         let one = ProgressItem.today(findings: [], news: [month], pinned: numbers)
         #expect(one.map(\.id) == [month.id, "pinned-records"])
-    }
-
-    @Test("a stack gives each of its charts a card")
-    func stack() {
-        let stack = HomeItemRecord.stack(
-            id: "stack", size: .medium, widgets: [BuiltInWidget(type: .goal), BuiltInWidget(type: .bodyweight)])
-        let rows = ProgressItem.pinned([stack], insights: [:])
-        #expect(rows.map(\.id) == ["pinned-goal", "pinned-bodyweight"])
     }
 }

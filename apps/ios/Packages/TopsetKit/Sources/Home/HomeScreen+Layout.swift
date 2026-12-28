@@ -14,13 +14,7 @@ extension HomeScreen {
     var actions: PinnedActions {
         PinnedActions(
             route: onRoute,
-            setGoal: { sheet = .goal },
             remove: { id in edit(items.filter { $0.id != id }) },
-            shift: { id, step in
-                edit(
-                    HomeItemRecord.shift(
-                        id, by: step, in: items, shown: PinnedSection.shown(items, pinned: pinned)))
-            },
             edit: { sheet = .editPinned })
     }
 
@@ -140,50 +134,14 @@ extension HomeScreen {
         arrangeProgress()
     }
 
-    /// Until the lifter edits Pinned: the stage's starting charts at once,
-    /// then every eligible chart while Home is still sparse, then one a day.
+    /// Until the lifter edits Pinned, each chart joins it once it has something to show.
     func grow() {
         guard layouts.first?.editedAt == nil else { return }
-        let experience = athletes.first?.experience ?? .intermediate
-        let stage = HomeStarter.stage(experience: experience, workouts: data.workouts)
-        var facts = data.facts
-        facts.hasInsights = !insights.isEmpty
-        let today = LocalDate.string(for: now)
-        var next = HomeStarter.tidy(items)
-        if next.isEmpty {
-            next = HomeStarter.firstItems(stage: stage, facts: facts)
-            if next.contains(where: { !Self.isAIStack($0) }) { autoAddedOn = today }
-        }
-        while let item = HomeStarter.next(after: next, stage: stage, facts: facts) {
-            // Only what Pinned draws counts: the week has its own card, the AI stack sits in Your progress.
-            let sparse = Self.units(next.filter(\.isPinned)) < Self.fullUnits
-            guard Self.isAIStack(item) || sparse || autoAddedOn != today else { break }
-            if Self.isAIStack(item) { next.insert(item, at: 0) } else { next.append(item) }
-            if !Self.isAIStack(item) { autoAddedOn = today }
-            if !sparse, !Self.isAIStack(item) { break }
-        }
+        let next = HomeStarter.grown(
+            items, experience: athletes.first?.experience ?? .intermediate, workouts: data.workouts, facts: data.facts)
         guard next != items else { return }
         board.save(items: next, byLifter: false)
         items = next
-    }
-
-    /// Enough pinned for a full page: four small charts, or two medium ones.
-    static let fullUnits = 4
-
-    /// How much of Home items fill: a small chart is one, medium two, large four.
-    static func units(_ items: [HomeItemRecord]) -> Int {
-        items.reduce(0) { total, item in
-            switch item.size {
-            case .small: total + 1
-            case .medium: total + 2
-            case .large: total + 4
-            }
-        }
-    }
-
-    static func isAIStack(_ item: HomeItemRecord) -> Bool {
-        if case .aiStack = item { return true }
-        return false
     }
 }
 

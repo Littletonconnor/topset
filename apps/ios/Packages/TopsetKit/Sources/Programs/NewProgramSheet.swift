@@ -7,8 +7,8 @@ import SwiftUI
 import Training
 
 /// New program: answer a few questions and get a ready-made one, build
-/// it yourself in three steps (basics, your week, review), copy one you've had
-/// into the same steps, or ask your AI. It starts at the last step; closed before
+/// it yourself in three steps (basics, your week, review), from nothing, your last 4 weeks or
+/// one you've had, or ask your AI for one or to bring in a coach's. It starts at the last step; closed before
 /// that, it is kept for later (`KeptPlan`).
 struct NewProgramSheet: View {
     /// The builder's steps after Basics.
@@ -24,6 +24,11 @@ struct NewProgramSheet: View {
         case readyLibrary
         /// The builder's length, deload and progression, from the row on its first page.
         case lengthAndWeights
+        /// The program made from the last 4 weeks, to review.
+        case fromHistory
+        /// Which program to copy.
+        case copyPick
+        case coachProgram
         case week
         case day(String)
         case review
@@ -37,7 +42,7 @@ struct NewProgramSheet: View {
     }
 
     let start: ProgramStart
-    /// The program to copy, when Copy came from that program; else the sheet asks which.
+    /// The program to copy, when Copy came from that program.
     var source: Program?
     /// From your last 4 weeks: the program Programs made from History as it opened.
     var historyPlan: ProgramSpec?
@@ -49,6 +54,7 @@ struct NewProgramSheet: View {
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) var dismiss
     @Query(sort: \Athlete.createdAt) var athletes: [Athlete]
+    @Query(ProgramQuery.all()) private var programs: [Program]
     @State var draft: PlanDraft?
     @State var path: [Step] = []
     @State private var copiedFrom: CopySource?
@@ -67,24 +73,17 @@ struct NewProgramSheet: View {
             Group {
                 switch start {
                 case .ask:
-                    AskAIScreen(athlete: athletes.first, onConnect: onConnect)
+                    AskAIScreen(
+                        athlete: athletes.first, onCoach: { path.append(.coachProgram) }, onConnect: onConnect)
                 case .coachProgram:
-                    AskAIScreen(athlete: athletes.first, topic: .coachProgram, onConnect: onConnect)
+                    coachProgram
                 case .forMe:
-                    WantScreen(onPick: answer)
+                    WantScreen(onPick: answer) { path.append(.readyLibrary) }
                 case .readyMade:
                     shelves
-                case .fromHistory:
-                    builtForYou
-                case .build:
+                case .build, .copy:
                     if let draft {
-                        BasicsForm(draft: draft) { path.append(.week) }
-                    }
-                case .copy:
-                    if let draft, let copiedFrom {
-                        BasicsForm(draft: draft, copiedFrom: copiedFrom) { path.append(.week) }
-                    } else {
-                        CopyPickScreen { copy($0) }
+                        BasicsForm(draft: draft, copiedFrom: copiedFrom, starts: starts) { path.append(.week) }
                     }
                 }
             }
@@ -106,6 +105,10 @@ struct NewProgramSheet: View {
     private func destination(_ step: Step, draft: PlanDraft?) -> some View {
         if case .experience(let asked) = step {
             ExperienceScreen { answer($0, to: asked) }
+        } else if step == .readyLibrary {
+            shelves
+        } else if step == .coachProgram {
+            coachProgram
         } else if case .whereAndHowOften(let want) = step {
             WhereAndHowOftenScreen(want: want, place: TrainingPlace(athletes.first)) { count, place in
                 if let athlete = athletes.first { place.save(for: athlete, in: Profile(context: context)) }
@@ -113,7 +116,7 @@ struct NewProgramSheet: View {
             }
         } else if let draft {
             switch step {
-            case .experience, .whereAndHowOften: EmptyView()
+            case .experience, .whereAndHowOften, .readyLibrary, .coachProgram: EmptyView()
             case .ready: readyScreen(draft)
             case .readyDay(let key):
                 if let input = finder.fitted { ReadyDayScreen(draft: draft, dayKey: key, input: input) }
@@ -121,8 +124,13 @@ struct NewProgramSheet: View {
                 ReadyAdjustScreen(
                     block: Binding(get: { finder.block }, set: adjust), choices: finder.ready?.focusChoices ?? [],
                     program: finder.ready?.program)
-            case .readyLibrary: shelves
             case .lengthAndWeights: LengthAndWeightsScreen(draft: draft)
+            case .fromHistory: builtForYou(draft)
+            case .copyPick:
+                CopyPickScreen { program in
+                    copy(program)
+                    path.removeAll()
+                }
             case .week:
                 WeekPlanScreen(draft: draft, onDay: { path.append(.day($0)) }, onNext: { path.append(.review) })
             case .day(let key):
@@ -136,20 +144,18 @@ struct NewProgramSheet: View {
         }
     }
 
+    private var coachProgram: some View {
+        AskAIScreen(athlete: athletes.first, topic: .coachProgram, onConnect: onConnect)
+    }
+
     /// From your last 4 weeks: the program Topset made, to review, with Edit to change it first.
-    @ViewBuilder private var builtForYou: some View {
-        if let draft {
-            BuildReviewScreen(
-                draft: draft,
-                label: String(localized: "Review"),
-                choosesSchedule: true, onSave: save
-            )
+    private func builtForYou(_ draft: PlanDraft) -> some View {
+        BuildReviewScreen(draft: draft, label: String(localized: "Review"), choosesSchedule: true, onSave: save)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") { path.append(.week) }
                 }
             }
-        }
     }
 
     private func begin() {
@@ -164,10 +170,6 @@ struct NewProgramSheet: View {
         }
         switch start {
         case .ask, .coachProgram, .forMe, .readyMade: return
-        case .fromHistory:
-            guard let plan = historyPlan else { return }
-            draft = newDraft(plan)
-            Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
         case .copy:
             if let source { copy(source) }
         case .build:
@@ -184,6 +186,20 @@ struct NewProgramSheet: View {
 }
 
 extension NewProgramSheet {
+    /// What else an empty program can start from.
+    private var starts: BasicsForm.Starts {
+        guard start == .build, kept == nil, copiedFrom == nil else { return .init() }
+        return .init(
+            history: historyPlan.map { plan in { startFromHistory(plan) } },
+            copy: programs.isEmpty ? nil : { path.append(.copyPick) })
+    }
+
+    private func startFromHistory(_ plan: ProgramSpec) {
+        draft = newDraft(plan)
+        path = [.fromHistory]
+        Diagnostics.note("program made from history", area: "programs", ["days": .int(plan.days.count)])
+    }
+
     private func copy(_ program: Program) {
         draft = PlanDraft.copy(
             of: program, experience: athletes.first?.experience ?? .intermediate, startingLoad: startingLoad)

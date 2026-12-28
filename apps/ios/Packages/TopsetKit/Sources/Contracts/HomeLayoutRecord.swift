@@ -7,7 +7,8 @@ public struct HomeLayoutRecord: Codable, Hashable, Sendable {
     /// The most items Home holds.
     public static let maxItems = 20
 
-    /// When the lifter wants their AI to look at Home.
+    /// When the lifter's AI looks back for Home. The server fixes it; the
+    /// rest are what an older version could switch on.
     public enum Cadence: String, Codable, CaseIterable, Hashable, Sendable {
         case beforeTraining = "before_training"
         case afterTraining = "after_training"
@@ -15,13 +16,13 @@ public struct HomeLayoutRecord: Codable, Hashable, Sendable {
         case monthly
         case endOfBlock = "end_of_block"
 
-        /// Weekly and end of block, until the lifter changes them.
+        /// Each week and at the end of a program.
         public static let defaults: [Self] = [.weekly, .endOfBlock]
     }
 
-    /// Widgets, stacks, pinned insights and the one AI stack, in the lifter's order.
+    /// The pinned charts and findings, in the lifter's order.
     public var items: [HomeItemRecord]
-    /// Nil until the lifter first edits Home; until then Topset adds widgets as they become eligible.
+    /// Nil until the lifter first edits Home; until then Topset adds charts as they become eligible.
     public var editedAt: Date?
     public var cadences: [Cadence]
 
@@ -40,7 +41,7 @@ public struct HomeLayoutRecord: Codable, Hashable, Sendable {
     /// Reads the layout and ignores the server's own fields, such as `updated_at`.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        items = try container.decode([HomeItemRecord].self, forKey: .items)
+        items = try container.decode(HomeItemList.self, forKey: .items).items
         editedAt = try container.decodeIfPresent(Date.self, forKey: .editedAt)
         cadences = try container.decode([Cadence].self, forKey: .cadences)
     }

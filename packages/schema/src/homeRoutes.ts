@@ -15,7 +15,7 @@ export const HOME_ROUTES: readonly Route[] = [
     operationId: "getHomeLayout",
     method: "get",
     path: "/v1/home/layout",
-    summary: "The lifter's Home layout and AI cadences.",
+    summary: "The lifter's Home layout.",
     responses: {
       200: { description: "The layout.", body: "HomeLayout" },
       404: { description: "The phone hasn't sent a layout yet.", body: "HttpError" },

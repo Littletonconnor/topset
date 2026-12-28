@@ -58,7 +58,6 @@ extension LiveWorkoutScreen {
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
-            inProgram: item.slotKey.map { plan?.slotKeys.contains($0) ?? false } ?? false,
             style: SetsSheet.name(of: item.scheme),
             hasWhy: why != nil,
             hasCues: guided(item) != nil,
@@ -205,9 +204,6 @@ extension LiveWorkoutScreen {
             hurts: { sheet = .hurts(exercise) },
             note: { sheet = .note(exercise) },
             sets: { sheet = .sets(exercise) },
-            changeFromNowOn: {
-                if let plan, let slotKey = exercise.slotKey { sheet = .link(.editFromNowOn(plan, slotKey: slotKey)) }
-            },
             remove: { removing = exercise }
         )
     }

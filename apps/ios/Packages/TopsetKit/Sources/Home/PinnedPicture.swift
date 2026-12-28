@@ -41,7 +41,6 @@ struct PinnedPicture: View {
                 }
             }
             .padding(Space.s1)
-        case .strength, .week, .calendar: RowIcon(type.systemImage)
         }
     }
 }

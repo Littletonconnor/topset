@@ -3,7 +3,8 @@
 // lifter did to this connection's insights since it last asked, the
 // dismissals it must respect, goals and limits left. Asking moves this
 // connection's "last asked" mark, so feedback is never repeated.
-import { and, count, eq, gt, gte, isNull, min } from "drizzle-orm";
+import { and, count, eq, gt, isNull, min } from "drizzle-orm";
+import { HOME_CADENCES } from "@topset/schema/home.ts";
 import type { BuiltInWidget, HomeItem } from "@topset/schema/home.ts";
 import type { ConnectionID } from "@topset/schema/ids.ts";
 import type { Insight } from "@topset/schema/insight.ts";
@@ -18,7 +19,7 @@ import { hasScope, writer } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
 import { plural } from "./display.ts";
 import { dueItems, stageOf } from "./homeDue.ts";
-import { cadencesOf, goalDisplay, listGoals } from "./homeLayout.ts";
+import { getHomeLayout, goalDisplay, listGoals } from "./homeLayout.ts";
 import { activeSuppressions, liveInsights, toInsight } from "./insightRows.ts";
 import { blockOf, localDate } from "./periods.ts";
 import { getActiveProgram } from "./programs.ts";
@@ -44,28 +45,13 @@ function widgetsOf(items: readonly HomeItem[]): Output["widgets"] {
   });
 }
 
-async function logFacts(deps: Deps, caller: Caller, { today, lastAsk }: { today: string; lastAsk: Date }) {
+async function logFacts(deps: Deps, caller: Caller) {
   const mine = and(eq(sessions.athleteId, caller.athleteId), isNull(sessions.deletedAt));
-  const [[all], [todays], [since]] = await Promise.all([
-    deps.db
-      .select({ n: count(), first: min(sessions.localDate) })
-      .from(sessions)
-      .where(and(mine, eq(sessions.status, "completed"))),
-    deps.db
-      .select({ n: count() })
-      .from(sessions)
-      .where(and(mine, eq(sessions.localDate, today))),
-    deps.db
-      .select({ n: count() })
-      .from(sessions)
-      .where(and(mine, eq(sessions.status, "completed"), gte(sessions.endedAt, lastAsk))),
-  ]);
-  return {
-    workouts: all?.n ?? 0,
-    firstTrained: all?.first ?? null,
-    startedToday: (todays?.n ?? 0) > 0,
-    finishedSinceLastAsk: (since?.n ?? 0) > 0,
-  };
+  const [all] = await deps.db
+    .select({ n: count(), first: min(sessions.localDate) })
+    .from(sessions)
+    .where(and(mine, eq(sessions.status, "completed")));
+  return { workouts: all?.n ?? 0, firstTrained: all?.first ?? null };
 }
 
 async function lastAskOf(deps: Deps, caller: Caller): Promise<Date | null> {
@@ -137,10 +123,10 @@ const CANNOT_POST =
 
 export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output> {
   const now = deps.now();
-  const [context, active, { layout, cadences }, lastAsk, live, held, goals] = await Promise.all([
+  const [context, active, layout, lastAsk, live, held, goals] = await Promise.all([
     readContext(deps, caller),
     getActiveProgram(deps, caller),
-    cadencesOf(deps, caller),
+    getHomeLayout(deps, caller),
     lastAskOf(deps, caller),
     liveInsights(deps, caller),
     activeSuppressions(deps, caller),
@@ -148,7 +134,7 @@ export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output
   ]);
   const mark = lastAsk ?? new Date(now.getTime() - 24 * 60 * 60_000);
   const [facts, feedback, posted, history] = await Promise.all([
-    logFacts(deps, caller, { today: context.today, lastAsk: mark }),
+    logFacts(deps, caller),
     feedbackSince(deps, caller, mark),
     publishesToday(deps, caller),
     deps.db
@@ -158,10 +144,8 @@ export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output
   ]);
   const due = dueItems({
     today: context.today,
-    cadences,
-    plannedDays: (active?.version.days ?? []).flatMap((day) => (day.weekday === null ? [] : [day.weekday])),
     block: blockOf(active),
-    ...facts,
+    firstTrained: facts.firstTrained,
     mine: history,
     localDateOf: (at) => localDate(at, context.athlete.tz),
   });
@@ -180,7 +164,7 @@ export async function getHomeContext(deps: Deps, caller: Caller): Promise<Output
     }),
     stage: stageOf(context.athlete.experience, facts.workouts),
     can_post: canPost,
-    cadences,
+    cadences: [...HOME_CADENCES],
     due,
     widgets: widgetsOf(layout?.items ?? []),
     goals: goals.filter((goal) => goal.status !== "removed").map(goalLine),

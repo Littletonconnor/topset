@@ -11,8 +11,7 @@ import SwiftUI
 struct InsightCard: View {
     let insight: HomeInsight
     let record: InsightRecord
-    let size: WidgetSizeClass
-    /// Grows with the text, as the widget tiles do.
+    /// The card grows with the text, up to 2.2 times.
     @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
     let onOpen: () -> Void
     let onAction: (InsightActionRecord) -> Void
@@ -22,20 +21,11 @@ struct InsightCard: View {
         VStack(alignment: .leading, spacing: 0) {
             header
             Text(InsightHeadline.text(record.headline, figures: record.figures, tint: record.kind.tint))
-                .font(size == .large ? .topsetTitle3 : .topsetHeadline)
+                .font(.topsetHeadline)
                 .foregroundStyle(Palette.ink)
-                .maxLines(size == .large ? 4 : 3)
+                .maxLines(3)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Space.s2)
-            if size == .large, let why = record.body {
-                Text(why).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(4)
-                    .padding(.top, Space.s1)
-            }
-            if size == .large, let figure = record.figures.first, figure.series.count > 1 {
-                StrengthLine(points: figure.series.map(\.value), tint: StrengthLine.tint(figure.metric)).frame(
-                    height: 56
-                ).padding(.top, Space.s3)
-            }
             if !chips.isEmpty {
                 InsightChips(figures: chips).padding(.top, Space.s3)
             }
@@ -43,7 +33,7 @@ struct InsightCard: View {
             footer
         }
         .padding([.top, .horizontal], Space.s4)
-        .frame(maxWidth: .infinity, minHeight: size.height(scaled: textScale), alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 164 * min(max(textScale, 1), 2.2), alignment: .topLeading)
         .cardSurface()
         .contentShape(.rect(cornerRadius: Radius.xl))
         .onTapGesture(perform: onOpen)
@@ -64,10 +54,8 @@ struct InsightCard: View {
         .font(.topsetFootnote.weight(.semibold))
     }
 
-    /// Two figures fit a medium card, three a large one.
-    private var chips: [InsightFigureRecord] {
-        Array(record.figures.prefix(size == .large ? 3 : 2))
-    }
+    /// Two figures fit side by side.
+    private var chips: [InsightFigureRecord] { Array(record.figures.prefix(2)) }
 
     @ViewBuilder
     private var footer: some View {

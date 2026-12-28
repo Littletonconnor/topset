@@ -12,25 +12,17 @@ struct HomeBoardTests {
     func savesLayout() throws {
         let container = try TopsetStore.makeContainer(inMemory: true)
         let board = HomeBoard(context: container.mainContext)
-        let week = HomeItemRecord.widget(id: "w", size: .small, widget: .init(type: .week))
-        board.save(items: [week], byLifter: false)
+        let records = HomeItemRecord.widget(id: "r", type: .records)
+        let goal = HomeItemRecord.widget(id: "g", type: .goal)
+        board.save(items: [records], byLifter: false)
         #expect(board.layout()?.editedAt == nil)
-        board.save(items: [week.resized(to: .medium)], byLifter: true)
+        board.save(items: [goal, records], byLifter: true)
         let layout = try #require(board.layout())
         #expect(layout.editedAt != nil)
-        #expect(layout.items.first?.size == .medium)
+        #expect(layout.items == [goal, records])
         #expect(layout.cadences == HomeLayoutRecord.Cadence.defaults)
         let entries = try container.mainContext.fetch(FetchDescriptor<OutboxEntry>())
         #expect(entries.map(\.kind) == [.putHomeLayout])
-    }
-
-    @Test("cadences stay in Settings order")
-    func cadences() throws {
-        let container = try TopsetStore.makeContainer(inMemory: true)
-        let board = HomeBoard(context: container.mainContext)
-        board.set(.beforeTraining, on: true)
-        board.set(.endOfBlock, on: false)
-        #expect(board.layout()?.cadences == [.beforeTraining, .weekly])
     }
 
     @Test("dismissing takes an insight off Home at once and queues the event")

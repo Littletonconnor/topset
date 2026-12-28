@@ -2,36 +2,30 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// An exercise's ⋯ on a program day: the choices of `DaySlotSheet` as a menu,
-/// each group named by what it touches.
+/// An exercise's ⋯ and long press on a program day. Each change is here once:
+/// how long it lasts is asked after it is made, when it can be either.
 struct DaySlotMenu: View {
+    enum Action {
+        case edit, swap, skip, ask, history
+    }
+
     let row: DayWeek.Row
-    /// This week's number, when the exercise can change for this week only.
-    let thisWeek: Int?
-    /// Whether the program can change from here on.
-    let changesProgram: Bool
+    /// The day is this week's, so one workout can skip the exercise.
+    let canSkip: Bool
     let canAsk: Bool
-    let onAction: (DaySlotSheet.Action) -> Void
+    let onAction: (Action) -> Void
 
     var body: some View {
-        if let thisWeek, !row.skipped {
-            Section("Week \(thisWeek) only") {
-                Button("Change sets or weight", systemImage: "slider.horizontal.3") { onAction(.adjustThisWeek) }
-                Button("Swap for another exercise", systemImage: "arrow.triangle.swap") { onAction(.swapThisWeek) }
-                Button("Skip it", systemImage: "forward") { onAction(.skipThisWeek) }
-            }
-        }
-        if changesProgram {
-            Section("From now on") {
-                Button("Swap for the rest of the program", systemImage: "arrow.left.arrow.right") {
-                    onAction(.swapForProgram)
-                }
-                Button("Edit sets, reps and weight", systemImage: "square.and.pencil") { onAction(.editForProgram) }
+        if !row.skipped {
+            Section {
+                Button("Edit sets, reps and weight", systemImage: "slider.horizontal.3") { onAction(.edit) }
+                Button("Swap exercise", systemImage: "arrow.left.arrow.right") { onAction(.swap) }
+                if canSkip { Button("Skip this week", systemImage: "forward") { onAction(.skip) } }
             }
         }
         Section {
             if canAsk { Button("Ask your AI", systemImage: "sparkles") { onAction(.ask) } }
-            Button("View history", systemImage: "chart.xyaxis.line") { onAction(.history) }
+            Button("History", systemImage: "chart.xyaxis.line") { onAction(.history) }
         }
     }
 }

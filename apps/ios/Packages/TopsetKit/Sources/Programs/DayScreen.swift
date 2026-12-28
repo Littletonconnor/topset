@@ -9,7 +9,8 @@ import SwiftUI
 /// asks for (sets × reps, weight or RPE, rest) and your AI's note. A deload
 /// week shows the lighter numbers; this week's changes show on the exercises
 /// they touch and in a card above them, each undoable. An exercise's ⋯, or a
-/// press and hold, changes it for this week or from now on, or asks your AI.
+/// press and hold, changes it, then asks whether that is for this week or
+/// from now on.
 struct DayScreen: View {
     /// This week's day, worked out off `body`.
     struct Resolved: Equatable {
@@ -26,16 +27,15 @@ struct DayScreen: View {
     @Environment(\.modelContext) var context
     /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
     @Query(WorkoutQuery.inProgress()) private var running: [Workout]
-    @State var options: DayWeek.Row?
-    @State var pending: (action: DaySlotSheet.Action, row: DayWeek.Row)?
-    @State var adjusting: Prescription?
-    @State var editing: Prescription?
-    @State var swapping: SwapRequest?
+    @State var editing: DayWeek.Row?
+    @State var swapping: DayWeek.Row?
+    /// The exercise picked to swap in, until the lifter says how long it stays.
+    @State var swap: (row: DayWeek.Row, exercise: CatalogExercise)?
+    @State var asksHowLong = false
     @State var asking: AskTopic?
     @State var connectAfterAsk = false
     @State var toast: ToastMessage?
     @State var resolved: Resolved?
-    @State private var held = 0
 
     init(program: Program, day: ProgramDay, week: Int, onRoute: @escaping (ProgramsRoute) -> Void) {
         self.program = program
@@ -77,12 +77,6 @@ struct DayScreen: View {
         }
         .safeAreaBar(edge: .bottom) { dock(thisWeek) }
         .task(id: resolveKey) { resolve() }
-        .cue(.lightTap, trigger: held)
-        .sheet(item: $options, onDismiss: runPending) { row in
-            DaySlotSheet(
-                row: row, thisWeek: canChangeThisWeek ? week : nil, fromNowOn: fromNowOn, canAsk: canAsk
-            ) { pending = ($0, row) }
-        }
     }
 
     // MARK: Parts
@@ -103,10 +97,9 @@ struct DayScreen: View {
                     DayExerciseRow(row: row, rest: thisWeek.whole == .rest)
                         .contentShape(.rect)
                         .onTapGesture { onRoute(.exercise(id: row.shown.exerciseID)) }
-                        .onLongPressGesture(minimumDuration: 0.4) { hold(row) }
+                        .contextMenu { if isActive { menuItems(row) } }
                         .accessibilityAddTraits(.isButton)
                         .accessibilityAction { onRoute(.exercise(id: row.shown.exerciseID)) }
-                        .accessibilityAction(named: "Options") { hold(row) }
                     if isActive { menu(row) }
                 }
             }
@@ -114,17 +107,17 @@ struct DayScreen: View {
         .cardSurface()
     }
 
-    /// The same choices as the sheet a press and hold opens.
+    /// What the ⋯ and a press and hold both offer.
+    private func menuItems(_ row: DayWeek.Row) -> some View {
+        DaySlotMenu(row: row, canSkip: canChangeThisWeek, canAsk: canAsk) { perform($0, on: row) }
+    }
+
     private func menu(_ row: DayWeek.Row) -> some View {
-        MoreMenu("More for \(Catalog.name(row.shown.exerciseID))", placement: .inline) {
-            DaySlotMenu(
-                row: row, thisWeek: canChangeThisWeek ? week : nil, changesProgram: fromNowOn != nil, canAsk: canAsk
-            ) { perform($0, on: row) }
-        }
-        // The circle's middle sits on the middle of the exercise's name.
-        .padding(.top, Space.s1)
-        .padding(.leading, -Space.s3)
-        .padding(.trailing, Space.s2)
+        MoreMenu("More for \(Catalog.name(row.shown.exerciseID))", placement: .inline) { menuItems(row) }
+            // The circle's middle sits on the middle of the exercise's name.
+            .padding(.top, Space.s1)
+            .padding(.leading, -Space.s3)
+            .padding(.trailing, Space.s2)
     }
 
     @ViewBuilder
@@ -148,11 +141,5 @@ struct DayScreen: View {
             let day = date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
             return String(localized: "Moved to \(day) this week")
         }
-    }
-
-    private func hold(_ row: DayWeek.Row) {
-        guard isActive else { return }
-        held += 1
-        options = row
     }
 }

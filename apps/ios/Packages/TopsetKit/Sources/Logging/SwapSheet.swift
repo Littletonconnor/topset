@@ -6,17 +6,19 @@ import Training
 
 /// Swap an exercise: lifts that keep the stimulus first (same muscle and
 /// movement, done before, in this gym, clear of the lifter's limits), then
-/// the whole catalog by search. Logged sets stay with the old lift. A lift from the
-/// running program can swap for today only or from now on.
+/// the whole catalog by search. Logged sets stay with the old lift. For a lift from the
+/// running program, the pick asks whether it is for today or from now on.
 struct SwapSheet: View {
     let exercise: WorkoutExercise
     /// The program day, when the lift fills one of its slots.
     let plan: WorkoutPlan?
-    let onPick: (CatalogExercise, _ fromNowOn: Bool) -> Void
+    let onPick: (CatalogExercise, HowLong) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
-    @State private var fromNowOn = false
+    /// The pick, until the lifter says how long it stays.
+    @State private var picked: CatalogExercise?
+    @State private var asksHowLong = false
     @State private var query = ""
     /// Worked out once when the sheet opens and once per change to the
     /// search, not on every redraw.
@@ -32,7 +34,6 @@ struct SwapSheet: View {
                             exercise.exerciseID, title: Text(verbatim: exercise.name),
                             detail: Text("Swap it for a lift that works the same muscles."), size: .strip))
                 }
-                scopeSection
                 if query.isEmpty {
                     Section {
                         ForEach(alternatives) { row($0) }
@@ -64,11 +65,13 @@ struct SwapSheet: View {
                 // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                 DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
+            .asksHowLong(isPresented: $asksHowLong, in: .workout) { howLong in
+                if let picked { finish(picked, howLong) }
+            }
         }
     }
 
     /// Says what happens to the sets, so a swap mid-exercise is no surprise.
-    /// With a program, the scope is said under the picker instead.
     private var footer: String {
         let logged = exercise.sets.count(where: \.isLogged)
         let sets: String =
@@ -81,37 +84,14 @@ struct SwapSheet: View {
         return [scope, sets].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
-    /// Today only or from now on, for a lift from the running program.
-    @ViewBuilder
-    private var scopeSection: some View {
-        if plan != nil {
-            Section {
-                Picker("Swap for", selection: $fromNowOn) {
-                    Text("Today only").tag(false)
-                    Text("From now on").tag(true)
-                }
-                .pickerStyle(.segmented)
-                .practiceSpot(.swapFromNowOn, when: fromNowOn)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-            } footer: {
-                Text(scopeFooter).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-        }
-    }
-
-    /// What each scope touches, under the picker.
-    private var scopeFooter: String {
-        guard let plan else { return "" }
-        return fromNowOn
-            ? String(localized: "Today and \(plan.fromNowOnInline). Saved as a new version, so you can undo it.")
-            : String(localized: "Your program stays the same.")
-    }
-
     private func row(_ choice: CatalogExercise) -> some View {
         Button {
-            onPick(choice, plan != nil && fromNowOn)
-            dismiss()
+            guard plan == nil else {
+                picked = choice
+                asksHowLong = true
+                return
+            }
+            finish(choice, .once)
         } label: {
             HStack(spacing: Space.s3) {
                 ExerciseIcon(choice.id, size: 40)
@@ -122,6 +102,11 @@ struct SwapSheet: View {
             }
         }
         .listRowBackground(Palette.surface1)
+    }
+
+    private func finish(_ choice: CatalogExercise, _ howLong: HowLong) {
+        onPick(choice, howLong)
+        dismiss()
     }
 }
 

@@ -59,6 +59,8 @@ extension HomeScreen {
         for goal in goals {
             key.combine(goal.id)
             key.combine(goal.status)
+            key.combine(goal.loadLb)
+            key.combine(goal.reps)
         }
         key.combine(insights.isEmpty)
         key.combine(checkInAnsweredAt)

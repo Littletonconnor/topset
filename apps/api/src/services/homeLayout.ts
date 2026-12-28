@@ -2,7 +2,6 @@
 // phone's outbox; AIs read them through get_home_context and never move a
 // widget.
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { DEFAULT_CADENCES } from "@topset/schema/home.ts";
 import type { HomeLayout, HomeLayoutSpec } from "@topset/schema/home.ts";
 import type { LifterGoal, LifterGoalSpec } from "@topset/schema/lifterGoal.ts";
 import { goals, homeLayouts } from "../db/home.ts";
@@ -25,12 +24,6 @@ export async function getHomeLayout(deps: Deps, caller: Caller): Promise<HomeLay
     cadences: row.cadences,
     updated_at: row.updatedAt.toISOString(),
   };
-}
-
-/** The cadences the lifter chose, or the defaults before the phone sent a layout. */
-export async function cadencesOf(deps: Deps, caller: Caller) {
-  const layout = await getHomeLayout(deps, caller);
-  return { layout, cadences: layout?.cadences ?? [...DEFAULT_CADENCES] };
 }
 
 /** Replaces the layout whole. Idempotent: the same spec twice stores the same row. */

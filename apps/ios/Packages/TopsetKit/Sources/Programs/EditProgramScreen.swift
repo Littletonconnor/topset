@@ -96,7 +96,7 @@ struct EditProgramScreen: View {
     private func destination(_ step: Step) -> some View {
         if let draft {
             switch step {
-            case .day(let key): DayEditorScreen(draft: draft, dayKey: key, onRoute: nil, thisWeek: runningProgram)
+            case .day(let key): DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
             case .review:
                 ReviewChangesScreen(
                     review: review(of: draft), draft: draft, mode: reviewMode, programName: draft.plan.name,
@@ -109,12 +109,6 @@ struct EditProgramScreen: View {
 
     private var showsFailure: Binding<Bool> {
         Binding(get: { failure != nil }, set: { if !$0 { failure = nil } })
-    }
-
-    /// The program being edited, when it is the one running now.
-    private var runningProgram: Program? {
-        guard case .program(let program) = subject, program.status == .active else { return nil }
-        return program
     }
 
     var currentWeek: Int {

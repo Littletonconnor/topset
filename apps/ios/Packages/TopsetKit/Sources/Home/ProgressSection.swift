@@ -26,9 +26,6 @@ struct ProgressSection: View {
 struct ProgressActions {
     let handlers: InsightHandlers
     let route: (HomeRoute) -> Void
-    let setGoal: () -> Void
-    /// Resizes your month's challenge, from its card's long-press menu.
-    let resize: (MonthChallenge.Size) -> Void
 }
 
 /// The cards of Your progress, one under another.
@@ -51,14 +48,8 @@ struct ProgressCards: View {
     private func card(_ item: ProgressItem) -> some View {
         switch item {
         case .finding(let insight, let record): finding(insight, record)
-        case .news(let news):
-            if news.id == HomeHighlight.monthChallengeID {
-                highlight(news).contextMenu { sizeMenu }
-            } else {
-                highlight(news)
-            }
-        case .chart(let widget):
-            WidgetView(widget: widget, size: .medium, data: data, onRoute: actions.route, onSetGoal: actions.setGoal)
+        case .news(let news): highlight(news)
+        case .chart(let type): WidgetView(type: type, data: data, onRoute: actions.route)
         }
     }
 
@@ -86,13 +77,6 @@ struct ProgressCards: View {
         .accessibilityAction(named: Text("Clear")) { handlers.dismiss(finding) }
         .onAppear { handlers.seen(finding) }
         .motionTransition(.fade)
-    }
-
-    @ViewBuilder
-    private var sizeMenu: some View {
-        Button("Easy: your usual month") { actions.resize(.easy) }
-        Button("Challenging: one day more") { actions.resize(.challenging) }
-        Button("Stretch: three days more") { actions.resize(.stretch) }
     }
 }
 

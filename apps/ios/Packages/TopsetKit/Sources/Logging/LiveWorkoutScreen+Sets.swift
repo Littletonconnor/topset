@@ -4,8 +4,7 @@ import Store
 import SwiftUI
 import Training
 
-/// Sets… from a lift's ⋯ menu: today's set style, and keeping it in the
-/// program from now on when the lifter asks.
+/// Sets… from a lift's ⋯ menu: the set style, for today or from now on.
 extension LiveWorkoutScreen {
     func setsSheet(_ exercise: WorkoutExercise) -> some View {
         let tracking = Catalog.exercise(exercise.exerciseID)?.tracking
@@ -22,20 +21,24 @@ extension LiveWorkoutScreen {
                 warmUp: { sheet = .warmUp(exercise) },
                 addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
                 superset: { sheet = .superset(exercise) },
-                done: { choice, keep in setStyle(choice, on: exercise, keep: keep) }
+                editInProgram: {
+                    if let plan, let slotKey = exercise.slotKey {
+                        sheet = .link(.editFromNowOn(plan, slotKey: slotKey))
+                    }
+                },
+                done: { setStyle($0, on: exercise, for: $1) }
             )
         )
     }
 
-    /// Today's sets take the chosen style; with Keep in program, the
-    /// program's slot does too, from now on, with Undo.
-    func setStyle(_ choice: SetsSheet.Choice, on exercise: WorkoutExercise, keep: Bool) {
-        if choice != SetsSheet.Choice(exercise) {
-            Motion.animate(.layout) {
-                log.setScheme(choice.settings, on: exercise)
-            }
+    /// Today's sets take the chosen style; from now on, the program's slot
+    /// does too, with Undo.
+    func setStyle(_ choice: SetsSheet.Choice, on exercise: WorkoutExercise, for howLong: HowLong) {
+        guard choice != SetsSheet.Choice(exercise) else { return }
+        Motion.animate(.layout) {
+            log.setScheme(choice.settings, on: exercise)
         }
-        guard keep, let plan, let slotKey = exercise.slotKey else { return }
+        guard howLong == .fromNowOn, let plan, let slotKey = exercise.slotKey else { return }
         let change = ChangeOp.updatePrescription(slotKey: slotKey, set: choice.patch)
         if let entry = ProgramBook(context: context).saveFromNowOn([change], plan: plan) {
             savedFromNowOn(entry)

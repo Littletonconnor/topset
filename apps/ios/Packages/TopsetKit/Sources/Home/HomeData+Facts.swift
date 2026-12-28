@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import Training
 
-/// The lines under the pinned cards' numbers: what a record beat, how a goal
-/// has moved, the program's workouts week by week, and the week's nights.
+/// The lines under the pinned cards' numbers: what a record beat,
+/// the program's workouts week by week, and the week's nights.
 nonisolated extension HomeData {
     /// How much more a record lifted than the best set before it for as many reps.
     nonisolated struct Gain: Equatable, Sendable {
@@ -99,67 +99,5 @@ nonisolated extension HomeData {
             nights: nights, letters: mornings.map { $0.formatted(.dateTime.weekday(.narrow)) },
             usual: before.count >= LastNight.nightsNeeded ? LastNight.median(before) : nil,
             latestDay: newest == nights.count - 1 ? nil : mornings[newest].formatted(.dateTime.weekday(.wide)))
-    }
-
-    /// The lifter's own goals, each against the lift's est. max or the 7-day average of body weight.
-    static func goals(_ goals: [LifterGoal], lifts: [String: Lift], bodyweights: [BodyEntry]) -> [GoalProgress] {
-        let weighed: [GoalProgress.Point] = bodyweights.indices.compactMap { index in
-            guard let date = LocalDate.date(from: bodyweights[index].localDate),
-                let average = BodyTrend.average7d(sorted: bodyweights[...index])
-            else { return nil }
-            return GoalProgress.Point(date: date, pounds: average)
-        }
-        return goals.filter { $0.status != .removed && !$0.isBlockGoal }.map { goal in
-            let isBodyweight = goal.exerciseID == nil
-            let lift = goal.exerciseID.flatMap { lifts[$0] }
-            let name = goal.exerciseID.map(Catalog.name) ?? String(localized: "Body weight")
-            var progress = GoalProgress(
-                id: goal.id, name: name, isBodyweight: isBodyweight,
-                currentLb: isBodyweight ? weighed.last?.pounds : lift?.e1rmLb, targetLb: goal.loadLb,
-                reached: goal.status == .reached)
-            progress.exerciseID = goal.exerciseID
-            progress.change = GoalProgress.change(
-                isBodyweight ? weighed : lift.map { Self.line($0) } ?? [], since: goal.createdAt)
-            return progress
-        }
-    }
-
-    private static func line(_ lift: Lift) -> [GoalProgress.Point] {
-        zip(lift.trendDates, lift.trend).map { GoalProgress.Point(date: $0, pounds: $1) }
-    }
-}
-
-/// How far a goal is: the lift's current estimated max against the target.
-nonisolated struct GoalProgress: Equatable, Identifiable, Sendable {
-    /// Where the number stood on a day.
-    struct Point: Equatable, Sendable {
-        let date: Date
-        let pounds: Double
-    }
-
-    /// How far the number has moved since the goal was set.
-    struct Change: Equatable, Sendable {
-        /// Below zero when it went down.
-        let pounds: Double
-        let since: Date
-    }
-
-    let id: String
-    /// "Deadlift", "Bodyweight".
-    let name: String
-    let isBodyweight: Bool
-    let currentLb: Double?
-    let targetLb: Double
-    let reached: Bool
-    /// The lift's catalog slug; nil for body weight.
-    var exerciseID: String?
-    var change: Change?
-
-    /// From where the number stood when the goal was set, or the first one after.
-    static func change(_ line: [Point], since created: Date) -> Change? {
-        guard let start = line.last(where: { $0.date <= created }) ?? line.first, let end = line.last,
-            end.date > start.date
-        else { return nil }
-        return Change(pounds: end.pounds - start.pounds, since: start.date)
     }
 }

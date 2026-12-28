@@ -1,15 +1,11 @@
 import { describe, expect, test } from "vitest";
 import type { DueFacts } from "./homeDue.ts";
-import { dueItems, stageOf, weekdayOf } from "./homeDue.ts";
+import { dueItems, stageOf } from "./homeDue.ts";
 
 const base: DueFacts = {
   today: "2026-12-16",
-  cadences: ["weekly", "end_of_block"],
-  plannedDays: ["mon", "wed", "fri"],
   block: { start: "2026-11-30", weeks: 8, deload_weeks: [4] },
   firstTrained: "2026-11-30",
-  startedToday: false,
-  finishedSinceLastAsk: false,
   mine: [],
   localDateOf: (at) => at.toISOString().slice(0, 10),
 };
@@ -24,29 +20,16 @@ describe("what is due", () => {
     expect(dueItems(done)).toEqual([]);
   });
 
-  test("a new lifter has no weekly or monthly check-in for the time before they trained", () => {
-    const facts = { ...base, cadences: ["weekly" as const, "monthly" as const] };
-    expect(dueItems({ ...facts, firstTrained: null })).toEqual([]);
-    // First workout this week and this month: last week and last month had none.
-    expect(dueItems({ ...facts, firstTrained: "2026-12-15" })).toEqual([]);
-    expect(dueItems({ ...facts, firstTrained: "2026-12-07" }).map((item) => item.cadence)).toEqual(["weekly"]);
-  });
-
-  test("before training only on a planned day that hasn't started", () => {
-    const facts = { ...base, cadences: ["before_training" as const] };
-    expect(weekdayOf("2026-12-16")).toBe("wed");
-    expect(dueItems(facts).map((item) => item.series)).toEqual(["before_training"]);
-    expect(dueItems({ ...facts, startedToday: true })).toEqual([]);
-    expect(dueItems({ ...facts, today: "2026-12-17" })).toEqual([]);
+  test("a new lifter has no weekly check-in for the time before they trained", () => {
+    expect(dueItems({ ...base, firstTrained: null })).toEqual([]);
+    // First workout this week: last week had none.
+    expect(dueItems({ ...base, firstTrained: "2026-12-15" })).toEqual([]);
+    expect(dueItems({ ...base, firstTrained: "2026-12-07" }).map((item) => item.cadence)).toEqual(["weekly"]);
   });
 
   test("end of block once its last day has passed", () => {
-    const ended = { ...base, cadences: ["end_of_block" as const], today: "2027-01-25" };
-    expect(dueItems(ended).map((item) => item.cadence)).toEqual(["end_of_block"]);
-  });
-
-  test("a cadence the lifter turned off is never due", () => {
-    expect(dueItems({ ...base, cadences: [] })).toEqual([]);
+    const ended = { ...base, today: "2027-01-25" };
+    expect(dueItems(ended).map((item) => item.cadence)).toContain("end_of_block");
   });
 });
 

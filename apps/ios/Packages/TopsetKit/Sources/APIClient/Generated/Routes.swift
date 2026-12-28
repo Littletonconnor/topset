@@ -72,7 +72,7 @@ enum Route: Sendable {
     case deleteConnection(id: String)
     /// Stores one message from Settings › Send feedback. Idempotent, so the outbox can resend.
     case putFeedback(id: String)
-    /// The lifter's Home layout and AI cadences.
+    /// The lifter's Home layout.
     case getHomeLayout
     /// Replaces the lifter's Home layout. Idempotent, so the outbox can resend.
     case putHomeLayout
