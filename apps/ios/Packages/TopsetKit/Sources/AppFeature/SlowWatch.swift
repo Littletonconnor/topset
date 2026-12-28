@@ -24,11 +24,10 @@ final class SlowWatch {
     /// The page open inside the tab, under anything over it.
     private var page: String?
     private let clock: () -> ContinuousClock.Instant
-    private let mainThread: MainThreadWatch
+    private lazy var mainThread = MainThreadWatch { [weak self] in self?.took($0) }
 
     init(clock: @escaping () -> ContinuousClock.Instant = { .now }) {
         self.clock = clock
-        mainThread = MainThreadWatch { SlowWatch.current.took($0) }
     }
 
     /// The lifter is looking at `place`. Starts watching the first time.
