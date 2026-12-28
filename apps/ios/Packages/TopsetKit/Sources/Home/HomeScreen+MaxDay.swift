@@ -8,6 +8,8 @@ extension HomeScreen {
     @ViewBuilder var mainCard: some View {
         if let maxDay, let day = maxDay.today(at: now) {
             MaxDayCard(run: maxDay, today: day, now: now, onRoute: onRoute).zoomSource(HomeRoute.startMaxDay.zoomID)
+        } else if let ask = timeOff.ask {
+            timeOffCard(ask)
         } else {
             todayCard
         }
@@ -29,7 +31,9 @@ extension HomeScreen {
 
     /// Whether to move the day, after a week missed or something that hurts.
     var maxDayItem: WaitingItem? {
-        maxDayAsk.map { ask in
+        // Which week the program goes on from comes first: it moves the days before a max day.
+        guard timeOff.ask == nil else { return nil }
+        return maxDayAsk.map { ask in
             WaitingItem.maxDay(ask, keep: { ProgramBook(context: context).keepMaxDay(ask.run) }) {
                 ProgramBook(context: context).moveMaxDay(ask.run)
             }
