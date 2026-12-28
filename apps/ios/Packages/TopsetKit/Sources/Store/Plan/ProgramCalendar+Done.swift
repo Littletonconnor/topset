@@ -66,7 +66,11 @@ extension ProgramCalendar {
     /// How many of its days each week had done, week 1 first.
     public func doneByWeek(days: [ProgramDay], log: ProgramLog) -> [Int] {
         guard weeks > 0 else { return [] }
-        return (1...weeks).map { mostDone(week: $0, days: days, log: log) }
+        // Each workout's week is worked out once, not once for every week.
+        let byWeek = Dictionary(grouping: log.own) { week(of: $0.date) }
+        return (1...weeks).map { week in
+            mostDone(week: week, days: days, log: ProgramLog(programID: log.programID, logged: byWeek[week] ?? []))
+        }
     }
 
     /// The next planned day still to do, from a date on: that day's own day
