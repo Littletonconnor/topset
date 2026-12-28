@@ -6,21 +6,31 @@ import SwiftUI
 /// Set days or any days, as one segmented choice: the program's days on their
 /// weekdays, or in order on whichever days the lifter trains.
 struct SchedulePicker: View {
-    @Bindable var draft: PlanDraft
+    let schedule: PlanSchedule
+    let onChange: (PlanSchedule) -> Void
+
+    init(schedule: PlanSchedule, onChange: @escaping (PlanSchedule) -> Void) {
+        self.schedule = schedule
+        self.onChange = onChange
+    }
+
+    init(draft: PlanDraft) {
+        self.init(schedule: draft.plan.schedule) { draft.setSchedule($0) }
+    }
 
     var body: some View {
-        Picker("When you train", selection: schedule) {
+        Picker("When you train", selection: choice) {
             Text("Set days").tag(PlanSchedule.setDays)
             Text("Any days").tag(PlanSchedule.anyDays)
         }
         .pickerStyle(.segmented)
-        .cue(.selection, trigger: draft.plan.schedule)
+        .cue(.selection, trigger: schedule)
     }
 
-    private var schedule: Binding<PlanSchedule> {
+    private var choice: Binding<PlanSchedule> {
         Binding(
-            get: { draft.plan.schedule },
-            set: { value in Motion.animate(.layout) { draft.setSchedule(value) } })
+            get: { schedule },
+            set: { value in Motion.animate(.layout) { onChange(value) } })
     }
 
     /// What any days means, under the choice.
