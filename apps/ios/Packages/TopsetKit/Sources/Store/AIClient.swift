@@ -16,14 +16,14 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     /// The same address as copied, with its scheme.
     public static let serverURL = "https://mcp.gettopset.app/v1"
 
-    /// "Claude"; "your AI app" for another app. Cursor is now called Grok
-    /// Build; its stored value stays `cursor`.
+    /// "Claude"; "your AI app" for another app. `cursor` holds both of xAI's
+    /// apps: Grok, and Grok Build, which was Cursor.
     public var name: String {
         switch self {
         case .claude: "Claude"
         case .chatgpt: "ChatGPT"
         case .gemini: "Gemini"
-        case .cursor: "Grok Build"
+        case .cursor: "Grok"
         case .other: "your AI app"
         }
     }
@@ -51,7 +51,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: "Add on the web or desktop"
         case .chatgpt: "Add on chatgpt.com"
         case .gemini: "Add on gemini.google.com · US"
-        case .cursor: "Desktop app · formerly Cursor"
+        case .cursor: "Add on grok.com"
         case .other: "Any app with MCP connectors"
         }
     }
@@ -62,7 +62,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: "Add Topset once. It works in every Claude app."
         case .chatgpt: "Add Topset on chatgpt.com, on a computer."
         case .gemini: "Add Topset on gemini.google.com, on a computer."
-        case .cursor: "Add Topset in the Grok Build desktop app."
+        case .cursor: "Add Topset on grok.com, on a computer."
         case .other: "Add Topset wherever your app adds MCP servers."
         }
     }
@@ -73,7 +73,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: "In Claude"
         case .chatgpt: "On chatgpt.com"
         case .gemini: "On gemini.google.com"
-        case .cursor: "In Grok Build"
+        case .cursor: "On grok.com"
         case .other: "In your AI app"
         }
     }
@@ -92,7 +92,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
             [
                 "Open **Plugins › + › Add custom MCP server**.",
                 "Name it Topset, paste the address and choose **OAuth**.",
-                "Tick **I understand**, choose **Create**, then approve Topset.",
+                "Tick **I understand**, choose **Create as a plugin**, then approve Topset.",
             ]
         case .gemini:
             [
@@ -102,9 +102,9 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
             ]
         case .cursor:
             [
-                "Open **Customize › MCP** and add a custom server.",
-                "Name it topset and paste the address as its url.",
-                "Approve Topset when your browser opens.",
+                "Open **Plugins › Connectors › New Connector › Custom**.",
+                "Name it Topset, paste the address and choose **Add Connector**.",
+                "Sign in, then approve Topset.",
             ]
         case .other:
             [
@@ -119,8 +119,9 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     public var stepsNote: String? {
         switch self {
         case .chatgpt: "On a Pro plan, ChatGPT reads your training only."
-        case .gemini: "For US personal Google accounts, 18 and over."
-        case .claude, .cursor, .other: nil
+        case .gemini: "For US personal Google accounts, 18 and over, with Gemini's History turned on."
+        case .cursor: "In Grok Build, add it under Customize › MCP."
+        case .claude, .other: nil
         }
     }
 
@@ -130,7 +131,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// Where Open opens: only Claude's connectors page works from the phone.
-    /// ChatGPT, Gemini and Grok Build add connections on a computer.
+    /// ChatGPT, Gemini and Grok add connections on a computer.
     public var openURL: URL? {
         switch self {
         case .claude: URL(string: "https://claude.ai/customize/connectors")
@@ -149,7 +150,7 @@ public enum AIClient: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 
     /// Claude and ChatGPT take `?q=` (checked 12 Dec 2026); Gemini documents
-    /// no prompt parameter; Grok Build is a desktop app.
+    /// no prompt parameter; xAI documents Grok's connectors on the web only.
     public var askStyle: AskStyle {
         switch self {
         case .claude, .chatgpt: .prefilled

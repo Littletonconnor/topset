@@ -31,6 +31,7 @@ type ServerEnv = Pick<
   | "APPLE_KEY_ID"
   | "APPLE_SIGN_IN_KEY"
   | "APPLE_CLIENT_ID"
+  | "APPLE_WEB_SIGN_IN"
 >;
 
 /** Ends Apple's grant on Delete account, when the server holds a Sign in with Apple key. */
@@ -63,6 +64,7 @@ function signInOf(
       publicUrl: publicUrl.replace(/\/+$/, ""),
       issuer,
       publishableKey: key,
+      appleSignIn: env.APPLE_WEB_SIGN_IN === "on",
       consentApi: supabaseConsentApi(issuer, key),
     },
     ...(env.SUPABASE_SECRET_KEY === undefined

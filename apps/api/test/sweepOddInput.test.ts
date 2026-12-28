@@ -1,6 +1,6 @@
 // Every endpoint and MCP tool, sent what the app's own tests never send: a lifter the server doesn't know yet, and
 // each field in turn holding something strange. A refusal is fine. A 500 is a bug, and a workout that can't be saved.
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { Client } from "@modelcontextprotocol/client";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import type { Level } from "../src/log.ts";
 import { devToken } from "../src/services/auth.ts";
