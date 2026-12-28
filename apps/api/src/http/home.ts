@@ -9,7 +9,7 @@ import { InsightEventSpec } from "@topset/schema/insight.ts";
 import { LifterGoalSpec } from "@topset/schema/lifterGoal.ts";
 import { getHomeLayout, listGoals, putGoal, putHomeLayout } from "../services/homeLayout.ts";
 import { liftSuppression, recordInsightEvent } from "../services/insightEvents.ts";
-import { activeSuppressions, liveInsights, toInsight } from "../services/insightRows.ts";
+import { homeInsights } from "../services/insightRows.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { lifterOnly } from "./lifterOnly.ts";
 import { readBody } from "./readBody.ts";
@@ -54,11 +54,7 @@ export function insightRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
     .use(lifterOnly)
-    .get("/", async (c) => {
-      const caller = c.get("caller");
-      const [rows, suppressions] = await Promise.all([liveInsights(deps, caller), activeSuppressions(deps, caller)]);
-      return c.json({ insights: rows.map(toInsight), suppressions });
-    })
+    .get("/", async (c) => c.json(await homeInsights(deps, c.get("caller"))))
     .post("/:id/events", async (c) => {
       const id = InsightID.safeParse(c.req.param("id"));
       const event = await readBody(c, InsightEventSpec);

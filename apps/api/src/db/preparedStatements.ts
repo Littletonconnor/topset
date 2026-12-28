@@ -4,7 +4,7 @@
 // waiting, so every query with a parameter took two trips to the database.
 // With a named statement a connection describes a query once, and each run
 // after that is one trip. The session pooler keeps named statements, and
-// postgres.js replaces a connection within the hour, so none holds many.
+// connections live until the next deploy, so each query is prepared once.
 // A migration that changes a column's type makes the kept statement fail once,
 // and postgres.js prepares it again and retries before anyone sees the error.
 // The same place times every query, for the request's one log line.

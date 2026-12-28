@@ -13,6 +13,7 @@ import { FRIEND_PHOTO_ROUTES } from "./friendPhotoRoutes.ts";
 import { FRIEND_PROGRAM_ROUTES } from "./friendProgramRoutes.ts";
 import { FRIEND_ROUTES } from "./friendRoutes.ts";
 import { HOME_ROUTES } from "./homeRoutes.ts";
+import { LATEST_ROUTES } from "./latestRoutes.ts";
 import { PROFILE_ROUTES } from "./profileRoutes.ts";
 import { signedOut } from "./route.ts";
 import type { Route, RouteResponse } from "./route.ts";
@@ -168,6 +169,7 @@ export const ROUTES: readonly Route[] = [
       ...decided,
     },
   },
+  ...LATEST_ROUTES,
   ...SYNC_ROUTES,
   ...FRIEND_PROGRAM_ROUTES,
   ...PROFILE_ROUTES,

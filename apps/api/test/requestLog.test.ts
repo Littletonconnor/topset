@@ -74,6 +74,18 @@ describe("the line a request ends in", () => {
     expect(requests()[0]).toMatchObject({ route: "/v1/sessions/:id", status: 404, refusal: "not_found" });
   });
 
+  it("names the route that answered, not a wider one that also fits its path", async () => {
+    const paths = ["/v1/friends", "/v1/friends/month", "/v1/friends/challenges", `/v1/friends/${athlete.id}`];
+    await Promise.all(paths.map(async (path) => fetch(`${served.url}${path}`, { headers: auth })));
+    const routes = requests().map((line) => String(line.route));
+    expect(routes.toSorted()).toEqual([
+      "/v1/friends",
+      "/v1/friends/:id",
+      "/v1/friends/challenges",
+      "/v1/friends/month",
+    ]);
+  });
+
   it("stays quiet about a healthy check of the server", async () => {
     await fetch(`${served.url}/healthz`);
     expect(lines).toEqual([]);

@@ -3,6 +3,7 @@ import type { Env } from "./config/env.ts";
 import { openDatabase } from "./db/client.ts";
 import { createHttpApp } from "./http/app.ts";
 import type { OAuthOptions } from "./http/context.ts";
+import { keepConnections } from "./keepConnections.ts";
 import type { Logger } from "./log.ts";
 import { mcpHandler } from "./mcp/server.ts";
 import { tenths } from "./requestEvent.ts";
@@ -103,5 +104,12 @@ export function createServer(env: ServerEnv, logger: Logger) {
     await Promise.all([openPool(), fetchKeys?.()]);
     logger.log("info", "warmed up", { ms: tenths(performance.now() - started) });
   };
-  return { app, deps, warmUp, close: database.close };
+  /** Keeps the connections the warm-up opened open until the server stops. */
+  const stayWarm = (everyMs?: number) =>
+    keepConnections(
+      { touch: async () => openConnections(deps, env.DATABASE_POOL_MAX), closed: database.closedCount },
+      logger,
+      everyMs,
+    );
+  return { app, deps, warmUp, stayWarm, close: database.close };
 }

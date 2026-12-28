@@ -3,6 +3,7 @@
 import { HomeLayout } from "@topset/schema/home.ts";
 import { InsightID, LifterGoalID, SuppressionID } from "@topset/schema/ids.ts";
 import { InsightList } from "@topset/schema/insight.ts";
+import { Latest } from "@topset/schema/latest.ts";
 import { LifterGoalList } from "@topset/schema/lifterGoal.ts";
 import { insights } from "../src/db/home.ts";
 import { newId } from "../src/services/ids.ts";
@@ -60,6 +61,13 @@ async function seededInsight(ctx: SweepContext): Promise<string> {
 }
 
 export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
+  "GET /v1/latest": {
+    budget: "mcp_read",
+    status: 200,
+    output: Latest,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/latest`, { headers: ctx.headers }),
+  },
   "PUT /v1/home/layout": {
     budget: "sync_push",
     status: 204,

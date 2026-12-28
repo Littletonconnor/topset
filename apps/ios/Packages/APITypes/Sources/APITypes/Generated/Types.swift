@@ -58,6 +58,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/proposals/{id}/reject`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/reject/post(rejectProposal)`.
     func rejectProposal(_ input: Operations.RejectProposal.Input) async throws -> Operations.RejectProposal.Output
+    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    ///
+    /// - Remark: HTTP `GET /v1/latest`.
+    /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
+    func getLatest(_ input: Operations.GetLatest.Input) async throws -> Operations.GetLatest.Output
     /// Every program with its versions and overrides, drafts left out.
     ///
     /// - Remark: HTTP `GET /v1/programs`.
@@ -554,6 +559,19 @@ extension APIProtocol {
             path: path,
             headers: headers,
             body: body
+        ))
+    }
+    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    ///
+    /// - Remark: HTTP `GET /v1/latest`.
+    /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
+    package func getLatest(
+        query: Operations.GetLatest.Input.Query = .init(),
+        headers: Operations.GetLatest.Input.Headers = .init()
+    ) async throws -> Operations.GetLatest.Output {
+        try await getLatest(Operations.GetLatest.Input(
+            query: query,
+            headers: headers
         ))
     }
     /// Every program with its versions and overrides, drafts left out.
@@ -4459,6 +4477,324 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    ///
+    /// - Remark: HTTP `GET /v1/latest`.
+    /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
+    package enum GetLatest {
+        package static let id: Swift.String = "getLatest"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/latest/GET/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/proposals`.
+                package var proposals: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/connections`.
+                package var connections: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/reports`.
+                package var reports: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/goals`.
+                package var goals: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/insights`.
+                package var insights: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/friends`.
+                package var friends: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/challenges`.
+                package var challenges: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/reports_since`.
+                package var reportsSince: Foundation.Date?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - proposals:
+                ///   - connections:
+                ///   - reports:
+                ///   - goals:
+                ///   - insights:
+                ///   - friends:
+                ///   - challenges:
+                ///   - reportsSince:
+                package init(
+                    proposals: Swift.String? = nil,
+                    connections: Swift.String? = nil,
+                    reports: Swift.String? = nil,
+                    goals: Swift.String? = nil,
+                    insights: Swift.String? = nil,
+                    friends: Swift.String? = nil,
+                    challenges: Swift.String? = nil,
+                    reportsSince: Foundation.Date? = nil
+                ) {
+                    self.proposals = proposals
+                    self.connections = connections
+                    self.reports = reports
+                    self.goals = goals
+                    self.insights = insights
+                    self.friends = friends
+                    self.challenges = challenges
+                    self.reportsSince = reportsSince
+                }
+            }
+            package var query: Operations.GetLatest.Input.Query
+            /// - Remark: Generated from `#/paths/v1/latest/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetLatest.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetLatest.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetLatest.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - query:
+            ///   - headers:
+            package init(
+                query: Operations.GetLatest.Input.Query = .init(),
+                headers: Operations.GetLatest.Input.Headers = .init()
+            ) {
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/latest/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/latest/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Latest)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Latest {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetLatest.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetLatest.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Each part whole, or null where the tag sent still stands.
+            ///
+            /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetLatest.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetLatest.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/latest/GET/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/latest/GET/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetLatest.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetLatest.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// A tag or reports_since is not one the server sent.
+            ///
+            /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.GetLatest.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.GetLatest.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/latest/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/latest/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetLatest.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetLatest.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetLatest.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetLatest.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/latest/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/latest/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetLatest.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetLatest.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetLatest.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetLatest.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -36557,6 +36893,365 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "proposals"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Latest`.
+        package struct Latest: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Latest/proposals`.
+            package struct ProposalsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/proposals/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/proposals/value`.
+                package var value: Components.Schemas.ProposalList?
+                /// Creates a new `ProposalsPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.ProposalList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.ProposalList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/proposals`.
+            package var proposals: Components.Schemas.Latest.ProposalsPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/connections`.
+            package struct ConnectionsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/connections/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/connections/value`.
+                package var value: Components.Schemas.ConnectionList?
+                /// Creates a new `ConnectionsPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.ConnectionList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.ConnectionList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/connections`.
+            package var connections: Components.Schemas.Latest.ConnectionsPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/reports`.
+            package struct ReportsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/reports/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/reports/value`.
+                package var value: Components.Schemas.SavedReportList?
+                /// Creates a new `ReportsPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.SavedReportList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.SavedReportList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/reports`.
+            package var reports: Components.Schemas.Latest.ReportsPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/goals`.
+            package struct GoalsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/goals/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/goals/value`.
+                package var value: Components.Schemas.LifterGoalList?
+                /// Creates a new `GoalsPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.LifterGoalList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.LifterGoalList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/goals`.
+            package var goals: Components.Schemas.Latest.GoalsPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/insights`.
+            package struct InsightsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/insights/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/insights/value`.
+                package var value: Components.Schemas.InsightList?
+                /// Creates a new `InsightsPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.InsightList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.InsightList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/insights`.
+            package var insights: Components.Schemas.Latest.InsightsPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/friends`.
+            package struct FriendsPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/friends/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/friends/value`.
+                package var value: Components.Schemas.FriendsTab?
+                /// Creates a new `FriendsPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.FriendsTab? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.FriendsTab.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/friends`.
+            package var friends: Components.Schemas.Latest.FriendsPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/challenges`.
+            package struct ChallengesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/challenges/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/challenges/value`.
+                package var value: Components.Schemas.Challenges?
+                /// Creates a new `ChallengesPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.Challenges? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.Challenges.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/challenges`.
+            package var challenges: Components.Schemas.Latest.ChallengesPayload
+            /// Creates a new `Latest`.
+            ///
+            /// - Parameters:
+            ///   - proposals:
+            ///   - connections:
+            ///   - reports:
+            ///   - goals:
+            ///   - insights:
+            ///   - friends:
+            ///   - challenges:
+            package init(
+                proposals: Components.Schemas.Latest.ProposalsPayload,
+                connections: Components.Schemas.Latest.ConnectionsPayload,
+                reports: Components.Schemas.Latest.ReportsPayload,
+                goals: Components.Schemas.Latest.GoalsPayload,
+                insights: Components.Schemas.Latest.InsightsPayload,
+                friends: Components.Schemas.Latest.FriendsPayload,
+                challenges: Components.Schemas.Latest.ChallengesPayload
+            ) {
+                self.proposals = proposals
+                self.connections = connections
+                self.reports = reports
+                self.goals = goals
+                self.insights = insights
+                self.friends = friends
+                self.challenges = challenges
+            }
+            package enum CodingKeys: String, CodingKey {
+                case proposals
+                case connections
+                case reports
+                case goals
+                case insights
+                case friends
+                case challenges
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.proposals = try container.decode(
+                    Components.Schemas.Latest.ProposalsPayload.self,
+                    forKey: .proposals
+                )
+                self.connections = try container.decode(
+                    Components.Schemas.Latest.ConnectionsPayload.self,
+                    forKey: .connections
+                )
+                self.reports = try container.decode(
+                    Components.Schemas.Latest.ReportsPayload.self,
+                    forKey: .reports
+                )
+                self.goals = try container.decode(
+                    Components.Schemas.Latest.GoalsPayload.self,
+                    forKey: .goals
+                )
+                self.insights = try container.decode(
+                    Components.Schemas.Latest.InsightsPayload.self,
+                    forKey: .insights
+                )
+                self.friends = try container.decode(
+                    Components.Schemas.Latest.FriendsPayload.self,
+                    forKey: .friends
+                )
+                self.challenges = try container.decode(
+                    Components.Schemas.Latest.ChallengesPayload.self,
+                    forKey: .challenges
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "proposals",
+                    "connections",
+                    "reports",
+                    "goals",
+                    "insights",
+                    "friends",
+                    "challenges"
                 ])
             }
         }
