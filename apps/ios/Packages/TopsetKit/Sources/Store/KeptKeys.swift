@@ -17,7 +17,7 @@ enum KeptKeys {
         "coach.memory",
         "checkIn.openedAt", "blockCheckIn.answeredAt",
         "workout.taken", "editSets.kept", "keptPlans",
-        "shortWorkouts.wholeByID", "shortWorkouts.running", "missedDays.until",
+        "shortWorkouts.wholeByID", "shortWorkouts.running", "missedDays.until", "timeOff.wentOn",
         "home.wholeDay", "home.shortPick",
         "recap.opened", "reminders.usualStart", "sleep.starts",
         "health.runs.settled", "health.runs.lateHeart",

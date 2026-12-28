@@ -46,11 +46,13 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         readMaxDay()
+        readTimeOff()
         deload = WorkoutLog(context: context).earlyDeload(at: now)
         await readChanges()
         checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
+        if timeOff.ask != nil { checkIn = nil }
         bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
         weight = WeightAsk.read(context, at: now)
         sore = SoreLift.due(at: now)
