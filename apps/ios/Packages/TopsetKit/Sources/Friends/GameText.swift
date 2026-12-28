@@ -112,7 +112,7 @@ enum GameText {
         guard race.hasStarted else {
             return race.others.map { side in
                 RacePeople.Row(
-                    side: side, detail: side.isIn ? String(localized: "Is in") : String(localized: "Hasn’t answered"))
+                    side: side, detail: side.isIn ? String(localized: "In") : String(localized: "Hasn’t answered"))
             }
         }
         let people = race.game.order.isEmpty || race.kind != .relay ? race.sides : inOrder(race)

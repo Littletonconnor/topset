@@ -159,7 +159,7 @@ struct GameTextTests {
     func before() throws {
         let race = try race(.bingo, three) { _ in }
         #expect(!race.hasStarted && GameText.headline(race) == "You, Maya, and Jo")
-        #expect(GameText.rows(race).map(\.detail) == ["Is in", "Is in"])
+        #expect(GameText.rows(race).map(\.detail) == ["In", "In"])
         #expect(GameText.note(race) == GameText.how(race))
     }
 }
