@@ -5,9 +5,9 @@ import Training
 
 @Suite("Catalog")
 struct CatalogTests {
-    @Test("all 1,752 exercises load from the bundled catalog")
+    @Test("all 1,807 exercises load from the bundled catalog")
     func loads() {
-        #expect(Catalog.all.count == 1752)
+        #expect(Catalog.all.count == 1807)
         #expect(Catalog.exercise("barbell-bench-press")?.name == "Barbell Bench Press")
     }
 
@@ -65,16 +65,49 @@ struct CatalogTests {
         #expect(Catalog.search("incline db").first?.id == "incline-dumbbell-bench-press")
     }
 
+    @Test(
+        "another app's name for a lift finds it first",
+        arguments: [
+            ("Romanian Deadlift (Barbell)", "romanian-deadlift"),
+            ("Overhead Press (Barbell)", "overhead-press"),
+            ("Leg Press (Machine)", "leg-press"),
+            ("dumbbell bicep curl", "dumbbell-curl"),
+            ("barbell military press", "overhead-press"),
+            ("triceps pressdown", "triceps-rope-pushdown"),
+            ("one hand lat pulldown", "single-arm-lat-pulldown"),
+            ("reverse plank", "reverse-plank"),
+        ])
+    func otherWordings(name: String, id: String) {
+        #expect(Catalog.search(name).first?.id == id)
+        #expect(Catalog.search(name, in: Catalog.lifts).first?.id == id)
+    }
+
+    @Test("a longer name Topset doesn't know gives the closest lift")
+    func closest() {
+        #expect(Catalog.search("Dumbbell Drag Pause Curl").first?.id == "dumbbell-drag-curl")
+        #expect(Catalog.search("Kettlebell Racked Reverse Lunge").first?.id == "kettlebell-reverse-lunge")
+        #expect(Catalog.search("zottman zebra").isEmpty)
+    }
+
+    @Test("a lift this list leaves out is not answered with another")
+    func leftOut() {
+        let known = Catalog.search("single leg press machine")
+        #expect(known.first?.id == "single-leg-leg-press")
+        let others = Catalog.lifts.filter { lift in !known.contains { $0.id == lift.id } }
+        #expect(Catalog.search("single leg press machine", in: others).isEmpty)
+    }
+
     @Test("a search over the whole catalog stays inside one tap's budget for every keystroke")
     func searchBudget() throws {
         let limit = try Self.budget("exercise_search")
         _ = Catalog.search("warm")
-        let typed = "incline dumbbell press"
+        // The second one finds nothing in full at its end, so its last keystrokes look for the closest lifts too.
+        let typed = ["incline dumbbell press", "dumbbell drag pause curl"]
         let clock = ContinuousClock()
         // Each keystroke's fastest of five typings, then the slowest keystroke: the shared runner pausing the
         // test or running other tests beside it only adds to a typing, and a slow keystroke is slow every time.
-        let times = try (1...typed.count).map { length in
-            let prefix = String(typed.prefix(length))
+        let keystrokes = typed.flatMap { name in (1...name.count).map { String(name.prefix($0)) } }
+        let times = try keystrokes.map { prefix in
             return try #require((0..<5).map { _ in clock.measure { _ = Catalog.search(prefix) } }.min())
         }
         let fastestEach = try #require(times.max())
