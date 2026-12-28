@@ -1,6 +1,7 @@
 import APIClient
 import Contracts
 import Foundation
+import SwiftData
 
 /// Signs in through Supabase Auth: a 6-digit email code or Sign in with
 /// Apple. Keeps the session in the Keychain and points sync at the Topset API
@@ -79,6 +80,7 @@ public final class SupabaseSignIn: SignInService {
     public func signOut() {
         athleteID = nil
         sync.configuration = nil
+        sync.status = .waitingForAccount
         signingOut = Task { [account, api] in
             guard let ended = await account.signOut() else { return }
             Task { await Self.endOnServer(ended, api: api) }
@@ -101,6 +103,13 @@ public final class SupabaseSignIn: SignInService {
     /// profile replacing the one on the server.
     private func keep(_ session: AuthSession, via method: Athlete.SignIn) async throws(SignInError) {
         guard let id = AthleteID(accountID: session.userID) else { throw .failed }
+        // The lifter whose training is here. Another account's would mix with it, so only theirs gets in.
+        let lifter = Profile(context: sync.container.mainContext).current().flatMap { $0.hasAccount ? $0 : nil }
+        if let lifter, lifter.id != id.rawValue {
+            Diagnostics.note("another account refused", area: "auth")
+            Task { [api] in await Self.endOnServer(session, api: api) }
+            throw .otherAccount(lifter.signIn, email: lifter.email)
+        }
         await signingOut?.value
         signingOut = nil
         await account.signedIn(session)
@@ -115,7 +124,8 @@ public final class SupabaseSignIn: SignInService {
             throw SignInError(lookingUp: error)
         }
         connect(id)
-        guard let restored else { return }
+        // Signing in again: everything is here already, with changes the account hasn't seen.
+        guard let restored, lifter == nil else { return }
         sync.welcomeBack(
             restored, account: Profile.Account(email: session.email, appleUserID: nil, athleteID: id), signIn: method)
     }

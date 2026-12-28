@@ -157,7 +157,7 @@ public struct SettingsScreen: View {
                 syncDetail: Self.text(for: syncStatus, syncedAt: syncedAt, trouble: trouble),
                 onImport: { onRoute(.importHistory) }, onDeleteAll: { await delete(.deleteAllData) })
         case .sync:
-            SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync)
+            SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync) { onRoute(.signIn) }
         case .guide, .topic: guidePage(page, countsRepsLeft: athlete.experience == .new)
         case .account:
             accountScreen(athlete)
@@ -190,7 +190,7 @@ extension SettingsScreen {
 
     private func accountScreen(_ athlete: Athlete) -> some View {
         AccountScreen(
-            athlete: athlete,
+            athlete: athlete, needsSignIn: syncStatus == .needsSignIn,
             onSignIn: { onRoute(.signIn) },
             onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
             onSignOut: {

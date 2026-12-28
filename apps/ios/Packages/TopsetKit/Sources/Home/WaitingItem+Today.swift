@@ -7,6 +7,14 @@ import Training
 
 /// What Today has waiting for the lifter, a row each in `WaitingSection`.
 extension WaitingItem {
+    /// The account's session has ended here: until the lifter signs in, new workouts stay on this phone.
+    static func signIn(open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "sign-in", title: String(localized: "Sign in again"),
+            detail: String(localized: "New workouts are only on this iPhone until you do"),
+            button: String(localized: "Sign in"), mark: symbol("person.crop.circle"), open: open)
+    }
+
     /// How the week went, once it is ready and until it is opened; in a
     /// program's last week, what's next.
     static func week(_ review: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {

@@ -46,7 +46,8 @@ extension SyncService {
     private func deleteOnServer(
         area: StaticString, _ call: (TopsetAPI) async throws -> Void
     ) async -> DeleteFailure? {
-        guard let configuration else { return nil }
+        // An account without a session here is still on the server: never say it is gone.
+        guard let configuration else { return needsSignIn ? .needsSignIn : nil }
         await stopPass()
         filing?.cancel()
         await filing?.value

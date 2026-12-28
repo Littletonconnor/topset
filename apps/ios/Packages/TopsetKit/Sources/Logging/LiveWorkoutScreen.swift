@@ -130,6 +130,7 @@ struct LiveWorkoutScreen: View {
     private func screen(_ progress: WorkoutProgress) -> some View {
         VStack(spacing: Space.s2) {
             if !progress.entries.isEmpty { strip(progress) }
+            UnsavedNotice().padding(.horizontal, Space.s4)
             pager(progress)
         }
         .overlay {

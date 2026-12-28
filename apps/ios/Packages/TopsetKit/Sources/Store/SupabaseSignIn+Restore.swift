@@ -16,7 +16,7 @@ extension SupabaseSignIn {
     /// account can be read, sync stays off and the phone keeps every change;
     /// the next launch tries again.
     public func restore(retryAfter waits: [Duration] = [.seconds(2), .seconds(10), .seconds(30)]) async {
-        guard let user = await account.userID, let id = AthleteID(accountID: user) else { return }
+        guard let id = await keptAccount() else { return }
         guard needsAccount() else {
             connect(id)
             return
@@ -55,7 +55,7 @@ extension SupabaseSignIn {
 
     /// True when the phone holds no lifter signed in to an account: none,
     /// or one made on the phone alone.
-    private func needsAccount() -> Bool {
+    func needsAccount() -> Bool {
         Profile(context: sync.container.mainContext).current()?.hasAccount != true
     }
 

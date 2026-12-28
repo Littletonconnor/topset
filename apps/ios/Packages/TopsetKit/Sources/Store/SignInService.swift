@@ -12,6 +12,8 @@ public enum SignInError: Error, Equatable, Sendable {
     case tooSoon
     /// No network. Signing in needs it once; after that Topset works offline.
     case offline
+    /// The training on this phone belongs to another account: how that one signs in, and its email.
+    case otherAccount(Athlete.SignIn, email: String?)
     /// Anything else the server or Apple reported.
     case failed
 }

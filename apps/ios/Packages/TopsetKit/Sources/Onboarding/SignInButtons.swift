@@ -21,7 +21,9 @@ struct SignInButtons: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            if let problem {
+            if let problem, case .otherAccount = problem {
+                SignInProblem(error: problem)
+            } else if let problem {
                 Label(problem.title, systemImage: problem.symbol)
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
