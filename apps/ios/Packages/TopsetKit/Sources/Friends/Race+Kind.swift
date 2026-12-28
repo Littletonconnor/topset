@@ -7,11 +7,6 @@ extension Race {
         case pushUps, mostReps, deck, hang, workouts, lift, match
         case mile, firstMiles, distance, minutes, relay, ball, bingo, sun
 
-        /// As they are picked from: the ones on lifting, on cardio, and the ones that take either.
-        static let lifting: [Self] = [.pushUps, .mostReps, .deck, .hang, .workouts, .lift, .match]
-        static let cardio: [Self] = [.mile, .firstMiles, .distance, .minutes, .relay]
-        static let either: [Self] = [.ball, .bingo, .sun]
-
         /// One with rules of its own, which only the server keeps score of.
         var isGame: Bool {
             switch self {

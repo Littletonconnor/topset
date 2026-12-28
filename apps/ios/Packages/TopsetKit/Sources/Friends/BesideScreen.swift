@@ -24,7 +24,7 @@ struct BesideScreen: View {
                             : .podium(.page, foot: 60, under: Space.s5))
                 ) {
                     LeaderPodium(ranked: pair, size: .page, light: light)
-                        .padding(.top, 52)
+                        .padding(.top, Space.s8)
                         .padding(.bottom, Space.s5)
                         .accessibilityElement()
                         .accessibilityLabel("Trophies")

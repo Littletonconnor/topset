@@ -1,8 +1,8 @@
 {
   "meta": {
-    "version": "0.7.0",
-    "generated": "2026-12-23",
-    "count": 1752,
+    "version": "0.8.0",
+    "generated": "2026-12-28",
+    "count": 1807,
     "vocab": {
       "movement_pattern": [
         "ankle_dorsiflexion",
@@ -436,7 +436,10 @@
       "name": "Larsen Press",
       "aliases": [
         "feet-up bench press",
-        "legs-up bench"
+        "legs-up bench",
+        "larson press",
+        "legs up bench press",
+        "close grip feet up bench press"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -762,7 +765,8 @@
       "aliases": [
         "db bench",
         "flat dumbbell press",
-        "db press"
+        "db press",
+        "dumbbell chest press"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -789,7 +793,8 @@
       "name": "Incline Dumbbell Bench Press",
       "aliases": [
         "incline db press",
-        "incline dumbbell press"
+        "incline dumbbell press",
+        "dumbbell incline chest press"
       ],
       "movement_pattern": "incline_push",
       "primary_muscles": [
@@ -843,7 +848,8 @@
       "id": "decline-dumbbell-bench-press",
       "name": "Decline Dumbbell Bench Press",
       "aliases": [
-        "decline db press"
+        "decline db press",
+        "dumbbell decline chest press"
       ],
       "movement_pattern": "decline_push",
       "primary_muscles": [
@@ -922,7 +928,8 @@
       "id": "single-arm-dumbbell-bench-press",
       "name": "Single-Arm Dumbbell Bench Press",
       "aliases": [
-        "one arm db bench"
+        "one arm db bench",
+        "single arm dumbbell chest press"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -1297,7 +1304,8 @@
       "name": "Deficit Push-Up",
       "aliases": [
         "push up on handles",
-        "parallette push up"
+        "parallette push up",
+        "dumbbell deep push up"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -1370,7 +1378,9 @@
     {
       "id": "ring-push-up",
       "name": "Ring Push-Up",
-      "aliases": [],
+      "aliases": [
+        "push up with feet in rings"
+      ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
         "chest"
@@ -1449,7 +1459,8 @@
       "name": "Assisted Dip",
       "aliases": [
         "assisted dip machine",
-        "gravitron dip"
+        "gravitron dip",
+        "assisted tricep dip"
       ],
       "movement_pattern": "dip",
       "primary_muscles": [
@@ -1607,7 +1618,8 @@
       "aliases": [
         "high cable crossover",
         "lower chest fly",
-        "decline cable fly"
+        "decline cable fly",
+        "cable crossover down"
       ],
       "movement_pattern": "chest_fly",
       "primary_muscles": [
@@ -1633,7 +1645,9 @@
       "aliases": [
         "low cable crossover",
         "upper chest fly",
-        "incline cable fly"
+        "incline cable fly",
+        "cable lower chest raise",
+        "cable crossover down to up"
       ],
       "movement_pattern": "chest_fly",
       "primary_muscles": [
@@ -2187,7 +2201,9 @@
       "name": "Band Chest Fly",
       "aliases": [
         "resistance band fly",
-        "band crossover"
+        "band crossover",
+        "standing band chest fly",
+        "band pec fly"
       ],
       "movement_pattern": "chest_fly",
       "primary_muscles": [
@@ -2477,7 +2493,8 @@
       "aliases": [
         "bench press with bands",
         "band bench",
-        "accommodating resistance bench"
+        "accommodating resistance bench",
+        "bench press against band"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -2641,7 +2658,8 @@
       "name": "Behind-the-Neck Press",
       "aliases": [
         "btn press",
-        "behind the neck press"
+        "behind the neck press",
+        "overhead press behind the neck"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -2799,7 +2817,8 @@
       "id": "arnold-press",
       "name": "Arnold Press",
       "aliases": [
-        "arnold dumbbell press"
+        "arnold dumbbell press",
+        "seated dumbbell arnold press"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -2935,7 +2954,8 @@
       "name": "Landmine Press",
       "aliases": [
         "single arm landmine press",
-        "standing landmine press"
+        "standing landmine press",
+        "one arm landmine press"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -2961,7 +2981,8 @@
       "id": "half-kneeling-landmine-press",
       "name": "Half-Kneeling Landmine Press",
       "aliases": [
-        "kneeling landmine press"
+        "kneeling landmine press",
+        "one arm kneeling landmine press"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -3013,7 +3034,8 @@
       "id": "pike-push-up",
       "name": "Pike Push-Up",
       "aliases": [
-        "pike pushup"
+        "pike pushup",
+        "downward dog push up"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -3039,7 +3061,8 @@
       "name": "Handstand Push-Up",
       "aliases": [
         "hspu",
-        "wall handstand push up"
+        "wall handstand push up",
+        "strict handstand push up"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -3217,7 +3240,9 @@
       "name": "Machine Lateral Raise",
       "aliases": [
         "lateral raise machine",
-        "delt machine"
+        "delt machine",
+        "machine deltoid raise",
+        "machine shoulder fly"
       ],
       "movement_pattern": "lateral_raise",
       "primary_muscles": [
@@ -3390,7 +3415,8 @@
       "id": "plate-front-raise",
       "name": "Plate Front Raise",
       "aliases": [
-        "plate raise"
+        "plate raise",
+        "overhead plate raise"
       ],
       "movement_pattern": "front_raise",
       "primary_muscles": [
@@ -3622,7 +3648,8 @@
       "name": "Dumbbell Rear Delt Row",
       "aliases": [
         "rear delt row",
-        "wide elbow db row"
+        "wide elbow db row",
+        "elbows out dumbbell row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -3728,7 +3755,8 @@
       "name": "Bottoms-Up Kettlebell Press",
       "aliases": [
         "bottoms up kb press",
-        "bottoms-up press"
+        "bottoms-up press",
+        "single arm bottoms up kettlebell press"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -4167,7 +4195,8 @@
       "name": "Suspension Y-Raise",
       "aliases": [
         "trx y raise",
-        "trx y fly"
+        "trx y fly",
+        "trx y deltoid fly"
       ],
       "movement_pattern": "rear_delt_fly",
       "primary_muscles": [
@@ -4274,7 +4303,8 @@
       "aliases": [
         "cable er",
         "standing external rotation",
-        "rotator cuff external rotation"
+        "rotator cuff external rotation",
+        "cable shoulder external rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -4322,7 +4352,8 @@
       "aliases": [
         "banded external rotation",
         "band er",
-        "rotator cuff band"
+        "rotator cuff band",
+        "band shoulder external rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -4345,7 +4376,8 @@
       "name": "Cable Internal Rotation",
       "aliases": [
         "cable ir",
-        "standing internal rotation"
+        "standing internal rotation",
+        "cable shoulder internal rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -4369,7 +4401,8 @@
       "id": "cuban-press",
       "name": "Cuban Press",
       "aliases": [
-        "cuban rotation"
+        "cuban rotation",
+        "dumbbell cuban rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -4395,7 +4428,8 @@
       "name": "Kettlebell Halo",
       "aliases": [
         "kb halo",
-        "halos"
+        "halos",
+        "kettlebell around the world"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -4472,7 +4506,8 @@
       "id": "smith-machine-behind-the-neck-press",
       "name": "Smith Machine Behind-the-Neck Press",
       "aliases": [
-        "smith btn press"
+        "smith btn press",
+        "smith machine overhead press behind the neck"
       ],
       "movement_pattern": "vertical_push",
       "primary_muscles": [
@@ -4628,7 +4663,9 @@
       "name": "Neutral-Grip Pull-Up",
       "aliases": [
         "hammer grip pull up",
-        "parallel grip pull up"
+        "parallel grip pull up",
+        "v bar pull up",
+        "close neutral grip pull up"
       ],
       "movement_pattern": "vertical_pull",
       "primary_muscles": [
@@ -4735,7 +4772,9 @@
       "name": "Assisted Pull-Up",
       "aliases": [
         "assisted pull up machine",
-        "gravitron"
+        "gravitron",
+        "assisted wide grip pull up",
+        "assisted neutral grip pull up"
       ],
       "movement_pattern": "vertical_pull",
       "primary_muscles": [
@@ -4953,7 +4992,8 @@
       "id": "machine-lat-pulldown",
       "name": "Machine Lat Pulldown",
       "aliases": [
-        "selectorized pulldown machine"
+        "selectorized pulldown machine",
+        "vertical traction"
       ],
       "movement_pattern": "vertical_pull",
       "primary_muscles": [
@@ -5009,7 +5049,9 @@
       "aliases": [
         "straight arm lat pulldown",
         "lat prayer",
-        "cable lat pushdown"
+        "cable lat pushdown",
+        "cable shoulder extension",
+        "shoulder extension"
       ],
       "movement_pattern": "pullover",
       "primary_muscles": [
@@ -5293,7 +5335,8 @@
       "id": "rope-climb",
       "name": "Rope Climb",
       "aliases": [
-        "rope climbs"
+        "rope climbs",
+        "standard rope climb"
       ],
       "movement_pattern": "vertical_pull",
       "primary_muscles": [
@@ -5582,7 +5625,9 @@
       "id": "seal-row",
       "name": "Seal Row",
       "aliases": [
-        "prone barbell row"
+        "prone barbell row",
+        "barbell bench pull",
+        "bench pull"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -5692,7 +5737,8 @@
       "id": "meadows-row",
       "name": "Meadows Row",
       "aliases": [
-        "single arm landmine row"
+        "single arm landmine row",
+        "meadows barbell row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -5721,7 +5767,8 @@
         "dumbbell row",
         "db row",
         "one arm row",
-        "bench row"
+        "bench row",
+        "one arm bent over dumbbell row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -5834,7 +5881,8 @@
         "cable row",
         "low row",
         "v-bar row",
-        "close grip cable row"
+        "close grip cable row",
+        "seated cable row bar grip"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -5891,7 +5939,9 @@
       "name": "Single-Arm Cable Row",
       "aliases": [
         "one arm cable row",
-        "standing single arm row"
+        "standing single arm row",
+        "shotgun row",
+        "half kneeling shotgun row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -5977,7 +6027,10 @@
       "name": "Inverted Row",
       "aliases": [
         "bodyweight row",
-        "australian pull up"
+        "australian pull up",
+        "australian row",
+        "bent knee inverted row",
+        "straight leg inverted row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -6226,7 +6279,9 @@
       "name": "Gorilla Row",
       "aliases": [
         "alternating kettlebell row",
-        "kb gorilla row"
+        "kb gorilla row",
+        "monkey row",
+        "dumbbell gorilla row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -6308,7 +6363,8 @@
       "name": "Feet-Elevated Inverted Row",
       "aliases": [
         "elevated inverted row",
-        "feet up bodyweight row"
+        "feet up bodyweight row",
+        "inverted row feet on bench"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -6414,7 +6470,8 @@
       "id": "dumbbell-shrug",
       "name": "Dumbbell Shrug",
       "aliases": [
-        "db shrug"
+        "db shrug",
+        "dumbbell shoulder shrug"
       ],
       "movement_pattern": "shrug",
       "primary_muscles": [
@@ -6505,7 +6562,8 @@
       "name": "Machine Shrug",
       "aliases": [
         "shrug machine",
-        "leverage shrug"
+        "leverage shrug",
+        "machine shoulder shrug"
       ],
       "movement_pattern": "shrug",
       "primary_muscles": [
@@ -6688,7 +6746,9 @@
       "name": "Trap Bar Deadlift",
       "aliases": [
         "hex bar deadlift",
-        "trap bar dl"
+        "trap bar dl",
+        "low handle trap bar deadlift",
+        "trap bar deadlift with low handles"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -7018,7 +7078,8 @@
       "name": "Good Morning",
       "aliases": [
         "barbell good morning",
-        "gm"
+        "gm",
+        "stiff legged good morning"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -7204,7 +7265,8 @@
       "id": "reverse-hyperextension",
       "name": "Reverse Hyperextension",
       "aliases": [
-        "reverse hyper"
+        "reverse hyper",
+        "reverse back extension"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -7365,7 +7427,8 @@
       "id": "high-handle-trap-bar-deadlift",
       "name": "High-Handle Trap Bar Deadlift",
       "aliases": [
-        "high handle hex bar deadlift"
+        "high handle hex bar deadlift",
+        "trap bar deadlift with high handles"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -7714,7 +7777,8 @@
       "aliases": [
         "lower back machine",
         "lumbar extension machine",
-        "back extension machine"
+        "back extension machine",
+        "seated back extension"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -7928,7 +7992,9 @@
         "squat",
         "high bar squat",
         "barbell squat",
-        "bb squat"
+        "bb squat",
+        "deep squat",
+        "barbell deep squat"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -8146,7 +8212,8 @@
       "name": "Safety Squat Bar Squat",
       "aliases": [
         "ssb squat",
-        "yoke bar squat"
+        "yoke bar squat",
+        "safety bar back squat"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -8459,7 +8526,8 @@
       "id": "single-leg-leg-press",
       "name": "Single-Leg Leg Press",
       "aliases": [
-        "one leg leg press"
+        "one leg leg press",
+        "one sided leg press"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -8612,7 +8680,8 @@
       "aliases": [
         "quarter squat",
         "partial squat",
-        "half rep squat"
+        "half rep squat",
+        "half air squat"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -8715,7 +8784,8 @@
       "name": "Kettlebell Front Squat",
       "aliases": [
         "double kettlebell front squat",
-        "kb front squat"
+        "kb front squat",
+        "dual kettlebell front squat"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -8743,7 +8813,8 @@
       "aliases": [
         "plie squat",
         "sumo goblet squat",
-        "kettlebell sumo squat"
+        "kettlebell sumo squat",
+        "single dumbbell sumo squat"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -9028,7 +9099,8 @@
       "id": "barbell-bulgarian-split-squat",
       "name": "Barbell Bulgarian Split Squat",
       "aliases": [
-        "bb bulgarian"
+        "bb bulgarian",
+        "rear foot elevated barbell split squat"
       ],
       "movement_pattern": "lunge",
       "primary_muscles": [
@@ -9056,7 +9128,9 @@
       "name": "Smith Machine Bulgarian Split Squat",
       "aliases": [
         "smith bulgarian",
-        "smith rear foot elevated split squat"
+        "smith rear foot elevated split squat",
+        "smith machine single leg split squat",
+        "smith machine one leg split squat"
       ],
       "movement_pattern": "lunge",
       "primary_muscles": [
@@ -9189,7 +9263,8 @@
       "id": "barbell-reverse-lunge",
       "name": "Barbell Reverse Lunge",
       "aliases": [
-        "bb reverse lunge"
+        "bb reverse lunge",
+        "backward lunge"
       ],
       "movement_pattern": "lunge",
       "primary_muscles": [
@@ -9898,7 +9973,8 @@
       "aliases": [
         "nordic curl",
         "nordics",
-        "natural leg curl"
+        "natural leg curl",
+        "nordic hamstring eccentric"
       ],
       "movement_pattern": "knee_flexion",
       "primary_muscles": [
@@ -10077,7 +10153,8 @@
       "name": "Suspension Leg Curl",
       "aliases": [
         "trx hamstring curl",
-        "trx leg curl"
+        "trx leg curl",
+        "trx hamstring curl two leg"
       ],
       "movement_pattern": "knee_flexion",
       "primary_muscles": [
@@ -10254,7 +10331,8 @@
       "id": "single-leg-hip-thrust",
       "name": "Single-Leg Hip Thrust",
       "aliases": [
-        "one leg hip thrust"
+        "one leg hip thrust",
+        "dumbbell single leg hip thrust"
       ],
       "movement_pattern": "hip_extension",
       "primary_muscles": [
@@ -10379,7 +10457,11 @@
       "aliases": [
         "cable kickback",
         "glute kickback",
-        "cable hip extension"
+        "cable hip extension",
+        "standing cable kickback",
+        "cable leg kickback",
+        "single leg cable kickback",
+        "one legged cable kickback"
       ],
       "movement_pattern": "hip_extension",
       "primary_muscles": [
@@ -10433,7 +10515,8 @@
         "abductor machine",
         "outer thigh machine",
         "hip abduction",
-        "seated abduction"
+        "seated abduction",
+        "glute abductor machine"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -10481,7 +10564,9 @@
       "id": "banded-lateral-walk",
       "name": "Banded Lateral Walk",
       "aliases": [
-        "band walk"
+        "band walk",
+        "band side step",
+        "sled lateral walk"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -10506,7 +10591,8 @@
       "aliases": [
         "adductor machine",
         "inner thigh machine",
-        "hip adduction"
+        "hip adduction",
+        "groin adductor machine"
       ],
       "movement_pattern": "hip_adduction",
       "primary_muscles": [
@@ -10679,7 +10765,9 @@
       "name": "Band Glute Kickback",
       "aliases": [
         "banded kickback",
-        "band kickback"
+        "band kickback",
+        "band side kick",
+        "mini band kickback"
       ],
       "movement_pattern": "hip_extension",
       "primary_muscles": [
@@ -10729,7 +10817,8 @@
       "id": "fire-hydrant",
       "name": "Fire Hydrant",
       "aliases": [
-        "fire hydrants"
+        "fire hydrants",
+        "fire hydrant circle"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -10753,7 +10842,8 @@
       "name": "Clamshell",
       "aliases": [
         "clam shell",
-        "clams"
+        "clams",
+        "side lying clam"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -10777,7 +10867,9 @@
       "name": "Side-Lying Hip Abduction",
       "aliases": [
         "side leg raise",
-        "lying abduction"
+        "lying abduction",
+        "side leg kick",
+        "lateral leg raise"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -10972,7 +11064,8 @@
       "name": "Standing Calf Raise",
       "aliases": [
         "standing calf machine",
-        "calf raise"
+        "calf raise",
+        "heel raise"
       ],
       "movement_pattern": "calf_raise",
       "primary_muscles": [
@@ -11607,7 +11700,8 @@
       "name": "Bayesian Cable Curl",
       "aliases": [
         "bayesian curl",
-        "behind the body cable curl"
+        "behind the body cable curl",
+        "behind the back cable curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -11630,7 +11724,8 @@
       "name": "High Cable Curl",
       "aliases": [
         "overhead cable curl",
-        "double biceps cable curl"
+        "double biceps cable curl",
+        "cable crossover bicep curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -11700,7 +11795,8 @@
       "id": "spider-curl",
       "name": "Spider Curl",
       "aliases": [
-        "prone incline curl"
+        "prone incline curl",
+        "barbell spider curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -11751,7 +11847,8 @@
         "overhand curl",
         "barbell reverse curl",
         "reverse barbell curl",
-        "ez bar reverse curl"
+        "ez bar reverse curl",
+        "machine reverse curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -11951,7 +12048,8 @@
       "id": "cable-reverse-curl",
       "name": "Cable Reverse Curl",
       "aliases": [
-        "reverse grip cable curl"
+        "reverse grip cable curl",
+        "cable reverse grip bicep curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -12105,7 +12203,8 @@
       "aliases": [
         "cgbp",
         "close grip bench",
-        "narrow grip bench"
+        "narrow grip bench",
+        "close grip barbell chest press"
       ],
       "movement_pattern": "horizontal_push",
       "primary_muscles": [
@@ -12209,7 +12308,8 @@
       "name": "Dumbbell Skull Crusher",
       "aliases": [
         "db skull crusher",
-        "db lying triceps extension"
+        "db lying triceps extension",
+        "supine dumbbell tricep extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12308,7 +12408,8 @@
       "name": "Single-Arm Cable Pushdown",
       "aliases": [
         "one arm pushdown",
-        "single arm cable triceps pushdown"
+        "single arm cable triceps pushdown",
+        "cable one arm tricep extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12333,7 +12434,8 @@
         "overhead rope extension",
         "cable overhead extension",
         "french press cable",
-        "kneeling cable triceps extension"
+        "kneeling cable triceps extension",
+        "cable high pulley tricep extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12379,7 +12481,12 @@
       "name": "Cross-Body Cable Triceps Extension",
       "aliases": [
         "katana extension",
-        "cross cable extension"
+        "cross cable extension",
+        "crossbody cable triceps extension",
+        "one arm cable cross body triceps extension",
+        "cable tricep side extension",
+        "lateral cable tricep extension",
+        "overhead triceps cross extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12493,7 +12600,9 @@
       "id": "cable-triceps-kickback",
       "name": "Cable Triceps Kickback",
       "aliases": [
-        "cable kickback triceps"
+        "cable kickback triceps",
+        "single arm cable tricep kickback",
+        "behind the back tricep raise"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -12540,7 +12649,8 @@
       "aliases": [
         "machine dip",
         "dip machine",
-        "seated dip"
+        "seated dip",
+        "machine tricep dip"
       ],
       "movement_pattern": "dip",
       "primary_muscles": [
@@ -12954,7 +13064,8 @@
       "id": "dumbbell-wrist-curl",
       "name": "Dumbbell Wrist Curl",
       "aliases": [
-        "db wrist curl"
+        "db wrist curl",
+        "palms up dumbbell wrist curl"
       ],
       "movement_pattern": "wrist",
       "primary_muscles": [
@@ -12978,7 +13089,8 @@
       "name": "Reverse Wrist Curl",
       "aliases": [
         "wrist extension",
-        "reverse db wrist curl"
+        "reverse db wrist curl",
+        "palms down dumbbell wrist curl"
       ],
       "movement_pattern": "wrist",
       "primary_muscles": [
@@ -13049,7 +13161,8 @@
       "id": "plate-pinch",
       "name": "Plate Pinch",
       "aliases": [
-        "pinch grip hold"
+        "pinch grip hold",
+        "plate pinch press"
       ],
       "movement_pattern": "grip",
       "primary_muscles": [
@@ -13264,7 +13377,9 @@
     {
       "id": "side-plank",
       "name": "Side Plank",
-      "aliases": [],
+      "aliases": [
+        "side bridge"
+      ],
       "movement_pattern": "core_lateral",
       "primary_muscles": [
         "obliques"
@@ -13443,7 +13558,9 @@
         "captains chair",
         "vertical knee raise",
         "roman chair leg raise",
-        "parallel bar knee raise"
+        "parallel bar knee raise",
+        "parallel bar hip raise",
+        "flat knee raise"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -13467,7 +13584,9 @@
       "name": "Toes-to-Bar",
       "aliases": [
         "t2b",
-        "toes to bar"
+        "toes to bar",
+        "hanging toes to bar",
+        "kipping toes to bar"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -13562,7 +13681,8 @@
       "id": "bicycle-crunch",
       "name": "Bicycle Crunch",
       "aliases": [
-        "bicycles"
+        "bicycles",
+        "bicycle crunch raised legs"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -13683,7 +13803,9 @@
     {
       "id": "dragon-flag",
       "name": "Dragon Flag",
-      "aliases": [],
+      "aliases": [
+        "dragonfly"
+      ],
       "movement_pattern": "core_anti_extension",
       "primary_muscles": [
         "abs"
@@ -13709,7 +13831,10 @@
       "name": "Pallof Press",
       "aliases": [
         "anti-rotation press",
-        "cable pallof press"
+        "cable pallof press",
+        "cable core palloff press",
+        "palloff press",
+        "pallof press walkout"
       ],
       "movement_pattern": "core_anti_rotation",
       "primary_muscles": [
@@ -13734,7 +13859,9 @@
       "aliases": [
         "woodchop",
         "cable woodchop",
-        "high to low chop"
+        "high to low chop",
+        "high to low cable chop",
+        "cable wood chop"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -13758,7 +13885,8 @@
       "id": "russian-twist",
       "name": "Russian Twist",
       "aliases": [
-        "weighted russian twist"
+        "weighted russian twist",
+        "core twist"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -13783,7 +13911,8 @@
       "name": "Landmine Rotation",
       "aliases": [
         "landmine 180",
-        "landmine twist"
+        "landmine twist",
+        "landmine core rotation"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -13954,7 +14083,9 @@
       "name": "Flutter Kick",
       "aliases": [
         "flutter kicks",
-        "scissor kicks"
+        "scissor kicks",
+        "scissor kick",
+        "ab scissors"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -14123,7 +14254,8 @@
       "name": "Hanging Windshield Wiper",
       "aliases": [
         "windshield wipers",
-        "windshield wiper"
+        "windshield wiper",
+        "hanging tic toc"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -14349,7 +14481,9 @@
       "id": "suspension-pike",
       "name": "Suspension Pike",
       "aliases": [
-        "trx pike"
+        "trx pike",
+        "jack knife suspension",
+        "trx jackknife"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -14399,7 +14533,9 @@
       "name": "Suspension Fallout",
       "aliases": [
         "trx fallout",
-        "trx rollout"
+        "trx rollout",
+        "trx ab rollout",
+        "trx kneeling rollout"
       ],
       "movement_pattern": "core_anti_extension",
       "primary_muscles": [
@@ -14496,7 +14632,9 @@
       "aliases": [
         "cable lift",
         "low to high woodchop",
-        "reverse woodchop"
+        "reverse woodchop",
+        "cable twist down to up",
+        "reverse cable chop"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -14941,7 +15079,9 @@
       "name": "Side Plank Hip Dip",
       "aliases": [
         "side plank dips",
-        "hip dips"
+        "hip dips",
+        "side plank lift",
+        "dynamic side plank"
       ],
       "movement_pattern": "core_lateral",
       "primary_muscles": [
@@ -14966,7 +15106,8 @@
       "name": "Heel Touch",
       "aliases": [
         "heel taps",
-        "alternating heel touches"
+        "alternating heel touches",
+        "alternating heel touch"
       ],
       "movement_pattern": "core_lateral",
       "primary_muscles": [
@@ -15061,7 +15202,8 @@
       "name": "Seated Knee Tuck",
       "aliases": [
         "bench knee tuck",
-        "seated knee tucks"
+        "seated knee tucks",
+        "leg pull in"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -15113,7 +15255,10 @@
       "aliases": [
         "horizontal woodchop",
         "cable twist",
-        "standing cable rotation"
+        "standing cable rotation",
+        "cable core twist",
+        "horizontal cable chop",
+        "standing cable twist"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -15166,7 +15311,8 @@
       "id": "suitcase-carry",
       "name": "Suitcase Carry",
       "aliases": [
-        "single arm farmers carry"
+        "single arm farmers carry",
+        "single arm farmer walk"
       ],
       "movement_pattern": "carry",
       "primary_muscles": [
@@ -16029,7 +16175,8 @@
       "id": "dumbbell-thruster",
       "name": "Dumbbell Thruster",
       "aliases": [
-        "db thruster"
+        "db thruster",
+        "dumbbell squat to shoulder press"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -16112,7 +16259,9 @@
       "id": "kettlebell-clean",
       "name": "Kettlebell Clean",
       "aliases": [
-        "kb clean"
+        "kb clean",
+        "kettlebell power clean",
+        "kettlebell hang clean"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -16139,7 +16288,8 @@
       "id": "kettlebell-snatch",
       "name": "Kettlebell Snatch",
       "aliases": [
-        "kb snatch"
+        "kb snatch",
+        "single arm kettlebell snatch"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -16880,7 +17030,8 @@
       "aliases": [
         "ball slam",
         "slam ball",
-        "med ball slam"
+        "med ball slam",
+        "overhead slam"
       ],
       "movement_pattern": "throw",
       "primary_muscles": [
@@ -16907,7 +17058,8 @@
       "name": "Medicine Ball Chest Pass",
       "aliases": [
         "med ball chest pass",
-        "chest pass"
+        "chest pass",
+        "standing chest throw"
       ],
       "movement_pattern": "throw",
       "primary_muscles": [
@@ -16934,7 +17086,9 @@
       "aliases": [
         "med ball side toss",
         "rotational throw",
-        "scoop toss"
+        "scoop toss",
+        "standing side throw",
+        "medicine ball side throw"
       ],
       "movement_pattern": "throw",
       "primary_muscles": [
@@ -16987,7 +17141,8 @@
       "name": "Wall Ball",
       "aliases": [
         "wall balls",
-        "wall ball shot"
+        "wall ball shot",
+        "medicine ball wall ball"
       ],
       "movement_pattern": "squat",
       "primary_muscles": [
@@ -18174,7 +18329,8 @@
       "aliases": [
         "db clean",
         "dumbbell power clean",
-        "dumbbell hang clean"
+        "dumbbell hang clean",
+        "single dumbbell power clean"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -21351,7 +21507,9 @@
         "side laterals to front raise",
         "l raise",
         "front to side raise",
-        "around the world raise"
+        "around the world raise",
+        "dumbbell around the world",
+        "around the world"
       ],
       "movement_pattern": "lateral_raise",
       "primary_muscles": [
@@ -21847,7 +22005,9 @@
       "name": "Suspension Reverse Fly",
       "aliases": [
         "trx rear delt fly",
-        "trx t fly"
+        "trx t fly",
+        "trx t deltoid fly",
+        "trx power pull"
       ],
       "movement_pattern": "rear_delt_fly",
       "primary_muscles": [
@@ -22004,7 +22164,9 @@
       "name": "Prone T-Raise",
       "aliases": [
         "incline t raise",
-        "t raise"
+        "t raise",
+        "prone t",
+        "prone ts"
       ],
       "movement_pattern": "rear_delt_fly",
       "primary_muscles": [
@@ -22031,7 +22193,10 @@
       "name": "Prone W-Raise",
       "aliases": [
         "w raise",
-        "incline w raise"
+        "incline w raise",
+        "prone w",
+        "trx w deltoid fly",
+        "prone ws"
       ],
       "movement_pattern": "rear_delt_fly",
       "primary_muscles": [
@@ -22058,7 +22223,9 @@
       "aliases": [
         "ytw",
         "i-y-t raise",
-        "floor y t w"
+        "floor y t w",
+        "prone y",
+        "prone ys"
       ],
       "movement_pattern": "rear_delt_fly",
       "primary_muscles": [
@@ -22185,7 +22352,8 @@
       "id": "side-lying-dumbbell-external-rotation",
       "name": "Side-Lying Dumbbell External Rotation",
       "aliases": [
-        "lying external rotation"
+        "lying external rotation",
+        "lying dumbbell shoulder external rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -22231,7 +22399,8 @@
       "name": "90/90 Cable External Rotation",
       "aliases": [
         "abducted external rotation",
-        "90 90 external rotation"
+        "90 90 external rotation",
+        "cable shoulder external rotation at 90"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -22254,7 +22423,8 @@
       "name": "Dumbbell Internal Rotation",
       "aliases": [
         "lying internal rotation",
-        "side lying internal rotation"
+        "side lying internal rotation",
+        "dumbbell shoulder internal rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -22278,7 +22448,8 @@
       "id": "band-internal-rotation",
       "name": "Band Internal Rotation",
       "aliases": [
-        "banded internal rotation"
+        "banded internal rotation",
+        "band shoulder internal rotation"
       ],
       "movement_pattern": "shoulder_rotation",
       "primary_muscles": [
@@ -23211,7 +23382,8 @@
       "id": "reverse-grip-machine-pulldown",
       "name": "Reverse-Grip Machine Pulldown",
       "aliases": [
-        "underhand machine pulldown"
+        "underhand machine pulldown",
+        "machine reverse close grip pulldown"
       ],
       "movement_pattern": "vertical_pull",
       "primary_muscles": [
@@ -23501,7 +23673,8 @@
       "id": "trap-bar-row",
       "name": "Trap Bar Row",
       "aliases": [
-        "hex bar row"
+        "hex bar row",
+        "trap bar bent over row"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -24391,7 +24564,8 @@
       "id": "single-arm-suspension-row",
       "name": "Single-Arm Suspension Row",
       "aliases": [
-        "one arm trx row"
+        "one arm trx row",
+        "trx clock pull"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -24418,7 +24592,8 @@
       "name": "Underhand Inverted Row",
       "aliases": [
         "supinated inverted row",
-        "chin-up row"
+        "chin-up row",
+        "australian chin up"
       ],
       "movement_pattern": "horizontal_pull",
       "primary_muscles": [
@@ -26377,7 +26552,8 @@
       "name": "Superman Raise",
       "aliases": [
         "superman raises",
-        "prone back extension"
+        "prone back extension",
+        "floor back extension"
       ],
       "movement_pattern": "hinge",
       "primary_muscles": [
@@ -28877,7 +29053,8 @@
       "id": "reverse-lunge-to-knee-drive",
       "name": "Reverse Lunge to Knee Drive",
       "aliases": [
-        "reverse lunge knee raise"
+        "reverse lunge knee raise",
+        "trx reverse lunge to knee drive"
       ],
       "movement_pattern": "lunge",
       "primary_muscles": [
@@ -28929,7 +29106,8 @@
       "name": "Lunge with Rotation",
       "aliases": [
         "lunge with twist",
-        "twisting lunge"
+        "twisting lunge",
+        "forward lunge with twist"
       ],
       "movement_pattern": "lunge",
       "primary_muscles": [
@@ -30615,7 +30793,8 @@
       "name": "Stability Ball Glute Bridge",
       "aliases": [
         "physioball hip bridge",
-        "swiss ball bridge"
+        "swiss ball bridge",
+        "stability ball hip thrust"
       ],
       "movement_pattern": "hip_extension",
       "primary_muscles": [
@@ -30986,7 +31165,8 @@
       "id": "banded-clamshell",
       "name": "Banded Clamshell",
       "aliases": [
-        "clamshell with band"
+        "clamshell with band",
+        "mini band clam"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -31082,7 +31262,9 @@
       "name": "Side Plank Hip Abduction",
       "aliases": [
         "side plank leg raise",
-        "star plank"
+        "star plank",
+        "side plank leg lift",
+        "side plank clam lift"
       ],
       "movement_pattern": "hip_abduction",
       "primary_muscles": [
@@ -31451,7 +31633,8 @@
       "id": "band-tibialis-raise",
       "name": "Band Tibialis Raise",
       "aliases": [
-        "banded dorsiflexion"
+        "banded dorsiflexion",
+        "tibialis band pull"
       ],
       "movement_pattern": "ankle_dorsiflexion",
       "primary_muscles": [
@@ -31841,7 +32024,8 @@
       "name": "Stair Calf Raise",
       "aliases": [
         "deficit calf raise",
-        "step calf raise"
+        "step calf raise",
+        "eccentric heel drop"
       ],
       "movement_pattern": "calf_raise",
       "primary_muscles": [
@@ -32132,7 +32316,8 @@
       "name": "EZ-Bar 21s",
       "aliases": [
         "ez bar 21s",
-        "21s curl ez"
+        "21s curl ez",
+        "21s bicep curl"
       ],
       "movement_pattern": "elbow_flexion",
       "primary_muscles": [
@@ -33361,7 +33546,8 @@
       "name": "Floor Skull Crusher",
       "aliases": [
         "dead stop skull crusher",
-        "floor triceps extension"
+        "floor triceps extension",
+        "floor dumbbell tricep extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -33527,7 +33713,8 @@
       "id": "single-arm-reverse-grip-pushdown",
       "name": "Single-Arm Reverse-Grip Pushdown",
       "aliases": [
-        "one arm underhand pushdown"
+        "one arm underhand pushdown",
+        "cable one arm underhand tricep extension"
       ],
       "movement_pattern": "elbow_extension",
       "primary_muscles": [
@@ -35003,7 +35190,9 @@
       "name": "Neck Bridge",
       "aliases": [
         "wrestler bridge",
-        "wrestler's bridge"
+        "wrestler's bridge",
+        "prone neck bridge",
+        "supine neck bridge"
       ],
       "movement_pattern": "neck",
       "primary_muscles": [
@@ -35122,7 +35311,8 @@
       "name": "Butterfly Sit-Up",
       "aliases": [
         "crossfit sit up",
-        "ab mat sit up"
+        "ab mat sit up",
+        "toe toucher"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -35221,7 +35411,8 @@
       "name": "Overhead Sit-Up",
       "aliases": [
         "plate overhead sit up",
-        "barbell overhead sit up"
+        "barbell overhead sit up",
+        "overhead weighted sit up"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -36228,7 +36419,9 @@
       "aliases": [
         "tuck up",
         "knee hug crunch",
-        "hollow tuck"
+        "hollow tuck",
+        "cocoon crunch",
+        "seated leg tuck"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -36299,7 +36492,8 @@
       "aliases": [
         "swiss ball jackknife",
         "ball knee tuck",
-        "stability ball jackknife"
+        "stability ball jackknife",
+        "stability ball pull in"
       ],
       "movement_pattern": "core_flexion",
       "primary_muscles": [
@@ -36685,7 +36879,9 @@
       "aliases": [
         "inchworm",
         "walk out",
-        "hand walkout"
+        "hand walkout",
+        "walkout to push up",
+        "walkout"
       ],
       "movement_pattern": "core_anti_extension",
       "primary_muscles": [
@@ -36812,7 +37008,9 @@
       "id": "suspension-plank",
       "name": "Suspension Plank",
       "aliases": [
-        "trx plank"
+        "trx plank",
+        "trx suspended plank",
+        "trx bodysaw"
       ],
       "movement_pattern": "core_anti_extension",
       "primary_muscles": [
@@ -37448,7 +37646,8 @@
       "aliases": [
         "plank drag",
         "plank pull through",
-        "plank dumbbell drag"
+        "plank dumbbell drag",
+        "kettlebell plank pull through"
       ],
       "movement_pattern": "core_anti_rotation",
       "primary_muscles": [
@@ -37547,7 +37746,9 @@
     {
       "id": "tall-kneeling-pallof-press",
       "name": "Tall-Kneeling Pallof Press",
-      "aliases": [],
+      "aliases": [
+        "full kneeling pallof press"
+      ],
       "movement_pattern": "core_anti_rotation",
       "primary_muscles": [
         "obliques",
@@ -37569,7 +37770,8 @@
       "id": "overhead-pallof-press",
       "name": "Overhead Pallof Press",
       "aliases": [
-        "pallof press to overhead"
+        "pallof press to overhead",
+        "vertical pallof press"
       ],
       "movement_pattern": "core_anti_rotation",
       "primary_muscles": [
@@ -37865,7 +38067,8 @@
       "name": "Kneeling Side Plank",
       "aliases": [
         "modified side plank",
-        "knee side plank"
+        "knee side plank",
+        "side plank with knees bent"
       ],
       "movement_pattern": "core_lateral",
       "primary_muscles": [
@@ -38533,7 +38736,8 @@
       "name": "Floor Windshield Wiper",
       "aliases": [
         "lying windshield wiper",
-        "barbell floor wiper"
+        "barbell floor wiper",
+        "tic toc"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -38663,7 +38867,9 @@
       "name": "Band Woodchopper",
       "aliases": [
         "banded woodchop",
-        "band chop"
+        "band chop",
+        "high to low band chop",
+        "band wood chop"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -38689,7 +38895,9 @@
       "name": "Band Rotation",
       "aliases": [
         "banded trunk rotation",
-        "standing band twist"
+        "standing band twist",
+        "band ab twist",
+        "horizontal band chop"
       ],
       "movement_pattern": "core_rotation",
       "primary_muscles": [
@@ -39955,7 +40163,8 @@
       "id": "block-clean",
       "name": "Block Clean",
       "aliases": [
-        "clean from blocks"
+        "clean from blocks",
+        "clean off blocks"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -39982,7 +40191,8 @@
       "id": "block-power-clean",
       "name": "Block Power Clean",
       "aliases": [
-        "power clean from blocks"
+        "power clean from blocks",
+        "power clean off blocks"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40143,7 +40353,8 @@
       "id": "clean-and-push-press",
       "name": "Clean and Push Press",
       "aliases": [
-        "power clean push press"
+        "power clean push press",
+        "power clean and press"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40277,7 +40488,8 @@
       "aliases": [
         "clean thruster",
         "cluster",
-        "squat clean thruster"
+        "squat clean thruster",
+        "power clean thruster"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40304,7 +40516,8 @@
       "name": "Trap Bar High Pull",
       "aliases": [
         "hex bar high pull",
-        "trap bar clean pull"
+        "trap bar clean pull",
+        "trap bar power pull"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40356,7 +40569,8 @@
       "id": "dumbbell-clean-and-jerk",
       "name": "Dumbbell Clean and Jerk",
       "aliases": [
-        "db clean and jerk"
+        "db clean and jerk",
+        "single arm dumbbell clean and jerk"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40383,7 +40597,8 @@
       "id": "dumbbell-hang-snatch",
       "name": "Dumbbell Hang Snatch",
       "aliases": [
-        "one arm hang dumbbell snatch"
+        "one arm hang dumbbell snatch",
+        "dumbbell hang power snatch"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40409,7 +40624,8 @@
       "id": "double-dumbbell-snatch",
       "name": "Double Dumbbell Snatch",
       "aliases": [
-        "two dumbbell snatch"
+        "two dumbbell snatch",
+        "double dumbbell hang snatch"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -40883,7 +41099,9 @@
       "id": "band-thruster",
       "name": "Band Thruster",
       "aliases": [
-        "resistance band thruster"
+        "resistance band thruster",
+        "band squat to press",
+        "band squat to shoulder press"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -41067,7 +41285,8 @@
       "id": "bottoms-up-kettlebell-clean",
       "name": "Bottoms-Up Kettlebell Clean",
       "aliases": [
-        "bottoms up clean"
+        "bottoms up clean",
+        "single arm bottoms up kettlebell clean"
       ],
       "movement_pattern": "olympic",
       "primary_muscles": [
@@ -44013,7 +44232,8 @@
       "name": "Burpee over Bar",
       "aliases": [
         "bar facing burpee",
-        "lateral burpee over bar"
+        "lateral burpee over bar",
+        "burpee over dumbbell"
       ],
       "movement_pattern": "cardio",
       "primary_muscles": [
@@ -45454,6 +45674,1466 @@
       "distance_unit": null,
       "icon": "cardio",
       "equipment_badge": "cardio"
+    },
+    {
+      "id": "romanian-deadlift-to-row",
+      "name": "Romanian Deadlift to Row",
+      "aliases": [
+        "rdl to row",
+        "romanian deadlift to bent over row"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "upper_back",
+        "lats",
+        "biceps",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "romanian-deadlift-to-shrug",
+      "name": "Romanian Deadlift to Shrug",
+      "aliases": [
+        "rdl to shrug"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "traps",
+        "forearms"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "power-clean-to-front-squat",
+      "name": "Power Clean to Front Squat",
+      "aliases": [
+        "power clean and front squat"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "secondary_muscles": [
+        "traps",
+        "upper_back",
+        "abs"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "front-squat-to-jerk",
+      "name": "Front Squat to Jerk",
+      "aliases": [
+        "front squat and jerk"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "quads",
+        "glutes",
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "upper_back",
+        "abs"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "split-snatch",
+      "name": "Split Snatch",
+      "aliases": [],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "secondary_muscles": [
+        "traps",
+        "upper_back",
+        "front_delts"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "split-clean",
+      "name": "Split Clean",
+      "aliases": [],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings",
+        "quads"
+      ],
+      "secondary_muscles": [
+        "traps",
+        "upper_back"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "squat-jerk",
+      "name": "Squat Jerk",
+      "aliases": [],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "front_delts",
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "upper_back",
+        "abs"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "sots-press",
+      "name": "Sots Press",
+      "aliases": [
+        "press from the bottom of a squat"
+      ],
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "upper_back",
+        "abs",
+        "quads"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "vertical-press",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "block-clean-high-pull",
+      "name": "Block Clean High Pull",
+      "aliases": [
+        "clean high pull off blocks",
+        "clean high pull from blocks"
+      ],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "traps",
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "side_delts",
+        "upper_back"
+      ],
+      "equipment": [
+        "barbell",
+        "box"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "hang-snatch-high-pull",
+      "name": "Hang Snatch High Pull",
+      "aliases": [],
+      "movement_pattern": "olympic",
+      "primary_muscles": [
+        "traps",
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "side_delts",
+        "upper_back"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "barbell-overhead-lunge",
+      "name": "Barbell Overhead Lunge",
+      "aliases": [
+        "overhead barbell walking lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "front_delts",
+        "abs",
+        "adductors"
+      ],
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "dumbbell-curl-to-press",
+      "name": "Dumbbell Curl to Press",
+      "aliases": [
+        "bicep curl to shoulder press",
+        "curl and press"
+      ],
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "biceps",
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "side_delts"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "vertical-press",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "hammer-curl-to-press",
+      "name": "Hammer Curl to Press",
+      "aliases": [
+        "dumbbell hammer curl to press",
+        "hammer curl to front press",
+        "seated hammer curl to press"
+      ],
+      "movement_pattern": "vertical_push",
+      "primary_muscles": [
+        "brachialis",
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "triceps",
+        "side_delts"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "vertical-press",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift-to-row",
+      "name": "Dumbbell Romanian Deadlift to Row",
+      "aliases": [
+        "db rdl to row",
+        "dumbbell romanian deadlift to bent over row"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "upper_back",
+        "lats",
+        "biceps"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "dumbbell-romanian-deadlift-to-shrug",
+      "name": "Dumbbell Romanian Deadlift to Shrug",
+      "aliases": [
+        "db rdl to shrug"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "traps"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "single-arm-overhead-dumbbell-lunge",
+      "name": "Single-Arm Overhead Dumbbell Lunge",
+      "aliases": [
+        "overhead dumbbell lunge",
+        "single arm overhead lunge",
+        "overhead dumbbell walking lunge",
+        "single arm overhead kettlebell lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "front_delts",
+        "abs",
+        "obliques"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "single-arm-kettlebell-deadlift",
+      "name": "Single-Arm Kettlebell Deadlift",
+      "aliases": [
+        "one arm kettlebell deadlift"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary_muscles": [
+        "obliques",
+        "lower_back",
+        "forearms"
+      ],
+      "equipment": [
+        "kettlebell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "kettlebell"
+    },
+    {
+      "id": "kettlebell-sit-up-and-press",
+      "name": "Kettlebell Sit-Up and Press",
+      "aliases": [
+        "sit up and press"
+      ],
+      "movement_pattern": "core_flexion",
+      "primary_muscles": [
+        "abs",
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "hip_flexors",
+        "triceps"
+      ],
+      "equipment": [
+        "kettlebell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "kettlebell"
+    },
+    {
+      "id": "poliquin-raise",
+      "name": "Poliquin Raise",
+      "aliases": [
+        "bent arm lateral raise with straight arm lowering"
+      ],
+      "movement_pattern": "lateral_raise",
+      "primary_muscles": [
+        "side_delts"
+      ],
+      "secondary_muscles": [
+        "front_delts",
+        "traps"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "raise",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "zombie-squat",
+      "name": "Zombie Squat",
+      "aliases": [
+        "frankenstein squat",
+        "no hands front squat"
+      ],
+      "movement_pattern": "squat",
+      "primary_muscles": [
+        "quads"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "upper_back",
+        "abs"
+      ],
+      "equipment": [
+        "barbell",
+        "squat_rack"
+      ],
+      "loading_type": "barbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "squat",
+      "equipment_badge": "barbell"
+    },
+    {
+      "id": "death-march",
+      "name": "Death March",
+      "aliases": [
+        "dumbbell death march",
+        "walking romanian deadlift"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back",
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "dumbbell-toe-walk",
+      "name": "Dumbbell Toe Walk",
+      "aliases": [
+        "toe walk",
+        "toe walks",
+        "kettlebell toe walk"
+      ],
+      "movement_pattern": "calf_raise",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [
+        "forearms"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "weight_distance",
+      "distance_unit": "short",
+      "icon": "calf-raise",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "smith-machine-reverse-calf-raise",
+      "name": "Smith Machine Reverse Calf Raise",
+      "aliases": [
+        "smith machine tibialis raise"
+      ],
+      "movement_pattern": "ankle_dorsiflexion",
+      "primary_muscles": [
+        "tibialis"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "smith_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "calf-raise",
+      "equipment_badge": "smith"
+    },
+    {
+      "id": "smith-machine-pistol-squat",
+      "name": "Smith Machine Pistol Squat",
+      "aliases": [
+        "smith machine single leg squat",
+        "smith one leg squat"
+      ],
+      "movement_pattern": "squat",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "adductors"
+      ],
+      "equipment": [
+        "smith_machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "squat",
+      "equipment_badge": "smith"
+    },
+    {
+      "id": "90-90-cable-internal-rotation",
+      "name": "90/90 Cable Internal Rotation",
+      "aliases": [
+        "abducted internal rotation",
+        "cable internal rotation at 90",
+        "cable shoulder internal rotation at 90"
+      ],
+      "movement_pattern": "shoulder_rotation",
+      "primary_muscles": [
+        "front_delts"
+      ],
+      "secondary_muscles": [
+        "chest"
+      ],
+      "equipment": [
+        "cable"
+      ],
+      "loading_type": "cable",
+      "mechanic": "isolation",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "raise",
+      "equipment_badge": "cable"
+    },
+    {
+      "id": "standing-glute-push-down",
+      "name": "Standing Glute Push-Down",
+      "aliases": [
+        "glute push down",
+        "assisted dip machine glute press",
+        "standing leg press down"
+      ],
+      "movement_pattern": "hip_extension",
+      "primary_muscles": [
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "quads"
+      ],
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hip-thrust",
+      "equipment_badge": "machine"
+    },
+    {
+      "id": "reverse-plank",
+      "name": "Reverse Plank",
+      "aliases": [
+        "reverse plank hold",
+        "reverse plank on elbows"
+      ],
+      "movement_pattern": "core_anti_extension",
+      "primary_muscles": [
+        "glutes",
+        "lower_back"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "rear_delts",
+        "abs"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "long-lever-plank",
+      "name": "Long-Lever Plank",
+      "aliases": [
+        "extended plank",
+        "arms forward plank"
+      ],
+      "movement_pattern": "core_anti_extension",
+      "primary_muscles": [
+        "abs"
+      ],
+      "secondary_muscles": [
+        "obliques",
+        "lats"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "floor-dip",
+      "name": "Floor Dip",
+      "aliases": [
+        "floor triceps dip",
+        "tricep dip on floor"
+      ],
+      "movement_pattern": "dip",
+      "primary_muscles": [
+        "triceps"
+      ],
+      "secondary_muscles": [
+        "front_delts"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "dip",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "hanging-sit-up",
+      "name": "Hanging Sit-Up",
+      "aliases": [
+        "upside down sit up",
+        "inverted sit up"
+      ],
+      "movement_pattern": "core_flexion",
+      "primary_muscles": [
+        "abs",
+        "hip_flexors"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "pullup_bar"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "butterfly-pull-up",
+      "name": "Butterfly Pull-Up",
+      "aliases": [
+        "crossfit butterfly pull up"
+      ],
+      "movement_pattern": "vertical_pull",
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "abs"
+      ],
+      "equipment": [
+        "pullup_bar"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "vertical-pull",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "jumping-muscle-up",
+      "name": "Jumping Muscle-Up",
+      "aliases": [
+        "jumping bar muscle up"
+      ],
+      "movement_pattern": "vertical_pull",
+      "primary_muscles": [
+        "lats"
+      ],
+      "secondary_muscles": [
+        "chest",
+        "triceps",
+        "biceps",
+        "quads"
+      ],
+      "equipment": [
+        "pullup_bar"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "vertical-pull",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "prone-i-raise",
+      "name": "Prone I-Raise",
+      "aliases": [
+        "prone i",
+        "i raise",
+        "lying i raise",
+        "prone is"
+      ],
+      "movement_pattern": "front_raise",
+      "primary_muscles": [
+        "traps",
+        "upper_back"
+      ],
+      "secondary_muscles": [
+        "rear_delts",
+        "front_delts"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "raise",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "kneel-to-stand",
+      "name": "Kneel to Stand",
+      "aliases": [
+        "tall kneeling to stand",
+        "prisoner get up"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "abs"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "dumbbell-kneel-to-stand",
+      "name": "Dumbbell Kneel to Stand",
+      "aliases": [
+        "weighted kneel to stand",
+        "dumbbell overhead kneel to stand"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "abs"
+      ],
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "dumbbell"
+    },
+    {
+      "id": "reverse-bear-crawl",
+      "name": "Reverse Bear Crawl",
+      "aliases": [
+        "backward bear crawl",
+        "backwards bear crawl"
+      ],
+      "movement_pattern": "cardio",
+      "primary_muscles": [
+        "cardio"
+      ],
+      "secondary_muscles": [
+        "front_delts",
+        "quads",
+        "abs"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "cardio",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "crab-reach",
+      "name": "Crab Reach",
+      "aliases": [
+        "crab toe touch",
+        "thoracic bridge"
+      ],
+      "movement_pattern": "core_anti_rotation",
+      "primary_muscles": [
+        "glutes",
+        "rear_delts"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "abs",
+        "obliques"
+      ],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "heel-walk",
+      "name": "Heel Walk",
+      "aliases": [
+        "walk on heels"
+      ],
+      "movement_pattern": "ankle_dorsiflexion",
+      "primary_muscles": [
+        "tibialis"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "bodyweight"
+      ],
+      "loading_type": "time",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "calf-raise",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-hamstring-runner",
+      "name": "Suspension Hamstring Runner",
+      "aliases": [
+        "trx hamstring runner",
+        "trx alternating hamstring pull in",
+        "trx leg curl alternating"
+      ],
+      "movement_pattern": "knee_flexion",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "abs"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "leg-curl",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-jump-squat",
+      "name": "Suspension Jump Squat",
+      "aliases": [
+        "trx jump squat",
+        "trx squat jump"
+      ],
+      "movement_pattern": "jump",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "calves"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "squat",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-cossack-squat",
+      "name": "Suspension Cossack Squat",
+      "aliases": [
+        "trx cossack squat",
+        "trx lateral lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "adductors",
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-curtsy-lunge",
+      "name": "Suspension Curtsy Lunge",
+      "aliases": [
+        "trx curtsy lunge",
+        "trx crossing balance lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "glutes",
+        "quads"
+      ],
+      "secondary_muscles": [
+        "abductors",
+        "adductors"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-calf-raise",
+      "name": "Suspension Calf Raise",
+      "aliases": [
+        "trx calf raise"
+      ],
+      "movement_pattern": "calf_raise",
+      "primary_muscles": [
+        "calves"
+      ],
+      "secondary_muscles": [],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "calf-raise",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-mountain-climber",
+      "name": "Suspension Mountain Climber",
+      "aliases": [
+        "trx mountain climber"
+      ],
+      "movement_pattern": "core_flexion",
+      "primary_muscles": [
+        "abs",
+        "hip_flexors"
+      ],
+      "secondary_muscles": [
+        "front_delts",
+        "obliques"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "time",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "time",
+      "distance_unit": null,
+      "icon": "core",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-squat-to-row",
+      "name": "Suspension Squat to Row",
+      "aliases": [
+        "trx squat and row",
+        "trx squat row"
+      ],
+      "movement_pattern": "horizontal_pull",
+      "primary_muscles": [
+        "upper_back",
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lats",
+        "biceps"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "horizontal-pull",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "suspension-push-up-to-knee-tuck",
+      "name": "Suspension Push-Up to Knee Tuck",
+      "aliases": [
+        "trx atomic push up",
+        "atomic push up"
+      ],
+      "movement_pattern": "horizontal_push",
+      "primary_muscles": [
+        "chest",
+        "abs"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "front_delts",
+        "hip_flexors"
+      ],
+      "equipment": [
+        "suspension_trainer"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "horizontal-press",
+      "equipment_badge": "bodyweight"
+    },
+    {
+      "id": "medicine-ball-lunge",
+      "name": "Medicine Ball Lunge",
+      "aliases": [
+        "med ball lunge",
+        "medicine ball reverse lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "abs"
+      ],
+      "equipment": [
+        "medicine_ball"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "other"
+    },
+    {
+      "id": "medicine-ball-lateral-lunge",
+      "name": "Medicine Ball Lateral Lunge",
+      "aliases": [
+        "medicine ball side lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "adductors",
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "medicine_ball"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "other"
+    },
+    {
+      "id": "medicine-ball-curtsy-lunge",
+      "name": "Medicine Ball Curtsy Lunge",
+      "aliases": [
+        "med ball curtsy lunge"
+      ],
+      "movement_pattern": "lunge",
+      "primary_muscles": [
+        "glutes",
+        "quads"
+      ],
+      "secondary_muscles": [
+        "abductors",
+        "adductors"
+      ],
+      "equipment": [
+        "medicine_ball"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "unilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "lunge",
+      "equipment_badge": "other"
+    },
+    {
+      "id": "medicine-ball-romanian-deadlift",
+      "name": "Medicine Ball Romanian Deadlift",
+      "aliases": [
+        "med ball rdl"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "lower_back"
+      ],
+      "equipment": [
+        "medicine_ball"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "other"
+    },
+    {
+      "id": "medicine-ball-hip-thrust",
+      "name": "Medicine Ball Hip Thrust",
+      "aliases": [
+        "med ball hip thrust",
+        "medicine ball glute bridge"
+      ],
+      "movement_pattern": "hip_extension",
+      "primary_muscles": [
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "hamstrings"
+      ],
+      "equipment": [
+        "medicine_ball",
+        "bench"
+      ],
+      "loading_type": "dumbbell",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "weight_reps",
+      "distance_unit": null,
+      "icon": "hip-thrust",
+      "equipment_badge": "other"
+    },
+    {
+      "id": "band-front-squat",
+      "name": "Band Front Squat",
+      "aliases": [
+        "resistance band front squat"
+      ],
+      "movement_pattern": "squat",
+      "primary_muscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondary_muscles": [
+        "adductors",
+        "abs"
+      ],
+      "equipment": [
+        "band"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "squat",
+      "equipment_badge": "band"
+    },
+    {
+      "id": "band-sumo-deadlift",
+      "name": "Band Sumo Deadlift",
+      "aliases": [
+        "resistance band sumo deadlift"
+      ],
+      "movement_pattern": "hinge",
+      "primary_muscles": [
+        "glutes",
+        "adductors"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "quads",
+        "lower_back"
+      ],
+      "equipment": [
+        "band"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "hinge",
+      "equipment_badge": "band"
+    },
+    {
+      "id": "band-high-pull",
+      "name": "Band High Pull",
+      "aliases": [
+        "resistance band high pull"
+      ],
+      "movement_pattern": "upright_row",
+      "primary_muscles": [
+        "traps",
+        "side_delts"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "upper_back"
+      ],
+      "equipment": [
+        "band"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "compound",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "raise",
+      "equipment_badge": "band"
+    },
+    {
+      "id": "band-overhead-pull-apart",
+      "name": "Band Overhead Pull-Apart",
+      "aliases": [
+        "overhead band pull apart",
+        "overhead pull apart"
+      ],
+      "movement_pattern": "vertical_pull",
+      "primary_muscles": [
+        "lats",
+        "rear_delts"
+      ],
+      "secondary_muscles": [
+        "upper_back"
+      ],
+      "equipment": [
+        "band"
+      ],
+      "loading_type": "bodyweight",
+      "mechanic": "isolation",
+      "laterality": "bilateral",
+      "tracking": "reps",
+      "distance_unit": null,
+      "icon": "vertical-pull",
+      "equipment_badge": "band"
     }
   ]
 }

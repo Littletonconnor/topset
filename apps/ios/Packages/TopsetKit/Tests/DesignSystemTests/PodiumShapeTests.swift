@@ -40,4 +40,11 @@ struct PodiumShapeTests {
             #expect(abs(sun.midY - (tall - 24 - shape.height + shape.cup(1, place: 1).midY)) < 0.01)
         }
     }
+
+    @Test(
+        "the plate stays under the podium's top, so words over it never touch it", arguments: [PodiumSize.page, .card])
+    func plateUnderWords(size: PodiumSize) {
+        let sun = Landscape.Stage.podium(size, foot: 60, under: 24).plate(in: CGSize(width: 402, height: 520))
+        #expect(sun.minY >= 520 - 24 - PodiumShape.height(size) - 0.01)
+    }
 }
