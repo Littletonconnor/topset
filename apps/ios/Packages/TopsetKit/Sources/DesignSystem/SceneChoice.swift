@@ -11,6 +11,7 @@ public struct SceneChoice: View {
     private let light: TrailLight
     private let isSelected: Bool
     private let isShort: Bool
+    private let closeUp: CloseUp?
     private let action: () -> Void
 
     nonisolated static let height: CGFloat = 118
@@ -26,7 +27,7 @@ public struct SceneChoice: View {
 
     public init(
         _ title: String, detail: String, exerciseID: String, isSelected: Bool, isShort: Bool = false,
-        light: TrailLight = .init(at: .now),
+        light: TrailLight = .init(at: .now), closeUp: CloseUp? = nil,
         action: @escaping () -> Void
     ) {
         self.exerciseID = exerciseID
@@ -35,6 +36,7 @@ public struct SceneChoice: View {
         self.light = light
         self.isSelected = isSelected
         self.isShort = isShort
+        self.closeUp = closeUp
         self.action = action
     }
 
@@ -59,7 +61,7 @@ public struct SceneChoice: View {
                     .padding(.horizontal, Space.s4)
                     .padding(.top, isShort ? Space.s3 : Space.s4)
                 }
-                .background { LiftScene(exerciseID, light: light, across: 0.76, leading: .openSky) }
+                .background { LiftScene(exerciseID, light: light, across: 0.76, leading: .openSky).from(closeUp) }
                 .pickedRing(isSelected)
             }
             .buttonStyle(.plain)
@@ -92,10 +94,12 @@ extension View {
 #Preview {
     VStack {
         SceneChoice(
-            "Strength", detail: "Lift heavier on the big compound lifts", exerciseID: "deadlift", isSelected: true
+            "Strength", detail: "Lift heavier on the big compound lifts", exerciseID: "deadlift", isSelected: true,
+            closeUp: CloseUp(across: 0.81, share: 1.12, sink: 0.1)
         ) {}
         SceneChoice(
-            "Muscle", detail: "Build muscle with more sets", exerciseID: "dumbbell-curl", isSelected: false
+            "Muscle", detail: "Build muscle with more sets", exerciseID: "barbell-bench-press", isSelected: false,
+            closeUp: CloseUp(across: 0.78, share: 1.36, sink: 0.31)
         ) {}
     }
     .padding()

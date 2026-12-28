@@ -26,5 +26,18 @@ struct BlockPainter {
             from: CGPoint(x: front.minX + 1, y: front.minY + 3), to: CGPoint(x: front.minX + 1, y: front.maxY - 2),
             width: 1.6, opacity: 0.5
         ).paint(light.rim, in: context)
+        bolts(in: context)
+    }
+
+    /// What holds the top on: a steel bolt at each end of the front.
+    private func bolts(in context: GraphicsContext) {
+        for x in [front.minX + 9, front.maxX - 9] {
+            let bolt = CGRect(center: CGPoint(x: x, y: front.minY + 10), radius: 2.6)
+            context.fill(Path(ellipseIn: bolt.offsetBy(dx: 0, dy: 1)), with: .color(light.shadow.opacity(0.5)))
+            context.fill(
+                Path(ellipseIn: bolt),
+                with: LandPainter.down([light.steel.bright, light.steel.dark], from: bolt.minY, to: bolt.maxY))
+            context.fill(Path(ellipseIn: CGRect(center: bolt.center, radius: 1)), with: .color(light.line.opacity(0.7)))
+        }
     }
 }

@@ -41,7 +41,7 @@ struct TodayCard: View {
         VStack(alignment: .leading, spacing: 0) {
             switch picture {
             case .lift(let id):
-                LiftSceneHeader(id, eyebrow: eyebrowText, title: title, light: TrailLight(at: skyTime ?? .now))
+                header(id, TrailLight(at: skyTime ?? .now))
                 if showsProgramLink { programLink.padding(.horizontal, Space.s5).padding(.top, Space.s1) }
             case .week(let week):
                 if !typeSize.isAccessibilitySize {
@@ -61,6 +61,22 @@ struct TodayCard: View {
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
     }
+
+    /// The whole workout on one floor, or the lift that starts it where there is only that to show.
+    @ViewBuilder
+    private func header(_ id: String, _ light: TrailLight) -> some View {
+        let lifts = lineup?.prescriptions.map { WorkoutFloor.Lift($0.exerciseID, sets: $0.sets) } ?? []
+        if lifts.count > 1 {
+            SceneHeader(eyebrow: eyebrowText, title: title, light: light, below: WorkoutFloor.room) {
+                WorkoutFloor(lifts, light: light)
+            }
+        } else {
+            LiftSceneHeader(id, eyebrow: eyebrowText, title: title, light: light)
+        }
+    }
+
+    /// The workout the card lists.
+    private var lineup: ProgramDay? { today.lineupDay.map { short?.day ?? opening?.day ?? $0 } }
 
     /// At the accessibility text sizes the lifts run for screens, so Start
     /// leaves the card and Home holds it above the tab bar.

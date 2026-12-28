@@ -94,14 +94,14 @@ public struct WeekStacks: View {
         GeometryReader { proxy in
             let shape = Self.shape(of: pegs, in: proxy.size)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(
+                StackPicture(
+                    painter: StackPainter(
                         shape: shape, done: pegs.map(\.lifts), easy: [], isAhead: false,
                         ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }), hasWords: true,
                         gone: Dictionary(uniqueKeysWithValues: pegs.indices.map { ($0 + 1, pegs[$0].gone) }),
-                        hasLabels: true, light: light
-                    )
-                    .paint(in: context)
+                        hasLabels: true, light: light, before: pegs.map(\.lifts),
+                        carry: move.map { StackCarry(from: $0.from + 1, to: $0.to + 1, isTrade: $0.isTrade) })
+                ) { context in
                     if let move {
                         // Clear of the words over the stacks.
                         let lift: CGFloat = pegs.contains { $0.tag != nil } ? 18 : 0

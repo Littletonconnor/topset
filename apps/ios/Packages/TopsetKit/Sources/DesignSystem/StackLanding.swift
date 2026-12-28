@@ -24,4 +24,10 @@ nonisolated struct StackLanding {
         let start = Double(order) / Double(max(new.reduce(0, +) - 1, 1)) * (1 - Self.fall)
         return LoadChange.height(falling: min(1, max(0, (progress - start) / Self.fall)))
     }
+
+    /// How many of a stack's plates are down, the one falling counted for as far as it has come.
+    func resting(on week: Int) -> Double {
+        guard done.indices.contains(week - 1) else { return 0 }
+        return (0..<max(done[week - 1], 0)).reduce(0) { $0 + 1 - height(week: week, place: $1) }
+    }
 }

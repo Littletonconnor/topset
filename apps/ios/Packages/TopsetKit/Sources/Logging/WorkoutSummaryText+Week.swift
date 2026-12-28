@@ -34,7 +34,7 @@ extension WorkoutSummaryText {
         let next = milestones.first { $0 > lifetime }
         return Moment(
             kind: .milestone, title: "\(lifetime) workouts",
-            lines: next.map { ["Next: \($0.formatted())."] } ?? [])
+            lines: next.map { ["Next: \($0.formatted())."] } ?? [], picture: .plate(lifetime))
     }
 
     /// The days lifted against the days planned, in the coach's words for where the week stands.

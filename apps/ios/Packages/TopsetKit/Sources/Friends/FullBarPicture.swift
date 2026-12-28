@@ -18,6 +18,8 @@ struct FullBarPicture: View {
             }
             .accessibilityElement(children: .combine)
             LoadedBar(plates: full.bar.plates, planned: full.bar.room, leading: 34).frame(height: 270)
+                .background { BarSky(light: TrailLight(at: .now), share: 1) }
+                .clipShape(.rect(cornerRadius: Radius.xl))
             let layout =
                 typeSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(spacing: Space.s4))

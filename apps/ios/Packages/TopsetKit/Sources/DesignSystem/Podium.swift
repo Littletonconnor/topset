@@ -39,7 +39,11 @@ public struct Podium<Face: View>: View {
                     let front = shape.front(index, place: block.place)
                     if let mark = block.mark {
                         let cup = shape.cup(index, place: block.place)
-                        TrophyCup(mark).frame(width: cup.width, height: cup.height).position(cup.center)
+                        // The winner's last.
+                        SetDown(PodiumShape.lowest - block.place, of: PodiumShape.lowest) {
+                            TrophyCup(mark).frame(width: cup.width, height: cup.height)
+                        }
+                        .position(cup.center)
                     }
                     label(of: block).frame(width: front.width, height: front.height, alignment: .top)
                         .position(front.center)

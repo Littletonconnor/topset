@@ -68,7 +68,9 @@ struct WorkoutSummaryTextWeekTests {
         let base = week(today: 0, lifted: [0], planned: [0])
         let hundred = FinishWeek(days: base.days, planned: base.planned, deload: false, lifetime: 100)
         let summary = WorkoutSummaryText.Summary(result(), week: hundred)
-        #expect(summary.moment == .init(kind: .milestone, title: "100 workouts", lines: ["Next: 250."]))
+        #expect(
+            summary.moment
+                == .init(kind: .milestone, title: "100 workouts", lines: ["Next: 250."], picture: .plate(100)))
         #expect(summary.meta.hasPrefix("Workout 100 · "))
         #expect(WorkoutSummaryText.milestone(99) == nil)
     }

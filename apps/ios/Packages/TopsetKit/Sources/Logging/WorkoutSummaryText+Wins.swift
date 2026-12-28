@@ -17,6 +17,16 @@ extension WorkoutSummaryText {
         var kind: Kind
         var title: String
         var lines: [String]
+        var picture: Picture?
+
+        /// What it is drawn as.
+        enum Picture: Equatable {
+            /// The bar a best was lifted on, or the lifter doing it for a lift with none.
+            case bar(exerciseID: String, loadLb: Double?)
+            case lift(exerciseID: String)
+            /// The count, cast on a plate.
+            case plate(Int)
+        }
     }
 
     /// One line under Went well or Work on.
@@ -76,10 +86,17 @@ extension WorkoutSummaryText {
         if !result.bests.isEmpty {
             let count = result.bests.count
             let lines = result.bests.prefix(2).map(bestLine)
-            return Moment(kind: .best, title: count == 1 ? "New best" : "\(count) new bests", lines: Array(lines))
+            let picture = result.bests.first.map {
+                Moment.Picture.bar(exerciseID: $0.exerciseID, loadLb: $0.best.set.loadLb)
+            }
+            return Moment(
+                kind: .best, title: count == 1 ? "New best" : "\(count) new bests", lines: Array(lines),
+                picture: picture)
         }
         guard let lead = result.lead else { return nil }
-        return Moment(kind: .gain, title: gainTitle(lead), lines: [lead.text])
+        let lift = result.nextTimes.first { $0.versusLastTime == lead }?.exerciseID
+        return Moment(
+            kind: .gain, title: gainTitle(lead), lines: [lead.text], picture: lift.map { .lift(exerciseID: $0) })
     }
 
     /// "Barbell Bench Press, est. max up 7 lb." or "…, est. max 247 lb." on a first best.

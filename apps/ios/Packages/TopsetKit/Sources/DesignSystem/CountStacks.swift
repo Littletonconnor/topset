@@ -35,10 +35,7 @@ public struct CountStacks: View {
                 size: proxy.size, weeks: max(plates.count, 1), planned: max(plates.max() ?? 1, 1), share: 0.56,
                 foot: 38)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(shape: shape, done: plates, easy: [], isAhead: false, light: light)
-                        .paint(in: context)
-                }
+                StackPicture(painter: StackPainter(shape: shape, done: plates, easy: [], isAhead: false, light: light))
                 HStack {
                     Text(verbatim: first)
                     Spacer(minLength: Space.s2)

@@ -37,13 +37,11 @@ public struct SetStacks: View {
             let shape = StackShape(
                 size: proxy.size, weeks: max(workouts.count, 1), planned: max(workouts.map(\.sets).max() ?? 1, 4))
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(
+                StackPicture(
+                    painter: StackPainter(
                         shape: shape, done: workouts.map(\.sets), easy: [], isAhead: false, ahead: ahead,
                         hasLabels: true, light: light
-                    )
-                    .paint(in: context)
-                }
+                    ))
                 ForEach(Array(workouts.enumerated()), id: \.offset) { index, workout in
                     Text(verbatim: count(workout)).font(.topsetHeadline).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)

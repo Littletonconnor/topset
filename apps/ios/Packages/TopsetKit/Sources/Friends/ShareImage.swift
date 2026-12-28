@@ -1,4 +1,5 @@
 import CoreTransferable
+import DesignSystem
 import Store
 import SwiftUI
 import UniformTypeIdentifiers
@@ -23,7 +24,8 @@ struct ShareImage: Transferable, Sendable {
     @MainActor
     func png() throws -> Data {
         let renderer = ImageRenderer(
-            content: ShareCard(moment: moment, name: name, size: size, background: background, weights: weights))
+            content: ShareCard(moment: moment, name: name, size: size, background: background, weights: weights)
+                .environment(\.isSettled, true))
         renderer.scale = 3
         guard let data = renderer.uiImage?.pngData() else {
             Diagnostics.report(Failure.notDrawn, area: "share.card-render")

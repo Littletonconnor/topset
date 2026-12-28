@@ -42,8 +42,10 @@ public struct WeekPins: View {
         GeometryReader { proxy in
             let shape = shape(proxy.size)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    PinPainter(shape: shape, pins: pins, light: light).paint(in: context)
+                Arriving { progress in
+                    Canvas { context, _ in
+                        PinPainter(shape: shape, pins: pins, light: light, landing: progress).paint(in: context)
+                    }
                 }
                 .accessibilityHidden(true)
                 ForEach(Array(pins.enumerated()), id: \.element.id) { index, pin in

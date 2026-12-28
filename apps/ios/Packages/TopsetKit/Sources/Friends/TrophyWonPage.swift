@@ -39,7 +39,6 @@ struct TrophyWonPage: View {
     let light: TrailLight
     let onDone: () -> Void
 
-    @State private var hasFallen = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -53,7 +52,7 @@ struct TrophyWonPage: View {
                 .onSky(light)
                 .multilineTextAlignment(.center)
                 .accessibilityElement(children: .combine)
-                TrophyCup(won.mark).frame(height: typeSize.isAccessibilitySize ? 160 : 275)
+                SetDown { TrophyCup(won.mark).frame(height: typeSize.isAccessibilitySize ? 160 : 275) }
                     .anchorPreference(key: CupBounds.self, value: .bounds) { $0 }
             }
             .padding(.horizontal, Space.s5)
@@ -66,11 +65,10 @@ struct TrophyWonPage: View {
             GeometryReader { proxy in
                 Landscape(light: light, stage: stage(cup.map { proxy[$0] }))
             }
-            .overlay { FallingPlates(hasFallen: hasFallen) }
+            .overlay { FallingPlates() }
             .clearStatusBar(on: light)
             .ignoresSafeArea()
         }
-        .onAppear { hasFallen = true }
     }
 
     /// The plate straight behind the cup, however long the words over it are.

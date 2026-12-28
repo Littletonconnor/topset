@@ -20,6 +20,14 @@ enum RecapText {
         }
     }
 
+    /// What is cast on its plate: "2026", "NOV".
+    static func cast(_ period: RecapPeriod) -> String {
+        switch period {
+        case .month(let start): start.formatted(.dateTime.month(.abbreviated)).uppercased()
+        case .year: name(period)
+        }
+    }
+
     /// The stacks for a recap's weeks or months: "Nov 2" for a week, "N" for a month.
     static func stacks(_ recap: TrainingRecap) -> [RecapStacks.Stack] {
         recap.parts.map { part in

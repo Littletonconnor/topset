@@ -51,18 +51,22 @@ public struct BestStacks<Face: View>: View {
     public var body: some View {
         GeometryReader { proxy in
             let shape = BestStacksShape(size: proxy.size, stacks: stacks.count, most: stacks.map(\.count).max() ?? 0)
-            ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    for (index, stack) in stacks.enumerated() {
-                        paint(shape.plates(stack.count), at: index, shape, in: context)
+            let landed = stacks.map { shape.plates($0.count) }
+            Arriving { progress in
+                let landing = StackLanding(before: [], done: landed, progress: progress)
+                ZStack(alignment: .topLeading) {
+                    Canvas { context, _ in
+                        for index in stacks.indices { paint(index, shape, landing, in: context) }
                     }
-                }
-                ForEach(Array(stacks.enumerated()), id: \.element.id) { index, stack in
-                    face(stack.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
-                        .position(x: shape.across(index), y: shape.faceHeight(over: shape.plates(stack.count)))
-                    foot(of: stack, isTight: shape.isTight)
-                        .frame(width: shape.column)
-                        .position(x: shape.across(index), y: shape.ground + BestStacksShape.foot / 2)
+                    ForEach(Array(stacks.enumerated()), id: \.element.id) { index, stack in
+                        // Each face rides up on the plates as they land.
+                        let resting = landing.resting(on: index + 1)
+                        face(stack.id, shape.face).overlay { Circle().stroke(.white, lineWidth: 2) }
+                            .position(x: shape.across(index), y: shape.faceHeight(over: resting))
+                        foot(of: stack, isTight: shape.isTight)
+                            .frame(width: shape.column)
+                            .position(x: shape.across(index), y: shape.ground + BestStacksShape.foot / 2)
+                    }
                 }
             }
         }
@@ -85,8 +89,9 @@ public struct BestStacks<Face: View>: View {
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
 
-    private func paint(_ count: Int, at index: Int, _ shape: BestStacksShape, in context: GraphicsContext) {
-        let top = shape.top(over: count) - 6
+    private func paint(_ index: Int, _ shape: BestStacksShape, _ landing: StackLanding, in context: GraphicsContext) {
+        let count = landing.done[index]
+        let top = shape.top(over: Double(count)) - 6
         let pin = CGRect(x: shape.across(index) - 2, y: top, width: 4, height: shape.ground - top)
         context.fill(
             Path(roundedRect: pin, cornerRadius: 2),
@@ -100,7 +105,9 @@ public struct BestStacks<Face: View>: View {
             context.stroke(place, with: .color(light.rim), lineWidth: 1.4)
         }
         for place in 0..<max(count, 0) {
-            let plate = shape.plate(index, place: place)
+            let over = landing.height(week: index + 1, place: place)
+            guard over < 1 else { continue }
+            let plate = shape.plate(index, place: place).offsetBy(dx: 0, dy: -over * (shape.ground - top))
             StackPainter.fill(
                 Path(roundedRect: plate, cornerRadius: min(4.5, plate.height * 0.36)), in: plate,
                 StackPainter.addedPlate, in: context)
@@ -156,9 +163,9 @@ struct BestStacksShape: Equatable {
     }
 
     /// Someone with none has room for their first.
-    func top(over count: Int) -> CGFloat { ground - 2 - thickness * CGFloat(max(count, 1)) }
+    func top(over count: Double) -> CGFloat { ground - 2 - thickness * CGFloat(max(count, 1)) }
 
-    func faceHeight(over count: Int) -> CGFloat { top(over: count) - 6 - face / 2 }
+    func faceHeight(over count: Double) -> CGFloat { top(over: count) - 6 - face / 2 }
 
     func plate(_ index: Int, place: Int) -> CGRect {
         let width = min(54, column * 0.8)

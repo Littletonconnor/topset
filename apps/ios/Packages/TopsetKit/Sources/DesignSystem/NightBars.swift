@@ -21,8 +21,10 @@ public struct NightBars: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            Canvas { context, size in
-                paint(NightBarsShape(size: size, nights: nights, usual: usual), in: context)
+            Arriving { progress in
+                Canvas { context, size in
+                    paint(NightBarsShape(size: size, nights: nights, usual: usual, grown: progress), in: context)
+                }
             }
             HStack {
                 Text(verbatim: dates.first)
@@ -82,6 +84,8 @@ struct NightBarsShape {
     var foot = NightBarsShape.ground
     /// Sky kept clear over the tallest bar.
     var sky: CGFloat = 48
+    /// How far the nights have come up, from 0 to 1.
+    var grown = 1.0
 
     /// The strip the dates stand on.
     static let ground: CGFloat = 28
@@ -98,7 +102,9 @@ struct NightBarsShape {
         return (floor - sky) / CGFloat(most)
     }
 
-    func bar(_ night: Int) -> CGRect? { nights[night].map { column(night, minutes: $0) } }
+    func bar(_ night: Int) -> CGRect? {
+        nights[night].map { column(night, minutes: $0 * Turns.share(night, of: nights.count, at: grown)) }
+    }
 
     /// The height of the usual, right across the nights; nil when there is none, or nothing to set against it.
     var usualLine: CGFloat? {
@@ -129,6 +135,13 @@ extension NightBarsShape {
                 Path(roundedRect: bar, cornerRadius: corner),
                 with: LandPainter.down(
                     (night == nights.count - 1 ? last : nil) ?? inks, from: bar.minY, to: bar.maxY))
+            // Moonlight along the top.
+            context.fill(
+                Path(
+                    roundedRect: CGRect(
+                        x: bar.minX + corner * 0.6, y: bar.minY + 1, width: bar.width - corner * 1.2, height: 1.4),
+                    cornerRadius: 0.7),
+                with: .color(.white.opacity(0.6)))
         }
         if let usualLine {
             let line = CGRect(x: leading, y: usualLine - 0.75, width: size.width - leading - trailing, height: 1.5)
