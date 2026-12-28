@@ -48,6 +48,14 @@ struct RecordBoard: Identifiable, Equatable {
         return rows.last { !$0.person.me && $0.place < mine.place } ?? rows.first { !$0.person.me }
     }
 
+    /// The lifter's records, or with none those of whoever holds the most.
+    static func mostHeld(_ boards: [RecordBoard]) -> [RecordBoard] {
+        let mine = boards.filter(\.isMine)
+        if !mine.isEmpty { return mine }
+        let held = Dictionary(grouping: boards) { $0.holder.person.id }
+        return boards.compactMap { held[$0.holder.person.id] }.max { $0.count < $1.count } ?? []
+    }
+
     /// The exercise drawn for it.
     var picture: String {
         switch kind {

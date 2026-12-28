@@ -4,12 +4,52 @@ import Foundation
 
 /// Every line the leaderboard says, kept apart from its views so each wording is tested.
 enum LeaderText {
-    // MARK: What each view counts, and since when
+    // MARK: What each view ranks
 
-    static let trophiesMeasure = String(localized: "Challenges won, all time")
-    static let recordsMeasure = String(localized: "The best of each, last 3 months")
-    static let weeksMeasure = String(localized: "Weeks you finished your plan, of the last 13")
-    static let bestsMeasure = String(localized: "Times a lift’s est. max went up, last 3 months")
+    static let trophiesTitle = String(localized: "Most challenges won")
+    static let recordsTitle = String(localized: "Best lifts and runs")
+    static let weeksTitle = String(localized: "Most weeks on plan")
+    static let bestsTitle = String(localized: "Most new bests")
+
+    // MARK: Since when, and how the lifter stands
+
+    /// "All time · 2 more to catch Maya"; before anyone has won, only how to go first.
+    static func trophiesLine(_ gap: LeaderGap?) -> String {
+        line(String(localized: "All time"), gap, first: String(localized: "Win one to take the lead"))
+    }
+
+    /// "Last 3 months · You hold the squat record".
+    static func recordsLine(_ boards: [RecordBoard]) -> String {
+        let standing = RecordText.headline(boards)
+        return boards.isEmpty ? standing : since(String(localized: "Last 3 months"), standing)
+    }
+
+    /// "Last 13 weeks · 1 more to catch Maya".
+    static func weeksLine(_ gap: LeaderGap?) -> String {
+        gap == nil
+            ? String(localized: "Days are private")
+            : line(String(localized: "Last 13 weeks"), gap, first: String(localized: "Finish this week to go first"))
+    }
+
+    /// "Last 3 months · 2 more to catch Alex".
+    static func bestsLine(_ gap: LeaderGap?) -> String {
+        gap == nil
+            ? String(localized: "Strength is private")
+            : line(String(localized: "Last 3 months"), gap, first: String(localized: "Set the first new best"))
+    }
+
+    private static func line(_ period: String, _ gap: LeaderGap?, first: String) -> String {
+        switch gap {
+        case nil: period
+        case .open: first
+        case .ahead(let count, let next): since(period, String(localized: "\(count) ahead of \(next.name)"))
+        case .level(let other): since(period, level(other))
+        case .behind(let count, let above): since(period, String(localized: "\(count) more to catch \(above.name)"))
+        case .others(let lead): since(period, String(localized: "\(lead.person.name) leads with \(lead.count)"))
+        }
+    }
+
+    private static func since(_ period: String, _ standing: String) -> String { "\(period) · \(standing)" }
 
     // MARK: Trophies
 
@@ -54,34 +94,9 @@ enum LeaderText {
 
     // MARK: Weeks and new bests
 
-    static func weeks(_ gap: LeaderGap) -> String {
-        switch gap {
-        case .open: String(localized: "Finish this week to go first")
-        case .ahead(let count, let next): String(localized: "\(moreWeeks(count)) than \(next.name)")
-        case .level(let other): level(other)
-        case .behind(let count, let above): String(localized: "\(moreWeeks(count)) to catch \(above.name)")
-        case .others(let lead): String(localized: "\(lead.person.name) leads with \(weeks(lead.count))")
-        }
-    }
-
-    /// "1 more week", which reads as weeks done, never as time gone by.
-    private static func moreWeeks(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 more week") : String(localized: "\(count) more weeks")
-    }
-
     /// "1 week", "12 weeks".
     static func weeks(_ count: Int) -> String {
         count == 1 ? String(localized: "1 week") : String(localized: "\(count) weeks")
-    }
-
-    static func bests(_ gap: LeaderGap) -> String {
-        switch gap {
-        case .open: String(localized: "Set the first new best")
-        case .ahead(let count, let next): String(localized: "\(bests(count)) ahead of \(next.name)")
-        case .level(let other): level(other)
-        case .behind(let count, let above): String(localized: "\(bests(count)) to catch \(above.name)")
-        case .others(let lead): String(localized: "\(lead.person.name) leads with \(bests(lead.count))")
-        }
     }
 
     /// "1 new best", "12 new bests".

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The first trophy, before anyone has won one: a single cup in front of the plate, and everyone who could take it
-/// along the block it stands on. It stands on the bottom of its frame over a `Landscape` with its `stage`, and says
+/// along the block it stands on, unless a list beside it has them. It stands on the bottom of its frame over a `Landscape` with its `stage`, and says
 /// nothing to VoiceOver: the words beside it do.
 public struct FirstTrophy<Face: View>: View {
     private let people: [String]
@@ -10,7 +10,7 @@ public struct FirstTrophy<Face: View>: View {
     private let face: (String, CGFloat) -> Face
 
     /// - Parameters:
-    ///   - people: everyone's ids, the lifter's first.
+    ///   - people: everyone's ids, the lifter's first; empty leaves the block bare.
     ///   - face: a person's round picture at the size it's given.
     public init(
         _ people: [String], size: PodiumSize, light: TrailLight, @ViewBuilder face: @escaping (String, CGFloat) -> Face
@@ -35,16 +35,20 @@ public struct FirstTrophy<Face: View>: View {
                 }
             }
         }
-        .frame(height: FirstTrophyShape(width: 0, people: 0, size: size).height)
+        .frame(height: FirstTrophyShape(width: 0, people: people.count, size: size).height)
         .accessibilityHidden(true)
     }
 }
 
 extension Landscape.Stage {
     /// The plate straight behind the first trophy.
-    /// - Parameter under: the room between the block and the picture's bottom.
-    public static func firstTrophy(_ size: PodiumSize, foot: CGFloat, under: CGFloat) -> Self {
-        let shape = FirstTrophyShape(width: 0, people: 0, size: size)
+    /// - Parameters:
+    ///   - under: the room between the block and the picture's bottom.
+    ///   - hasFaces: whether people stand along the block.
+    public static func firstTrophy(
+        _ size: PodiumSize, foot: CGFloat, under: CGFloat, hasFaces: Bool = true
+    ) -> Self {
+        let shape = FirstTrophyShape(width: 0, people: hasFaces ? 1 : 0, size: size)
         return .init(foot: foot, up: under + shape.height - shape.cup.midY, radius: shape.cup.height * 0.6)
     }
 }
@@ -59,7 +63,8 @@ struct FirstTrophyShape: Equatable {
     var faces: Int { min(people, 10) }
 
     private var cupWidth: CGFloat { size == .page ? 132 : 84 }
-    private var tall: CGFloat { size == .page ? 76 : 56 }
+    /// A bare block is lower: it has no faces to hold.
+    private var tall: CGFloat { people < 1 ? 40 : size == .page ? 76 : 56 }
     private static let margin: CGFloat = 16
 
     var height: CGFloat { cupWidth * TrophyCup.tall + 3 + tall }

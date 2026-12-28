@@ -3,13 +3,16 @@ import CoreGraphics
 /// Someone's bar on the rack: a plate for each week that counts.
 public struct WeekRackBar: Identifiable, Equatable, Sendable {
     public let id: String
+    /// Under their face.
+    let name: String
     let color: PlateColor
     /// Oldest week first, this week last.
     let weeks: [Bool]
     let count: Int
 
-    public init(id: String, color: PlateColor, weeks: [Bool]) {
+    public init(id: String, name: String, color: PlateColor, weeks: [Bool]) {
         self.id = id
+        self.name = name
         self.color = color
         self.weeks = weeks
         count = weeks.count { $0 }
@@ -33,9 +36,11 @@ struct WeekRackShape: Equatable {
     static let head = WeekRackBar.head
 
     /// The room a bar has, less when there are many.
-    var row: CGFloat { bars <= 5 ? 84 : bars <= 7 ? 62 : 47 }
+    var row: CGFloat { bars <= 5 ? 84 : bars <= 7 ? 66 : 56 }
     var plate: CGFloat { bars <= 5 ? 46 : bars <= 7 ? 38 : 30 }
-    var face: CGFloat { bars <= 7 ? 44 : 34 }
+    var face: CGFloat { bars <= 5 ? 44 : bars <= 7 ? 38 : 30 }
+    /// A name under a face; the two together are centred on their bar.
+    var name: CGFloat { bars <= 5 ? 18 : 15 }
     /// Down to the ground the posts stand on.
     var height: CGFloat { Self.head + row * CGFloat(bars) }
 

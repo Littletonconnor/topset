@@ -23,9 +23,15 @@ struct WeekRackShapeTests {
         #expect(shape.plate(bar: bars - 1, week: 0).maxY < shape.height)
     }
 
+    @Test("a face and the name under it fit in their row", arguments: [2, 5, 6, 7, 8, 20])
+    func names(bars: Int) {
+        let shape = WeekRackShape(width: 402, bars: bars, weeks: 13)
+        #expect(shape.face + 2 + shape.name < shape.row)
+    }
+
     @Test("a bar counts the weeks that have a plate")
     func count() {
-        #expect(WeekRackBar(id: "a", color: .red, weeks: [true, false, true]).count == 2)
+        #expect(WeekRackBar(id: "a", name: "Jo", color: .red, weeks: [true, false, true]).count == 2)
     }
 
     @Test("the plate is behind the middle of the rack, never taller than it", arguments: [2, 5, 12])
