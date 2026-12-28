@@ -61,7 +61,7 @@ describe("how an AI app finds where to sign in", () => {
   it("has a tile for each recognised AI app, shown only when the app is verified", async () => {
     const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
     const tiles = /const M=(\{.*?\});/.exec(page)?.[1] ?? "{}";
-    expect(Object.keys(JSON.parse(tiles) as object)).toEqual(["Claude", "ChatGPT", "Gemini", "Grok Build"]);
+    expect(Object.keys(JSON.parse(tiles) as object)).toEqual(["Claude", "ChatGPT", "Gemini", "Grok", "Grok Build"]);
     expect(page).toContain("d.client_verified&&Object.hasOwn(M,d.client_name)");
   });
 });

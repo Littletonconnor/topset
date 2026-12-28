@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CatalogExerciseID, CustomExerciseID, ExerciseID } from "../ids.ts";
 import { RPE_VALUES, Rpe } from "../primitives.ts";
 import { ProgramSpec } from "../program.ts";
+import { leanInput, leanOutput } from "./leanSchema.ts";
 import { annotationsOf } from "./toolContract.ts";
 import { TOOLS } from "./tools.ts";
 
@@ -57,8 +58,8 @@ export function toolDefinitions() {
     scope: tool.scope,
     audience: tool.audience,
     annotations: annotationsOf(tool),
-    inputSchema: z.toJSONSchema(tool.input, { io: "input", override }),
-    outputSchema: z.toJSONSchema(tool.output, { io: "output", override }),
+    inputSchema: leanInput(z.toJSONSchema(tool.input, { io: "input", override })),
+    outputSchema: leanOutput(z.toJSONSchema(tool.output, { io: "output", override })),
   }));
 }
 

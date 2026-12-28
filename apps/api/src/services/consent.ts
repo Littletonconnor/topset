@@ -10,6 +10,8 @@ import type { ConsentDecision, ConsentDetails, ConsentRedirect } from "@topset/s
 import { z } from "zod";
 import { athletes } from "../db/athletes.ts";
 import { aiConnections } from "../db/connections.ts";
+import { clientOf } from "./aiApps.ts";
+import type { ClientIdentity } from "./aiApps.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
@@ -43,54 +45,6 @@ export function isSafeRedirect(value: string): boolean {
 }
 
 const Decided = z.object({ redirect_url: z.url().refine(isSafeRedirect) });
-
-type Client = "claude" | "chatgpt" | "gemini" | "cursor" | "other";
-
-/**
- * Known AI apps, recognised by where they ask Supabase to send the lifter
- * back. Anyone can register a client with any name, so the name alone never
- * earns a brand: a client called "Claude" whose redirect is elsewhere shows
- * its own name, marked as unconfirmed.
- */
-const KNOWN: readonly { readonly origins: readonly string[]; readonly client: Client; readonly name: string }[] = [
-  { origins: ["https://claude.ai", "https://claude.com"], client: "claude", name: "Claude" },
-  { origins: ["https://chatgpt.com", "https://chat.openai.com"], client: "chatgpt", name: "ChatGPT" },
-  { origins: ["https://gemini.google.com"], client: "gemini", name: "Gemini" },
-  // Cursor is now Grok Build: its web agents return to cursor.com, older desktop builds to a cursor:// link.
-  {
-    origins: ["https://www.cursor.com", "https://cursor.com", "cursor://anysphere.cursor-retrieval"],
-    client: "cursor",
-    name: "Grok Build",
-  },
-];
-
-function originOf(uri: string): string | null {
-  try {
-    const url = new URL(uri);
-    // Custom schemes have no web origin; compare scheme and host instead.
-    return url.origin === "null" ? `${url.protocol}//${url.host}` : url.origin;
-  } catch {
-    return null;
-  }
-}
-
-export interface ClientIdentity {
-  readonly client: Client;
-  /** "Claude" for a recognised app; otherwise the name the app gave itself, trimmed to fit. */
-  readonly name: string;
-  /** Whether the redirect proved which app this is. */
-  readonly verified: boolean;
-}
-
-export function clientOf(registeredName: string, redirectUri: string): ClientIdentity {
-  const origin = originOf(redirectUri);
-  const known = KNOWN.find((entry) => origin !== null && entry.origins.includes(origin));
-  if (known !== undefined) {
-    return { client: known.client, name: known.name, verified: true };
-  }
-  const own = registeredName.trim().slice(0, 40);
-  return { client: "other", name: own === "" ? "An AI app" : own, verified: false };
-}
 
 const gone = (): Failure =>
   failure("not_found", {
