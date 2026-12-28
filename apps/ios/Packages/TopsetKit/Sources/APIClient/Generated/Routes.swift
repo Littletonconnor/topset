@@ -86,6 +86,8 @@ enum Route: Sendable {
     case postInsightEvent(id: String)
     /// Lifts a dismissal early, from Settings › Home › Your AI. Idempotent.
     case deleteSuppression(id: String)
+    /// Sessions saved or deleted since a marker, whatever their date.
+    case listSessionChanges
     /// What the app keeps for the lifter, changed since a time or all of it.
     case getKept
     /// Stores the values that changed on the phone. Idempotent; the last one sent wins.
@@ -212,6 +214,7 @@ enum Route: Sendable {
         case .listInsights: "GET"
         case .postInsightEvent: "POST"
         case .deleteSuppression: "DELETE"
+        case .listSessionChanges: "GET"
         case .getKept: "GET"
         case .putKept: "PUT"
         case .getKeptFile: "GET"
@@ -300,6 +303,7 @@ enum Route: Sendable {
         case .listInsights: "v1/insights"
         case .postInsightEvent(let id): "v1/insights/\(id)/events"
         case .deleteSuppression(let id): "v1/suppressions/\(id)"
+        case .listSessionChanges: "v1/sessions/changes"
         case .getKept: "v1/kept"
         case .putKept: "v1/kept"
         case .getKeptFile: "v1/kept/file"
@@ -388,6 +392,7 @@ enum Route: Sendable {
         case .listInsights: [200]
         case .postInsightEvent: [204]
         case .deleteSuppression: [204]
+        case .listSessionChanges: [200]
         case .getKept: [200]
         case .putKept: [204]
         case .getKeptFile: [200]

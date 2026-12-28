@@ -35,6 +35,7 @@ struct TypesTests {
         "ProtectedResourceMetadata": Components.Schemas.ProtectedResourceMetadata.self,
         "ProposalAcceptance": Components.Schemas.ProposalAcceptance.self,
         "Session": Components.Schemas.Session.self,
+        "SessionChanges": Components.Schemas.SessionChanges.self,
         "SessionOverride": Components.Schemas.SessionOverride.self,
         "SettingsSpec": Components.Schemas.SettingsSpec.self,
     ]

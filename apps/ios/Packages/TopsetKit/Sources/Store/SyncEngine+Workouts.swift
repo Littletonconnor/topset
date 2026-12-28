@@ -112,7 +112,7 @@ extension SyncEngine {
         return (record.startedAt ?? .distantPast) < recent ? .any : .none
     }
 
-    private func agreed(on id: String) -> SyncedWorkout? {
+    func agreed(on id: String) -> SyncedWorkout? {
         var descriptor = FetchDescriptor<SyncedWorkout>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1
         return Diagnostics.attempt { try modelContext.fetch(descriptor) }?.first

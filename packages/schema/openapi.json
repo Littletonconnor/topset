@@ -2645,6 +2645,60 @@
         ]
       }
     },
+    "/v1/sessions/changes": {
+      "get": {
+        "operationId": "listSessionChanges",
+        "summary": "Sessions saved or deleted since a marker, whatever their date.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[\\w-]{1,300}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The changes, oldest first, and the marker for the next read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionChanges"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not a marker this server gave out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/kept": {
       "get": {
         "operationId": "getKept",
@@ -11676,11 +11730,47 @@
               "null"
             ],
             "format": "date"
+          },
+          "marker": {
+            "type": "string",
+            "pattern": "^[\\w-]{1,300}$"
           }
         },
         "required": [
           "sessions",
-          "earlier"
+          "earlier",
+          "marker"
+        ],
+        "additionalProperties": false
+      },
+      "SessionChanges": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Session"
+            }
+          },
+          "deleted": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SessionID"
+            }
+          },
+          "marker": {
+            "type": "string",
+            "pattern": "^[\\w-]{1,300}$"
+          },
+          "more": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sessions",
+          "deleted",
+          "marker",
+          "more"
         ],
         "additionalProperties": false
       },

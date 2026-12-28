@@ -1,6 +1,7 @@
 // The route sweep's cases for what the app keeps for a lifter, and the body
 // metrics a new phone reads back. Part of ROUTE_CASES in sweepRoutes.ts.
 import { Kept, KeptFile, MetricList } from "@topset/schema/kept.ts";
+import { SessionChanges } from "@topset/schema/sessionChanges.ts";
 import type { SweepContext } from "./sweepCases.ts";
 import type { RouteCase } from "./sweepRoutes.ts";
 
@@ -17,6 +18,13 @@ const put = (ctx: SweepContext, path: string, body: unknown): Request =>
   });
 
 export const KEPT_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
+  "GET /v1/sessions/changes": {
+    budget: "mcp_read",
+    status: 200,
+    output: SessionChanges,
+    signedIn: true,
+    make: (ctx) => new Request(`${ctx.url}/v1/sessions/changes`, { headers: ctx.headers }),
+  },
   "GET /v1/kept": {
     budget: "mcp_read",
     status: 200,

@@ -15,6 +15,8 @@ import { HOME_ROUTES } from "./homeRoutes.ts";
 import { KEPT_ROUTES } from "./keptRoutes.ts";
 import { LATEST_ROUTES } from "./latestRoutes.ts";
 import { PROFILE_ROUTES } from "./profileRoutes.ts";
+import { SESSION_CHANGE_ROUTES } from "./sessionChangeRoutes.ts";
+import { SyncMarker } from "./sessionChanges.ts";
 import { signedOut } from "./route.ts";
 import type { Route, RouteResponse } from "./route.ts";
 import { SYNC_ROUTES } from "./syncRoutes.ts";
@@ -26,7 +28,12 @@ export const HttpError = z.object({ error: z.string(), message: z.string().optio
  * the window, or null when there is none, so a phone restoring an account
  * pages back through history without asking for empty windows.
  */
-export const SessionList = z.object({ sessions: z.array(Session), earlier: LocalDate.nullable() });
+export const SessionList = z.object({
+  sessions: z.array(Session),
+  earlier: LocalDate.nullable(),
+  /** Where listSessionChanges goes on from, so a phone reading everything back hears what changes meanwhile. */
+  marker: SyncMarker,
+});
 /**
  * What the phone last knew the server to hold, so two phones on one workout
  * never save over each other: the stored `rev` it last saw, "none" when it
@@ -174,6 +181,7 @@ export const ROUTES: readonly Route[] = [
   ...FRIEND_PROGRAM_ROUTES,
   ...PROFILE_ROUTES,
   ...HOME_ROUTES,
+  ...SESSION_CHANGE_ROUTES,
   ...KEPT_ROUTES,
   ...CHALLENGE_ROUTES,
   ...RAN_WITH_ROUTES,

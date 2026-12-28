@@ -31,6 +31,8 @@ extension SyncEngine {
     public func restorePage(through day: String, using api: TopsetAPI, now: Date = .now) async throws -> RestoredPage {
         let from = LocalDate.adding(days: -(Self.restoreWindowDays - 1), to: day)
         let page = try await api.sessions(from: from, to: day)
+        // The first page says where changes go on from, so nothing logged while older pages come in is missed.
+        if let marker = page.marker, changesMark() == nil { keep(ChangesMark(marker: marker)) }
         let written = write(page.sessions, resuming: true, now: now)
         Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
         return RestoredPage(restored: written.restored, touched: written.touched, earlier: page.earlier)
@@ -77,30 +79,6 @@ extension SyncEngine {
         return (count, touched)
     }
 
-    /// How often the last few weeks of workouts are read, and how far back.
-    static let recentInterval: TimeInterval = 15 * 60
-    static let recentDays = 14
-
-    /// Brings finished workouts logged elsewhere onto the phone: on another
-    /// phone signed in to the same account, or logged by the lifter's AI. One
-    /// this phone already holds takes in what changed elsewhere, and keeps
-    /// what changed here.
-    func pullRecent(using api: TopsetAPI, now: Date) async throws {
-        if let pulledRecentAt, now.timeIntervalSince(pulledRecentAt) < Self.recentInterval { return }
-        // A day ahead, so a workout logged today in a time zone ahead of this phone's comes too.
-        let through = LocalDate.adding(days: 1, to: LocalDate.string(for: now))
-        let from = LocalDate.adding(days: -Self.recentDays, to: through)
-        let page = try await api.sessions(from: from, to: through)
-        Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
-        let written = write(page.sessions, resuming: false, now: now)
-        pulledLifts.formUnion(written.touched)
-        await takeInHeld(page.sessions, now: now)
-        pulledRecentAt = now
-        if written.restored > 0 {
-            Diagnostics.note("workouts arrived", area: "sync", ["count": .int(written.restored)])
-        }
-    }
-
     /// The lifts in workouts that arrived since the last call, for their figures.
     public func takePulledLifts() -> Set<String> {
         defer { pulledLifts = [] }
@@ -117,7 +95,7 @@ extension SyncEngine {
     /// recently they were read: a new sign-in needs them now.
     public func forgetLibraryPull() {
         pulledLibraryAt = nil
-        pulledRecentAt = nil
+        pulledChangesAt = nil
         pulledFriendDetailsAt = nil
         heldParts = nil
     }

@@ -8,17 +8,20 @@ public struct SessionPage: Codable, Sendable {
     public var sessions: [SessionRecord]
     /// "2026-11-28": the newest workout before the window; nil when there is none.
     public var earlier: String?
+    /// Where reading what changed goes on from; nil from a server that doesn't say.
+    public var marker: String?
     /// Workouts in the answer that didn't decode.
     public var unreadable: Int
 
-    public init(sessions: [SessionRecord], earlier: String?, unreadable: Int = 0) {
+    public init(sessions: [SessionRecord], earlier: String?, marker: String? = nil, unreadable: Int = 0) {
         self.sessions = sessions
         self.earlier = earlier
+        self.marker = marker
         self.unreadable = unreadable
     }
 
     enum CodingKeys: String, CodingKey {
-        case sessions, earlier
+        case sessions, earlier, marker
     }
 
     /// Decodes to nothing; reading one moves past an element that failed.
@@ -39,12 +42,14 @@ public struct SessionPage: Codable, Sendable {
             }
         }
         let earlier = try container.decodeIfPresent(String.self, forKey: .earlier)
-        self.init(sessions: sessions, earlier: earlier, unreadable: unreadable)
+        let marker = try container.decodeIfPresent(String.self, forKey: .marker)
+        self.init(sessions: sessions, earlier: earlier, marker: marker, unreadable: unreadable)
     }
 
     public func encode(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(sessions, forKey: .sessions)
         try container.encode(earlier, forKey: .earlier)
+        try container.encodeIfPresent(marker, forKey: .marker)
     }
 }

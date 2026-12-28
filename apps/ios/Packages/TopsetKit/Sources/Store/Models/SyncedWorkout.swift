@@ -4,7 +4,8 @@ import SwiftData
 
 /// A workout as this phone and the server last agreed on it. What changed on
 /// this phone since, and what changed on another, is told by comparing each
-/// with this copy (`SessionMerge`). Only the sync engine reads or writes it.
+/// with this copy (`SessionMerge`). One row is no workout: how far changes were
+/// read (`SyncEngine.ChangesMark`). Only the sync engine reads or writes them.
 @Model
 final class SyncedWorkout {
     /// The workout's id.
