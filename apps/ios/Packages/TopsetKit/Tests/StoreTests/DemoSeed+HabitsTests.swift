@@ -12,9 +12,11 @@ struct DemoSeedHabitsTests {
     private func review(_ seed: String) throws -> WeeklyCheckIn {
         let container = try TopsetStore.makeContainer(inMemory: true)
         let context = container.mainContext
-        DemoSeed.apply(seed, to: context)
+        // Midday: from Sunday evening the week just ending is the one due, and the demo's story is in the one before.
+        let now = Calendar.iso.startOfDay(for: .now).addingTimeInterval(12 * 3600)
+        DemoSeed.apply(seed, to: context, now: now)
         let defaults = try #require(UserDefaults(suiteName: "\(seed)-\(UUID().uuidString)"))
-        return try #require(CheckInBuilder(context: context, defaults: defaults).due())
+        return try #require(CheckInBuilder(context: context, defaults: defaults).due(at: now))
     }
 
     @Test("short-sleep says to sleep more, with the nights and an earlier bedtime")
