@@ -3,6 +3,7 @@
 // or is a deload too only warns, since shortening a program can leave one.
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { Finding } from "./programNormalize.ts";
+import { weekSetErrors } from "./programSets.ts";
 
 /** Errors in one lift's weeks. Each week's own sets, reps and RPE go through the prescription rules. */
 export function weekErrors(item: Prescription, path: string): Finding[] {
@@ -24,6 +25,7 @@ export function weekErrors(item: Prescription, path: string): Finding[] {
         message: "A week's pct needs a pct_e1rm target on the prescription.",
       });
     }
+    found.push(...weekSetErrors(dose, `${path}.by_week[${at}]`));
     return found;
   });
 }

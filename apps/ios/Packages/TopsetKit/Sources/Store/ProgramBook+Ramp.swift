@@ -32,6 +32,7 @@ extension ProgramBook {
             slot.sets = found.sets
             slot.rpe = found.rpe.map { WireRange(min: $0.min, max: $0.max) }
             if let percent = found.percent {
+                slot.bySet = Self.shifted(written, to: percent)
                 slot.reps = percent.reps.map { WireRange(min: $0.min, max: $0.max) }
                 slot.amrapLast = percent.amrapLast
                 slot.target = .percentOfE1RM(percent.pct, maxLb: written.target.percent?.maxLb)
@@ -39,6 +40,13 @@ extension ProgramBook {
             return slot
         }
         return day
+    }
+
+    /// A lift's own sets in the week, each moved as far as its heaviest one.
+    private static func shifted(_ written: Prescription, to week: PercentSlot) -> [SetDose] {
+        let points = week.pct - (written.target.percent?.pct ?? week.pct)
+        let moreReps = (week.reps?.min ?? 0) - (written.reps?.min ?? 0)
+        return BySet.shifted(written.bySet.map(\.dose), points: points, moreReps: moreReps).map(SetDose.init)
     }
 
     /// The slots met in each earlier week of `at`'s run, oldest first: a

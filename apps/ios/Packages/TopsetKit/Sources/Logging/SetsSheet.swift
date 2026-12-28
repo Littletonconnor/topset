@@ -46,7 +46,7 @@ struct SetsSheet: View {
     ) {
         self.exercise = exercise
         self.gym = gym
-        self.takesStyle = takesStyle
+        self.takesStyle = takesStyle && !exercise.isSetBySet
         self.warmsUp = warmsUp
         self.loadMode = loadMode
         self.canSuperset = canSuperset
@@ -181,7 +181,8 @@ extension SetsSheet {
 
     /// Why the style is fixed on this lift.
     static func noStyle(_ exercise: WorkoutExercise) -> LocalizedStringKey {
-        exercise.superset != nil
+        if exercise.isSetBySet { return "Each set has its own weight, from your program." }
+        return exercise.superset != nil
             ? "Take the lift out of its superset to set a style." : "Set styles are for lifts counted in reps."
     }
 }

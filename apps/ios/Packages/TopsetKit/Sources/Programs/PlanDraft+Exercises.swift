@@ -52,6 +52,7 @@ extension PlanDraft {
             exercise, reps: prescription.reps, fallback: startingReps(exercise), loadLb: startingLoad(exercise.id))
         prescription.exerciseID = exercise.id
         prescription.reps = start.reps
+        prescription.bySet = []
         if prescription.target.percent != nil {
             // The percent and its last set belong to the old lift's max.
             prescription.amrapLast = false

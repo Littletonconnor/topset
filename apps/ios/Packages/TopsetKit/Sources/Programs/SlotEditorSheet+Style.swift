@@ -30,6 +30,7 @@ extension SlotEditorSheet {
     static func styled(_ slot: Prescription, _ scheme: Prescription.Scheme) -> Prescription {
         var next = slot
         next.scheme = scheme
+        next.bySet = []
         next.backoffPct = scheme == .topBackoff ? (slot.backoffPct ?? 10) : nil
         next.miniSets =
             switch scheme {
@@ -54,9 +55,9 @@ extension SlotEditorSheet {
 
     var styleSection: some View {
         Section {
-            Picker("Style", selection: scheme) {
-                ForEach(Self.styles(sets: draft.sets), id: \.self) { scheme in
-                    Text(verbatim: PlanText.styleName(scheme)).tag(scheme)
+            Picker("Style", selection: style) {
+                ForEach(Self.styles(for: draft, eachSet: picksSource), id: \.self) { style in
+                    Text(verbatim: style.name).tag(style)
                 }
             }
             .tint(Palette.ink2)
@@ -128,10 +129,6 @@ extension SlotEditorSheet {
             ForEach(Set(options + [value.wrappedValue]).sorted(), id: \.self) { Text(verbatim: text($0)).tag($0) }
         }
         .tint(Palette.ink2)
-    }
-
-    private var scheme: Binding<Prescription.Scheme> {
-        Binding(get: { draft.scheme }, set: { scheme in draft = Self.styled(draft, scheme) })
     }
 
     private var backOff: Binding<Int> {
