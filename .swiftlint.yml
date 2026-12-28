@@ -235,6 +235,8 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Cue(Player)?\\.swift"
     message: "Play a Cue with .cue(_:trigger:), which follows Settings › Sounds and haptics."
     severity: error
+  # The iPhone's Health code only. The Watch app can't reach maySave, and its one check comes straight after
+  # requestAuthorization, when HealthKit has just answered.
   health_permission_off_main:
     name: "Health permission asked on the main thread"
     regex: "\\.authorizationStatus\\(for:"
