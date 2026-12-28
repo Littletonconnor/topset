@@ -27,7 +27,7 @@ extension LiveMonthTests {
         phone.tap("Start ")
         Launch.settle(2)
         phone.keep("program-started")
-        return phone.tap("Today")
+        return phone.goTo("Today")
     }
 
     /// Trains when Today has a workout for today; a rest day's "now" is left alone.
@@ -67,7 +67,7 @@ extension LiveMonthTests {
     /// The other tabs, top to bottom.
     @MainActor func lookAround(_ phone: MonthPhone) {
         for tab in ["Train", "History", "You"] {
-            guard phone.tap(tab, within: 4) else { continue }
+            guard phone.goTo(tab, within: 4) else { continue }
             Launch.settle(1)
             phone.keepPage(tab.lowercased(), screens: 4)
         }
