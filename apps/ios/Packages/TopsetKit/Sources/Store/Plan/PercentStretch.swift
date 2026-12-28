@@ -38,6 +38,11 @@ extension LoadTarget {
     }
 }
 
+extension WeekDose {
+    /// Whether the week has a percent of its own, for the lift or for any of its sets.
+    fileprivate var writesPercent: Bool { pct != nil || bySet?.contains { $0.pct != nil } == true }
+}
+
 extension ProgramSpec {
     /// The lifts with a percent of a max, in the order the program has them.
     public var percentLifts: [String] {
@@ -48,7 +53,7 @@ extension ProgramSpec {
 
     /// Whether a lift has its own percent in some weeks.
     var writesPercents: Bool {
-        days.contains { $0.prescriptions.contains { $0.byWeek.contains { $0.pct != nil } } }
+        days.contains { $0.prescriptions.contains { $0.byWeek.contains(where: \.writesPercent) } }
     }
 
     /// The week of a stretch that asks the most of a lift: the last that isn't a deload, or the highest percent the

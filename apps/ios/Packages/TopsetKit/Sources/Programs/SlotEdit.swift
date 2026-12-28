@@ -22,6 +22,8 @@ struct SlotEdit: Equatable {
     var weekLb: Double?
 
     init(_ planned: Prescription, week: Week? = nil) {
+        // Sets with weights of their own are the program's: one weight for the week says too little.
+        let week = planned.isSetBySet && week?.isInProgram == true ? nil : week
         self.planned = planned
         self.week = week
         draft = Self.opening(planned, week: week)
@@ -80,7 +82,7 @@ struct SlotEdit: Equatable {
     var fromNowOn: Prescription? {
         guard !isWeekOnly else { return nil }
         var next = draft
-        if draft.sets == start.sets { next.sets = planned.sets }
+        if draft.sets == start.sets, !draft.isSetBySet { next.sets = planned.sets }
         if draft.rpe == start.rpe { next.rpe = planned.rpe }
         if let newWeekLb, case .load = planned.target { next.target = .load(lb: newWeekLb) }
         return next == planned ? nil : next

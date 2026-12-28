@@ -48,9 +48,9 @@ extension ProgramBook {
         _ slotKey: String, to exercise: CatalogExercise, reps: WireRange?, startingLb: Double?
     ) -> ChangeOp {
         let start = SlotStart(exercise, reps: reps, fallback: WireRange(min: 8, max: 12), loadLb: startingLb)
-        return .swapExercise(
-            slotKey: slotKey, exerciseID: exercise.id,
-            with: PrescriptionPatch(reps: .some(start.reps), target: start.target))
+        var patch = PrescriptionPatch(reps: .some(start.reps), target: start.target)
+        patch.bySet = []
+        return .swapExercise(slotKey: slotKey, exerciseID: exercise.id, with: patch)
     }
 
     /// The slot's sets, reps, load, effort, rest and style as edited.
@@ -59,6 +59,7 @@ extension ProgramBook {
             sets: prescription.sets, reps: .some(prescription.reps), target: prescription.target,
             rpe: .some(prescription.rpe), restSeconds: .some(prescription.restSeconds))
         patch.lastSet = prescription.amrapLast ? .asManyAsPossible : .prescribed
+        patch.bySet = prescription.bySet
         patch.scheme = prescription.scheme
         patch.backoffPct = .some(prescription.backoffPct)
         patch.miniSets = .some(prescription.miniSets)

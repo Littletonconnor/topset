@@ -73,9 +73,11 @@ struct DayExerciseRow: View {
         }
     }
 
-    /// "3 × 6–8 @ 8 · 2:30 rest", with "75% of your max" between when that sets the weight.
+    /// "200 × 5, 235 × 5, 265 × 5+"; or "3 × 6–8 @ 8 · 2:30 rest", with "75% of your max" between when that sets the weight.
     static func line(_ prescription: Prescription) -> String {
         let rest = PlanText.rest(prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID))
+        // Three weights fill the line, and the rest is on the lift's own page.
+        if prescription.isSetBySet { return PlanText.work(prescription) }
         var parts = [PlanText.work(prescription)]
         if case .percentOfE1RM = prescription.target, let load = PlanText.load(prescription) { parts.append(load) }
         parts.append(String(localized: "\(rest) rest"))

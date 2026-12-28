@@ -135,6 +135,9 @@ public struct Prescription: Hashable, Sendable, Identifiable {
     public var progression: PlanProgression?
     public var warmups: Warmups
     public var note: String?
+    /// Every working set in order when they differ in weight or reps; empty when all are the same.
+    /// `sets`, `reps` and `target` then follow the heaviest one.
+    public var bySet: [SetDose]
     /// The weeks a program writes out for this lift; empty when every week runs as written.
     public var byWeek: [WeekDose]
 
@@ -159,6 +162,7 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         progression: PlanProgression? = nil,
         warmups: Warmups = .auto,
         note: String? = nil,
+        bySet: [SetDose] = [],
         byWeek: [WeekDose] = []
     ) {
         self.slotKey = slotKey
@@ -179,6 +183,7 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         self.progression = progression
         self.warmups = warmups
         self.note = note
+        self.bySet = bySet
         self.byWeek = byWeek
     }
 }

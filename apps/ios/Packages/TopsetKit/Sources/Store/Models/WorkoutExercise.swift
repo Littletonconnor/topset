@@ -192,9 +192,9 @@ public final class WorkoutExercise {
         dropPct = scheme == .drop ? settings.dropPct : nil
     }
 
-    /// "3 × 6–8": the plan as the subtitle shows it.
+    /// "3 × 6–8", or "200 × 5, 235 × 5, 265 × 5+" for sets that differ: the plan as the subtitle shows it.
     public var planText: String {
-        StartingPlan.display(sets: plannedSets, reps: repRange)
+        setsText ?? StartingPlan.display(sets: plannedSets, reps: repRange)
     }
 
     /// A run's heart rate and splits, from Apple Health or typed with it; nil

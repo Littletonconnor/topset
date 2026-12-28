@@ -54,6 +54,7 @@ extension Prescription: Codable {
         case dropPct = "drop_pct"
         case restSeconds = "rest_s"
         case stepLb = "step_lb"
+        case bySet = "by_set"
         case byWeek = "by_week"
     }
 
@@ -79,6 +80,7 @@ extension Prescription: Codable {
         progression = try container.decodeIfPresent(PlanProgression.self, forKey: .progression)
         warmups = try container.decodeIfPresent(Warmups.self, forKey: .warmups) ?? .auto
         note = try container.decodeIfPresent(String.self, forKey: .note)
+        bySet = try container.decodeIfPresent([SetDose].self, forKey: .bySet) ?? []
         byWeek = try container.decodeIfPresent([WeekDose].self, forKey: .byWeek) ?? []
     }
 
@@ -102,6 +104,7 @@ extension Prescription: Codable {
         try container.encode(progression, forKey: .progression)
         try container.encode(warmups, forKey: .warmups)
         try container.encode(note, forKey: .note)
+        try container.encode(bySet.isEmpty ? nil : bySet, forKey: .bySet)
         try container.encode(byWeek.isEmpty ? nil : byWeek, forKey: .byWeek)
     }
 }

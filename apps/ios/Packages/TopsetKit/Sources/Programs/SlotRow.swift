@@ -29,7 +29,9 @@ struct SlotRow: View {
     /// "3 × 6–8 · start 185 lb · rest 2:30".
     private var detail: String {
         var parts = [PlanText.setsAndReps(prescription)]
-        if let load = PlanText.load(prescription) { parts.append("start \(load)") }
+        if let load = PlanText.load(prescription) {
+            parts.append(prescription.isSetBySet ? load : "start \(load)")
+        }
         let rest = prescription.restSeconds ?? Catalog.defaultRest(prescription.exerciseID)
         parts.append("rest \(PlanText.rest(rest))")
         if !prescription.byWeek.isEmpty { parts.append(String(localized: "changes by week")) }

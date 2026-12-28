@@ -92,7 +92,7 @@ extension ProgramBook {
         return (Diagnostics.attempt { try context.fetch(ProgramQuery.changes()) } ?? []).filter { ids.contains($0.id) }
     }
 
-    private func answered(_ review: WeeklyCheckIn, defaults: UserDefaults, at date: Date) {
+    func answered(_ review: WeeklyCheckIn, defaults: UserDefaults, at date: Date) {
         CheckInBuilder.setAnswered(true, on: review, defaults: defaults)
         markRead(review, defaults: defaults, at: date)
     }

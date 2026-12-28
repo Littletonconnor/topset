@@ -60,7 +60,7 @@ public enum MaxText {
         )
     }
 
-    /// "3 lifts go up", for the row on Today.
+    /// "3 lifts go up", for the card on the week's page.
     public static func detail(_ steps: MaxSteps) -> String {
         let up = steps.lifts.count { $0.step.to > $0.step.from }
         guard up > 0 else { return String(localized: "New weights for the next \(steps.weeks) weeks") }

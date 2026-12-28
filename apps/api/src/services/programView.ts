@@ -79,7 +79,7 @@ function daysOf(found: ActiveProgram, slots: DaysContext) {
         slot_key: slot.slot_key,
         exercise: { id: slot.exercise_id, name: slots.names.get(slot.exercise_id) ?? slot.exercise_id },
         prescription: prescriptionLine(slot, exercise, slots.setup),
-        ...((written.by_week ?? []).length === 0 ? {} : { weeks: weeksLine(written.by_week) }),
+        ...((written.by_week ?? []).length === 0 ? {} : { weeks: weeksLine(written.by_week, written.amrap_last) }),
         next: slotNext(slot, slots),
         ...(slots.detail === "full" ? { full: written } : {}),
       };

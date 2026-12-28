@@ -47,14 +47,11 @@ extension HomeScreen {
         bar = FinishWeek.read(context, now: now)
         readMaxDay()
         readTimeOff()
-        deload = WorkoutLog(context: context).earlyDeload(at: now)
         await readChanges()
         checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
         if timeOff.ask != nil { checkIn = nil }
-        bringUp = activeProgram.flatMap { BringUpRun.current(for: $0) }.flatMap { $0.isDone(at: now) ? $0 : nil }
-        weight = WeightAsk.read(context, at: now)
         sore = SoreLift.due(at: now)
         reminderAsk = practice == nil && restoredSoFar == nil ? await ReminderNotes.ask(in: context, now: now) : nil
         openToday()
@@ -77,49 +74,37 @@ extension HomeScreen {
         return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first, at: now))
     }
 
-    /// What needs the lifter's answer: how the week went, a lighter week after two
-    /// stalls, and any AI's drafts. What friends ask comes after them.
+    /// What needs the lifter's answer: signing in again, the one thing Topset asks now, and any AI's drafts.
+    /// What friends ask comes after them.
     var waiting: [WaitingItem] {
-        var items = needsSignIn ? [WaitingItem.signIn { onRoute(.signIn) }] : []
-        items += [maxDayItem].compactMap(\.self)
-        // First: it is about today, and gone once its day has passed.
-        if let missed, running.isEmpty {
-            items.append(.missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) }))
-        }
-        if let legs, running.isEmpty {
-            items.append(.legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) }))
-        }
-        if let checkIn { items.append(.week(checkIn) { onRoute(.week(checkIn)) }) }
-        // One thing to change at a time: the week's fix already weighed a lighter week.
-        if let deload, checkIn?.advice == nil { items.append(.lighterWeek(deload) { sheet = .lighterWeek(deload) }) }
-        if let sore {
-            items.append(
-                .sore(sore, notYet: { SoreLift.notYet(sore.id) }) { onRoute(.wayBack(exerciseID: sore.id)) })
-        }
-        if let bringUp { items.append(.bringUp(bringUp) { onRoute(.bringUp(programID: bringUp.programID)) }) }
-        if let maxSteps, maxDay == nil { items.append(.maxSteps(maxSteps) { onRoute(.maxSteps(maxSteps)) }) }
-        // Only once nothing else asks to change the program.
-        if let ownSets, maxDay == nil, maxSteps == nil, checkIn?.advice == nil, deload == nil, bringUp == nil {
-            items.append(.ownSets(ownSets) { onRoute(.ownSets(ownSets)) })
-        }
-        if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {
-            items.append(.reminder(reminderAsk) { onRoute(.remindMe) })
-        }
-        if let weight { items.append(.weight(weight) { onRoute(.weight) }) }
+        var items = [needsSignIn ? WaitingItem.signIn { onRoute(.signIn) } : nil, asked].compactMap(\.self)
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }
         return items
     }
 
-    /// Makes next week lighter, or puts the offer away; its row leaves either way.
-    func answer(_ offer: EarlyDeload, take: Bool) {
-        if take {
-            ProgramBook(context: context).takeDeload(offer)
-        } else {
-            WorkoutLog(context: context).answer(offer)
+    /// Topset asks one thing at a time; the next one shows once this is answered. What a day that is about to
+    /// pass turns on comes first, and every change to the program sits behind how the week went.
+    private var asked: WaitingItem? {
+        // Back from time off, Today's own card is asking.
+        guard timeOff.ask == nil else { return nil }
+        if let maxDayItem { return maxDayItem }
+        if let missed, running.isEmpty {
+            return .missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) })
         }
-        Motion.animate(.layout) { deload = nil }
+        if let legs, running.isEmpty {
+            return .legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) })
+        }
+        if let sore {
+            let open = { onRoute(.wayBack(exerciseID: sore.id)) }
+            return .sore(sore, notYet: { SoreLift.notYet(sore.id) }, open: open)
+        }
+        if let checkIn { return .week(checkIn) { onRoute(.week(checkIn)) } }
+        if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {
+            return .reminder(reminderAsk) { onRoute(.remindMe) }
+        }
+        return nil
     }
 
     /// The AI stack's three newest findings, and the ones the lifter pinned,

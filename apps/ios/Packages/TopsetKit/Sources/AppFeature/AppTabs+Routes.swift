@@ -36,14 +36,10 @@ extension AppTabs {
             let book = ProgramBook(context: context)
             if let program = book.activeProgram() { book.start(program, on: ProgramCalendar.nextMonday()) }
         case .week(let review): sheet = .week(review)
-        case .bringUp(let id): sheet = .bringUp(id)
         case .maxDay: sheet = .maxDay
         case .startMaxDay: workout = MaxDayRun.current().map { log.startMaxDay($0) }
-        case .weight: sheet = .weight
         case .goals: sheet = .goals
         case .wayBack(let id): sheet = .wayBack(id)
-        case .ownSets(let find): sheet = .ownSets(find)
-        case .maxSteps(let steps): sheet = .maxSteps(steps)
         case .recap(let period): sheet = .recap(period)
         case .firstMonth: sheet = .firstMonth
         case .remindMe: remindMe()

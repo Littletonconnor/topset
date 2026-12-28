@@ -26,8 +26,24 @@ public struct MaxStep: Hashable, Sendable {
         public var reps: Int
         /// Every set logged; warm-ups are left out here.
         public var sets: [SetInput]
+        /// What each of those sets was planned at, on a lift whose sets differ; empty when all are the same.
+        public var planned: [Planned]
 
-        public init(week: Int, maxLb: Double, loadLb: Double, reps: Int, sets: [SetInput]) {
+        /// One set as the program wrote it.
+        public struct Planned: Hashable, Sendable {
+            public var loadLb: Double
+            public var reps: Int
+
+            public init(loadLb: Double, reps: Int) {
+                self.loadLb = loadLb
+                self.reps = reps
+            }
+        }
+
+        public init(
+            week: Int, maxLb: Double, loadLb: Double, reps: Int, sets: [SetInput], planned: [Planned] = []
+        ) {
+            self.planned = planned
             self.week = week
             self.maxLb = maxLb
             self.loadLb = loadLb
@@ -37,7 +53,10 @@ public struct MaxStep: Hashable, Sendable {
 
         /// A set short of its reps, or one done lighter than planned.
         var isMissed: Bool {
-            sets.contains { ($0.reps ?? 0) < reps || ($0.loadLb ?? 0) < loadLb - 0.5 }
+            sets.enumerated().contains { index, set in
+                let plan = planned.indices.contains(index) ? planned[index] : Planned(loadLb: loadLb, reps: reps)
+                return (set.reps ?? 0) < plan.reps || (set.loadLb ?? 0) < plan.loadLb - 0.5
+            }
         }
 
         /// The set that went furthest past its reps at the planned weight.

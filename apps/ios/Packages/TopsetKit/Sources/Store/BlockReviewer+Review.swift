@@ -31,11 +31,12 @@ extension BlockReviewer {
         return NextBlock.review(input)
     }
 
-    /// One slot as the review reads it; nil for a lift outside the catalog.
+    /// One slot as the review reads it; nil for a lift outside the catalog, or one whose
+    /// sets each have their own weight, which a new range would flatten.
     func reviewSlot(_ slot: Prescription, day: ProgramDay, chain: [Program], history: [Exposure])
         -> ReviewSlot?
     {
-        guard let exercise = Catalog.exercise(slot.exerciseID) else { return nil }
+        guard !slot.isSetBySet, let exercise = Catalog.exercise(slot.exerciseID) else { return nil }
         // Blocks in a row at this rep range, newest first, the one ending now included.
         let blocks = chain.prefix { $0.current?.plan.prescription(slot.slotKey)?.reps == slot.reps }.count
         return ReviewSlot(

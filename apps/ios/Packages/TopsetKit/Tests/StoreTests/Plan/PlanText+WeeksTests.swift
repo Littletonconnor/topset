@@ -21,6 +21,19 @@ struct PlanTextWeeksTests {
         #expect(PlanText.weekLines(plain).isEmpty)
     }
 
+    @Test("a lift with a weight for each set lists every set, in the plan and in each week")
+    func eachSet() {
+        let plan = WorkoutExerciseBySetTests.plan().days[0].prescriptions[0]
+        #expect(PlanText.line(plan) == "65% × 5, 75% × 5, 85% × 5+ · max 315 lb")
+        #expect(
+            PlanText.weekLines(plan) == [
+                "Week 2: 70% × 3, 80% × 3, 90% × 3+", "Week 3: 75% × 5, 85% × 3, 95% × 1+",
+                "Week 4: 40% × 5, 50% × 5, 60% × 5",
+            ])
+        #expect(PlanText.heaviest(plan) == "85% of 315")
+        #expect(PlanText.startWeight(plan, lastLb: 225) == nil)
+    }
+
     @Test("the editor says which weeks differ and that a change holds in all of them")
     func note() {
         #expect(

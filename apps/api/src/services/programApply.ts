@@ -11,6 +11,7 @@ import { exerciseById, unknownExercise } from "./catalog.ts";
 import { carriedTarget } from "./carriedTarget.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
+import { ledByHeaviest, settleSets } from "./programSets.ts";
 import { settleWeeks } from "./programWeeks.ts";
 import { nextSlotKey, slotKeysOf } from "./programKeys.ts";
 import { changeLines, exerciseName, prescriptionLine, weeksSpan } from "./programDisplay.ts";
@@ -87,7 +88,8 @@ function replaceSlot(context: Context, edit: SlotEdit): Failure | null {
       { issues: next.error.issues.map((issue) => ({ path: issue.path.join("."), message: issue.message })) },
     );
   }
-  const settled = edit.sendsWeeks === true ? next.data : settleWeeks(item, next.data);
+  const changed = settleSets(item, next.data);
+  const settled = edit.sendsWeeks === true ? changed : settleWeeks(item, changed);
   found.day.prescriptions[found.at] = settled;
   context.items.push({
     kind: edit.kind,
@@ -136,7 +138,8 @@ export const addExercise: Handler<"add_exercise"> = (op, context) => {
   if (op.after_slot_key !== null && after < 0) {
     return badKey(context, op.after_slot_key, "slot");
   }
-  const added: Prescription = { ...op.prescription, slot_key: nextSlotKey(day, slotKeysOf(context.state.days)) };
+  const slotKey = nextSlotKey(day, slotKeysOf(context.state.days));
+  const added = ledByHeaviest({ ...op.prescription, slot_key: slotKey });
   day.prescriptions.splice(after + 1, 0, added);
   context.items.push({
     kind: "added",

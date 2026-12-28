@@ -1,3 +1,4 @@
+import Foundation
 import Store
 import Training
 
@@ -23,8 +24,14 @@ enum ExerciseReadout {
     }
 
     /// What one set aims for: the max it comes from only while the set is at the weight the plan made of it.
+    /// A set with reps of its own says those: "5 reps", or "5 or more" when it goes past them.
     static func aim(of set: WorkoutSet, effort: EffortScale) -> String? {
-        set.exercise.flatMap { aim(of: $0, isAtTarget: set.loadLb == $0.targetLoadLb, effort: effort) }
+        if let own = set.ownReps {
+            let reps = range(own)
+            if set.goesPastReps { return String(localized: "\(reps) or more") }
+            return own.max == 1 ? String(localized: "1 rep") : String(localized: "\(reps) reps")
+        }
+        return set.exercise.flatMap { aim(of: $0, isAtTarget: set.loadLb == $0.targetLoadLb, effort: effort) }
     }
 
     /// What a set aims for, at the right of its card's title: "4–6, RPE 7–8",

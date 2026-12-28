@@ -64,12 +64,14 @@ public struct CheckInBuilder {
             if reviewer.offer(at: date, defaults: defaults, calendar: calendar) != nil {
                 return checkIn(for: program, week: schedule.weeks, at: date, calendar: calendar)
             }
-            // What's next is answered: nothing more to ask until the next run has a week behind it.
-            if reviewer.checkIn(for: program, at: date, calendar: calendar) != nil { return nil }
+            // What's next is answered: only new maxes for the next run are left to ask about.
+            if reviewer.checkIn(for: program, at: date, calendar: calendar) != nil {
+                guard newMaxes(at: date) != nil else { return nil }
+                return checkIn(for: program, week: schedule.weeks, at: date, calendar: calendar)
+            }
         }
-        guard let week = latest(at: date, calendar: calendar), !opened(week.programID).contains(week.week)
-        else { return nil }
-        return week
+        guard !isNewestOpened(at: date, calendar: calendar) else { return nil }
+        return latest(at: date, calendar: calendar)
     }
 
     /// The finished weeks, newest first, up to where a stopped program stopped, from the program's own dates:
@@ -119,10 +121,18 @@ public struct CheckInBuilder {
         let slots = reviewSlots(read, reviewer: reviewer)
         checkIn.muscles = muscleLines(read, slots: slots, reviewer: reviewer)
         // A change starts next week, so only the newest finished week has one to suggest, and the
-        // last week holds its changes for what's next.
-        guard checkIn.isLatest, week + 1 < schedule.weeks,
+        // last two weeks hold the coach's changes for what's next. New maxes are asked in the last week too.
+        guard checkIn.isLatest || checkIn.asksWhatsNext,
             !defaults.bool(forKey: Self.answeredKey(program.id, week: week))
         else { return checkIn }
+        checkIn.change = newMaxes(at: date)
+        guard checkIn.change == nil, week < schedule.weeks else { return checkIn }
+        guard week + 1 < schedule.weeks else {
+            if MaxDayRun.current(defaults, at: date) == nil {
+                checkIn.change = change(after: read, at: date) ?? weightChange(at: date)
+            }
+            return checkIn
+        }
         var input = CheckInInput()
         input.goals = goals.compactMap(\.input)
         input.muscles = checkIn.muscles.map { .init(group: $0.group, sets: $0.sets, answer: $0.answer) }

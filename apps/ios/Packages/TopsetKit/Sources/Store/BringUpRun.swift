@@ -120,9 +120,7 @@ extension BringUpRun {
             guard let was = raised.prescriptions.first(where: { $0.slotKey == slot.slotKey }), was.sets == slot.sets
             else { return slot }
             guard let first = old.prescriptions.first(where: { $0.slotKey == slot.slotKey }) else { return nil }
-            var slot = slot
-            slot.sets = first.sets
-            return slot
+            return slot.withSets(first.sets)
         }
         guard isOrdered else { return day }
         let order = old.prescriptions.map(\.slotKey)
@@ -136,7 +134,7 @@ extension ProgramSpec {
     /// Puts a slot back as another version of this plan has it.
     fileprivate mutating func keep(_ slot: Prescription, from plan: ProgramSpec) {
         if let at = locate(slot.slotKey) {
-            days[at.day].prescriptions[at.slot].sets = slot.sets
+            days[at.day].prescriptions[at.slot] = days[at.day].prescriptions[at.slot].withSets(slot.sets)
         } else if let day = plan.locate(slot.slotKey)?.day, days.indices.contains(day) {
             days[day].prescriptions.append(slot)
         }

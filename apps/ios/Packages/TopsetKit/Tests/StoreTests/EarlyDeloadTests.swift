@@ -46,7 +46,6 @@ struct EarlyDeloadTests {
         let lighter = try #require(offer.lighterLb)
         #expect(offer.detail.contains("\(offer.names[0]) at about \(loadLabel(lighter))"))
         #expect(!offer.detail.contains("%"))
-        #expect(offer.count == "2 lifts stalled this week")
     }
 
     @Test("Not now puts the offer away")

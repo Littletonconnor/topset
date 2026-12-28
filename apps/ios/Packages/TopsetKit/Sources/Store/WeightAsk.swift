@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Training
 
-/// What Today says about body weight, when it has something to say.
+/// What a finished week asks about body weight, when it has something to say.
 public enum WeightAsk: Hashable, Sendable {
     /// The lifter weighs in, and has never said which way they want it to go.
     case offer
@@ -24,7 +24,7 @@ public enum WeightAsk: Hashable, Sendable {
         return read.goal.isDone(at: date) ? .done(read) : nil
     }
 
-    /// Opened once, the offer leaves Today and stays on Body.
+    /// Opened once, the offer leaves the week and stays on Body.
     public static func markOffered(defaults: UserDefaults = .standard) {
         guard !defaults.bool(forKey: WeightGoal.offeredKey) else { return }
         defaults.set(true, forKey: WeightGoal.offeredKey)

@@ -51,6 +51,11 @@ private struct DraftDayCard: View {
     let day: ProgramDay
     let lastLb: [String: Double]
 
+    /// The weeks a program writes out, under the sets themselves when each has its own weight.
+    private static func lines(_ prescription: Prescription) -> [String] {
+        (prescription.isSetBySet ? [PlanText.setsAndReps(prescription)] : []) + PlanText.weekLines(prescription)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
             HStack(alignment: .firstTextBaseline) {
@@ -68,16 +73,18 @@ private struct DraftDayCard: View {
                         Text(verbatim: Catalog.name(prescription.exerciseID))
                             .font(.topsetCallout).foregroundStyle(Palette.ink)
                             .maxLines(2)
-                        ForEach(PlanText.weekLines(prescription), id: \.self) { line in
+                        ForEach(Self.lines(prescription), id: \.self) { line in
                             Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: Space.s2)
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text(verbatim: PlanText.setsAndReps(prescription))
-                            .font(.system(.callout, design: .rounded, weight: .semibold))
-                            .foregroundStyle(Palette.ink)
+                        if !prescription.isSetBySet {
+                            Text(verbatim: PlanText.setsAndReps(prescription))
+                                .font(.system(.callout, design: .rounded, weight: .semibold))
+                                .foregroundStyle(Palette.ink)
+                        }
                         if let start = PlanText.start(prescription, lastLb: lastLb[prescription.exerciseID]) {
                             Text(verbatim: start)
                                 .font(.system(.footnote, design: .rounded, weight: .medium))

@@ -26,9 +26,20 @@ public enum PlanText {
         case .load, .percentOfE1RM, .rpe, .bodyweight, .assisted:
             break
         }
+        if prescription.isSetBySet { return each(prescription.doses, pastReps: prescription.amrapLast) }
         let reps = prescription.reps.map { Bounds(min: $0.min, max: $0.max) }
         let text = StartingPlan.display(sets: prescription.sets, reps: reps)
         return prescription.amrapLast ? text + "+" : text
+    }
+
+    /// "200 × 5, 235 × 5, 265 × 5+", or "65% × 5, 75% × 5, 85% × 5+": sets that each have their own weight.
+    static func each(_ sets: [BySet.Dose], pastReps: Bool) -> String {
+        sets.enumerated().map { index, set in
+            let weight = set.pct.map { "\(decimalText($0))%" } ?? loadText(set.loadLb ?? 0)
+            let reps = "\(StartingPlan.range(set.reps))\(pastReps && index == sets.count - 1 ? "+" : "")"
+            return "\(weight) × \(reps)"
+        }
+        .joined(separator: ", ")
     }
 
     /// "3 × 6–8 @ 8", or "3 × 6–8, 2 left" in a lifter's first year.
@@ -37,8 +48,15 @@ public enum PlanText {
         return setsAndReps(prescription) + target
     }
 
-    /// "185 lb", "BW + 25 lb", "RPE 8", "85% of 315", or nil when there is nothing to say.
+    /// "185 lb", "BW + 25 lb", "RPE 8", "85% of 315", or nil when there is nothing to
+    /// say: a lift done set by set already says each weight, so only its max is left.
     public static func load(_ prescription: Prescription, effort: EffortScale = .current) -> String? {
+        guard prescription.isSetBySet else { return heaviest(prescription, effort: effort) }
+        return prescription.target.percent?.maxLb.map { String(localized: "max \(loadLabel($0))") }
+    }
+
+    /// `load`, by the heaviest set of a lift done set by set.
+    public static func heaviest(_ prescription: Prescription, effort: EffortScale = .current) -> String? {
         switch prescription.target {
         case .load(let lb): weight(lb, on: prescription.exerciseID)
         case .bodyweight(let added): added.flatMap { $0 > 0 ? "BW + \(loadLabel($0))" : nil } ?? "BW"
@@ -65,6 +83,7 @@ public enum PlanText {
     public static func start(_ prescription: Prescription, lastLb: Double?, effort: EffortScale = .current) -> String? {
         // A percent is worked out from the max, never from the last workout.
         if prescription.target.percent != nil { return load(prescription) }
+        if prescription.isSetBySet { return nil }
         if let weight = startWeight(prescription, lastLb: lastLb) { return weight }
         switch prescription.target {
         case .time, .distance, .bodyweight, .assisted: return nil
@@ -76,12 +95,13 @@ public enum PlanText {
         }
     }
 
-    /// The weight alone, as above; nil when the lifter picks it by effort.
+    /// The weight alone, as above; nil when the lifter picks it by effort, or when each set says its own.
     public static func startWeight(_ prescription: Prescription, lastLb: Double?) -> String? {
+        guard !prescription.isSetBySet else { return nil }
         switch prescription.target {
-        case .time, .distance, .bodyweight, .assisted: load(prescription)
+        case .time, .distance, .bodyweight, .assisted: return load(prescription)
         case .load, .percentOfE1RM, .rpe:
-            (lastLb ?? prescription.target.loadLb).map { weight($0, on: prescription.exerciseID) }
+            return (lastLb ?? prescription.target.loadLb).map { weight($0, on: prescription.exerciseID) }
         }
     }
 

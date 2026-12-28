@@ -48,7 +48,7 @@ Bringing in a program
 - Read every line first. Ask once, in one message, about anything you can't read or that is missing, such as how many weeks it runs or the max its percents are of. Never guess a number.
 - Find every lift in one search_exercises call with names. Use the sure ones, read the others against the coach's words, and add_exercise for one that isn't there.
 - Reps in reserve become RPE: 10 minus them, so 2 RIR is RPE 8. A half point becomes a range: 7.5 is 7–8. No effort given: leave rpe null.
-- Percents: a pct_e1rm target with the lifter's max in max_lb. A top set then lighter sets: top_backoff, or two rows when the reps differ. "AMRAP" or "+": amrap_last.
+- Percents: a pct_e1rm target with the lifter's max in max_lb. A top set then lighter sets: top_backoff. Sets at different weights, such as 5/3/1: by_set, one lift with every set, and by_set again in each by_week week that differs. "AMRAP" or "+": amrap_last.
 - Tempo, pauses and cues go in note, in plain words. Supersets share a letter.
 - Weeks that differ go in each lift's by_week, with ramp false. The coach's easy week is a by_week week or the deload, never both. Phases with other lifts, days or lengths all go in one program: the first in weeks and days, the rest in later_phases.
 - After proposing, say what you changed or left out, such as cardio or a lift you matched by meaning, then ask them to review it in the app.

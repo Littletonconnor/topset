@@ -3932,6 +3932,57 @@
                               }
                             ]
                           },
+                          "by_set": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "minItems": 2,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "reps": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "pct": {
+                                      "description": "Percent of max, with a pct_e1rm target.",
+                                      "type": "number",
+                                      "minimum": 40,
+                                      "maximum": 100
+                                    },
+                                    "load_lb": {
+                                      "description": "The weight, with a load target.",
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    }
+                                  },
+                                  "required": [
+                                    "reps"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                          },
                           "by_week": {
                             "default": null,
                             "anyOf": [
@@ -3992,6 +4043,49 @@
                                       "type": "number",
                                       "minimum": 40,
                                       "maximum": 100
+                                    },
+                                    "by_set": {
+                                      "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                      "minItems": 2,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ],
+                                            "additionalProperties": false
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, with a pct_e1rm target.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          },
+                                          "load_lb": {
+                                            "description": "The weight, with a load target.",
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "reps"
+                                        ],
+                                        "additionalProperties": false
+                                      }
                                     }
                                   },
                                   "required": [
@@ -4004,7 +4098,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                           }
                         },
                         "required": [
@@ -4026,6 +4120,7 @@
                           "progression",
                           "warmups",
                           "note",
+                          "by_set",
                           "by_week"
                         ],
                         "additionalProperties": false
@@ -6184,6 +6279,55 @@
                               }
                             ]
                           },
+                          "by_set": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "minItems": 2,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "reps": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    "pct": {
+                                      "description": "Percent of max, with a pct_e1rm target.",
+                                      "type": "number",
+                                      "minimum": 40,
+                                      "maximum": 100
+                                    },
+                                    "load_lb": {
+                                      "description": "The weight, with a load target.",
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    }
+                                  },
+                                  "required": [
+                                    "reps"
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                          },
                           "by_week": {
                             "default": null,
                             "anyOf": [
@@ -6242,6 +6386,47 @@
                                       "type": "number",
                                       "minimum": 40,
                                       "maximum": 100
+                                    },
+                                    "by_set": {
+                                      "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                      "minItems": 2,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, with a pct_e1rm target.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          },
+                                          "load_lb": {
+                                            "description": "The weight, with a load target.",
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "reps"
+                                        ]
+                                      }
                                     }
                                   },
                                   "required": [
@@ -6253,7 +6438,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                           }
                         },
                         "required": [
@@ -6957,6 +7142,55 @@
                                     }
                                   ]
                                 },
+                                "by_set": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "minItems": 2,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, with a pct_e1rm target.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          },
+                                          "load_lb": {
+                                            "description": "The weight, with a load target.",
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "reps"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                                },
                                 "by_week": {
                                   "default": null,
                                   "anyOf": [
@@ -7015,6 +7249,47 @@
                                             "type": "number",
                                             "minimum": 40,
                                             "maximum": 100
+                                          },
+                                          "by_set": {
+                                            "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                            "minItems": 2,
+                                            "maxItems": 10,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "reps": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "min": {
+                                                      "type": "number"
+                                                    },
+                                                    "max": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "min",
+                                                    "max"
+                                                  ]
+                                                },
+                                                "pct": {
+                                                  "description": "Percent of max, with a pct_e1rm target.",
+                                                  "type": "number",
+                                                  "minimum": 40,
+                                                  "maximum": 100
+                                                },
+                                                "load_lb": {
+                                                  "description": "The weight, with a load target.",
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 2000
+                                                }
+                                              },
+                                              "required": [
+                                                "reps"
+                                              ]
+                                            }
                                           }
                                         },
                                         "required": [
@@ -7026,7 +7301,7 @@
                                       "type": "null"
                                     }
                                   ],
-                                  "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                                  "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                                 }
                               },
                               "required": [
@@ -8100,6 +8375,55 @@
                               }
                             ]
                           },
+                          "by_set": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "minItems": 2,
+                                "maxItems": 10,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "reps": {
+                                      "type": "object",
+                                      "properties": {
+                                        "min": {
+                                          "type": "number"
+                                        },
+                                        "max": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "required": [
+                                        "min",
+                                        "max"
+                                      ]
+                                    },
+                                    "pct": {
+                                      "description": "Percent of max, with a pct_e1rm target.",
+                                      "type": "number",
+                                      "minimum": 40,
+                                      "maximum": 100
+                                    },
+                                    "load_lb": {
+                                      "description": "The weight, with a load target.",
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 2000
+                                    }
+                                  },
+                                  "required": [
+                                    "reps"
+                                  ]
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                          },
                           "by_week": {
                             "default": null,
                             "anyOf": [
@@ -8158,6 +8482,47 @@
                                       "type": "number",
                                       "minimum": 40,
                                       "maximum": 100
+                                    },
+                                    "by_set": {
+                                      "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                      "minItems": 2,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, with a pct_e1rm target.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          },
+                                          "load_lb": {
+                                            "description": "The weight, with a load target.",
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "reps"
+                                        ]
+                                      }
                                     }
                                   },
                                   "required": [
@@ -8169,7 +8534,7 @@
                                 "type": "null"
                               }
                             ],
-                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                            "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                           }
                         },
                         "required": [
@@ -8873,6 +9238,55 @@
                                     }
                                   ]
                                 },
+                                "by_set": {
+                                  "default": null,
+                                  "anyOf": [
+                                    {
+                                      "minItems": 2,
+                                      "maxItems": 10,
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "properties": {
+                                          "reps": {
+                                            "type": "object",
+                                            "properties": {
+                                              "min": {
+                                                "type": "number"
+                                              },
+                                              "max": {
+                                                "type": "number"
+                                              }
+                                            },
+                                            "required": [
+                                              "min",
+                                              "max"
+                                            ]
+                                          },
+                                          "pct": {
+                                            "description": "Percent of max, with a pct_e1rm target.",
+                                            "type": "number",
+                                            "minimum": 40,
+                                            "maximum": 100
+                                          },
+                                          "load_lb": {
+                                            "description": "The weight, with a load target.",
+                                            "type": "number",
+                                            "minimum": 0,
+                                            "maximum": 2000
+                                          }
+                                        },
+                                        "required": [
+                                          "reps"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ],
+                                  "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                                },
                                 "by_week": {
                                   "default": null,
                                   "anyOf": [
@@ -8931,6 +9345,47 @@
                                             "type": "number",
                                             "minimum": 40,
                                             "maximum": 100
+                                          },
+                                          "by_set": {
+                                            "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                            "minItems": 2,
+                                            "maxItems": 10,
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "properties": {
+                                                "reps": {
+                                                  "type": "object",
+                                                  "properties": {
+                                                    "min": {
+                                                      "type": "number"
+                                                    },
+                                                    "max": {
+                                                      "type": "number"
+                                                    }
+                                                  },
+                                                  "required": [
+                                                    "min",
+                                                    "max"
+                                                  ]
+                                                },
+                                                "pct": {
+                                                  "description": "Percent of max, with a pct_e1rm target.",
+                                                  "type": "number",
+                                                  "minimum": 40,
+                                                  "maximum": 100
+                                                },
+                                                "load_lb": {
+                                                  "description": "The weight, with a load target.",
+                                                  "type": "number",
+                                                  "minimum": 0,
+                                                  "maximum": 2000
+                                                }
+                                              },
+                                              "required": [
+                                                "reps"
+                                              ]
+                                            }
                                           }
                                         },
                                         "required": [
@@ -8942,7 +9397,7 @@
                                       "type": "null"
                                     }
                                   ],
-                                  "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                                  "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                                 }
                               },
                               "required": [
@@ -9905,6 +10360,54 @@
                             }
                           ]
                         },
+                        "by_set": {
+                          "anyOf": [
+                            {
+                              "minItems": 2,
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "reps": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ]
+                                  },
+                                  "pct": {
+                                    "description": "Percent of max, with a pct_e1rm target.",
+                                    "type": "number",
+                                    "minimum": 40,
+                                    "maximum": 100
+                                  },
+                                  "load_lb": {
+                                    "description": "The weight, with a load target.",
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 2000
+                                  }
+                                },
+                                "required": [
+                                  "reps"
+                                ]
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                        },
                         "by_week": {
                           "anyOf": [
                             {
@@ -9962,6 +10465,47 @@
                                     "type": "number",
                                     "minimum": 40,
                                     "maximum": 100
+                                  },
+                                  "by_set": {
+                                    "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                    "minItems": 2,
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "reps": {
+                                          "type": "object",
+                                          "properties": {
+                                            "min": {
+                                              "type": "number"
+                                            },
+                                            "max": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "min",
+                                            "max"
+                                          ]
+                                        },
+                                        "pct": {
+                                          "description": "Percent of max, with a pct_e1rm target.",
+                                          "type": "number",
+                                          "minimum": 40,
+                                          "maximum": 100
+                                        },
+                                        "load_lb": {
+                                          "description": "The weight, with a load target.",
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "reps"
+                                      ]
+                                    }
                                   }
                                 },
                                 "required": [
@@ -9973,10 +10517,10 @@
                               "type": "null"
                             }
                           ],
-                          "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                          "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                         }
                       },
-                      "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same."
+                      "description": "Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too."
                     }
                   },
                   "required": [
@@ -10477,6 +11021,55 @@
                             }
                           ]
                         },
+                        "by_set": {
+                          "default": null,
+                          "anyOf": [
+                            {
+                              "minItems": 2,
+                              "maxItems": 10,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "reps": {
+                                    "type": "object",
+                                    "properties": {
+                                      "min": {
+                                        "type": "number"
+                                      },
+                                      "max": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "min",
+                                      "max"
+                                    ]
+                                  },
+                                  "pct": {
+                                    "description": "Percent of max, with a pct_e1rm target.",
+                                    "type": "number",
+                                    "minimum": 40,
+                                    "maximum": 100
+                                  },
+                                  "load_lb": {
+                                    "description": "The weight, with a load target.",
+                                    "type": "number",
+                                    "minimum": 0,
+                                    "maximum": 2000
+                                  }
+                                },
+                                "required": [
+                                  "reps"
+                                ]
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                        },
                         "by_week": {
                           "default": null,
                           "anyOf": [
@@ -10535,6 +11128,47 @@
                                     "type": "number",
                                     "minimum": 40,
                                     "maximum": 100
+                                  },
+                                  "by_set": {
+                                    "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                    "minItems": 2,
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "reps": {
+                                          "type": "object",
+                                          "properties": {
+                                            "min": {
+                                              "type": "number"
+                                            },
+                                            "max": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "min",
+                                            "max"
+                                          ]
+                                        },
+                                        "pct": {
+                                          "description": "Percent of max, with a pct_e1rm target.",
+                                          "type": "number",
+                                          "minimum": 40,
+                                          "maximum": 100
+                                        },
+                                        "load_lb": {
+                                          "description": "The weight, with a load target.",
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "reps"
+                                      ]
+                                    }
                                   }
                                 },
                                 "required": [
@@ -10546,7 +11180,7 @@
                               "type": "null"
                             }
                           ],
-                          "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                          "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                         }
                       },
                       "required": [
@@ -11159,6 +11793,55 @@
                                   }
                                 ]
                               },
+                              "by_set": {
+                                "default": null,
+                                "anyOf": [
+                                  {
+                                    "minItems": 2,
+                                    "maxItems": 10,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "reps": {
+                                          "type": "object",
+                                          "properties": {
+                                            "min": {
+                                              "type": "number"
+                                            },
+                                            "max": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "required": [
+                                            "min",
+                                            "max"
+                                          ]
+                                        },
+                                        "pct": {
+                                          "description": "Percent of max, with a pct_e1rm target.",
+                                          "type": "number",
+                                          "minimum": 40,
+                                          "maximum": 100
+                                        },
+                                        "load_lb": {
+                                          "description": "The weight, with a load target.",
+                                          "type": "number",
+                                          "minimum": 0,
+                                          "maximum": 2000
+                                        }
+                                      },
+                                      "required": [
+                                        "reps"
+                                      ]
+                                    }
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ],
+                                "description": "For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{\"reps\":{\"min\":5,\"max\":5},\"pct\":65},{\"reps\":{\"min\":5,\"max\":5},\"pct\":75},{\"reps\":{\"min\":5,\"max\":5},\"pct\":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together."
+                              },
                               "by_week": {
                                 "default": null,
                                 "anyOf": [
@@ -11217,6 +11900,47 @@
                                           "type": "number",
                                           "minimum": 40,
                                           "maximum": 100
+                                        },
+                                        "by_set": {
+                                          "description": "Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.",
+                                          "minItems": 2,
+                                          "maxItems": 10,
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "properties": {
+                                              "reps": {
+                                                "type": "object",
+                                                "properties": {
+                                                  "min": {
+                                                    "type": "number"
+                                                  },
+                                                  "max": {
+                                                    "type": "number"
+                                                  }
+                                                },
+                                                "required": [
+                                                  "min",
+                                                  "max"
+                                                ]
+                                              },
+                                              "pct": {
+                                                "description": "Percent of max, with a pct_e1rm target.",
+                                                "type": "number",
+                                                "minimum": 40,
+                                                "maximum": 100
+                                              },
+                                              "load_lb": {
+                                                "description": "The weight, with a load target.",
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 2000
+                                              }
+                                            },
+                                            "required": [
+                                              "reps"
+                                            ]
+                                          }
                                         }
                                       },
                                       "required": [
@@ -11228,7 +11952,7 @@
                                     "type": "null"
                                   }
                                 ],
-                                "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight."
+                                "description": "For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{\"week\":2,\"pct\":75},{\"week\":3,\"pct\":80,\"reps\":{\"min\":3,\"max\":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight."
                               }
                             },
                             "required": [

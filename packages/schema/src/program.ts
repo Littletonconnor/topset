@@ -8,7 +8,7 @@ import { MAX_PHASES, PhaseName, ProgramPhase } from "./programPhase.ts";
 import { ProgramResumes } from "./programResume.ts";
 import { SetScheme, setStyleDefaults, setStyleFields } from "./setStyle.ts";
 import { Target } from "./target.ts";
-import { ByWeek } from "./weekDose.ts";
+import { doseDefaults, doseFields } from "./weekDose.ts";
 
 export const ProgressionDouble = z.object({
   kind: z.literal("double"),
@@ -55,7 +55,7 @@ export const PrescriptionFields = z.object({
   progression: ProgressionRule.nullable(),
   warmups: z.enum(["auto", "none", "custom"]),
   note: z.string().max(140).nullable(),
-  by_week: ByWeek,
+  ...doseFields,
 });
 
 const fields = PrescriptionFields.shape;
@@ -73,7 +73,7 @@ export const Prescription = PrescriptionFields.extend({
   progression: fields.progression.default(null),
   warmups: fields.warmups.default("auto"),
   note: fields.note.default(null),
-  by_week: fields.by_week.default(null),
+  ...doseDefaults,
 });
 
 /** set_days: each day on its weekday. any_days: in order on whichever days the lifter trains; the week is done once every day is. */
