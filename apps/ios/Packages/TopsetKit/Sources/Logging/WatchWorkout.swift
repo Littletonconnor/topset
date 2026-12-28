@@ -12,7 +12,7 @@ public enum WatchWorkout {
         let blocks = workout.blocks
         var copy = WorkoutCopy(
             id: workout.id, name: workout.name, startedAt: workout.startedAt,
-            lifts: blocks.flatMap(\.self).map(lift),
+            lifts: blocks.flatMap(\.self).map { lift($0, athlete: athlete) },
             blocks: blocks.map { block in
                 let sets = SupersetOrder.sets(of: block)
                 return sets.indices.map { row(at: $0, in: sets, athlete: athlete) }
@@ -23,14 +23,14 @@ public enum WatchWorkout {
         return copy
     }
 
-    private static func lift(_ exercise: WorkoutExercise) -> WorkoutCopy.Lift {
+    private static func lift(_ exercise: WorkoutExercise, athlete: Athlete?) -> WorkoutCopy.Lift {
         let catalog = Catalog.exercise(exercise.exerciseID)
         var lift = WorkoutCopy.Lift(
             id: exercise.id, name: exercise.name, tracking: catalog?.tracking ?? .weightReps,
             loadMode: exercise.loadMode, scale: catalog?.scale ?? .short,
             loadingType: catalog?.loadingType ?? .barbell)
         lift.place = exercise.supersetPlace
-        lift.rpe = exercise.rpeRange
+        lift.rpe = EffortScale.planned(for: athlete) == nil ? nil : exercise.rpeRange
         return lift
     }
 

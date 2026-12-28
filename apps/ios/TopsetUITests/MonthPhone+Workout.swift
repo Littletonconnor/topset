@@ -13,7 +13,7 @@ extension MonthPhone {
         var at: (lift: String, run: @MainActor () -> Void)?
         /// Do something once this many sets are in.
         var after: (sets: Int, run: @MainActor () -> Void)?
-        /// Answer Finish's question with "Add RPE" rather than saving without.
+        /// Rate the sets that went without from the summary.
         var addsRPE = false
     }
 
@@ -200,24 +200,25 @@ extension MonthPhone {
     func finishWorkout(_ how: Training = Training(), keeping: Bool = true) {
         if !tap("Finish workout", within: 1.5, optional: true) { tap("Finish") }
         Launch.settle(0.8)
-        if how.addsRPE, tap("Add RPE", within: 2, optional: true) {
-            for _ in 0..<30 {
-                let screen = look()
-                guard screen.button("Hide keypad") != nil else { break }
-                guard let key = screen.button("RPE 8") else { break }
-                tap(at: key.point)
-                Launch.settle(0.7)
-                tap("Save", within: 1, optional: true)
-            }
-            keep("after-add-rpe")
-            tap("Finish", within: 2, optional: true)
-        }
         if look().button("Finish and save") != nil {
             if keeping { keep("finish-asks") }
             tap("Finish and save")
         }
         saved += 1
         Launch.settle(2)
+        if how.addsRPE { rateFromSummary() }
+    }
+
+    /// Goes through the sets the summary's row says have no rating, one key each.
+    private func rateFromSummary() {
+        guard tap("Add RPE to", within: 3, below: true) else { return }
+        keep("add-rpe")
+        for _ in 0..<30 {
+            Launch.settle(0.8)
+            guard let key = look().button("RPE 8") else { break }
+            tap(at: key.point)
+        }
+        keep("after-add-rpe")
     }
 
     /// The week's last workout leads to how the week went; any other goes back to Today.

@@ -31,10 +31,6 @@ extension LiveWorkoutScreen {
         let wasLogged = typing.set.isLogged
         commit(typing.set, typing.values)
         guard wasLogged else { return askLeft(after: typing.set) }
-        // Finish asked for every effort still missing: on to the next one,
-        // unless this one was passed over.
-        if ratingMissing, typing.set.rpe != nil { return addMissingRPE() }
-        ratingMissing = false
         leaveAfterTyping()
     }
 
@@ -42,7 +38,6 @@ extension LiveWorkoutScreen {
     /// or another lift opened: keeps what
     /// was typed without logging. A number left blank keeps the set's own.
     func putKeypadAway() {
-        ratingMissing = false
         let shown = shownTyping
         typing = nil
         guard let shown else { return }
