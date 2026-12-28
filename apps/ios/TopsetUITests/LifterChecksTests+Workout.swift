@@ -90,9 +90,13 @@ extension LifterChecksTests {
         if phone.onPhone()?.running != after { phone.problem("sets went as the app closed", keeping: "sets-gone") }
     }
 
-    /// Back in the running workout, which a check that failed may have left.
+    /// Back in the running workout, or in a new one when a check that failed left none.
     @MainActor private func inWorkout(_ phone: MonthPhone) -> Bool {
         if phone.look().button("Minimize") != nil || phone.backToWorkout() { return true }
+        if phone.tap("Start ", within: 3, optional: true) {
+            phone.waitForWorkout()
+            return true
+        }
         phone.problem("no workout is running", keeping: "no-workout")
         return false
     }

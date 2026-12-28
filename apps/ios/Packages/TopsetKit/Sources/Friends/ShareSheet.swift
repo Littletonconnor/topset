@@ -3,12 +3,15 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
+import Training
+import UIKit
+import UniformTypeIdentifiers
 
-/// Share a workout or a PR: the picture as it will look, its size and
-/// background, and Show weights; then the system share sheet. A workout with a
-/// new best offers both, the workout first. The picture goes alone, with no link
-/// and no words beside it. With an account it can go as a link instead, which Messages
-/// shows as a scene of the workout and anyone can open; a workout can go as text too.
+/// Share a workout or a PR: the picture as friends will see it, a swipe to the
+/// PR when there is one, Show weights, and one button that opens a message
+/// with the picture already in it. The picture goes alone, with no link and no
+/// words beside it. It can also go to a story, onto the clipboard, to any other
+/// app, or with an account as a link instead.
 public struct ShareSheet: View {
     private let moments: [ShareMoment]
     private let sync: SyncService
@@ -16,13 +19,16 @@ public struct ShareSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Query private var athletes: [Athlete]
-    /// The moment picked, by its place in `moments`.
-    @State private var picked = 0
-    @State private var size: ShareCard.Size = .square
-    @State private var background: ShareCard.Background = .white
+    /// The moment in front, by its place in `moments`.
+    @State private var picked: Int? = 0
     @State private var weights = true
+    @State private var gym: GymInput?
+    /// The picture in front, drawn once it has come to rest so that Send never waits for it.
+    @State private var drawn: (image: ShareImage, png: Data)?
+    @State private var texting: PictureMessage?
     @State private var sending: SharedLink?
     @State private var naming = false
+    @State private var copied: ShareImage?
 
     /// - Parameters:
     ///   - moments: what the lifter can share, the one shown first in front; never empty.
@@ -33,80 +39,128 @@ public struct ShareSheet: View {
     }
 
     private var name: String { athletes.first.map { FriendsText.firstName($0.displayName) } ?? "" }
-    private func card(_ moment: ShareMoment) -> ShareCard {
-        ShareCard(moment: moment, name: name, size: size, background: background, weights: weights)
+    private var front: ShareMoment? {
+        let index = picked ?? 0
+        return moments.indices.contains(index) ? moments[index] : nil
     }
 
     public var body: some View {
         NavigationStack {
-            Form {
-                if moments.indices.contains(picked) { content(moments[picked]) }
-            }
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .navigationTitle("Share")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+            page
+                .scrollBounceBehavior(.basedOnSize)
+                .background(Palette.bg)
+                .navigationTitle("Share")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { dismiss() }
+                    }
                 }
-                if moments.indices.contains(picked) {
-                    ToolbarItem(placement: .primaryAction) { imageLink(moments[picked]) }
+                .safeAreaBar(edge: .bottom) {
+                    if let front { dock(image(front)).padding(.horizontal, Space.s4).padding(.bottom, Space.s2) }
                 }
-            }
-            .sheet(item: $sending) { link in
-                LinkShareSheet(link) { keep($0, for: link.url) }
-            }
-            .asksFirstName(isPresented: $naming) { name in
-                if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
-            } then: {
-                sendLink(moments[picked])
-            }
+                .sheet(item: $texting) { MessageSheet($0) { texted(sent: $0) } }
+                .sheet(item: $sending) { link in
+                    LinkShareSheet(link) { keep($0, for: link.url) }
+                }
+                .asksFirstName(isPresented: $naming) { name in
+                    if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
+                } then: {
+                    if let front { sendLink(front) }
+                }
+                .onAppear { gym = WorkoutLog(context: context).gym }
+                .task(id: front.map { image($0) }) { await draw() }
         }
     }
 
+    private var page: some View {
+        ScrollView {
+            VStack(spacing: Space.s4) {
+                SharePager(moments: moments, picked: $picked) { card($0) }
+                if let front {
+                    Toggle("Show weights", isOn: $weights)
+                        .padding(.horizontal, Space.s4)
+                        .frame(minHeight: HitTarget.button)
+                        .cardSurface()
+                        .padding(.horizontal, Space.s4)
+                    ways(front).padding(.horizontal, Space.s4)
+                }
+            }
+            .padding(.vertical, Space.s3)
+        }
+    }
+
+    /// Sent: nothing is left to do here. Cancelled: back to the picture.
+    private func texted(sent: Bool) {
+        texting = nil
+        guard sent else { return }
+        Diagnostics.note("picture sent in a message", area: "share")
+        dismiss()
+    }
+
+    private func scene(_ moment: ShareMoment) -> LinkScene { moment.linkScene(weights: weights, gym: gym) }
+    private func card(_ moment: ShareMoment) -> ShareCard {
+        ShareCard(moment: moment, scene: scene(moment), name: name, weights: weights)
+    }
+    private func image(_ moment: ShareMoment, _ size: ShareCard.Size = .post) -> ShareImage {
+        ShareImage(moment: moment, scene: scene(moment), name: name, size: size, weights: weights)
+    }
+
     @ViewBuilder
-    private func content(_ moment: ShareMoment) -> some View {
-        Section {
-            if moments.count > 1 {
-                Picker("Share", selection: $picked) {
-                    ForEach(moments.indices, id: \.self) { index in
-                        Text(Self.title(moments[index])).tag(index)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .listRowSeparator(.hidden)
+    private func dock(_ image: ShareImage) -> some View {
+        if MessageSheet.isReady {
+            PrimaryButton("Send in Messages", systemImage: "message.fill") {
+                if let png = png(image) { texting = PictureMessage(png: png) }
             }
-            card(moment)
-                .clipShape(.rect(cornerRadius: Radius.xl))
-                .overlay { RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.separator) }
-                .scaleEffect(size == .square ? 0.8 : 0.5)
-                .frame(height: size == .square ? 288 : 320)
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
+        } else {
+            PrimaryPictureLink("Share", picture: image)
         }
-        .listRowBackground(Color.clear)
-        Section {
-            Picker("Size", selection: $size) {
-                Text("Square").tag(ShareCard.Size.square)
-                Text("Story").tag(ShareCard.Size.story)
+    }
+
+    /// The other ways to send it, beside each other.
+    private func ways(_ moment: ShareMoment) -> some View {
+        let image = image(moment)
+        return HStack(alignment: .top, spacing: Space.s2) {
+            PictureShareLink(picture: self.image(moment, .story)) {
+                ShareWay("Story", systemImage: "rectangle.portrait")
             }
-            Picker("Background", selection: $background) {
-                Text("White").tag(ShareCard.Background.white)
-                Text("Black").tag(ShareCard.Background.black)
-            }
-            Toggle("Show weights", isOn: $weights)
-        }
-        Section {
             if athletes.first?.hasAccount == true, moment.workoutID != nil {
-                Button("Share as link", systemImage: "link") { sendLink(moment) }
-            }
-            if case .workout(let workout) = moment {
-                ShareLink(item: workout.text(weights: weights)) {
-                    Label("Share as text", systemImage: "text.alignleft")
+                Button {
+                    sendLink(moment)
+                } label: {
+                    ShareWay("Link", systemImage: "link")
                 }
             }
+            Button {
+                copy(image)
+            } label: {
+                ShareWay(
+                    copied == image ? "Copied" : "Copy", systemImage: copied == image ? "checkmark" : "doc.on.doc")
+            }
+            PictureShareLink(picture: image) { ShareWay("Other apps", systemImage: "square.and.arrow.up") }
         }
+        .buttonStyle(.plain)
+    }
+
+    /// The picture in front as a file: the one already drawn, or drawn now when the lifter is quicker than that.
+    private func png(_ image: ShareImage) -> Data? {
+        if let drawn, drawn.image == image { return drawn.png }
+        return try? image.png()
+    }
+
+    private func draw() async {
+        // Swiping and the switch settle first: this takes the main actor for a moment.
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled, let front else { return }
+        let image = image(front)
+        if drawn?.image != image, let png = png(image) { drawn = (image, png) }
+    }
+
+    private func copy(_ image: ShareImage) {
+        guard let png = png(image) else { return }
+        UIPasteboard.general.setData(png, forPasteboardType: UTType.png.identifier)
+        copied = image
+        Diagnostics.note("picture copied", area: "share")
     }
 
     /// Its title says whose workout it is, so a lifter who hasn't said gives a first name on the way.
@@ -117,26 +171,37 @@ public struct ShareSheet: View {
         }
         sending = SharedLink(
             url: LinkBook(context: context).newWorkoutLink(), title: moment.linkTitle(from: name),
-            scene: moment.linkScene(weights: weights, gym: WorkoutLog(context: context).gym))
+            scene: scene(moment))
     }
 
     private func keep(_ picture: Data?, for link: URL) {
-        LinkBook(context: context).keep(picture, for: link, showing: moments[picked], weights: weights)
+        guard let front else { return }
+        LinkBook(context: context).keep(picture, for: link, showing: front, weights: weights)
         sync.schedule(after: .zero)
     }
+}
 
-    private static func title(_ moment: ShareMoment) -> LocalizedStringKey {
-        switch moment {
-        case .workout: "Workout"
-        case .best: "PR"
-        }
+/// One other way to send a picture: a round icon over its name.
+private struct ShareWay: View {
+    private let title: LocalizedStringKey
+    private let systemImage: String
+
+    init(_ title: LocalizedStringKey, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
     }
 
-    private func imageLink(_ moment: ShareMoment) -> some View {
-        PictureShareLink(
-            picture: ShareImage(moment: moment, name: name, size: size, background: background, weights: weights)
-        ) {
-            Label("Share", systemImage: "square.and.arrow.up")
+    var body: some View {
+        VStack(spacing: Space.s1) {
+            Image(systemName: systemImage)
+                .font(.title3)
+                .inFixedShape()
+                .frame(width: 54, height: 54)
+                .background(Palette.surface1, in: .circle)
+            Text(title).font(.topsetFootnote).maxLines(1).minimumScaleFactor(0.8)
         }
+        .foregroundStyle(Palette.ink)
+        .frame(maxWidth: .infinity)
+        .contentShape(.rect)
     }
 }

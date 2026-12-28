@@ -128,7 +128,7 @@ extension Canvas where Symbols == EmptyView {
     public var isOpaque = false
     public init(content: Content) { self.content = content }
     public var cgImage: CGImage? { nil }
-    public var uiImage: UIImage? { nil }
+    public var uiImage: UIImage? { UIImage(standInFor: "a drawn view") }
 }
 
 public protocol TimelineSchedule {

@@ -10,30 +10,28 @@ struct ShareCardListTests {
     private func lines(_ count: Int) -> [SharedWorkout.Line] {
         (0..<count).map {
             SharedWorkout.Line(
-                exerciseID: "lift-\($0)", name: "Lift \($0)", set: "100 × 5 @ 8", figure: "100 lb × 5",
-                figureWithoutWeights: "3 sets")
+                exerciseID: "lift-\($0)", name: "Lift \($0)", figure: "100 lb × 5", figureWithoutWeights: "3 sets")
         }
     }
 
-    @Test("a square shows six lifts; past that its last row counts the rest")
-    func square() {
-        #expect(ShareCardList.fitted(lines(6), in: .square).shown.count == 6)
-        #expect(ShareCardList.fitted(lines(6), in: .square).more == 0)
-        let fitted = ShareCardList.fitted(lines(7), in: .square)
-        #expect(fitted.shown.count == 5)
-        #expect(fitted.more == 2)
+    @Test("a post lists every lift of a long workout; past twelve its last row counts the rest")
+    func post() {
+        #expect(ShareCardList.fitted(lines(12), in: .post).more == 0)
+        let fitted = ShareCardList.fitted(lines(14), in: .post)
+        #expect(fitted.shown.count == 11)
+        #expect(fitted.more == 3)
     }
 
-    @Test("a story holds ten")
+    @Test("a story holds eight, closer together when there are many")
     func story() {
-        #expect(ShareCardList.fitted(lines(10), in: .story).more == 0)
-        #expect(ShareCardList.fitted(lines(20), in: .story).more == 11)
+        #expect(ShareCardList.fitted(lines(8), in: .story).more == 0)
+        #expect(ShareCardList.fitted(lines(9), in: .story).more == 2)
+        #expect(ShareCardList.rowHeight(8, in: .story) < ShareCardList.rowHeight(5, in: .story))
     }
 
-    @Test("rows share the room, and a short workout's rows don't stretch")
-    func heights() {
-        #expect(ShareCardList.rowHeight(1, in: .square) == 50)
-        #expect(ShareCardList.rowHeight(6, in: .square) * 6 <= 194)
-        #expect(ShareCardList.rowHeight(10, in: .story) * 10 <= 336.01)
+    @Test("the picture's height counts the rows it draws, the one for the rest included")
+    func height() {
+        #expect(ShareCardList.height(of: lines(3), in: .post) == 111)
+        #expect(ShareCardList.height(of: lines(20), in: .post) == ShareCardList.height(of: lines(12), in: .post))
     }
 }

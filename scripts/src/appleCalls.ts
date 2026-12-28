@@ -89,6 +89,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "Locale",
   "LocalizedStringKey",
   "Logger",
+  "MFMessageComposeViewController",
   "Map",
   "MapPolyline",
   "Mechanism",

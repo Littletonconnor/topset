@@ -19,18 +19,18 @@ final class LifterChecksTests: XCTestCase {
         for name in ["riley", "alex", "jordan"] { phone.log("\(name): \(phone.server("seed \(name)"))") }
 
         phone.launch(fresh: true)
-        phone.check("A second phone") { secondPhone(phone) }
-        phone.check("Signed out by itself") { signedOutFromOutside(phone) }
-        phone.check("The wrong account") { wrongAccount(phone) }
-        phone.check("An old workout from an AI") { oldWorkout(phone) }
-        phone.check("Sign out and back in") { signOutAndIn(phone) }
-        phone.check("One digit too many") { tooHeavy(phone) }
-        phone.check("No space left") { phoneFull(phone) }
-        phone.check("One digit too many, left to the end") { tooHeavyAtTheEnd(phone) }
-        phone.check("A friend’s link") { friendsLink(phone) }
-        phone.check("The last program") { lastProgram(phone) }
-        phone.check("Practice, start to end") { practice(phone) }
-        phone.check("The cardio sheet") { cardio(phone) }
+        phone.check("A second phone", as: "jordan") { secondPhone(phone) }
+        phone.check("Practice, start to end", as: "jordan") { practice(phone) }
+        phone.check("The cardio sheet", as: "jordan") { cardio(phone) }
+        phone.check("Signed out by itself", as: "jordan") { signedOutFromOutside(phone) }
+        phone.check("The wrong account", as: "jordan") { wrongAccount(phone) }
+        phone.check("An old workout from an AI", as: "jordan") { oldWorkout(phone) }
+        phone.check("Sign out and back in", as: "jordan") { signOutAndIn(phone) }
+        phone.check("One digit too many", as: "jordan") { tooHeavy(phone) }
+        phone.check("No space left", as: "riley") { phoneFull(phone) }
+        phone.check("One digit too many, left to the end", as: "riley") { tooHeavyAtTheEnd(phone) }
+        phone.check("A friend’s link", as: "riley") { friendsLink(phone) }
+        phone.check("The last program", as: "alex") { lastProgram(phone) }
         if !phone.problems.isEmpty { XCTFail(phone.problems.joined(separator: "\n")) }
     }
 
