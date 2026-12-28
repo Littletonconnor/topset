@@ -2,6 +2,7 @@
   "Arriving.swift": "9c4312c9b14d",
   "BallPass.swift": "dd78ce84dcfb",
   "BallPassShape.swift": "81ae63118bdc",
+  "BarLayout.swift": "3f50a427c641",
   "BarPainter.swift": "1970f5e760dd",
   "BlockStacks.swift": "65a9e1f496b8",
   "BumperFace.swift": "1d90be619708",
@@ -41,6 +42,6 @@
   "ValleyPainter.swift": "69ae74f95a6f",
   "WeekLoadBar.swift": "557d0a8d2e67",
   "WeightDial.swift": "013981652b5d",
-  "WeightPlate.swift": "f17993b9ab4e",
+  "WeightPlate.swift": "ba31fc71df75",
   "ZoneBars.swift": "fa73a57bb820"
 }
