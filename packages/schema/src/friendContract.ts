@@ -2,6 +2,7 @@
 // sharing, the tab and a friend's page, challenges with their results
 // and trophies, and runs together, so Swift gets a named type for each.
 import type { z } from "zod";
+import * as automaticChallenges from "./automaticChallenges.ts";
 import * as challengeParts from "./challengeParts.ts";
 import * as challengeGames from "./challengeGames.ts";
 import * as challengeResults from "./challengeResults.ts";
@@ -89,6 +90,13 @@ export const FRIEND_SCHEMAS = {
   ResultMember: challengeResults.ResultMember,
   ChallengeResult: challengeResults.ChallengeResult,
   Challenges: challenges.Challenges,
+  AutomaticKind: automaticChallenges.AutomaticKind,
+  AutomaticStanding: automaticChallenges.AutomaticStanding,
+  AutomaticPeriod: automaticChallenges.AutomaticPeriod,
+  AutomaticChallenge: automaticChallenges.AutomaticChallenge,
+  AutomaticWin: automaticChallenges.AutomaticWin,
+  AutomaticChallenges: automaticChallenges.AutomaticChallenges,
+  AutomaticSwitch: automaticChallenges.AutomaticSwitch,
   RanWithSpec: ranWith.RanWithSpec,
   RanWithAnswer: ranWith.RanWithAnswer,
   RanWithAsk: ranWith.RanWithAsk,

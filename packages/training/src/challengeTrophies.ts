@@ -15,7 +15,9 @@ type GameTrophy =
   | "hang_won"
   | "fastest_mile_won"
   | "first_miles_won";
-export type TrophyKind = LiftTrophy | GameTrophy | "miles_won" | "cardio_won";
+/** Won only by the challenges that start themselves. */
+type AutomaticOnly = "plan_won" | "bests_won";
+export type TrophyKind = LiftTrophy | GameTrophy | AutomaticOnly | "miles_won" | "cardio_won";
 
 /** What each result kind earns. */
 const TROPHY: Readonly<Record<ResultKind, TrophyKind>> = {
@@ -69,3 +71,14 @@ export const challengeTrophy = (result: MemberResult): TrophyKind | null =>
 
 /** The kinds won or lost together, where a rematch beats nobody. */
 const TOGETHER: ReadonlySet<ResultKind> = new Set(["sun", "relay"]);
+
+export type AutomaticKind = "plan" | "miles" | "minutes" | "fastest_mile" | "new_bests";
+
+/** What a month of each challenge that starts itself gives: the cup its hand-sent challenge gives, where it has one. */
+export const AUTOMATIC_TROPHY: Readonly<Record<AutomaticKind, TrophyKind>> = {
+  plan: "plan_won",
+  miles: "miles_won",
+  minutes: "cardio_won",
+  fastest_mile: "fastest_mile_won",
+  new_bests: "bests_won",
+};

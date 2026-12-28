@@ -22,6 +22,8 @@ export const TrophyKind = z.enum([
   "hang_won",
   "fastest_mile_won",
   "first_miles_won",
+  "plan_won",
+  "bests_won",
 ]);
 
 export const TrophyCount = z.object({ kind: TrophyKind, count: z.number().int().min(1) });

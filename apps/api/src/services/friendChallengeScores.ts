@@ -66,7 +66,7 @@ function milesOf(
 }
 
 /** Whole minutes of every kind of cardio, rounded once over the span, so two who read the same tie. */
-function cardioMinutes(lifter: Lifter, span: { from: string; to: string }): number {
+export function cardioMinutes(lifter: Lifter, span: { from: string; to: string }): number {
   const seconds = lifter.cardio
     .filter((day) => inSpan(day.local_date, span))
     .reduce((sum, day) => sum + day.seconds, 0);

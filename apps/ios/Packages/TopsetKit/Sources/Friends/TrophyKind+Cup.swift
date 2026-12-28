@@ -20,6 +20,8 @@ extension TrophyKind {
         case .mostRepsWon: String(localized: "Most reps")
         case .hangWon: String(localized: "Dead hang")
         case .firstMilesWon: String(localized: "First there")
+        case .planWon: String(localized: "Finish your plan")
+        case .bestsWon: String(localized: "Most new bests")
         case .planKept, .rematchWon: ChallengeText.trophyName(self)
         default: race.map { RaceText.name($0) } ?? ""
         }
@@ -43,7 +45,7 @@ extension TrophyKind {
         case .hangWon: .hang
         case .fastestMileWon: .mile
         case .firstMilesWon: .firstMiles
-        case .planKept, .rematchWon: nil
+        case .planKept, .rematchWon, .planWon, .bestsWon: nil
         }
     }
 

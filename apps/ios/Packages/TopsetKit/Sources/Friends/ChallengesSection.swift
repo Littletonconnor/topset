@@ -8,6 +8,10 @@ struct ChallengesSection: View {
     let races: [Race]
     /// A challenge has ended or a trophy is won, so past challenges has something in it.
     let hasPast: Bool
+    /// The closest of the challenges that start themselves; nil with none under way.
+    let automatic: Automatic?
+    /// How many of those are on: "3 on".
+    let automaticOn: String
     /// "2026-12-24".
     let today: String
     let onStart: () -> Void
@@ -15,15 +19,17 @@ struct ChallengesSection: View {
     var body: some View {
         TitledSection("Challenges") {
             // With none on, the card under it has the button.
-            if !races.isEmpty {
+            if !races.isEmpty || automatic != nil {
                 Button("Start", action: onStart)
                     .accessibilityLabel("Start a challenge")
                     .accessibilityInputLabels(["Start", "Start a challenge"])
             }
         } content: {
             VStack(alignment: .leading, spacing: Space.s3) {
-                if races.isEmpty { start }
+                if races.isEmpty, automatic == nil { start }
                 ForEach(races) { RaceCard(race: $0, today: today) }
+                if let automatic { AutomaticCard(automatic: automatic, today: today) }
+                AutomaticLink(value: automaticOn)
                 if hasPast { past }
             }
         }

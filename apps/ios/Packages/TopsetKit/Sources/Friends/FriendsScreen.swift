@@ -86,7 +86,9 @@ public struct FriendsScreen: View {
         if let leaders { LeaderboardCard(leaders: leaders) }
         ChallengesSection(
             races: races.filter { $0.stage != .asked },
-            hasPast: challenges.hasPast, today: today
+            hasPast: challenges.hasPast,
+            automatic: Automatic.running(state.automatic, colors: week.colors).first,
+            automaticOn: AutomaticText.howMany(state.automatic), today: today
         ) { starting = RaceStart() }
         if let together {
             TitledSection("Training together") { TogetherCard(week: together) }

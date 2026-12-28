@@ -17,10 +17,13 @@ struct TrophyStorySheet: View {
     @State private var colors: [String: PlateColor] = [:]
     private let kind: TrophyKind
 
-    init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], sync: SyncService) {
+    init(
+        kind: TrophyKind, count: Int, past: [ChallengeResultRecord], months: [AutomaticChallengesRecord.Win],
+        sync: SyncService
+    ) {
         self.kind = kind
         self.sync = sync
-        _story = State(initialValue: TrophyStoryText(kind: kind, count: count, past: past))
+        _story = State(initialValue: TrophyStoryText(kind: kind, count: count, past: past, months: months))
     }
 
     var body: some View {
@@ -39,12 +42,16 @@ struct TrophyStorySheet: View {
                 if !story.wins.isEmpty {
                     Section {
                         ForEach(story.wins) { win in
-                            Button {
-                                revealing = RaceResultRoute(id: win.id)
-                            } label: {
+                            if win.opens {
+                                Button {
+                                    revealing = RaceResultRoute(id: win.id)
+                                } label: {
+                                    row(win)
+                                }
+                                .buttonStyle(.plain)
+                            } else {
                                 row(win)
                             }
-                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -89,9 +96,11 @@ struct TrophyStorySheet: View {
                     .foregroundStyle(Palette.ink2)
             }
             Spacer(minLength: Space.s2)
-            Image(systemName: "chevron.right")
-                .font(.topsetFootnote.weight(.semibold))
-                .foregroundStyle(Palette.ink3)
+            if win.opens {
+                Image(systemName: "chevron.right")
+                    .font(.topsetFootnote.weight(.semibold))
+                    .foregroundStyle(Palette.ink3)
+            }
         }
         .frame(minHeight: HitTarget.min)
         .contentShape(.rect)

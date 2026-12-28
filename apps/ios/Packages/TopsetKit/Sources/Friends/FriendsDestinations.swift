@@ -81,6 +81,11 @@ struct FriendsDestinations: ViewModifier {
                 )
                 .timed(as: .challenge)
             }
+            .navigationDestination(for: AutomaticListRoute.self) { _ in AutomaticListScreen(sync: sync) }
+            .navigationDestination(for: AutomaticRoute.self) { route in
+                AutomaticScreen(
+                    kind: route.kind, sync: sync, start: RaceStarts(workout: onStartWorkout, cardio: onTrackRun))
+            }
             .navigationDestination(for: PastRacesRoute.self) { _ in PastRacesScreen(sync: sync) }
     }
 }

@@ -3779,6 +3779,125 @@
         ]
       }
     },
+    "/v1/friends/automatic": {
+      "get": {
+        "operationId": "getAutomaticChallenges",
+        "summary": "The challenges that start themselves every week or month: which are on, and where everyone stands.",
+        "responses": {
+          "200": {
+            "description": "All five.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomaticChallenges"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/automatic/{kind}": {
+      "put": {
+        "operationId": "putAutomaticChallenge",
+        "summary": "Turns a challenge that starts itself on or off. Idempotent.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AutomaticKind"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AutomaticSwitch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored."
+          },
+          "400": {
+            "description": "Not an AutomaticSwitch.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such challenge.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/sharing": {
       "get": {
         "operationId": "getFriendSharing",
@@ -14141,7 +14260,9 @@
           "deck_won",
           "hang_won",
           "fastest_mile_won",
-          "first_miles_won"
+          "first_miles_won",
+          "plan_won",
+          "bests_won"
         ]
       },
       "TrophyCount": {
@@ -14491,6 +14612,218 @@
           "running",
           "past",
           "trophies"
+        ],
+        "additionalProperties": false
+      },
+      "AutomaticKind": {
+        "type": "string",
+        "enum": [
+          "plan",
+          "miles",
+          "minutes",
+          "fastest_mile",
+          "new_bests"
+        ]
+      },
+      "AutomaticStanding": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "me": {
+            "type": "boolean"
+          },
+          "place": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "planned": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "weeks_won": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name",
+          "me",
+          "place",
+          "score",
+          "planned",
+          "weeks_won"
+        ],
+        "additionalProperties": false
+      },
+      "AutomaticPeriod": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "standings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomaticStanding"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "standings"
+        ],
+        "additionalProperties": false
+      },
+      "AutomaticChallenge": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AutomaticKind"
+          },
+          "every": {
+            "type": "string",
+            "enum": [
+              "week",
+              "month"
+            ]
+          },
+          "on": {
+            "type": "boolean"
+          },
+          "answered": {
+            "type": "boolean"
+          },
+          "starts_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "friends": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          },
+          "now": {
+            "$ref": "#/components/schemas/AutomaticPeriod"
+          },
+          "last": {
+            "$ref": "#/components/schemas/AutomaticPeriod"
+          }
+        },
+        "required": [
+          "kind",
+          "every",
+          "on",
+          "answered",
+          "starts_on",
+          "friends"
+        ],
+        "additionalProperties": false
+      },
+      "AutomaticWin": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/AutomaticKind"
+          },
+          "month": {
+            "type": "string",
+            "format": "date"
+          },
+          "weeks_won": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "weeks": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "score": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "month",
+          "weeks_won",
+          "weeks",
+          "score"
+        ],
+        "additionalProperties": false
+      },
+      "AutomaticChallenges": {
+        "type": "object",
+        "properties": {
+          "challenges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomaticChallenge"
+            }
+          },
+          "wins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomaticWin"
+            }
+          }
+        },
+        "required": [
+          "challenges",
+          "wins"
+        ],
+        "additionalProperties": false
+      },
+      "AutomaticSwitch": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
         ],
         "additionalProperties": false
       },

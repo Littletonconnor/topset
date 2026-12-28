@@ -42,7 +42,9 @@ struct PastRacesScreen: View {
         }
         .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         .sheet(item: $story) { trophy in
-            TrophyStorySheet(kind: trophy.kind, count: trophy.count, past: challenges.past, sync: sync)
+            TrophyStorySheet(
+                kind: trophy.kind, count: trophy.count, past: challenges.past,
+                months: states.first?.automatic.wins ?? [], sync: sync)
         }
         .navigationTitle("Past challenges")
         .navigationBarTitleDisplayMode(.inline)

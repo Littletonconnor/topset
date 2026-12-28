@@ -12,6 +12,12 @@ struct TrophyWon: Equatable {
     /// "by 2.3 mi", where one line says it.
     let detail: String?
 
+    /// A month won in a challenge that starts itself.
+    init(_ win: AutomaticChallengesRecord.Win) {
+        mark = win.kind.trophy.mark
+        (title, who, detail) = (AutomaticText.title(win), AutomaticText.detail(win), nil)
+    }
+
     /// Nil for a result that wasn't won.
     init?(_ result: RaceResult) {
         guard result.outcome == .won, let trophy = result.trophy else { return nil }

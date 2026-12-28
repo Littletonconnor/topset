@@ -8,6 +8,7 @@ export const APPLE_NAMES: ReadonlySet<string> = new Set([
   "add",
   "alert",
   "at",
+  "automatic",
   "bar",
   "body",
   "center",

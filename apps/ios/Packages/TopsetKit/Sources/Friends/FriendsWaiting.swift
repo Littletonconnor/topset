@@ -19,6 +19,8 @@ public struct FriendsWaiting: View {
     /// A record just taken from a friend, and the one whose page is open.
     @State private var taken: RecordTaken?
     @State private var showing: RecordTaken?
+    /// The month won whose page is open.
+    @State private var won: AutomaticChallengesRecord.Win?
     /// What friends see, opened from the row about weights.
     @State private var showsSharing = false
     @State private var own = OwnWeek()
@@ -50,6 +52,7 @@ public struct FriendsWaiting: View {
                 .sheet(item: $asked) { ask in RanWithAskSheet(ask: ask, sync: sync) }
                 .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
                 .fullScreenCover(item: $showing) { RecordTakenScreen(taken: $0) }
+                .fullScreenCover(item: $won) { AutomaticWonScreen(win: $0, sync: sync) }
                 .fullScreenCover(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
         } else {
             list([])
@@ -57,24 +60,32 @@ public struct FriendsWaiting: View {
     }
 
     private var isOpen: Bool {
-        answering != nil || asked != nil || revealing != nil || showing != nil || showsSharing
+        answering != nil || asked != nil || revealing != nil || showing != nil || showsSharing || won != nil
     }
 
     /// Only reads the week when something waits, so Today costs nothing extra without it.
     private func rows(for state: FriendsState) -> [WaitingItem] {
         let challenges = state.challenges
         let asks = state.runsTogether.asks
-        let result = FriendsHome.unseen(
-            challenges, seen: state.seenResults, today: LocalDate.string(for: .now))
-        guard !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
+        let today = LocalDate.string(for: .now)
+        let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
+        let month = AutomaticWonScreen.unseen(state, today: today)
+        let colors = FriendsWeek.colors(state.tab.people)
+        let automatic = WaitingItem.automatic(
+            state, colors: colors, book: AutomaticBook(context: context), sync: sync)
+        guard
+            !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
+                || month != nil || automatic != nil
         else { return [] }
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
         let races = challenges.invites.compactMap { Race($0, week: week) }.filter { $0.stage == .asked }
         var rows: [WaitingItem] = []
         if let result { rows.append(item(result, colors: week.colors)) }
+        if let month { rows.append(.won(month) { won = month }) }
         if let taken { rows.append(.record(taken) { showing = taken }) }
         for race in races { rows.append(.challenge(race) { answering = race }) }
+        if let automatic { rows.append(automatic) }
         for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
         if state.tellsAboutWeights {
             rows.append(.weights(FriendsBook(context: context), sync: sync) { showsSharing = true })
@@ -135,6 +146,36 @@ extension WaitingItem {
             id: race.id, title: RaceText.headline(race),
             detail: RaceText.terms(race, today: LocalDate.string(for: .now)), button: String(localized: "Answer"),
             mark: RaceFace(side: race.friend, size: WaitingRow.mark), open: open)
+    }
+
+    /// "Maya turned on Most miles", once: yes puts the lifter in it from the next one, and no is an answer too.
+    static func automatic(_ state: FriendsState, colors: [String: PlateColor], book: AutomaticBook, sync: SyncService)
+        -> WaitingItem?
+    {
+        for challenge in state.automatic.challenges where !challenge.answered && !challenge.on {
+            guard let id = challenge.friends.first, let friend = state.tab.people.first(where: { $0.athleteID == id })
+            else { continue }
+            let answer = { (on: Bool) in
+                book.set(challenge.kind, on: on)
+                sync.schedule()
+            }
+            return WaitingItem(
+                id: "automatic-\(challenge.kind.rawValue)",
+                title: AutomaticText.asks(friend.displayName, challenge.kind), detail: AutomaticText.again(challenge),
+                button: String(localized: "Join"),
+                mark: FriendFace(
+                    id: id, name: friend.displayName, size: WaitingRow.mark, color: colors[id]),
+                decline: Decline(String(localized: "Not now")) { answer(false) }
+            ) { answer(true) }
+        }
+        return nil
+    }
+
+    /// "You won January", which opens its cup.
+    static func won(_ win: AutomaticChallengesRecord.Win, open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: win.id, title: AutomaticText.title(win), detail: AutomaticText.detail(win),
+            button: String(localized: "See"), mark: AutomaticPlate(kind: win.kind, size: WaitingRow.mark), open: open)
     }
 }
 

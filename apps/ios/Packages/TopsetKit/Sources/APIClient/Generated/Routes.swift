@@ -124,6 +124,10 @@ enum Route: Sendable {
     case getFriendsMonth
     /// The lifter and their friends: challenges won, records, weeks finished and new bests.
     case getFriendLeaderboard
+    /// The challenges that start themselves every week or month: which are on, and where everyone stands.
+    case getAutomaticChallenges
+    /// Turns a challenge that starts itself on or off. Idempotent.
+    case putAutomaticChallenge(kind: String)
     /// What friends see of the lifter.
     case getFriendSharing
     /// Sets what friends see of the lifter, for every friend at once.
@@ -217,6 +221,8 @@ enum Route: Sendable {
         case .getFriends: "GET"
         case .getFriendsMonth: "GET"
         case .getFriendLeaderboard: "GET"
+        case .getAutomaticChallenges: "GET"
+        case .putAutomaticChallenge: "PUT"
         case .getFriendSharing: "GET"
         case .putFriendSharing: "PUT"
         case .getFriendLifts: "GET"
@@ -298,6 +304,8 @@ enum Route: Sendable {
         case .getFriends: "v1/friends"
         case .getFriendsMonth: "v1/friends/month"
         case .getFriendLeaderboard: "v1/friends/leaderboard"
+        case .getAutomaticChallenges: "v1/friends/automatic"
+        case .putAutomaticChallenge(let kind): "v1/friends/automatic/\(kind)"
         case .getFriendSharing: "v1/friends/sharing"
         case .putFriendSharing: "v1/friends/sharing"
         case .getFriendLifts(let exerciseId): "v1/friends/lifts/\(exerciseId)"
@@ -379,6 +387,8 @@ enum Route: Sendable {
         case .getFriends: [200]
         case .getFriendsMonth: [200]
         case .getFriendLeaderboard: [200]
+        case .getAutomaticChallenges: [200]
+        case .putAutomaticChallenge: [204]
         case .getFriendSharing: [200]
         case .putFriendSharing: [204]
         case .getFriendLifts: [200]

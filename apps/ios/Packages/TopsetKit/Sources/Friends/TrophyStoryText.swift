@@ -13,6 +13,8 @@ struct TrophyStoryText: Equatable {
         let what: String
         /// The first friend in it, for their face.
         let friend: ResultMemberRecord?
+        /// It has a page of its own; a month won in a challenge that starts itself doesn't.
+        var opens = true
     }
 
     let title: String
@@ -20,13 +22,21 @@ struct TrophyStoryText: Equatable {
     let line: String
     let wins: [Win]
 
-    init(kind: TrophyKind, count: Int, past: [ChallengeResultRecord], calendar: Calendar = .current) {
+    init(
+        kind: TrophyKind, count: Int, past: [ChallengeResultRecord], months: [AutomaticChallengesRecord.Win] = [],
+        calendar: Calendar = .current
+    ) {
         title = kind.shortName
-        wins = past.filter { $0.trophies.contains(kind) }.sorted { $0.to > $1.to }.map { result in
+        let results = past.filter { $0.trophies.contains(kind) }.sorted { $0.to > $1.to }.map { result in
             Win(
                 id: result.id, day: FriendsText.day(result.to, calendar: calendar), what: Self.what(result, kind),
                 friend: result.members.first { !$0.me })
         }
+        // The months come first: each is the best of several weeks.
+        wins =
+            months.filter { $0.kind.trophy == kind }.map {
+                Win(id: $0.id, day: AutomaticText.how($0), what: AutomaticText.title($0), friend: nil, opens: false)
+            } + results
         line = kind.isCup ? Self.won(count) : Self.earned(count)
     }
 

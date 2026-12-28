@@ -8,7 +8,8 @@ extension ChallengeText {
     /// then wins, so it reads the same for everyone.
     static let trophyOrder: [TrophyKind] = [
         .planKept, .weekWon, .duelWon, .milesWon, .cardioWon, .ballWon, .bingoWon, .matchWon, .sunKept,
-        .relayFinished, .pushUpsWon, .mostRepsWon, .deckWon, .hangWon, .fastestMileWon, .firstMilesWon, .rematchWon,
+        .relayFinished, .pushUpsWon, .mostRepsWon, .deckWon, .hangWon, .fastestMileWon, .firstMilesWon,
+        .planWon, .bestsWon, .rematchWon,
     ]
 
     static func trophyName(_ kind: TrophyKind) -> String {
@@ -30,6 +31,8 @@ extension ChallengeText {
         case .hangWon: "Dead hang won"
         case .fastestMileWon: "Fastest mile won"
         case .firstMilesWon: "First to the flag"
+        case .planWon: "Finish your plan won"
+        case .bestsWon: "Most new bests won"
         }
     }
 
@@ -40,11 +43,11 @@ extension ChallengeText {
         case .weekWon: .red
         case .milesWon, .cardioWon: .green
         case .duelWon: .purple
-        case .rematchWon, .sunKept: .yellow
+        case .rematchWon, .sunKept, .bestsWon: .yellow
         case .ballWon, .matchWon: .red
         case .bingoWon: .blue
         case .relayFinished, .fastestMileWon, .firstMilesWon: .green
-        case .pushUpsWon, .deckWon: .red
+        case .pushUpsWon, .deckWon, .planWon: .red
         case .mostRepsWon, .hangWon: .purple
         }
     }
@@ -68,6 +71,8 @@ extension ChallengeText {
         case .hangWon: "figure.climbing"
         case .fastestMileWon: "stopwatch"
         case .firstMilesWon: "flag.2.crossed"
+        case .planWon: "checkmark.circle"
+        case .bestsWon: "star"
         }
     }
 }

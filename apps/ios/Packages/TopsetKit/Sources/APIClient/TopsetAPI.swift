@@ -81,7 +81,7 @@ public struct TopsetAPI: Sendable {
 
     /// What challenges have gained since the first apps, all cardio and more
     /// than one friend, which the server leaves out unless an app says it can read them.
-    static let knows = "minutes,several,games,feats"
+    static let knows = "minutes,several,games,feats,automatic"
 
     func request(_ route: Route, query: [URLQueryItem]) -> URLRequest {
         var url = baseURL.appending(path: route.path)
