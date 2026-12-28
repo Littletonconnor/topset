@@ -72,6 +72,8 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var me: Bool
     public var friendsSince: Date?
+    /// They opened a link the reader sent, so the reader hears that they joined.
+    public var joinedYou = false
     /// nil when this friend doesn't share days trained.
     public var week: FriendWeekRecord?
     /// The lifts History can show of theirs; empty unless they share days and strength.
@@ -88,6 +90,7 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case friendsSince = "friends_since"
+        case joinedYou = "joined_you"
         case usualWeekM = "usual_week_m"
     }
 }

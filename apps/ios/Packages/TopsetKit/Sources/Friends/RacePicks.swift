@@ -34,8 +34,8 @@ enum RaceGroup: CaseIterable {
 /// Which kinds a new challenge offers first: in each section the ones the
 /// lifter played last, then its starters.
 struct RacePicks {
-    /// The newest result of each kind played.
-    private var last: [Race.Kind: ChallengeResultRecord] = [:]
+    /// How the newest of each kind played ended, worded once so that drawing a tile formats nothing.
+    private var last: [Race.Kind: String] = [:]
     /// The kinds played, the newest first.
     private var played: [Race.Kind] = []
 
@@ -45,7 +45,7 @@ struct RacePicks {
     init(past: [ChallengeResultRecord]) {
         for result in past {
             guard let kind = Race.Kind(result.kind), last[kind] == nil else { continue }
-            last[kind] = result
+            last[kind] = Self.lastTime(result)
             played.append(kind)
         }
     }
@@ -63,7 +63,7 @@ struct RacePicks {
     }
 
     /// Who won last time, or for one not played yet what you do in it.
-    func line(_ kind: Race.Kind) -> String { last[kind].map(Self.lastTime) ?? RaceText.hint(kind) }
+    func line(_ kind: Race.Kind) -> String { last[kind] ?? RaceText.hint(kind) }
 
     /// "You won, Dec 14", "Maya won, Dec 20", "Tied, Dec 14".
     static func lastTime(_ result: ChallengeResultRecord) -> String {

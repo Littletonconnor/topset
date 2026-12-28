@@ -84,6 +84,8 @@ export const Friend = z.object({
   display_name: z.string(),
   me: z.boolean(),
   friends_since: Instant.nullable(),
+  /** They became friends by opening a link the reader sent, so the reader's app can say they joined. */
+  joined_you: z.boolean().default(false),
   /** null when this friend doesn't share days trained. */
   week: FriendWeek.nullable(),
   /** Every lift they trained in the last 12 weeks, so a friend's page knows which it can open; empty unless they share days and strength. */

@@ -15,10 +15,10 @@ async function friendsSince(deps: Deps, caller: Caller, ids: readonly AthleteID[
     ids.length === 0
       ? []
       : await deps.db
-          .select({ id: friendships.friendId, at: friendships.createdAt })
+          .select({ id: friendships.friendId, at: friendships.createdAt, joinedYou: friendships.joinedYou })
           .from(friendships)
           .where(and(eq(friendships.athleteId, caller.athleteId), inArray(friendships.friendId, [...ids])));
-  return new Map(rows.map((row) => [row.id, row.at]));
+  return new Map(rows.map((row) => [row.id, row]));
 }
 
 /** The reader (who sees all of their own) and the given friends, each loaded once. */
@@ -38,6 +38,7 @@ export async function peopleOf(
     lifter,
     me: lifter.id === caller.athleteId,
     shares: lifter.id === caller.athleteId ? everything : (sharing.get(lifter.id) ?? DEFAULT_SHARING),
-    since: since.get(lifter.id) ?? null,
+    since: since.get(lifter.id)?.at ?? null,
+    joinedYou: since.get(lifter.id)?.joinedYou ?? false,
   }));
 }

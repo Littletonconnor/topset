@@ -38332,6 +38332,8 @@ extension Components {
             package var me: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Friend/friends_since`.
             package var friendsSince: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Friend/joined_you`.
+            package var joinedYou: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/Friend/week`.
             package var week: Components.Schemas.FriendWeek?
             /// - Remark: Generated from `#/components/schemas/Friend/lifts`.
@@ -38347,6 +38349,7 @@ extension Components {
             ///   - displayName:
             ///   - me:
             ///   - friendsSince:
+            ///   - joinedYou:
             ///   - week:
             ///   - lifts:
             ///   - days:
@@ -38356,6 +38359,7 @@ extension Components {
                 displayName: Swift.String,
                 me: Swift.Bool,
                 friendsSince: Foundation.Date? = nil,
+                joinedYou: Swift.Bool,
                 week: Components.Schemas.FriendWeek? = nil,
                 lifts: [Swift.String],
                 days: [Swift.String],
@@ -38365,6 +38369,7 @@ extension Components {
                 self.displayName = displayName
                 self.me = me
                 self.friendsSince = friendsSince
+                self.joinedYou = joinedYou
                 self.week = week
                 self.lifts = lifts
                 self.days = days
@@ -38375,6 +38380,7 @@ extension Components {
                 case displayName = "display_name"
                 case me
                 case friendsSince = "friends_since"
+                case joinedYou = "joined_you"
                 case week
                 case lifts
                 case days
@@ -38398,6 +38404,10 @@ extension Components {
                     Foundation.Date.self,
                     forKey: .friendsSince
                 )
+                self.joinedYou = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .joinedYou
+                )
                 self.week = try container.decodeIfPresent(
                     Components.Schemas.FriendWeek.self,
                     forKey: .week
@@ -38419,6 +38429,7 @@ extension Components {
                     "display_name",
                     "me",
                     "friends_since",
+                    "joined_you",
                     "week",
                     "lifts",
                     "days",
