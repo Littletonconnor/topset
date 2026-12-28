@@ -37,6 +37,31 @@ struct PracticeStageTests {
         #expect(stage.workout?.endedAt != nil)
     }
 
+    @Test("a lifter who turned ratings off practises without one, and the bench still goes up")
+    func neverRates() async throws {
+        Profile(context: real.mainContext).preferences(of: lifter).rpePrompt = .never
+        for scene in [PracticeStage.Scene.workout, .finished, .swap, .draft(author: "Claude")] {
+            let stage = try #require(await PracticeStage.make(scene, like: lifter))
+            #expect(stage.athlete.preferences?.rpePrompt == .never)
+            for workout in try stage.container.mainContext.fetch(FetchDescriptor<Workout>()) {
+                for lift in workout.orderedExercises {
+                    #expect(lift.rpeRange == nil)
+                    #expect(lift.orderedSets.allSatisfy { $0.rpe == nil })
+                }
+            }
+        }
+        let draft = try #require(await PracticeStage.make(.draft(author: "Claude"), like: lifter))
+        let proposal = try #require(draft.container.mainContext.fetch(ProgramQuery.pendingProposals()).first)
+        guard case .newProgram(let plan)? = proposal.record?.payload else {
+            Issue.record("The draft is not a new program")
+            return
+        }
+        #expect(plan.days.flatMap(\.prescriptions).allSatisfy { $0.rpe == nil })
+        let finished = try #require(await PracticeStage.make(.finished, like: lifter))
+        #expect(try #require(finished.nextTime).change > 0)
+        for next in finished.result?.nextTimes ?? [] { #expect(!"\(next)".contains("RPE"), "\(next)") }
+    }
+
     @Test("a swap is seen in the bench's place, and only once it's swapped")
     func swap() async throws {
         let stage = try #require(await PracticeStage.make(.swap, like: lifter))

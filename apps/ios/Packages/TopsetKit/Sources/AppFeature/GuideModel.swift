@@ -73,9 +73,10 @@ final class GuideModel {
 
     private static func pages(for lifter: Lifter) -> [GuidePage] {
         GuidePage.pages(
-            mayBeNew: lifter.mayBeNew, fixedWeights: lifter.athlete.preferences?.progression == .fixed,
-            hasAI: lifter.ai != nil,
-            hasRace: lifter.hasRace)
+            for: GuidePage.Reader(
+                mayBeNew: lifter.mayBeNew, ratesSets: lifter.athlete.effort != nil,
+                fixedWeights: lifter.athlete.preferences?.progression == .fixed, hasAI: lifter.ai != nil,
+                hasRace: lifter.hasRace))
     }
 
     private init(

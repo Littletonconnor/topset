@@ -23,6 +23,7 @@ extension PracticeSeed {
         plan.name = "Strength"
         for day in plan.days.indices {
             for slot in plan.days[day].prescriptions.indices {
+                if athlete.effort == nil { plan.days[day].prescriptions[slot].rpe = nil }
                 if case .load(let lb) = plan.days[day].prescriptions[slot].target {
                     plan.days[day].prescriptions[slot].target = .load(lb: rounded(lb))
                 }

@@ -1,4 +1,5 @@
 import Foundation
+import Training
 
 /// One page of You › Guide: a question answered in two sentences, one picture
 /// made from the app's own parts, and where to find it. Written in the same
@@ -20,10 +21,10 @@ struct GuideTopic: Identifiable {
 
     var heading: String { String(localized: question ?? title) }
 
-    /// A lifter in their first year reads the reps they had left, never RPE.
-    static func groups(countsRepsLeft: Bool) -> [GuideTopicGroup] {
+    /// - Parameter effort: how the lifter rates a set; nil when they are never asked, and then no topic is about it.
+    static func groups(effort: EffortScale?) -> [GuideTopicGroup] {
         [
-            GuideTopicGroup(title: "In a workout", topics: workout(countsRepsLeft: countsRepsLeft)),
+            GuideTopicGroup(title: "In a workout", topics: workout(effort: effort)),
             GuideTopicGroup(title: "Your plan", topics: plan),
             GuideTopicGroup(title: "Your progress", topics: progress),
             GuideTopicGroup(title: "Friends and challenges", topics: friends),
@@ -32,7 +33,7 @@ struct GuideTopic: Identifiable {
         ]
     }
 
-    static func find(_ id: String, countsRepsLeft: Bool) -> GuideTopic? {
-        groups(countsRepsLeft: countsRepsLeft).lazy.flatMap(\.topics).first { $0.id == id }
+    static func find(_ id: String, effort: EffortScale?) -> GuideTopic? {
+        groups(effort: effort).lazy.flatMap(\.topics).first { $0.id == id }
     }
 }

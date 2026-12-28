@@ -18,7 +18,7 @@ struct PracticeSeed {
 
     private var unit: WeightUnit { athlete.preferences?.units ?? .pounds }
 
-    /// Someone like the real lifter, on a usual gym. Everything that reaches
+    /// Someone like the real lifter, asked to rate their sets only if they are, on a usual gym. Everything that reaches
     /// outside the app is off, and so are warm-ups, so set 1 is a working set.
     static func lifter(like lifter: Athlete, in context: ModelContext) -> Athlete {
         let profile = Profile(context: context)
@@ -32,7 +32,7 @@ struct PracticeSeed {
         preferences.notifyRestDone = false
         preferences.notifyStillRunning = false
         preferences.suggestWarmups = false
-        preferences.rpePrompt = .working
+        preferences.rpePrompt = lifter.preferences?.rpePrompt ?? .working
         preferences.progression = .double
         profile.save()
         return athlete
@@ -73,6 +73,9 @@ struct PracticeSeed {
         return (workout, logAll(of: workout, benchReps: 10))
     }
 
+    /// Nil for a lifter who never rates a set: their practice names no effort.
+    private var plannedRPE: Double? { athlete.effort == nil ? nil : 8 }
+
     private var benchLb: Double { unit == .pounds ? 135 : unit.toPounds(60) }
 
     private func open(at date: Date, benchLb: Double) -> Workout? {
@@ -99,7 +102,7 @@ struct PracticeSeed {
             for (index, set) in lift.orderedSets.enumerated() {
                 let minute = Double(position * 10 + index * 3 + 2)
                 set.reps = lift.exerciseID == Self.mainLift ? benchReps : lift.repsMax.map { Int($0) - 1 } ?? set.reps
-                set.rpe = 8
+                set.rpe = plannedRPE
                 set.completedAt = workout.startedAt.addingTimeInterval(minute * 60)
             }
         }
@@ -142,7 +145,7 @@ struct PracticeSeed {
         }
     }
 
-    /// Three sets at RPE 8 from a round weight in either unit.
+    /// Three sets, at RPE 8 for a lifter who rates them, from a round weight in either unit.
     private func lift(_ id: String, _ load: (lb: Double, kg: Double), _ reps: ClosedRange<Double>, rest: Int)
         -> Prescription
     {
@@ -150,7 +153,7 @@ struct PracticeSeed {
             slotKey: id == Self.mainLift ? Self.mainSlot : "", exerciseID: id, sets: 3,
             reps: WireRange(min: reps.lowerBound, max: reps.upperBound),
             target: .load(lb: unit == .pounds ? load.lb : unit.toPounds(load.kg)),
-            rpe: WireRange(min: 8, max: 8), restSeconds: rest)
+            rpe: plannedRPE.map { WireRange(min: $0, max: $0) }, restSeconds: rest)
     }
 
     static func weekday(of date: Date) -> Weekday {

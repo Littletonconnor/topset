@@ -7,21 +7,31 @@ enum GuidePage: String, CaseIterable {
     case form
     case log, rate, weight, swap, race, draft
 
+    /// What decides which pages a lifter sees.
+    struct Reader {
+        /// In their first year, or they haven't said.
+        var mayBeNew = false
+        /// They are asked how hard a set was, which Settings can turn off.
+        var ratesSets = true
+        /// They keep the same weight every time, so nothing goes up.
+        var fixedWeights = false
+        /// An AI is connected, so its drafts are worth a page. Nobody is told
+        /// about one they haven't connected.
+        var hasAI = false
+        /// Opened from You, once there may be a friend to race.
+        var hasRace = false
+    }
+
     /// The pages this lifter sees.
-    /// - Parameters:
-    ///   - mayBeNew: in their first year, or they haven't said.
-    ///   - fixedWeights: they keep the same weight every time, so nothing goes up.
-    ///   - hasAI: an AI is connected, so its drafts are worth a page. Nobody
-    ///     is told about one they haven't connected.
-    ///   - hasRace: opened from You, once there may be a friend to race.
-    static func pages(mayBeNew: Bool, fixedWeights: Bool, hasAI: Bool, hasRace: Bool) -> [GuidePage] {
+    static func pages(for reader: Reader) -> [GuidePage] {
         allCases.filter { page in
             switch page {
-            case .form: mayBeNew
-            case .weight: !fixedWeights
-            case .draft: hasAI
-            case .race: hasRace
-            case .log, .rate, .swap: true
+            case .form: reader.mayBeNew
+            case .rate: reader.ratesSets
+            case .weight: !reader.fixedWeights
+            case .draft: reader.hasAI
+            case .race: reader.hasRace
+            case .log, .swap: true
             }
         }
     }

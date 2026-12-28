@@ -1,11 +1,13 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// You › Guide: the practice, then a short page for
 /// everything it leaves out, and Help for what the pages don't answer.
 struct GuideScreen: View {
-    let countsRepsLeft: Bool
+    /// How they rate a set; nil when they are never asked.
+    let effort: EffortScale?
     let onPractice: () -> Void
     /// What was tried in a practice closed half way.
     @AppStorage(PracticeProgress.key) private var tried = ""
@@ -18,7 +20,7 @@ struct GuideScreen: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
-            ForEach(GuideTopic.groups(countsRepsLeft: countsRepsLeft)) { group in
+            ForEach(GuideTopic.groups(effort: effort)) { group in
                 Section {
                     ForEach(group.topics) { topic in
                         NavigationLink(value: SettingsPage.topic(topic.id)) {
@@ -63,9 +65,9 @@ struct GuideScreen: View {
 
 #Preview {
     NavigationStack {
-        GuideScreen(countsRepsLeft: false) {}
+        GuideScreen(effort: .rpe) {}
             .navigationDestination(for: SettingsPage.self) { page in
-                if case .topic(let id) = page, let topic = GuideTopic.find(id, countsRepsLeft: false) {
+                if case .topic(let id) = page, let topic = GuideTopic.find(id, effort: .rpe) {
                     GuideTopicScreen(topic: topic)
                 }
             }

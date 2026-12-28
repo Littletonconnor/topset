@@ -77,6 +77,15 @@ struct GuideModelCardTests {
         #expect(model.card.title != reading)
     }
 
+    @Test("with ratings turned off, logging a set leads straight to the next weight")
+    func neverRates() async throws {
+        Profile(context: container.mainContext).preferences(of: athlete).rpePrompt = .never
+        let model = try await guide(on: nil, tried: [.log, .rate])
+        #expect(model.pages == [.log, .weight, .swap, .race])
+        #expect(model.page == .weight)
+        #expect(model.stage.athlete.effort == nil)
+    }
+
     @Test("on the first day the last page is the swap")
     func firstDay() async throws {
         let model = try await guide(hasRace: false, on: .swap)
