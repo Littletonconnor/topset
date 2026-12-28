@@ -47,29 +47,29 @@ public struct ShareSheet: View {
     public var body: some View {
         NavigationStack {
             page
-            .scrollBounceBehavior(.basedOnSize)
-            .background(Palette.bg)
-            .navigationTitle("Share")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
+                .scrollBounceBehavior(.basedOnSize)
+                .background(Palette.bg)
+                .navigationTitle("Share")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { dismiss() }
+                    }
                 }
-            }
-            .safeAreaBar(edge: .bottom) {
-                if let front { dock(image(front)).padding(.horizontal, Space.s4).padding(.bottom, Space.s2) }
-            }
-            .sheet(item: $texting) { MessageSheet($0) { texted(sent: $0) } }
-            .sheet(item: $sending) { link in
-                LinkShareSheet(link) { keep($0, for: link.url) }
-            }
-            .asksFirstName(isPresented: $naming) { name in
-                if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
-            } then: {
-                if let front { sendLink(front) }
-            }
-            .onAppear { gym = WorkoutLog(context: context).gym }
-            .task(id: front.map { image($0) }) { await draw() }
+                .safeAreaBar(edge: .bottom) {
+                    if let front { dock(image(front)).padding(.horizontal, Space.s4).padding(.bottom, Space.s2) }
+                }
+                .sheet(item: $texting) { MessageSheet($0) { texted(sent: $0) } }
+                .sheet(item: $sending) { link in
+                    LinkShareSheet(link) { keep($0, for: link.url) }
+                }
+                .asksFirstName(isPresented: $naming) { name in
+                    if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
+                } then: {
+                    if let front { sendLink(front) }
+                }
+                .onAppear { gym = WorkoutLog(context: context).gym }
+                .task(id: front.map { image($0) }) { await draw() }
         }
     }
 

@@ -1,6 +1,7 @@
 import DesignSystem
 import Store
 import SwiftUI
+import Training
 
 /// The picture a lifter sends: a workout's lifts out at sunset with every top
 /// set listed on the ground under them, or one PR on its own bar. Their face
