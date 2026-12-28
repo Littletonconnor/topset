@@ -39,7 +39,11 @@ function metadataOf(oauth: OAuthOptions): ProtectedResourceMetadata {
 export function oauthRoutes(options: Pick<HttpOptions, "deps" | "signIn"> & { readonly oauth: OAuthOptions }) {
   const { deps, oauth } = options;
   const metadata = metadataOf(oauth);
-  const page = consentPage({ issuer: oauth.issuer, publishableKey: oauth.publishableKey });
+  const page = consentPage({
+    issuer: oauth.issuer,
+    publishableKey: oauth.publishableKey,
+    appleSignIn: oauth.appleSignIn,
+  });
   const app = new Hono();
 
   app.get("/.well-known/oauth-protected-resource", (c) => c.json(metadata));

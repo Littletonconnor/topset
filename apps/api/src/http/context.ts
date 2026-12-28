@@ -15,6 +15,8 @@ export interface OAuthOptions {
   /** https://<ref>.supabase.co/auth/v1 */
   readonly issuer: string;
   readonly publishableKey: string;
+  /** The consent page offers Continue with Apple. */
+  readonly appleSignIn: boolean;
   readonly consentApi: ConsentApi;
 }
 

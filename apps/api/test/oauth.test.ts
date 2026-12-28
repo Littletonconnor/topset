@@ -2,6 +2,7 @@
 // lifter, an AI app finds where to sign in from the 401 challenge, and an AI's
 // token reaches MCP with exactly the scopes the lifter granted on the consent
 // page (test/oauthConsent.test.ts). Supabase itself is faked.
+import { consentPage } from "../src/http/consentPage.ts";
 import { randomUUID } from "node:crypto";
 import { AthleteProfile } from "@topset/schema/athlete.ts";
 import { ProtectedResourceMetadata } from "@topset/schema/oauth.ts";
@@ -41,6 +42,18 @@ describe("how an AI app finds where to sign in", () => {
         authorization_servers: [ISSUER],
       });
     }
+  });
+
+  it("offers Continue with Apple only once Supabase can do it in a browser", () => {
+    const config = { issuer: ISSUER, publishableKey: "sb_publishable_test" };
+    expect(consentPage({ ...config, appleSignIn: true })).toContain('id="apple"');
+    expect(consentPage({ ...config, appleSignIn: false })).not.toContain('id="apple"');
+  });
+
+  it("lets a lifter who signed in to an empty account sign in another way", async () => {
+    const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
+    expect(page).toContain('id="switch"');
+    expect(page).toContain("You › Account shows how you signed in");
   });
 
   it("serves the consent page, with the project's public key and not framable", async () => {
