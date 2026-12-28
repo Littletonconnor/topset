@@ -206,11 +206,6 @@ public enum PlanText {
         return "Weeks \(head) and \(weeks[weeks.count - 1])"
     }
 
-    /// "Back Squat 4 × 6–8": the lift a week opens with, which says what a phase is for.
-    public static func lead(_ days: [ProgramDay]) -> String? {
-        days.lazy.flatMap(\.prescriptions).first.map { "\(Catalog.name($0.exerciseID)) \(setsAndReps($0))" }
-    }
-
     /// "from week 3, Monday, Dec 14", or "from week 3" when the date is unknown.
     public static func starts(week: Int, on date: Date?) -> String {
         guard let date else { return "from week \(week)" }
@@ -220,5 +215,12 @@ public enum PlanText {
     /// "starting Monday, Feb 1".
     public static func starts(on date: Date) -> String {
         "starting \(date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))"
+    }
+}
+
+extension PlanText {
+    /// "Back Squat 4 × 6–8": the lift a week opens with, which says what a phase is for.
+    public static func lead(_ days: [ProgramDay]) -> String? {
+        days.lazy.flatMap(\.prescriptions).first.map { "\(Catalog.name($0.exerciseID)) \(setsAndReps($0))" }
     }
 }
