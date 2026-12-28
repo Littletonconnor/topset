@@ -23,6 +23,8 @@ struct GuideFlow: View {
     @AppStorage(PracticeProgress.key) private var tried = ""
     @AppStorage(StarterRow.doneKey) private var starterDone = ""
     @State private var model: GuideModel?
+    /// Read once as the practice opens, which can't change it: the last screen redraws as its plates slide on.
+    @State private var hasProgram = false
 
     var body: some View {
         ZStack {
@@ -54,7 +56,7 @@ struct GuideFlow: View {
     private func finished(_ model: GuideModel) -> some View {
         let plates = model.pages.filter(model.tried.contains).map(\.plate)
         return Group {
-            if ProgramBook(context: context).activeProgram() == nil {
+            if !hasProgram {
                 PracticeDone(
                     "That’s the basics", detail: "Next, get a program with your own lifts and weights.",
                     plates: plates, planned: model.pages.count
@@ -82,6 +84,7 @@ struct GuideFlow: View {
             let made = await GuideModel.make(
                 lifter, startingOn: start.page, tried: before, onLeave: { onLeave(false) })
         else { return onLeave(false) }
+        hasProgram = ProgramBook(context: context).activeProgram() != nil
         model = made
         Diagnostics.note("guide opened", area: "guide", ["page": .name(made.page.rawValue)])
     }
