@@ -15,8 +15,9 @@ struct MaxDayWeeksScreen: View {
 
     @Environment(\.modelContext) private var context
     @State private var shown: MaxDay.Lift?
-    /// The first workout with one of the lifts, read as the page opens.
+    /// The first workout with one of the lifts, and the gym its weights are rounded to, read as the page opens.
     @State private var first: Date?
+    @State private var gym = WeightUnit.current.standardGym
     @State private var asksToStop = false
 
     var body: some View {
@@ -55,7 +56,10 @@ struct MaxDayWeeksScreen: View {
             }
         }
         .cue(.selection, trigger: shown)
-        .onAppear { first = ProgramBook(context: context).firstWorkout(of: run) }
+        .onAppear {
+            first = ProgramBook(context: context).firstWorkout(of: run)
+            if let own = Profile(context: context).current()?.defaultGym?.input { gym = own }
+        }
     }
 
     private var lift: MaxDayRun.Lift? { run.lifts.first { $0.kind == shown } ?? run.lifts.first }
@@ -82,10 +86,6 @@ struct MaxDayWeeksScreen: View {
             }, ahead: Set(weeks.filter { $0.week > now }.map { $0.week - first + 1 })
         )
         .clipShape(.rect(cornerRadius: Radius.xl))
-    }
-
-    private var gym: GymInput {
-        Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
     }
 
     private var stretches: some View {
