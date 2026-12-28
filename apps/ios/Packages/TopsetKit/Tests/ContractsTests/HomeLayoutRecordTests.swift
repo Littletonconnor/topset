@@ -15,54 +15,40 @@ struct HomeLayoutRecordTests {
         .deletingLastPathComponent()  // repository root
         .appending(path: "packages/schema/fixtures/valid")
 
-    @Test("reads the schema's layout with every kind of item")
+    @Test("an older layout reads as cards: a stack is one card a chart, and what Topset no longer draws is left out")
     func readsFixture() throws {
         let data = try Data(contentsOf: Self.schemaFixtures.appending(path: "HomeLayout/established.json"))
         let layout = try WireFormat.decoder().decode(HomeLayoutRecord.self, from: data)
-        #expect(layout.items.map(\.id) == ["ai", "w1", "w2", "s1", "p1"])
-        #expect(layout.items.first == .aiStack(id: "ai", size: .medium))
+        let finding = try #require(InsightID(rawValue: "ins_01JF0A6N8Q4Y3V2W1X0Z9B8C7D"))
+        #expect(layout.items == [.widget(id: "0-s1", type: .recovery), .insight(id: "p1", insightID: finding)])
         #expect(layout.cadences == [.weekly, .endOfBlock])
         #expect(layout.editedAt != nil)
-        if case .widget(_, _, let strength) = layout.items[1] {
-            #expect(strength.exerciseIDs == ["back-squat", "deadlift"])
-        } else {
-            Issue.record("expected the Strength widget second")
+    }
+
+    @Test("a chart two stacks hold gets one card, and its id still fits")
+    func oncePerChart() throws {
+        let chart = #"{"type":"%","exercise_id":null,"goal_id":null}"#
+        func stack(_ id: String, _ types: [String]) -> String {
+            let charts = types.map { chart.replacingOccurrences(of: "%", with: $0) }.joined(separator: ",")
+            return #"{"kind":"stack","id":"\#(id)","size":"large","widgets":[\#(charts)]}"#
         }
+        let long = String(repeating: "s", count: 40)
+        let json = "[\(stack(long, ["goal", "volume"])),\(stack("b", ["volume", "records"]))]"
+        let items = try WireFormat.decoder().decode(HomeItemList.self, from: Data(json.utf8)).items
+        #expect(items.map(\.id) == ["0-" + long.prefix(38), "1-" + long.prefix(38), "1-b"])
+        #expect(Set(items.map(\.id)).count == 3)
     }
 
-    @Test("Strength's chosen lifts go out in their order; none chosen sends no key, and reads back empty")
-    func strengthLifts() throws {
-        let chosen = BuiltInWidget(type: .strength, exerciseIDs: ["deadlift", "back-squat"])
-        let json = String(decoding: try WireFormat.encoder().encode(chosen), as: UTF8.self)
-        #expect(json.contains(#""exercise_ids":["deadlift","back-squat"]"#))
-        #expect(try WireFormat.decoder().decode(BuiltInWidget.self, from: Data(json.utf8)) == chosen)
-        let untouched = String(decoding: try WireFormat.encoder().encode(BuiltInWidget(type: .week)), as: UTF8.self)
-        #expect(!untouched.contains("exercise_ids"))
-        let old = Data(#"{"type":"strength","exercise_id":"deadlift","goal_id":null}"#.utf8)
-        #expect(try WireFormat.decoder().decode(BuiltInWidget.self, from: old).exerciseIDs.isEmpty)
-    }
-
-    @Test("sends an untouched Home with explicit nulls, and reads it back the same")
+    @Test("sends an untouched Home with explicit nulls and a size, and reads it back the same")
     func roundTrip() throws {
         let layout = HomeLayoutRecord(
-            items: [
-                .widget(id: "w1", size: .small, widget: BuiltInWidget(type: .week)),
-                .stack(
-                    id: "s1", size: .small,
-                    widgets: [BuiltInWidget(type: .calendar), BuiltInWidget(type: .strength, exerciseID: "deadlift")]),
-            ],
-            editedAt: nil, cadences: HomeLayoutRecord.Cadence.defaults)
+            items: [.widget(id: "w1", type: .records), .widget(id: "w2", type: .goal)], editedAt: nil,
+            cadences: HomeLayoutRecord.Cadence.defaults)
         let json = String(decoding: try WireFormat.encoder().encode(layout), as: UTF8.self)
         #expect(json.contains(#""edited_at":null"#))
         #expect(json.contains(#""goal_id":null"#))
-        #expect(json.contains(#""kind":"stack""#))
+        #expect(json.contains(#""exercise_id":null"#))
+        #expect(json.contains(#""size":"medium""#))
         #expect(try WireFormat.decoder().decode(HomeLayoutRecord.self, from: Data(json.utf8)) == layout)
-    }
-
-    @Test("an AI stack never shrinks to small")
-    func aiStackSize() {
-        #expect(HomeItemRecord.aiStack(id: "ai", size: .large).resized(to: .small).size == .medium)
-        #expect(
-            HomeItemRecord.widget(id: "w", size: .small, widget: .init(type: .week)).resized(to: .large).size == .large)
     }
 }

@@ -84,13 +84,21 @@ struct WeekPlan: Equatable {
         spoken = words + ". " + verdict.words
     }
 
+    /// "2 to go · 5 days left"; orange only once the days left can't fit the sessions left.
+    static func verdict(_ week: AnyDaysWeek) -> Verdict {
+        let left = week.of - week.done
+        guard left > 0 else { return .up("Week done") }
+        let days = week.daysLeft == 1 ? "1 day left" : "\(week.daysLeft) days left"
+        return left > week.daysLeft ? .attention("\(left) to go · \(days)") : .neutral("\(left) to go · \(days)")
+    }
+
     /// On track while every planned day so far was lifted; the count still to
     /// go otherwise. Orange only once the days left can't hold what's left.
     private static func verdict(data: HomeData, days: [Day], lifted: Int, target: Int?) -> Verdict {
         if let starts = data.program?.startsOn {
             return .neutral("Plan starts \(starts.formatted(.dateTime.weekday(.abbreviated)))")
         }
-        if let anyDays = data.anyDays { return WeekWidget.verdict(anyDays) }
+        if let anyDays = data.anyDays { return Self.verdict(anyDays) }
         guard let target else { return .neutral(lifted == 0 ? "Lift any day" : "Lifted this week") }
         let left = target - lifted
         if left <= 0 { return .up("Week done") }

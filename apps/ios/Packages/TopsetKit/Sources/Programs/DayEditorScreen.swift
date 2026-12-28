@@ -14,23 +14,17 @@ struct DayEditorScreen: View {
     let dayKey: String
     /// nil inside a sheet, where another screen can't open on top.
     let onRoute: ((ProgramsRoute) -> Void)?
-    /// The running program, when this day can also change for this week only.
-    var thisWeek: Program?
 
     @Environment(\.modelContext) private var context
     @State private var editing: Prescription?
-    @State private var options: Prescription?
-    @State private var swapping: SwapRequest?
-    @State private var adjusting: Prescription?
+    @State private var swapping: Prescription?
     @State private var supersetting: Prescription?
     @State private var adding = false
     /// An empty day opened on its exercises once; closing them leaves the day as it is.
     @State private var hasOpened = false
     @State private var reordering = false
-    @State private var held = 0
-    /// Delete was picked from the ⋯, so the options sheet opens on its question.
-    @State private var deleting = false
-    @State private var pending: (action: SlotOptionsSheet.Action, prescription: Prescription)?
+    /// The exercise Delete asks about.
+    @State private var deleting: Prescription?
 
     var body: some View {
         if let day = draft.day(dayKey) {
@@ -45,7 +39,6 @@ struct DayEditorScreen: View {
             scene(day)
             nameSection
             exercisesSection(day)
-            weekSection
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
@@ -60,39 +53,19 @@ struct DayEditorScreen: View {
                 }
             }
         }
-        .cue(.lightTap, trigger: held)
         .onAppear(perform: openIfEmpty)
         .sheet(item: $editing) { prescription in
             SlotEditorSheet(prescription: prescription, dayName: day.name) { draft.update($0) }
         }
-        .sheet(item: $options, onDismiss: runPending) { prescription in
-            SlotOptionsSheet(
-                prescription: prescription,
-                otherDays: draft.plan.days.filter { $0.dayKey != dayKey },
-                canSuperset: prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty,
-                canShowHistory: onRoute != nil,
-                fromWeek: draft.fromWeek,
-                weeks: draft.plan.weeks,
-                week: week(containing: prescription),
-                deleting: deleting,
-                onAction: { pending = ($0, prescription) }
-            )
-        }
         .sheet(item: $supersetting) { prescription in
             supersetSheet(prescription, in: day)
         }
-        .sheet(item: $adjusting) { prescription in
-            WeekAdjustSheet(prescription: opened(prescription), week: week(containing: prescription) ?? 1) { changes in
-                changeThisWeek(changes)
-            }
-        }
-        .sheet(item: $swapping) { request in
+        .sheet(item: $swapping) { prescription in
             ExerciseChooser(
-                mode: .swap(replacing: request.prescription),
-                suggestions: Catalog.alternatives(
-                    to: request.prescription.exerciseID, fit: .lifter(in: context))
+                mode: .swap(replacing: prescription),
+                suggestions: Catalog.alternatives(to: prescription.exerciseID, fit: .lifter(in: context))
             ) { picked in
-                if let exercise = picked.first { swap(request, to: exercise) }
+                if let exercise = picked.first { draft.swap(prescription.slotKey, to: exercise) }
             }
         }
         .sheet(isPresented: $adding) {
@@ -122,13 +95,8 @@ struct DayEditorScreen: View {
                     SlotRow(prescription: prescription, pairedWith: partner(of: prescription, in: day))
                         .contentShape(.rect)
                         .onTapGesture { if !reordering { editing = prescription } }
-                        .onLongPressGesture(minimumDuration: 0.4) {
-                            guard !reordering else { return }
-                            held += 1
-                            showOptions(prescription)
-                        }
+                        .contextMenu { if !reordering { menuItems(prescription, in: day) } }
                         .accessibilityAddTraits(.isButton)
-                        .accessibilityAction(named: "Options") { showOptions(prescription) }
                     if !reordering { menu(prescription, in: day) }
                 }
                 .listRowBackground(Palette.surface1)
@@ -144,24 +112,15 @@ struct DayEditorScreen: View {
         }
     }
 
-    private func runPending() {
-        guard let pending else { return }
-        self.pending = nil
-        perform(pending.action, on: pending.prescription)
-    }
-
-    private func perform(_ action: SlotOptionsSheet.Action, on prescription: Prescription) {
+    private func perform(_ action: SlotOptionsMenu.Action, on prescription: Prescription) {
         switch action {
         case .edit: editing = prescription
-        case .swap: swapping = SwapRequest(prescription: prescription, thisWeekOnly: false)
+        case .swap: swapping = prescription
         case .move(let dayKey): Motion.animate(.layout) { draft.moveSlot(prescription.slotKey, toDay: dayKey) }
         case .reorder: Motion.animate(.layout) { reordering = true }
         case .superset: supersetting = prescription
         case .history: onRoute?(.exercise(id: prescription.exerciseID))
-        case .delete: Motion.animate(.layout) { draft.remove(prescription.slotKey) }
-        case .adjustThisWeek: adjusting = prescription
-        case .swapThisWeek: swapping = SwapRequest(prescription: prescription, thisWeekOnly: true)
-        case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: prescription.slotKey)])
+        case .delete: deleting = prescription
         }
     }
 
@@ -174,7 +133,7 @@ struct DayEditorScreen: View {
     }
 }
 
-/// An exercise's ⋯ and the sheet a press and hold opens.
+/// What an exercise's ⋯ and a press and hold offer, and Delete's question.
 extension DayEditorScreen {
     /// A day with nothing in it is opened to add exercises.
     fileprivate func openIfEmpty() {
@@ -183,19 +142,28 @@ extension DayEditorScreen {
     }
 
     fileprivate func menu(_ prescription: Prescription, in day: ProgramDay) -> some View {
-        let joins = prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty
-        let superset = prescription.superset != nil ? "Edit superset" : "Superset with…"
-        return MoreMenu("More for \(Catalog.name(prescription.exerciseID))", placement: .inline) {
-            SlotOptionsMenu(
-                otherDays: draft.plan.days.filter { $0.dayKey != dayKey }, superset: joins ? superset : nil,
-                canShowHistory: onRoute != nil, changesThisWeek: week(containing: prescription) != nil,
-                onAction: { perform($0, on: prescription) }, onDelete: { showOptions(prescription, deleting: true) })
-        }
-        .padding(.trailing, -Space.s2)
+        let name = Catalog.name(prescription.exerciseID)
+        return MoreMenu("More for \(name)", placement: .inline) { menuItems(prescription, in: day) }
+            .confirmationDialog(
+                Text("Delete \(name)?"),
+                isPresented: Binding(get: { deleting == prescription }, set: { if !$0 { deleting = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button("Delete from program", role: .destructive) {
+                    Motion.animate(.layout) { draft.remove(prescription.slotKey) }
+                }
+            } message: {
+                Text("Your past sets stay in your history and charts. Only the plan changes.")
+            }
+            .padding(.trailing, -Space.s2)
     }
 
-    fileprivate func showOptions(_ prescription: Prescription, deleting: Bool = false) {
-        self.deleting = deleting
-        options = prescription
+    fileprivate func menuItems(_ prescription: Prescription, in day: ProgramDay) -> some View {
+        let joins = prescription.superset != nil || !candidates(in: day, besides: [prescription]).isEmpty
+        let superset = prescription.superset != nil ? "Edit superset" : "Superset with…"
+        return SlotOptionsMenu(
+            otherDays: draft.plan.days.filter { $0.dayKey != dayKey }, superset: joins ? superset : nil,
+            canShowHistory: onRoute != nil
+        ) { perform($0, on: prescription) }
     }
 }

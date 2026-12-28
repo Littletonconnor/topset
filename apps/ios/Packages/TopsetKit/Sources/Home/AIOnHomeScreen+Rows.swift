@@ -4,14 +4,10 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Your AI on Home's rows: the numbered steps, the silenced topics, and what
-/// each switch looks at.
+/// Your AI on Home's rows: the numbered steps and the silenced topics.
 extension AIOnHomeScreen {
     var blocksSection: some View {
         Section("Topics you silenced") {
-            if blocks.isEmpty {
-                Text("None. Dismiss a finding to stop that topic for 28 days.").foregroundStyle(Palette.ink2)
-            }
             ForEach(blocks) { block in
                 HStack {
                     VStack(alignment: .leading) {
@@ -55,32 +51,10 @@ extension AIOnHomeScreen {
     static func intro(_ client: AIClient) -> String {
         switch client.scheduleStyle {
         case .askInChat, .pasteIntoTask:
-            String(localized: "\(client.name) checks Topset each morning and posts here when something's new.")
+            String(
+                localized: "\(client.name) looks back each week and when a program ends, and posts what it finds here.")
         case .askWhenYouLike:
-            String(localized: "\(client.name) checks Topset when you ask and posts here when something's new.")
-        }
-    }
-}
-
-extension HomeLayoutRecord.Cadence {
-    var title: String {
-        switch self {
-        case .beforeTraining: String(localized: "Before training")
-        case .afterTraining: String(localized: "After training")
-        case .weekly: String(localized: "Weekly")
-        case .monthly: String(localized: "Monthly")
-        case .endOfBlock: String(localized: "End of a program")
-        }
-    }
-
-    /// When Topset marks it due, so the switch says what it does.
-    var detail: String {
-        switch self {
-        case .beforeTraining: String(localized: "On days you train, before you start")
-        case .afterTraining: String(localized: "Once a workout is done")
-        case .weekly: String(localized: "Each week, a look back at last week")
-        case .monthly: String(localized: "Each month, a look back at last month")
-        case .endOfBlock: String(localized: "When a program ends, how it went")
+            String(localized: "\(client.name) looks back when you ask, and posts what it finds here.")
         }
     }
 }

@@ -4,9 +4,10 @@ import SwiftUI
 import Training
 
 /// Find my program, the first question: what the lifter wants most. A tap
-/// answers it and moves on.
+/// answers it and moves on; every ready-made program is a row under the answers.
 struct WantScreen: View {
     let onPick: (ReadyPrograms.Want) -> Void
+    let onBrowse: () -> Void
 
     var body: some View {
         List {
@@ -23,6 +24,18 @@ struct WantScreen: View {
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, Space.s3)
                     .listRowInsets(EdgeInsets())
+            }
+            Section {
+                Button(action: onBrowse) {
+                    HStack {
+                        Label("See every program", systemImage: "books.vertical")
+                        Spacer(minLength: Space.s2)
+                        Chevron()
+                    }
+                    .contentShape(.rect)
+                }
+                .foregroundStyle(Palette.ink)
+                .listRowBackground(Palette.surface1)
             }
         }
         .listStyle(.insetGrouped)

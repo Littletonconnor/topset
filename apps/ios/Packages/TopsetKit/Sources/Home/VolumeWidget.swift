@@ -7,12 +7,10 @@ import Training
 
 /// Is each muscle getting enough? Each muscle's hard sets this week, or last
 /// week's until this one has a workout, against the low end of its weekly
-/// range: a plate on its sleeve for each set, the furthest behind first; the
-/// large size lists every muscle. A tap explains what counts as a hard set.
+/// range: a plate on its sleeve for each set, the furthest behind first. A tap explains what counts as a hard set.
 /// Never one total across muscles, never tonnage.
 struct VolumeWidget: View {
     let data: HomeData
-    let size: WidgetSizeClass
     @State private var explaining = false
 
     var body: some View {
@@ -45,7 +43,7 @@ struct VolumeWidget: View {
 
     /// Ordered once when Home loads, the furthest behind first. Before the first workout, three to fill.
     private var rows: [HomeData.Volume] {
-        guard data.volume.isEmpty else { return Array(data.volumeBehindFirst.prefix(size == .large ? 9 : 4)) }
+        guard data.volume.isEmpty else { return Array(data.volumeBehindFirst.prefix(4)) }
         return [MuscleGroup.chest, .back, .quads].map { group in
             HomeData.Volume(
                 group: PlanReview.name(group), sets: 0, target: PlanVolume.range(for: group).lowerBound)

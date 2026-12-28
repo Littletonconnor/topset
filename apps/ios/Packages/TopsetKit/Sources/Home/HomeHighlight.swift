@@ -34,9 +34,7 @@ struct HomeHighlight: Identifiable, Equatable {
     /// moves as far as its own page calls a change, and a record older than a
     /// week is old news. The lift is the most-trained one that moved and is not
     /// on a pinned card; one whose new best is news itself isn't praised twice.
-    static func from(
-        _ data: HomeData, skipping pinned: Set<String> = [], size: MonthChallenge.Size = .challenging
-    ) -> [HomeHighlight] {
+    static func from(_ data: HomeData, skipping pinned: Set<String> = []) -> [HomeHighlight] {
         var found: [HomeHighlight] = []
         let record = data.latestRecord
         let isNews = record.map { data.now.timeIntervalSince($0.date) < 7 * 86_400 } ?? false
@@ -64,7 +62,7 @@ struct HomeHighlight: Identifiable, Equatable {
                     figure: .init(RecordsWidget.loadAndReps(record.setText)), detail: card.detail,
                     picture: .lift(record.exerciseID), route: .exercise(id: record.exerciseID), isToday: card.isToday))
         }
-        if let month = monthChallenge(data, size: size) { found.append(month) }
+        if let month = monthChallenge(data) { found.append(month) }
         return found
     }
 
@@ -134,10 +132,10 @@ struct HomeHighlight: Identifiable, Equatable {
 
     /// "December challenge" / "9 of 14 days" / "5 to go", from the months
     /// before; nil before a full month of training.
-    static func monthChallenge(_ data: HomeData, size: MonthChallenge.Size) -> HomeHighlight? {
+    static func monthChallenge(_ data: HomeData) -> HomeHighlight? {
         guard let this = data.months.last,
             let challenge = MonthChallenge(
-                before: data.monthsBefore, done: this.trained, daysInMonth: this.days.count, size: size)
+                before: data.monthsBefore, done: this.trained, daysInMonth: this.days.count)
         else { return nil }
         let (done, target) = (challenge.done, challenge.target)
         return HomeHighlight(

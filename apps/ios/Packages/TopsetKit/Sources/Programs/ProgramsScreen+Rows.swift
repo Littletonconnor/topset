@@ -191,16 +191,8 @@ extension ProgramsScreen {
     var newProgramMenu: some View {
         Menu {
             Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
-            Button("Ready-made programs", systemImage: "books.vertical") { newProgram = .readyMade }
-            if historyPlan != nil {
-                Button("From your last 4 weeks", systemImage: "clock.arrow.circlepath") { newProgram = .fromHistory }
-            }
             Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
-            if !programs.isEmpty {
-                Button("Copy a program", systemImage: "doc.on.doc") { newProgram = .copy }
-            }
             Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
-            Button("Bring in a coach's program", systemImage: "doc.viewfinder") { newProgram = .coachProgram }
             if offersMaxDay {
                 Section { Button("Max day", systemImage: "flag") { onRoute(.maxDay) } }
             }

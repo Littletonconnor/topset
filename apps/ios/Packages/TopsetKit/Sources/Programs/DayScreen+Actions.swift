@@ -107,59 +107,82 @@ extension DayScreen {
 
     // MARK: Doing it
 
-    func runPending() {
-        guard let pending else { return }
-        self.pending = nil
-        perform(pending.action, on: pending.row)
-    }
-
-    func perform(_ action: DaySlotSheet.Action, on row: DayWeek.Row) {
+    func perform(_ action: DaySlotMenu.Action, on row: DayWeek.Row) {
         switch action {
-        case .adjustThisWeek: adjusting = row.shown
-        case .swapThisWeek: swapping = SwapRequest(prescription: row.planned, thisWeekOnly: true)
-        case .skipThisWeek: changeThisWeek([.skipExercise(slotKey: row.id)])
-        case .swapForProgram: swapping = SwapRequest(prescription: row.planned, thisWeekOnly: false)
-        case .editForProgram: editing = program.current?.plan.prescription(row.id)
+        case .edit: editing = row
+        case .swap: swapping = row
+        case .skip: change(thisWeek: [.skipExercise(slotKey: row.id)])
         case .ask:
             asking = .exercise(date: date, dayKey: day.dayKey, programID: program.id, exerciseID: row.shown.exerciseID)
         case .history: onRoute(.exercise(id: row.shown.exerciseID))
         }
     }
 
-    func swap(_ request: SwapRequest, to exercise: CatalogExercise) {
-        if request.thisWeekOnly {
-            changeThisWeek([.swapExercise(slotKey: request.prescription.slotKey, exerciseID: exercise.id)])
-        } else {
-            saveForProgram { $0.swap(request.prescription.slotKey, to: exercise) }
+    /// The lift as this week has it over what the program says. One that is only here this week has no program to change.
+    func edit(_ row: DayWeek.Row) -> SlotEdit {
+        guard !row.swapped, let planned = program.current?.plan.prescription(row.id) else {
+            return SlotEdit(row.shown, week: .init(shown: row.shown, isInProgram: false))
+        }
+        return SlotEdit(planned, week: canChangeThisWeek ? .init(shown: row.shown) : nil)
+    }
+
+    func save(_ edit: SlotEdit, _ howLong: HowLong) {
+        switch howLong {
+        case .once: change(thisWeek: edit.thisWeek ?? [])
+        case .fromNowOn:
+            guard let updated = edit.fromNowOn else { return }
+            change(thisWeek: edit.withFromNowOn) { $0.update(updated) }
         }
     }
 
-    /// One week's session changes; the toast offers Undo.
-    func changeThisWeek(_ changes: [AdjustOp]) {
+    /// Asks how long the new exercise stays, when it can be either.
+    func askAboutSwap() {
+        guard let swap else { return }
+        let isInProgram = program.current?.plan.prescription(swap.row.id) != nil
+        guard canChangeThisWeek, isInProgram else { return finishSwap(isInProgram ? .fromNowOn : .once) }
+        asksHowLong = true
+    }
+
+    func finishSwap(_ howLong: HowLong) {
+        guard let swap else { return }
+        self.swap = nil
+        switch howLong {
+        case .once: change(thisWeek: [.swapExercise(slotKey: swap.row.id, exerciseID: swap.exercise.id)])
+        case .fromNowOn: change { $0.swap(swap.row.id, to: swap.exercise) }
+        }
+    }
+
+    /// Changes this week's workout, the program from this week on, or both; the toast undoes it all.
+    func change(thisWeek changes: [AdjustOp] = [], program edit: ((PlanDraft) -> Void)? = nil) {
         let book = ProgramBook(context: context)
-        guard let override = Motion.animate(.layout, { book.changeThisWeek(changes, day: day, in: program) }),
-            let entry = book.entry(adding: override)
-        else { return }
-        toast = .undo(String(localized: "Changed for week \(override.week) only")) { [context] in
-            Motion.animate(.layout) { ProgramBook(context: context).undo(entry) }
+        let (version, override) = Motion.animate(.layout) {
+            (
+                edit.flatMap { saveVersion($0, in: book) },
+                changes.isEmpty ? nil : book.changeThisWeek(changes, day: day, in: program)
+            )
+        }
+        let entries = [
+            override.flatMap { book.entry(adding: $0) }, version.flatMap { book.entry(creating: $0, of: program) },
+        ].compactMap(\.self)
+        guard !entries.isEmpty else { return }
+        let text =
+            version.map { String(localized: "Saved as version \($0.number)") }
+            ?? String(localized: "Changed for week \(week) only")
+        toast = .undo(text) { [context] in
+            let book = ProgramBook(context: context)
+            Motion.animate(.layout) { for entry in entries { book.undo(entry) } }
         }
     }
 
-    /// Saves one edit as the next version from this week on; the toast offers Undo.
-    func saveForProgram(_ edit: (PlanDraft) -> Void) {
-        guard let plan = program.current?.plan else { return }
+    /// Saves one edit as the next version from this week on.
+    private func saveVersion(_ edit: (PlanDraft) -> Void, in book: ProgramBook) -> ProgramVersion? {
+        guard let plan = program.current?.plan else { return nil }
         let from = max(week, currentWeek ?? 1)
         let draft = PlanDraft(
             plan: plan, original: plan, fromWeek: from, experience: .intermediate,
             startingLoad: { [context] id in ExerciseStatsQuery.stats(for: id, in: context)?.nextLoadLb })
         edit(draft)
-        let book = ProgramBook(context: context)
-        guard let version = Motion.animate(.layout, { book.save(draft.plan, to: program, fromWeek: from) }),
-            let entry = book.entry(creating: version, of: program)
-        else { return }
-        toast = .undo(String(localized: "Saved as version \(version.number)")) { [context] in
-            Motion.animate(.layout) { ProgramBook(context: context).undo(entry) }
-        }
+        return book.save(draft.plan, to: program, fromWeek: from)
     }
 
     func undo(_ line: DayChangesCard.Line) {

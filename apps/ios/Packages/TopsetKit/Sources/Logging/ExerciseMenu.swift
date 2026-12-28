@@ -9,7 +9,7 @@ import Training
 /// top; This hurts; How to do it, on every lift but the lifter's own, and Why
 /// this weight, when Topset has a reason for today's load; Sets…, which
 /// names today's set style and opens the Sets sheet (style, warm-up,
-/// superset, added weight), and Edit in program; then Remove, whose question also offers to skip the rest when
+/// superset, added weight, its place in the program); then Remove, whose question also offers to skip the rest when
 /// some sets are logged. Add set isn't here: the page has its own, under the
 /// sets. Lifts reorder by dragging their tiles in the strip. Ask your AI
 /// isn't here: the live workout has one, in its top bar.
@@ -24,17 +24,14 @@ struct ExerciseMenu: View {
         /// Opens where it hurts, and the lift to do instead.
         let hurts: () -> Void
         let note: () -> Void
-        /// Opens the Sets sheet: style, warm-up, superset and added weight.
+        /// Opens the Sets sheet: style, warm-up, superset, added weight and Edit in program.
         let sets: () -> Void
-        let changeFromNowOn: () -> Void
         let remove: () -> Void
     }
 
     let hasNote: Bool
     /// Working sets left to move, or nothing logged yet.
     let canSwap: Bool
-    /// The lift fills a slot of the running program, so the program can change with it.
-    let inProgram: Bool
     /// Today's set style, under Sets…: "Rest-pause", "Straight sets".
     let style: String
     /// Whether Topset can say why today's load is what it is.
@@ -63,9 +60,6 @@ struct ExerciseMenu: View {
             Button(action: actions.sets) {
                 Label("Sets…", systemImage: "square.stack")
                 Text(verbatim: style)
-            }
-            if inProgram {
-                Button("Edit in program", systemImage: "square.and.pencil", action: actions.changeFromNowOn)
             }
         }
         Section {

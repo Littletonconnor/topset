@@ -19,6 +19,8 @@ nonisolated extension HomeData {
         var program: Store.Program?
         var health: [BodyMetric]
         var goals: [LifterGoal]
+        /// Body's weight goal, and how it is going.
+        var weightGoal: WeightTrailRead?
         /// "2026-12-14" for each day lifted since the first of the month three
         /// months back, which can reach past the 12 weeks above, and since last
         /// January 1 while the year's recap is offered.
@@ -45,12 +47,8 @@ nonisolated extension HomeData {
         recaps = firstMonth == nil ? RecapOffer.offers(now: now, trainedOn: inputs.monthsLiftedOn) : []
         let week = WeekDays(containing: now).interval
         let thisWeek = inputs.workouts.filter { week.contains($0.startedAt) }
-        sessionsThisWeek = thisWeek.count(where: \.hasLift)
         let lastWeek = Self.lastWeek(inputs.workouts, now: now)
         volumeIsLastWeek = thisWeek.isEmpty && !lastWeek.isEmpty
-        weekRanges = (0..<12).map { back in
-            DayRange.week(containing: Calendar.iso.date(byAdding: .weekOfYear, value: -back, to: now) ?? now)
-        }
         isStrength = inputs.program?.goal == .strength
         if let plan = inputs.program?.current?.plan, let calendar = inputs.program?.calendar {
             let started = calendar.hasStarted(now: now)
@@ -65,11 +63,8 @@ nonisolated extension HomeData {
                 anyDays = AnyDaysWeek(
                     done: calendar.done(week: week, days: plan.days, log: log).count, of: plan.days.count,
                     daysLeft: max(0, left + 1))
-                plannedThisWeek = plan.days.count
             } else if started {
-                let days = plan.days.compactMap { $0.weekday?.number }
-                plannedWeekdays = Set(days)
-                plannedThisWeek = days.count
+                plannedWeekdays = Set(plan.days.compactMap { $0.weekday?.number })
             }
             let counted = calendar.currentWeek(now: now) - (volumeIsLastWeek ? 1 : 0)
             isDeload = started && plan.deload?.weeks.contains(counted) == true && !calendar.isEasy(week: counted)
@@ -88,7 +83,7 @@ nonisolated extension HomeData {
         latestRecord = record
         readHealth(inputs, now: now)
         workOutWilks()
-        goals = Self.goals(inputs.goals, lifts: lifts, bodyweights: bodyweights)
+        goal = Self.goal(inputs, lifts: lifts, bodyweights: bodyweights)
     }
 
     /// Days trained in each month before this one, newest first, from the

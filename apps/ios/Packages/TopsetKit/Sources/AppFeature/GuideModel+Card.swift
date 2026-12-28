@@ -79,8 +79,7 @@ extension GuideModel {
     private var swap: GuideScript.Swap {
         guard isReady else { return .waiting }
         if let lift = stage.swappedLift { return .swapped(Self.start(of: lift), fromNowOn: stage.programChanged) }
-        guard practice.isOpen(.swapSheet) else { return .waiting }
-        return .choosing(fromNowOn: practice.isOpen(.swapFromNowOn))
+        return practice.isOpen(.swapSheet) ? .choosing : .waiting
     }
 
     static func start(of lift: WorkoutExercise) -> GuideScript.Start {

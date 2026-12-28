@@ -51,6 +51,7 @@ extension AppTabs {
             SteadyWeekScreen(review: review) { self.sheet = nil }
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
         case .maxDay: MaxDayFlow { self.sheet = nil }
+        case .goals: GoalsFlow { self.sheet = nil }
         case .ownSets(let find):
             OwnSetsScreen(find: find) { taken in
                 // The change shows on this week of the program, with its Undo.
@@ -189,6 +190,8 @@ enum AppSheet: Identifiable, Hashable {
     case bringUp(String)
     /// A day to test the big lifts, and the weeks to it, from Train or Today.
     case maxDay
+    /// The running program's goals, from Today.
+    case goals
     /// The number of sets a muscle did best on, from Today.
     case ownSets(OwnSetsFind)
     /// Maxes that step up after the weeks they held for, from Today.

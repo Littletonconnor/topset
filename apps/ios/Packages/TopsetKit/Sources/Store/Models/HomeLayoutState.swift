@@ -26,7 +26,7 @@ public final class HomeLayoutState {
     }
 
     public var items: [HomeItemRecord] {
-        Diagnostics.attempt { try WireFormat.decoder().decode([HomeItemRecord].self, from: itemsData) } ?? []
+        Diagnostics.attempt { try WireFormat.decoder().decode(HomeItemList.self, from: itemsData).items } ?? []
     }
 
     public var cadences: [HomeLayoutRecord.Cadence] {

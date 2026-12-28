@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Foundation
 import Store
 import SwiftUI
@@ -25,6 +26,16 @@ extension SlotEditorSheet {
     var loadFieldTitle: LocalizedStringKey {
         if isAssisted { return "Help" }
         return isBodyweight ? "Added" : "Weight"
+    }
+
+    /// This week's weight, for a lift that has one to open with.
+    @ViewBuilder var weekWeight: some View {
+        if let startLb = edit.weekStartLb {
+            NumberField(
+                isBodyweight ? "Added this week" : "Weight this week",
+                value: Binding(get: { edit.weekLb ?? startLb }, set: { edit.weekLb = $0 }),
+                unit: WeightUnit.current.symbol, scale: WeightUnit.current.fromPounds(1), in: 0...1500)
+        }
     }
 
     /// The footer line under the sets and reps, for the range it plans.
