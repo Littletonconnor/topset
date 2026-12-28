@@ -8,7 +8,7 @@ import Testing
 struct GymWeightTests {
     @Test("there is a picture for each")
     func pictures() {
-        for name in ["dumbbell", "kettlebell", "stack-rest", "stack-up", "stack-pin"] {
+        for name in ["dumbbell", "kettlebell", "ball", "stack-rest", "stack-up", "stack-pin"] {
             #expect(GymWeight.hasPicture(name), "gear-\(name)")
         }
     }

@@ -16,7 +16,7 @@ extension Motion {
     public func resolved(reduced: Bool) -> Animation? {
         guard reduced else { return spring }
         switch self {
-        case .layout, .scroll: return nil
+        case .layout, .weight, .scroll: return nil
         case .enter, .exit: return Motion.fade.spring
         case .tap, .number, .fade: return spring
         }

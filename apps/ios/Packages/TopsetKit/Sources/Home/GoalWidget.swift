@@ -134,7 +134,8 @@ private struct GoalPicture: View {
         case .dumbbell(let label): weight(GymWeight(.dumbbell, label: label))
         case .kettlebell(let label): weight(GymWeight(.kettlebell, label: label))
         case .stack(let label, let share): weight(GymWeight(.stack, label: label, share: share))
-        case .bar, .lifter: ExerciseIcon(id, size: 132).padding(Space.s4)
+        case .ball(let label): weight(GymWeight(.ball, label: label))
+        case .bar, .plates, .lifter: ExerciseIcon(id, size: 132).padding(Space.s4)
         }
     }
 

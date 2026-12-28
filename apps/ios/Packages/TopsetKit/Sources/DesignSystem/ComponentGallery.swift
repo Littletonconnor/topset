@@ -39,7 +39,6 @@ public enum ComponentGallery {
             Entry(id: "symbols", view: AnyView(symbols)),
             Entry(id: "exercise-drawings", view: AnyView(exerciseDrawings)),
             Entry(id: "weight-bars", view: AnyView(weightBars)),
-            Entry(id: "gym-weights", view: AnyView(gymWeights)),
             Entry(id: "lift-scenes", view: AnyView(liftScenes)),
             Entry(id: "moving-lifts", view: AnyView(movingLifts)),
             Entry(id: "sky-bars", view: AnyView(skyBars)),
@@ -60,7 +59,7 @@ public enum ComponentGallery {
             Entry(id: "setup-cards", view: AnyView(setupCards)),
             Entry(id: "picture-asks", view: AnyView(pictureAsks)),
             Entry(id: "loads-edge-on", view: AnyView(loadsEdgeOn)),
-        ]
+        ] + gear
     }
 
     @MainActor private static var card: some View {

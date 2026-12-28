@@ -1,17 +1,22 @@
 import SwiftUI
 
 /// A weight that isn't a barbell, as it looks in the gym with its number on
-/// it: a dumbbell, a kettlebell, or a stack with the pin in. Pictures from
-/// the same camera and light as the bar. It says nothing to VoiceOver: the
-/// words beside it do.
+/// it: a dumbbell, a kettlebell, a ball, or a stack with the pin in. Pictures from
+/// the same camera and light as the bar. When the weight changes the old one
+/// is lifted away and the new one lands, and a stack's pin moves. It says
+/// nothing to VoiceOver: the words beside it do.
 public struct GymWeight: View {
     public enum Kind: CaseIterable, Sendable {
-        case dumbbell, kettlebell, stack
+        case dumbbell, kettlebell, stack, ball
     }
 
     private let kind: Kind
     private let label: String
     private let share: Double
+    @State private var before = ""
+    /// How many changes there have been, and how many have played.
+    @State private var changes = 0
+    @State private var played = 0.0
 
     /// - Parameters:
     ///   - label: the number to print on it, in the lifter's unit.
@@ -25,9 +30,18 @@ public struct GymWeight: View {
     static func hasPicture(_ name: String) -> Bool { UIImage(named: "gear-\(name)", in: .module, with: nil) != nil }
 
     public var body: some View {
-        GymWeightDrawing(kind: kind, label: label, row: Double(StackLayout.row(share)))
-            .motion(.layout, value: share)
-            .accessibilityHidden(true)
+        GymWeightDrawing(
+            kind: kind, label: label, before: before, row: Double(StackLayout.row(share)),
+            progress: played - Double(changes) + 1
+        )
+        .motion(.layout, value: share)
+        .onChange(of: label) { old, _ in
+            guard kind != .stack else { return }
+            before = old
+            changes += 1
+            Motion.animate(.weight) { played = Double(changes) }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -56,40 +70,74 @@ enum StackLayout {
 private struct GymWeightDrawing: View, Animatable {
     let kind: GymWeight.Kind
     let label: String
+    /// The number on the weight it takes the place of.
+    let before: String
     /// The plate the pin is in, part of the way while it moves.
     var row: Double
+    var progress: Double
 
-    var animatableData: Double {
-        get { row }
-        set { row = newValue }
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(row, progress) }
+        set {
+            row = newValue.first
+            progress = newValue.second
+        }
     }
 
     var body: some View {
         Canvas { context, size in
-            switch kind {
-            case .dumbbell: dumbbell(in: context, size: size)
-            case .kettlebell: kettlebell(in: context, size: size)
-            case .stack: stack(in: context, size: size)
+            let change = LoadChange(kept: 0, leaving: 1, coming: 1, progress: progress)
+            var moved = context
+            if change.gone < 1 {
+                moved.opacity = 1 - change.gone
+                moved.translateBy(x: 0, y: -CGFloat(change.gone) * size.height * 0.16)
+                weight(before, in: moved, size: size)
+            } else {
+                let falling = change.settled == 1 ? 1 : change.falling ?? 0
+                moved.opacity = min(1, falling * 6)
+                moved.translateBy(
+                    x: 0, y: -LoadChange.height(falling: falling) * size.height * 0.6 + change.give * Self.give)
+                weight(label, in: moved, size: size)
             }
         }
     }
 
-    private func dumbbell(in context: GraphicsContext, size: CGSize) {
+    /// The token's spring runs past its end by about half a percent.
+    private static let give: CGFloat = 300
+
+    private func weight(_ label: String, in context: GraphicsContext, size: CGSize) {
+        switch kind {
+        case .dumbbell: dumbbell(label, in: context, size: size)
+        case .kettlebell: kettlebell(label, in: context, size: size)
+        case .stack: stack(in: context, size: size)
+        case .ball: ball(label, in: context, size: size)
+        }
+    }
+
+    private func dumbbell(_ label: String, in context: GraphicsContext, size: CGSize) {
         let picture = CGSize(width: 900, height: 492)
         let context = fitted(picture, in: size, context: context)
         draw("dumbbell", in: context)
         // The number sits on the end that faces the lifter.
         var end = context
         end.concatenate(CGAffineTransform(a: 0.5, b: 0.15, c: 0, d: 0.985, tx: 93, ty: 282))
-        number(size: 128, width: 250, in: end)
+        GearLetters(words: label, size: 128, width: 250).paint(in: end)
     }
 
-    private func kettlebell(in context: GraphicsContext, size: CGSize) {
+    private func kettlebell(_ label: String, in context: GraphicsContext, size: CGSize) {
         let context = fitted(CGSize(width: 530, height: 801), in: size, context: context)
         draw("kettlebell", in: context)
         var front = context
         front.translateBy(x: 265, y: 600)
-        number(size: 116, width: 214, in: front)
+        GearLetters(words: label, size: 116, width: 214).paint(in: front)
+    }
+
+    private func ball(_ label: String, in context: GraphicsContext, size: CGSize) {
+        let context = fitted(CGSize(width: 458, height: 457), in: size, context: context)
+        draw("ball", in: context)
+        var front = context
+        front.translateBy(x: 231, y: 266)
+        GearLetters(words: label, size: 92, width: 172).paint(in: front)
     }
 
     private func stack(in context: GraphicsContext, size: CGSize) {
@@ -109,7 +157,7 @@ private struct GymWeightDrawing: View, Animatable {
         let spot = StackLayout.point(-62, height, 56)
         var front = context
         front.concatenate(CGAffineTransform(a: 0.866, b: -0.0868, c: 0, d: 0.985, tx: spot.x, ty: spot.y))
-        number(size: 50, width: 120, ink: Palette.onPlate, in: front)
+        GearLetters(words: label, size: 50, width: 120, ink: Palette.onPlate).paint(in: front)
     }
 
     /// The stack down to the bottom edge of a plate, round its two sides in sight.
@@ -140,18 +188,6 @@ private struct GymWeightDrawing: View, Animatable {
     private func draw(_ name: String, in context: GraphicsContext) {
         let image = context.resolve(Image("gear-\(name)", bundle: .module).interpolation(.high))
         context.draw(image, in: CGRect(origin: .zero, size: image.size))
-    }
-
-    /// The weight, made smaller when it is long: "102.5".
-    private func number(
-        size: CGFloat, width: CGFloat, ink: Color = Palette.onPlateLight, in context: GraphicsContext
-    ) {
-        let text = context.resolve(
-            Text(verbatim: label).font(.system(size: size, weight: .bold)).foregroundStyle(ink))
-        let wide = text.measure(in: CGSize(width: 2000, height: 2000)).width
-        var fitted = context
-        if wide > width { fitted.scaleBy(x: width / wide, y: width / wide) }
-        fitted.draw(text, at: .zero)
     }
 }
 

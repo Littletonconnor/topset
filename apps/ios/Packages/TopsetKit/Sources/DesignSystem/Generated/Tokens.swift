@@ -199,9 +199,9 @@ public enum NumberStyle: CaseIterable, Sendable {
 }
 
 /// Springs for every animation, so the app moves one way. Durations are perceptual: about when the
-/// change looks finished. Only `tap` has a little bounce, because a training log is a tool, not a
-/// toy. Views use them through `.motion(_:value:)`, `Motion.animate` and `.motionTransition`, which
-/// apply Reduce Motion.
+/// change looks finished. Only `tap` and `weight` have a little bounce, because a training log is a
+/// tool, not a toy. Views use them through `.motion(_:value:)`, `Motion.animate` and
+/// `.motionTransition`, which apply Reduce Motion.
 public enum Motion: CaseIterable, Sendable {
     /// A control answers a tap: a check fills, a pill or segment changes, a button presses.
     case tap
@@ -216,6 +216,9 @@ public enum Motion: CaseIterable, Sendable {
     case enter
     /// An overlay leaves. Shorter than enter, because nobody waits for something to go.
     case exit
+    /// A weight changes in a picture: the old plates come off, the new ones drop on, and it gives a
+    /// little as they land.
+    case weight
     /// The screen scrolls itself to what just opened. Same length as layout, so both land together.
     case scroll
 
@@ -228,6 +231,7 @@ public enum Motion: CaseIterable, Sendable {
         case .layout: .smooth(duration: 0.35)
         case .enter: .smooth(duration: 0.3)
         case .exit: .smooth(duration: 0.2)
+        case .weight: .snappy(duration: 0.5)
         case .scroll: .smooth(duration: 0.35)
         }
     }
