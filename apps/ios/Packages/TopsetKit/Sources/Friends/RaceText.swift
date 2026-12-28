@@ -117,9 +117,11 @@ enum RaceText {
         }
     }
 
-    /// The bold line on its card and its page; before the first day, who is in it.
+    /// The bold line on its card and its page; before the first day, who is in it, and after the last, that who
+    /// won is still to come.
     static func title(_ race: Race, today: String) -> String {
-        race.stage == .on && race.from > today ? youAnd(race) : headline(race)
+        if race.isOver(on: today) { return String(localized: "Result on its way") }
+        return race.stage == .on && race.from > today ? youAnd(race) : headline(race)
     }
 
     /// Beside it: "Tug of war with Riley · 3 days left", or "Tug of war · Starts once everyone answers"

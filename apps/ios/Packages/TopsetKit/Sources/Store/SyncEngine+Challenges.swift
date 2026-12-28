@@ -21,6 +21,7 @@ extension SyncEngine {
         challenges.running.removeAll { waiting.contains($0.id) }
         challenges.count(entries.filter { $0.kind == .playChallenge }.compactMap { ChallengeGo.read($0.recordID) })
         let old = state.challengesData == nil ? nil : state.challenges
+        if let old { state.forgetTurned(from: old, to: challenges) }
         state.apply(challenges)
         announce(challenges, old: old, seen: state.seenResults)
     }

@@ -2,58 +2,33 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// What a challenge just won says over the cup.
-struct TrophyWon: Equatable {
-    let mark: TrophyCup.Mark
-    /// "You won Tug of war", or for one won together how it ended.
-    let title: String
-    /// "against Maya", "with Maya and Jo".
-    let who: String
-    /// "by 2.3 mi", where one line says it.
-    let detail: String?
-
-    /// A month won in a challenge that starts itself.
-    init(_ win: AutomaticChallengesRecord.Win) {
-        mark = win.kind.trophy.mark
-        (title, who, detail) = (AutomaticText.title(win), AutomaticText.detail(win), nil)
-    }
-
-    /// Nil for a result that wasn't won.
-    init?(_ result: RaceResult) {
-        guard result.outcome == .won, let trophy = result.trophy else { return nil }
-        mark = trophy.mark
-        let names = RaceText.who(result.others)
-        title =
-            result.kind.isTogether
-            ? result.title : String(localized: "You won \(RaceText.name(result.kind, aim: result.game.aim))")
-        who = result.kind.isTogether ? String(localized: "with \(names)") : String(localized: "against \(names)")
-        detail = result.kind.isGame || result.kind.isFeat ? nil : result.detail
-    }
-}
-
-/// The lifter's new trophy, over everything: the cup in front of the plate in the sky, with small plates
-/// falling round it, which one it is and how far off the lead that leaves them.
-struct TrophyWonPage: View {
+/// The trophy a challenge gave, over everything: whoever won it in the cup, in front of the plate in the sky,
+/// with small plates falling round it. A tap on the cup plays it again. Under it, which trophy it is for the lifter
+/// and how far off the lead that leaves them, or how often the friend has won, then the buttons.
+struct TrophyWonPage<Buttons: View>: View {
     let won: TrophyWon
     let leaders: Leaders?
     let light: TrailLight
-    let onDone: () -> Void
+    @ViewBuilder let buttons: () -> Buttons
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// How many times it has been played again.
+    @State private var replays = 0
 
     var body: some View {
         ScrollView {
             VStack(spacing: Space.s6) {
                 VStack(spacing: Space.s1) {
                     Text(verbatim: won.title).font(.topsetLargeTitle).accessibilityAddTraits(.isHeader)
-                    Text(verbatim: won.who).font(.topsetTitle3)
-                    if let detail = won.detail { Text(verbatim: detail).font(.topsetCallout) }
+                    if let who = won.who { Text(verbatim: who).font(.topsetTitle3) }
+                    if let detail = won.detail {
+                        Text(verbatim: detail).font(.topsetCallout)
+                    }
                 }
                 .onSky(light)
                 .multilineTextAlignment(.center)
                 .accessibilityElement(children: .combine)
-                SetDown { TrophyCup(won.mark).frame(height: typeSize.isAccessibilitySize ? 160 : 275) }
-                    .anchorPreference(key: CupBounds.self, value: .bounds) { $0 }
+                cup
             }
             .padding(.horizontal, Space.s5)
             .padding(.top, Space.s8)
@@ -65,10 +40,28 @@ struct TrophyWonPage: View {
             GeometryReader { proxy in
                 Landscape(light: light, stage: stage(cup.map { proxy[$0] }))
             }
-            .overlay { FallingPlates() }
+            .overlay { FallingPlates().id(replays) }
             .clearStatusBar(on: light)
             .ignoresSafeArea()
         }
+    }
+
+    private var cup: some View {
+        let height: CGFloat = typeSize.isAccessibilitySize ? 160 : won.winners.isEmpty ? 275 : 240
+        return SetDown {
+            WinnersCup(won.mark, winners: won.winners.map(\.id), height: height) { id, size in
+                if let side = won.winners.first(where: { $0.id == id }) { RaceFace(side: side, size: size) }
+            }
+        }
+        .id(replays)
+        .overlay(alignment: .bottom) {
+            // The cup alone, without whoever is over its rim.
+            Color.clear.frame(height: height).anchorPreference(key: CupBounds.self, value: .bounds) { $0 }
+        }
+        .contentShape(.rect)
+        .onTapGesture { replays += 1 }
+        .cue(.lightTap, trigger: replays)
+        .accessibilityHidden(true)
     }
 
     /// The plate straight behind the cup, however long the words over it are.
@@ -77,28 +70,39 @@ struct TrophyWonPage: View {
         return .init(foot: 260, behind: CGPoint(x: cup.midX, y: cup.midY), radius: cup.height * 0.6)
     }
 
+    /// "Your 7th trophy" over "1 trophy ahead of Maya", or "Zia has won 2 against you".
+    private var standing: (title: String, line: String?)? {
+        guard won.isMine else { return won.tally.map { ($0, nil) } }
+        guard let me = leaders?.me, let gap = leaders.flatMap({ LeaderGap($0.trophies) }) else { return nil }
+        return (LeaderText.newest(me.won), LeaderText.trophies(gap))
+    }
+
     private var foot: some View {
         VStack(spacing: Space.s4) {
-            if let me = leaders?.me, let gap = leaders.flatMap({ LeaderGap($0.trophies) }) {
+            if let standing {
                 VStack(spacing: 2) {
-                    Text(verbatim: LeaderText.newest(me.won)).font(.topsetTitle2)
-                    Text(verbatim: LeaderText.trophies(gap)).font(.topsetBody)
+                    Text(verbatim: standing.title).font(.topsetTitle2)
+                    if let line = standing.line { Text(verbatim: line).font(.topsetBody) }
                 }
                 .multilineTextAlignment(.center)
                 .accessibilityElement(children: .combine)
             }
-            PrimaryButton("Done", action: onDone)
-            if leaders != nil {
-                NavigationLink("See the leaderboard", value: LeaderboardRoute())
-                    .font(.topsetHeadline)
-                    .buttonStyle(.plain)
-                    .frame(minHeight: HitTarget.min)
-            }
+            buttons()
         }
         .foregroundStyle(.white)
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
         .frame(maxWidth: .infinity)
+    }
+}
+
+/// The way from a trophy to everyone's.
+struct SeeLeaderboard: View {
+    var body: some View {
+        NavigationLink("See the leaderboard", value: LeaderboardRoute())
+            .font(.topsetHeadline)
+            .buttonStyle(.plain)
+            .frame(minHeight: HitTarget.min)
     }
 }
 

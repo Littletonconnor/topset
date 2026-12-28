@@ -1,11 +1,11 @@
-// What each finished challenge leaves its members: a row each, stored once.
+// What each finished challenge leaves its members: a row each, stored as it ends and final 12 hours later.
 import { boolean, date, doublePrecision, foreignKey, index, integer, primaryKey, text } from "drizzle-orm/pg-core";
 import type { ChallengeID } from "@topset/schema/ids.ts";
 import { athletes } from "./athletes.ts";
 import { rowColumns } from "./columns.ts";
 import { topset } from "./namespace.ts";
 
-/** athlete_id's result in one finished period of challenge_id, stored once. */
+/** athlete_id's result in one finished period of challenge_id, final 12 hours after it ends. */
 export const challengeResults = topset
   .table(
     "challenge_results",

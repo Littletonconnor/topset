@@ -10,7 +10,7 @@ import { challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { getChallenges } from "./friendChallengeReads.ts";
+import { openChallenge } from "./friendChallengeReads.ts";
 import { isGo, playGo } from "./friendGoes.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -79,9 +79,8 @@ async function playHeld(
   caller: Caller,
   { id, play }: { readonly id: ChallengeID; readonly play: ChallengePlay },
 ): Promise<Failure | null> {
-  const { running } = await getChallenges(deps, caller);
-  const challenge = running.find((each) => each.id === id);
-  if (challenge === undefined) {
+  const challenge = await openChallenge(deps, caller, id);
+  if (challenge?.state !== "running") {
     return failure("not_found", { message: "You're not in this challenge.", fix: "Pull to refresh your challenges." });
   }
   if (isGo(play)) {

@@ -76,6 +76,14 @@ extension AppTabs {
         }
     }
 
+    /// Who won a challenge, as the lifter comes into the app. With anything else open it waits on Today.
+    func showResult(_ id: String) {
+        guard ScreenTour.current == nil, selection == .home, sheet == nil, workout == nil, !runShown, practice == nil
+        else { return }
+        Diagnostics.note("challenge result opened itself", area: "friends")
+        sheet = .challengeResult(id)
+    }
+
     /// A link's sheet, at once or as soon as what covers the tabs has closed.
     private func openSheet(_ next: AppSheet) {
         guard workout != nil || runShown || practice != nil else {

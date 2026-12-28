@@ -1,5 +1,5 @@
 // What a finished challenge leaves behind: one result per week, duel or
-// game, with what each member did, stored once and never changed.
+// game, with what each member did, stored once it is over and final 12 hours later.
 import { z } from "zod";
 import { BingoSquare, gameResult } from "./challengeGames.ts";
 import { Outcome, TrophyKind } from "./challengeParts.ts";
@@ -30,7 +30,7 @@ export const ResultMember = z.object({
   outcome: Outcome,
 });
 
-/** One finished week, duel or game, stored once and never changed. */
+/** One finished week, duel or game, stored once it is over and final 12 hours later. */
 export const ChallengeResult = z.object({
   challenge_id: ChallengeID,
   kind: z.enum([

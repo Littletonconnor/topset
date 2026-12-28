@@ -146,3 +146,28 @@ describe("a weekly miles duel", () => {
     ]);
   });
 });
+
+describe("a finished miles duel", () => {
+  it("names the winner once Sunday is over, still counts a run that syncs that morning, then never changes", async () => {
+    const { ana, ben } = await friends();
+    const duel = spec({ kind: "miles", friend_ids: [ben.athleteId] });
+    expect(await startChallenge(today(), ana, duel)).toBeNull();
+    expect(await acceptChallenge(today(), ben, duel.id)).toBeNull();
+    await runOn(ana, "2026-12-16", 8000);
+    await runOn(ben, "2026-12-17", 5000);
+    const winner = async (iso: string) => {
+      const [result] = (await getChallenges(at(iso), ana)).past;
+      return result?.members.filter((m) => m.outcome === "won").map((m) => [m.display_name, m.metres]);
+    };
+    expect(await winner("2026-12-21T05:00:00Z")).toBeUndefined();
+    // Seven in the morning after, as they open the app.
+    expect(await winner("2026-12-21T13:00:00Z")).toEqual([["Ana", 8000]]);
+    await runOn(ben, "2026-12-20", 6000);
+    expect(await winner("2026-12-21T14:00:00Z")).toEqual([["Ben", 11_000]]);
+    // Synced in time, though nobody looked until the result was final.
+    await runOn(ana, "2026-12-20", 5000);
+    expect(await winner("2026-12-22T12:00:00Z")).toEqual([["Ana", 13_000]]);
+    await runOn(ben, "2026-12-20", 9000);
+    expect(await winner("2026-12-23T12:00:00Z")).toEqual([["Ana", 13_000]]);
+  });
+});

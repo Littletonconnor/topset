@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// Past challenges: the reader's trophy case, then every result of the last
-/// year by month, newest first, each as the picture it ended with, who won and everyone's score. A row
+/// year by month, newest first, each as the picture it ended with, who won, in their cup, and everyone's score. A row
 /// opens that result's page, and a trophy its story.
 struct PastRacesScreen: View {
     let sync: SyncService
@@ -100,6 +100,14 @@ struct PastRacesScreen: View {
 
     private func rowLabel(_ result: ChallengeResultRecord) -> some View {
         HStack(spacing: Space.s3) {
+            if let race = races[result.id], let won = TrophyWon(race) {
+                // Several faces are too small to know at this size, and the line beside it says who.
+                WinnersCup(won.mark, winners: won.winners.count == 1 ? won.winners.map(\.id) : [], height: 60) {
+                    id, size in
+                    if let side = won.winners.first(where: { $0.id == id }) { RaceFace(side: side, size: size) }
+                }
+                .frame(minWidth: 60)
+            }
             rowText(result)
             Image(systemName: "chevron.right")
                 .font(.topsetFootnote.weight(.semibold))

@@ -28,8 +28,11 @@ struct AutomaticWonScreen: View {
 
     var body: some View {
         NavigationStack {
-            TrophyWonPage(won: TrophyWon(win), leaders: leaders, light: TrailLight(at: .now), onDone: close)
-                .modifier(LeaderDestinations(sync: sync))
+            TrophyWonPage(won: TrophyWon(win), leaders: leaders, light: TrailLight(at: .now)) {
+                PrimaryButton("Done", action: close)
+                if leaders != nil { SeeLeaderboard() }
+            }
+            .modifier(LeaderDestinations(sync: sync))
         }
         .pageWidth()
         .onChange(of: states.first?.version, initial: true) { leaders = Leaders(states.first) }

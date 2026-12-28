@@ -67,12 +67,12 @@ extension WholeAppTests {
 
         @Test("a challenge won and a record taken each open their own page from Friends, once")
         func news() async throws {
-            // The words that are waiting, which See of the list's two opens them, and what their page says.
+            // The words that are waiting, which See of the list's two opens them, what their page says, and the way out.
             let waiting = [
-                (row: "with Jo is over", see: 0, says: "Your 8th trophy"),
-                (row: "You took a record", see: 1, says: "The squat record is yours"),
+                (row: "with Jo is over", see: 0, says: "Your 8th trophy", out: ["See how it went", "Done"]),
+                (row: "You took a record", see: 1, says: "The squat record is yours", out: ["Done"]),
             ]
-            for (row, see, says) in waiting {
+            for (row, see, says, out) in waiting {
                 let app = try OpenApp("friends", on: "home")
                 await app.reading.settle(limit: 20)
                 app.reading.buttons.first { $0.words == "See all" }?.tap()
@@ -83,8 +83,10 @@ extension WholeAppTests {
                 list[list.startIndex + see].tap()
                 for problem in Set(await app.problems()) { Issue.record("\(row): \(problem)") }
                 #expect(app.reading.words.contains { $0.contains(says) }, "\(row): \(app.reading.words.suffix(30))")
-                app.reading.buttons.last { $0.words == "Done" }?.tap()
-                for problem in Set(await app.problems()) { Issue.record("\(row), done: \(problem)") }
+                for tap in out {
+                    app.reading.buttons.last { $0.words == tap }?.tap()
+                    for problem in Set(await app.problems()) { Issue.record("\(row), \(tap): \(problem)") }
+                }
                 #expect(!app.reading.words.contains { $0.contains(row) }, "\(row) is still waiting")
                 await app.close()
             }

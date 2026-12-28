@@ -86,7 +86,7 @@ public struct FriendsScreen: View {
         if let leaders { LeaderboardCard(leaders: leaders) }
         ChallengesSection(
             races: races.filter { $0.stage != .asked },
-            hasPast: challenges.hasPast,
+            hasPast: challenges.hasPast, newest: challenges.past.first.map(ChallengeText.outcome),
             automatic: Automatic.running(state.automatic, colors: week.colors).first,
             automaticOn: AutomaticText.howMany(state.automatic), today: today
         ) { starting = RaceStart() }

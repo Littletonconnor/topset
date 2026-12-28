@@ -70,7 +70,7 @@ enum ChallengeText {
         return text.hasSuffix(".0") ? String(text.dropLast(2)) : text
     }
 
-    /// "You won the challenge", "Alex won the challenge", "Tied the challenge".
+    /// "You won Walks and runs", "Alex won Walks and runs", "Tied Walks and runs".
     static func outcome(_ result: ChallengeResultRecord) -> String {
         switch result.kind {
         case .week, .miles, .minutes, .duel, .ball, .bingo, .match, .pushUps, .mostReps, .deck, .hang, .fastestMile,
@@ -79,12 +79,13 @@ enum ChallengeText {
         case .sun: return result.outcome == .won ? "You kept the sun up" : "The sun went down"
         case .relay: return result.outcome == .won ? "You finished the relay" : "The relay ran out of time"
         }
+        let name = Race.Kind(result.kind).map { RaceText.name($0, aim: RaceAim(result)) } ?? "the challenge"
         switch result.outcome {
-        case .won: return "You won the challenge"
-        case .tied: return "Tied the challenge"
+        case .won: return "You won \(name)"
+        case .tied: return "Tied \(name)"
         case .lost:
             let winners = result.members.filter { $0.outcome == .won }.map { FriendsText.firstName($0.displayName) }
-            return winners.isEmpty ? "You lost the challenge" : "\(RaceText.who(winners)) won the challenge"
+            return winners.isEmpty ? "You lost \(name)" : "\(RaceText.who(winners)) won \(name)"
         }
     }
 

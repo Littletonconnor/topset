@@ -1,5 +1,5 @@
 // A finished game's rows, one for each person in it: what they did and whether
-// they won. One that ends early is due half a day after the day it ended.
+// they won. One that ends early is due once the day it ended is over.
 import { isDue } from "./friendChallengeDates.ts";
 import type { Period } from "./friendChallengeDates.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";

@@ -9,10 +9,10 @@ struct RaceResultRoute: Identifiable, Hashable {
     let id: String
 }
 
-/// How a challenge ended, over everything. The first time one the lifter won is opened, the cup it gave;
-/// otherwise who won and by how much in its own picture, and one tap to go again. Found by id in the phone's
-/// copy, from its notification, Today, Friends and Past challenges. Closing it
-/// marks the result seen.
+/// How a challenge ended, over everything: the cup it gave with whoever won it in it, then how it went in its own
+/// picture, and one tap to go again. One nobody won opens on the picture. Found by id in the phone's
+/// copy: it opens by itself when a result is waiting, and from its notification, Today, Friends and Past challenges.
+/// Opening it marks the result seen.
 public struct RaceResultScreen: View {
     private let resultID: String
     private let sync: SyncService
@@ -21,19 +21,16 @@ public struct RaceResultScreen: View {
     @Environment(\.dismiss) private var dismiss
     @Query private var states: [FriendsState]
     @State private var result: RaceResult?
-    /// The cup it gave, the first time a challenge won is opened.
+    /// The cup it gave; nil where nobody won one, and once the lifter goes on to how it went.
     @State private var won: TrophyWon?
     @State private var leaders: Leaders?
     @State private var hasRead = false
     /// Everyone in it who is still a friend, so it can go again.
     @State private var friends: [Race.Side] = []
-    @State private var again = Again.offered
-    @State private var refusal: String?
-    /// The faces set off once the page is open.
+    @State private var isSent = false
+    /// The faces set off once the picture is open.
     @State private var ready = false
     @State private var panelHeight: CGFloat = 240
-
-    private enum Again { case offered, sending, sent }
 
     public init(resultID: String, sync: SyncService) {
         self.resultID = resultID
@@ -43,8 +40,16 @@ public struct RaceResultScreen: View {
     public var body: some View {
         NavigationStack {
             Group {
-                if let won {
-                    TrophyWonPage(won: won, leaders: leaders, light: TrailLight(at: .now), onDone: close)
+                if let won, let result {
+                    TrophyWonPage(won: won, leaders: leaders, light: TrailLight(at: .now)) {
+                        if !friends.isEmpty {
+                            RaceAgain(result: result, friends: friends, sync: sync, ink: .white, isSent: $isSent)
+                        }
+                        Button("See how it went") { self.won = nil }
+                            .font(.topsetHeadline)
+                            .buttonStyle(.plain)
+                            .frame(minHeight: HitTarget.min)
+                    }
                 } else if let result {
                     page(result)
                 } else {
@@ -52,9 +57,7 @@ public struct RaceResultScreen: View {
                 }
             }
             .toolbar {
-                if won == nil {
-                    ToolbarItem(placement: .cancellationAction) { Button(role: .close, action: close) }
-                }
+                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
             }
             .modifier(LeaderDestinations(sync: sync))
         }
@@ -64,12 +67,15 @@ public struct RaceResultScreen: View {
         // The status bar too, which reads the window and not the environment.
         .preferredColorScheme(won == nil ? .dark : nil)
         .onChange(of: states.first?.version, initial: true) { read() }
-        .task {
+        .task(id: showsPicture) {
+            guard showsPicture else { return }
             try? await Task.sleep(for: .milliseconds(450))
             ready = true
         }
-        .cue(trigger: ready) { _, _ in result?.outcome == .won ? .challengeWon : nil }
+        .cue(trigger: hasRead) { _, _ in result?.outcome == .won ? .challengeWon : nil }
     }
+
+    private var showsPicture: Bool { hasRead && won == nil }
 
     private func page(_ result: RaceResult) -> some View {
         RaceScene(
@@ -105,58 +111,25 @@ public struct RaceResultScreen: View {
                     Text(verbatim: wins).font(.topsetHeadline).foregroundStyle(Palette.ink)
                 }
                 if let prize = result.playingFor { PlayedFor(prize) }
-                if let refusal {
-                    Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
-                }
                 if !friends.isEmpty {
-                    if again == .sent {
-                        Label(RaceResult.sent(friends), systemImage: "checkmark")
-                            .font(.topsetHeadline)
-                            .foregroundStyle(Palette.ink)
-                            .frame(minHeight: HitTarget.button)
-                    } else {
-                        PrimaryButton(RaceResult.again(friends, of: result.others), detail: nil) {
-                            race(result)
-                        }
-                        .working(again == .sending)
-                    }
+                    RaceAgain(result: result, friends: friends, sync: sync, ink: Palette.ink, isSent: $isSent)
                 }
-                SecondaryButton("Done", action: close)
+                SecondaryButton("Done") { dismiss() }
             }
         }
     }
 
     private func read() {
         guard let state = states.first else { return }
-        result = state.challenges.past.first { $0.id == resultID }
-            .flatMap { RaceResult($0, past: state.challenges.past, colors: FriendsWeek.colors(state.tab.people)) }
+        let past = state.challenges.past
+        result = past.first { $0.id == resultID }
+            .flatMap { RaceResult($0, past: past, colors: FriendsWeek.colors(state.tab.people)) }
         leaders = Leaders(state)
-        if !hasRead, let result {
-            hasRead = true
-            won = state.seenResults.contains(resultID) ? nil : TrophyWon(result)
-        }
         let people = Set(state.tab.people.map(\.athleteID))
         friends = result?.others.filter { people.contains($0.id) } ?? []
-    }
-
-    /// The same again from today, one tap.
-    private func race(_ result: RaceResult) {
-        again = .sending
-        var spec = ChallengeSpecRecord(
-            result.kind, aim: result.game.aim, friends: friends.map(\.id), dates: result.again)
-        // A rematch is the same people; without someone it is a new challenge.
-        spec.rematchOf = friends.count == result.others.count ? result.challengeID : nil
-        spec.headStart = result.hadHeadStart
-        spec.playingFor = result.playingFor
-        Task { [spec] in
-            let answer = await sync.startChallenge(spec)
-            refusal = RaceText.refusal(answer)
-            again = refusal == nil ? .sent : .offered
-        }
-    }
-
-    private func close() {
-        ChallengesBook(context: context).markSeen([resultID])
-        dismiss()
+        guard let result, !hasRead else { return }
+        hasRead = true
+        won = TrophyWon(result)
+        if !state.seenResults.contains(resultID) { ChallengesBook(context: context).markSeen([resultID]) }
     }
 }

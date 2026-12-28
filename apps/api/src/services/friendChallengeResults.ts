@@ -1,6 +1,6 @@
-// Results: each period's scores, stored once when it is
-// due and never changed, so a workout edited later changes History and not
-// the result. Trophies read stored rows.
+// Results: each period's scores, stored as soon as it is over. A workout that
+// syncs in the next 12 hours still counts; after that they never change, so one
+// edited later changes History and not the result. Trophies read stored rows.
 import type { TrophyCount } from "@topset/schema/challengeParts.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { groupOutcomes, outcomes } from "@topset/training/challengeScore.ts";
@@ -19,12 +19,14 @@ import type { Lifter } from "./friendFigures.ts";
 import { lostTheFirst } from "./friendRematches.ts";
 import { gameResults } from "./friendGameResults.ts";
 import { gameOf } from "./friendGames.ts";
+import { LATEST_RESULT, changedResults, isFinal } from "./friendResultRows.ts";
+import type { NewResult } from "./friendResultRows.ts";
 import { writeMeta } from "./rows.ts";
-
-type NewResult = typeof challengeResults.$inferInsert;
 
 const resultKey = (row: { challengeId: string; kind: string; fromDate: string }) =>
   `${row.challengeId}:${row.kind}:${row.fromDate}`;
+
+const rowKey = (row: ResultRow) => `${resultKey(row)}:${row.athleteId}`;
 
 interface PeriodContext {
   readonly world: ChallengeWorld;
@@ -110,8 +112,8 @@ function periodResults(
 }
 
 /**
- * Stores every result now due in the given challenges and returns all stored
- * results, old and new. A paused challenge, one still waiting for answers, or one fewer than two people
+ * Stores every result now due in the given challenges, brings those not final yet up to date, and returns all
+ * stored results. A paused challenge, one still waiting for answers, or one fewer than two people
  * joined, gets no more results.
  */
 export async function finishDue(
@@ -120,26 +122,33 @@ export async function finishDue(
   context: { world: ChallengeWorld; lifters: ReadonlyMap<AthleteID, Lifter> },
 ): Promise<ResultRow[]> {
   const { world, lifters } = context;
-  const have = new Set(world.results.map(resultKey));
+  const now = deps.now();
   const fresh: NewResult[] = [];
-  const meta = writeMeta(caller, deps.now());
+  const meta = writeMeta(caller, now);
   for (const challenge of world.challenges.filter((c) => c.pausedBy === null && !isWaiting(c))) {
-    const game = gameOf({ world, lifters, now: deps.now() }, challenge);
     const period = periodOf(challenge);
-    if (have.has(resultKey({ challengeId: challenge.id, kind: period.kind, fromDate: period.from }))) {
+    const key = resultKey({ challengeId: challenge.id, kind: period.kind, fromDate: period.from });
+    const have = world.results.filter((row) => resultKey(row) === key);
+    if (have.some((row) => isFinal(world, row))) {
       continue;
     }
-    fresh.push(
-      ...(game === null
+    const game = gameOf({ world, lifters, now }, challenge);
+    const rows =
+      game === null
         ? periodResults(deps, { world, challenge, period, meta }, lifters)
-        : gameResults({ world, challenge, period, now: deps.now(), meta }, game)),
-    );
+        : gameResults({ world, challenge, period, now, meta }, game);
+    fresh.push(...changedResults({ world, now }, have, rows));
   }
   if (fresh.length === 0) {
     return [...world.results];
   }
-  const inserted = await deps.db.insert(challengeResults).values(fresh).onConflictDoNothing().returning();
-  return [...world.results, ...inserted];
+  const { athleteId, challengeId, kind, fromDate } = challengeResults;
+  const saved = await deps.db
+    .insert(challengeResults)
+    .values(fresh)
+    .onConflictDoUpdate({ target: [athleteId, challengeId, kind, fromDate], set: LATEST_RESULT })
+    .returning();
+  return [...new Map([...world.results, ...saved].map((row) => [rowKey(row), row])).values()];
 }
 
 /** Each trophy kind the rows earn, with how many times. */

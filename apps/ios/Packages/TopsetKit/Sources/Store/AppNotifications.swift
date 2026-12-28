@@ -87,8 +87,13 @@ public enum AppNotifications {
     /// Says a challenge's result is in, once, if the lifter wants those.
     public static func challengeEnded(_ message: Message, id: String, enabled: Bool) {
         guard enabled else { return }
-        post(message, id: "result-\(id)", after: nil)
+        post(message, id: resultPrefix + id, after: nil)
     }
+
+    private static let resultPrefix = "result-"
+
+    /// Whether a notification's identifier is a challenge's result.
+    public static func isChallengeResult(_ identifier: String) -> Bool { identifier.hasPrefix(resultPrefix) }
 
     /// Shows a draft that just arrived, if the lifter wants those.
     public static func draftArrived(_ message: Message, id: String, enabled: Bool) {

@@ -67,7 +67,9 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         // With the app active, the rest dock and its chime say rest is over.
         // Inactive (Control Center, the app switcher) the dock stays quiet, so
         // the notification sounds.
-        guard notification.request.identifier == WorkoutActivity.restOverNotificationID else {
+        // A challenge's result opens by itself or waits on Today, so in the app it needs no banner.
+        let id = notification.request.identifier
+        guard id == WorkoutActivity.restOverNotificationID || AppNotifications.isChallengeResult(id) else {
             return [.banner, .sound]
         }
         let active = await MainActor.run { UIApplication.shared.applicationState == .active }

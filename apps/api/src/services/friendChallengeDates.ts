@@ -1,6 +1,6 @@
 // When a challenge runs and when each of its results is due. On dates the
 // lifter picked it runs just those days. Otherwise it runs to Sunday, or a duel 4 or 8 weeks. A result is
-// final 12 hours after the period's last day ends for every member.
+// in once the last day has ended for every member, and final 12 hours later.
 import type { ChallengeKind, ChallengeSpec } from "@topset/schema/challenges.ts";
 import type { ResultKind } from "@topset/training/challengeScore.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
@@ -8,7 +8,7 @@ import { localDate } from "./periods.ts";
 
 /** An invite waits this long for an answer. */
 export const INVITE_DAYS = 3;
-/** Results wait this long after the last member's last day ends, so late syncs still count. */
+/** A result can still change for this long after the last member's last day ends, so late syncs count. */
 const SETTLE_MS = 12 * 3_600_000;
 
 export interface Period {
@@ -56,9 +56,9 @@ export function settledBy(day: string, timeZones: readonly string[], now: Date):
   return timeZones.every((tz) => localDate(settled, tz) > day);
 }
 
-/** Whether every member's last day of the period ended at least 12 hours ago. */
+/** Whether the period's last day has ended for every member, so it has a result. */
 export const isDue = (period: Period, timeZones: readonly string[], now: Date): boolean =>
-  settledBy(period.to, timeZones, now);
+  timeZones.every((tz) => localDate(now, tz) > period.to);
 
 /** The weeks a span touches, each cut to the span: what one frozen plan covers. */
 export function weeksIn(span: { from: string; to: string }): { weekOf: string; from: string; to: string }[] {
