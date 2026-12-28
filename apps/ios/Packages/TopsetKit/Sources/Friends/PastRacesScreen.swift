@@ -14,8 +14,8 @@ struct PastRacesScreen: View {
     @Query private var states: [FriendsState]
     @State private var revealing: RaceResultRoute?
     @State private var story: TrophyCountRecord?
-    /// The results by month, worked out when the results change, never in `body`.
-    @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
+    /// The results under their months, worked out when the results change, never in `body`.
+    @State private var lines: [Line] = []
     /// The results people raced for, by id; one with nobody else left in it has none.
     @State private var races: [String: RaceResult] = [:]
 
@@ -23,12 +23,13 @@ struct PastRacesScreen: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: Space.s5) {
+            LazyVStack(alignment: .leading, spacing: Space.s3) {
                 TrophyCase(trophies: challenges.trophies, title: "Your trophies") { story = $0 }
-                ForEach(months, id: \.month) { group in
-                    VStack(alignment: .leading, spacing: Space.s3) {
-                        SectionLabel(verbatim: group.month)
-                        ForEach(group.results) { row($0) }
+                // One line each, never a month at a time: every result is a picture, and only those on screen are drawn.
+                ForEach(lines) { line in
+                    switch line {
+                    case .month(let name): SectionLabel(verbatim: name).padding(.top, Space.s5 - Space.s3)
+                    case .result(let result): row(result)
                     }
                 }
             }
@@ -37,7 +38,7 @@ struct PastRacesScreen: View {
         }
         .background(Palette.bg)
         .onChange(of: challenges.past, initial: true) { _, past in
-            months = Self.months(past)
+            lines = Self.lines(past)
             races = Self.races(past, people: states.first?.tab.people ?? [])
         }
         .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
@@ -67,6 +68,23 @@ struct PastRacesScreen: View {
             let name = group.results.first.flatMap { LocalDate.date(from: $0.to) }
             return (name.map { $0.formatted(.dateTime.month(.wide).year()) } ?? String(group.key), group.results)
         }
+    }
+
+    /// One line of the list: a month's name, or a result under it.
+    enum Line: Identifiable {
+        case month(String)
+        case result(ChallengeResultRecord)
+
+        var id: String {
+            switch self {
+            case .month(let name): name
+            case .result(let result): result.id
+            }
+        }
+    }
+
+    static func lines(_ past: [ChallengeResultRecord]) -> [Line] {
+        months(past).flatMap { [.month($0.month)] + $0.results.map(Line.result) }
     }
 
     static func races(_ past: [ChallengeResultRecord], people: [FriendRecord]) -> [String: RaceResult] {

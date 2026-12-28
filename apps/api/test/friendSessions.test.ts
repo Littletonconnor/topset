@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sessions } from "../src/db/sessions.ts";
 import { addedToEvent, inRequest } from "../src/requestEvent.ts";
 import type { Caller } from "../src/services/caller.ts";
-import { keptSessions } from "../src/services/friendSessions.ts";
+import { dropOldest, keptSessions } from "../src/services/friendSessions.ts";
 import { deleteSession } from "../src/services/logSession.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
@@ -80,5 +80,15 @@ describe("friends' workouts", () => {
   it("never include a lifter nobody asked for", async () => {
     const kept = await keptSessions(database.deps, ana, { ...WINDOW, friendIds: [] });
     expect([...kept.keys()]).toEqual([ana.athleteId]);
+  });
+
+  it("make room by dropping whoever was read longest ago, however many lifters that is", () => {
+    const kept = new Map([ana, ben, cy].map((who, at) => [who.athleteId, { sets: [10, 200, 300][at] ?? 0 }]));
+    dropOldest(kept, 510);
+    expect(kept.size).toBe(3);
+    dropOldest(kept, 500);
+    expect([...kept.keys()]).toEqual([ben.athleteId, cy.athleteId]);
+    dropOldest(kept, 100);
+    expect(kept.size).toBe(0);
   });
 });

@@ -11,10 +11,13 @@ import SwiftUI
 
 /// The four tabs' screens, each built again only when its own inputs change (`SteadyTab`).
 extension AppTabs {
-    private var inputs: TabInputs { TabInputs(now: now, athleteID: athlete.id, reduceMotion: reduceMotion) }
+    private func inputs(for tab: AppTab) -> TabInputs {
+        TabInputs(now: times[tab], athleteID: athlete.id, reduceMotion: reduceMotion)
+    }
 
     var homeTab: SteadyTab<some View> {
-        SteadyTab(inputs: inputs) { [inputs] in
+        let inputs = inputs(for: .home)
+        return SteadyTab(inputs: inputs) {
             HomeScreen(
                 now: inputs.now,
                 restoredSoFar: sync.restoredSoFar, needsSignIn: sync.needsSignIn,
@@ -42,7 +45,7 @@ extension AppTabs {
     }
 
     var programsTab: SteadyTab<some View> {
-        var inputs = inputs
+        var inputs = inputs(for: .programs)
         inputs.programStart = programStart?.id
         inputs.programWeek = programWeek
         return SteadyTab(inputs: inputs) {
@@ -54,7 +57,7 @@ extension AppTabs {
     }
 
     var historyTab: SteadyTab<some View> {
-        var inputs = inputs
+        var inputs = inputs(for: .history)
         inputs.bottomTaken = accessoryBar.isShown
         inputs.calendarAsked = calendarAsked
         inputs.added = added?.batchID
@@ -74,7 +77,7 @@ extension AppTabs {
     }
 
     var youTab: SteadyTab<some View> {
-        SteadyTab(inputs: inputs) {
+        SteadyTab(inputs: inputs(for: .you)) {
             // Reads how sync is going, which changes on every pass: here it redraws You alone.
             SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
                 .pageWidth()
@@ -82,10 +85,24 @@ extension AppTabs {
     }
 
     /// Moves the tabs' day and time on: back in the app, on a new day and once a
-    /// workout closes. Not within the same minute, so launch builds them once.
+    /// workout closes. The tab in front goes now and each of the others in a
+    /// moment of its own, so the screen never waits for one nobody is looking at.
+    /// A workout covers them all: they wait until it closes.
     func freshenNow() {
+        guard workout == nil else { return }
         let latest = Date.now
-        guard latest.timeIntervalSince(now) > 60 || !Calendar.current.isDate(latest, inSameDayAs: now) else { return }
-        now = latest
+        times.moveSky(to: latest)
+        let front = selection
+        let old = times.old(at: latest, front: front)
+        guard !old.isEmpty else { return }
+        catchingUp?.cancel()
+        catchingUp = Task {
+            for tab in old where tab != front {
+                try? await Task.sleep(for: .milliseconds(200))
+                guard !Task.isCancelled else { return }
+                times.move(tab, to: latest)
+            }
+        }
+        times.move(front, to: latest)
     }
 }
