@@ -16,6 +16,7 @@ import { friendsRoutes } from "./friends.ts";
 import { goalRoutes, homeRoutes, insightRoutes, suppressionRoutes } from "./home.ts";
 import { latestRoutes } from "./latest.ts";
 import { metricRoutes } from "./metrics.ts";
+import { keptRoutes } from "./kept.ts";
 import { oauthRoutes } from "./oauth.ts";
 import { knowOwnExercises } from "./ownExercises.ts";
 import { pageImageRoutes } from "./pageImages.ts";
@@ -98,7 +99,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/exercises", exerciseRoutes(options));
   app.route("/v1/feedback", feedbackRoutes(options));
   app.route("/v1/friends", friendsRoutes(options));
-  app.route("/v1/home", homeRoutes(options));
+  app.route("/v1/home", homeRoutes(options)).route("/v1/kept", keptRoutes(options));
   app.route("/v1/goals", goalRoutes(options));
   app.route("/v1/insights", insightRoutes(options));
   app.route("/v1/suppressions", suppressionRoutes(options));

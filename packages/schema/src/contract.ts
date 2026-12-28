@@ -29,6 +29,7 @@ import { ToolError } from "./mcp/envelope.ts";
 import * as feedback from "./feedback.ts";
 import { FRIEND_SCHEMAS } from "./friendContract.ts";
 import { HOME_SCHEMAS } from "./homeContract.ts";
+import * as kept from "./kept.ts";
 
 export const NAMED_SCHEMAS = {
   ...ids,
@@ -168,6 +169,14 @@ export const NAMED_SCHEMAS = {
   ProtectedResourceMetadata: oauth.ProtectedResourceMetadata,
   Feedback: feedback.Feedback,
   FeedbackSpec: feedback.FeedbackSpec,
+  Kept: kept.Kept,
+  KeptItem: kept.KeptItem,
+  KeptItemsSpec: kept.KeptItemsSpec,
+  KeptFileStamp: kept.KeptFileStamp,
+  KeptFileSpec: kept.KeptFileSpec,
+  KeptFile: kept.KeptFile,
+  StoredMetric: kept.StoredMetric,
+  MetricList: kept.MetricList,
   ...FRIEND_SCHEMAS,
   ...HOME_SCHEMAS,
 } satisfies Record<string, z.ZodType>;

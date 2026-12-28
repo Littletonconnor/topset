@@ -1,9 +1,10 @@
 // You › Your data › Delete all data, and You › Account › Delete account. Both
 // remove rows outright rather than marking them deleted, because the lifter
 // asked for the data to be gone. Only the lifter calls them, from the app.
-import { eq } from "drizzle-orm";
+import { and, eq, like } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { AthleteID } from "@topset/schema/ids.ts";
+import { ROUTE_KEY_START } from "@topset/schema/kept.ts";
 import { athletes } from "../db/athletes.ts";
 import { automaticChallenges, automaticMonths } from "../db/automaticChallenges.ts";
 import { challengePlays } from "../db/challengePlays.ts";
@@ -19,6 +20,7 @@ import { cheers, friendBlocks, friendLinks, friendReports, friendSharing, friend
 import { goals, homeLayouts, insightEvents, insights, suppressions } from "../db/home.ts";
 import { idempotencyKeys } from "../db/idempotency.ts";
 import { dataSources, metrics } from "../db/metrics.ts";
+import { keptFiles, keptItems } from "../db/kept.ts";
 import { notes } from "../db/notes.ts";
 import { programLinks, programPeople } from "../db/programPeople.ts";
 import { programVersions, programs } from "../db/programs.ts";
@@ -65,6 +67,7 @@ export const TRAINING_TABLES: readonly Owned[] = [
   insights,
   goals,
   suppressions,
+  keptItems,
   idempotencyKeys,
 ];
 
@@ -85,6 +88,7 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   friendLinks,
   friendSharing,
   profilePhotos,
+  keptFiles,
   homeLayouts,
   dataSources,
   feedback,
@@ -118,11 +122,16 @@ async function deleteMentions(tx: Transaction, athleteId: AthleteID): Promise<vo
 
 /**
  * Deletes every workout, program, draft, change, note, report, metric and Home
- * card the caller has. Their profile, settings, gyms and AI connections stay,
- * so they log the next workout straight away and their AI stays connected.
+ * card the caller has, with the routes of their runs. Their profile, settings,
+ * gyms, progress photos and AI connections stay, so they log the next workout straight away and their AI stays connected.
  */
 export async function deleteTrainingData(deps: Deps, caller: Caller): Promise<void> {
-  await deps.db.transaction(async (tx) => deleteFrom(tx, TRAINING_TABLES, caller.athleteId));
+  await deps.db.transaction(async (tx) => {
+    await deleteFrom(tx, TRAINING_TABLES, caller.athleteId);
+    await tx
+      .delete(keptFiles)
+      .where(and(eq(keptFiles.athleteId, caller.athleteId), like(keptFiles.key, `${ROUTE_KEY_START}%`)));
+  });
 }
 
 /**

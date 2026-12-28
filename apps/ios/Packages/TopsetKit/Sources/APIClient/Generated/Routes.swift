@@ -86,6 +86,16 @@ enum Route: Sendable {
     case postInsightEvent(id: String)
     /// Lifts a dismissal early, from Settings › Home › Your AI. Idempotent.
     case deleteSuppression(id: String)
+    /// What the app keeps for the lifter, changed since a time or all of it.
+    case getKept
+    /// Stores the values that changed on the phone. Idempotent; the last one sent wins.
+    case putKept
+    /// One photo or route.
+    case getKeptFile
+    /// Stores one photo or route, or deletes it. Idempotent.
+    case putKeptFile
+    /// Every body metric the lifter has, for a phone they just signed in on.
+    case listMetrics
     /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
     case getChallenges
     /// Invites friends to a challenge. Idempotent by id.
@@ -202,6 +212,11 @@ enum Route: Sendable {
         case .listInsights: "GET"
         case .postInsightEvent: "POST"
         case .deleteSuppression: "DELETE"
+        case .getKept: "GET"
+        case .putKept: "PUT"
+        case .getKeptFile: "GET"
+        case .putKeptFile: "PUT"
+        case .listMetrics: "GET"
         case .getChallenges: "GET"
         case .startChallenge: "PUT"
         case .acceptChallenge: "POST"
@@ -285,6 +300,11 @@ enum Route: Sendable {
         case .listInsights: "v1/insights"
         case .postInsightEvent(let id): "v1/insights/\(id)/events"
         case .deleteSuppression(let id): "v1/suppressions/\(id)"
+        case .getKept: "v1/kept"
+        case .putKept: "v1/kept"
+        case .getKeptFile: "v1/kept/file"
+        case .putKeptFile: "v1/kept/file"
+        case .listMetrics: "v1/metrics"
         case .getChallenges: "v1/friends/challenges"
         case .startChallenge(let challengeId): "v1/friends/challenges/\(challengeId)"
         case .acceptChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/accept"
@@ -368,6 +388,11 @@ enum Route: Sendable {
         case .listInsights: [200]
         case .postInsightEvent: [204]
         case .deleteSuppression: [204]
+        case .getKept: [200]
+        case .putKept: [204]
+        case .getKeptFile: [200]
+        case .putKeptFile: [204]
+        case .listMetrics: [200]
         case .getChallenges: [200]
         case .startChallenge: [200]
         case .acceptChallenge: [200]
