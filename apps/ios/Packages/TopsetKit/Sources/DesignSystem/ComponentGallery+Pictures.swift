@@ -104,10 +104,10 @@ extension ComponentGallery {
         VStack(spacing: Space.s3) {
             WeekLoadBar(
                 plates: [.init(color: .blue, name: "Squat"), .init(color: .blue, name: "Bench", gold: true)],
-                planned: 4
+                planned: 4, light: .day
             )
             .cardSurface()
-            WeekLoadBar(plates: [.init(color: .blue, name: "Workout")], planned: nil).cardSurface()
+            WeekLoadBar(plates: [.init(color: .blue, name: "Workout")], planned: nil, light: .day).cardSurface()
         }
     }
 
