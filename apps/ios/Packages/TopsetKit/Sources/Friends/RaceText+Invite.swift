@@ -20,18 +20,19 @@ extension RaceText {
             : String(localized: "from \(ChallengeText.day(race.from)) to \(ChallengeText.day(race.to))")
     }
 
-    /// Beside each name in an invite with several friends: "Started it", "Is in", "Hasn’t answered".
+    /// Beside each name in an invite with several friends: "Started it", "In", "Hasn’t answered".
     static func answer(_ side: Race.Side, in race: Race) -> String {
         if !side.isIn { return String(localized: "Hasn’t answered") }
         return race.stage == .asked && side.id == race.friend.id
-            ? String(localized: "Started it") : String(localized: "Is in")
+            ? String(localized: "Started it") : String(localized: "In")
     }
 
-    /// Everyone in one that waits, with their answer: whoever is in, then whom it waits for. An
-    /// invite leaves the lifter out, whose answer is the buttons under it.
+    /// Everyone in one that waits, with their answer: whom it waits for, then whoever is in. An
+    /// invite has whoever asked first, and leaves the lifter out, whose answer is the buttons under it.
     static func answers(_ race: Race) -> [RacePeople.Row] {
-        let people = race.stage == .asked ? race.others : race.sides
-        return (people.filter(\.isIn) + people.filter { !$0.isIn })
+        let isAsked = race.stage == .asked
+        let people = isAsked ? race.others : race.sides
+        return (people.filter { $0.isIn == isAsked } + people.filter { $0.isIn != isAsked })
             .map { RacePeople.Row(side: $0, detail: answer($0, in: race)) }
     }
 

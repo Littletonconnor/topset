@@ -48,7 +48,14 @@ public struct FriendsWaiting: View {
         if !items.isEmpty || isOpen {
             VStack(spacing: 0) { list(items) }
                 .onAppear { own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty) }
-                .sheet(item: $answering) { race in RaceInviteSheet(race: race, sync: sync) }
+                .sheet(item: $answering) { race in
+                    RaceInviteSheet(race: race) {
+                        await sync.acceptChallenge(race.id)
+                    } onDecline: {
+                        ChallengesBook(context: context).decline(race.id)
+                        sync.schedule()
+                    }
+                }
                 .sheet(item: $asked) { ask in RanWithAskSheet(ask: ask, sync: sync) }
                 .sheet(isPresented: $showsSharing) { FriendSharingSheet(sync: sync) }
                 .fullScreenCover(item: $showing) { RecordTakenScreen(taken: $0) }
@@ -201,43 +208,6 @@ extension WaitingItem {
         }
         return .cup(won.mark, winners: won.winners.map(\.id)) { id, size in
             if let side = won.winners.first(where: { $0.id == id }) { RaceFace(side: side, size: size) }
-        }
-    }
-}
-
-/// The invite itself: what it is, how it goes, and I'm in or Not now.
-/// Either answer closes it.
-struct RaceInviteSheet: View {
-    let race: Race
-    let sync: SyncService
-
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Query private var states: [FriendsState]
-
-    /// Still waiting for an answer.
-    private var isAsked: Bool { states.first?.challenges.invites.contains { $0.id == race.id } ?? false }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                RaceInviteCard(race: race, sync: sync) {
-                    ChallengesBook(context: context).decline(race.id)
-                    sync.schedule()
-                }
-                .padding(.horizontal, Space.s4)
-            }
-            .background(Palette.bg)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { dismiss() }
-                }
-            }
-        }
-        .presentationDetents(typeSize.isAccessibilitySize || !race.more.isEmpty ? [.large] : [.fraction(0.75), .large])
-        .onChange(of: isAsked) { _, asked in
-            if !asked { dismiss() }
         }
     }
 }
