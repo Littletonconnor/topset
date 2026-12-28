@@ -50,7 +50,7 @@ enum Tour {
     static let you =
         [Start(name: "you", screen: "you")]
         + [
-            "profile", "units", "training", "connections", "health", "notifications", "appearance", "data",
+            "profile", "gym", "training", "connections", "health", "notifications", "appearance", "data",
             "account", "feedback", "about",
         ].map { Start(name: "settings-\($0)", screen: "settings-\($0)") }
 

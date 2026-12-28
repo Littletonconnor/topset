@@ -85,7 +85,9 @@ extension ReadyProgram {
         let high = minutes.max() ?? 0
         let span = low == high ? "\(low)" : "\(low)–\(high)"
         let loads = plan.days.flatMap(\.prescriptions).allSatisfy { slot in
-            Catalog.exercise(slot.exerciseID).map { GymGear.missing($0.equipment, owned: input.kit).isEmpty } ?? false
+            guard !input.removed.contains(slot.exerciseID) else { return false }
+            return Catalog.exercise(slot.exerciseID).map { GymGear.missing($0.equipment, owned: input.kit).isEmpty }
+                ?? false
         }
         guard let gym = input.gymName, loads else {
             return ReadyPrograms.Reason(

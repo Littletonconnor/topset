@@ -13,7 +13,7 @@ import {
   uniqueIndex,
 } from "drizzle-orm/pg-core";
 import type { Notify, StepsLb } from "@topset/schema/athlete.ts";
-import type { GymID, SettingsID } from "@topset/schema/ids.ts";
+import type { ExerciseID, GymID, SettingsID } from "@topset/schema/ids.ts";
 import type { ProgressionRule } from "@topset/schema/program.ts";
 import type { Equipment } from "@topset/schema/equipment.ts";
 import type { z } from "zod";
@@ -69,6 +69,7 @@ export const gyms = topset
       machineStepLb: doublePrecision("machine_step_lb").notNull(),
       equipment: jsonb("equipment").$type<Equipment[]>().notNull(),
       ownEquipment: jsonb("own_equipment").$type<string[]>().notNull().default([]),
+      removedExercises: jsonb("removed_exercises").$type<ExerciseID[]>().notNull().default([]),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

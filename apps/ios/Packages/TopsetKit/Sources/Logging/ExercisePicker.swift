@@ -4,37 +4,33 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Add exercise: recent exercises first, then the lifter's own, then the
-/// whole catalog, searchable by name or alias ("rdl", "bench"). Muscle chips
-/// narrow every list to a body part; a search covers everything. Tapping one
+/// Add exercise: recent exercises first, then the lifter's own, then every
+/// one in their gym, searchable by name or alias ("rdl", "bench"). Muscle chips
+/// narrow every list to a body part; a search covers all of them. Tapping one
 /// adds it and closes; New exercise makes one the catalog lacks.
 struct ExercisePicker: View {
     let onPick: (CatalogExercise) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.practice) private var practice
+    @Environment(\.modelContext) private var context
     @Query(ExerciseStatsQuery.recent()) private var recent: [ExerciseStats]
     @State private var query = ""
     @State private var creating = false
     /// The muscle chip above the list; All shows every exercise.
     @State private var muscle = MuscleFilter.all
     /// Matches for the query, worked out once per keystroke rather than in `body`.
-    @State private var results: [CatalogExercise] = []
+    @State private var results = GymLifts.Found()
+    /// What the lifter's gym has, read as the sheet opens.
+    @State private var gym = GymLifts()
     /// The search found no lift because it names cardio.
     @State private var namesCardio = false
     /// The lifter's own exercises.
     private let custom: [CatalogExercise]
-    /// Everything a search reads: the lifter's own first, then the catalog.
-    private let searchable: [CatalogExercise]
-
-    /// Lifts, holds, carries and assisted lifts. Cardio is tracked on its own, never in a workout.
-    private static let loggable = Catalog.lifts
 
     init(onPick: @escaping (CatalogExercise) -> Void) {
         self.onPick = onPick
-        let own = Catalog.customExercises
-        custom = own
-        searchable = own + Self.loggable
+        custom = Catalog.customExercises
     }
 
     var body: some View {
@@ -45,7 +41,7 @@ struct ExercisePicker: View {
                 .background(Palette.bg)
                 .searchable(text: $query, prompt: "Search exercises")
                 .safeAreaBar(edge: .top) {
-                    // A search covers the whole catalog, so the chips step aside while typing.
+                    // A search covers every muscle, so the chips step aside while typing.
                     if query.isEmpty { FilterChips(MuscleFilter.allCases, selection: $muscle) { $0.title } }
                 }
                 .navigationTitle("Add exercise")
@@ -57,10 +53,8 @@ struct ExercisePicker: View {
                     // Search sits at the bottom, under the thumb, as in iOS 26's own apps.
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)
                 }
-                .onChange(of: query) { _, typed in
-                    results = Catalog.search(typed, in: searchable)
-                    namesCardio = results.isEmpty && Catalog.namesCardio(typed)
-                }
+                .onAppear { gym = Profile(context: context).gymLifts }
+                .onChange(of: query) { _, typed in search(typed) }
                 .sheet(isPresented: $creating) {
                     NewExerciseSheet(name: query) { exercise in
                         onPick(exercise)
@@ -71,16 +65,17 @@ struct ExercisePicker: View {
     }
 
     private var exerciseList: some View {
-        // Each list is filtered once per pass and each chip's catalog once
-        // per launch, so a chip tap stays inside a frame. A search ignores
+        // Each list is filtered once per pass and each chip's lifts once
+        // per gym, so a chip tap stays inside a frame. A search ignores
         // the chip, so it never comes back empty for a filter left on.
+        let offered = gym.list(muscle)
         let recentShown = query.isEmpty ? shown(recentExercises) : []
         let customShown = query.isEmpty ? shown(custom) : []
         return List {
             if query.isEmpty {
                 SceneSection(
                     SceneCard(
-                        muscle.liftID, title: Text("^[\(muscle.catalog.count) exercise](inflect: true)"),
+                        muscle.liftID, title: Text("^[\(offered.count) exercise](inflect: true)"),
                         detail: Text("Search, or pick a muscle."), size: .strip))
             }
             if !recentShown.isEmpty {
@@ -94,7 +89,14 @@ struct ExercisePicker: View {
                 }
             }
             Section(query.isEmpty ? "All exercises" : "Results") {
-                ForEach(query.isEmpty ? muscle.catalog : results) { row($0) }
+                ForEach(query.isEmpty ? offered : results.lifts) { row($0) }
+            }
+            if !results.removed.isEmpty, !query.isEmpty {
+                Section(label: "Removed from My gym") {
+                    ForEach(results.removed) { lift in
+                        RemovedLiftRow(lift.id, name: lift.name, detail: lift.detail) { addBack(lift) }
+                    }
+                }
             }
             Section {
                 Button("New exercise", systemImage: "plus") { creating = true }
@@ -106,12 +108,22 @@ struct ExercisePicker: View {
         }
     }
 
+    private func search(_ typed: String) {
+        results = gym.search(typed, own: custom)
+        namesCardio = results.lifts.isEmpty && Catalog.namesCardio(typed)
+    }
+
+    private func addBack(_ exercise: CatalogExercise) {
+        gym = Profile(context: context).addBack(exercise.id)
+        search(query)
+    }
+
     private func shown(_ exercises: [CatalogExercise]) -> [CatalogExercise] {
         exercises.filter { muscle.includes($0.primaryMuscles) }
     }
 
     private var recentExercises: [CatalogExercise] {
-        recent.compactMap { Catalog.exercise($0.exerciseID) }
+        recent.map(\.exerciseID).filter(gym.has).compactMap(Catalog.exercise)
     }
 
     private func row(_ exercise: CatalogExercise) -> some View {

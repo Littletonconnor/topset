@@ -34,6 +34,19 @@ struct ProgramFitPlanTests {
         #expect(fit.toFix == 2)
     }
 
+    @Test("a lift taken out of the gym is named before one that lacks equipment, and is the one swapped")
+    func removedFirst() throws {
+        let context = ProgramFit.Context(lifter: lifter, gymName: "My gym", kit: ["cable"], removed: ["cable-fly"])
+        let kit = try #require(ProgramFit.findings(plan(), context: context).first { $0.row.check == .kit })
+        #expect(kit.row.detail == "\(Catalog.name("cable-fly")) isn't in My gym. 1 more needs what My gym lacks.")
+        guard case .swap(let slot, let lift) = kit.repair else {
+            Issue.record("no swap offered")
+            return
+        }
+        #expect(slot == "push.2")
+        #expect(lift != "cable-fly")
+    }
+
     @Test("no gym set up leaves equipment out, and the plan's focus is checked")
     func noGymAndFocus() {
         let fit = ProgramFit(

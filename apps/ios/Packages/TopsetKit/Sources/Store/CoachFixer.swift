@@ -91,7 +91,7 @@ struct CoachFixer {
     private func standIn(for id: String) -> CatalogExercise? {
         let picked = (ReadyProgram.library.lifts[id]?.swaps ?? []).filter(isFree).compactMap { Catalog.exercise($0) }
         if let first = picked.first { return first }
-        let near = SwapFit(equipment: Array(fit.kit), avoidPatterns: Array(fit.avoid))
+        let near = SwapFit(equipment: Array(fit.kit), removed: fit.removed, avoidPatterns: Array(fit.avoid))
         let others = Catalog.alternatives(to: id, limit: 40, fit: near).filter { isFree($0.id) }
         // A lift a ready-made program uses is one the lifter can find and learn.
         return others.first { ReadyProgram.library.lifts[$0.id] != nil } ?? others.first

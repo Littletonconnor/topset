@@ -15,10 +15,13 @@ public struct ProgramFit: Codable, Hashable, Sendable {
         public var secondaryMuscles: [String]
         /// Equipment it needs that the gym doesn't list: ["cable"].
         public var missingEquipment: [String]
+        /// The lifter took it out of their gym.
+        public var isRemoved: Bool
 
         public init(
             id: String, name: String, sets: Int, movementPattern: String?, primaryMuscles: [String],
-            secondaryMuscles: [String], missingEquipment: [String] = []
+            secondaryMuscles: [String], missingEquipment: [String] = [],
+            isRemoved: Bool = false
         ) {
             self.id = id
             self.name = name
@@ -27,7 +30,11 @@ public struct ProgramFit: Codable, Hashable, Sendable {
             self.primaryMuscles = primaryMuscles
             self.secondaryMuscles = secondaryMuscles
             self.missingEquipment = missingEquipment
+            self.isRemoved = isRemoved
         }
+
+        /// The gym has what it needs, and the lifter kept it.
+        var isInGym: Bool { missingEquipment.isEmpty && !isRemoved }
     }
 
     public struct Day: Codable, Hashable, Sendable {

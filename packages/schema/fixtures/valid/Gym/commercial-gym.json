@@ -36,5 +36,6 @@
     "pullup_bar",
     "landmine"
   ],
-  "own_equipment": ["Tractor pull rig"]
+  "own_equipment": ["Tractor pull rig"],
+  "removed_exercises": ["smith-machine-squat"]
 }

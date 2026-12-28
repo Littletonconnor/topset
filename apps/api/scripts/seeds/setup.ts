@@ -56,7 +56,7 @@ async function insertGym(deps: Deps, athlete: AthleteID, id: IdMaker): Promise<v
   await deps.db.insert(gyms).values({
     id: id("gym", GymID),
     ...meta,
-    name: "Commercial gym",
+    name: "My gym",
     isDefault: true,
     barLb: 45,
     platesLb: [45, 35, 25, 10, 5, 2.5],

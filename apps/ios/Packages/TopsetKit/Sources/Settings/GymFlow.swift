@@ -2,9 +2,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// The gym suggested weights snap to, in a sheet of its own: a new lifter's
-/// way in from Today. `AppFeature` presents it; You › Units and equipment
-/// pushes the same screen.
+/// My gym in a sheet of its own: a new lifter's way in from Today.
+/// `AppFeature` presents it; You › My gym pushes the same screen.
 public struct GymFlow: View {
     private let athlete: Athlete
     private let onClose: () -> Void

@@ -1,5 +1,5 @@
 // search_exercises: the lifter's own exercises, then catalog matches, limited
-// by default to what the lifter's gym can load, each with when they last did
+// by default to what the lifter keeps in their gym, each with when they last did
 // it and their current e1RM.
 import type { ExerciseID } from "@topset/schema/ids.ts";
 import type { SearchExercisesInput, SearchExercisesOutput } from "@topset/schema/mcp/searchExercises.ts";
@@ -16,6 +16,7 @@ import { namedHeadline, namedLifts } from "./namedLifts.ts";
 import { historyOf, loadSessions } from "./history.ts";
 import { envelope, readContext } from "./readContext.ts";
 import { getSetup, setupCaveats } from "./setup.ts";
+import type { GymSetup } from "./setup.ts";
 
 type Input = z.output<typeof SearchExercisesInput>;
 
@@ -48,6 +49,27 @@ function resultOf(row: Row, history: LiftHistory) {
   };
 }
 
+/** The matches in the lifter's gym, and what was left out of them. */
+function inGym(matches: readonly Row[], gym: GymSetup): { rows: Row[]; caveats: string[] } {
+  const removed = new Set(gym.removed_exercises);
+  const kept = matches.filter((row) => !removed.has(row.id));
+  const rows = kept.filter((row) => gymCanLoad(row, gym.equipment));
+  const takenOut = matches.length - kept.length;
+  const hidden = kept.length - rows.length;
+  const caveats: string[] = [];
+  if (hidden > 0) {
+    caveats.push(
+      `${hidden === 1 ? "1 match needs" : `${hidden} matches need`} equipment the gym doesn't have; pass available_only: false to see them.`,
+    );
+  }
+  if (takenOut > 0) {
+    caveats.push(
+      `The lifter took ${takenOut === 1 ? "1 match" : `${takenOut} matches`} out of their gym; use one only if they ask for it.`,
+    );
+  }
+  return { rows, caveats };
+}
+
 export async function searchExercises(
   deps: Deps,
   caller: Caller,
@@ -69,18 +91,14 @@ export async function searchExercises(
     equipment: input.equipment,
   };
   const matches: Row[] = [...searchRows(own, filters), ...searchCatalog(filters)];
-  const loadable = input.available_only ? matches.filter((row) => gymCanLoad(row, setup.gym.equipment)) : matches;
+  const { rows: loadable, caveats: gymCaveats } = input.available_only
+    ? inGym(matches, setup.gym)
+    : { rows: matches, caveats: [] };
   const shown = loadable.slice(0, input.limit);
   const ids: ExerciseID[] = shown.map((row) => row.id);
   const history: LiftHistory =
     ids.length === 0 ? new Map() : historyOf(await loadSessions(deps, caller, { exerciseIds: ids, to: context.today }));
-  const hidden = matches.length - loadable.length;
-  const caveats = setupCaveats(setup);
-  if (hidden > 0) {
-    caveats.push(
-      `${hidden === 1 ? "1 match needs" : `${hidden} matches need`} equipment the gym doesn't have; pass available_only: false to see them.`,
-    );
-  }
+  const caveats = [...setupCaveats(setup), ...gymCaveats];
   const headline =
     loadable.length === 0
       ? `No exercises match ${describeSearch(input)}. Try fewer words or another filter.`

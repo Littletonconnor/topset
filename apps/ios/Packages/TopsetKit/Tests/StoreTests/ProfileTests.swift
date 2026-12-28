@@ -20,12 +20,13 @@ struct ProfileTests {
             name: "Connor", account: .init(email: nil, appleUserID: "apple"), goal: .strength, experience: .new)
     }
 
-    @Test("a new athlete gets preferences and a commercial gym")
+    @Test("a new athlete gets preferences and a gym with everything")
     func create() throws {
         let preferences = try #require(athlete.preferences)
         #expect(preferences.progression == .double)
         #expect(preferences.rpePrompt == .working)
         #expect(athlete.gyms.count == 1)
+        #expect(athlete.defaultGym?.name == "My gym")
         #expect(athlete.defaultGym?.equipment.count == GymEquipment.allCases.count)
     }
 
@@ -44,33 +45,6 @@ struct ProfileTests {
         #expect(profile.create(name: "Alex", account: .none) === athlete)
         #expect(athlete.displayName == "Sam")
         #expect(athlete.basicsAnswered)
-    }
-
-    @Test("training both places keeps a commercial default and adds a home gym")
-    func bothGyms() {
-        profile.setGyms(commercial: true, home: true, for: athlete)
-        profile.setGyms(commercial: true, home: true, for: athlete)
-        #expect(athlete.gyms.count == 2)
-        #expect(athlete.defaultGym?.name == GymType.commercial.title)
-    }
-
-    @Test("a home gym starts with a home gym's kit")
-    func homeGym() {
-        profile.setGyms(commercial: false, home: true, for: athlete)
-        #expect(athlete.gyms.count == 1)
-        #expect(athlete.defaultGym?.equipment.contains(.cable) == false)
-        #expect(athlete.defaultGym?.equipment.contains(.barbell) == true)
-    }
-
-    @Test("the last gym can't be removed, and removing the default passes it on")
-    func removeGym() throws {
-        let only = try #require(athlete.defaultGym)
-        profile.remove(only, from: athlete)
-        #expect(athlete.gyms.count == 1)
-        let garage = profile.addGym(named: "Garage", kind: .home, for: athlete)
-        profile.remove(only, from: athlete)
-        #expect(athlete.gyms.map(\.id) == [garage.id])
-        #expect(garage.isDefault)
     }
 
     @Test("limits are added, replaced by id and removed")
@@ -109,8 +83,10 @@ struct ProfileTests {
         let gym = try #require(athlete.defaultGym)
         #expect(
             queued.isSuperset(of: ["put_profile:\(athlete.id)", "put_settings:\(preferences.id)", "put_gym:\(gym.id)"]))
-        let home = profile.addGym(named: "Garage", kind: .home, for: athlete)
-        profile.remove(home, from: athlete)
+        let home = Gym(name: "Garage", kind: .home, isDefault: false)
+        athlete.gyms.append(home)
+        profile.save()
+        profile.keepOneGym(of: athlete)
         #expect(queued.contains("delete_gym:\(home.id)"))
         #expect(!queued.contains("put_gym:\(home.id)"))
     }

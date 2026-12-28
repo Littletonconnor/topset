@@ -7,7 +7,8 @@ import type { ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { MuscleGroup } from "@topset/schema/vocab.ts";
 import type { z } from "zod";
 import { plural } from "./display.ts";
-import { equipmentWarnings, programErrors, scheduleWarnings } from "./programChecks.ts";
+import { equipmentWarnings, removedWarnings } from "./gymWarnings.ts";
+import { programErrors, scheduleWarnings } from "./programChecks.ts";
 import { constraintChecks } from "./programConstraints.ts";
 import { methodologyWarnings } from "./programMethodology.ts";
 import { fitOf } from "./programFit.ts";
@@ -65,6 +66,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
   const { gym, settings, defaulted } = inputs.setup;
   const normalized = normalizeProgram(spec, gym);
   const equipment = defaulted.includes("gym") ? null : gym.equipment;
+  const removed = new Set(gym.removed_exercises);
   const errors = [
     ...normalized.errors,
     ...programErrors(spec, normalized.days, { today: inputs.today }),
@@ -89,6 +91,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
       under.map((row) => row.group),
     ),
     ...equipmentWarnings(normalized.days, equipment),
+    ...removedWarnings(normalized.days, removed),
     ...scheduleWarnings(normalized.days, inputs.athlete.schedule.days),
     ...weekWarnings(spec, normalized.days),
     ...methodologyWarnings(spec, normalized.days, inputs.athlete.experience),
@@ -105,7 +108,7 @@ export function checkProgram(spec: ProgramSpec, inputs: ValidationInputs): Valid
       { days: normalized.days, stats },
       {
         athlete: inputs.athlete,
-        gym: equipment === null ? null : { name: gym.name, equipment },
+        gym: equipment === null ? null : { name: gym.name, equipment, removed },
         newLifts: inputs.newLifts ?? 0,
       },
     ),

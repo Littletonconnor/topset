@@ -182,7 +182,7 @@ extension ComponentGallery {
             setupCard(
                 "Practice the basics", "Learn how a workout goes on a made-up one", .practice(button: "Start"), .dusk)
             setupCard(
-                "Set up your gym", "Get weights you can load with the plates and dumbbells you have",
+                "Set up your gym", "Keep only the exercises and weights your gym has",
                 .gym(metric: false), .day)
             setupCard(
                 "Connect your AI", "Claude or ChatGPT can read your log and suggest changes", .ai, .night)

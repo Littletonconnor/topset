@@ -14,6 +14,8 @@ export interface FitExercise {
   readonly secondary_muscles: readonly string[];
   /** Equipment it needs that the lifter's gym doesn't list: ["cable"]. */
   readonly missing_equipment: readonly string[];
+  /** The lifter took it out of their gym. */
+  readonly removed?: boolean;
 }
 
 export interface FitDay {

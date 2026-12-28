@@ -71,8 +71,10 @@ public enum Catalog {
     /// it, then aliases that have, then lifts whose names and equipment have
     /// every word between them. A longer search nothing in the catalog answers
     /// in full gives the lifts that come closest. Ties keep the list's order.
-    /// Leave `exercises` out to search the whole catalog.
-    public static func search(_ query: String, in exercises: [CatalogExercise]? = nil) -> [CatalogExercise] {
+    /// Leave `exercises` out to search the whole catalog; `closest: false` gives only full answers.
+    public static func search(
+        _ query: String, in exercises: [CatalogExercise]? = nil, closest isClosestToo: Bool = true
+    ) -> [CatalogExercise] {
         guard let typed = SearchKey.Query(query) else { return exercises ?? all }
         let meant = SearchWords.Query(query)
         // The whole catalog walks its keys in order; any other list looks each one up by id.
@@ -82,7 +84,9 @@ public enum Catalog {
         if !found.isEmpty { return found.map { list[$0] } }
         // The closest lifts stand in only for a name Topset doesn't know. A lift it does know that this list
         // leaves out, such as one the gym has no equipment for, is not answered with another.
-        guard meant.slack > 0, exercises == nil || matches(typed, meant, in: orderedKeys).isEmpty else { return [] }
+        guard isClosestToo, meant.slack > 0, exercises == nil || matches(typed, meant, in: orderedKeys).isEmpty else {
+            return []
+        }
         return closest(to: meant, slack: meant.slack, in: rows.indices, of: rows).map { list[$0] }
     }
 

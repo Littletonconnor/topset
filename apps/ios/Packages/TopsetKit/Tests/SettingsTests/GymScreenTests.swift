@@ -15,11 +15,22 @@ struct GymScreenTests {
         #expect(GymScreen.equipmentSummary(gym) == "2 of \(EquipmentList.count) + 1 of your own")
     }
 
-    @Test("a gym's row says all equipment until something is turned off")
-    func row() {
-        let gym = Gym(name: "Garage", kind: .commercial, isDefault: true)
-        #expect(GymScreen.summary(gym) == "All equipment")
-        gym.kit = ["barbell", "bench"]
-        #expect(GymScreen.summary(gym) == "2 of \(EquipmentList.count) pieces")
+    @Test("a muscle's row says all until one is out")
+    func count() {
+        #expect(GymScreen.count(153, of: 153) == "All 153")
+        #expect(GymScreen.count(145, of: 153) == "145 of 153")
+    }
+
+    @Test("the dumbbells row gives the range in the lifter's unit")
+    func dumbbells() {
+        #expect(GymScreen.dumbbellsSummary(Gym(name: "My gym", kind: .commercial, isDefault: true)) == "5–100 lb")
+    }
+
+    @Test("Remove all takes every lift out, and the same button adds them back")
+    func removeAll() {
+        let chest = MuscleFilter.chest.catalog
+        let none = GymLiftsSection.changed(GymLifts(), all: chest, adding: false)
+        #expect(none.list(.chest).isEmpty)
+        #expect(GymLiftsSection.changed(none, all: chest, adding: true).list(.chest) == chest)
     }
 }

@@ -309,6 +309,13 @@
       "when": 1798475399216,
       "tag": "0043_phases",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798479242948,
+      "tag": "0044_removed_exercises",
+      "breakpoints": true
     }
   ]
 }

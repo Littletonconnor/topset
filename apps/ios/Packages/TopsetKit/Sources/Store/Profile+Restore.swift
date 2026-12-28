@@ -46,10 +46,8 @@ extension Profile {
             athlete.preferences = Preferences(restoring: settings)
         }
         athlete.gyms = restored.gyms.map(Gym.init(restoring:))
-        if athlete.gyms.contains(where: \.isDefault) == false, let first = athlete.gyms.first {
-            first.isDefault = true
-        }
         commit()
+        keepOneGym(of: athlete)
         // Made here only when the server had none, so they go up as new.
         _ = preferences(of: athlete)
         _ = defaultGym(of: athlete)
@@ -131,5 +129,6 @@ extension Gym {
         machineStepLb = record.machineStepLb
         equipmentRaw = record.equipment
         ownEquipment = record.ownEquipment ?? []
+        removedExercises = record.removedExercises ?? []
     }
 }

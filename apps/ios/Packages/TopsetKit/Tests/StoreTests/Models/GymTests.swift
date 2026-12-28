@@ -35,9 +35,9 @@ struct GymTests {
         #expect(gym.kit.isSuperset(of: ["yoke", "rope_attachment", "leg_press_machine", "treadmill"]))
         gym.equipment.insert(.pullupBar)
         #expect(gym.kit == everything)
-        gym.equipment = GymKit.machines.set(false, in: gym.equipment)
+        gym.equipment.subtract([.machine, .smithMachine])
         #expect(gym.kit.isDisjoint(with: ["machine", "leg_press_machine", "neck_machine"]))
-        gym.equipment = GymKit.machines.set(true, in: gym.equipment)
+        gym.equipment.formUnion([.machine, .smithMachine])
         #expect(gym.kit == everything)
     }
 
@@ -58,10 +58,14 @@ struct GymTests {
         #expect(gym.ownEquipment == ["Tractor pull rig"])
     }
 
-    @Test("the dumbbell range never runs backwards")
+    @Test("the dumbbell range never runs backwards or below a pound")
     func range() {
         let gym = Gym(name: "Home", kind: .home, isDefault: true)
         gym.dumbbellMinLb = 60
         #expect(gym.input.dumbbells.maxLb == 60)
+        gym.dumbbellMinLb = -5
+        gym.dumbbellMaxLb = 0
+        #expect(gym.input.dumbbells.minLb == 1)
+        #expect(gym.input.dumbbells.maxLb == 1)
     }
 }

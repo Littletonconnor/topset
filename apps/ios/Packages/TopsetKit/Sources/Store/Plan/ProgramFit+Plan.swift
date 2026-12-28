@@ -14,13 +14,19 @@ extension ProgramFit {
         public var gymName: String?
         /// Everything the gym has (`Gym.kit`).
         public var kit: Set<String>
+        /// Lifts the lifter took out of it.
+        public var removed: Set<String>
         /// The plan's lifts the lifter has logged before.
         public var logged: Set<String>
 
-        public init(lifter: Lifter, gymName: String?, kit: Set<String> = [], logged: Set<String> = []) {
+        public init(
+            lifter: Lifter, gymName: String?, kit: Set<String> = [], removed: Set<String> = [],
+            logged: Set<String> = []
+        ) {
             self.lifter = lifter
             self.gymName = gymName
             self.kit = kit
+            self.removed = removed
             self.logged = logged
         }
     }
@@ -43,7 +49,8 @@ extension ProgramFit {
                             id: exercise.id, name: exercise.name, sets: item.sets,
                             movementPattern: exercise.movementPattern, primaryMuscles: exercise.primaryMuscles,
                             secondaryMuscles: exercise.secondaryMuscles,
-                            missingEquipment: kit.map { GymGear.missing(exercise.equipment, owned: $0) } ?? [])
+                            missingEquipment: kit.map { GymGear.missing(exercise.equipment, owned: $0) } ?? [],
+                            isRemoved: context.removed.contains(exercise.id))
                     }
                 })
         }
@@ -66,7 +73,9 @@ extension ProgramFit {
         descriptor.propertiesToFetch = [\.exerciseID]
         let logged = Set((Diagnostics.attempt { try modelContext.fetch(descriptor) } ?? []).map(\.exerciseID))
         let gym = athlete?.defaultGym
-        return Context(lifter: lifter, gymName: gym?.name, kit: gym?.kit ?? [], logged: logged)
+        return Context(
+            lifter: lifter, gymName: gym?.name, kit: gym?.kit ?? [], removed: Set(gym?.removedExercises ?? []),
+            logged: logged)
     }
 
     /// The fit check for `plan`, from the lifter and gym on this phone. Call it

@@ -1,14 +1,11 @@
 // The errors and schedule warnings validate_program reports for one program:
 // unknown exercises, prescriptions that don't fit the exercise's tracking, and
-// dates and deloads outside the program. Equipment the gym doesn't list only
-// warns: the lifter knows what they train on better than a list does.
+// dates and deloads outside the program.
 import { RPE_VALUES } from "@topset/schema/primitives.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import type { Target } from "@topset/schema/target.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
-import type { Equipment } from "@topset/schema/equipment.ts";
 import type { Tracking } from "@topset/schema/vocab.ts";
-import { missingGear } from "@topset/training/gymGear.ts";
 import { exerciseById, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
 import { setMismatch } from "./programSets.ts";
@@ -172,29 +169,4 @@ export function scheduleWarnings(days: readonly ProgramDay[], schedule: readonly
     });
   }
   return found;
-}
-
-/** Lifts that need something the default gym doesn't list. */
-export function equipmentWarnings(days: readonly ProgramDay[], equipment: readonly Equipment[] | null): Finding[] {
-  if (equipment === null) {
-    return [];
-  }
-  const owned = new Set(equipment);
-  return days.flatMap((day, i) =>
-    day.prescriptions.flatMap((item, j) => {
-      const exercise = exerciseById(item.exercise_id);
-      const missing = exercise === undefined ? [] : missingGear(exercise.equipment, owned);
-      if (exercise === undefined || missing.length === 0) {
-        return [];
-      }
-      const needs = missing.map((need) => need.replaceAll("_", " ")).join(", ");
-      return [
-        {
-          code: "missing_equipment",
-          path: `days[${i}].prescriptions[${j}]`,
-          message: `${exercise.name} needs ${needs}, which your gym doesn't list.`,
-        },
-      ];
-    }),
-  );
 }
