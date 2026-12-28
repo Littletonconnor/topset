@@ -16,7 +16,7 @@ struct StackPainter {
     var hasWords = false
     /// Plates at the top of a stack that weren't there before, by stack: gold, as any new best is.
     var added: [Int: Int] = [:]
-    /// Plates taken off the top of a stack, by stack: only their outline is left.
+    /// Plates taken off the top of a stack, by stack: they lift away and leave the pin bare.
     var gone: [Int: Int] = [:]
     /// A word or a figure stands over each stack, so the sky and its plate are the ones words read on.
     var hasLabels = false
@@ -24,6 +24,8 @@ struct StackPainter {
     /// The plates each stack had before the ones now landing, and how far those are: 1 once all of them rest.
     var before: [Int] = []
     var landing = 1.0
+    /// Plates that swing over to their stack from another day's.
+    var carry: StackCarry?
 
     private var size: CGSize { shape.size }
 
@@ -104,24 +106,34 @@ struct StackPainter {
                 Gradient(colors: isFull ? inks : inks.map { $0.mix(with: light.line, by: 0.4) }),
                 startPoint: CGPoint(x: middle - 2, y: 0), endPoint: CGPoint(x: middle + 2, y: 0)))
         for place in 0..<(isAhead ? shape.planned : count) {
-            let over = StackLanding(before: before, done: done, progress: landing).height(week: week, place: place)
-            guard over < 1 else { continue }
+            guard let away = away(week: week, place: place, of: count) else { continue }
             plate(
-                shape.plate(week: week, place: place, easy: easy.contains(week))
-                    .offsetBy(dx: 0, dy: -over * (shape.ground - shape.top)),
+                shape.plate(week: week, place: place, easy: easy.contains(week)).offsetBy(dx: away.x, dy: away.y),
                 isFaint: isAhead || ahead.contains(week),
                 isAdded: place >= count - (added[week] ?? 0), in: context)
         }
+        // Carried plates are on their way already; any others go straight up and out of sight.
+        guard carry == nil, landing < 1 else { return }
         for place in count..<standing {
-            outline(shape.plate(week: week, place: place, easy: easy.contains(week)), in: context)
+            let share = Turns.share(standing - 1 - place, of: standing - count, at: landing)
+            var leaving = context
+            leaving.opacity = 1 - share
+            plate(
+                shape.plate(week: week, place: place, easy: easy.contains(week))
+                    .offsetBy(dx: 0, dy: -share * shape.plate.height * 3),
+                isFaint: ahead.contains(week), isAdded: false, in: leaving)
         }
     }
 
-    /// Where a plate was.
-    private func outline(_ rect: CGRect, in context: GraphicsContext) {
-        let path = Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: min(4.5, rect.height * 0.36))
-        context.fill(path, with: .color(light.rim.opacity(0.2)))
-        context.stroke(path, with: .color(light.ink.opacity(0.75)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+    /// How far a plate still is from its place; nil while it is out of sight.
+    private func away(week: Int, place: Int, of count: Int) -> CGPoint? {
+        if let from = carry?.start(of: week) {
+            return StackCarry.away(
+                across: shape.across(from) - shape.across(week), rise: shape.plate.height * 3.4,
+                share: Turns.share(count - 1 - place, of: count, at: landing))
+        }
+        let over = StackLanding(before: before, done: done, progress: landing).height(week: week, place: place)
+        return over < 1 ? CGPoint(x: 0, y: -over * (shape.ground - shape.top)) : nil
     }
 
     /// A plate on its side, with light along its top edge and shade along its bottom one.

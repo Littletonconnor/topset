@@ -13,7 +13,10 @@ struct WantScreen: View {
         List {
             Section {
                 ForEach(ReadyPrograms.Want.allCases) { want in
-                    SceneChoice(want.title, detail: want.detail, exerciseID: want.drawing, isSelected: false) {
+                    SceneChoice(
+                        want.title, detail: want.detail, exerciseID: want.drawing, isSelected: false,
+                        closeUp: want.closeUp
+                    ) {
                         onPick(want)
                     }
                 }

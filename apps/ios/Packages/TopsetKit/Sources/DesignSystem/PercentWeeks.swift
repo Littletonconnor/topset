@@ -67,13 +67,11 @@ public struct PercentWeeks: View {
         GeometryReader { proxy in
             let shape = StackShape(size: proxy.size, weeks: weeks.count, planned: Self.plates.most)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(
+                StackPicture(
+                    painter: StackPainter(
                         shape: shape, done: plates, easy: easy, isAhead: false, ahead: ahead, hasLabels: true,
                         light: light
-                    )
-                    .paint(in: context)
-                }
+                    ))
                 Text(verbatim: lift).font(.topsetHeadline).onSky(light)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(Space.s4)

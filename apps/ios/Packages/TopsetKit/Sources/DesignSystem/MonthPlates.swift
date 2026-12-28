@@ -19,18 +19,25 @@ public struct MonthPlates: View {
     }
 
     public var body: some View {
-        Canvas { context, size in
-            for (place, spot) in Self.spots(leading: leading, days: trained.count, in: size).enumerated() {
-                let day = place + 1
-                if trained[place] {
-                    plate(spot, in: context)
-                } else {
-                    context.fill(
-                        Path(ellipseIn: spot), with: .color(Palette.surface3.opacity(day > today ?? .max ? 0.5 : 1)))
-                }
-                if day == today {
-                    context.stroke(
-                        Path(ellipseIn: spot.insetBy(dx: -2, dy: -2)), with: .color(Palette.accentText), lineWidth: 2)
+        Arriving { progress in
+            Canvas { context, size in
+                for (place, spot) in Self.spots(leading: leading, days: trained.count, in: size).enumerated() {
+                    let day = place + 1
+                    if trained[place], progress > 0 {
+                        let share = Turns.share(place, of: trained.count, at: progress)
+                        plate(
+                            spot.insetBy(dx: spot.width / 2 * (1 - share), dy: spot.width / 2 * (1 - share)),
+                            in: context)
+                    } else {
+                        context.fill(
+                            Path(ellipseIn: spot), with: .color(Palette.surface3.opacity(day > today ?? .max ? 0.5 : 1))
+                        )
+                    }
+                    if day == today {
+                        context.stroke(
+                            Path(ellipseIn: spot.insetBy(dx: -2, dy: -2)), with: .color(Palette.accentText),
+                            lineWidth: 2)
+                    }
                 }
             }
         }

@@ -19,13 +19,11 @@ public struct StepStacks: View {
         GeometryReader { proxy in
             let shape = StackShape(size: proxy.size, weeks: weights.count, planned: weights.count)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(
+                StackPicture(
+                    painter: StackPainter(
                         shape: shape, done: Array(1...max(weights.count, 1)), easy: [], isAhead: false,
                         ahead: Set(2...max(weights.count, 2)), hasLabels: true, light: light
-                    )
-                    .paint(in: context)
-                }
+                    ))
                 ForEach(Array(weights.enumerated()), id: \.offset) { index, weight in
                     Text(verbatim: weight).font(.topsetTitle3).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)

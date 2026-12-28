@@ -27,8 +27,13 @@ public struct WeightDial: View {
     }
 
     public var body: some View {
-        Canvas { context, size in
-            paint(WeightDialShape(size: size, now: now ?? Self.rest, mark: mark, isSmall: isSmall), in: context)
+        // The hand turns from the weight it was to the one now.
+        Arriving { progress in
+            Canvas { context, size in
+                let now = now ?? Self.rest
+                let shape = WeightDialShape(size: size, now: now, mark: mark, isSmall: isSmall)
+                paint(shape, hand: mark + (now - mark) * progress, in: context)
+            }
         }
         .frame(width: isSmall ? nil : Self.size.width, height: isSmall ? nil : Self.size.height)
         .accessibilityHidden(true)
@@ -39,7 +44,7 @@ public struct WeightDial: View {
 
     private var isDark: Bool { scheme == .dark }
 
-    private func paint(_ shape: WeightDialShape, in context: GraphicsContext) {
+    private func paint(_ shape: WeightDialShape, hand: Double, in context: GraphicsContext) {
         let (center, radius, unit) = (shape.center, shape.radius, shape.unit)
         rim(shape, in: context)
         let face = isDark ? [0x30343C, 0x1D2026] : [0xFFFFFF, 0xF1F3F6]
@@ -48,7 +53,7 @@ public struct WeightDial: View {
             with: .radialGradient(
                 Gradient(colors: face.map(TrailLight.color)), center: CGPoint(x: center.x, y: center.y - radius * 0.3),
                 startRadius: 0, endRadius: radius))
-        if now != nil { band(shape, in: context) }
+        if now != nil { band(shape, to: hand, in: context) }
         for tick in shape.ticks {
             let angle = shape.angle(tick.value)
             var line = Path()
@@ -59,7 +64,7 @@ public struct WeightDial: View {
                 lineWidth: (tick.isLong ? 2.6 : 1.5) * unit)
             if tick.isLong, now != nil, !isSmall { number(tick.value, at: angle, shape, in: context) }
         }
-        hand(shape, in: context)
+        self.hand(shape, at: hand, in: context)
     }
 
     /// The steel ring, lit from above.
@@ -78,8 +83,8 @@ public struct WeightDial: View {
     }
 
     /// From the mark to the hand, brightest at the hand.
-    private func band(_ shape: WeightDialShape, in context: GraphicsContext) {
-        let (from, to) = (shape.angle(shape.mark), shape.angle(shape.now))
+    private func band(_ shape: WeightDialShape, to hand: Double, in context: GraphicsContext) {
+        let (from, to) = (shape.angle(shape.mark), shape.angle(hand))
         guard from != to else { return }
         let arc = Path { path in
             path.addArc(
@@ -105,8 +110,8 @@ public struct WeightDial: View {
             at: .zero)
     }
 
-    private func hand(_ shape: WeightDialShape, in context: GraphicsContext) {
-        let angle = shape.angle(shape.now)
+    private func hand(_ shape: WeightDialShape, at value: Double, in context: GraphicsContext) {
+        let angle = shape.angle(value)
         let half = 4.4 * shape.unit
         let across = CGPoint(x: -sin(angle.radians) * half, y: cos(angle.radians) * half)
         let hub = shape.center

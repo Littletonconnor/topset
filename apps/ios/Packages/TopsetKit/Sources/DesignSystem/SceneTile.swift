@@ -24,8 +24,7 @@ public struct SceneTile: View {
     public var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                LiftScene(exerciseID, light: TrailLight(at: skyTime ?? .now), across: 0.6)
-                    .frame(height: 104)
+                picture(TrailLight(at: skyTime ?? .now)).frame(height: CardioKit.drawn.height)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -44,6 +43,16 @@ public struct SceneTile: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isLast ? .isSelected : [])
+    }
+
+    /// What it is done on, where that says more than the lifter doing it.
+    @ViewBuilder
+    private func picture(_ light: TrailLight) -> some View {
+        if let kind = CardioKit.Kind(exerciseID: exerciseID) {
+            CardioKit(kind: kind, light: light)
+        } else {
+            LiftScene(exerciseID, light: light, across: 0.6)
+        }
     }
 }
 

@@ -37,18 +37,24 @@ public struct RisingDots: View {
     }
 
     public var body: some View {
-        Canvas { context, size in
-            let dots = Self.dots(values, in: size, room: room)
-            guard let last = dots.last else { return }
-            context.stroke(
-                Self.steps(dots), with: .color(ink.opacity(0.28)),
-                style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-            let radius = Self.radius(dots)
-            for dot in dots.dropLast() {
-                context.fill(Self.circle(dot, radius), with: .color(ink))
+        Arriving { progress in
+            Canvas { context, size in
+                let dots = Self.dots(values, in: size, room: room)
+                guard let last = dots.last else { return }
+                context.stroke(
+                    Self.steps(dots).trimmedPath(from: 0, to: min(1, max(0, progress))),
+                    with: .color(ink.opacity(0.28)),
+                    style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+                let radius = Self.radius(dots)
+                // Each dot grows as the line gets to it, today's last.
+                for (place, dot) in dots.dropLast().enumerated() {
+                    context.fill(
+                        Self.circle(dot, radius * Turns.share(place, of: dots.count, at: progress)), with: .color(ink))
+                }
+                let grown = Turns.share(dots.count - 1, of: dots.count, at: progress)
+                context.fill(Self.circle(last, Self.marker * grown), with: .color(.white))
+                context.fill(Self.circle(last, max(0, Self.marker * grown - 2.5)), with: .color(Palette.plateBlue))
             }
-            context.fill(Self.circle(last, Self.marker), with: .color(.white))
-            context.fill(Self.circle(last, Self.marker - 2.5), with: .color(Palette.plateBlue))
         }
         .accessibilityHidden(true)
     }

@@ -25,10 +25,12 @@ public struct WeekRack<Face: View>: View {
             let shape = WeekRackShape(
                 width: proxy.size.width, bars: bars.count, weeks: bars.first?.weeks.count ?? 0)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    let painter = WeekRackPainter(shape: shape, light: light)
-                    painter.posts(in: context)
-                    for (index, bar) in bars.enumerated() { painter.bar(bar, at: index, in: context) }
+                Arriving { progress in
+                    Canvas { context, _ in
+                        let painter = WeekRackPainter(shape: shape, light: light, loaded: progress)
+                        painter.posts(in: context)
+                        for (index, bar) in bars.enumerated() { painter.bar(bar, at: index, in: context) }
+                    }
                 }
                 ForEach(Array(bars.enumerated()), id: \.element.id) { index, bar in
                     VStack(spacing: 2) {
@@ -81,6 +83,8 @@ extension Landscape.Stage {
 private struct WeekRackPainter {
     let shape: WeekRackShape
     let light: TrailLight
+    /// How far the plates are on their way onto the bars, from 0 to 1.
+    let loaded: Double
 
     func posts(in context: GraphicsContext) {
         for middle in shape.posts {
@@ -93,6 +97,12 @@ private struct WeekRackPainter {
             context.fill(
                 Path(roundedRect: CGRect(x: post.minX, y: 1, width: 1.6, height: post.height - 2), cornerRadius: 0.8),
                 with: .color(light.rim))
+            // The holes a hook goes in.
+            for y in stride(from: CGFloat(12), to: shape.height - 6, by: 13) {
+                context.fill(
+                    Path(ellipseIn: CGRect(center: CGPoint(x: middle, y: y), radius: 1.9)),
+                    with: .color(light.line.opacity(0.6)))
+            }
         }
     }
 
@@ -109,7 +119,11 @@ private struct WeekRackPainter {
             context.stroke(outline, with: .color(bar.color.fill), lineWidth: 1.4)
         }
         for (week, done) in bar.weeks.enumerated() where done {
-            let plate = shape.plate(bar: index, week: week)
+            // The oldest week goes on first, along the bar from its far end.
+            let share = Turns.share(week, of: bar.weeks.count, at: loaded)
+            guard share > 0 else { continue }
+            let place = shape.plate(bar: index, week: week)
+            let plate = place.offsetBy(dx: (to - place.maxX) * (1 - share) * (1 - share), dy: 0)
             let outline = Path(roundedRect: plate, cornerRadius: min(4.5, plate.width * 0.3))
             context.fill(outline, with: .color(bar.color.fill))
             context.fill(

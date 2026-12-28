@@ -4,8 +4,7 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One finished month or year: the lift that moved most in the landscape with the lifter's days
-/// over it, against the one before, a bar
+/// One finished month or year: a plate with a notch for every day trained, against the one before, a bar
 /// for each week or month, workouts, sets and new bests, and the lifts whose
 /// est. max moved most, all built on the phone. With friends, Friends in the
 /// month follows a month, with three awards.
@@ -70,9 +69,10 @@ public struct RecapScreen: View {
 
     private func summary(_ recap: TrainingRecap) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            LiftSceneHeader(
-                recap.lifts.first?.exerciseID ?? "back-squat", eyebrow: String(localized: "You trained"),
-                title: RecapText.days(recap.days), light: TrailLight(at: .now))
+            let light = TrailLight(at: .now)
+            SceneHeader(eyebrow: String(localized: "You trained"), title: RecapText.days(recap.days), light: light) {
+                NotchedPlate(parts: recap.parts.map(\.days), letters: RecapText.cast(recap.period), light: light)
+            }
             figures(recap).padding(Space.s4)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -23,7 +23,8 @@ struct StillPicture<Content: View>: View {
     private func image(size: CGSize) -> UIImage? {
         guard size.width > 0, size.height > 0 else { return nil }
         let renderer = ImageRenderer(
-            content: content.frame(width: size.width, height: size.height).environment(\.colorScheme, scheme))
+            content: content.frame(width: size.width, height: size.height).environment(\.colorScheme, scheme)
+                .environment(\.isSettled, true))
         renderer.scale = 2
         return renderer.uiImage
     }

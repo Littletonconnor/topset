@@ -16,27 +16,34 @@ public struct SetSleeve: View {
     }
 
     public var body: some View {
-        Canvas { context, size in
-            let plates = Self.plates(max(done, target), of: most, in: size)
-            let end = (plates.last?.maxX ?? Self.inset) + Self.inset
-            let steel = max(3, size.height * 0.08)
-            let sleeve = CGRect(x: 0, y: -steel / 2, width: end, height: steel)
-            context.fill(
-                Path(roundedRect: sleeve.offsetBy(dx: 0, dy: size.height / 2), cornerRadius: steel / 2),
-                with: LandPainter.down(
-                    [0xD5D9DF, 0x8A909B].map(TrailLight.color), from: (size.height - steel) / 2,
-                    to: (size.height + steel) / 2))
-            for (place, plate) in plates.enumerated() {
-                let shape = Path(roundedRect: plate, cornerRadius: min(max(2.6, size.height * 0.07), plate.width * 0.3))
-                guard place < done else {
-                    context.fill(shape, with: .color(Palette.surface3))
-                    continue
-                }
+        Arriving { progress in
+            Canvas { context, size in
+                let plates = Self.plates(max(done, target), of: most, in: size)
+                let end = (plates.last?.maxX ?? Self.inset) + Self.inset
+                let steel = max(3, size.height * 0.08)
+                let sleeve = CGRect(x: 0, y: -steel / 2, width: end, height: steel)
                 context.fill(
-                    shape,
-                    with: .linearGradient(
-                        StackPainter.plate, startPoint: CGPoint(x: plate.minX, y: 0),
-                        endPoint: CGPoint(x: plate.maxX, y: 0)))
+                    Path(roundedRect: sleeve.offsetBy(dx: 0, dy: size.height / 2), cornerRadius: steel / 2),
+                    with: LandPainter.down(
+                        [0xD5D9DF, 0x8A909B].map(TrailLight.color), from: (size.height - steel) / 2,
+                        to: (size.height + steel) / 2))
+                for (place, rest) in plates.enumerated() {
+                    // Each one slides on from the end of the sleeve; a place still to fill is there from the start.
+                    let share = place < done ? Turns.share(place, of: done, at: progress) : 1
+                    guard share > 0 else { continue }
+                    let plate = rest.offsetBy(dx: (end - rest.maxX) * (1 - share) * (1 - share), dy: 0)
+                    let shape = Path(
+                        roundedRect: plate, cornerRadius: min(max(2.6, size.height * 0.07), plate.width * 0.3))
+                    guard place < done else {
+                        context.fill(shape, with: .color(Palette.surface3))
+                        continue
+                    }
+                    context.fill(
+                        shape,
+                        with: .linearGradient(
+                            StackPainter.plate, startPoint: CGPoint(x: plate.minX, y: 0),
+                            endPoint: CGPoint(x: plate.maxX, y: 0)))
+                }
             }
         }
         .accessibilityHidden(true)

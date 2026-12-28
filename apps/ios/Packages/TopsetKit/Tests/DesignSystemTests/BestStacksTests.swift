@@ -8,7 +8,7 @@ struct BestStacksTests {
     @Test("the tallest stack leaves room for the face on it, however many there are", arguments: [1, 9, 40, 200])
     func tall(most: Int) {
         let shape = BestStacksShape(size: CGSize(width: 402, height: 320), stacks: 4, most: most)
-        #expect(shape.faceHeight(over: shape.plates(most)) - shape.face / 2 >= 0)
+        #expect(shape.faceHeight(over: Double(shape.plates(most))) - shape.face / 2 >= 0)
         #expect(shape.plate(0, place: 0).maxY <= shape.ground)
     }
 

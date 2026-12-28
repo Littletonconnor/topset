@@ -6,6 +6,8 @@ struct PinPainter {
     let shape: PinShape
     let pins: [WeekPin]
     let light: TrailLight
+    /// How far the plates have come down onto the pins, from 0 to 1.
+    var landing = 1.0
 
     private var size: CGSize { shape.size }
 
@@ -59,10 +61,18 @@ struct PinPainter {
             with: .linearGradient(
                 Gradient(colors: [steel.face, steel.bright, steel.dark]), startPoint: CGPoint(x: middle - 3, y: 0),
                 endPoint: CGPoint(x: middle + 3, y: 0)))
+        let done = pins.map { $0.places.count(where: \.isDone) }
+        let falls = StackLanding(before: [], done: done, progress: landing)
+        var order = 0
         for (place, workout) in pins[index].places.enumerated() {
             let rect = shape.plate(pin: index, place: place)
             if workout.isDone {
-                plate(rect, color: pins[index].color, in: context)
+                let over = falls.height(week: index + 1, place: order)
+                order += 1
+                guard over < 1 else { continue }
+                plate(
+                    rect.offsetBy(dx: 0, dy: -over * (rect.minY - shape.tip + rect.height)), color: pins[index].color,
+                    in: context)
             } else if pins[index].owner != .open {
                 empty(rect, in: context)
             }

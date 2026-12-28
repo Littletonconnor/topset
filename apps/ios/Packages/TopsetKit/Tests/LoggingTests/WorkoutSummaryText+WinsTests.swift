@@ -43,7 +43,11 @@ struct WorkoutSummaryTextWinsTests {
             best: PersonalBest(e1rmLb: 247, set: SetInput(type: .working, loadLb: 195, reps: 8, rpe: 8)),
             previousLb: 240)
         let moment = WorkoutSummaryText.moment(result([lift("Bench", .addLoad, sets: full)], bests: [best]))
-        #expect(moment == .init(kind: .best, title: "New best", lines: ["Bench, est. max up 7 lb."]))
+        #expect(
+            moment
+                == .init(
+                    kind: .best, title: "New best", lines: ["Bench, est. max up 7 lb."],
+                    picture: .bar(exerciseID: "Bench", loadLb: 195)))
     }
 
     @Test("without a best, the biggest gain on last time is the moment; a flat day has none")
@@ -52,6 +56,7 @@ struct WorkoutSummaryTextWinsTests {
         let moment = WorkoutSummaryText.moment(result([squat]))
         #expect(moment?.kind == .gain)
         #expect(moment?.title == "1 more rep on Back Squat")
+        #expect(moment?.picture == .lift(exerciseID: "Back Squat"))
         #expect(WorkoutSummaryText.moment(result([lift("Row", sets: full, last: full)])) == nil)
     }
 

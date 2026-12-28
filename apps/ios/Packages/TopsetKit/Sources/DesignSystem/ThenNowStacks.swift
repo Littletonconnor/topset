@@ -50,13 +50,11 @@ public struct ThenNowStacks: View {
         GeometryReader { proxy in
             let shape = StackShape(size: proxy.size, weeks: 2, planned: max(plates.then, plates.now))
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    StackPainter(
+                StackPicture(
+                    painter: StackPainter(
                         shape: shape, done: counts, easy: [], isAhead: false,
-                        added: [2: max(0, plates.now - plates.then)], hasLabels: true, light: light
-                    )
-                    .paint(in: context)
-                }
+                        added: [2: max(0, plates.now - plates.then)], hasLabels: true, light: light,
+                        before: [plates.then, plates.then]))
                 ForEach(Array([then, now].enumerated()), id: \.offset) { index, stack in
                     Text(verbatim: stack.text).font(.topsetTitle3).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)

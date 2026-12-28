@@ -44,6 +44,8 @@ struct PodiumShape: Equatable {
     let size: PodiumSize
 
     private static let gap: CGFloat = 8
+    /// The last place with a block of its own height.
+    static let lowest = 3
     private static let margin: CGFloat = 16
 
     /// Room for the tallest block with the largest cup on it.
@@ -64,7 +66,7 @@ struct PodiumShape: Equatable {
     func front(_ index: Int, place: Int) -> CGRect {
         let columns = CGFloat(count)
         let left = (width - block * columns - Self.gap * (columns - 1)) / 2
-        let tall = size.base + size.step * CGFloat(4 - min(max(place, 1), 3))
+        let tall = size.base + size.step * CGFloat(4 - min(max(place, 1), Self.lowest))
         return CGRect(
             x: left + CGFloat(index) * (block + Self.gap), y: height - tall, width: block, height: tall)
     }

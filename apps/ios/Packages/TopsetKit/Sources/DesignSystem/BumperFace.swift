@@ -6,6 +6,8 @@ struct BumperFace {
     let color: Color
     /// "45"; nil for a plain one.
     var letters: String?
+    /// Cast small, around the hub, which leaves the rim clear.
+    var isLetteredInside = false
     var ink: Color = .white
     let light: TrailLight
 
@@ -29,8 +31,9 @@ struct BumperFace {
                 var cast = context
                 cast.translateBy(x: middle.x, y: middle.y)
                 cast.rotate(by: .degrees(turn))
-                cast.translateBy(x: 0, y: -radius * 0.76)
-                GearLetters(words: letters, size: radius * 0.28, width: radius * 0.7, ink: ink).paint(in: cast)
+                cast.translateBy(x: 0, y: -radius * (isLetteredInside ? 0.435 : 0.76))
+                let size = radius * (isLetteredInside ? 0.18 : 0.28)
+                GearLetters(words: letters, size: size, width: radius * 0.7, ink: ink).paint(in: cast)
             }
         }
         let steel = light.steel

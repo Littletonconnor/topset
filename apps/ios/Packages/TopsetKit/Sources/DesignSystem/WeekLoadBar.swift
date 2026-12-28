@@ -35,7 +35,7 @@ public struct WeekLoadBar: View {
         LoadedBar(plates: plates, planned: room, leading: 104)
             .frame(height: Self.height)
             .background {
-                WeekSky(light: light, share: Double(plates.count) / Double(room))
+                BarSky(light: light, share: Double(plates.count) / Double(room))
                     .motion(.weight, value: plates.count)
             }
             .overlay(alignment: .topLeading) {
@@ -54,39 +54,6 @@ public struct WeekLoadBar: View {
                 .padding(Space.s4)
             }
             .accessibilityHidden(true)
-    }
-}
-
-/// The land behind the bar, with the sun part of the way up.
-private struct WeekSky: View, Animatable {
-    let light: TrailLight
-    /// How much of the week is done, from 0 to 1.
-    var share: Double
-
-    var animatableData: Double {
-        get { share }
-        set { share = newValue }
-    }
-
-    private static let mountains = [
-        Peak(0.16, 0.72, 0.4, 0.45), Peak(0.52, 0.62, 0.45, 0.5), Peak(1, 0.56, 0.45, 0.4),
-    ]
-
-    var body: some View {
-        Canvas { context, size in
-            let ground = size.height * 0.88
-            let radius = size.height * 0.44
-            let sun = CGRect(
-                center: CGPoint(x: size.width * 0.72, y: size.height * (0.78 - 0.3 * min(1, max(0, share)))),
-                radius: radius)
-            let painter = LandPainter(size: size, light: light, sun: sun, plate: light.wordPlate)
-            painter.sky(bands: light.wordSky, in: context)
-            painter.mountains(.init(peaks: Self.mountains, inks: light.far, foot: ground + 4), in: context)
-            painter.haze(foot: ground, height: size.height * 0.3, opacity: 0.5, in: context)
-            painter.ground(
-                under: { ground + 1.5 * sin($0 / max(size.width, 1) * 6) }, from: ground, in: context)
-            painter.grain(in: context)
-        }
     }
 }
 

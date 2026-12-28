@@ -1,3 +1,4 @@
+import DesignSystem
 import Foundation
 import Training
 
@@ -32,6 +33,17 @@ extension ReadyPrograms.Want {
         case .glutes: "barbell-hip-thrust"
         case .upper: "cable-lateral-raise"
         case .lessTime: "goblet-squat"
+        }
+    }
+
+    /// In on the muscles it trains.
+    var closeUp: CloseUp {
+        switch self {
+        case .muscle: CloseUp(across: 0.78, share: 1.36, sink: 0.31)
+        case .strength: CloseUp(across: 0.81, share: 1.12, sink: 0.1)
+        case .glutes: CloseUp(across: 0.77, share: 1.42, sink: 0.21)
+        case .upper: CloseUp(across: 0.77, share: 1.53, sink: 0.53)
+        case .lessTime: CloseUp(across: 0.81, share: 1.41, sink: 0.41)
         }
     }
 }

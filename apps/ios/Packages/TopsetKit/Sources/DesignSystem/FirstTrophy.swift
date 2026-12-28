@@ -26,8 +26,7 @@ public struct FirstTrophy<Face: View>: View {
             let shape = FirstTrophyShape(width: proxy.size.width, people: people.count, size: size)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in BlockPainter(front: shape.front, light: light).paint(in: context) }
-                TrophyCup(.open)
-                    .frame(width: shape.cup.width, height: shape.cup.height)
+                SetDown { TrophyCup(.open).frame(width: shape.cup.width, height: shape.cup.height) }
                     .position(shape.cup.center)
                 ForEach(Array(people.prefix(shape.faces).enumerated()), id: \.element) { index, id in
                     face(id, size.face).overlay { Circle().stroke(.white, lineWidth: 2) }

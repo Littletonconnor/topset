@@ -14,6 +14,7 @@ public struct LiftScene: View {
     private let tallest: CGFloat
     private var play: LiftPlay?
     private var hasTrail = false
+    private var closeUp: CloseUp?
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
@@ -40,7 +41,8 @@ public struct LiftScene: View {
         GeometryReader { proxy in
             let name = ExerciseIconMap.drawing(for: exerciseID)
             let layout = LiftSceneLayout(
-                size: proxy.size, across: across, share: share, clear: clear, tallest: tallest,
+                size: proxy.size, across: closeUp?.across ?? across, share: closeUp?.share ?? share, clear: clear,
+                tallest: tallest, sink: closeUp.map { $0.sink * proxy.size.height } ?? 0,
                 room: play?.motion.room(feet: DrawingFeet.height(of: name)),
                 place: ScenePlace(exerciseID: exerciseID, drawing: name), leading: leading)
             ZStack(alignment: .topLeading) {
@@ -59,6 +61,13 @@ public struct LiftScene: View {
         }
         .clipped()
         .accessibilityHidden(true)
+    }
+
+    /// The scene from nearer, on the part of the lifter a choice is about. Nil shows all of them.
+    func from(_ closeUp: CloseUp?) -> Self {
+        var scene = self
+        scene.closeUp = closeUp
+        return scene
     }
 
     /// The scene with a trail at the lifter's feet, where they are out on the land.
@@ -83,35 +92,6 @@ public enum SmallScene {
     public static let share: CGFloat = 0.45
 }
 
-/// Where a lifter does an exercise.
-enum ScenePlace: Equatable {
-    /// Out on the land, as every lift is drawn.
-    case land
-    case treadmill
-    /// By the gym's window, on a machine or in a class.
-    case gym
-    case pool
-
-    /// Bikes that stay put, cardio machines and classes; swims in a pool.
-    init(exerciseID: String, drawing: String) {
-        if exerciseID.contains("treadmill"), ["run", "walk"].contains(drawing) {
-            self = .treadmill
-        } else if drawing == "swim", exerciseID != "open-water-swim" {
-            self = .pool
-        } else if Self.gymDrawings.contains(drawing) || Self.classes.contains(exerciseID) {
-            self = .gym
-        } else {
-            self = .land
-        }
-    }
-
-    private static let gymDrawings: Set = [
-        "bike", "rower", "elliptical", "stair-climber", "ski-erg", "boxing", "jump-rope", "arm-bike",
-        "vertical-climber", "jacobs-ladder",
-    ]
-    private static let classes: Set = ["hiit-class", "dance-class", "mixed-cardio", "step-aerobics"]
-}
-
 /// How far a moving lifter and the weight go, in sides of the drawing.
 nonisolated struct LiftRoom: Equatable {
     /// Above the drawing's feet, and below them.
@@ -131,6 +111,8 @@ struct LiftSceneLayout: Equatable {
     var clear: CGFloat = 0
     /// The most the drawing grows to.
     var tallest: CGFloat = .infinity
+    /// How far the ground is under where it usually is, for a scene from nearer.
+    var sink: CGFloat = 0
     /// The room a moving lifter needs. Nil for one who stays still.
     var room: LiftRoom?
     var place = ScenePlace.land
@@ -155,9 +137,9 @@ struct LiftSceneLayout: Equatable {
             room.map { (size.width * (1 - Self.words) - Space.s1) / ($0.right - $0.left) } ?? .infinity)
     }
     /// Where the lifter's feet are.
-    var ground: CGFloat { min(size.height * (hasDeepFloor ? 0.89 : 0.93), size.height - clear) }
+    var ground: CGFloat { min(size.height * (hasDeepFloor ? 0.89 : 0.93), size.height - clear) + sink }
     /// Where the land meets the ground, or a window the floor.
-    var floor: CGFloat { hasDeepFloor ? ground - size.height * 0.09 : size.height * 0.86 }
+    var floor: CGFloat { hasDeepFloor ? ground - size.height * 0.09 : size.height * 0.86 + sink }
 
     /// Moves the drawing so its lowest line, `feet` of the way down it, is on the ground.
     /// A lift that goes lower than that starts in the air, and one that reaches past the edge starts further in.
@@ -175,24 +157,6 @@ struct LiftSceneLayout: Equatable {
         let radius = figure * 0.5
         return CGRect(
             x: size.width * across - radius, y: ground - figure * 0.55 - radius, width: radius * 2, height: radius * 2)
-    }
-}
-
-/// How far down its square each drawing goes. The drawings leave different
-/// room under the lifter, and a lifter must stand on the ground. Measured
-/// ahead of time into `DrawingFeet.json`, because finding it means drawing the
-/// lifter once more, which held up the first look at every new lift.
-/// `LiftSceneTests` measures every drawing again and prints the table a new
-/// or changed drawing needs.
-enum DrawingFeet {
-    /// The rows of the small copy each drawing was measured on.
-    nonisolated static let rows = 48
-    /// The lowest row each drawing reaches, counting from 1 at the top.
-    nonisolated static let lowest: [String: Int] = ExerciseIconMap.read("DrawingFeet")
-
-    /// From 0 at the top to 1 at the bottom.
-    static func height(of drawing: String) -> CGFloat {
-        lowest[drawing].map { CGFloat($0) / CGFloat(rows) } ?? 1
     }
 }
 

@@ -34,34 +34,36 @@ public struct WeekBars: View {
 
     public var body: some View {
         GeometryReader { proxy in
-            let shape = WeekBarsShape(size: proxy.size, amounts: weeks.map(\.amount))
-            ZStack(alignment: .topLeading) {
-                Canvas { context, _ in paint(shape, in: context) }
-                ForEach(Array(weeks.enumerated()), id: \.offset) { index, week in
-                    if week.amount > 0 {
-                        Text(verbatim: week.label)
-                            .font(.topsetHeadline)
-                            .monospacedDigit()
-                            .foregroundStyle(shape.holdsLabel(index) ? Palette.onAccent : light.ink)
+            Arriving { progress in
+                let shape = WeekBarsShape(size: proxy.size, amounts: weeks.map(\.amount), grown: progress)
+                ZStack(alignment: .topLeading) {
+                    Canvas { context, _ in paint(shape, in: context) }
+                    ForEach(Array(weeks.enumerated()), id: \.offset) { index, week in
+                        if week.amount > 0 {
+                            Text(verbatim: week.label)
+                                .font(.topsetHeadline)
+                                .monospacedDigit()
+                                .foregroundStyle(shape.holdsLabel(index) ? Palette.onAccent : light.ink)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
+                                .frame(width: shape.bar(index).width)
+                                .position(x: shape.bar(index).midX, y: shape.label(index))
+                        }
+                        Text(verbatim: week.day)
+                            .font(.topsetFootnote.weight(.semibold))
+                            .foregroundStyle(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
-                            .frame(width: shape.bar(index).width)
-                            .position(x: shape.bar(index).midX, y: shape.label(index))
+                            .frame(width: shape.step - 2)
+                            .position(x: shape.bar(index).midX, y: proxy.size.height - WeekBarsShape.ground / 2)
                     }
-                    Text(verbatim: week.day)
-                        .font(.topsetFootnote.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .frame(width: shape.step - 2)
-                        .position(x: shape.bar(index).midX, y: proxy.size.height - WeekBarsShape.ground / 2)
+                    Image(systemName: symbol)
+                        .font(.topsetSymbolEmpty)
+                        .onSky(light)
+                        .position(shape.runner)
                 }
-                Image(systemName: symbol)
-                    .font(.topsetSymbolEmpty)
-                    .onSky(light)
-                    .position(shape.runner)
+                .inFixedShape()
             }
-            .inFixedShape()
         }
         .frame(height: Self.height)
         .clipped()
@@ -77,11 +79,34 @@ public struct WeekBars: View {
         painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: size.height), in: context)
         painter.haze(foot: size.height * 0.9, height: size.height * 0.5, opacity: 0.55, in: context)
         for week in weeks.indices where weeks[week].amount > 0 {
-            context.fill(Path(roundedRect: shape.bar(week), cornerRadius: 8), with: .color(Palette.accent))
+            track(shape.bar(week), isLabelled: shape.holdsLabel(week), in: context)
         }
         let floor = CGRect(x: 0, y: size.height - WeekBarsShape.ground, width: size.width, height: WeekBarsShape.ground)
         context.fill(Path(floor), with: .color(light.ground))
         painter.grain(in: context)
+    }
+
+    /// A week's bar as a straight of running track: lit along its top and its near side, with its lanes marked.
+    private func track(_ bar: CGRect, isLabelled: Bool, in context: GraphicsContext) {
+        let outline = Path(roundedRect: bar, cornerRadius: 8)
+        context.fill(
+            outline,
+            with: .linearGradient(
+                Gradient(colors: [0x2E8BFA, 0x0E72EA, 0x0A5FD0].map(TrailLight.color)), startPoint: bar.origin,
+                endPoint: CGPoint(x: bar.maxX, y: bar.minY)))
+        var lit = context
+        lit.clip(to: outline)
+        let top = bar.minY + (isLabelled ? 34 : 6)
+        for share in [1, 2] as [CGFloat] {
+            let x = bar.minX + bar.width * share / 3
+            lit.fill(
+                Path(CGRect(x: x - 0.6, y: top, width: 1.2, height: max(0, bar.maxY - top))),
+                with: LandPainter.down([.white.opacity(0), .white.opacity(0.5)], from: top, to: top + 26))
+        }
+        lit.fill(
+            Path(roundedRect: bar.insetBy(dx: 6, dy: 0).offsetBy(dx: 0, dy: 1.4), cornerRadius: 1)
+                .intersection(Path(CGRect(x: bar.minX, y: bar.minY, width: bar.width, height: 2.8))),
+            with: .color(.white.opacity(0.5)))
     }
 }
 
@@ -89,6 +114,8 @@ public struct WeekBars: View {
 struct WeekBarsShape {
     let size: CGSize
     let amounts: [Double]
+    /// How far the bars have come up, from 0 to 1.
+    var grown = 1.0
 
     /// The strip the dates stand on.
     static let ground: CGFloat = 30
@@ -103,7 +130,9 @@ struct WeekBarsShape {
 
     /// Its feet reach past the ground's edge, so they are square.
     func bar(_ week: Int) -> CGRect {
-        let height = (foot - Self.sky) * CGFloat(amounts[week] / max(amounts.max() ?? 0, 1))
+        let height =
+            (foot - Self.sky) * CGFloat(amounts[week] / max(amounts.max() ?? 0, 1))
+            * CGFloat(Turns.share(week, of: amounts.count, at: grown))
         let width = step * 0.78
         return CGRect(
             x: Self.edge + step * CGFloat(week) + (step - width) / 2, y: foot - height, width: width, height: height + 8
