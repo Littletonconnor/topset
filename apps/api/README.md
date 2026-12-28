@@ -71,7 +71,6 @@ The endpoint is `/v1`, over Streamable HTTP. In production that is `https://mcp.
 | Read programs    | `get_program`, `search_exercises`, `validate_program`                                                                                       |
 | Propose changes  | `propose_program`, `propose_program_change`, `propose_session_adjustment`, `withdraw_proposal`                                              |
 | Write to the log | `log_session`, `add_note`, `add_exercise`, `save_report`, `revert_change`                                                                   |
-| Home screen      | `get_home_context`, `publish_insight`, `update_insight`, `resolve_insight`                                                                  |
 
 One more tool, `list_feedback`, exists only for connections of the developers named in `DEVELOPER_ATHLETE_IDS`.
 

@@ -15,7 +15,6 @@ const UNIT_WORD = /\b(?:lbs?|kgs?|pounds?|kilograms?)\b/i;
 /** Files whose words teach the notation to a model, with examples in both units. */
 const TEACHING = new Set([
   "apps/api/src/mcp/glossary.ts",
-  "apps/api/src/mcp/homeCheck.ts",
   "apps/api/src/mcp/instructions.ts",
   "apps/api/src/services/voiceLint.ts",
 ]);

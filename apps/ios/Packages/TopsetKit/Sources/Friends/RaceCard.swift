@@ -79,6 +79,8 @@ struct PictureCardWords<Picture: View>: View {
         }
         .padding([.horizontal, .top], Space.s4)
         .padding(.bottom, picture)
+        // On a shelf every card is as tall as the tallest: its sky grows, and the picture stays at the foot.
+        .frame(maxHeight: .infinity, alignment: .top)
         .background { scene(.underWords(height: picture), light) }
     }
 
@@ -95,7 +97,7 @@ struct PictureCardWords<Picture: View>: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
-        .frame(minHeight: 64)
+        .frame(minHeight: 64, maxHeight: .infinity)
     }
 }
 

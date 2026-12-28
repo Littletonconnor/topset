@@ -5,29 +5,9 @@ import { z } from "zod";
 import { ExerciseID, ProposalID, ReportID } from "./ids.ts";
 import { TrackableGoal } from "./lifterGoal.ts";
 import { LocalDate } from "./primitives.ts";
-import { MuscleGroup } from "./vocab.ts";
 
 /** A number Topset already computes. sleep and hrv need health:read. */
 export const FigureMetric = z.enum(["e1rm", "hard_sets", "sessions", "records", "sleep", "hrv"]);
-
-export const FigurePeriod = z.enum(["this_week", "last_week", "last_28_days", "this_block", "last_block"]);
-
-/** What the AI sends: which number, about what, over which period. Topset fills in the value. */
-export const FigureRef = z
-  .strictObject({
-    metric: FigureMetric,
-    exercise_id: ExerciseID.optional().describe("For e1rm: the lift."),
-    muscle_group: MuscleGroup.optional().describe("For hard_sets: the group. Leave out for every group together."),
-    period: FigurePeriod.default("this_week"),
-    compare: z
-      .enum(["prior_period", "none"])
-      .default("prior_period")
-      .describe("Also resolve the same length just before, for a change."),
-  })
-  .refine((ref) => ref.metric !== "e1rm" || ref.exercise_id !== undefined, {
-    message: "e1rm needs exercise_id",
-    path: ["exercise_id"],
-  });
 
 const Point = z.object({ date: LocalDate, value: z.number() });
 
@@ -59,17 +39,6 @@ export const InsightActionKind = z.enum([
   "ask_ai",
 ]);
 
-/** What the AI asks for. Recommendation needs review_proposal with its own pending proposal. */
-export const InsightActionInput = z.strictObject({
-  kind: InsightActionKind,
-  proposal_id: ProposalID.optional().describe(
-    "review_proposal: your pending proposal, or the accepted one to keep or undo.",
-  ),
-  exercise_id: ExerciseID.optional().describe("open_exercise: the lift to open."),
-  report_id: ReportID.optional().describe("read_report: a report you saved."),
-  goal: TrackableGoal.optional().describe("track_goal: the target the lifter can tap to track."),
-});
-
 /** The action row as stored: Topset's label, and what the tap opens. */
 export const InsightAction = z.object({
   kind: InsightActionKind,
@@ -83,8 +52,6 @@ export const InsightAction = z.object({
   goal: TrackableGoal.nullable(),
 });
 
-export type FigureRef = z.infer<typeof FigureRef>;
 export type FigureMetric = z.infer<typeof FigureMetric>;
 export type InsightFigure = z.infer<typeof InsightFigure>;
-export type InsightActionInput = z.infer<typeof InsightActionInput>;
 export type InsightAction = z.infer<typeof InsightAction>;

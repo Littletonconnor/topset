@@ -2,7 +2,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { expect } from "vitest";
 import { z } from "zod";
 import { aiConnections } from "../src/db/connections.ts";
@@ -40,8 +40,6 @@ export interface Sweep {
   /** Forgets the writes, reads, proposals and posts so far, so no limit refuses the next call. The clock stands still:
    * moved on instead, it would leave the day the cases name, and refusals would hide what they test. */
   readonly clearLimits: () => Promise<void>;
-  /** Takes every AI finding off Home, which holds three, so the next one has room. */
-  readonly clearHome: () => Promise<void>;
   readonly close: () => Promise<void>;
 }
 
@@ -83,9 +81,6 @@ export async function openSweep(athlete: { readonly id: AthleteID; readonly name
       await deps.db.update(aiConnections).set({ readsRefilledAt: null });
       await deps.db.update(proposals).set({ createdAt: sql`${proposals.createdAt} - interval '1 day'` });
       await deps.db.update(insights).set({ createdAt: sql`${insights.createdAt} - interval '1 day'` });
-    },
-    clearHome: async () => {
-      await deps.db.update(insights).set({ status: "replaced" }).where(eq(insights.status, "active"));
     },
     close: async () => {
       await mcp.close();

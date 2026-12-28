@@ -94,7 +94,7 @@ extension AskTopic {
     private static func checkInPrompt(programID: String, week: Int, from: Date, to: Date) -> String {
         """
         How did week \(week) of my Topset program go, \(LocalDate.string(for: from)) to \
-        \(LocalDate.string(for: to))? Use program_id \(programID). Read get_home_context for my goals, \
+        \(LocalDate.string(for: to))? Use program_id \(programID). Read get_athlete for my goals, \
         get_training_summary for that week and this_block, and get_exercise_progress for each goal lift.
 
         Save your take with save_report for that week: a short paragraph, what needs a decision first, \

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One part of a page that holds several, such as Your progress on Today: a
+/// One part of a page that holds several, such as Friends on Today: a
 /// bold sentence-case title, an optional text button on its right, and the
 /// content under it.
 public struct TitledSection<Trailing: View, Content: View>: View {
@@ -104,7 +104,7 @@ extension TitledSection {
 }
 
 #Preview {
-    TitledSection("Your progress", action: ("See all", {})) {
+    TitledSection("Friends", action: ("See all", {})) {
         Card { Text(verbatim: "New best on Barbell Row").font(.topsetHeadline) }
     }
     .padding()

@@ -9,7 +9,7 @@ extension WholeAppTests {
         /// Taps through from Friends, and says what went wrong on the way.
         private func follow(_ taps: [String], in app: OpenApp) async -> [String] {
             var problems = await app.problems()
-            // Friends' own is the first on Today.
+            // The only one on Today.
             app.reading.buttons.first { $0.words == "See all" }?.tap()
             for tap in taps {
                 problems += await app.problems()
@@ -26,7 +26,7 @@ extension WholeAppTests {
             let pages: [(taps: [String], says: String)] = [
                 (["Automatic challenges"], "2.4 mi behind Maya"),
                 (["Automatic challenges", "2.4 mi behind Maya"], "9.2 mi"),
-                (["Automatic challenges", "You’re 2nd of 3"], "31 of 48 sets"),
+                (["Automatic challenges", "Finish your plan You’re 2nd of 3"], "31 of 48 sets"),
                 (["Automatic challenges", "5 new bests behind Riley"], "9 new bests"),
             ]
             for page in pages {

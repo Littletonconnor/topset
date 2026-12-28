@@ -2,7 +2,7 @@ import Foundation
 
 /// What Get set up on Today offers a new lifter, as signing up asks none of it. Each leaves once it's done or hidden, and all but the friend
 /// once the lifter has trained a few times.
-public enum StarterRow: String, CaseIterable, Sendable {
+public enum StarterRow: String, CaseIterable, Identifiable, Sendable {
     /// Send a friend the invite link.
     case friends
     /// What they train for and how long they have lifted.
@@ -15,6 +15,8 @@ public enum StarterRow: String, CaseIterable, Sendable {
     case gym
     /// Connect the AI they already use.
     case ai
+
+    public var id: Self { self }
 
     /// What decides which of them still help.
     public struct Lifter: Equatable, Sendable {

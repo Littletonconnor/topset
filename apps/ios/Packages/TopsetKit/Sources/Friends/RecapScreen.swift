@@ -62,7 +62,6 @@ public struct RecapScreen: View {
         .background(Palette.bg)
         .navigationTitle(RecapText.name(period))
         .task(id: period) {
-            RecapOffer.markOpened(period)
             recap = await TrainingRecapReader(modelContainer: context.container).build(period)
         }
     }

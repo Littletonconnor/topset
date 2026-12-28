@@ -13,8 +13,6 @@ extension HomeScreen {
             return book.fix(missed.day, fix, in: program, at: now)
         }
         guard !entries.isEmpty else { return }
-        // One toast at a time: a finding still held by the last one is cleared for good.
-        commitClearing()
         toast = .undo(MissedText.done(missed.day, fix, today: missed.today)) { [context] in
             Motion.animate(.layout) {
                 let book = ProgramBook(context: context)

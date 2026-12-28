@@ -3,7 +3,6 @@
 // the same later. The AI sends words and lift ids, never chart numbers.
 import { and, eq, gte, isNull, lte } from "drizzle-orm";
 import type { ProposalCard } from "./reportFigureShape.ts";
-import { ReportID } from "@topset/schema/ids.ts";
 import type { ProposalID } from "@topset/schema/ids.ts";
 import { SaveReportOutput } from "@topset/schema/mcp/writeLog.ts";
 import type { SaveReportInput } from "@topset/schema/mcp/writeLog.ts";
@@ -20,7 +19,6 @@ import { reportFigures } from "./reportFigures.ts";
 import { guardedWrite } from "./writeGuard.ts";
 import { hasScope, writer } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
-import { checkInFigures, updateCheckIn } from "./reportSeries.ts";
 import { lifterName } from "./athletes.ts";
 
 type Input = z.infer<typeof SaveReportInput>;
@@ -159,23 +157,11 @@ export async function saveReport(deps: Deps, caller: Caller, input: Input): Prom
   }
   const { span, figures, program, athleteName } = found;
   const report = { input, span, figures, program, athleteName };
-  const card = await checkInFigures(deps, caller, input.kind);
   return guardedWrite(deps, caller, {
     output: SaveReportOutput,
     tool: "save_report",
     idempotencyKey: input.idempotency_key,
     input,
-    run: async (write): Promise<Output | Failure> => {
-      const stored = await storeReport(write, report);
-      const onHome = card !== null && stored.note_id !== null;
-      if (onHome) {
-        await updateCheckIn(write, {
-          reportId: ReportID.parse(stored.report.id),
-          headline: input.headline,
-          figures: card,
-        });
-      }
-      return { ...stored, home_updated: onHome };
-    },
+    run: async (write): Promise<Output | Failure> => storeReport(write, report),
   });
 }

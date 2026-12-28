@@ -12260,10 +12260,7 @@
                   "scope_missing",
                   "not_owner",
                   "not_allowed",
-                  "rate_limited",
-                  "unsupported_number",
-                  "stack_full",
-                  "suppressed"
+                  "rate_limited"
                 ]
               },
               "message": {

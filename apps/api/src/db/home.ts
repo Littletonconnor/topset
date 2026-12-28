@@ -95,7 +95,7 @@ export const insightEvents = topset
       id: text("id").notNull(),
       ...rowColumns(),
       insightId: text("insight_id").$type<InsightID>().notNull(),
-      /** The insight's author, so get_home_context reads one connection's feedback. */
+      /** The insight's author. */
       connectionId: text("connection_id").$type<ConnectionID>().notNull(),
       kind: text("kind").$type<z.infer<typeof InsightEventKind>>().notNull(),
       answer: text("answer"),

@@ -142,8 +142,6 @@ export const SaveReportOutput = z.object({
   figures: ReportFigures,
   /** null when the lifter turned off Save recaps (status "shown"). */
   note_id: NoteID.nullable(),
-  /** The weekly check-in on the lifter's Home was updated: needs home:write and a series the lifter kept. */
-  home_updated: z.boolean().default(false),
 });
 
 export const RevertChangeInput = z.object({
