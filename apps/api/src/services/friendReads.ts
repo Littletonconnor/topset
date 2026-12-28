@@ -10,7 +10,7 @@ import { addDays, weekStart } from "@topset/training/weeks.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { togetherThisMonth } from "./ranWithTotals.ts";
 import { rivalryWith } from "./friendRivalry.ts";
-import { duelStartLb } from "./friendDuelStarts.ts";
+import { isRaceLift } from "./friendDuelStarts.ts";
 import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { liftsToCompare, sharesLifts, trainedLifts } from "./friendLifts.ts";
 import { peopleOf } from "./friendPeople.ts";
@@ -113,7 +113,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
         theirs: levelOf(friend.lifter, id),
         my_gain_pct: gainOf(me.lifter, id),
         their_gain_pct: gainOf(friend.lifter, id),
-        can_race: [me, friend].every((person) => duelStartLb(person.lifter, id, person.lifter.today) !== null),
+        can_race: isRaceLift(id),
       })),
     trained: trainedLifts(friend.lifter, friend.shares),
     workouts: workoutsOf({ people: [friend], limit: PAGE_WORKOUTS }),

@@ -86,6 +86,14 @@ describe("duels", () => {
     expect(duelScore(side, [exposure("2026-12-15", [set(300, 5, 7)])], 4)).toEqual({ gainPct: 0, pace: 0 });
     expect(duelScore(side, [exposure("2026-12-15", [set(200, 5, 9)])], 4)).toEqual({ gainPct: 0, pace: 0 });
   });
+  test("a lifter new to the lift starts from their first hard day on it", () => {
+    const side = { startLb: 0, level: null, monthsLogged: 0 };
+    const easy = exposure("2026-12-14", [set(60, 5, 6)]);
+    const first = exposure("2026-12-15", [set(90, 5, 8), set(100, 5, 9)]);
+    expect(duelScore(side, [], 1).gainPct).toBe(0);
+    expect(duelScore(side, [easy, first], 1).gainPct).toBe(0);
+    expect(duelScore(side, [easy, first, exposure("2026-12-22", [set(110, 5, 9)])], 2).gainPct).toBe(10);
+  });
 });
 
 describe("results", () => {

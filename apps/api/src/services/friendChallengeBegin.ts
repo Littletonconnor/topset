@@ -80,7 +80,6 @@ export async function beginDue(
         .returning({ id: challenges.id });
       if (begun.length > 0 && days.startsOn !== challenge.startsOn) {
         const who = members.filter((m) => m.state === "joined").map((m) => m.athleteId);
-        // Everyone could race on the lift when they said yes, so a refusal now leaves the starts from then.
         await fixStarts(deps, caller, { challenge, startsOn: days.startsOn, who });
       }
     }),

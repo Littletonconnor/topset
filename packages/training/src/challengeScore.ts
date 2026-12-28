@@ -66,7 +66,7 @@ export function usualGainPct(level: Level | null, monthsLogged: number, weeks: n
 }
 
 export interface DuelSide {
-  /** The best estimated max in the 12 weeks before the duel. */
+  /** The best estimated max in the 12 weeks before the duel; 0 with none, when the first hard day in it is the start. */
   readonly startLb: number;
   readonly level: Level | null;
   readonly monthsLogged: number;
@@ -79,10 +79,19 @@ export interface DuelScore {
   readonly pace: number;
 }
 
+/** The best of the first day with a hard set: where a lifter new to the lift starts. */
+function firstBest(during: readonly Exposure[]): number {
+  const hard = during.filter((e) => qualifyingBest([e], DUEL_MIN_RPE) !== null);
+  const first = hard.map((e) => e.local_date).toSorted()[0];
+  const day = hard.filter((e) => e.local_date === first);
+  return qualifyingBest(day, DUEL_MIN_RPE) ?? 0;
+}
+
 /** One side of a lift duel, from that lifter's exposures of the lift during the duel. */
 export function duelScore(side: DuelSide, during: readonly Exposure[], weeks: number): DuelScore {
+  const start = side.startLb > 0 ? side.startLb : firstBest(during);
   const top = qualifyingBest(during, DUEL_MIN_RPE);
-  const gainPct = top === null || side.startLb <= 0 ? 0 : Math.max(0, tenth((top / side.startLb - 1) * 100));
+  const gainPct = top === null || start <= 0 ? 0 : Math.max(0, tenth((top / start - 1) * 100));
   const usual = usualGainPct(side.level, side.monthsLogged, weeks);
   return { gainPct, pace: tenth(gainPct / usual) };
 }

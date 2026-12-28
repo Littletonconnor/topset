@@ -26,14 +26,6 @@ extension Race {
         return order.map { side in Placed(place: 1 + order.count { ahead($0, side) }, side: side) }
     }
 
-    /// The lifts everyone trains hard enough for a challenge, from each friend's
-    /// own list of what they share with the lifter, in the first one's order.
-    static func lifts(_ shared: [[SharedLiftRecord]]) -> [SharedLiftRecord] {
-        guard let first = shared.first else { return [] }
-        let others = shared.dropFirst().map { Set($0.filter(\.canRace).map(\.exerciseID)) }
-        return first.filter { lift in lift.canRace && others.allSatisfy { $0.contains(lift.exerciseID) } }
-    }
-
     /// Everyone's colour by athlete id: a friend keeps theirs, and someone the
     /// lifter isn't friends with takes the next one free.
     static func colors(_ members: [ChallengeMemberRecord], known: [String: PlateColor]) -> [String: PlateColor] {
