@@ -65,7 +65,7 @@ struct LiftSkyScene: View {
                         let dot = picture.plot.point(first, lift.measure)
                         Text(verbatim: lift.measure == .gain ? lift.gainText(first) : lift.measure.number(first.value))
                             .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
-                            .foregroundStyle(light.ink)
+                            .onSky(light)
                             .inFixedShape()
                             .fixedSize()
                             .position(x: max(dot.x, SkyPlot.leading), y: dot.y + Space.s5)

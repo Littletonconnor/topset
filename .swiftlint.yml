@@ -373,6 +373,13 @@ custom_rules:
     match_kinds: [identifier]
     message: "Use Logger (import os) so the app's log reads as structured text."
     severity: error
+  words_on_sky:
+    name: "Words over a picture take its sky's ink and its light"
+    regex: "\\.foregroundStyle\\(\\s*(\\w*[lL]ight|TrailLight\\.\\w+)\\.ink\\s*\\)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/(?!DesignSystem/View\\+OnSky\\.swift)"
+    message: "The ink alone leaves a switch or a menu beside the words in the phone's light or dark mode, black on a dusk sky. Write .onSky(light); a word over the near hills or a meadow takes .onGround(light)."
+    severity: error
   weight_unit_from_setting:
     name: "Weight units come from the lifter's setting"
     regex: "\"[^\"\\n]*\\b(lb|lbs|kg|kgs)\\b[^\"\\n]*\""

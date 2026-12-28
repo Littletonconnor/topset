@@ -22,12 +22,12 @@ public struct StepStacks: View {
                 Canvas { context, _ in
                     StackPainter(
                         shape: shape, done: Array(1...max(weights.count, 1)), easy: [], isAhead: false,
-                        ahead: Set(2...max(weights.count, 2)), light: light
+                        ahead: Set(2...max(weights.count, 2)), hasLabels: true, light: light
                     )
                     .paint(in: context)
                 }
                 ForEach(Array(weights.enumerated()), id: \.offset) { index, weight in
-                    Text(verbatim: weight).font(.topsetTitle3).monospacedDigit().foregroundStyle(light.ink)
+                    Text(verbatim: weight).font(.topsetTitle3).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)
                     Text(verbatim: Self.turn(index)).font(.topsetFootnote.weight(.semibold)).foregroundStyle(.white)
                         .position(x: shape.across(index + 1), y: proxy.size.height - 23)

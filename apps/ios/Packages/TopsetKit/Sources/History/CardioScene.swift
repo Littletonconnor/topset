@@ -27,7 +27,7 @@ struct CardioScene: View {
         let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             words(isLarge: isLarge)
-                .foregroundStyle(light.ink)
+                .onSky(light)
                 .padding(.horizontal, Space.s5)
                 .padding(.top, Space.s1)
             if isLarge { Color.clear.frame(height: Self.under) }

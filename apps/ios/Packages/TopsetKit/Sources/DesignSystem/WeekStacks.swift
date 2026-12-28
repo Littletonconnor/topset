@@ -99,7 +99,7 @@ public struct WeekStacks: View {
                         shape: shape, done: pegs.map(\.lifts), easy: [], isAhead: false,
                         ahead: Set(pegs.indices.filter { !pegs[$0].isSolid }.map { $0 + 1 }), hasWords: true,
                         gone: Dictionary(uniqueKeysWithValues: pegs.indices.map { ($0 + 1, pegs[$0].gone) }),
-                        light: light
+                        hasLabels: true, light: light
                     )
                     .paint(in: context)
                     if let move {
@@ -139,7 +139,7 @@ public struct WeekStacks: View {
             if let tag = peg.tag {
                 Text(verbatim: tag)
                     .font(.topsetLabel)
-                    .foregroundStyle(light.ink)
+                    .onSky(light)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .frame(width: max(shape.column - 2, 0))
@@ -148,7 +148,7 @@ public struct WeekStacks: View {
             if peg.hasRun {
                 Image(systemName: "figure.run")
                     .font(.topsetSymbolEmpty)
-                    .foregroundStyle(light.ink)
+                    .onSky(light)
                     .position(x: shape.across(index + 1), y: shape.runnerHeight(over: peg.height))
             }
         }

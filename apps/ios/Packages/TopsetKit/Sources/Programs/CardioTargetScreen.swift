@@ -43,7 +43,7 @@ struct CardioTargetScreen: View {
             .toolbar {
                 // In the sky's own ink: the app's is black on a night sky in light mode.
                 ToolbarItem(placement: .principal) {
-                    Text("This week").font(.topsetHeadline).foregroundStyle(light.ink)
+                    Text("This week").font(.topsetHeadline).onSky(light)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     MoreMenu {

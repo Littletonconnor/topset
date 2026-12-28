@@ -47,7 +47,7 @@ public struct WeekRack<Face: View>: View {
         Text(verbatim: "\(weeks)")
             .font(.topsetTitle3)
             .monospacedDigit()
-            .foregroundStyle(TrailLight.day.ink)
+            .onSky(.day)
             .dynamicTypeSize(...DynamicTypeSize.large)
             .frame(width: 36, height: 30)
             .background(.white.opacity(0.88), in: .capsule)

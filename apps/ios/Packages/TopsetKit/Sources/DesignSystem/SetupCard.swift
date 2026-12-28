@@ -70,7 +70,7 @@ public struct SetupCard<Picture: View>: View {
             Image(systemName: "xmark")
                 .font(.system(size: 12, weight: .bold))
                 .inFixedShape()
-                .foregroundStyle(TrailLight.day.ink)
+                .onSky(.day)
                 .frame(width: 30, height: 30)
                 .background(.white.opacity(0.62), in: .circle)
                 .frame(width: HitTarget.min, height: HitTarget.min)

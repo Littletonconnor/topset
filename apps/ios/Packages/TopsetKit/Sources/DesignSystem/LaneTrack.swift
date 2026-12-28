@@ -83,7 +83,7 @@ public struct LaneTrack<Face: View>: View {
                 Text(verbatim: Self.label(Int(minutes)))
                     .font(.topsetFootnote.weight(.semibold))
                     .inFixedShape()
-                    .foregroundStyle(.white)
+                    .onGround(light)
                     .frame(width: 70, alignment: .leading)
                     .position(x: min(end.x + 9, shape.room.size.width - 44) + 35, y: end.y)
             }

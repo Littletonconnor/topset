@@ -50,7 +50,7 @@ struct TrophyWonPage: View {
                     Text(verbatim: won.who).font(.topsetTitle3)
                     if let detail = won.detail { Text(verbatim: detail).font(.topsetCallout) }
                 }
-                .foregroundStyle(light.ink)
+                .onSky(light)
                 .multilineTextAlignment(.center)
                 .accessibilityElement(children: .combine)
                 TrophyCup(won.mark).frame(height: typeSize.isAccessibilitySize ? 160 : 275)

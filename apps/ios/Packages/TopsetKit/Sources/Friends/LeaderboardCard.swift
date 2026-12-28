@@ -87,7 +87,7 @@ private struct LeaderCardWords: View {
             Text(verbatim: LeaderGap(leaders.trophies).map { LeaderText.trophies($0) } ?? "")
                 .font(.topsetCallout)
         }
-        .foregroundStyle(light.ink)
+        .onSky(light)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)

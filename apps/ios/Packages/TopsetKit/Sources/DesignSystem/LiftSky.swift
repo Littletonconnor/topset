@@ -108,11 +108,11 @@ extension TrailLight {
     /// Darker at dusk than the usual one, so white reads down to the ground.
     var wordSky: [Color] { RackInks(self).sky }
 
-    /// Dimmed while the ink is white, so a white dot shows on it.
+    /// Dimmed while the ink is white, so words and a white dot show on it.
     var wordPlate: PlateInks {
         switch self {
         case .day: plate
-        case .dusk: PlateInks(rim: Self.color(0xC9604E), face: Self.color(0xC2564F), hub: Self.color(0xF2A77A))
+        case .dusk: PlateInks(rim: Self.color(0xBE5540), face: Self.color(0xC1533F), hub: Self.color(0xF2A77A))
         case .night: PlateInks(rim: Self.color(0x4C6CB4), face: Self.color(0x36549A), hub: Self.color(0x8FACE8))
         }
     }

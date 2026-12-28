@@ -41,7 +41,7 @@ struct RacePage: View {
             covered: covered
         ) {
             RaceTitle(race: race, alignment: .center)
-                .trailInk(light)
+                .onSky(light)
                 .padding(.horizontal, Space.s4)
         }
         .picturePanel(covered: $covered) {

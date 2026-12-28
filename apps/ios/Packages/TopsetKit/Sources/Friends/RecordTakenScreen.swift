@@ -35,7 +35,7 @@ struct RecordTakenScreen: View {
                         .accessibilityAddTraits(.isHeader)
                     Text(verbatim: RecordText.takenBy(board)).font(.topsetTitle3)
                 }
-                .foregroundStyle(light.ink)
+                .onSky(light)
                 .multilineTextAlignment(.center)
             }
             .padding(.horizontal, Space.s5)

@@ -58,7 +58,7 @@ public struct WeekBars: View {
                 }
                 Image(systemName: symbol)
                     .font(.topsetSymbolEmpty)
-                    .foregroundStyle(light.ink)
+                    .onSky(light)
                     .position(shape.runner)
             }
             .inFixedShape()
@@ -72,8 +72,8 @@ public struct WeekBars: View {
     private func paint(_ shape: WeekBarsShape, in context: GraphicsContext) {
         let size = shape.size
         let sun = CGRect(center: CGPoint(x: shape.runner.x, y: shape.runner.y + 8), radius: 32)
-        let painter = LandPainter(size: size, light: light, sun: sun)
-        painter.sky(in: context)
+        let painter = LandPainter(size: size, light: light, sun: sun, plate: light.wordPlate)
+        painter.sky(bands: light.wordSky, in: context)
         painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: size.height), in: context)
         painter.haze(foot: size.height * 0.9, height: size.height * 0.5, opacity: 0.55, in: context)
         for week in weeks.indices where weeks[week].amount > 0 {

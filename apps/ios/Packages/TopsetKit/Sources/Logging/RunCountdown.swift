@@ -20,9 +20,9 @@ public struct RunCountdown: View {
         VStack(spacing: Space.s3) {
             Text(verbatim: "\(left)")
                 .numberStyle(.hero)
-                .foregroundStyle(light.ink)
+                .onSky(light)
                 .contentTransition(.numericText(countsDown: true))
-            Text("Tap to start now").font(.topsetCallout).foregroundStyle(light.ink)
+            Text("Tap to start now").font(.topsetCallout).onSky(light)
         }
         // In the sky, above the lifter.
         .padding(.top, 120)

@@ -73,7 +73,7 @@ struct PictureCardWords<Picture: View>: View {
             .maxLines(2)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .trailInk(light)
+            .onSky(light)
             .frame(maxWidth: .infinity, alignment: .leading)
             Chevron(on: light).padding(.top, Space.s1)
         }

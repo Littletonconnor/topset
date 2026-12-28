@@ -61,6 +61,14 @@ Most screens and sheets open with one. A page about a lift, a day or a program s
 
 Colour says what can be tapped (blue), what is a record (gold) and the state of a status (green, orange). Backgrounds and grouped surfaces follow the system's grouped background colours, with one raised surface above the background in both themes, never a darker one. One set of status colours serves the app; lines are drawn in one colour, without gradients. Blue is the app's one tint, so buttons, switches and links share it; it stays a touch deeper than the system blue, because the system blue under white text falls short of the 4.5:1 contrast that body text needs. The app follows the phone's light or dark setting until the lifter picks one in Appearance, so light mode is designed as carefully as dark.
 
+Every word reads at 4.5:1 or better on whatever is behind it, in light mode, in dark mode and at each hour of a picture; a symbol or a line that carries meaning reads at 3:1. On cards that is a promise of the tokens: ink, secondary ink, the status colours and a plate's lettering each pass on the background and on a card. A picture is harder, because it keeps its own colours whatever the phone is set to, so it has three rules:
+
+- **On the sky and the far mountains**, words and controls take `.onSky(light)`. It gives words the ink of that hour, dark by day and white at dusk and at night, and it draws a switch, a menu or a button for that sky rather than for the phone's light or dark mode. Every band of every sky and both sides of the far mountains pass with that ink.
+- **On the ground** words are white. The near hills and the meadow change from pale to dark within a few points, so neither ink is safe there: words end above them, and a label that belongs there takes `.onGround(light)`, a small piece of the ground behind it.
+- **On the plate in the sky** nothing is written, unless the picture uses the dimmed plate and sky made for labels (`wordPlate`, `wordSky`), as the lift page and the labelled stacks do.
+
+A picture grows with its words, so a long title or larger text never pushes a line down into the hills. Tests in DesignSystem hold each colour to the ratio, and SwiftLint's `words_on_sky` fails on the ink without the modifier.
+
 ### 5. Native sizes and shapes
 
 - Text never goes below 11 points, Apple's iOS minimum [[1]](#sources), and every screen is checked at the largest accessibility text size. SwiftLint's `min_text_size` rule fails on a fixed size under 11.

@@ -68,17 +68,20 @@ public struct PercentWeeks: View {
             let shape = StackShape(size: proxy.size, weeks: weeks.count, planned: Self.plates.most)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
-                    StackPainter(shape: shape, done: plates, easy: easy, isAhead: false, ahead: ahead, light: light)
-                        .paint(in: context)
+                    StackPainter(
+                        shape: shape, done: plates, easy: easy, isAhead: false, ahead: ahead, hasLabels: true,
+                        light: light
+                    )
+                    .paint(in: context)
                 }
-                Text(verbatim: lift).font(.topsetHeadline).foregroundStyle(light.ink)
+                Text(verbatim: lift).font(.topsetHeadline).onSky(light)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(Space.s4)
                 ForEach(Array(weeks.enumerated()), id: \.offset) { index, week in
-                    Text(verbatim: week.weight).font(.topsetTitle3).monospacedDigit().foregroundStyle(light.ink)
+                    Text(verbatim: week.weight).font(.topsetTitle3).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)
                     if week.isGoal {
-                        Image(systemName: "flag.fill").font(.topsetHeadline).foregroundStyle(light.ink)
+                        Image(systemName: "flag.fill").font(.topsetHeadline).onSky(light)
                             .position(x: shape.across(index + 1), y: shape.top - 42)
                     }
                     VStack(spacing: 0) {

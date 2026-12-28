@@ -47,12 +47,13 @@ public struct GainStacks: View {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     StackPainter(
-                        shape: shape, done: plates, easy: [], isAhead: false, ahead: faint, light: light
+                        shape: shape, done: plates, easy: [], isAhead: false, ahead: faint, hasLabels: true,
+                        light: light
                     )
                     .paint(in: context)
                 }
                 ForEach(Array(stacks.enumerated()), id: \.offset) { index, stack in
-                    Text(verbatim: stack.gainText).font(.topsetTitle3).monospacedDigit().foregroundStyle(light.ink)
+                    Text(verbatim: stack.gainText).font(.topsetTitle3).monospacedDigit().onSky(light)
                         .position(x: shape.across(index + 1), y: shape.top - 16)
                     VStack(spacing: 0) {
                         Text(verbatim: stack.sets).font(.topsetFootnote.weight(.semibold))

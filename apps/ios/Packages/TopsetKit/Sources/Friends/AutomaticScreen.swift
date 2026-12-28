@@ -56,7 +56,7 @@ struct AutomaticScreen: View {
             kind: automatic.picture, sides: automatic.pictured, game: automatic.game, ready: ready, light: light,
             covered: covered
         ) {
-            title(automatic, centred: true).trailInk(light).padding(.horizontal, Space.s4)
+            title(automatic, centred: true).onSky(light).padding(.horizontal, Space.s4)
         }
         .picturePanel(covered: $covered) { Card { panel(automatic, inPanel: true) } }
     }

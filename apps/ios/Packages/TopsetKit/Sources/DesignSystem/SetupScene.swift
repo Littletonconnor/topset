@@ -86,7 +86,7 @@ public struct SetupScene: View {
     /// Words with a check beside them, on a slip.
     private func checked(_ words: String) -> some View {
         HStack(spacing: Space.s3) {
-            Text(verbatim: words).font(.topsetTitle3).foregroundStyle(TrailLight.day.ink)
+            Text(verbatim: words).font(.topsetTitle3).onSky(.day)
             DoneCheck(size: 36)
         }
         .inFixedShape()
@@ -104,7 +104,7 @@ public struct SetupScene: View {
             Text("Add 2 sets of curls on Friday?").font(.topsetFootnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .foregroundStyle(TrailLight.day.ink)
+        .onSky(.day)
         .inFixedShape()
         .multilineTextAlignment(.leading)
         .frame(width: 128, alignment: .leading)

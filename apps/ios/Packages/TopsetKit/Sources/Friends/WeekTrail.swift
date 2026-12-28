@@ -26,7 +26,7 @@ struct WeekTrail: View {
                 if let own = TrailStanding.own(week, me: me) { Text(verbatim: own).font(.topsetHeadline) }
                 if named { Text("this week").font(.topsetFootnote) }
             }
-            .trailInk(light)
+            .onSky(light)
             .inFixedShape()
             .padding(.horizontal, Space.s4)
             .padding(.vertical, Space.s3)

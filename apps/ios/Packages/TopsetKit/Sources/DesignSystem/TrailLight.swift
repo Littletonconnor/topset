@@ -21,11 +21,11 @@ public enum TrailLight: Sendable, CaseIterable {
         self.init(hour: calendar.component(.hour, from: date))
     }
 
-    /// The sky in soft bands, from the top down.
+    /// The sky in soft bands, from the top down. `ink` reads on every one, 4.5:1 or better.
     var sky: [Color] {
         switch self {
         case .day: [0x8FCBEA, 0xA9D8EC, 0xC6E5EC, 0xE4F1E6].map(Self.color)
-        case .dusk: [0x3B2A6B, 0x7A3C7E, 0xC4527A, 0xF2836B].map(Self.color)
+        case .dusk: [0x3B2A6B, 0x7A3C7E, 0xB84A74, 0xC24F45].map(Self.color)
         case .night: [0x0B1740, 0x12265A, 0x1B3876, 0x2A5096].map(Self.color)
         }
     }
@@ -39,20 +39,21 @@ public enum TrailLight: Sendable, CaseIterable {
         }
     }
 
-    /// The mountains at the back.
+    /// The mountains at the back, which `ink` reads on too.
     var far: LitInks {
         switch self {
         case .day: LitInks(lit: Self.color(0x8DC2CC), shade: Self.color(0x5E9DB0))
-        case .dusk: LitInks(lit: Self.color(0xCC5F80), shade: Self.color(0x8A3C78))
+        case .dusk: LitInks(lit: Self.color(0x963E70), shade: Self.color(0x662C6E))
         case .night: LitInks(lit: Self.color(0x4870BA), shade: Self.color(0x284A8C))
         }
     }
 
-    /// The nearer hills, and the rock a path climbs.
+    /// The nearer hills, and the rock a path climbs. By day they are too dark for `ink`: words end above them or take
+    /// `.onGround(_:)`.
     var near: LitInks {
         switch self {
         case .day: LitInks(lit: Self.color(0x4A9A8E), shade: Self.color(0x1F6468))
-        case .dusk: LitInks(lit: Self.color(0x7D3A7C), shade: Self.color(0x3B2160))
+        case .dusk: LitInks(lit: Self.color(0x65306E), shade: Self.color(0x3B2160))
         case .night: LitInks(lit: Self.color(0x264A90), shade: Self.color(0x132A5C))
         }
     }
@@ -111,7 +112,7 @@ public enum TrailLight: Sendable, CaseIterable {
         }
     }
 
-    /// Words on the sky.
+    /// Words on the sky. A view takes it with `.onSky(_:)`, which sets its switches and menus to match.
     public var ink: Color {
         switch self {
         case .day: Self.color(0x0B2B3A)

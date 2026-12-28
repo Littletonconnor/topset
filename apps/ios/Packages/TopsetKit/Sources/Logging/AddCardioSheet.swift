@@ -211,7 +211,7 @@ extension AddCardioSheet {
         VStack(spacing: Space.s1) {
             Text(verbatim: pace.map(timeText) ?? "–:––")
                 .numberStyle(.hero)
-                .foregroundStyle(pace == nil ? Palette.ink3 : Palette.ink)
+                .foregroundStyle(pace == nil ? Palette.ink2 : Palette.ink)
                 .contentTransition(.numericText())
             Text(RunUnit(.current) == .mi ? "per mile" : "per km").font(.topsetCallout).foregroundStyle(Palette.ink2)
         }

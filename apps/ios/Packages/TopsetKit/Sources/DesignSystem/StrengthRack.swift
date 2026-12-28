@@ -74,7 +74,7 @@ public struct StrengthRack<Face: View>: View {
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .foregroundStyle(light.ink)
+            .onSky(light)
             .inFixedShape()
             .frame(width: layout.nameWidth, alignment: .leading)
             .position(x: Space.s5 + layout.nameWidth / 2, y: layout.height(of: Double(level)))
