@@ -40,7 +40,7 @@ struct BodyExport {
     /// removed. False when Health refused, so the entry waits for next time.
     func sync(_ entry: Entry) async -> Bool {
         guard let (type, unit, factor) = Self.quantity(entry.kind),
-            store.authorizationStatus(for: type) == .sharingAuthorized
+            await store.maySave(type)
         else { return false }
         do {
             if entry.deleted {

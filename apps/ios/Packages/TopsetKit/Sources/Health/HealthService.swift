@@ -127,9 +127,7 @@ public final class HealthService {
 
     /// Writes each finished workout of the last week that Health does not have yet.
     public func exportWorkouts(since: Date) async {
-        guard isAvailable, hasAsked,
-            store.authorizationStatus(for: HKObjectType.workoutType()) == .sharingAuthorized
-        else { return }
+        guard hasAsked, await store.maySave(HKObjectType.workoutType()) else { return }
         let log = WorkoutLog(context: container.mainContext)
         let export = WorkoutExport(store: store)
         for workout in log.workoutsAwaitingHealth(since: since) {
