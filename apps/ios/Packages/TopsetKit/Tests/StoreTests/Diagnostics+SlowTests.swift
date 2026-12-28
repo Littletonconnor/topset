@@ -65,7 +65,8 @@ extension DiagnosticsTests {
         let received = Received.installed()
         defer { Diagnostics.install(nil) }
 
-        await Diagnostics.froze(.init(on: "told-by-sdk", ms: 1200, hasOwnReport: true), settle: .zero)
+        Diagnostics.toldBySDK()
+        await Diagnostics.froze(.init(on: "told-by-sdk", ms: 1200), settle: .zero)
         Diagnostics.timing("wait timed", area: "told-test", Wait(ms: 300, budget: 250))
         await Diagnostics.froze(.init(on: "told-by-wait", ms: 300), settle: .zero)
 
