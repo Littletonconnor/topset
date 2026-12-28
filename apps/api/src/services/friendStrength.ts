@@ -13,6 +13,8 @@ export interface Person {
   readonly me: boolean;
   readonly shares: FriendSharing;
   readonly since: Date | null;
+  /** They opened a link the reader sent. */
+  readonly joinedYou: boolean;
 }
 
 /** Everyone's level and gain on one lift. */

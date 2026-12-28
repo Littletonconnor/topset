@@ -88,7 +88,7 @@ extension DemoFriends {
     /// One friend who just joined, before either has played.
     var firstFriendTab: FriendsTabRecord? {
         read([
-            "people": [person(Self.sam, trained: 1, planned: 3), person(Self.riley, trained: 1, planned: 4)],
+            "people": [person(Self.sam, trained: 1, planned: 3), justJoined(Self.riley, trained: 1, planned: 4)],
             "latest": [], "mine": [], "strength": [],
             "week": [
                 "from": day(0), "planned": 7, "distances": [JSON](),
@@ -183,6 +183,12 @@ extension DemoFriends {
         }
         if let lifts = Self.lifts[person.id] { json["lifts"] = lifts }
         return json
+    }
+
+    /// They opened the lifter's link today.
+    private func justJoined(_ person: Person, trained: Int, planned: Int) -> JSON {
+        let since: JSON = ["friends_since": today.ISO8601Format(), "joined_you": true]
+        return self.person(person, trained: trained, planned: planned).merging(since) { $1 }
     }
 
     /// Nine of the week's 15 workouts, or all of 14, and four people on the trail.

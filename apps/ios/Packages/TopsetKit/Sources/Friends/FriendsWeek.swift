@@ -88,9 +88,6 @@ struct FriendsWeek: Equatable {
         FriendRecord.places(people).mapValues(PlateColor.init(place:))
     }
 
-    /// Someone's own bar; nil when they hide their days.
-    func bar(of id: String) -> PersonBar? { bars.first { $0.id == id } }
-
     /// Whether a challenge runs on just this week's days.
     func isWhole(from: String, to: String) -> Bool {
         from == monday && ChallengeText.days(from: from, to: to) == 6

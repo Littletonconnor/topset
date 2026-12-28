@@ -5,6 +5,9 @@ import Foundation
 /// the contract never drops one. Vocabulary values travel as the schema's
 /// strings ("intermediate", "mon").
 public struct AthleteProfileRecord: Codable, Hashable, Sendable {
+    /// The name sent for a lifter who hasn't given one; the server knows it as no name.
+    public static let placeholderName = "Lifter"
+
     public struct Schedule: Codable, Hashable, Sendable {
         public var days: [String]
         public var sessionMinutes: Int

@@ -1,7 +1,7 @@
 {
   "Arriving.swift": "9c4312c9b14d",
-  "BallPass.swift": "9136ded6bb4e",
-  "BallPassShape.swift": "5fde3e651a5f",
+  "BallPass.swift": "dd78ce84dcfb",
+  "BallPassShape.swift": "81ae63118bdc",
   "BlockStacks.swift": "9b827b0c6a46",
   "BumperFace.swift": "1d90be619708",
   "ComponentGallery+PictureCards.swift": "93999c9475ff",
@@ -25,6 +25,7 @@
   "SkyBar.swift": "87d8fe4f5b51",
   "StackLanding.swift": "77fc1932dbca",
   "StackPainter.swift": "3cd635a9606c",
+  "StartPill.swift": "c8dbbfd381c4",
   "TrailDepth.swift": "e3caeb8a0fde",
   "TrailLight+Depth.swift": "6f4190e67e28",
   "TrailLight.swift": "b542a01c321d",

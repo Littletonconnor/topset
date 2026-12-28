@@ -1,0 +1,1 @@
+ALTER TABLE "topset"."friendships" ADD COLUMN "joined_you" boolean DEFAULT false NOT NULL;
