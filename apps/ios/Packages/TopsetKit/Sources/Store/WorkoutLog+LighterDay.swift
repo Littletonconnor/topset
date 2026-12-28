@@ -39,7 +39,7 @@ extension WorkoutLog {
             let workout = exercise.workout, case let offset = tapOffset(for: workout),
             let calibration = knownCalibration(of: exercise, offset: offset), calibration.state != .finding
         else { return nil }
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = gymInput
         guard
             let offer = SessionStart.offDayOffer(
                 plannedLb: planned, e1rmLb: calibration.e1rmLb,

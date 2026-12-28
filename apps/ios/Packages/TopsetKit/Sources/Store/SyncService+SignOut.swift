@@ -19,6 +19,8 @@ extension SyncService {
     public func checkBeforeSignOut() async -> SignOutCheck {
         let hasAccount = configuration != nil
         if hasAccount {
+            isLeaving = true
+            defer { isLeaving = false }
             await syncNow()
             exchangeFiles()
             // A phone still fetching a year of photos doesn't hold the lifter here.
@@ -31,7 +33,7 @@ extension SyncService {
         }
         var unsent = await engine.waitingCount()
         if hasAccount {
-            unsent += KeptValues(defaults).changes(and: await engine.keptRows()).count
+            unsent += await keptChanges(rows: true).count
             unsent += await unsentFiles()
         }
         Diagnostics.note("checked before sign-out", area: "sync", ["unsent": .int(unsent)])

@@ -21,6 +21,12 @@ extension SyncEngine {
             }
     }
 
+    /// What the account hasn't heard, worked out here so a set logged meanwhile never waits on it.
+    /// - Parameter rows: whether to go through the database's rows too, which reads each import's workouts.
+    func keptChanges(_ snapshot: KeptValues.Snapshot, rows: Bool) -> [KeptItemRecord] {
+        snapshot.changes(and: rows ? keptRows() : [])
+    }
+
     /// Brings back the rows this phone lacks, and an undo made on another phone.
     func takeKept(_ items: [KeptItemRecord]) {
         for item in items {

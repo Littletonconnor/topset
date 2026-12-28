@@ -90,6 +90,7 @@ extension WorkoutLog {
 
     /// The lifter on this phone.
     var lifter: Athlete? {
+        if let gathering { return gathering.lifter }
         let read = { Profile(context: context).current() }
         return firstReads?.athlete(read) ?? (firstReads == nil ? read() : nil)
     }
