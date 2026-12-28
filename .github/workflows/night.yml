@@ -5,13 +5,14 @@ name: Night
 # kilograms and one who builds their own program. Every screen they meet is
 # printed into the job's log as a picture with its words, for the nightly review
 # to read in the morning. A night after a day with no change to the app is
-# skipped. On pull requests only a change to the lifters themselves plays them.
+# skipped. On pull requests only a change to the lifters themselves plays them,
+# and only at night: a push by day leaves the Macs to builds and uploads.
 
 on:
   schedule:
-    # 05:47 UTC: 9:47 PM Pacific in winter, when GitHub's Macs are free and
+    # 06:37 UTC: 10:37 PM Pacific in winter, when GitHub's Macs are free and
     # nobody waits for a build. Off the hour, when GitHub starts schedules late.
-    - cron: "47 5 * * *"
+    - cron: "37 6 * * *"
   workflow_dispatch:
   pull_request:
     paths:
@@ -39,19 +40,25 @@ jobs:
           fetch-depth: 0
           filter: blob:none
 
-      - name: Look for a change to the app since the last night
+      - name: Look at the hour, and for a change to the app since the last night
         id: look
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           play=true
+          why="Nothing in the app changed since the last night."
+          hour=$((10#$(TZ=America/Los_Angeles date +%H)))
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && ((hour >= 5 && hour < 22)); then
+            play=false
+            why="It is day in California. Push at night to play this."
+          fi
           if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
             last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/night.yml/runs?event=schedule&per_page=20" \
               --jq 'first(.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure")) | .head_sha')
             if [[ -n "$last" ]] && git diff --quiet "$last" HEAD -- apps/ios apps/api packages; then play=false; fi
           fi
           echo "play=$play" >>"$GITHUB_OUTPUT"
-          [[ "$play" == true ]] || echo "Nothing in the app changed since the last night." >>"$GITHUB_STEP_SUMMARY"
+          [[ "$play" == true ]] || echo "$why" >>"$GITHUB_STEP_SUMMARY"
 
   night:
     needs: changed
