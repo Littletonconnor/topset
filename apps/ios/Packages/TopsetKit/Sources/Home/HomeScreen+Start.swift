@@ -30,7 +30,7 @@ extension HomeScreen {
     /// With nothing to start yet, Get set up opens Today. After that Today's card does, so its Start stays in view.
     var starterLeads: Bool { today == .noProgram }
 
-    /// A friend, what they train for, old workouts, practice, the gym and an AI, until a new lifter has settled in.
+    /// Practice for a beginner, a friend, what they train for, old workouts, the gym and an AI, until a new lifter has settled in.
     @ViewBuilder var starter: some View {
         let rows = StarterRow.shown(
             done: starterDone,
@@ -43,7 +43,9 @@ extension HomeScreen {
         // Not on the practice Today, nor while a returning lifter's workouts are on their way back: they aren't new.
         if built, running.isEmpty, restoredSoFar == nil, practice == nil, !rows.isEmpty {
             StarterSection(
-                rows: rows, name: athletes.first?.displayName ?? "", onRoute: onRoute, onDone: { finish($0) },
+                rows: rows, name: athletes.first?.displayName ?? "", isPartWay: !practiceTried.isEmpty,
+                onRoute: onRoute,
+                onDone: { finish($0) },
                 onHide: { hide($0) })
         }
     }

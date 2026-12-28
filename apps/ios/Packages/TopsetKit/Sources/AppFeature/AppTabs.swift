@@ -104,7 +104,7 @@ struct AppTabs: View {
         .modifier(accessoryBar)
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
         .modifier(LiveRunCover(runs: runs, shown: $runShown, onDismiss: openSheetAfterCover))
-        .modifier(PracticeCover(athlete: athlete, start: $practice, onDismiss: openSheetAfterCover))
+        .modifier(practiceCover)
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in
             WorkoutFlow(workout: workout, athlete: athlete, links: workoutLinks, onWeek: openLatestWeek) { close() }
                 .pageWidth()
@@ -194,11 +194,5 @@ struct AppTabs: View {
 
     private var addFriendsLink: AddFriendsLink {
         AddFriendsLink { AnyView(AddFriendsSheet(sync: sync) { sheet = .signIn }) }
-    }
-
-    var accessoryBar: WorkoutAccessoryBar {
-        WorkoutAccessoryBar(
-            workout: minimized, athlete: athlete, run: runs.current, runShown: runShown, onOpen: { reopen() },
-            onOpenRun: { runShown = true })
     }
 }

@@ -40,6 +40,15 @@ extension GuideTopic {
                     GuideRow(lead: .symbol("repeat"), title: "From now on"),
                 ])),
             GuideTopic(
+                id: "short-time", symbol: "clock", lift: "dumbbell-curl", title: "Short on time",
+                text: "Pick how long you have. Your main lifts stay and the rest is trimmed, for that workout only.",
+                place: "Today › ⋯ › Short on time",
+                picture: .rows([
+                    GuideRow(title: "Full workout"),
+                    GuideRow(title: "45 min", trail: .check),
+                    GuideRow(title: "30 min"),
+                ])),
+            GuideTopic(
                 id: "missed-day", symbol: "calendar.badge.clock", lift: "back-squat", title: "Missed a day",
                 question: "Missed a day?",
                 text:
@@ -49,6 +58,19 @@ extension GuideTopic {
                     GuideRow(lead: .day("Mon"), title: "Bench", detail: "Done", trail: .check),
                     GuideRow(lead: .day("Wed"), title: "Squat", detail: "Missed", trail: .button("Move")),
                     GuideRow(lead: .day("Fri"), title: "Deadlift", detail: "Planned"),
+                ])),
+            GuideTopic(
+                id: "goals", symbol: "flag", lift: "back-squat", title: "Goals for your big lifts",
+                text:
+                    "Each big lift has a goal for the end of your program, and says if you're on pace. Make one easier or harder, or pick your own.",
+                place: "Train › your program › Goals",
+                picture: .rows([
+                    GuideRow(
+                        lead: .lift("back-squat"), title: "Back Squat", detail: "On pace",
+                        trail: .value(GuidePicture.load(lb: 265, kg: 120))),
+                    GuideRow(
+                        lead: .lift("barbell-bench-press"), title: "Bench Press", detail: "Behind",
+                        trail: .value(GuidePicture.load(lb: 195, kg: 87.5))),
                 ])),
             GuideTopic(
                 id: "undo", symbol: "arrow.uturn.backward", lift: "romanian-deadlift", title: "Undo a change",

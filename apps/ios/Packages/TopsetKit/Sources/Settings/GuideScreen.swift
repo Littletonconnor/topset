@@ -1,11 +1,14 @@
 import DesignSystem
+import Store
 import SwiftUI
 
-/// You › Guide: the first-day practice again, then a short page for
+/// You › Guide: the practice, then a short page for
 /// everything it leaves out, and Help for what the pages don't answer.
 struct GuideScreen: View {
     let countsRepsLeft: Bool
     let onPractice: () -> Void
+    /// What was tried in a practice closed half way.
+    @AppStorage(PracticeProgress.key) private var tried = ""
 
     var body: some View {
         Form {
@@ -48,22 +51,12 @@ struct GuideScreen: View {
 
     /// The page's picture is the way into the practice.
     private var practice: some View {
-        Button(action: onPractice) {
-            SceneCard(
-                "barbell-bench-press", title: Text("Practice the basics"),
-                detail: Text("Log, rate, swap and challenge a friend")
-            ) {
-                Image(systemName: "play.fill")
-                    .font(.topsetHeadline)
-                    .foregroundStyle(Palette.onAccent)
-                    .inFixedShape()
-                    .frame(width: HitTarget.min, height: HitTarget.min)
-                    .background(Palette.accent, in: .circle)
-                    .accessibilityHidden(true)
-            }
-            .contentShape(.rect(cornerRadius: Radius.xl))
-        }
-        .buttonStyle(.plain)
+        PracticeHero(
+            "Practice the basics",
+            detail: tried.isEmpty
+                ? Text("Learn how a workout goes on a made-up one") : Text("Pick up where you left off"),
+            button: tried.isEmpty ? "Start" : "Continue", action: onPractice
+        )
         .accessibilityIdentifier("guide-practice")
     }
 }

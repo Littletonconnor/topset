@@ -14,13 +14,17 @@ public final class Practice {
 
     /// Something open on a practice screen that changes what the card says.
     public enum Spot: Hashable, Sendable {
-        case keypad, swapSheet, resultSheet, racePicked
+        case howToSheet, keypad, swapSheet, resultSheet, racePicked
     }
 
     /// What the floating card shows.
     public struct Card: Equatable, Sendable {
-        /// "Practice · 1 of 6".
+        /// "1 of 6", for VoiceOver; the plates show it.
         public var step: String
+        /// Whether each page's thing was done, in order.
+        public var done: [Bool]
+        /// The page on screen, from 0.
+        public var page: Int
         public var title: String
         public var text: String
         /// The page's thing was tried, so Next turns blue. Next works before that too.
@@ -32,9 +36,12 @@ public final class Practice {
         public var leave: String
 
         public init(
-            step: String, words: (title: String, text: String), isTried: Bool, hasBack: Bool, buttons: Buttons
+            step: String, done: [Bool], page: Int, words: (title: String, text: String), isTried: Bool,
+            hasBack: Bool, buttons: Buttons
         ) {
             self.step = step
+            self.done = done
+            self.page = page
             title = words.title
             text = words.text
             self.isTried = isTried

@@ -121,7 +121,8 @@ extension ComponentGallery {
             setupCard(
                 "Lifted before?", "Export from Strong, Hevy, Fitbod or MacroFactor, then import it here", .oldWorkouts,
                 .day)
-            setupCard("Practice logging a set", "One made-up bench workout", .practice(set: "135 × 10"), .dusk)
+            setupCard(
+                "Practice the basics", "Learn how a workout goes on a made-up one", .practice(button: "Start"), .dusk)
             setupCard(
                 "Set up your gym", "Get weights you can load with the plates and dumbbells you have",
                 .gym(metric: false), .day)

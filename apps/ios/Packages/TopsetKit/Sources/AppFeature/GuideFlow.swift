@@ -15,19 +15,61 @@ import SwiftUI
 struct GuideFlow: View {
     let athlete: Athlete
     let start: PracticeStart
-    let onLeave: () -> Void
+    /// Closes the practice; true when the lifter goes on to find a program.
+    let onLeave: (Bool) -> Void
 
     @Environment(\.modelContext) private var context
+    /// What was tried, for a practice closed half way.
+    @AppStorage(PracticeProgress.key) private var tried = ""
+    @AppStorage(StarterRow.doneKey) private var starterDone = ""
     @State private var model: GuideModel?
 
     var body: some View {
         ZStack {
             Palette.bg.ignoresSafeArea()
-            if let model { GuideStageView(model: model).pageWidth() }
+            if let model {
+                if model.isFinished {
+                    finished(model).pageWidth().motionTransition(.fade)
+                } else {
+                    GuideStageView(model: model).pageWidth()
+                }
+            }
         }
         .task {
             await begin()
             await model?.prepareRest()
+        }
+        .onChange(of: model?.tried) { _, pages in
+            for page in pages ?? [] { tried = PracticeProgress.adding(page.rawValue, to: tried) }
+        }
+        .onChange(of: model?.isFinished) { _, isFinished in
+            guard isFinished == true else { return }
+            // Been through it: Today's card goes, and the next practice starts over.
+            tried = ""
+            starterDone = StarterRow.adding(.practice, to: starterDone)
+        }
+    }
+
+    /// Without a program the next thing to do is get one.
+    private func finished(_ model: GuideModel) -> some View {
+        let plates = model.pages.filter(model.tried.contains).map(\.plate)
+        return Group {
+            if ProgramBook(context: context).activeProgram() == nil {
+                PracticeDone(
+                    "That’s the basics", detail: "Next, get a program with your own lifts and weights.",
+                    plates: plates, planned: model.pages.count
+                ) {
+                    PrimaryButton("Find my program", systemImage: "wand.and.stars") { onLeave(true) }
+                    SecondaryButton("Done") { onLeave(false) }
+                }
+            } else {
+                PracticeDone(
+                    "That’s the basics", detail: "Your next workout works the same way.", plates: plates,
+                    planned: model.pages.count
+                ) {
+                    PrimaryButton("Done") { onLeave(false) }
+                }
+            }
         }
     }
 
@@ -35,9 +77,11 @@ struct GuideFlow: View {
         guard model == nil else { return }
         let lifter = GuideModel.Lifter(
             athlete: athlete, ai: GuideModel.connectedAI(in: context) ?? ScreenTour.guideAI, hasRace: start.hasRace)
-        guard let made = await GuideModel.make(lifter, startingOn: start.page, onLeave: onLeave) else {
-            return onLeave()
-        }
+        let before = Set(PracticeProgress.names(tried).compactMap(GuidePage.init(rawValue:)))
+        guard
+            let made = await GuideModel.make(
+                lifter, startingOn: start.page, tried: before, onLeave: { onLeave(false) })
+        else { return onLeave(false) }
         model = made
         Diagnostics.note("guide opened", area: "guide", ["page": .name(made.page.rawValue)])
     }
@@ -61,7 +105,10 @@ private struct GuideStageView: View {
         .modelContainer(model.stage.container)
         .defaultAppStorage(Self.defaults)
         .environment(\.practice, model.practice)
-        .onChange(of: model.card, initial: true) { _, card in model.practice.card = card }
+        .onChange(of: model.card, initial: true) { _, card in
+            model.practice.card = card
+            model.keepTried()
+        }
         .onChange(of: model.target, initial: true) { _, target in model.practice.target = target }
         .task(id: model.isReady ? model.page : nil) {
             // A look at the page first, then its sheet.

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The guide's floating card: which page this is, a title, two short
-/// sentences, and Back and Next. It wears the night sky in light and dark
+/// The guide's floating card: a sleeve with a plate for each page done, a
+/// title, two short sentences, and Back and Next. It wears the night sky in light and dark
 /// mode, so it never reads as part of the screen it talks about. Next is grey until the
 /// page's thing was tried, then blue, and works either way. Over the keypad
 /// it keeps its words and Close, with no Back or Next.
@@ -11,15 +11,17 @@ struct GuideCard: View {
     /// The keypad is up: the words alone, at the top of the screen.
     var isCompact = false
 
-    /// The page's number and the way out, softer than the words.
+    /// The way out, softer than the words.
     private static let quiet = TrailLight.night.ink.opacity(0.8)
+    /// Back, and Next before the page was tried: solid, so the hills don't show through the words.
+    private static let waiting = TrailLight.night.far.shade
 
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s1) {
             HStack {
-                Text(verbatim: card.step).font(.topsetFootnote).monospacedDigit().foregroundStyle(Self.quiet)
+                PracticePlates(done: card.done, current: card.page)
                 Spacer(minLength: Space.s2)
                 Button(action: practice.onLeave) {
                     Text(verbatim: card.leave).font(.topsetCallout).foregroundStyle(Self.quiet)
@@ -36,6 +38,7 @@ struct GuideCard: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityFocused($titleFocused)
+                .accessibilityValue(Text(verbatim: card.step))
             Text(verbatim: card.text)
                 .font(.topsetBody)
                 .foregroundStyle(Palette.ink)
@@ -62,7 +65,7 @@ struct GuideCard: View {
                         .font(.topsetHeadline)
                         .foregroundStyle(Palette.ink)
                         .frame(width: HitTarget.button, height: HitTarget.button)
-                        .background(Palette.fillControl, in: .circle)
+                        .background(Self.waiting, in: .circle)
                         .contentShape(.circle)
                 }
                 .buttonStyle(.plain)
@@ -73,7 +76,7 @@ struct GuideCard: View {
                     .font(.topsetHeadline)
                     .foregroundStyle(card.isTried ? Palette.onAccent : Palette.ink)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.button)
-                    .background(card.isTried ? Palette.accent : Palette.fillControlStrong, in: .capsule)
+                    .background(card.isTried ? Palette.accent : Self.waiting, in: .capsule)
                     .contentShape(.capsule)
             }
             .buttonStyle(.plain)
@@ -81,4 +84,24 @@ struct GuideCard: View {
             .accessibilityIdentifier("guide-next")
         }
     }
+}
+
+#Preview {
+    VStack(spacing: Space.s4) {
+        ForEach([false, true], id: \.self) { isTried in
+            GuideCard(
+                practice: Practice(),
+                card: Practice.Card(
+                    step: "3 of 5", done: [true, true, isTried, false, false], page: 2,
+                    words: isTried
+                        ? ("Too light, so it went up", "You had 4 or more left, so your next sets go up.")
+                        : ("Say how hard it was", "Tap Add reps left. It sets whether your next sets go up or down."),
+                    isTried: isTried, hasBack: true, buttons: .init(next: "Next", leave: "Close"))
+            )
+            .background { GuideCardSky(hills: 70).clipShape(.rect(cornerRadius: Radius.dock)) }
+            .environment(\.colorScheme, .dark)
+        }
+    }
+    .padding()
+    .background(Palette.bg)
 }

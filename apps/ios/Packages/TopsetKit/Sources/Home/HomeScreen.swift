@@ -122,6 +122,8 @@ public struct HomeScreen: View {
     @AppStorage(SoreLift.changedAtKey) var soreChangedAt = 0.0
     /// Which of Get set up's cards a new lifter has done or hidden.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
+    /// What was tried in a practice closed half way.
+    @AppStorage(PracticeProgress.key) var practiceTried = ""
     /// The recaps opened so far, whose cards have left Your progress.
     @AppStorage(RecapOffer.openedKey) var recapsOpened = ""
     /// A finding the lifter just cleared, off Home until its Undo goes.

@@ -73,6 +73,16 @@ extension GuideTopic {
                         detail: "Same muscles", trail: .check),
                 ])),
             GuideTopic(
+                id: "hurts", symbol: "bandage", lift: "overhead-press", title: "When a lift hurts",
+                text:
+                    "Say where it hurts to get a lift that spares it today. Next time yours starts lighter and builds back up.",
+                place: "⋯ › This hurts",
+                picture: .rows([
+                    GuideRow(lead: .symbol("bandage"), title: "Shoulder", trail: .check),
+                    GuideRow(title: "Elbow"),
+                    GuideRow(title: "Wrist"),
+                ])),
+            GuideTopic(
                 id: "supersets", symbol: "link", lift: "lat-pulldown", title: "Supersets and drop sets",
                 text:
                     "Pair two lifts to go back and forth between them, or pick drop sets, rest-pause or myo-reps for one lift.",
@@ -97,7 +107,7 @@ extension GuideTopic {
                 picture: .spoken(["Log my set in Topset", "Start my rest in Topset"])),
             GuideTopic(
                 id: "how-to", symbol: "book", lift: "barbell-bench-press", title: "Learn how to do a lift",
-                text: "Short cues for setup and form, to read before your first set.",
+                text: "Watch the lift, then read short cues in the order of the rep, before your first set.",
                 place: "⋯ › How to do it", picture: .rows(cues)),
         ]
     }
