@@ -25,6 +25,7 @@ struct GymScreen: View {
                         MuscleFilter.all.liftID, title: Text("^[\(lifts.list().count) exercise](inflect: true)"),
                         detail: Text("Search, swaps and new programs use these.")))
                 exercisesSection(lifts)
+                equipmentSection
                 weightsSection
                 nameSection
             } else {
@@ -57,6 +58,11 @@ struct GymScreen: View {
                     }
                 }
             }
+        }
+    }
+
+    private var equipmentSection: some View {
+        Section {
             NavigationLink {
                 GymEquipmentScreen(gym: gym)
             } label: {

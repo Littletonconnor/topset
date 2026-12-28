@@ -70,7 +70,7 @@ struct SwapSheet: View {
                     ForEach(results.lifts) { row($0) }
                 }
                 if !results.removed.isEmpty {
-                    Section(label: "Removed from your gym") {
+                    Section(label: "Removed from My gym") {
                         ForEach(results.removed) { lift in
                             RemovedLiftRow(lift.id, name: lift.name, detail: lift.detail) { addBack(lift) }
                         }
