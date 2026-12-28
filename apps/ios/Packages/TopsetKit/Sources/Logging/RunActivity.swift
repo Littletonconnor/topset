@@ -3,17 +3,13 @@ import ActivityKit
 import Foundation
 import Store
 import Training
-import UIKit
-import os
 
 /// The run, class or other cardio being tracked, on the Lock Screen and in the Dynamic
 /// Island. Started with the run, brought up to date as readings arrive, ended
 /// when the run is saved or discarded.
 public enum RunActivity {
-    private static let log = Logger(subsystem: "app.topset.Topset", category: "live-activity")
+    private static let shown = LiveActivityLine<RunActivityAttributes>(area: "live-activity.start-run")
     private static var gate = RunActivityGate()
-    /// The run one was already started for: a lifter who swiped it away doesn't get it back.
-    private static var startedFor: Date?
 
     /// What it shows at `now`: the live screen's own figures.
     static func state(
@@ -41,50 +37,20 @@ public enum RunActivity {
         guard gate.lets(current, at: now) else { return }
         let content = ActivityContent(state: current, staleDate: current.staleDate(at: now))
         let startedAt = track.startedAt
-        if Activity<RunActivityAttributes>.activities.contains(where: { follows($0.attributes, startedAt) }) {
-            Task { await update(startedAt: startedAt, to: content) }
-            return
-        }
-        guard startedFor != startedAt, ActivityAuthorizationInfo().areActivitiesEnabled,
-            UIApplication.shared.applicationState != .background
-        else { return }
-        do {
-            let attributes = RunActivityAttributes(
-                startedAt: startedAt, walking: activity.isWalk, treadmill: activity.isTreadmill,
-                exerciseID: activity.exerciseID, name: activity.title)
-            _ = try Activity.request(attributes: attributes, content: content)
-            startedFor = startedAt
-        } catch {
-            Self.log.error("Could not start the run's Live Activity: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "live-activity.start-run")
-        }
+        let attributes = RunActivityAttributes(
+            startedAt: startedAt, walking: activity.isWalk, treadmill: activity.isTreadmill,
+            exerciseID: activity.exerciseID, name: activity.title)
+        shown.show(attributes, content) { follows($0, startedAt) }
     }
 
     /// Takes it down: the run ended, or none is running.
     public static func end() {
         gate = RunActivityGate()
-        Task { await endAll() }
+        shown.end { _ in true }
     }
 
     /// The same run, also when it was read back after a relaunch.
     nonisolated private static func follows(_ run: RunActivityAttributes, _ startedAt: Date) -> Bool {
         abs(run.startedAt.timeIntervalSince(startedAt)) < 1
-    }
-
-    // ActivityKit's activities are not Sendable, so they are looked up and
-    // ended or updated in one place off the main actor, never handed across.
-
-    @concurrent nonisolated private static func endAll() async {
-        for activity in Activity<RunActivityAttributes>.activities {
-            await activity.end(nil, dismissalPolicy: .immediate)
-        }
-    }
-
-    @concurrent nonisolated private static func update(
-        startedAt: Date, to content: ActivityContent<RunActivityAttributes.ContentState>
-    ) async {
-        for activity in Activity<RunActivityAttributes>.activities where follows(activity.attributes, startedAt) {
-            await activity.update(content)
-        }
     }
 }

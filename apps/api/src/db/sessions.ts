@@ -1,6 +1,13 @@
 // The log: workouts, the exercises in them, and their sets. Children carry the
 // owner in their key and point at their parent through it, so a set can never
 // hang under another athlete's session.
+//
+// Each table has one more index than Drizzle can write down, because Drizzle has
+// no INCLUDE: sessions_history, session_exercises_history and sets_history, from
+// the migration "history_indexes". They hold every column a lifter's training
+// history is read from (services/historyQuery.ts), so it comes from a few pages in a
+// row and not from a page of the table for each workout. A new column there goes
+// in its index too, in a new migration; test/historyIndexes.test.ts fails until it does.
 import {
   doublePrecision,
   foreignKey,
@@ -60,7 +67,6 @@ export const sessions = topset
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),
       foreignKey({ columns: [table.athleteId], foreignColumns: [athletes.id] }),
-      index().on(table.athleteId, table.localDate),
       // What changed since a phone last asked (services/sessionChanges.ts).
       index().on(table.athleteId, table.updatedAt, table.id),
     ],
@@ -86,8 +92,6 @@ export const sessionExercises = topset
       primaryKey({ columns: [table.athleteId, table.id] }),
       foreignKey({ columns: [table.athleteId, table.sessionId], foreignColumns: [sessions.athleteId, sessions.id] }),
       index().on(table.athleteId, table.exerciseId),
-      // Children are loaded by parent: a session's exercises, an exercise's sets.
-      index().on(table.athleteId, table.sessionId),
     ],
   )
   .enableRLS();
@@ -120,7 +124,6 @@ export const sets = topset
         columns: [table.athleteId, table.sessionExerciseId],
         foreignColumns: [sessionExercises.athleteId, sessionExercises.id],
       }),
-      index().on(table.athleteId, table.sessionExerciseId),
     ],
   )
   .enableRLS();

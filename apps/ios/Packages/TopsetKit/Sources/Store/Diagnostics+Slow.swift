@@ -9,13 +9,10 @@ extension Diagnostics {
         /// A name from the code, such as a tab's; never what is on the screen.
         let screen: String
         let ms: Double
-        /// True when the SDK already reports this one, with the code that was running.
-        let hasOwnReport: Bool
 
-        public init(on screen: String, ms: Double, hasOwnReport: Bool = false) {
+        public init(on screen: String, ms: Double) {
             self.screen = screen
             self.ms = ms
-            self.hasOwnReport = hasOwnReport
         }
     }
 
@@ -39,11 +36,11 @@ extension Diagnostics {
     }
 
     /// Notes that `screen` stood still, and raises it once per launch for each
-    /// screen unless something else already reported the same moment: the SDK,
-    /// or a timed wait that was being drawn.
-    /// - Parameter settle: how long a timed wait has to say it was the cause.
+    /// screen unless something else already reported the same moment: the SDK, with
+    /// the code that was running (`toldBySDK`), or a timed wait that was being drawn.
+    /// - Parameter settle: how long either has to say so.
     public static func froze(
-        _ freeze: Freeze, settle: Duration = .seconds(1), _ attributes: [String: Value] = [:]
+        _ freeze: Freeze, settle: Duration = .seconds(2), _ attributes: [String: Value] = [:]
     ) async {
         let began = ContinuousClock.now - .milliseconds(freeze.ms)
         var measured = attributes
@@ -51,10 +48,12 @@ extension Diagnostics {
         measured["ms"] = .double(freeze.ms)
         measured["slow"] = true
         note("screen froze", area: "navigation", measured)
-        guard !freeze.hasOwnReport else { return }
         // Cut short, it still raises: a freeze told twice beats one never told.
         try? await Task.sleep(for: settle)
         guard !wasSlow(since: began) else { return }
         raise(Issue(area: freeze.screen, kind: "Slow: screen froze", code: nil, isWarning: true), ms: freeze.ms)
     }
+
+    /// The SDK just sent a freeze itself, so the same moment isn't raised a second time.
+    public static func toldBySDK() { markSlow() }
 }
