@@ -22,6 +22,7 @@ public final class Event: NSObject {
     public var extra: [String: Any]?
     public var exceptions: [Exception]?
     public var breadcrumbs: [Breadcrumb]?
+    public var user: User?
     public var timestamp: Date?
     public init(level: SentryLevel = .error) { self.level = level }
 }
@@ -33,7 +34,17 @@ public final class Breadcrumb: NSObject {
     public init(level: SentryLevel, category: String) { (self.level, self.category) = (level, category) }
     public func setData(value: Any?, key: String) { data = (data ?? [:]).merging([key: value as Any]) { $1 } }
 }
-public final class User: NSObject { public init(userId: String) {} }
+public final class Geo: NSObject {
+    public var city: String?
+    public var countryCode: String?
+    public var region: String?
+}
+public final class User: NSObject {
+    public var userId: String?
+    public var geo: Geo?
+    public override init() {}
+    public init(userId: String) { self.userId = userId }
+}
 public final class Scope: NSObject { public func setEnvironment(_ name: String?) {} }
 public struct SentryMetricKitOptions {
     public enum DiagnosticReport: Sendable { case cpuException, diskWriteException, appLaunch, hang, crash }

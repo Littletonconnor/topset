@@ -10,8 +10,8 @@ import Store
 /// shows up as it happens.
 ///
 /// Reports carry the stack, device model, iOS version and build, and nothing
-/// about the lifter but their account id, once they sign in: no name, email or
-/// IP address, no screenshots, no network requests and no training data.
+/// about the lifter but their account id, once they sign in: no name, email,
+/// IP address or place, no screenshots, no network requests and no training data.
 enum CrashReporting {
     /// The Sentry project's client key, shared with the widget extension.
     static let dsn = CrashReportingKey.dsn
@@ -64,7 +64,7 @@ enum CrashReporting {
         },
         account: { id in
             // Without an account the SDK goes back to the random number it made for this install.
-            queue.async { SentrySDK.setUser(id.map { User(userId: $0) }) }
+            queue.async { SentrySDK.setUser(id.map { withoutPlace(User(userId: $0)) }) }
         },
         crash: { SentrySDK.crash() }
     )
@@ -111,6 +111,15 @@ enum CrashReporting {
     /// second is already a bug worth a report; the SDK's default waits two.
     nonisolated static let hangSeconds: TimeInterval = 1
 
+    /// The user a report names, with its place taken. Sentry looks up the city of whoever sends a report from the
+    /// address it came from, even with addresses left out, unless the report already says where that is.
+    nonisolated static func withoutPlace(_ user: User) -> User {
+        let place = Geo()
+        place.region = "not kept"
+        user.geo = place
+        return user
+    }
+
     /// The settings reporting starts with, or nil when there is no key.
     static func options(dsn: String, environment: String = environment) -> Options? {
         guard !dsn.isEmpty else { return nil }
@@ -142,7 +151,11 @@ enum CrashReporting {
         options.appHangTimeoutInterval = hangSeconds
         options.enableWatchdogTerminationTracking = true
         // The SDK calls this off the main thread.
-        options.beforeSend = { @Sendable event in CrashReporting.isSent(event) ? event : nil }
+        options.beforeSend = { @Sendable event in
+            // Before the lifter signs in, the SDK has put only its random number for this install here.
+            event.user = CrashReporting.withoutPlace(event.user ?? User())
+            return CrashReporting.isSent(event) ? event : nil
+        }
         addSystemReports(to: options)
         return options
     }

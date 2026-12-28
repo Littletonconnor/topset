@@ -6,6 +6,7 @@ import lintConfig from "../oxlint.config.ts";
 import { checkAgents } from "./src/agents.ts";
 import { checkChangedWords } from "./src/changedWords.ts";
 import { commandChecker } from "./src/commands.ts";
+import { SAME_FILE, checkComponentPictures, parseSame } from "./src/componentPictures.ts";
 import { checkDeployWatch } from "./src/deployWatch.ts";
 import { MAC_ONLY_TESTS, checkMacOnlyTests, parseMacOnlyTests } from "./src/linuxKit.ts";
 import { checkDisableComments } from "./src/disableComments.ts";
@@ -149,6 +150,10 @@ process.exitCode = report("check:repo", [
   ...checkStoredCodables(swiftSources),
   ...checkMacOnlyTests(parseMacOnlyTests(repo.read(MAC_ONLY_TESTS)), repo.files, repo.read),
   ...checkChangedWords(repo.files, repo.read, wordChange),
+  ...checkComponentPictures(swiftSources, repo.read, {
+    ...wordChange,
+    same: parseSame(repo.exists(SAME_FILE) ? repo.read(SAME_FILE) : "{}"),
+  }),
   ...checkDeployWatch(repo.files, repo.read),
   ...checkBudgetTests(budgets, repo.files, repo.read),
   ...checkFieldBudgets(budgets, repo.read(FIELD_BUDGETS_FILE)),

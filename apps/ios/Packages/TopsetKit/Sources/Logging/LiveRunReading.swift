@@ -21,8 +21,9 @@ struct LiveRunReading {
     /// The latest heart rate from the last ten minutes, and its age in seconds.
     let heart: (bpm: Int, age: Double)?
     let zone: Int?
-    /// Steps the phone counted since the start.
-    let steps: Int
+    /// Steps the phone counted since the start. Nil once the treadmill's speed is set: a phone put down feels none,
+    /// so the count would stand still.
+    let steps: Int?
 
     init(track: RunTrack, at date: Date, unit: RunUnit, zones: HeartZones) {
         seconds = track.seconds(at: date)
@@ -40,7 +41,7 @@ struct LiveRunReading {
         avgSpeed = track.settling(at: date) ? nil : speed
         heart = track.isPaused ? nil : track.latestBpm(at: date)
         zone = heart.flatMap { $0.age <= 15 ? zones.zone(of: Double($0.bpm)) : nil }
-        steps = track.steps
+        steps = track.beltSpeed == nil ? track.steps : nil
     }
 
     /// Seconds between changes of mile time and speed: often enough to follow

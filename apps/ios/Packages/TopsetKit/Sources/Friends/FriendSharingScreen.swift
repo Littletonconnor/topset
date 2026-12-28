@@ -28,13 +28,17 @@ struct FriendSharingScreen: View {
             }
             Section {
                 photoToggle
-                toggle("Days trained", detail: "Each workout’s name and day, for the last 3 months", \.days)
+                toggle(
+                    "Days trained",
+                    detail:
+                        "Each workout’s name and day, and how far and how long your cardio went, for the last 3 months",
+                    \.days)
                 toggle(
                     "Strength", detail: "The lifts in each workout, the weight and reps of every set, and your level",
                     \.strength)
             } footer: {
                 Text(
-                    "The same for every friend. Your body weight, age and notes are never shared, and no AI ever reads your friends’ training."
+                    "The same for every friend. Your body weight, age, heart rate, routes and notes are never shared, and no AI ever reads your friends’ training."
                 )
             }
         }

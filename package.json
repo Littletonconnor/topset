@@ -8,6 +8,7 @@
     "check": "node scripts/check.ts",
     "check:repo": "node scripts/checkRepo.ts",
     "check:agents": "node scripts/checkAgents.ts",
+    "pictures:same": "node scripts/picturesSame.ts",
     "check:tests": "node scripts/checkTests.ts",
     "test": "turbo run test",
     "gen": "turbo run gen",

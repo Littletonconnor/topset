@@ -10,7 +10,8 @@ import StoreKit
 /// Only crashes are reported. The extension has no `Diagnostics` (it never
 /// opens the database), its timeline runs are too short to trace, and Sentry
 /// advises against hang tracking in widgets and Live Activities, which it
-/// would report falsely. Reports carry nothing about the lifter, as in the app.
+/// would report falsely. Reports carry nothing about the lifter, as in the app,
+/// not even the city Sentry would look up from the address they come from.
 public nonisolated enum WidgetCrashReporting {
     /// Starts reporting, once per extension process. Release builds only, as
     /// in the app.
@@ -36,6 +37,14 @@ public nonisolated enum WidgetCrashReporting {
         options.sendDefaultPii = false
         options.attachScreenshot = false
         options.attachViewHierarchy = false
+        options.beforeSend = { @Sendable event in
+            let user = event.user ?? User()
+            let place = Geo()
+            place.region = "not kept"
+            user.geo = place
+            event.user = user
+            return event
+        }
         options.enableNetworkBreadcrumbs = false
         options.enableCaptureFailedRequests = false
         options.enableNetworkTracking = false

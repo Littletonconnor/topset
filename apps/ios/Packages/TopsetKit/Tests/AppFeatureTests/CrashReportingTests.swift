@@ -41,6 +41,17 @@ struct CrashReportingTests {
         #expect(!options.enableNetworkTracking)
     }
 
+    @Test("a report says its place is not kept, so Sentry never looks one up, signed in or not")
+    func noPlace() throws {
+        let send = try #require(CrashReporting.options(dsn: dsn)?.beforeSend)
+        #expect(send(Event(level: .error))?.user?.geo?.region == "not kept")
+        let signedIn = Event(level: .error)
+        signedIn.user = User(userId: "ath_1")
+        let sent = try #require(send(signedIn)?.user)
+        #expect(sent.userId == "ath_1" && sent.geo?.region == "not kept" && sent.geo?.city == nil)
+        #expect(CrashReporting.withoutPlace(User(userId: "ath_1")).geo?.region == "not kept")
+    }
+
     @Test("taps are traced, screens and files are not, and a one-second hang is reported")
     func runtime() throws {
         let options = try #require(CrashReporting.options(dsn: dsn))

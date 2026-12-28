@@ -9,7 +9,7 @@ nonisolated struct CardioHeadline: Hashable, Sendable {
     let unit: String
     /// "This week", or the day of the last one when the span has none.
     let name: String
-    /// "148 last week"; nil without any before.
+    /// "148 by Thursday last week", as much of it as this one has had; nil without any by then.
     let before: String?
 
     /// Minutes read well up to here, then hours.
@@ -34,11 +34,19 @@ nonisolated struct CardioHeadline: Hashable, Sendable {
             buckets.span == .all
             ? String(localized: "Since \(oldest.startedAt.formatted(.dateTime.month(.abbreviated).year()))")
             : buckets.span.name
-        let old = buckets.before.map { days in
+        let old = buckets.beforeSoFar.map { days in
             runs.filter { days.contains($0.localDate) }.map(measure.amount).reduce(0, +)
         }
         // In the big number's own unit, so the two compare at a glance.
-        before = old.flatMap { $0 > 0 ? buckets.span.before(Self.figure($0, measure, inHours: inHours).number) : nil }
+        before = old.flatMap {
+            $0 > 0 ? Self.beforeText(Self.figure($0, measure, inHours: inHours).number, in: buckets, now: now) : nil
+        }
+    }
+
+    /// A week says how much of the last one it is set against, until its Sunday, when that is all of it.
+    private static func beforeText(_ amount: String, in buckets: CardioBuckets, now: Date) -> String {
+        guard buckets.span == .week, buckets.beforeSoFar != buckets.before else { return buckets.span.before(amount) }
+        return String(localized: "\(amount) by \(now.formatted(.dateTime.weekday(.wide))) last week")
     }
 
     private static func figure(

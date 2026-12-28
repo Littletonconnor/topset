@@ -16,10 +16,13 @@ public enum Budget {
 public struct Wait: Sendable {
     public let ms: Double
     public let budget: Double
+    /// What the time went into, in milliseconds, by a name from the code.
+    public let steps: KeyValuePairs<StaticString, Double>
 
-    public init(ms: Double, budget: Double) {
+    public init(ms: Double, budget: Double, steps: KeyValuePairs<StaticString, Double> = [:]) {
         self.ms = ms
         self.budget = budget
+        self.steps = steps
     }
 
     public init(_ duration: Duration, budget: Double) {
@@ -53,7 +56,9 @@ public struct Stopwatch: Sendable {
     }
 
     /// The time since the start, against `budget` milliseconds.
-    public func wait(budget: Double) -> Wait { Wait(ms: total, budget: budget) }
+    public func wait(budget: Double, steps: KeyValuePairs<StaticString, Double> = [:]) -> Wait {
+        Wait(ms: total, budget: budget, steps: steps)
+    }
 
     static func milliseconds(_ duration: Duration) -> Double {
         let (seconds, attoseconds) = duration.components

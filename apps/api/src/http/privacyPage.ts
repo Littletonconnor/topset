@@ -19,15 +19,15 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 
 <h2>What Topset keeps</h2>
 <ul>
-<li><b>Your account:</b> the email address you sign in with, or the private relay address Sign in with Apple gives Topset, and an account number Topset makes for you.</li>
-<li><b>Your training:</b> workouts, sets, programs, notes, goals, limits and injuries you enter, settings, gyms and the exercises you add.</li>
+<li><b>Your account:</b> the email address you sign in with, or the private relay address Sign in with Apple gives Topset, your name if you give one, and an account number Topset makes for you.</li>
+<li><b>Your training:</b> workouts, sets, cardio with its distance, time and heart rate, programs, notes, goals, limits and injuries you enter, settings, gyms and the exercises you add.</li>
 <li><b>Your body:</b> body weight and measurements you log.</li>
-<li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability and body weight. Topset also saves your finished workouts, body weight and measurements to Health.</li>
+<li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability, body weight, waist, body fat, and the cardio other apps and your watch recorded, with its distance, time and heart rate. Topset also saves your finished workouts, body weight and measurements to Health.</li>
 <li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and recaps they send to Topset.</li>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
 <li><b>Crash, error and usage reports:</b> what went wrong in the app or on the server, how long things took, which screens and features were used, the app version and iPhone model. Once you sign in they carry the account number Topset made for you, so we can find what went wrong when you write to us. They never include your email, your name, your training or your Health readings.</li>
 </ul>
-<p>Friends you add see your workouts, with the weight and reps of your sets. The weights always come with the lifts. In What friends see you can turn off your lifts, the days you trained and your photo, and you can remove a friend at any time.</p>
+<p>Friends you add see your workouts, with the weight and reps of your sets. The weights always come with the lifts. They also see how far and how long your cardio went, and your fastest mile and longest walk or run, cardio from Apple Health included. They never see your heart rate, sleep, body weight or measurements. In What friends see you can turn off your lifts, the days you trained with the cardio in them, and your photo, and you can remove a friend at any time.</p>
 <p>A program you send to a friend opens for anyone who has its link. It shows the program and your first name, never your weights, notes or workouts. Stop training it together and the link stops working.</p>
 <p>Your profile photo is optional. While Profile photo is on in What friends see, Topset keeps a small copy on its server and shows it only to friends you added. Turn that off, or remove the photo, and the copy is deleted.</p>
 <p>Progress photos stay on your iPhone and never sync. Neither kind of photo goes in an export, and no AI can see them.</p>
@@ -44,7 +44,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <p>Nothing else. Topset has no advertising, no tracking across other apps or websites, and no data brokers.</p>
 
 <h2>Apple Health</h2>
-<p>Health readings are used only to show your recovery and training in Topset and, if you allow it, to share with an AI you connect. They are never used for advertising or marketing, never sold, never stored in iCloud by Topset, and never shared with anyone else. You can stop sharing any time in the Health app or in iPhone Settings.</p>
+<p>Health readings are used only to show your recovery and training in Topset and, if you allow it, to share with an AI you connect. The one other place they go: friends you add see the distance and time of cardio from Apple Health, unless you turn off Days trained in What friends see. They are never used for advertising or marketing, never sold and never stored in iCloud by Topset. You can stop sharing any time in the Health app or in iPhone Settings.</p>
 
 <h2>Where it lives</h2>
 <p>Everything you log is saved on your iPhone first, so the app works offline. Once you sign in, it syncs to Topset's server, hosted by Railway, and its database, hosted by Supabase, both in the United States. If you live elsewhere, your data is transferred to the United States to provide the service. It's encrypted in transit, and the database is encrypted at rest. Your sign-in stays in your iPhone's Keychain.</p>

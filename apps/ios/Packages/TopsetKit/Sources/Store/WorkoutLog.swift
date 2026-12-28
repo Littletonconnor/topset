@@ -111,7 +111,7 @@ public struct WorkoutLog {
     /// Logs a set as shown, starts the rest timer, and saves, in one step.
     /// This is the path the 50 ms budget covers (RFC 0008, part 5).
     public func log(_ set: WorkoutSet, via: WorkoutSet.Via, restSeconds: Int, at date: Date = .now) {
-        let watch = Stopwatch()
+        var watch = Stopwatch()
         guard !set.isLogged, let workout = set.exercise?.workout else { return }
         set.completedAt = date
         set.via = via
@@ -121,11 +121,21 @@ public struct WorkoutLog {
             workout.restTotalSeconds = restSeconds
         }
         commit(workout, at: date)
+        let writeMs = watch.lap()
         followStillRunning(workout, from: date)
-        // Inside `asOne`, the time covers the loads moved by the set too.
-        afterSaving {
+        let reminderMs = watch.lap()
+        // Inside `asOne`, the time covers the sets to come moved by this one, and the one save. On its own, the
+        // write above holds the save.
+        afterSaving { [gathering] in
+            let restMs = watch.lap()
+            let saveMs = gathering?.saveMs ?? 0
             Diagnostics.timing(
-                "set logged", area: "workout", watch.wait(budget: Budget.logSet),
+                "set logged", area: "workout",
+                watch.wait(
+                    budget: Budget.logSet,
+                    steps: [
+                        "write": writeMs, "reminder": reminderMs, "next_sets": max(0, restMs - saveMs), "save": saveMs,
+                    ]),
                 ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
         }
     }
@@ -205,35 +215,6 @@ extension WorkoutLog {
                 WorkoutSet(position: position, row: Prefill.nextRow(after: rows, reps: exercise.repRange)),
                 into: exercise)
         }
-    }
-
-    /// Deletes a set, and returns what Undo needs to put it back.
-    @discardableResult
-    public func delete(_ set: WorkoutSet) -> DeletedSet? {
-        guard let workout = set.exercise?.workout else { return nil }
-        let deleted = DeletedSet(set)
-        context.delete(set)
-        commit(workout)
-        return deleted
-    }
-
-    /// Puts a deleted set back where it was, with its numbers and check.
-    public func restore(_ deleted: DeletedSet) {
-        guard !deleted.exercise.isGone, let workout = deleted.exercise.workout,
-            !deleted.exercise.sets.contains(where: { $0.id == deleted.id })
-        else { return }
-        insertSet(deleted.remade(), into: deleted.exercise)
-        commit(workout)
-    }
-
-    /// Takes a lift out of the workout. A superset left with one lift is
-    /// no superset, so that lift goes back to being on its own.
-    public func remove(_ exercise: WorkoutExercise) {
-        guard let workout = exercise.workout else { return }
-        let order = workout.orderedExercises.filter { $0.id != exercise.id }
-        context.delete(exercise)
-        tidySupersets(order)
-        commit(workout)
     }
 
     public func saveNote(_ note: String, on workout: Workout) {

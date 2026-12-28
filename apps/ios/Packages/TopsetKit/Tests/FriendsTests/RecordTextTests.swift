@@ -31,7 +31,7 @@ struct RecordTextTests {
 
     @Test("a record only the lifter or only a friend has")
     func alone() throws {
-        #expect(RecordText.headline(try bench([("Sam", 274)]), unit: .pounds) == "It’s yours to keep")
+        #expect(RecordText.headline(try bench([("Sam", 274)]), unit: .pounds) == "No one else has one yet")
         #expect(RecordText.headline(try bench([("Jo", 274)]), unit: .pounds) == "Jo holds it")
     }
 

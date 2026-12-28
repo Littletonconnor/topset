@@ -35,6 +35,7 @@ On Linux, the Swift tools run in the Docker image for the version in [`.swift-ve
 - **No quiet exceptions:** no comments that disable a lint rule, and no growth in the number of lint overrides.
 - **Versions:** dependencies are pinned, and the Swift and Xcode versions match.
 - **Agreement:** the training fixtures run in both TypeScript and Swift, and each performance budget has a test.
+- **Component pictures:** a change to a design system file asks for new reviewed pictures of the components it draws, or for `pnpm pictures:same <file>` when they look the same. Only a Mac can compare the pictures, and a stale one fails main and holds back server releases.
 - **Product rules:** text a lifter reads follows the voice guide, and no code calls an AI model.
 - **Deployment:** the API redeploys when a folder it depends on changes.
 - **Instructions:** every `AGENTS.md` names real files and commands.

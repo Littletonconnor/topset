@@ -19,12 +19,18 @@ struct NightBarsTests {
         #expect(bars[0].minY > bars[1].minY && bars[1].minY > bars[2].minY)
     }
 
-    @Test("only a night short of the usual has a dashed top, and one not recorded has nothing")
-    func missing() throws {
-        let shape = shape([350, 410, nil, 430], usual: 420)
-        #expect(try #require(shape.missing(0)).minY < #require(shape.bar(0)).minY)
-        #expect(shape.missing(1) == nil && shape.missing(2) == nil && shape.missing(3) == nil)
+    @Test("one line stands at the usual, over a short night's bar and under a long one's top")
+    func usual() throws {
+        let shape = shape([350, 420, nil, 480], usual: 420)
+        let line = try #require(shape.usualLine)
+        #expect(try line < #require(shape.bar(0)).minY && line > #require(shape.bar(3)).minY)
+        #expect(try abs(line - #require(shape.bar(1)).minY) < 0.01)
         #expect(shape.bar(2) == nil)
-        #expect(self.shape([350], usual: nil).missing(0) == nil)
+    }
+
+    @Test("no line without a usual, or before the first night")
+    func noLine() {
+        #expect(shape([350], usual: nil).usualLine == nil)
+        #expect(shape([nil, nil], usual: 420).usualLine == nil)
     }
 }
