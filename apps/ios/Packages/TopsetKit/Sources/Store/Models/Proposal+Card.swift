@@ -51,7 +51,14 @@ extension Proposal {
     static func facts(title: String, payload: ProposalRecord.Payload?) -> CardFacts {
         guard case .newProgram(let spec)? = payload else { return CardFacts(title: title, meta: nil) }
         let name = title == "\(spec.name), \(spec.weeks) weeks" ? spec.name : title
-        return CardFacts(title: name, meta: meta(weeks: spec.weeks, days: spec.days.count), lift: spec.leadLift)
+        let line = spec.phases.isEmpty ? meta(weeks: spec.weeks, days: spec.days.count) : meta(phases: spec.phases)
+        return CardFacts(title: name, meta: line, lift: spec.leadLift)
+    }
+
+    /// "11 weeks · 3 phases": a program of several says how long all of them take.
+    private static func meta(phases: [PlanPhase]) -> String {
+        let weeks = phases.reduce(0) { $0 + $1.weeks }
+        return String(localized: "\(weeks) weeks · \(phases.count) phases")
     }
 
     static func meta(weeks: Int, days: Int) -> String {
