@@ -104,6 +104,30 @@ extension ProgramBookTests {
         #expect(phases[1].startedOn > LocalDate.string(for: Self.day(0)))
     }
 
+    @Test("a missed week holds phase two until the lifter answers: picking up moves it, going on starts it")
+    func missedWeekHoldsPhase() throws {
+        let defaults = try #require(UserDefaults(suiteName: "phases-\(UUID().uuidString)"))
+        let book = ProgramBook(context: container.mainContext, defaults: defaults)
+        // The last thing they did was no day of the program, so all of week 1 is still to do.
+        let other = Workout(name: "Something else", startedAt: Self.day(-9))
+        other.status = .completed
+        container.mainContext.insert(other)
+        for picksUp in [true, false] {
+            let phases = try start(on: Self.day(-14))
+            let question = try #require(book.timeOff(of: phases[0], at: Self.day(0)))
+            #expect(!book.startWaiting(at: Self.day(0)))
+            if picksUp {
+                book.pickUp(phases[0], after: question, on: Self.day(0))
+                #expect(phases.map(\.status) == [.active, .waiting, .waiting])
+                #expect(phases[1].startedOn > LocalDate.string(for: Self.day(0)))
+            } else {
+                book.goOn(phases[0], at: Self.day(0))
+                #expect(phases.map(\.status) == [.inactive, .active, .waiting])
+            }
+            for phase in phases { container.mainContext.delete(phase) }
+        }
+    }
+
     @Test("stopping a phase stops the ones after it, and picking it up puts them back")
     func stopAndResumePhases() throws {
         let phases = try start(on: Self.day(-7))

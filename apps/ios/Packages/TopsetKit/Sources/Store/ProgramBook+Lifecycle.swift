@@ -145,7 +145,9 @@ extension ProgramBook {
             let isOver = running.calendar.map { $0.week(of: date) > $0.weeks } ?? true
             guard isOver || calendar.hasStarted(now: date) else { return false }
             let follows = next.phaseSeries != nil && next.phaseSeries == running.phaseSeries
-            guard !follows || layoff(of: running, at: date) == nil else { return false }
+            guard !follows || (layoff(of: running, at: date) == nil && timeOff(of: running, at: date) == nil) else {
+                return false
+            }
             markStopped(running, at: min(date, calendar.firstDay.addingTimeInterval(-1)))
             running.updatedAt = date
             if follows {

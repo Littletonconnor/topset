@@ -79,10 +79,12 @@ extension ProgramBook {
     }
 
     /// Leaves the missed week out. The program's dates stay, and this break is not asked about again.
-    public func goOn(_ program: Program) {
+    public func goOn(_ program: Program, at now: Date = .now) {
         guard let calendar = program.calendar, let last = lastTrained(in: calendar) else { return }
         defaults.set(Self.breakID(program, last: last), forKey: Self.wentOnKey)
         Diagnostics.note("program went on after a missed week", area: "programs")
+        // A phase whose day came while the question was open starts now.
+        startWaiting(at: now)
     }
 
     /// Undoes `goOn`: Today asks again.
@@ -95,6 +97,7 @@ extension ProgramBook {
     private func moved(_ program: Program, at day: Date) {
         program.updatedAt = day
         upload(program, at: day)
+        relinkPhases(after: program, at: day)
         save()
         refitMaxDay(at: day)
     }
