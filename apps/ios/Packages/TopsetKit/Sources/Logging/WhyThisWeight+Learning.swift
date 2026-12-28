@@ -38,6 +38,25 @@ extension WhyThisWeight {
         }
     }
 
+    /// "A first guess from your Back Squat", over the picture of it.
+    static func guessTitle(_ facts: Facts) -> String {
+        let sentence = guessSource(facts)
+        return sentence.hasSuffix(".") ? String(sentence.dropLast()) : sentence
+    }
+
+    /// What rating a set does to the next one, in the lifter's own scale.
+    static func rateEachSet(_ effort: EffortScale) -> String {
+        effort == .rpe
+            ? String(
+                localized:
+                    "Rate each set. One that's too easy makes the next heavier, and one that's too hard makes it lighter."
+            )
+            : String(
+                localized:
+                    "Say how many reps you had left on each set. Too many makes the next heavier, and too few makes it lighter."
+            )
+    }
+
     /// No load yet: the first working set is the lifter's pick, aimed at the
     /// top of the range with the planned reps left.
     static func firstPick(_ facts: Facts) -> String {

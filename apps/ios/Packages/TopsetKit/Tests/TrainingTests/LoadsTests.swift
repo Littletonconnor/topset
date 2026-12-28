@@ -64,4 +64,11 @@ struct LoadsTests {
         #expect(Loads.step(for: .time) == 0)
         #expect(Loads.step(for: .dumbbell, prescriptionStepLb: 2.5) == 2.5)
     }
+
+    @Test("the next load up is one the gym has, and there is none past the end of the rack")
+    func next() {
+        #expect(Loads.next(after: 190, step: 5, loadingType: .barbell, gym: .standard) == 195)
+        let heaviest = GymInput.standard.dumbbells.maxLb
+        #expect(Loads.next(after: heaviest, step: 5, loadingType: .dumbbell, gym: .standard) == nil)
+    }
 }

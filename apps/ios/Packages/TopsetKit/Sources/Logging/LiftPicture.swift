@@ -48,7 +48,7 @@ struct LiftPicture: View {
 /// The picture itself, from plain values, so the plates are worked out again
 /// only when the lift, its weight or its sets change, never on the screen's
 /// other redraws.
-private struct LoadedLift: View, Equatable {
+struct LoadedLift: View, Equatable {
     let exerciseID: String
     let loadLb: Double?
     let gym: GymInput

@@ -115,6 +115,16 @@ public enum Loads {
         return dropped < load && load - dropped <= limit ? dropped : nil
     }
 
+    /// The next load up this gym can load, or nil at the top of the rack.
+    public static func next(
+        after load: Double, step: Double, loadingType: LoadingType, gym: GymInput = WeightUnit.current.standardGym
+    ) -> Double? {
+        let target = load + step
+        var next = snap(target, loadingType: loadingType, gym: gym)
+        if next <= load { next = snap(target, loadingType: loadingType, gym: gym, mode: .up) }
+        return next > load ? next : nil
+    }
+
     /// "Next weight up": the prescription's own step, else the setting for the loading type.
     public static func step(
         for loadingType: LoadingType,

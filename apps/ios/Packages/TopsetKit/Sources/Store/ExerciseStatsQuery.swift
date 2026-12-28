@@ -48,6 +48,10 @@ public enum ExerciseStatsQuery {
         public var decision: NextTargetResult.Decision
         /// The lift's first sets go heavier than the rest.
         public var oneSetAtATime: Bool
+        /// Last time's working sets.
+        public var lastSets: [SetInput]
+        /// The load the lift's own history gives next.
+        public var nextLoadLb: Double?
     }
 
     /// Each exercise's last progression decision, in one fetch, read when a
@@ -61,7 +65,9 @@ public enum ExerciseStatsQuery {
                 let first = stat.nextClimb.firstSets != nil
                 return (
                     stat.exerciseID,
-                    Decided(because: stat.because, decision: stat.decision, oneSetAtATime: first)
+                    Decided(
+                        because: stat.because, decision: stat.decision, oneSetAtATime: first, lastSets: stat.lastSets,
+                        nextLoadLb: stat.nextLoadLb)
                 )
             },
             uniquingKeysWith: { first, _ in first })
