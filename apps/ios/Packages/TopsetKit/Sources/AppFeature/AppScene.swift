@@ -47,7 +47,7 @@ public struct AppScene: Scene {
         let syncMs = watch.lap()
         let health = HealthService(container: container)
         _health = State(initialValue: health)
-        // A run another app saves to Health arrives with Topset closed, and goes out to clubs at once.
+        // A run another app saves to Health arrives with Topset closed, and goes out to friends at once.
         health.watchRuns { await BackgroundSync.send(sync) }
         let healthMs = watch.lap()
         // The notification center holds its delegate weakly; this scene keeps it alive.

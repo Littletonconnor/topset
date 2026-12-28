@@ -100,24 +100,6 @@ enum Route: Sendable {
     case pauseChallenge(challengeId: String)
     /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
     case leaveChallenge(challengeId: String)
-    /// Club invites and the clubs the lifter is in, each with this month's goal and distance.
-    case getClubs
-    /// Makes a club and invites friends to it. Idempotent by id.
-    case makeClub(clubId: String)
-    /// Invites more of the lifter's own friends. Already invited or joined ones change nothing.
-    case inviteToClub(clubId: String)
-    /// Joins a club the lifter was invited to. Idempotent.
-    case joinClub(clubId: String)
-    /// Says no to a club invite, silently. Idempotent.
-    case declineClub(clubId: String)
-    /// Leaves a club; what the lifter ran this month still counts. The last member leaving ends the club. Idempotent.
-    case leaveClub(clubId: String)
-    /// Renames a club. Only its maker, or its earliest member once the maker left.
-    case renameClub(clubId: String)
-    /// Ends a club for everyone and removes its months. Only its maker, while a member.
-    case deleteClub(clubId: String)
-    /// Sets this month's goal. Only the club's maker, or its longest member once the maker left.
-    case setClubGoal(clubId: String)
     /// Ran with asks waiting on the lifter, and who they ran with on their own runs.
     case getRunsTogether
     /// Friends whose own run started within 30 minutes of this run, to list first.
@@ -160,6 +142,8 @@ enum Route: Sendable {
     case cheerWorkout(id: String, sessionId: String)
     /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     case uncheerWorkout(id: String, sessionId: String)
+    /// Retired: running clubs are gone. Answers an empty list, which older apps still read.
+    case getClubs
     /// Which friends show a photo, and each photo's version.
     case getFriendPhotos
     /// Shows the lifter's photo to their friends. Idempotent.
@@ -221,15 +205,6 @@ enum Route: Sendable {
         case .playChallenge: "POST"
         case .pauseChallenge: "POST"
         case .leaveChallenge: "POST"
-        case .getClubs: "GET"
-        case .makeClub: "PUT"
-        case .inviteToClub: "POST"
-        case .joinClub: "POST"
-        case .declineClub: "POST"
-        case .leaveClub: "POST"
-        case .renameClub: "PUT"
-        case .deleteClub: "DELETE"
-        case .setClubGoal: "PUT"
         case .getRunsTogether: "GET"
         case .getRunNearby: "GET"
         case .askRanWith: "PUT"
@@ -251,6 +226,7 @@ enum Route: Sendable {
         case .reportFriend: "PUT"
         case .cheerWorkout: "PUT"
         case .uncheerWorkout: "DELETE"
+        case .getClubs: "GET"
         case .getFriendPhotos: "GET"
         case .putPhoto: "PUT"
         case .deletePhoto: "DELETE"
@@ -310,15 +286,6 @@ enum Route: Sendable {
         case .playChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/play"
         case .pauseChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/pause"
         case .leaveChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/leave"
-        case .getClubs: "v1/friends/clubs"
-        case .makeClub(let clubId): "v1/friends/clubs/\(clubId)"
-        case .inviteToClub(let clubId): "v1/friends/clubs/\(clubId)/invite"
-        case .joinClub(let clubId): "v1/friends/clubs/\(clubId)/join"
-        case .declineClub(let clubId): "v1/friends/clubs/\(clubId)/decline"
-        case .leaveClub(let clubId): "v1/friends/clubs/\(clubId)/leave"
-        case .renameClub(let clubId): "v1/friends/clubs/\(clubId)/name"
-        case .deleteClub(let clubId): "v1/friends/clubs/\(clubId)"
-        case .setClubGoal(let clubId): "v1/friends/clubs/\(clubId)/goal"
         case .getRunsTogether: "v1/friends/runs"
         case .getRunNearby(let sessionId): "v1/friends/runs/\(sessionId)/nearby"
         case .askRanWith(let sessionId): "v1/friends/runs/\(sessionId)/with"
@@ -340,6 +307,7 @@ enum Route: Sendable {
         case .reportFriend(let id): "v1/friends/\(id)/report"
         case .cheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
         case .uncheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
+        case .getClubs: "v1/friends/clubs"
         case .getFriendPhotos: "v1/friends/photos"
         case .putPhoto: "v1/friends/photo"
         case .deletePhoto: "v1/friends/photo"
@@ -399,15 +367,6 @@ enum Route: Sendable {
         case .playChallenge: [200]
         case .pauseChallenge: [204]
         case .leaveChallenge: [204]
-        case .getClubs: [200]
-        case .makeClub: [200]
-        case .inviteToClub: [200]
-        case .joinClub: [200]
-        case .declineClub: [204]
-        case .leaveClub: [204]
-        case .renameClub: [200]
-        case .deleteClub: [204]
-        case .setClubGoal: [200]
         case .getRunsTogether: [200]
         case .getRunNearby: [200]
         case .askRanWith: [200]
@@ -429,6 +388,7 @@ enum Route: Sendable {
         case .reportFriend: [204]
         case .cheerWorkout: [204]
         case .uncheerWorkout: [204]
+        case .getClubs: [200]
         case .getFriendPhotos: [200]
         case .putPhoto: [204]
         case .deletePhoto: [204]

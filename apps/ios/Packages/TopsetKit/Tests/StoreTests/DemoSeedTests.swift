@@ -127,7 +127,6 @@ struct DemoSeedTests {
         #expect(state.challenges.running.count == 5)
         #expect(state.challenges.invites.count == 3)
         #expect(state.challenges.past.count == 3)
-        #expect(state.clubs.clubs.isEmpty)
         #expect(state.runsTogether.asks.count == 1)
         #expect(state.month?.people.count == 4)
         #expect(try context.fetch(FetchDescriptor<FriendPageState>()).first?.page != nil)

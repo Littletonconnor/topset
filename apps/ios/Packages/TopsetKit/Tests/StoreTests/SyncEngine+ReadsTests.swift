@@ -32,7 +32,6 @@ private final class FriendlyServer: HTTPTransport {
         "link": #"{"code":"abc","url":"https://mcp.gettopset.app/f/abc"}"#,
         "sharing": #"{"days":true,"workouts":true,"strength":true,"weights":false}"#,
         "challenges": #"{"invites":[],"running":[],"past":[],"trophies":[]}"#,
-        "clubs": #"{"clubs":[]}"#,
         "runs": #"{"asks":[],"links":[]}"#,
         "photos": #"{"mine":null,"friends":[{"athlete_id":"ath_alex","version":"0011223344556677"}]}"#,
         "photo": #"{"version":"0011223344556677","jpeg_base64":"/9j/"}"#,
@@ -105,7 +104,7 @@ struct SyncEngineReadsTests {
         #expect(server.reads(of: "friends") == 2)
         #expect(server.reads(of: "challenges") == 2)
         #expect(server.reads(of: "ath_alex") == 1)
-        #expect(server.reads(of: "clubs") == 1)
+        #expect(server.reads(of: "runs") == 1)
 
         _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(301))
         #expect(server.reads(of: "ath_alex") == 2)
@@ -120,7 +119,7 @@ struct SyncEngineReadsTests {
         #expect(first.hasFriends)
 
         _ = await engine.drain(using: api, athleteID: AthleteID(), now: now.addingTimeInterval(301))
-        #expect(server.reads(of: "clubs") == 2)
+        #expect(server.reads(of: "runs") == 2)
         let second = try friendsRow()
         #expect(second.version == first.version)
         #expect(second.updatedAt == first.updatedAt)

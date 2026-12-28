@@ -2,8 +2,10 @@
 // and each friend, through each friend's sharing switches, with three awards.
 // The reader's own month is built on the phone; this is the friends' part.
 import { z } from "zod";
-import { Month } from "./clubs.ts";
 import { AthleteID, CatalogExerciseID } from "./ids.ts";
+
+/** "2026-12". */
+export const Month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/u, "Expected a month such as 2026-12");
 
 /** Most of their plan done, most strength gained, most new bests. */
 export const MonthAwardKind = z.enum(["consistent", "strength", "bests"]);

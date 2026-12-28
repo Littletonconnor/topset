@@ -131,13 +131,6 @@ enum ChallengeRowText {
         return String(localized: "Joined")
     }
 
-    /// A running club's second line: "4 people · 38 mi this month".
-    static func group(_ club: ClubRecord) -> String {
-        let count = club.members.count { $0.state == .joined }
-        let distance = String(localized: "\(FriendsText.distance(club.metres)) this month")
-        return count < 2 ? distance : String(localized: "\(count) people · \(distance)")
-    }
-
     /// "December", from the month number in "2026-12-14": a lookup, no date parsing or formatting per row.
     private static func month(_ date: String) -> String {
         let parts = date.split(separator: "-")

@@ -19,4 +19,7 @@ export const FriendsTab = z.object({
   together: ProgramTogether.nullable().default(null),
 });
 
+/** GET /v1/friends/clubs: running clubs are gone, and an older app still reads its list, which stays empty. */
+export const RetiredClubs = z.object({ clubs: z.array(z.string()).max(0) });
+
 export type FriendsTab = z.infer<typeof FriendsTab>;

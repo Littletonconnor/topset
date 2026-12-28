@@ -25,8 +25,6 @@ public final class FriendsState {
     var challengesData: Data?
     /// Results the lifter has seen, by result id, so each shows once.
     var seenResultsData: Data?
-    /// `ClubsRecord` as JSON; nil before the first read.
-    var clubsData: Data?
     /// `RunsTogetherRecord` as JSON; nil before the first read.
     var runsData: Data?
     /// `FriendsMonthRecord` as JSON; nil before the first read, or without friends.
@@ -39,7 +37,7 @@ public final class FriendsState {
     private var photoChoiceRaw: String = "undecided"
     /// When the lifter was first told that friends will see their weights; nil before, and once friends do.
     var weightsToldAt: Date?
-    /// Goes up by one whenever the tab, the challenges or the monthly groups
+    /// Goes up by one whenever the tab, or the challenges
     /// are written, so a screen can keep what it worked out from them until then.
     public private(set) var version: Int = 0
 
@@ -112,20 +110,6 @@ public final class FriendsState {
         challengesData.flatMap { data in
             Diagnostics.attempt { try WireFormat.decoder().decode(ChallengesRecord.self, from: data) }
         } ?? .empty
-    }
-
-    public var clubs: ClubsRecord {
-        clubsData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(ClubsRecord.self, from: data) }
-        } ?? .empty
-    }
-
-    func apply(_ clubs: ClubsRecord) {
-        guard let latest = Diagnostics.attempt({ try WireFormat.encoder().encode(clubs) }), latest != clubsData else {
-            return
-        }
-        clubsData = latest
-        version &+= 1
     }
 
     /// Ran with asks waiting on the lifter, and who they ran with.

@@ -1,6 +1,6 @@
 // /v1/friends: the lifter's friend link, adding through someone
 // else's, the Friends tab, a friend's page, the sharing switches, and
-// remove, block and report, challenges and running clubs. Thin: parse, call a service. An AI's token is
+// remove, block and report, and challenges. Thin: parse, call a service. An AI's token is
 // refused on every route, and MCP has no friends tools.
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -27,7 +27,6 @@ import type { HttpEnv, HttpOptions } from "./context.ts";
 import { failureStatus } from "./failureStatus.ts";
 import { knownTrophies } from "./friendChallengeKinds.ts";
 import { challengeRoutes } from "./friendChallenges.ts";
-import { clubRoutes } from "./clubs.ts";
 import { friendPhotoRoutes } from "./friendPhotos.ts";
 import { friendLeaderboardRoutes } from "./friendLeaderboard.ts";
 import { friendLiftRoutes } from "./friendLifts.ts";
@@ -122,8 +121,12 @@ function friendRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     });
 }
 
-/** Cheers are gone. An app from before still sends them, so they answer as done and change nothing. */
-const retiredCheerRoutes = new Hono<HttpEnv>()
+/**
+ * Cheers and running clubs are gone. An app from before still sends a cheer and reads its clubs, so a
+ * cheer answers as done, and the clubs as none: a missing list would stop that app's other friends reads.
+ */
+const retiredRoutes = new Hono<HttpEnv>()
+  .get("/clubs", (c) => c.json({ clubs: [] }))
   .put("/:id/workouts/:sessionId/cheer", (c) => c.body(null, 204))
   .delete("/:id/workouts/:sessionId/cheer", (c) => c.body(null, 204));
 
@@ -137,9 +140,8 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .route("/", friendLeaderboardRoutes(options))
     .route("/", friendLiftRoutes(options))
     .route("/", friendPhotoRoutes(options))
-    .route("/", clubRoutes(options))
     .route("/", ranWithRoutes(options))
     .route("/", linkRoutes(options))
-    .route("/", retiredCheerRoutes)
+    .route("/", retiredRoutes)
     .route("/", friendRoutes(options));
 }
