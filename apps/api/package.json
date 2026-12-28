@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/server": "2.6.0",
     "@sentry/node": "11.27.0",
     "@topset/catalog": "workspace:*",
     "@topset/schema": "workspace:*",
@@ -32,6 +32,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@modelcontextprotocol/client": "2.6.0",
     "@types/node": "24.19.5",
     "drizzle-kit": "0.31.11",
     "oxlint": "1.96.0",

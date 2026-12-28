@@ -123,22 +123,24 @@ describe("an AI's calls", () => {
 
   it("says which MCP version was asked for when the server refuses it", async () => {
     const headers = { ...auth, accept: "application/json, text/event-stream", "content-type": "application/json" };
-    const body = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} });
-    await fetch(`${served.url}/v1`, {
-      method: "POST",
-      headers: { ...headers, "mcp-protocol-version": "2099-01-01" },
-      body,
-    });
-    await fetch(`${served.url}/v1`, {
-      method: "POST",
-      headers: { ...headers, "mcp-protocol-version": athlete.name },
-      body,
-    });
-    expect(requests().map((line) => [line.status, line.refusal, line.mcp_version])).toEqual([
-      [400, "rpc_32000", "2099-01-01"],
-      [400, "rpc_32000", "other"],
+    const listTools = async (version: string, params: unknown) =>
+      fetch(`${served.url}/v1`, {
+        method: "POST",
+        headers: { ...headers, "mcp-protocol-version": version },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params }),
+      });
+    const versionInMessage = {
+      "io.modelcontextprotocol/protocolVersion": "2099-01-01",
+      "io.modelcontextprotocol/clientCapabilities": {},
+    };
+    await listTools("2099-01-01", { _meta: versionInMessage });
+    await listTools(athlete.name, {});
+    await listTools("2024-01-01", {});
+    expect(requests().map((line) => [line.status, line.refusal, line.mcp_version, line.message_refusal])).toEqual([
+      [400, "rpc_32022", "2099-01-01", "unsupported_version"],
+      [400, "rpc_32602", "other", "version_unexplained"],
+      [400, "rpc_32000", "2024-01-01", "unsupported_version"],
     ]);
-    expect(requests().map((line) => line.message_refusal)).toEqual(["unsupported_version", "unsupported_version"]);
     expect(lines.map((line) => line.msg)).not.toContain("mcp message failed");
   });
 

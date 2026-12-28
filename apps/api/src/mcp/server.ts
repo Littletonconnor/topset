@@ -1,17 +1,11 @@
 // The MCP server, stateless: each request builds a server for its caller,
-// answers through the web-standard Streamable HTTP transport, and closes.
+// answers through transport.ts, and closes.
 // tools/list serves the contract's own definitions from @topset/schema, in
 // contract order, limited to the tools this caller's scopes allow; tools/call
 // runs each tool's handler in handlers.ts. Prompts, resources and the server
 // instructions carry Topset's voice to every client.
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import {
-  CallToolRequestSchema,
-  ListToolsRequestSchema,
-  ListToolsResultSchema,
-} from "@modelcontextprotocol/sdk/types.js";
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { McpServer, specTypeSchemas } from "@modelcontextprotocol/server";
+import type { CallToolResult } from "@modelcontextprotocol/server";
 import { toolDefinitions } from "@topset/schema/mcp/jsonSchema.ts";
 import { silentLogger } from "../log.ts";
 import type { Logger } from "../log.ts";
@@ -29,6 +23,7 @@ import { SERVER_INSTRUCTIONS } from "./instructions.ts";
 import { messageRefusal } from "./messageRefusal.ts";
 import { registerPrompts } from "./prompts.ts";
 import { registerResources } from "./resources.ts";
+import { answer } from "./transport.ts";
 
 export const SERVER_INFO = { name: "topset", title: "Topset", version: "0.1.0" } as const;
 
@@ -37,19 +32,18 @@ function handlerOf(name: string): BoundTool | undefined {
 }
 
 /** Built once: the definitions of the tools this server has handlers for, checked against MCP's Tool shape. */
-const DEFINITIONS = ListToolsResultSchema.parse({
-  tools: toolDefinitions()
+function checkedDefinitions() {
+  const tools = toolDefinitions()
     .filter((definition) => handlerOf(definition.name) !== undefined)
-    // scope is Topset's own field, not part of MCP's Tool.
-    .map(({ name, title, description, annotations, inputSchema, outputSchema }) => ({
-      name,
-      title,
-      description,
-      annotations,
-      inputSchema,
-      outputSchema,
-    })),
-}).tools;
+    // scope and audience are Topset's own fields, not part of MCP's Tool.
+    .map(({ scope: _scope, audience: _audience, ...definition }) => definition);
+  const checked = specTypeSchemas.ListToolsResult["~standard"].validate({ tools });
+  if (checked.issues !== undefined) {
+    throw new Error(`The tool list is not one MCP allows: ${checked.issues.map((issue) => issue.message).join("; ")}`);
+  }
+  return checked.value.tools;
+}
+const DEFINITIONS = checkedDefinitions();
 
 function listFor(caller: Caller) {
   return DEFINITIONS.filter((definition) => {
@@ -64,26 +58,47 @@ function unknownTool(name: string): CallToolResult {
 }
 
 /**
+ * How long an AI may keep each list before asking again. They differ by the
+ * connection's scopes, so never shared, and change with a deploy or when the
+ * lifter turns something on, so not for long.
+ */
+const LIST = { ttlMs: 5 * 60_000, cacheScope: "private" } as const;
+const CACHE_HINTS = {
+  "server/discover": LIST,
+  "tools/list": LIST,
+  "prompts/list": LIST,
+  "resources/list": LIST,
+  "resources/templates/list": LIST,
+};
+
+/** Names on the request's line why a message was turned away. */
+function noteRefusal(logger: Logger, error: Error): void {
+  const reason = messageRefusal(error);
+  addToEvent({ message_refusal: reason });
+  // A known reason is the client's, and the request's own line now says it. Anything else is ours to look at.
+  if (reason === "other") {
+    logger.log("warn", "mcp message failed", { kind: error.name });
+  }
+}
+
+/**
  * Builds the server for one caller. McpServer runs the protocol; the tools
  * requests are answered here rather than by its registerTool, so tools/list
  * serves the committed definitions and a hidden tool answers scope_missing.
  */
 function buildServer(context: CallContext): McpServer {
-  const capabilities = { tools: { listChanged: false }, resources: {}, prompts: {}, completions: {} };
-  const mcp = new McpServer(SERVER_INFO, { capabilities, instructions: SERVER_INSTRUCTIONS });
+  // Nothing here notifies: a request's server is gone once it has answered.
+  const quiet = { listChanged: false };
+  const capabilities = { tools: quiet, resources: quiet, prompts: quiet, completions: {} };
+  const mcp = new McpServer(SERVER_INFO, { capabilities, instructions: SERVER_INSTRUCTIONS, cacheHints: CACHE_HINTS });
   registerResources(mcp, context);
   registerPrompts(mcp, context.caller);
   const { server } = mcp;
   server.onerror = (error) => {
-    const reason = messageRefusal(error);
-    addToEvent({ message_refusal: reason });
-    // A known reason is the client's, and the request's own line now says it. Anything else is ours to look at.
-    if (reason === "other") {
-      context.logger.log("warn", "mcp message failed", { kind: error.name });
-    }
+    noteRefusal(context.logger, error);
   };
-  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: listFor(context.caller) }));
-  server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  server.setRequestHandler("tools/list", () => ({ tools: listFor(context.caller) }));
+  server.setRequestHandler("tools/call", async (request) => {
     const bound = handlerOf(request.params.name);
     // To anyone but the developer, a developer tool does not exist.
     if (bound === undefined || !audienceIncludes(context.caller, bound.contract)) {
@@ -130,20 +145,15 @@ export function mcpHandler(deps: Deps, options: McpOptions = {}) {
       );
     }
     const [unit, ownExercises] = await Promise.all([lifterUnits(deps, caller), listCustomExercises(deps, caller)]);
-    const server = buildServer({
-      deps,
-      caller,
-      readsPerMinute: options.readsPerMinute ?? READS_PER_MINUTE,
-      logger: options.logger ?? silentLogger,
-    });
-    // No sessionIdGenerator: stateless. JSON replies: no tool streams.
-    const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
-    await server.connect(transport);
-    try {
-      // Every display string in the reply reads the lifter's unit, and every tool knows the lifter's own exercises.
-      return await inUnits(unit, () => withOwnExercises(ownExercises, () => transport.handleRequest(request)));
-    } finally {
-      await server.close();
-    }
+    const logger = options.logger ?? silentLogger;
+    const context = { deps, caller, readsPerMinute: options.readsPerMinute ?? READS_PER_MINUTE, logger };
+    const answering = {
+      build: () => buildServer(context),
+      onRefusal: (error: Error) => {
+        noteRefusal(logger, error);
+      },
+    };
+    // Every display string in the reply reads the lifter's unit, and every tool knows the lifter's own exercises.
+    return inUnits(unit, async () => withOwnExercises(ownExercises, async () => answer(request, answering)));
   };
 }

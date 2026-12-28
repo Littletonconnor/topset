@@ -41,7 +41,13 @@ export async function startOAuthServer(): Promise<OAuthServer> {
   const consent = fakeConsentApi();
   const served = await serveApp(database.deps, undefined, {
     signIn: { mode: "supabase", verify: supabaseVerifier({ issuer: ISSUER, keys: issuer.keys }) },
-    oauth: { publicUrl: PUBLIC_URL, issuer: ISSUER, publishableKey: "sb_publishable_test", consentApi: consent },
+    oauth: {
+      publicUrl: PUBLIC_URL,
+      issuer: ISSUER,
+      publishableKey: "sb_publishable_test",
+      appleSignIn: true,
+      consentApi: consent,
+    },
   });
   const lifterToken = async (sub: string = sam) => issuer.sign({ sub, email: "sam@example.com" });
   const decide = async (token: string, body: object) =>

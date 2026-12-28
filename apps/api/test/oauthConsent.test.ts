@@ -73,6 +73,37 @@ describe("what the consent page shows", () => {
   });
 });
 
+describe("Gemini and Grok", () => {
+  it.each([
+    ["Gemini", "https://oauth-redirect.googleusercontent.com/r/user_bound_custom-mcp-1a2b3c", "gemini"],
+    ["Grok", "https://grok.com/connectors-oauth-exchange-code/", "cursor"],
+  ])("knows %s by where it returns, whatever name it registers", async (name, redirectUri, client) => {
+    const started = server.consent.start("mcp-client", redirectUri);
+    const token = await server.lifterToken();
+    const response = await fetch(`${server.served.url}/oauth/consent/${started.id}`, { headers: bearer(token) });
+    expect(ConsentDetails.parse(await response.json())).toMatchObject({ client_name: name, client_verified: true });
+    await server.decide(token, { authorization_id: started.id, approve: true, scopes: ["training:read"] });
+    const rows = await server.database.deps.db
+      .select({ client: aiConnections.client, displayName: aiConnections.displayName })
+      .from(aiConnections)
+      .where(eq(aiConnections.oauthClientId, started.clientId));
+    expect(rows).toEqual([{ client, displayName: name }]);
+  });
+
+  it.each([
+    ["Gemini", "https://oauth-redirect.googleusercontent.com/r/some-other-project"],
+    ["Gemini", "https://oauth-redirect.googleusercontent.com.example/r/user_bound_custom-mcp-1"],
+    ["Gemini", "https://example.com/r/user_bound_custom-mcp-1"],
+    ["Grok", "https://grok.com.example/connectors-oauth-exchange-code/"],
+  ])("leaves an app that only calls itself %s unconfirmed when it returns to %s", async (name, redirectUri) => {
+    const started = server.consent.start(name, redirectUri);
+    const response = await fetch(`${server.served.url}/oauth/consent/${started.id}`, {
+      headers: bearer(await server.lifterToken()),
+    });
+    expect(ConsentDetails.parse(await response.json())).toMatchObject({ client_name: name, client_verified: false });
+  });
+});
+
 describe("the lifter's decision", () => {
   it("keeps the granted scopes on the AI's connection before approving, and sends the browser back", async () => {
     const started = server.consent.start("Claude");

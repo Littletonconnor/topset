@@ -461,7 +461,7 @@ const NO_TESTS = [
 // driver in services/ and db/. Swapping one then touches one folder.
 const LIBRARIES = {
   hono: ["hono", "@hono/node-server"],
-  mcp: ["@modelcontextprotocol/sdk"],
+  mcp: ["@modelcontextprotocol/server"],
   database: ["drizzle-orm", "postgres"],
   // Crash reporting's SDK lives in src/crashReporting.ts alone; everything else logs through src/log.ts.
   sentry: ["@sentry/node"],
