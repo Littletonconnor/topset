@@ -25,6 +25,19 @@ struct BallPassShapeTests {
         }
     }
 
+    @Test("over a button they stand clear of a card's words above and its button below, however tall it grows")
+    func overButton() {
+        for height in [252.0, 300] {
+            for width in [290.0, 370] {
+                let shape = BallPassShape(size: CGSize(width: width, height: height), isOverButton: true)
+                let pins = shape.head(.friend).y - PinOutline.height(face: shape.faceSize)
+                // The words end 160 points above the card's foot, and the button is 36 tall, 14 up.
+                #expect(pins >= height - SetupScene.foot - 25)
+                #expect(shape.ground <= height - 50)
+            }
+        }
+    }
+
     @Test("the pin for whoever is next stands clear of the ball in the lifter's hands")
     func open() {
         for shape in shapes {

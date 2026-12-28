@@ -8,29 +8,32 @@ import SwiftUI
 public struct BallPass<Face: View>: View {
     private let isOpen: Bool
     private let light: TrailLight
+    private let isOverButton: Bool
     private let settled: Bool
     private let face: (PartnerSide, CGFloat) -> Face
     @State private var thrown = false
 
     /// - Parameters:
     ///   - isOpen: there is no friend yet.
+    ///   - isOverButton: a card's words are over them and its button is on the ground under them.
     ///   - settled: draws the ball already in the air, for a still picture.
     ///   - face: a person's round picture at the size it's given.
     public init(
-        isOpen: Bool, light: TrailLight, settled: Bool = false,
+        isOpen: Bool, light: TrailLight, isOverButton: Bool = false, settled: Bool = false,
         @ViewBuilder face: @escaping (PartnerSide, CGFloat) -> Face
     ) {
         self.isOpen = isOpen
         self.light = light
+        self.isOverButton = isOverButton
         self.settled = settled
         self.face = face
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let shape = BallPassShape(size: proxy.size)
+            let shape = BallPassShape(size: proxy.size, isOverButton: isOverButton)
             ZStack(alignment: .topLeading) {
-                Landscape(light: light, plate: shape.plate)
+                land(shape)
                 lifter(.me, in: shape)
                 if isOpen {
                     openPlace(in: shape)
@@ -46,6 +49,18 @@ public struct BallPass<Face: View>: View {
         .motion(.layout, value: thrown)
         .onAppear { thrown = true }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func land(_ shape: BallPassShape) -> some View {
+        if isOverButton {
+            Landscape(
+                light: light,
+                stage: .init(
+                    foot: BallPassShape.buttonFoot, behind: shape.plate.center, radius: shape.plate.width / 2))
+        } else {
+            Landscape(light: light, plate: shape.plate)
+        }
     }
 
     @ViewBuilder
