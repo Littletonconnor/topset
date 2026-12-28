@@ -51,9 +51,7 @@ public enum ScreenTour {
             try? FileManager.default.removeItem(at: folder.appending(path: "run-in-progress.txt"))
             RunRouteFiles().removeAll()
             StepDaysFile().remove()
-            StarterRow.forget()
-            WeightGoal.end(.standard)
-            MaxDayRun.forget(.standard)
+            KeptValues().forget()
         #endif
     }
 

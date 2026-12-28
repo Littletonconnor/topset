@@ -3,7 +3,7 @@ import Foundation
 import SwiftData
 import Training
 
-/// Twelve weeks of gaining, holding or losing weight, kept on this phone:
+/// Twelve weeks of gaining, holding or losing weight, kept with their account:
 /// which way, when it started and from what weight.
 public struct WeightGoal: Codable, Hashable, Sendable {
     public var direction: BodyDirection
@@ -43,7 +43,7 @@ public struct WeightGoal: Codable, Hashable, Sendable {
         return isMinor ? [.gain, .hold] : [.gain, .hold, .lose]
     }
 
-    // MARK: On this phone
+    // MARK: Kept
 
     public static func read(_ defaults: UserDefaults = .standard) -> WeightGoal? {
         guard let data = defaults.data(forKey: key) else { return nil }

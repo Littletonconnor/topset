@@ -37,14 +37,6 @@ extension ProgramBook {
         return goal
     }
 
-    /// Sets every suggestion as the block's goal, keeping any already set.
-    public func useGoals(_ suggestions: [GoalSuggestion], for program: Program, at date: Date = .now) {
-        for suggestion in suggestions where suggestion.current == nil && suggestion.start != nil {
-            setGoal(suggestion.suggested, exerciseID: suggestion.exerciseID, for: program, at: date)
-        }
-        Diagnostics.note("goals set", area: "programs", ["goals": .int(suggestions.count)])
-    }
-
     /// The week was read: its row leaves Today.
     public func markRead(_ checkIn: WeeklyCheckIn, defaults: UserDefaults = .standard, at date: Date = .now) {
         let openedKey = CheckInBuilder.openedKey(checkIn.programID)

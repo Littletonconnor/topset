@@ -128,8 +128,7 @@ struct RootView: View {
         ProfilePhoto.shared.remove()
         RunRouteFiles().removeAll()
         StepDaysFile().remove()
-        StarterRow.forget()
-        TakenLifts.forget()
+        sync.forgetKept()
     }
 
     /// Closes the tabs, deletes every workout, program and report on this
@@ -139,6 +138,7 @@ struct RootView: View {
         closeTabs {
             Profile(context: context).deleteTrainingData()
             RunRouteFiles().removeAll()
+            sync.forgetKeptTraining()
         }
     }
 
@@ -151,9 +151,6 @@ struct RootView: View {
         let notifications = UNUserNotificationCenter.current()
         notifications.removeAllPendingNotificationRequests()
         WorkoutReminders.forget()
-        KeptPlan.forgetAll()
-        KeptEdits.forget()
-        HomeScreen.forgetChoices()
         notifications.removeAllDeliveredNotifications()
         WorkoutActivity.end()
         runs.discard()

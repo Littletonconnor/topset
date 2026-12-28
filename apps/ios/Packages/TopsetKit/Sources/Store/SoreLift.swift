@@ -4,7 +4,7 @@ import SwiftData
 import Training
 
 /// A lift that hurt: where, what stands in for it, and how heavy it was, kept
-/// on this phone. It is on hold until the lifter says it's better, then comes
+/// with their account. It is on hold until the lifter says it's better, then comes
 /// back lighter and climbs a step with each workout.
 public struct SoreLift: Codable, Hashable, Sendable, Identifiable {
     public var id: String
@@ -39,7 +39,7 @@ public struct SoreLift: Codable, Hashable, Sendable, Identifiable {
     public var name: String { Catalog.exercise(id)?.name ?? "" }
     public var isOnHold: Bool { backAt == nil }
 
-    // MARK: On this phone
+    // MARK: Kept
 
     public static func all(_ defaults: UserDefaults = .standard) -> [SoreLift] {
         guard let data = defaults.data(forKey: key) else { return [] }

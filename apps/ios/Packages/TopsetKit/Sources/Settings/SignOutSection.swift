@@ -4,8 +4,7 @@ import SwiftUI
 
 /// You › Account › Sign out. Tapping sends whatever is still waiting first,
 /// then iOS's action sheet says what signing out leaves behind: nothing when
-/// all of it reached the account, otherwise how many changes and the progress
-/// photos that live only on this iPhone.
+/// all of it reached the account, otherwise how many changes, photos included.
 struct SignOutSection: View {
     /// Sends what is waiting and says what is still only on this phone.
     let check: () async -> SyncService.SignOutCheck
@@ -14,8 +13,6 @@ struct SignOutSection: View {
 
     @State private var checking = false
     @State private var result: SyncService.SignOutCheck?
-    /// Progress photos on this iPhone, counted at the tap rather than on every render.
-    @State private var photos = 0
     @State private var confirming = false
 
     var body: some View {
@@ -37,7 +34,7 @@ struct SignOutSection: View {
                     signOut()
                 }
             } message: {
-                Text(verbatim: Self.message(for: result, photos: photos))
+                Text(verbatim: Self.message(for: result))
             }
         } footer: {
             Text("Your training stays in your Topset account.")
@@ -47,7 +44,6 @@ struct SignOutSection: View {
     private func askFirst() async {
         checking = true
         result = await check()
-        photos = ProgressPhotos().all().count
         checking = false
         confirming = true
     }
@@ -59,22 +55,19 @@ struct SignOutSection: View {
     }
 
     /// What signing out leaves behind, in one or two sentences.
-    static func message(for check: SyncService.SignOutCheck?, photos: Int) -> String {
-        let training: String
+    static func message(for check: SyncService.SignOutCheck?) -> String {
         switch check {
         case .some(let check) where !check.hasAccount:
-            training = String(localized: "Your training is only on this iPhone. Export it first to keep a copy.")
+            String(localized: "Your training is only on this iPhone. Export it first to keep a copy.")
         case .some(let check) where check.unsent == 1:
-            training = String(
+            String(
                 localized: "1 change hasn't reached your account yet. Sync once you're online to keep it.")
         case .some(let check) where check.unsent > 1:
-            training = String(
+            String(
                 localized:
                     "\(check.unsent) changes haven't reached your account yet. Sync once you're online to keep them.")
         default:
-            training = String(localized: "Everything has reached your account. This iPhone's copy is removed.")
+            String(localized: "Everything has reached your account. This iPhone's copy is removed.")
         }
-        guard photos > 0 else { return training }
-        return training + " " + String(localized: "Progress photos are kept on this iPhone only and are removed.")
     }
 }

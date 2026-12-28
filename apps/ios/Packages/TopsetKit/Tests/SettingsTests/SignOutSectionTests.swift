@@ -11,7 +11,7 @@ struct SignOutSectionTests {
         let check = SyncService.SignOutCheck(unsent: 0, hasAccount: true)
         #expect(SignOutSection.button(for: check) == "Sign out")
         #expect(
-            SignOutSection.message(for: check, photos: 0)
+            SignOutSection.message(for: check)
                 == "Everything has reached your account. This iPhone's copy is removed.")
     }
 
@@ -19,10 +19,10 @@ struct SignOutSectionTests {
     func unsent() {
         #expect(SignOutSection.button(for: .init(unsent: 3, hasAccount: true)) == "Sign out anyway")
         #expect(
-            SignOutSection.message(for: .init(unsent: 3, hasAccount: true), photos: 0)
+            SignOutSection.message(for: .init(unsent: 3, hasAccount: true))
                 == "3 changes haven't reached your account yet. Sync once you're online to keep them.")
         #expect(
-            SignOutSection.message(for: .init(unsent: 1, hasAccount: true), photos: 0)
+            SignOutSection.message(for: .init(unsent: 1, hasAccount: true))
                 == "1 change hasn't reached your account yet. Sync once you're online to keep it.")
     }
 
@@ -30,12 +30,6 @@ struct SignOutSectionTests {
     func noAccount() {
         let check = SyncService.SignOutCheck(unsent: 0, hasAccount: false)
         #expect(SignOutSection.button(for: check) == "Sign out anyway")
-        #expect(SignOutSection.message(for: check, photos: 0).contains("Export"))
-    }
-
-    @Test("progress photos, which never sync, are named")
-    func photos() {
-        let message = SignOutSection.message(for: .init(unsent: 0, hasAccount: true), photos: 2)
-        #expect(message.hasSuffix("Progress photos are kept on this iPhone only and are removed."))
+        #expect(SignOutSection.message(for: check).contains("Export"))
     }
 }

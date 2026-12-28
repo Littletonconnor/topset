@@ -18,6 +18,8 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         public var progress: BlockGoalProgress?
         /// What the workout asks for next time: the progression's target.
         public var next: GoalSet?
+        /// The day the lift first did the goal; nil until it has.
+        public var hitOn: Date?
         public var id: String { goalID }
     }
 

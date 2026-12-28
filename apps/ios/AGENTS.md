@@ -79,6 +79,7 @@ The `Generated` folders hold code `pnpm gen` writes: the route table in
 - Every tap writes to the local store and the screen updates from that write.
   No screen waits on the network, and features show no spinners. The
   exceptions are named in RFC 0008 (signing in is one) and use `StackLoader`.
+- Nothing of the lifter's lives only on the phone. A name saved in `UserDefaults` or `@AppStorage` goes in the lists in `Packages/TopsetKit/Sources/Store/KeptKeys.swift`; `pnpm check:repo` fails without it.
 - Use system components (`TabView`, `NavigationStack`, `Form`, sheets,
   `.glassProminent`) before drawing custom ones, because they bring Dynamic
   Type, VoiceOver, dark mode and Liquid Glass for free.

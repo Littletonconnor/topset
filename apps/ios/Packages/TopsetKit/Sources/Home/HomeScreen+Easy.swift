@@ -14,13 +14,6 @@ struct EasySets {
 extension HomeScreen {
     static let wholeDayKey = "home.wholeDay"
 
-    /// Forgets today's choices, a shorter workout or every set, when the
-    /// lifter signs out or deletes their data.
-    public static func forgetChoices(in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: wholeDayKey)
-        defaults.removeObject(forKey: ShortState.Pick.key)
-    }
-
     /// Offered on a day Topset made easier; nil on any other.
     var easySets: EasySets? {
         guard today.canBeShort, let opening, opening.isEasy || wantsAllSets else { return nil }

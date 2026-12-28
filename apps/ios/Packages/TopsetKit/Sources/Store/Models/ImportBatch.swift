@@ -35,6 +35,19 @@ public final class ImportBatch {
         lastDate = summary.lastDate
     }
 
+    /// One brought back from the lifter's account.
+    init(_ kept: KeptImport) {
+        id = kept.id
+        sourceRaw = kept.source
+        fileName = kept.fileName
+        importedAt = kept.importedAt
+        workoutCount = kept.workoutCount
+        setCount = kept.setCount
+        firstDate = kept.firstDate
+        lastDate = kept.lastDate
+        names = kept.names
+    }
+
     public var source: HistoryFile.Source {
         HistoryFile.Source(rawValue: sourceRaw) ?? .csv
     }
@@ -50,5 +63,33 @@ public final class ImportBatch {
             namesToCheck = newValue.count
             namesData = newValue.isEmpty ? nil : Diagnostics.attempt { try JSONEncoder().encode(newValue) }
         }
+    }
+}
+
+/// An import as the lifter's account keeps it, with the workouts it brought,
+/// so it can still be undone after signing out and back in.
+struct KeptImport: Codable {
+    var id: String
+    var source: String
+    var fileName: String
+    var importedAt: Date
+    var workoutCount: Int
+    var setCount: Int
+    var firstDate: String
+    var lastDate: String
+    var names: [ImportedName]
+    var workoutIDs: [String]
+
+    init(_ batch: ImportBatch, workoutIDs: [String]) {
+        id = batch.id
+        source = batch.sourceRaw
+        fileName = batch.fileName
+        importedAt = batch.importedAt
+        workoutCount = batch.workoutCount
+        setCount = batch.setCount
+        firstDate = batch.firstDate
+        lastDate = batch.lastDate
+        names = batch.names
+        self.workoutIDs = workoutIDs
     }
 }

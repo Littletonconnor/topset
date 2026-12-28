@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Training
 
-/// The build-up to a max day, kept on this phone: the day, the lifts tested
+/// The build-up to a max day, kept with their account: the day, the lifts tested
 /// with the max each builds from, and what happened on it. The program itself
 /// is never rewritten: its workouts are fitted to the day as they open.
 public struct MaxDayRun: Codable, Hashable, Sendable {
@@ -92,7 +92,7 @@ public struct MaxDayRun: Codable, Hashable, Sendable {
     /// The day is over, done or not.
     public func isOver(at date: Date = .now) -> Bool { isDone || daysOut(on: date) < -Self.lateDays }
 
-    // MARK: On this phone
+    // MARK: Kept
 
     /// The build-up under way or its day; nil once that is over.
     public static func current(_ defaults: UserDefaults = .standard, at date: Date = .now) -> MaxDayRun? {

@@ -3,23 +3,12 @@ import Foundation
 import Store
 import Training
 
-/// How a week went in words, in the lifter's unit: each goal's status, and
-/// the one suggestion's title, reason and button.
+/// How a week went in words, in the lifter's unit: the one
+/// suggestion's title, reason and button.
 enum CheckInText {
     /// "260 × 5" in the lifter's unit.
     static func set(_ set: GoalSet) -> String {
         HouseText.set(loadLb: set.loadLb, reps: set.reps, rpe: nil)
-    }
-
-    /// "On pace", "Ahead", "Behind", "Stuck", "Hit".
-    static func status(_ status: GoalStatus) -> String {
-        switch status {
-        case .reached: String(localized: "Hit")
-        case .ahead: String(localized: "Ahead")
-        case .onPace: String(localized: "On pace")
-        case .behind: String(localized: "Behind")
-        case .flat: String(localized: "Stuck")
-        }
     }
 
     /// A suggestion's words: what to do, why, and the button that does it.
@@ -95,13 +84,5 @@ enum CheckInText {
 
     private static func setCount(_ count: Int) -> String {
         count == 1 ? String(localized: "1 set") : String(localized: "\(count) sets")
-    }
-
-    /// "Needs about 3 lb a week · this lift climbs 2 lb a week".
-    static func pace(needed: Double?, own: Double?) -> String? {
-        guard let needed else { return nil }
-        let need = String(localized: "Needs \(loadLabel(max(0, needed), whole: true)) a week")
-        guard let own else { return need }
-        return String(localized: "\(need) · this lift climbs \(loadLabel(max(0, own), whole: true)) a week")
     }
 }

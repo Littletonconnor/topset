@@ -2,8 +2,8 @@ import Contracts
 import Foundation
 import Training
 
-/// Six weeks of bringing up a muscle in the running program, kept on this
-/// phone: when it started, the program to go back to, and each lift's best set
+/// Six weeks of bringing up a muscle in the running program, kept with
+/// their account: when it started, the program to go back to, and each lift's best set
 /// at the start.
 public struct BringUpRun: Codable, Hashable, Sendable {
     public var programID: String
@@ -72,7 +72,7 @@ public struct BringUpRun: Codable, Hashable, Sendable {
         return muscles.map(\.group) + gave.map(\.group)
     }
 
-    // MARK: On this phone
+    // MARK: Kept
 
     static func read(_ defaults: UserDefaults) -> BringUpRun? {
         guard let data = defaults.data(forKey: key) else { return nil }

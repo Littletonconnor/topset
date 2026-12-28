@@ -50,16 +50,6 @@ public struct CheckInBuilder {
         return builder.checkIn(for: program, week: week, at: date)
     }
 
-    /// Every main lift's suggested goal for a program, worked out off the main actor.
-    @concurrent
-    public static func suggestions(in container: ModelContainer, programID: String, at date: Date) async
-        -> [GoalSuggestion]
-    {
-        let builder = CheckInBuilder(context: ModelContext(container))
-        guard let program = builder.program(programID) else { return [] }
-        return builder.goalSuggestions(for: program, at: date)
-    }
-
     func program(_ id: String) -> Program? {
         var descriptor = FetchDescriptor<Program>(predicate: #Predicate { $0.id == id })
         descriptor.fetchLimit = 1

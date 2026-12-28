@@ -94,6 +94,7 @@ public struct HistoryImporter {
             context.delete(workout)
         }
         context.delete(batch)
+        KeptValues(defaults).takeBack(SyncEngine.importKey(batch.id))
         save()
         removeUnused(madeAt: madeAt)
         WorkoutLog(context: context).rebuildStats(for: touched)

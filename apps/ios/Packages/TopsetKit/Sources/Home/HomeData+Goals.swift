@@ -10,7 +10,7 @@ nonisolated extension HomeData {
     /// the lifter took from their AI. One already reached shows once nothing is left to chase.
     static func goal(_ inputs: Inputs, lifts: [String: Lift], bodyweights: [BodyEntry]) -> GoalProgress? {
         let goals = inputs.goals.filter { $0.status != .removed }
-        let program = goals.filter { $0.isBlockGoal && $0.programID == inputs.program?.id }
+        let program = goals.filter { $0.isBlockGoal && $0.programID == inputs.program?.id }.onePerLift()
             .compactMap { programGoal($0, lift: $0.exerciseID.flatMap { lifts[$0] }) }
             .sorted { $0.left < $1.left }
         let weight = inputs.weightGoal.map(weightGoal)

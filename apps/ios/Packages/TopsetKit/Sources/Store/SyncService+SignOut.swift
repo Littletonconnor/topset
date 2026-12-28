@@ -18,8 +18,22 @@ extension SyncService {
     /// within a pass's time: offline it fails fast and counts every change.
     public func checkBeforeSignOut() async -> SignOutCheck {
         let hasAccount = configuration != nil
-        if hasAccount { await syncNow() }
-        let unsent = await engine.waitingCount()
+        if hasAccount {
+            await syncNow()
+            exchangeFiles()
+            // A phone still fetching a year of photos doesn't hold the lifter here.
+            let limit = Task {
+                guard (try? await Task.sleep(for: .seconds(15))) != nil else { return }
+                filing?.cancel()
+            }
+            await filing?.value
+            limit.cancel()
+        }
+        var unsent = await engine.waitingCount()
+        if hasAccount {
+            unsent += KeptValues(defaults).changes(and: await engine.keptRows()).count
+            unsent += await unsentFiles()
+        }
         Diagnostics.note("checked before sign-out", area: "sync", ["unsent": .int(unsent)])
         return SignOutCheck(unsent: unsent, hasAccount: hasAccount)
     }

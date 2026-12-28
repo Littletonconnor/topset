@@ -28,6 +28,8 @@ extension AppTabs {
             await Task.yield()
             WidgetRefresh.start(in: context)
             WorkoutReminders.update(in: context)
+            // A lift trained for the first time has a set to work its goal out from.
+            await ProgramBook(context: context).setMissingGoals()
             await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
         }
     }
