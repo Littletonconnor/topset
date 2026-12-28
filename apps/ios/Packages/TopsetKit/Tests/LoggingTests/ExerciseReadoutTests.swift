@@ -97,6 +97,7 @@ struct ExerciseReadoutAimTests {
         entry.rpeMax = 8
         #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "4–6, RPE 7–8")
         #expect(ExerciseReadout.aim(of: entry, effort: .repsLeft) == "4–6 reps, 2–3 left")
+        #expect(ExerciseReadout.aim(of: entry, effort: nil) == "4–6 reps")
         entry.rpeMin = nil
         entry.rpeMax = nil
         #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "4–6 reps")

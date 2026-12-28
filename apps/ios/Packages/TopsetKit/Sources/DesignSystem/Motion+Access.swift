@@ -40,6 +40,8 @@ public enum MotionTransition: Sendable {
     case pop(UnitPoint)
     /// Leaves to the left like a card off a deck; what was under it is there already.
     case deal
+    /// One of a few in a row: comes in from the right as the one before leaves to the left.
+    case next
 
     /// The transition, or a fade with Reduce Motion on.
     public func transition(reduced: Bool) -> AnyTransition {
@@ -49,6 +51,10 @@ public enum MotionTransition: Sendable {
         case .slide(let edge): return .move(edge: edge).combined(with: .opacity)
         case .pop(let anchor): return .scale(scale: 0.6, anchor: anchor).combined(with: .opacity)
         case .deal: return .asymmetric(insertion: .identity, removal: .move(edge: .leading).combined(with: .opacity))
+        case .next:
+            return .asymmetric(
+                insertion: .move(edge: .trailing).combined(with: .opacity),
+                removal: .move(edge: .leading).combined(with: .opacity))
         }
     }
 }

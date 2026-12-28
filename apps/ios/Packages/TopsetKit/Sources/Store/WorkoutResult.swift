@@ -51,6 +51,8 @@ public struct WorkoutResult: Hashable, Sendable {
         public var isPercent = false
         /// The sets that differ from the rest next time, on a lift that climbs one set at a time.
         public var climb: Climb
+        /// The lift's best e1RM before this workout, so a rating added later is judged against the same one.
+        var previousBestLb: Double?
         public var id: String { exerciseID }
 
         public init(

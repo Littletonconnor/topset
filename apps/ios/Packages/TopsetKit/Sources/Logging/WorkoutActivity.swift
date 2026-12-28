@@ -19,7 +19,7 @@ public enum WorkoutActivity {
     /// What the activity shows for a workout as it stands.
     static func state(of workout: Workout) -> WorkoutActivityAttributes.ContentState {
         let progress = WorkoutProgress(workout)
-        let effort = EffortScale(workout.modelContext.flatMap { Profile(context: $0).current() })
+        let effort = EffortScale.planned(for: workout.modelContext.flatMap { Profile(context: $0).current() })
         return .init(
             name: workout.name,
             setsDone: progress.loggedCount,
@@ -32,7 +32,7 @@ public enum WorkoutActivity {
     }
 
     /// The set the Log button writes, read the way the workout page reads it.
-    static func nextSet(_ set: WorkoutSet, in progress: WorkoutProgress, effort: EffortScale = .rpe)
+    static func nextSet(_ set: WorkoutSet, in progress: WorkoutProgress, effort: EffortScale? = .rpe)
         -> WorkoutActivityAttributes.NextSet
     {
         let exercise = set.exercise
@@ -46,7 +46,8 @@ public enum WorkoutActivity {
             count: working.count,
             figure: WorkoutProgress.figure(of: set),
             target: exercise.flatMap {
-                ExerciseReadout.target(reps: set.ownReps ?? $0.repRange, rpe: $0.rpeRange, effort: effort)
+                ExerciseReadout.target(
+                    reps: set.ownReps ?? $0.repRange, rpe: effort == nil ? nil : $0.rpeRange, effort: effort ?? .rpe)
             },
             lastTime: exercise?.lastTime,
             part: set.type.isPart ? (set.type == .drop ? .drop : .mini) : nil,

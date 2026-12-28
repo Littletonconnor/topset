@@ -25,7 +25,7 @@ enum ExerciseReadout {
 
     /// What one set aims for: the max it comes from only while the set is at the weight the plan made of it.
     /// A set with reps of its own says those: "5 reps", or "5 or more" when it goes past them.
-    static func aim(of set: WorkoutSet, effort: EffortScale) -> String? {
+    static func aim(of set: WorkoutSet, effort: EffortScale?) -> String? {
         if let own = set.ownReps {
             let reps = range(own)
             if set.goesPastReps { return String(localized: "\(reps) or more") }
@@ -35,11 +35,11 @@ enum ExerciseReadout {
     }
 
     /// What a set aims for, at the right of its card's title: "4–6, RPE 7–8",
-    /// "4–6 reps, 2–3 left", "0:30–1:00, RPE 7–8", "Your max: 315", or nil with no plan.
+    /// "4–6 reps, 2–3 left", "4–6 reps" for a lifter who never rates a set, "0:30–1:00, RPE 7–8", "Your max: 315", or nil with no plan.
     /// - Parameter isAtTarget: the set is at the lift's target weight, so it comes from the lifter's max.
-    static func aim(of exercise: WorkoutExercise, isAtTarget: Bool = true, effort: EffortScale) -> String? {
+    static func aim(of exercise: WorkoutExercise, isAtTarget: Bool = true, effort: EffortScale?) -> String? {
         if isAtTarget, exercise.percent != nil, let max = exercise.maxLb { return MaxText.yours(max) }
-        let how = exercise.rpeRange.map(effort.range)
+        let how = effort.flatMap { exercise.rpeRange.map($0.range) }
         let count = exercise.repRange.map { reps in
             effort == .rpe && how != nil ? range(reps) : "\(range(reps)) \(reps.max == 1 ? "rep" : "reps")"
         }

@@ -116,7 +116,7 @@ extension WorkoutLog {
         return earlier
     }
 
-    private func loadingSettings(before date: Date) -> LoadingSettings {
+    func loadingSettings(before date: Date) -> LoadingSettings {
         let nearFailure = firstReads?.nearFailure { nearFailureSessions() } ?? nearFailureSessions()
         return LoadingSettings(athlete: lifter, nearFailure: nearFailure, offset: ratingOffset(before: date))
     }
@@ -166,7 +166,7 @@ extension WorkoutLog {
         recordBest(logged, traits: traits, on: stats, at: workout.startedAt)
         stats.name = exercise.name
         let lastTime = Self.moveOn(stats, to: logged, at: workout.startedAt)
-        let next = WorkoutResult.NextTime(
+        var next = WorkoutResult.NextTime(
             exerciseID: exercise.exerciseID,
             name: exercise.name,
             loadLb: target.loadLb,
@@ -184,6 +184,7 @@ extension WorkoutLog {
             linear: input.linear,
             climb: stats.nextClimb
         )
+        next.previousBestLb = previousBestLb
         return (best, previousBestLb, next)
     }
 

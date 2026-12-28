@@ -3,7 +3,7 @@ import SwiftUI
 import Training
 
 /// Over the picture: the way back to the app, what this is, and on the right
-/// only what needs a look or a tap: Paused, Weak GPS, Location off, or on a
+/// only what needs a look or a tap: Paused, Weak GPS, Location off, and on a
 /// treadmill Edit, which asks for the speed while the phone feels no steps.
 struct LiveRunHeader: View {
     let reading: LiveRunReading
@@ -42,6 +42,7 @@ struct LiveRunHeader: View {
     }
 
     @ViewBuilder private var trailing: some View {
+        if let status { Text(status).font(.topsetCallout).onGround(light) }
         if let onEdit {
             if reading.stepsQuiet {
                 Button {
@@ -53,9 +54,7 @@ struct LiveRunHeader: View {
             } else {
                 TreadmillEditMenu(onEdit: onEdit)
             }
-        } else if let status {
-            Text(status).font(.topsetCallout).onGround(light)
-        } else {
+        } else if status == nil {
             corner
         }
     }
