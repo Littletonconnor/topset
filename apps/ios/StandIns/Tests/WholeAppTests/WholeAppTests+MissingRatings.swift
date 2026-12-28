@@ -9,7 +9,7 @@ extension WholeAppTests {
         @Test("Finish opens the summary, and its row rates one set after another")
         func rate() async throws {
             let app = try OpenApp("mid-workout", on: "workout")
-            try await logEverySet(app)
+            await app.logEverySet()
             try #require(await app.button(saying: "Finish")).tap()
             let row = try #require(await app.button(saying: "Add RPE to "))
             #expect(app.reading.words.contains("Workout complete"))
@@ -30,15 +30,6 @@ extension WholeAppTests {
             #expect(!app.reading.buttons.contains { $0.words.contains("Add RPE to ") })
             #expect(await app.problems().isEmpty)
             await app.close()
-        }
-
-        private func logEverySet(_ app: OpenApp) async throws {
-            for _ in 0..<60 {
-                await app.reading.settle(limit: 20)
-                guard let check = app.reading.buttons.first(where: { $0.words.hasPrefix("Log set") && $0.isEnabled })
-                else { return }
-                check.tap()
-            }
         }
 
         private func count(_ words: String) -> Int? {

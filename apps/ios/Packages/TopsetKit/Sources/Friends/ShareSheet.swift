@@ -25,6 +25,8 @@ public struct ShareSheet: View {
     @State private var gym: GymInput?
     /// The picture in front, drawn once it has come to rest so that Send never waits for it.
     @State private var drawn: (image: ShareImage, png: Data)?
+    /// What to do with the picture once it is drawn, when the lifter taps before it is.
+    @State private var wanted: Wanted?
     @State private var texting: PictureMessage?
     @State private var sending: SharedLink?
     @State private var naming = false
@@ -69,7 +71,7 @@ public struct ShareSheet: View {
                     if let front { sendLink(front) }
                 }
                 .onAppear { gym = WorkoutLog(context: context).gym }
-                .task(id: front.map { image($0) }) { await draw() }
+                .task(id: front.map { Drawing(image: image($0), wanted: wanted) }) { await draw() }
         }
     }
 
@@ -110,7 +112,7 @@ public struct ShareSheet: View {
     private func dock(_ image: ShareImage) -> some View {
         if MessageSheet.isReady {
             PrimaryButton("Send in Messages", systemImage: "message.fill") {
-                if let png = png(image) { texting = PictureMessage(png: png) }
+                use(image, for: .message)
             }
         } else {
             PrimaryPictureLink("Share", picture: image)
@@ -132,7 +134,7 @@ public struct ShareSheet: View {
                 }
             }
             Button {
-                copy(image)
+                use(image, for: .clipboard)
             } label: {
                 ShareWay(
                     copied == image ? "Copied" : "Copy", systemImage: copied == image ? "checkmark" : "doc.on.doc")
@@ -140,27 +142,6 @@ public struct ShareSheet: View {
             PictureShareLink(picture: image) { ShareWay("Other apps", systemImage: "square.and.arrow.up") }
         }
         .buttonStyle(.plain)
-    }
-
-    /// The picture in front as a file: the one already drawn, or drawn now when the lifter is quicker than that.
-    private func png(_ image: ShareImage) -> Data? {
-        if let drawn, drawn.image == image { return drawn.png }
-        return try? image.png()
-    }
-
-    private func draw() async {
-        // Swiping and the switch settle first: this takes the main actor for a moment.
-        try? await Task.sleep(for: .milliseconds(500))
-        guard !Task.isCancelled, let front else { return }
-        let image = image(front)
-        if drawn?.image != image, let png = png(image) { drawn = (image, png) }
-    }
-
-    private func copy(_ image: ShareImage) {
-        guard let png = png(image) else { return }
-        UIPasteboard.general.setData(png, forPasteboardType: UTType.png.identifier)
-        copied = image
-        Diagnostics.note("picture copied", area: "share")
     }
 
     /// Its title says whose workout it is, so a lifter who hasn't said gives a first name on the way.
@@ -179,6 +160,56 @@ public struct ShareSheet: View {
         LinkBook(context: context).keep(picture, for: link, showing: front, weights: weights)
         sync.schedule(after: .zero)
     }
+}
+
+/// Drawing the picture, and sending it once it is drawn.
+extension ShareSheet {
+    /// Never draws here: a tap sooner than the picture asks for it, and the sheet answers the tap first.
+    private func use(_ image: ShareImage, for way: Wanted.Way) {
+        if let drawn, drawn.image == image {
+            send(drawn.png, of: image, by: way)
+        } else {
+            wanted = Wanted(image: image, way: way)
+        }
+    }
+
+    private func draw() async {
+        guard let front else { return }
+        let image = image(front)
+        // A tap on a picture that has since changed asks for nothing.
+        let way = wanted?.image == image ? wanted?.way : nil
+        if drawn?.image != image {
+            // Drawing takes the main actor for a moment, so swiping and the switch settle first, or a tap shows.
+            try? await Task.sleep(for: .milliseconds(way == nil ? 500 : 50))
+            guard !Task.isCancelled else { return }
+            if let png = try? image.png() { drawn = (image, png) }
+        }
+        wanted = nil
+        if let way, let drawn, drawn.image == image { send(drawn.png, of: image, by: way) }
+    }
+
+    private func send(_ png: Data, of image: ShareImage, by way: Wanted.Way) {
+        switch way {
+        case .message: texting = PictureMessage(png: png)
+        case .clipboard:
+            UIPasteboard.general.setData(png, forPasteboardType: UTType.png.identifier)
+            copied = image
+            Diagnostics.note("picture copied", area: "share")
+        }
+    }
+}
+
+/// A tap that came before its picture was drawn.
+private struct Wanted: Equatable {
+    enum Way { case message, clipboard }
+    let image: ShareImage
+    let way: Way
+}
+
+/// The picture to draw, and whether a tap is waiting on it: either one changing starts the drawing over.
+private struct Drawing: Equatable {
+    let image: ShareImage
+    let wanted: Wanted?
 }
 
 /// One other way to send a picture: a round icon over its name.

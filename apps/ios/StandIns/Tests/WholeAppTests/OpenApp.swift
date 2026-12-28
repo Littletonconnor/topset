@@ -59,6 +59,16 @@ final class OpenApp {
         return nil
     }
 
+    /// Checks off each set of the workout on screen, until none is left.
+    func logEverySet() async {
+        for _ in 0..<60 {
+            await reading.settle(limit: 20)
+            guard let check = reading.buttons.first(where: { $0.words.hasPrefix("Log set") && $0.isEnabled })
+            else { return }
+            check.tap()
+        }
+    }
+
     /// Everything wrong with the screen as it stands, one line each. Empty is a good screen.
     func problems() async -> [String] {
         var found: [String] = []
