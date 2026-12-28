@@ -11,8 +11,8 @@ import Training
 /// day still to do lists its lifts with each one's starting weight, so the
 /// lifter sees the workout before starting it; once today's is done, the next
 /// workout takes its place, and what was lifted is in History. It
-/// scrolls with the widgets, so it never covers them; only at the
-/// accessibility text sizes does Home hold its button at the foot of the
+/// scrolls with the page. While its button is still below what the lifter sees,
+/// and always at the accessibility text sizes, Home holds one at the foot of the
 /// screen. Home leaves the card out while a workout runs: the workout bar above the tabs resumes it.
 struct TodayCard: View {
     let today: HomeToday
@@ -33,6 +33,9 @@ struct TodayCard: View {
     /// The week so far, for its bar.
     var bar: FinishWeek?
     let onRoute: (HomeRoute) -> Void
+    /// Where the page's room ends, and what hears that Start is below it.
+    var foot = CGFloat.infinity
+    var onStartBelow: (Bool) -> Void = { _ in }
     /// At the accessibility text sizes See program moves under the eyebrow and lines may wrap.
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.skyTime) private var skyTime
@@ -77,12 +80,6 @@ struct TodayCard: View {
 
     /// The workout the card lists.
     private var lineup: ProgramDay? { today.lineupDay.map { short?.day ?? opening?.day ?? $0 } }
-
-    /// At the accessibility text sizes the lifts run for screens, so Start
-    /// leaves the card and Home holds it above the tab bar.
-    static func pinsStart(_ today: HomeToday, at size: DynamicTypeSize) -> Bool {
-        size.isAccessibilitySize && today.lineupDay != nil
-    }
 
     /// What the card shows: the lift that starts the workout on it, or on a
     /// day that is done or off, the lifter's week as a bar. With friends the
@@ -174,8 +171,11 @@ struct TodayCard: View {
     @ViewBuilder
     private var buttons: some View {
         if !Self.pinsStart(today, at: typeSize) {
-            TodayActions(today: today, hasAI: hasAI, minutes: short?.minutes, easy: easy, onRoute: onRoute)
-                .padding(.top, Space.s4)
+            TodayActions(
+                today: today, hasAI: hasAI, minutes: short?.minutes, easy: easy, onRoute: onRoute, foot: foot,
+                onBelow: onStartBelow
+            )
+            .padding(.top, Space.s4)
         }
     }
 

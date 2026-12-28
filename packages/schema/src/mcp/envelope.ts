@@ -116,9 +116,6 @@ export const ErrorCode = z.enum([
   "not_owner",
   "not_allowed",
   "rate_limited",
-  "unsupported_number",
-  "stack_full",
-  "suppressed",
 ]);
 
 /** Returned with isError: true, so the model can read it and fix the call. */

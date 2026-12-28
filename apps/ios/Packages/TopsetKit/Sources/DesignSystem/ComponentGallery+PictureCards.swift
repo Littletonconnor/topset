@@ -1,81 +1,16 @@
 import SwiftUI
 
-/// The pinned cards' pictures under their words, with fixed content.
+/// The leaderboard's gold card, and plates seen from the side, with fixed content.
 extension ComponentGallery {
-    @MainActor static var pictureCards: some View {
+    /// The cup in front of its plate, and someone doing the lift of a record.
+    @MainActor static var goldCards: some View {
         VStack(spacing: Space.s3) {
-            PictureCard(height: 176, foot: 64, aside: 158, ink: TrailLight.dusk.ink) {
-                PictureWords("New best today", [.init("305 × 5")], detail: "Back Squat", isNews: true)
-            } picture: {
-                LiftScene("back-squat", light: .dusk, across: 0.77, tallest: 152)
-            }
-            PictureCard(height: 176, foot: RisingDots.foot, aside: 158, ink: TrailLight.day.ink) {
-                PictureWords("Back Squat", [.init("Up 11")], detail: "Est. max 283 · 12 weeks")
-            } picture: {
-                LiftScene("back-squat", light: .day, across: 0.8, tallest: 152)
-                    .overlay {
-                        RisingDots([272, 270, 274, 275, 278, 278, 283], ink: TrailLight.day.ink, trailing: 154)
-                    }
-            }
-            PictureCard(height: 204, foot: 116, ink: TrailLight.day.ink) {
-                PictureWords("Upper Lower", [.init("Week 3", "of 8")], detail: "2 workouts left this week")
-            } picture: {
-                BlockStacks(
-                    done: [4, 4, 2, 0, 0, 0, 0, 0], planned: 4, easy: [8], current: 3, light: .day, share: 0.26)
-            }
-            PictureCard(height: 164, aside: 178) {
-                PictureWords("Goal · Deadlift", [.init("40", "to go")], detail: "Up 25 since Oct 3")
-            } picture: {
-                goalBar(now: [45, 45, 45, 45, 25], toGo: [10, 10])
-            }
-            PictureCard(height: 176, foot: 52, aside: 178, ink: TrailLight.night.ink) {
-                PictureWords(
-                    "Sleep last night", [.init("7", "h", isTight: true), .init("40", "m", isTight: true)],
-                    detail: "40 min over your usual")
-            } picture: {
-                NightWeek(
-                    [428, 405, 440, 372, nil, 418, 460], usual: 420, letters: ["F", "S", "S", "M", "T", "W", "T"])
-            }
-            weightCard
+            GoldCard("Leaderboard", detail: "2 trophies to catch Maya", picture: .cup(.open))
+            GoldCard("Leaderboard", detail: "You hold the squat record", picture: .lift("back-squat"))
         }
     }
 
-    @MainActor static var weightCard: some View {
-        PictureCard(height: 164, aside: 178) {
-            PictureWords("Body weight", [.init("182.4")], detail: "Down 1.7 since Nov 20")
-        } picture: {
-            WeightDial(now: 182.4, from: 184.1)
-        }
-    }
-
-    /// Each card before it has a number.
-    @MainActor static var pictureAsks: some View {
-        VStack(spacing: Space.s3) {
-            PictureCard(height: 164, aside: 178) {
-                PictureAsk("Pick a lift and a weight to chase", button: "Set a goal")
-            } picture: {
-                goalBar(now: [], toGo: [])
-            }
-            PictureCard(height: 176, foot: 52, aside: 178, ink: TrailLight.night.ink) {
-                PictureAsk("See your week of sleep", button: "Connect Health")
-            } picture: {
-                NightWeek(Array(repeating: nil, count: 7), usual: nil)
-            }
-            PictureCard(height: 164, aside: 178) {
-                PictureAsk("See which way your weight is heading", button: "Log body weight")
-            } picture: {
-                WeightDial(now: nil)
-            }
-            PictureCard(height: 152, aside: 178) {
-                PictureAsk("Every day you train fills in here")
-            } picture: {
-                MonthPlates(leading: 1, trained: Array(repeating: false, count: 31), today: 17)
-                    .frame(width: 150, height: 128).padding(Space.s3)
-            }
-        }
-    }
-
-    /// Plates seen from the side: a muscle's sets, whole bars, and a month of days.
+    /// Plates seen from the side: a muscle's sets, and whole bars.
     @MainActor static var loadsEdgeOn: some View {
         Card {
             VStack(alignment: .leading, spacing: Space.s3) {
@@ -84,22 +19,12 @@ extension ComponentGallery {
                 frontBar([45, 45, 45, 25], metric: false)
                 frontBar([25, 20, 10, 2.5], metric: true)
                 frontBar([], metric: false)
-                MonthPlates(leading: 1, trained: (1...31).map { [3, 7, 8, 10, 14, 15].contains($0) }, today: 17)
-                    .frame(width: 150, height: 128)
             }
         }
     }
 
     @MainActor private static func frontBar(_ plates: [Double], metric: Bool) -> some View {
         FrontBar(plates: plates.map { WeightPlate($0, metric: metric) }).frame(width: 220, height: 44)
-    }
-
-    @MainActor private static func goalBar(now: [Double], toGo: [Double]) -> some View {
-        GoalBar(
-            now: now.map { WeightPlate($0, metric: false) }, toGo: toGo.map { WeightPlate($0, metric: false) },
-            leading: Space.s2
-        )
-        .frame(width: 198, height: 164)
     }
 }
 

@@ -5,7 +5,8 @@ import SwiftUI
 
 /// The buttons of Today's card for each kind of day: its one blue Start, or a
 /// tinted one when nothing is planned, and the quieter choices under it. In
-/// the card, or held above the tab bar at the accessibility text sizes.
+/// the card, or held above the tab bar at the accessibility text sizes. The
+/// card says when its Start is below the page, so Home can hold one.
 struct TodayActions: View {
     let today: HomeToday
     let hasAI: Bool
@@ -14,6 +15,9 @@ struct TodayActions: View {
     /// Two sets of each lift or all of them, under Start after time away.
     var easy: EasySets?
     let onRoute: (HomeRoute) -> Void
+    /// Where the page's room ends, and what hears that the main button is below it.
+    var foot = CGFloat.infinity
+    var onBelow: (Bool) -> Void = { _ in }
 
     var body: some View {
         let main = Self.main(today, minutes: minutes, easy: easy)
@@ -21,6 +25,11 @@ struct TodayActions: View {
         VStack(spacing: Space.s1) {
             CardButton(verbatim: main.title, main.isPlanned ? .filled : .tinted, systemImage: main.systemImage) {
                 onRoute(main.route)
+            }
+            .onGeometryChange(for: Bool.self) { [foot] in
+                Self.isBelow($0.frame(in: .global).maxY, foot: foot)
+            } action: {
+                onBelow($0)
             }
             if let easy { allSets(easy) }
             if !links.isEmpty {
@@ -41,6 +50,9 @@ struct TodayActions: View {
             }
         }
     }
+
+    /// Whether some of a button that ends here is under the page's foot.
+    nonisolated static func isBelow(_ end: CGFloat, foot: CGFloat) -> Bool { end > foot + 1 }
 
     private func allSets(_ easy: EasySets) -> some View {
         Button(action: easy.toggle) {

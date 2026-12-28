@@ -2,16 +2,14 @@
 // insights, events or suppressions. Ana and Ben use the same row ids, so a
 // write keyed only by id would land on the wrong lifter.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { InsightID, LifterGoalID } from "@topset/schema/ids.ts";
-import { InsightWriteOutput } from "@topset/schema/mcp/writeHome.ts";
+import { LifterGoalID } from "@topset/schema/ids.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { getHomeLayout, listGoals, putGoal, putHomeLayout } from "../src/services/homeLayout.ts";
 import { recordInsightEvent } from "../src/services/insightEvents.ts";
 import { activeSuppressions, liveInsights } from "../src/services/insightRows.ts";
 import { seededAthleteId } from "../scripts/seeds/build.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
-import { connectAi, okOf, write } from "./aiConnection.ts";
-import { mcpAs } from "./mcpClient.ts";
+import { finding } from "./homeWorld.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 
@@ -54,22 +52,12 @@ describe("Home", () => {
 
   it("never shows or lets another lifter act on an insight", async () => {
     const { deps } = database;
-    const ai = mcpAs(deps, await connectAi(deps, ana.athleteId));
-    const posted = okOf(
-      await ai.call("publish_insight", {
-        template: "observation",
-        topic: { kind: "consistency", id: "mornings" },
-        lifecycle: { kind: "persistent" },
-        headline: "You train most often early in the week",
-        ...write("Pattern in training days"),
-      }),
-      InsightWriteOutput,
-    );
+    const posted = await finding(database, ana.athleteId);
     expect(await liveInsights(deps, ben)).toEqual([]);
     const event = { id: "evt-1", kind: "dismissed" as const, answer: null, at: "2026-12-15T19:00:00.000Z" };
-    const refused = await recordInsightEvent(deps, ben, { insightId: InsightID.parse(posted.insight_id), event });
+    const refused = await recordInsightEvent(deps, ben, { insightId: posted, event });
     expect(refused?.error.code).toBe("not_found");
     expect(await activeSuppressions(deps, ana)).toEqual([]);
-    expect((await liveInsights(deps, ana)).map((row) => row.id)).toEqual([posted.insight_id]);
+    expect((await liveInsights(deps, ana)).map((row) => row.id)).toEqual([posted]);
   });
 });

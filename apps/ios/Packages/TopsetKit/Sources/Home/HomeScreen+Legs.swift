@@ -15,8 +15,6 @@ extension HomeScreen {
         // Going first is starting it: the leg day waits its turn.
         if case .first(let day) = fix { return onRoute(.startDay(day)) }
         guard !entries.isEmpty else { return }
-        // One toast at a time: a finding still held by the last one is cleared for good.
-        commitClearing()
         toast = .undo(LegsText.done(fix, of: legs)) { [context] in
             Motion.animate(.layout) {
                 let book = ProgramBook(context: context)

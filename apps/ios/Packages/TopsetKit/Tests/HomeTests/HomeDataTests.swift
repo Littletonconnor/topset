@@ -39,96 +39,29 @@ struct HomeDataTests {
         _ = log.finish(workout, at: start.addingTimeInterval(1800))
     }
 
-    @Test("hard sets count per muscle group, in full for the main muscle and half for the helpers")
-    func hardSets() async throws {
-        try workout(["barbell-bench-press"], load: 185, daysAgo: 0)
-        let data = await HomeData.load(from: container, now: now)
-        let sets = Dictionary(uniqueKeysWithValues: data.volume.map { ($0.group, $0.sets) })
-        #expect(sets["Chest"] == 3)
-        #expect(sets["Arms"] == 1.5)
-        #expect(sets["Shoulders"] == 1.5)
-        #expect(data.volume.first?.group == "Chest")
-        // Each group aims for the floor of the band the lifter's AI reads.
-        #expect(data.volume.first { $0.group == "Chest" }?.target == 10)
-        #expect(data.volume.first { $0.group == "Shoulders" }?.target == 16)
-    }
-
-    @Test("Consistency counts days trained this month, two workouts on one day once")
-    func monthsCountDays() async throws {
+    @Test("two workouts on one day are one day lifted, and both count as workouts logged here")
+    func daysLifted() async throws {
         try workout(["barbell-bench-press"], load: 185, daysAgo: 0)
         try workout(["back-squat"], load: 225, daysAgo: 0)
+        try workout(["back-squat"], load: 225, daysAgo: 1)
         let data = await HomeData.load(from: container, now: now)
-        #expect(data.months.count == 3)
-        // Both started an hour ago, so on the same day, whichever month that is.
-        #expect(data.months.map(\.trained).reduce(0, +) == 1)
+        #expect(data.liftedOn.count == 2)
+        #expect(data.cardioOnly.isEmpty)
+        #expect(data.workouts == 3)
+        #expect(data.loggedHere == 3)
     }
 
-    @Test("Strength shows each lift's estimated max and its change over the window")
-    func strengthChange() async throws {
-        try workout(["barbell-bench-press"], load: 185, daysAgo: 20)
-        try workout(["barbell-bench-press"], load: 205, daysAgo: 10)
-        let data = await HomeData.load(from: container, now: now)
-        let bench = try #require(data.lifts["barbell-bench-press"])
-        #expect(bench.points.count == 2)
-        let first = try #require(bench.points.first)
-        #expect(bench.e1rmLb > first)
-        #expect(bench.trend == bench.points)
-        #expect(bench.number?.now == 205)
-        #expect(bench.gain?.gained == "20 lb")
-        #expect(data.liftRanking.first == "barbell-bench-press")
-        #expect(data.workouts == 2)
-    }
-
-    @Test("lifts rank by how many workouts trained them, the most first")
-    func ranking() async throws {
-        try workout(["back-squat", "barbell-bench-press"], load: 185, daysAgo: 20)
-        try workout(["barbell-bench-press"], load: 195, daysAgo: 10)
-        let data = await HomeData.load(from: container, now: now)
-        #expect(data.liftRanking == ["barbell-bench-press", "back-squat"])
-    }
-
-    @Test("a bodyweight goal with no weigh-ins has no current value and is not reached")
-    func bodyweightGoalWithoutWeighIns() async throws {
-        let board = HomeBoard(context: container.mainContext)
-        _ = board.addGoal(.init(kind: "bodyweight", exerciseID: nil, loadLb: 185), at: now)
-        let data = await HomeData.load(from: container, now: now)
-        let goal = try #require(data.goal)
-        #expect(goal.currentLb == nil)
-        #expect(goal.targetLb == 185)
-        #expect(!goal.reached)
-        #expect(data.bodyTrend == nil)
-    }
-
-    @Test("an empty log gives every widget its empty state")
+    @Test("an empty log has no days and no program")
     func emptyLog() async {
         let data = await HomeData.load(from: container, now: now)
-        #expect(data.lifts.isEmpty)
-        #expect(data.volume.isEmpty)
-        #expect(data.latestRecord == nil)
-        #expect(data.workouts == 0)
+        #expect(data == HomeData(now: now))
     }
 
-    @Test("Wilks is worked out with the data, on both scales, from squat, bench press and deadlift")
-    func wilks() async throws {
-        try workout(["back-squat", "barbell-bench-press", "deadlift", "front-squat"], load: 225, daysAgo: 1)
-        BodyLog(context: container.mainContext).record(.bodyweightLb, value: 180, at: now, now: now)
-        let data = await HomeData.load(from: container, now: now)
-        #expect(data.wilksMissing == nil)
-        #expect(data.wilks[.men]?.parts.map(\.id) == ["back-squat", "barbell-bench-press", "deadlift"])
-        #expect((data.wilks[.women]?.score ?? 0) > (data.wilks[.men]?.score ?? 0))
-    }
-
-    @Test("Home's widget data is ready within its budget with a year of training")
+    @Test("Today's week is ready within its budget with a year of training")
     func budget() async throws {
         for day in stride(from: 1, to: 365, by: 2) {
             try workout(
                 ["back-squat", "barbell-bench-press", "deadlift"], load: 135 + Double(day / 10), daysAgo: Double(day))
-        }
-        // A weigh-in every other day, so Wilks works out its whole line in the build.
-        for day in stride(from: 0, to: 90, by: 2) {
-            BodyLog(context: container.mainContext).record(
-                .bodyweightLb, value: 180 + Double(day % 5), at: now.addingTimeInterval(-Double(day) * 86_400), now: now
-            )
         }
         let limit = try Self.budget("home_data")
         let clock = ContinuousClock()

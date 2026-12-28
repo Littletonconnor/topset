@@ -31,7 +31,7 @@ final class MenuPlacementTests: XCTestCase {
     @MainActor func testHomeMenu() {
         let app = Launch.app(Launch.Options(screen: "home"))
         checkMenu(
-            app, button: app.buttons["More"].firstMatch, item: app.buttons["Edit Pinned"].firstMatch, name: "home")
+            app, button: app.buttons["More"].firstMatch, item: app.buttons["Cardio"].firstMatch, name: "home")
     }
 
     /// The live workout's ⋯ beside the lift's name, and Remove's question.

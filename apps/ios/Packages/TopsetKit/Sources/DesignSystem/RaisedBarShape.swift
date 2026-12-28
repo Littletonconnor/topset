@@ -21,6 +21,8 @@ struct RaisedBarShape: Equatable {
     let unit: CGFloat
     let faceSize: CGFloat
     let sun: CGRect
+    /// From a card's words to the plate behind the rack.
+    static let gap: CGFloat = 8
 
     /// - Parameters:
     ///   - highest: the biggest gain on it, in percent.
@@ -41,7 +43,9 @@ struct RaisedBarShape: Equatable {
         // The holes end under the beam, and a pin on the highest bar ends under the words or a card's edge.
         let pin = PinOutline.height(face: faceSize) + 2.5 * unit + 2
         step = max(1, min((start - crown - 29 * unit) / CGFloat(most), (start - room.top - pin) / max(highest, 1)))
-        let radius = room.isCard ? room.height * 0.4 : min(150, room.height * 0.34)
+        // Under a card's words its top stays a gap below them; with none it may run past the card's edge.
+        let full = room.isCard ? room.height * 0.4 : min(150, room.height * 0.34)
+        let radius = room.isCard && room.top > 0 ? min(full, (floor - room.top - Self.gap) / 2.4) : full
         sun = CGRect(center: CGPoint(x: middle, y: floor - radius * 1.4), radius: radius)
     }
 

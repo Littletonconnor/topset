@@ -4,9 +4,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends on Today, above Your progress, in place of a Friends tab. Before the first friend
+/// Friends on Today, last on the page, in place of a Friends tab. Before the first friend
 /// it isn't there: Get set up, higher on Today, has the invite. From the first
-/// friend on, the closest challenge, or everyone's faces while none is on, with See all to the
+/// friend on, the leaderboard and every challenge the lifter is in, or everyone's faces while none is on, with See all to the
 /// Friends screen. What a friend is waiting for sits higher on
 /// Today, in `FriendsWaiting`.
 public struct FriendsHomeSection: View {
@@ -55,7 +55,7 @@ public struct FriendsHomeSection: View {
             ? kept
             : FriendsHome(
                 key: key, tab: state.tab, challenges: state.challenges, today: today,
-                own: own, sharesDays: state.sharing.days, leaders: Leaders(state))
+                automatic: state.automatic, own: own, sharesDays: state.sharing.days, leaders: Leaders(state))
     }
 
     public var body: some View {

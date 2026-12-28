@@ -4,9 +4,6 @@ import Training
 
 /// The first month, read from the phone's log for a lifter in their first year.
 extension FirstMonth {
-    /// Its name among the recaps opened, kept under `RecapOffer.openedKey`.
-    public static let openedKey = "first-month"
-
     /// Workouts read to find the first lifting ones: a month of lifting with a run every day fits.
     private static let mostRead = 120
 

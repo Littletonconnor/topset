@@ -43,6 +43,19 @@ export const LifterGoalSpec = LifterGoal.pick({ id: true, target: true, by: true
 
 export const LifterGoalList = z.object({ goals: z.array(LifterGoal) });
 
+/** Goals as an AI reads them, with the ones the lifter removed left out. */
+export const GoalLines = z
+  .array(
+    z.object({
+      id: LifterGoalID,
+      target: GoalTarget,
+      by: LocalDate.nullable(),
+      status: z.enum(["active", "reached"]),
+      display: z.string(),
+    }),
+  )
+  .describe("What the lifter is aiming for, such as Back Squat 260 × 5. Say how close each lift is.");
+
 export type GoalTarget = z.infer<typeof GoalTarget>;
 export type LifterGoal = z.infer<typeof LifterGoal>;
 export type LifterGoalSpec = z.infer<typeof LifterGoalSpec>;

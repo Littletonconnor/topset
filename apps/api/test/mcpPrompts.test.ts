@@ -158,13 +158,12 @@ describe("scope prompts", () => {
 });
 
 describe("resources", () => {
-  it("lists the six, and hides the profile without training:read", async () => {
+  it("lists the five, and hides the profile without training:read", async () => {
     const all = Resources.parse(await (await as()).rpc("resources/list")).resources.map((r) => r.uri);
     expect(all.toSorted()).toEqual([
       "topset://athlete",
       "topset://exercises",
       "topset://glossary",
-      "topset://insight-templates",
       "topset://methodology",
       "topset://schema/program",
     ]);

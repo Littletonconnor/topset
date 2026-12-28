@@ -128,7 +128,6 @@ enum Tour {
             friend("friends-trophy", ["Friends", "Past challenges", "Plan kept"]),
         ]
         + [
-            Start(name: "home-progress", screen: "home", seed: "friends", taps: false, path: ["See all"]),
             Start(name: "lift-rack", screen: "exercise", seed: "friends", taps: false, path: ["Strength level"]),
             Start(
                 name: "lift-rack-levels", screen: "exercise", seed: "friends", taps: false,

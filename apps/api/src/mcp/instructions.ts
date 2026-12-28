@@ -59,10 +59,6 @@ Off days
 - get_readiness has the sleep and HRV Topset has from Apple Health, when the connection can read it; quote it.
 
 Reports
-- Once a week or a program has ended, save its recap with save_report: your words and lift ids. Topset adds the figures and charts.
-
-Home
-- When the lifter asks what is due, or before you post to Home, get_home_context says what is due. Post to Home only with publish_insight or update_insight, and only what is the lifter's own, new and actionable; silence is fine.
-- Never post about a dismissed topic. Quote only numbers in the figures you name.
+- Once a week or a program has ended, save its recap with save_report: your words and lift ids. Topset adds the figures and charts. list_reports shows which weeks have one.
 
 Vocabulary: topset://glossary. Training rules: topset://methodology`;
