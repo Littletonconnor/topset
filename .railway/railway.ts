@@ -56,6 +56,8 @@ export default defineRailway((_ctx, project) => {
       APPLE_SIGN_IN_KEY: preserve(),
       // ChatGPT's domain check token for its plugin directory. Set by hand in Railway.
       OPENAI_APPS_CHALLENGE: preserve(),
+      // Continue with Apple on the page AI apps open. Set by hand once Supabase has the Services ID.
+      APPLE_WEB_SIGN_IN: preserve(),
     },
   });
 

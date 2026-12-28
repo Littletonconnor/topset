@@ -28,7 +28,7 @@ struct AskAIScreenTests {
         #expect(AskAIScreen.intro(one, topic: .coachProgram).hasPrefix("Paste it or attach a photo. ChatGPT writes"))
         #expect(AskAIScreen.intro(none, topic: .coachProgram).hasPrefix("Connect the AI you already use"))
         #expect(AskAIScreen.firstStepDetail(.claude, topic: .coachProgram).contains("a photo of it"))
-        #expect(AskAIScreen.firstStepTitle(.cursor) == "Ask in Grok Build")
+        #expect(AskAIScreen.firstStepTitle(.cursor) == "Ask in Grok")
     }
 
     @Test("Programs and the build review name the connected AIs, not Claude by default")

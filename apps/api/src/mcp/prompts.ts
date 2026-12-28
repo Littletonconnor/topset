@@ -3,9 +3,8 @@
 // order, and the shape of the answer. A prompt is listed only when the
 // connection has the scopes its tools need, and its words adapt to the
 // scopes that are optional (saving a report, reading recovery).
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { completable } from "@modelcontextprotocol/sdk/server/completable.js";
-import type { GetPromptResult } from "@modelcontextprotocol/sdk/types.js";
+import { completable } from "@modelcontextprotocol/server";
+import type { GetPromptResult, McpServer } from "@modelcontextprotocol/server";
 import { BringInProgramArgs, BuildProgramArgs, EditArgs, PROMPTS, WhyStuckArgs } from "@topset/schema/mcp/prompts.ts";
 import type { PromptContract } from "@topset/schema/mcp/prompts.ts";
 import { hasScope } from "../services/caller.ts";
@@ -126,7 +125,7 @@ function completeLift(value: string | undefined): string[] {
 }
 
 /** Marked once: completable() tags the schema itself, and the server is built per request. */
-const WHY_STUCK_ARGS = { lift: completable(WhyStuckArgs.lift, completeLift) };
+const WHY_STUCK_ARGS = WhyStuckArgs.extend({ lift: completable(WhyStuckArgs.shape.lift, completeLift) });
 
 /** In contract order, so prompts/list matches the menu on the canvas. */
 export function registerPrompts(server: McpServer, caller: Caller): void {

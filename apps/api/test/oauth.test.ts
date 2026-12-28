@@ -3,6 +3,7 @@
 // token reaches MCP with exactly the scopes the lifter granted on the consent
 // page (test/oauthConsent.test.ts). Supabase itself is faked.
 import { createHash, randomUUID } from "node:crypto";
+import { consentPage } from "../src/http/consentPage.ts";
 import { AthleteProfile } from "@topset/schema/athlete.ts";
 import { ProtectedResourceMetadata } from "@topset/schema/oauth.ts";
 import { eq } from "drizzle-orm";
@@ -76,7 +77,7 @@ describe("how an AI app finds where to sign in", () => {
   it("has a tile for each recognised AI app, shown only when the app is verified", async () => {
     const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
     const tiles = /const M=(\{.*?\});/.exec(page)?.[1] ?? "{}";
-    expect(Object.keys(JSON.parse(tiles) as object)).toEqual(["Claude", "ChatGPT", "Gemini", "Grok Build"]);
+    expect(Object.keys(JSON.parse(tiles) as object)).toEqual(["Claude", "ChatGPT", "Gemini", "Grok", "Grok Build"]);
     expect(page).toContain("d.client_verified&&Object.hasOwn(M,d.client_name)");
   });
 });
@@ -144,5 +145,19 @@ describe("an AI's token", () => {
     const clientId = await server.connect("Claude", ["training:read", "health:read"]);
     const token = await server.issuer.sign({ sub: server.sam, clientId });
     expect((await fetch(`${server.served.url}/v1/settings`, { headers: bearer(token) })).status).toBe(403);
+  });
+});
+
+describe("signing in on the consent page", () => {
+  it("offers Continue with Apple only once Supabase can do it in a browser", () => {
+    const config = { issuer: ISSUER, publishableKey: "sb_publishable_test" };
+    expect(consentPage({ ...config, appleSignIn: true }).html).toContain('id="apple"');
+    expect(consentPage({ ...config, appleSignIn: false }).html).not.toContain('id="apple"');
+  });
+
+  it("lets a lifter who signed in to an empty account sign in another way", async () => {
+    const page = await (await fetch(`${server.served.url}/oauth/consent?authorization_id=abc`)).text();
+    expect(page).toContain('id="switch"');
+    expect(page).toContain("You › Account shows how you signed in");
   });
 });

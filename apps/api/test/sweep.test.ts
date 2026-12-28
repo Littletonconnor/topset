@@ -1,7 +1,7 @@
 // Every endpoint and MCP tool over real HTTP against seeded Postgres: each answers in its contract's shape, logs no
 // errors, refuses a caller without a token or scope, and meets its budget in perf-budgets.json.
 import { readFileSync } from "node:fs";
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import type { Client } from "@modelcontextprotocol/client";
 import { TOOLS } from "@topset/schema/mcp/tools.ts";
 import { routeKey } from "@topset/schema/route.ts";
 import { ROUTES } from "@topset/schema/routes.ts";
@@ -18,6 +18,7 @@ import { TOOL_CASES } from "./sweepCases.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
 import { ALL_ROUTE_CASES as ROUTE_CASES, openSweep } from "./sweepServer.ts";
 import type { Sweep } from "./sweepServer.ts";
+import { z } from "zod";
 
 const CALLS = 20;
 const BUDGET_IDS: readonly BudgetId[] = ["mcp_read", "mcp_write", "sync_push"];
@@ -123,6 +124,10 @@ test.each(Object.entries(TOOL_CASES))("MCP tool %s answers in its output schema,
     await sweep.clearLimits();
   }
   const prepared = (await tool.prepare?.(ctx)) ?? {};
+  const listed = (await mcp.listTools()).tools.find((candidate) => candidate.name === name);
+  // The list describes long shapes briefly; it must still allow what the contract does.
+  const advertised = z.fromJSONSchema(z.record(z.string(), z.unknown()).parse(listed?.inputSchema));
+  expect(advertised.safeParse(tool.arguments(ctx, prepared)).error?.issues ?? []).toEqual([]);
   const durations = await measure(async () => {
     const { value, ms } = await timed(async () => mcp.callTool({ name, arguments: tool.arguments(ctx, prepared) }));
     expect(value.isError === true ? value.content : null).toBeNull();

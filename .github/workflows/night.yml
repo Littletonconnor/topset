@@ -1,0 +1,97 @@
+name: Night
+
+# Plays lifters at the edges of Topset through the real app against the real API
+# every night (NightLiftersTests): one who has never lifted, one testing maxes in
+# kilograms and one who builds their own program. Every screen they meet is
+# printed into the job's log as a picture with its words, for the nightly review
+# to read in the morning. A night after a day with no change to the app is
+# skipped. On pull requests only a change to the lifters themselves plays them,
+# and only at night: a push by day leaves the Macs to builds and uploads.
+
+on:
+  schedule:
+    # 06:37 UTC: 10:37 PM Pacific in winter, when GitHub's Macs are free and
+    # nobody waits for a build. Off the hour, when GitHub starts schedules late.
+    - cron: "37 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/night.yml
+      - apps/ios/TopsetUITests/NightLifters*
+
+concurrency:
+  group: night-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      play: ${{ steps.look.outputs.play }}
+    steps:
+      # The whole history, without file contents: only which files changed matters.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Look at the hour, and for a change to the app since the last night
+        id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          play=true
+          why="Nothing in the app changed since the last night."
+          hour=$((10#$(TZ=America/Los_Angeles date +%H)))
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && ((hour >= 5 && hour < 22)); then
+            play=false
+            why="It is day in California. Push at night to play this."
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/night.yml/runs?event=schedule&per_page=20" \
+              --jq 'first(.workflow_runs[] | select(.conclusion == "success" or .conclusion == "failure")) | .head_sha')
+            if [[ -n "$last" ]] && git diff --quiet "$last" HEAD -- apps/ios apps/api packages; then play=false; fi
+          fi
+          echo "play=$play" >>"$GITHUB_OUTPUT"
+          [[ "$play" == true ]] || echo "$why" >>"$GITHUB_STEP_SUMMARY"
+
+  night:
+    needs: changed
+    if: needs.changed.outputs.play == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Start Postgres
+        run: |
+          ls /opt/homebrew/opt | grep -i postgres || brew install postgresql@17
+          bin=$(ls -d /opt/homebrew/opt/postgresql@*/bin | tail -1)
+          "$bin/initdb" -D "$RUNNER_TEMP/pg" -U topset --auth=trust --no-locale -E UTF8 >/dev/null
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w start
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Play the lifters
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://topset@localhost:5432/postgres
+          SIMULATOR: iphone \d+ pro$
+        run: |
+          export DEVELOPER_DIR="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
+          apps/ios/scripts/xcode.sh night

@@ -25,6 +25,7 @@ const byClientName: Readonly<Record<string, BrandMark>> = {
     edge: "transparent",
     inner: letters("G", "#fff", 24),
   },
+  Grok: { tile: "#fff", edge: "rgba(0,0,0,.2)", inner: letters("GK", "#000", 20) },
   "Grok Build": { tile: "#fff", edge: "rgba(0,0,0,.2)", inner: letters("GB", "#000", 20) },
 };
 
