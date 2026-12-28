@@ -15,22 +15,6 @@ extension ComponentGallery {
         .cardSurface()
     }
 
-    @MainActor static var gymWeights: some View {
-        VStack(spacing: Space.s4) {
-            HStack {
-                GymWeight(.dumbbell, label: "55")
-                GymWeight(.dumbbell, label: "102.5")
-            }
-            HStack {
-                GymWeight(.kettlebell, label: "24")
-                GymWeight(.stack, label: "50", share: 0.3)
-                GymWeight(.stack, label: "142.5", share: 1)
-            }
-        }
-        .frame(height: 300)
-        .cardSurface()
-    }
-
     @MainActor static var liftScenes: some View {
         VStack(spacing: Space.s3) {
             LiftScene("pull-up", light: .day)

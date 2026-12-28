@@ -23,12 +23,39 @@ struct LiftLoadTests {
         #expect(metric == .bar([25, 15, 1.25]))
     }
 
-    @Test("a weight the gym's plates can't make shows the lift, not the wrong plates")
+    @Test("a weight the gym's plates can't make is a pile with its number, not the wrong plates on the bar")
     func unmakeable() {
-        #expect(visual("barbell-bench-press", 186) == .lifter)
+        #expect(visual("barbell-bench-press", 186) == .plates([45, 45, 45, 45, 5], label: "186"))
     }
 
-    @Test("dumbbells, kettlebells and stacks carry their own number")
+    @Test("anything else with a weight is the plates that weigh as much")
+    func pile() {
+        #expect(visual("plate-loaded-chest-press", 230) == .plates([45, 45, 45, 45, 45, 5], label: "230"))
+        #expect(visual("ez-bar-curl", 65) == .plates([45, 10, 10], label: "65"))
+        #expect(visual("pull-up", 25) == .plates([25], label: "25"))
+        let metric = LiftLoad(
+            Catalog.exercise("smith-machine-squat"), loadLb: WeightUnit.kilograms.toPounds(62.5), gym: kilograms,
+            unit: .kilograms)
+        #expect(metric == .plates([25, 25, 10, 2.5], label: "62.5"))
+    }
+
+    @Test("every lift with a weight on it shows that weight")
+    func everyLift() {
+        for exercise in Catalog.all {
+            #expect(LiftLoad(exercise, loadLb: 95, gym: pounds, unit: .pounds) != .lifter, "\(exercise.id)")
+        }
+    }
+
+    @Test("before it has a weight, a lift shows what it is loaded on")
+    func empty() {
+        #expect(LiftLoad.empty(Catalog.exercise("back-squat")) == .bar([]))
+        #expect(LiftLoad.empty(Catalog.exercise("lat-pulldown")) == .stack("", share: 0))
+        #expect(LiftLoad.empty(Catalog.exercise("plate-loaded-chest-press")) == .plates([], label: ""))
+        #expect(LiftLoad.empty(Catalog.exercise("push-up")) == .lifter)
+        #expect(LiftLoad.empty(Catalog.exercise("wall-sit")) == .lifter)
+    }
+
+    @Test("dumbbells, kettlebells, balls and stacks carry their own number")
     func gear() {
         for exercise in Catalog.all {
             let visual = LiftLoad(exercise, loadLb: 50, gym: pounds, unit: .pounds)
@@ -36,8 +63,9 @@ struct LiftLoadTests {
             case "dumbbell": #expect(visual == .dumbbell("50"), "\(exercise.id)")
             case "kettlebell": #expect(visual == .kettlebell("50"), "\(exercise.id)")
             case "cable": #expect(visual == .stack("50", share: 0.3125), "\(exercise.id)")
+            case "medicine_ball", "slam_ball", "atlas_stone": #expect(visual == .ball("50"), "\(exercise.id)")
             case "barbell", "machine": break
-            default: #expect(visual == .lifter, "\(exercise.id)")
+            default: #expect(visual == .plates([45, 5], label: "50"), "\(exercise.id)")
             }
         }
     }

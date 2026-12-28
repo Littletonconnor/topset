@@ -4,6 +4,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "ActivityAuthorizationInfo",
   "ActivityConfiguration",
   "ActivityContent",
+  "AnimatablePair",
   "Annotation",
   "AnyHashable",
   "AnyLayout",

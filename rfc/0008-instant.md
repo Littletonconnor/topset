@@ -120,6 +120,7 @@ Motion is the last frame of a tap's answer, so it follows the same rule as the r
 | `enter`  | smooth | 0.3     | A toast, banner or dock arrives                                    |
 | `exit`   | smooth | 0.2     | It leaves; shorter, because nobody waits for something to go       |
 | `layout` | smooth | 0.35    | Something opens, folds, reorders or is inserted, and content moves |
+| `weight` | snappy | 0.5     | Plates come off and go on in a picture as the weight changes       |
 | `scroll` | smooth | 0.35    | The page scrolls itself to what opened, landing with the layout    |
 
 The durations sit inside the 100 to 500 ms range the evidence supports, with small feedback shortest and exits shorter than entries [[13]](#sources) [[14]](#sources). Bounce stays low because exaggerated bounce reads as playful, not precise, and Apple advises caution above 0.4 [[19]](#sources).
@@ -135,7 +136,7 @@ The durations sit inside the 100 to 500 ms range the evidence supports, with sma
 - **No staging, no stagger.** Everything that a change moves moves together. Staggered starts did not help people track moving objects and sometimes hurt [[16]](#sources).
 - **No motion that loops** while the lifter works, apart from the timers and the progress mark of part 3.
 
-**Reduce Motion.** With the setting on, nothing slides, grows or scrolls by itself: `layout` and `scroll` changes land at once, `enter` and `exit` become fades, and slides and pops become fades. `tap`, `fade` and `number` stay, because they move nothing across the screen. Information never travels by motion alone; the haptic and the state itself carry it [[12]](#sources) [[18]](#sources). The three entry points, `.motion(_:value:)`, `Motion.animate` and `.motionTransition`, apply this, so a screen cannot forget it.
+**Reduce Motion.** With the setting on, nothing slides, grows or scrolls by itself: `layout`, `weight` and `scroll` changes land at once, `enter` and `exit` become fades, and slides and pops become fades. `tap`, `fade` and `number` stay, because they move nothing across the screen. Information never travels by motion alone; the haptic and the state itself carry it [[12]](#sources) [[18]](#sources). The three entry points, `.motion(_:value:)`, `Motion.animate` and `.motionTransition`, apply this, so a screen cannot forget it.
 
 **Enforcement.** A SwiftLint rule fails on `withAnimation`, `.animation(` and `.transition(` anywhere but the design system's motion file, and the tokens parser refuses a duration over 0.5 s or a curve other than `smooth` or `snappy`. Each screen in the sweep of [RFC 0006](0006-runtime-verification.md) already runs with Reduce Motion on.
 
