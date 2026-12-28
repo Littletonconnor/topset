@@ -85,6 +85,8 @@ public struct HomeScreen: View {
     @State var beat: TodayLineup.Beat?
     /// A workout missed this week, and what to do about it.
     @State var missed: MissedDay?
+    /// A week missed while the lifter was away, until they say which week to go on from.
+    @State var timeOff = TimeOffAsk()
     /// A leg day too close to a long run, and where it could go.
     @State var legs: LegsAfterRun?
     /// Last week's check-in until it is opened, or the block's last week's, which holds the next block.

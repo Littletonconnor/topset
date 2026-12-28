@@ -46,10 +46,12 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         bar = FinishWeek.read(context, now: now)
         readMaxDay()
+        readTimeOff()
         await readChanges()
         checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
+        if timeOff.ask != nil { checkIn = nil }
         sore = SoreLift.due(at: now)
         reminderAsk = practice == nil && restoredSoFar == nil ? await ReminderNotes.ask(in: context, now: now) : nil
         openToday()
@@ -85,6 +87,8 @@ extension HomeScreen {
     /// Topset asks one thing at a time; the next one shows once this is answered. What a day that is about to
     /// pass turns on comes first, and every change to the program sits behind how the week went.
     private var asked: WaitingItem? {
+        // Back from time off, Today's own card is asking.
+        guard timeOff.ask == nil else { return nil }
         if let maxDayItem { return maxDayItem }
         if let missed, running.isEmpty {
             return .missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) })
