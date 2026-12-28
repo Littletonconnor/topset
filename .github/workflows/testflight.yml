@@ -8,6 +8,8 @@ run-name: TestFlight ${{ inputs.commit || github.event.pull_request.head.sha || 
 #   When Apple has processed the build, its TestFlight "What to Test" note
 #   names the pull request, the pull request gets a comment with the build
 #   number, and the label comes off, so adding it again uploads again.
+#   A Claude thread uploads main this way too, from its own pull request with
+#   main merged in, because GitHub refuses it the Run workflow button.
 # - Actions › TestFlight › Run workflow uploads any branch, main included,
 #   with no pull request comment.
 # - Pushing a tag such as v0.2.0 uploads that commit as version 0.2.0, once
