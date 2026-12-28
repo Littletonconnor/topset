@@ -1,12 +1,15 @@
 name: Lifters
 
-# Plays the test lifters' checks in the real app against the real API: signing
+# Plays the test lifters' checks every Monday night in the real app against the real API: signing
 # out and in, a second phone, a weight ten times too heavy, a full phone and a
 # friend's link (LifterChecksTests). It fails when a check does, and lists each
 # on the run's page. It takes a Mac most of an hour, so on pull requests only a
 # change to the checks themselves plays it, and only at night.
 
 on:
+  schedule:
+    # Tuesday 07:17 UTC: Monday 11 PM Pacific in winter, midnight in summer, the night after the month plays.
+    - cron: "17 7 * * 2"
   workflow_dispatch:
   pull_request:
     paths:
