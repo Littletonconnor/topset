@@ -53,6 +53,9 @@ export function page({ title, style, body, head = "" }: PageParts): string {
 ${style}</style></head><body>${body}</body></html>`;
 }
 
+/** The picture across the top of a sent program's or workout's page, edge to edge on a phone. */
+export const TOP_PICTURE = ".top{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px 24px}";
+
 const CARD_STYLE = `main{max-width:420px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .mark{margin:0 auto 24px}h1{font-size:28px}.go{margin-top:8px}.note{font-size:15px;margin:20px 0 0}`;
 

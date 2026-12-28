@@ -114,6 +114,8 @@ public actor SyncEngine {
             try await sendFriends(entry, using: api)
         case .putProgramLink, .joinProgram, .leaveProgram:
             try await sendTogether(entry, using: api)
+        case .putLinkPicture, .putWorkoutLink:
+            try await sendLink(entry, using: api)
         }
     }
 

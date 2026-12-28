@@ -25,12 +25,15 @@ struct BuildReviewScreen: View {
     /// The connected AIs the footer names, worked out when they change.
     @State private var askChoice = AskAIChoice(connections: [], remembered: nil)
 
-    init(draft: PlanDraft, label: String? = nil, choosesSchedule: Bool = false, onSave: @escaping (Date) -> Void) {
+    init(
+        draft: PlanDraft, label: String? = nil, choosesSchedule: Bool = false, startOn: Date? = nil,
+        onSave: @escaping (Date) -> Void
+    ) {
         self.draft = draft
         if let label { self.label = label }
         self.choosesSchedule = choosesSchedule
         self.onSave = onSave
-        _startOn = State(initialValue: ProgramCalendar.defaultStart(for: draft.plan.days))
+        _startOn = State(initialValue: startOn ?? ProgramCalendar.defaultStart(for: draft.plan.days))
     }
 
     var body: some View {

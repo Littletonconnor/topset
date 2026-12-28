@@ -33,53 +33,6 @@ extension WaitingItem {
             more: choices, open: fix)
     }
 
-    /// A lighter week to take after two lifts stalled.
-    static func lighterWeek(_ offer: EarlyDeload, open: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "lighter-week", title: String(localized: "Take a lighter week"), detail: offer.count,
-            button: String(localized: "See"), mark: symbol("arrow.down.right"), open: open)
-    }
-
-    /// What six weeks of extra sets did for a muscle.
-    static func bringUp(_ run: BringUpRun, open: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "bring-up", title: BringUpText.progress(run), detail: BringUpText.detail(run),
-            button: String(localized: "See"),
-            mark: ExerciseIcon(run.muscles.first?.liftID ?? "", size: WaitingRow.mark), open: open)
-    }
-
-    /// The number of sets a muscle did best on.
-    static func ownSets(_ find: OwnSetsFind, open: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "own-sets", title: OwnSetsText.title(find), detail: OwnSetsText.detail(find),
-            button: String(localized: "See"), mark: ExerciseIcon(find.own.exerciseID, size: WaitingRow.mark),
-            open: open)
-    }
-
-    /// Maxes ready to step up after the weeks they held for.
-    static func maxSteps(_ steps: MaxSteps, open: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "max-steps", title: MaxText.title(steps), detail: MaxText.detail(steps),
-            button: String(localized: "See"), mark: ExerciseIcon(steps.lead?.id ?? "", size: WaitingRow.mark),
-            open: open)
-    }
-
-    /// A weight goal that is over, or the offer of one.
-    static func weight(_ ask: WeightAsk, open: @escaping () -> Void) -> WaitingItem {
-        let words: (title: String, detail: String) =
-            switch ask {
-            case .offer:
-                (
-                    String(localized: "What should your weight do?"),
-                    String(localized: "Gain, hold or lose, at a good pace")
-                )
-            case .done(let read): WeightGoalText.done(read)
-            }
-        return WaitingItem(
-            id: "weight", title: words.title, detail: words.detail,
-            button: String(localized: "Pick"), mark: symbol("scalemass"), open: open)
-    }
-
     /// Whether to remind before the usual start, asked once.
     static func reminder(_ usual: UsualStart, turnOn: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
@@ -111,8 +64,9 @@ extension WaitingItem {
             mark: AIMark(client: draft.authorName.lowercased(), size: WaitingRow.mark), open: open)
     }
 
-    /// "2 lifts went up", or "Upper Lower ends Sunday" in its last week.
+    /// "Next week could go lighter" when the week has something to ask, else "2 lifts went up", or "Upper Lower ends Sunday" in its last week.
     static func detail(_ review: WeeklyCheckIn, now: Date = .now) -> String {
+        if let change = review.change { return WeekChangeText.today(change) }
         guard let next = review.nextBlock else { return WeekText.headline(review) }
         return String(localized: "\(review.programName) ends \(next.endsText(now: now))")
     }

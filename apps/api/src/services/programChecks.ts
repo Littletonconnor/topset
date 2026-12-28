@@ -11,6 +11,7 @@ import type { Tracking } from "@topset/schema/vocab.ts";
 import { missingGear } from "@topset/training/gymGear.ts";
 import { exerciseById, suggestExercises } from "./catalog.ts";
 import type { Finding } from "./programNormalize.ts";
+import { setMismatch } from "./programSets.ts";
 import { dosed } from "./programWeeks.ts";
 import { styleMismatch } from "./styleMismatch.ts";
 import { weekErrors } from "./weekChecks.ts";
@@ -66,6 +67,7 @@ const RULES: readonly ((item: Prescription, exercise: Row) => Hit | null)[] = [
       ? { code: "backoff_missing", field: "backoff_pct", message: "A top + back-off scheme needs backoff_pct." }
       : null,
   styleMismatch,
+  setMismatch,
   (item) =>
     item.rpe !== null && !(isRpe(item.rpe.min) && isRpe(item.rpe.max))
       ? { code: "rpe_out_of_range", field: "rpe", message: "RPE is a whole number from 6 to 10." }

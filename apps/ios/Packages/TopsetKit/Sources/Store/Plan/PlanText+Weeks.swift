@@ -17,7 +17,7 @@ extension PlanText {
         var runs: [(first: Int, last: Int, text: String)] = []
         for week in prescription.byWeek.map(\.week).sorted() {
             let slot = prescription.inWeek(week)
-            let percent = slot.target.percent.map { "\(decimalText($0.pct))%" }
+            let percent = slot.isSetBySet ? nil : slot.target.percent.map { "\(decimalText($0.pct))%" }
             let text = [work(slot, effort: effort), percent].compactMap(\.self).joined(separator: " · ")
             if let run = runs.last, run.last == week - 1, run.text == text {
                 runs[runs.count - 1].last = week

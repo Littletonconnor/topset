@@ -59,6 +59,10 @@ public final class OutboxEntry {
         case joinProgram = "join_program"
         /// Record id: the program's id.
         case leaveProgram = "leave_program"
+        /// What a link looks like in Messages, and a link to a workout or a PR. Record id: the link's code; what goes
+        /// up is its `LinkUpload`.
+        case putLinkPicture = "put_link_picture"
+        case putWorkoutLink = "put_workout_link"
 
         /// Sends go in this order, oldest first within each: the profile before
         /// everything, because the server keeps every other record under it and a
@@ -77,6 +81,9 @@ public final class OutboxEntry {
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 2
             case .putProgram, .deleteProgram, .deleteExercise: 3
             case .putProgramLink, .joinProgram, .leaveProgram: 4
+            // After the program link it belongs to. A workout's link needs only the profile, and is opened at once.
+            case .putLinkPicture: 5
+            case .putWorkoutLink: 1
             }
         }
     }

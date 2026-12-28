@@ -86,7 +86,7 @@ struct WeekReview: View {
     private func changeSets(_ line: WeeklyCheckIn.MuscleLine, by change: Int) {
         guard change != 0, let entry = ProgramBook(context: context).changeSets(line.group, by: change, in: program)
         else { return }
-        done = (WeekPage.changed(line.group, to: line.sets + Double(change)), entry)
+        done = (WeekChangeText.changed(line.group, to: line.sets + Double(change)), entry)
     }
 
     private func undo(_ entry: ChangeEntry) {

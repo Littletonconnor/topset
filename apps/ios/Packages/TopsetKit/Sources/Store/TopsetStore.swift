@@ -104,6 +104,7 @@ public enum TopsetSchemaV1: VersionedSchema {
             ImportBatch.self, FeedbackMessage.self, HomeLayoutState.self, HomeInsight.self, HomeInsightEvent.self,
             InsightBlock.self, LifterGoal.self, FriendsState.self, FriendPageState.self,
             FriendPhotoState.self, FriendLiftsState.self, SyncedWorkout.self, UnansweredSave.self,
+            LinkUpload.self,
         ]
     }
 }

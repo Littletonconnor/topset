@@ -8,7 +8,13 @@ extension WorkoutSummaryText {
     static func shareMoments(_ result: WorkoutResult, workout: SharedWorkout) -> [ShareMoment] {
         let best = result.bests.max { gain($0) < gain($1) }
         return [.workout(workout)]
-            + (best.map { [.best(SharedBest(exerciseID: $0.exerciseID, name: $0.name, set: $0.best.set))] } ?? [])
+            + (best.map {
+                [
+                    .best(
+                        SharedBest(
+                            exerciseID: $0.exerciseID, name: $0.name, set: $0.best.set, workoutID: workout.workoutID))
+                ]
+            } ?? [])
     }
 
     private static func gain(_ best: WorkoutResult.Best) -> Double {

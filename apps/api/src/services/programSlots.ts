@@ -6,9 +6,11 @@ import type { Prescription, ProgramVersion } from "@topset/schema/program.ts";
 import type { LiftHistory } from "@topset/training/exposures.ts";
 import { blockWeek } from "@topset/training/periods.ts";
 import type { BlockInput } from "@topset/training/periods.ts";
+import { formatLb } from "@topset/training/display.ts";
 import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
 import type { Athlete } from "@topset/schema/athlete.ts";
 import { linearFor } from "@topset/training/progression/double.ts";
+import { nextSetsLine, setsLine } from "./programSets.ts";
 import { withHarderLift } from "./slotHarderLift.ts";
 import { nextTarget } from "@topset/training/progression/nextTarget.ts";
 import { historyPace } from "@topset/training/progression/pace.ts";
@@ -18,6 +20,7 @@ import { exerciseById } from "./catalog.ts";
 import { nextTargetLine } from "./nextTargetLine.ts";
 import { offsetFor } from "./slotOffset.ts";
 import type { CatalogRow } from "./catalog.ts";
+import type { SetInput } from "@topset/training/types.ts";
 import { clock, range } from "./display.ts";
 import type { LoggedSession } from "./history.ts";
 import type { Setup } from "./setup.ts";
@@ -67,7 +70,8 @@ export function prescriptionLine(slot: Prescription, exercise: CatalogRow | unde
   const style = styleText(slot);
   const fallbackRest =
     exercise?.mechanic === "isolation" ? setup.settings.rest_accessory_s : setup.settings.rest_compound_s;
-  return `${slot.sets} × ${work}${effort}${style === null ? "" : ` · ${style}`} · ${clock(slot.rest_s ?? fallbackRest)}`;
+  const sets = slot.by_set === null ? `${slot.sets} × ${work}` : setsLine(slot.by_set, slot.amrap_last);
+  return `${sets}${effort}${style === null ? "" : ` · ${style}`} · ${clock(slot.rest_s ?? fallbackRest)}`;
 }
 
 /** A slot without reps: its time or distance, "0:30–1:00" or "40–60 yd". */
@@ -87,13 +91,18 @@ function measuredWork(slot: Prescription, exercise: CatalogRow | undefined): str
   return "?";
 }
 
+/** Whether a session says how the lift is going: one that stopped before a set-by-set lift's last set may have left out its heaviest. */
+function isJudged(slot: Prescription, sets: readonly SetInput[]): boolean {
+  return slot.by_set === null || sets.filter((set) => set.type !== "warmup").length >= slot.by_set.length;
+}
+
 /** This slot's past sessions, most recent first, deload weeks and lighter days marked. */
 function slotHistory(slot: Prescription, context: SlotContext): MathExposure[] {
   const deloadWeeks = context.version.deload?.weeks ?? [];
   return context.sessions
     .flatMap((session) => {
       const entry = session.exercises.find((e) => e.slot_key === slot.slot_key);
-      if (entry === undefined) {
+      if (entry === undefined || !isJudged(slot, entry.sets)) {
         return [];
       }
       const week = blockWeek(context.block, session.local_date);
@@ -127,7 +136,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
       reps: slot.reps,
       rpe: slot.rpe,
       target: slot.target,
-      scheme: slot.scheme,
+      scheme: slot.by_set === null ? slot.scheme : "top_backoff",
       step_lb: slot.step_lb,
     },
     exercise,
@@ -155,6 +164,11 @@ export function slotNext(slot: Prescription, context: SlotContext): { display: s
   if (result === null) {
     return null;
   }
-  const scale = exerciseById(slot.exercise_id)?.distance_unit ?? "short";
-  return { display: nextTargetLine(result, scale), because: result.because };
+  const exercise = exerciseById(slot.exercise_id);
+  const kit = { loading_type: exercise?.loading_type ?? "barbell", gym: context.setup.gym, text: formatLb };
+  const each = nextSetsLine(slot, result, kit);
+  return {
+    display: each ?? nextTargetLine(result, exercise?.distance_unit ?? "short"),
+    because: result.because,
+  };
 }

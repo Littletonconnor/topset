@@ -99,6 +99,7 @@ extension ProgramBook {
                     let known = stats[shown.exerciseID]
                     let load = OpeningLoad(slot, exercise: exercise, stats: known, gym: gym, on: now, log: log)
                     fromHarder[shown.slotKey] = load.fromHarder
+                    if !load.sets.isEmpty { shown.bySet = load.sets.map(SetDose.init) }
                     shown.target = shown.target.opening(at: load.loadLb, measure: known?.nextMeasure)
                     return shown
                 }

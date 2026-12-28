@@ -418,6 +418,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/friends/{id}/photo`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)`.
     func getFriendPhoto(_ input: Operations.GetFriendPhoto.Input) async throws -> Operations.GetFriendPhoto.Output
+    /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/picture`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)`.
+    func putLinkPicture(_ input: Operations.PutLinkPicture.Input) async throws -> Operations.PutLinkPicture.Output
+    /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/workout`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)`.
+    func putWorkoutLink(_ input: Operations.PutWorkoutLink.Input) async throws -> Operations.PutWorkoutLink.Output
 }
 
 /// Convenience overloads for operation inputs.
@@ -1393,6 +1403,36 @@ extension APIProtocol {
         try await getFriendPhoto(Operations.GetFriendPhoto.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/picture`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)`.
+    package func putLinkPicture(
+        path: Operations.PutLinkPicture.Input.Path,
+        headers: Operations.PutLinkPicture.Input.Headers = .init(),
+        body: Operations.PutLinkPicture.Input.Body
+    ) async throws -> Operations.PutLinkPicture.Output {
+        try await putLinkPicture(Operations.PutLinkPicture.Input(
+            path: path,
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/workout`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)`.
+    package func putWorkoutLink(
+        path: Operations.PutWorkoutLink.Input.Path,
+        headers: Operations.PutWorkoutLink.Input.Headers = .init(),
+        body: Operations.PutWorkoutLink.Input.Body
+    ) async throws -> Operations.PutWorkoutLink.Output {
+        try await putWorkoutLink(Operations.PutWorkoutLink.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
 }
@@ -23641,6 +23681,707 @@ package enum Operations {
             }
         }
     }
+    /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/picture`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)`.
+    package enum PutLinkPicture {
+        package static let id: Swift.String = "putLinkPicture"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                package init(code: Components.Schemas.FriendCode) {
+                    self.code = code
+                }
+            }
+            package var path: Operations.PutLinkPicture.Input.Path
+            /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutLinkPicture.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutLinkPicture.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutLinkPicture.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.PhotoSpec)
+            }
+            package var body: Operations.PutLinkPicture.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutLinkPicture.Input.Path,
+                headers: Operations.PutLinkPicture.Input.Headers = .init(),
+                body: Operations.PutLinkPicture.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutLinkPicture.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutLinkPicture.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a JPEG, too large, or a field is wrong.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutLinkPicture.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutLinkPicture.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutLinkPicture.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutLinkPicture.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutLinkPicture.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutLinkPicture.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/picture/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutLinkPicture.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutLinkPicture.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// No such link of the lifter's.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/picture/put(putLinkPicture)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PutLinkPicture.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PutLinkPicture.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
+    ///
+    /// - Remark: HTTP `PUT /v1/links/{code}/workout`.
+    /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)`.
+    package enum PutWorkoutLink {
+        package static let id: Swift.String = "putWorkoutLink"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/path/code`.
+                package var code: Components.Schemas.FriendCode
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - code:
+                package init(code: Components.Schemas.FriendCode) {
+                    self.code = code
+                }
+            }
+            package var path: Operations.PutWorkoutLink.Input.Path
+            /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutWorkoutLink.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutWorkoutLink.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutWorkoutLink.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.WorkoutLinkSpec)
+            }
+            package var body: Operations.PutWorkoutLink.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.PutWorkoutLink.Input.Path,
+                headers: Operations.PutWorkoutLink.Input.Headers = .init(),
+                body: Operations.PutWorkoutLink.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.PutWorkoutLink.Output.NoContent)
+            /// Stored.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.PutWorkoutLink.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a JPEG, too large, or a field is wrong.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutWorkoutLink.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutWorkoutLink.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutWorkoutLink.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutWorkoutLink.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutWorkoutLink.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutWorkoutLink.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The lifter's profile isn't on the server yet.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.PutWorkoutLink.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.PutWorkoutLink.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/409/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/links/{code}/workout/PUT/responses/409/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutWorkoutLink.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutWorkoutLink.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Another link has this code.
+            ///
+            /// - Remark: Generated from `#/paths//v1/links/{code}/workout/put(putWorkoutLink)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.PutWorkoutLink.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            package var conflict: Operations.PutWorkoutLink.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
 }
 extension Components {
     /// Types generated from the `#/components/headers` section of the OpenAPI document.
@@ -28061,6 +28802,67 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/WeekDose/pct`.
             package var pct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload`.
+            package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload/reps`.
+                package var reps: Components.Schemas.Range
+                /// Percent of max, with a pct_e1rm target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload/pct`.
+                package var pct: Swift.Double?
+                /// The weight, with a load target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload/load_lb`.
+                package var loadLb: Components.Schemas.Lb?
+                /// Creates a new `BySetPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - reps:
+                ///   - pct: Percent of max, with a pct_e1rm target.
+                ///   - loadLb: The weight, with a load target.
+                package init(
+                    reps: Components.Schemas.Range,
+                    pct: Swift.Double? = nil,
+                    loadLb: Components.Schemas.Lb? = nil
+                ) {
+                    self.reps = reps
+                    self.pct = pct
+                    self.loadLb = loadLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case reps
+                    case pct
+                    case loadLb = "load_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.reps = try container.decode(
+                        Components.Schemas.Range.self,
+                        forKey: .reps
+                    )
+                    self.pct = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .pct
+                    )
+                    self.loadLb = try container.decodeIfPresent(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "reps",
+                        "pct",
+                        "load_lb"
+                    ])
+                }
+            }
+            /// Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WeekDose/by_set`.
+            package typealias BySetPayload = [Components.Schemas.WeekDose.BySetPayloadPayload]
+            /// Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WeekDose/by_set`.
+            package var bySet: Components.Schemas.WeekDose.BySetPayload?
             /// Creates a new `WeekDose`.
             ///
             /// - Parameters:
@@ -28070,13 +28872,15 @@ extension Components {
             ///   - rpe:
             ///   - amrapLast:
             ///   - pct: Percent of max, for a pct_e1rm target only.
+            ///   - bySet: Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.
             package init(
                 week: Swift.Int,
                 sets: Swift.Int? = nil,
                 reps: Components.Schemas.Range? = nil,
                 rpe: Components.Schemas.Range? = nil,
                 amrapLast: Swift.Bool? = nil,
-                pct: Swift.Double? = nil
+                pct: Swift.Double? = nil,
+                bySet: Components.Schemas.WeekDose.BySetPayload? = nil
             ) {
                 self.week = week
                 self.sets = sets
@@ -28084,6 +28888,7 @@ extension Components {
                 self.rpe = rpe
                 self.amrapLast = amrapLast
                 self.pct = pct
+                self.bySet = bySet
             }
             package enum CodingKeys: String, CodingKey {
                 case week
@@ -28092,6 +28897,7 @@ extension Components {
                 case rpe
                 case amrapLast = "amrap_last"
                 case pct
+                case bySet = "by_set"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -28119,13 +28925,18 @@ extension Components {
                     Swift.Double.self,
                     forKey: .pct
                 )
+                self.bySet = try container.decodeIfPresent(
+                    Components.Schemas.WeekDose.BySetPayload.self,
+                    forKey: .bySet
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "week",
                     "sets",
                     "reps",
                     "rpe",
                     "amrap_last",
-                    "pct"
+                    "pct",
+                    "by_set"
                 ])
             }
         }
@@ -28181,7 +28992,68 @@ extension Components {
             package var warmups: Components.Schemas.Prescription.WarmupsPayload
             /// - Remark: Generated from `#/components/schemas/Prescription/note`.
             package var note: Swift.String?
-            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload`.
+            package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload/reps`.
+                package var reps: Components.Schemas.Range
+                /// Percent of max, with a pct_e1rm target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload/pct`.
+                package var pct: Swift.Double?
+                /// The weight, with a load target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload/load_lb`.
+                package var loadLb: Components.Schemas.Lb?
+                /// Creates a new `BySetPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - reps:
+                ///   - pct: Percent of max, with a pct_e1rm target.
+                ///   - loadLb: The weight, with a load target.
+                package init(
+                    reps: Components.Schemas.Range,
+                    pct: Swift.Double? = nil,
+                    loadLb: Components.Schemas.Lb? = nil
+                ) {
+                    self.reps = reps
+                    self.pct = pct
+                    self.loadLb = loadLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case reps
+                    case pct
+                    case loadLb = "load_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.reps = try container.decode(
+                        Components.Schemas.Range.self,
+                        forKey: .reps
+                    )
+                    self.pct = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .pct
+                    )
+                    self.loadLb = try container.decodeIfPresent(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "reps",
+                        "pct",
+                        "load_lb"
+                    ])
+                }
+            }
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Prescription/by_set`.
+            package typealias BySetPayload = [Components.Schemas.Prescription.BySetPayloadPayload]
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Prescription/by_set`.
+            package var bySet: Components.Schemas.Prescription.BySetPayload?
+            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             ///
             /// - Remark: Generated from `#/components/schemas/Prescription/by_week`.
             package var byWeek: [Components.Schemas.WeekDose]?
@@ -28206,7 +29078,8 @@ extension Components {
             ///   - progression:
             ///   - warmups:
             ///   - note:
-            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            ///   - bySet: For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             package init(
                 slotKey: Components.Schemas.SlotKey,
                 exerciseId: Components.Schemas.ExerciseID,
@@ -28226,6 +29099,7 @@ extension Components {
                 progression: Components.Schemas.ProgressionRule? = nil,
                 warmups: Components.Schemas.Prescription.WarmupsPayload,
                 note: Swift.String? = nil,
+                bySet: Components.Schemas.Prescription.BySetPayload? = nil,
                 byWeek: [Components.Schemas.WeekDose]? = nil
             ) {
                 self.slotKey = slotKey
@@ -28246,6 +29120,7 @@ extension Components {
                 self.progression = progression
                 self.warmups = warmups
                 self.note = note
+                self.bySet = bySet
                 self.byWeek = byWeek
             }
             package enum CodingKeys: String, CodingKey {
@@ -28267,6 +29142,7 @@ extension Components {
                 case progression
                 case warmups
                 case note
+                case bySet = "by_set"
                 case byWeek = "by_week"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -28343,6 +29219,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .note
                 )
+                self.bySet = try container.decodeIfPresent(
+                    Components.Schemas.Prescription.BySetPayload.self,
+                    forKey: .bySet
+                )
                 self.byWeek = try container.decodeIfPresent(
                     [Components.Schemas.WeekDose].self,
                     forKey: .byWeek
@@ -28366,6 +29246,7 @@ extension Components {
                     "progression",
                     "warmups",
                     "note",
+                    "by_set",
                     "by_week"
                 ])
             }
@@ -28531,7 +29412,68 @@ extension Components {
             package var warmups: Components.Schemas.PrescriptionSpec.WarmupsPayload
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/note`.
             package var note: Swift.String?
-            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload`.
+            package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload/reps`.
+                package var reps: Components.Schemas.Range
+                /// Percent of max, with a pct_e1rm target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload/pct`.
+                package var pct: Swift.Double?
+                /// The weight, with a load target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload/load_lb`.
+                package var loadLb: Components.Schemas.Lb?
+                /// Creates a new `BySetPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - reps:
+                ///   - pct: Percent of max, with a pct_e1rm target.
+                ///   - loadLb: The weight, with a load target.
+                package init(
+                    reps: Components.Schemas.Range,
+                    pct: Swift.Double? = nil,
+                    loadLb: Components.Schemas.Lb? = nil
+                ) {
+                    self.reps = reps
+                    self.pct = pct
+                    self.loadLb = loadLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case reps
+                    case pct
+                    case loadLb = "load_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.reps = try container.decode(
+                        Components.Schemas.Range.self,
+                        forKey: .reps
+                    )
+                    self.pct = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .pct
+                    )
+                    self.loadLb = try container.decodeIfPresent(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "reps",
+                        "pct",
+                        "load_lb"
+                    ])
+                }
+            }
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/by_set`.
+            package typealias BySetPayload = [Components.Schemas.PrescriptionSpec.BySetPayloadPayload]
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/by_set`.
+            package var bySet: Components.Schemas.PrescriptionSpec.BySetPayload?
+            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             ///
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/by_week`.
             package var byWeek: [Components.Schemas.WeekDose]?
@@ -28556,7 +29498,8 @@ extension Components {
             ///   - progression:
             ///   - warmups:
             ///   - note:
-            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            ///   - bySet: For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             package init(
                 slotKey: Components.Schemas.SlotKey? = nil,
                 exerciseId: Components.Schemas.ExerciseID,
@@ -28576,6 +29519,7 @@ extension Components {
                 progression: Components.Schemas.ProgressionRule? = nil,
                 warmups: Components.Schemas.PrescriptionSpec.WarmupsPayload,
                 note: Swift.String? = nil,
+                bySet: Components.Schemas.PrescriptionSpec.BySetPayload? = nil,
                 byWeek: [Components.Schemas.WeekDose]? = nil
             ) {
                 self.slotKey = slotKey
@@ -28596,6 +29540,7 @@ extension Components {
                 self.progression = progression
                 self.warmups = warmups
                 self.note = note
+                self.bySet = bySet
                 self.byWeek = byWeek
             }
             package enum CodingKeys: String, CodingKey {
@@ -28617,6 +29562,7 @@ extension Components {
                 case progression
                 case warmups
                 case note
+                case bySet = "by_set"
                 case byWeek = "by_week"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -28693,6 +29639,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .note
                 )
+                self.bySet = try container.decodeIfPresent(
+                    Components.Schemas.PrescriptionSpec.BySetPayload.self,
+                    forKey: .bySet
+                )
                 self.byWeek = try container.decodeIfPresent(
                     [Components.Schemas.WeekDose].self,
                     forKey: .byWeek
@@ -28716,6 +29666,7 @@ extension Components {
                     "progression",
                     "warmups",
                     "note",
+                    "by_set",
                     "by_week"
                 ])
             }
@@ -30606,7 +31557,7 @@ extension Components {
             package var op: Components.Schemas.UpdatePrescriptionOp.OpPayload
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/slot_key`.
             package var slotKey: Components.Schemas.SlotKey
-            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.
+            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too.
             ///
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set`.
             package struct SetPayload: Codable, Hashable, Sendable {
@@ -30656,7 +31607,68 @@ extension Components {
                 package var warmups: Components.Schemas.UpdatePrescriptionOp.SetPayload.WarmupsPayload?
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/note`.
                 package var note: Swift.String?
-                /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload`.
+                package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload/reps`.
+                    package var reps: Components.Schemas.Range
+                    /// Percent of max, with a pct_e1rm target.
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload/pct`.
+                    package var pct: Swift.Double?
+                    /// The weight, with a load target.
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload/load_lb`.
+                    package var loadLb: Components.Schemas.Lb?
+                    /// Creates a new `BySetPayloadPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - reps:
+                    ///   - pct: Percent of max, with a pct_e1rm target.
+                    ///   - loadLb: The weight, with a load target.
+                    package init(
+                        reps: Components.Schemas.Range,
+                        pct: Swift.Double? = nil,
+                        loadLb: Components.Schemas.Lb? = nil
+                    ) {
+                        self.reps = reps
+                        self.pct = pct
+                        self.loadLb = loadLb
+                    }
+                    package enum CodingKeys: String, CodingKey {
+                        case reps
+                        case pct
+                        case loadLb = "load_lb"
+                    }
+                    package init(from decoder: any Swift.Decoder) throws {
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+                        self.reps = try container.decode(
+                            Components.Schemas.Range.self,
+                            forKey: .reps
+                        )
+                        self.pct = try container.decodeIfPresent(
+                            Swift.Double.self,
+                            forKey: .pct
+                        )
+                        self.loadLb = try container.decodeIfPresent(
+                            Components.Schemas.Lb.self,
+                            forKey: .loadLb
+                        )
+                        try decoder.ensureNoAdditionalProperties(knownKeys: [
+                            "reps",
+                            "pct",
+                            "load_lb"
+                        ])
+                    }
+                }
+                /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+                ///
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/by_set`.
+                package typealias BySetPayload = [Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayloadPayload]
+                /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+                ///
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/by_set`.
+                package var bySet: Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayload?
+                /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
                 ///
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/by_week`.
                 package var byWeek: [Components.Schemas.WeekDose]?
@@ -30679,7 +31691,8 @@ extension Components {
                 ///   - progression:
                 ///   - warmups:
                 ///   - note:
-                ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+                ///   - bySet: For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+                ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
                 package init(
                     superset: Swift.String? = nil,
                     sets: Swift.Int? = nil,
@@ -30697,6 +31710,7 @@ extension Components {
                     progression: Components.Schemas.ProgressionRule? = nil,
                     warmups: Components.Schemas.UpdatePrescriptionOp.SetPayload.WarmupsPayload? = nil,
                     note: Swift.String? = nil,
+                    bySet: Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayload? = nil,
                     byWeek: [Components.Schemas.WeekDose]? = nil
                 ) {
                     self.superset = superset
@@ -30715,6 +31729,7 @@ extension Components {
                     self.progression = progression
                     self.warmups = warmups
                     self.note = note
+                    self.bySet = bySet
                     self.byWeek = byWeek
                 }
                 package enum CodingKeys: String, CodingKey {
@@ -30734,6 +31749,7 @@ extension Components {
                     case progression
                     case warmups
                     case note
+                    case bySet = "by_set"
                     case byWeek = "by_week"
                 }
                 package init(from decoder: any Swift.Decoder) throws {
@@ -30802,6 +31818,10 @@ extension Components {
                         Swift.String.self,
                         forKey: .note
                     )
+                    self.bySet = try container.decodeIfPresent(
+                        Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayload.self,
+                        forKey: .bySet
+                    )
                     self.byWeek = try container.decodeIfPresent(
                         [Components.Schemas.WeekDose].self,
                         forKey: .byWeek
@@ -30823,11 +31843,12 @@ extension Components {
                         "progression",
                         "warmups",
                         "note",
+                        "by_set",
                         "by_week"
                     ])
                 }
             }
-            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.
+            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too.
             ///
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set`.
             package var set: Components.Schemas.UpdatePrescriptionOp.SetPayload
@@ -30836,7 +31857,7 @@ extension Components {
             /// - Parameters:
             ///   - op:
             ///   - slotKey:
-            ///   - set: Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.
+            ///   - set: Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too.
             package init(
                 op: Components.Schemas.UpdatePrescriptionOp.OpPayload,
                 slotKey: Components.Schemas.SlotKey,
@@ -43465,6 +44486,142 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "friend_ids"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine`.
+        package struct WorkoutLinkLine: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine/figure`.
+            package var figure: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkLine/best`.
+            package var best: Swift.Bool
+            /// Creates a new `WorkoutLinkLine`.
+            ///
+            /// - Parameters:
+            ///   - name:
+            ///   - figure:
+            ///   - best:
+            package init(
+                name: Swift.String,
+                figure: Swift.String,
+                best: Swift.Bool
+            ) {
+                self.name = name
+                self.figure = figure
+                self.best = best
+            }
+            package enum CodingKeys: String, CodingKey {
+                case name
+                case figure
+                case best
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.figure = try container.decode(
+                    Swift.String.self,
+                    forKey: .figure
+                )
+                self.best = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .best
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "name",
+                    "figure",
+                    "best"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec`.
+        package struct WorkoutLinkSpec: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/session_id`.
+            package var sessionId: Components.Schemas.SessionID
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/kind`.
+            @frozen package enum KindPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case workout = "workout"
+                case best = "best"
+            }
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/kind`.
+            package var kind: Components.Schemas.WorkoutLinkSpec.KindPayload
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/detail`.
+            package var detail: Swift.String?
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/lines`.
+            package var lines: [Components.Schemas.WorkoutLinkLine]
+            /// - Remark: Generated from `#/components/schemas/WorkoutLinkSpec/jpeg_base64`.
+            package var jpegBase64: OpenAPIRuntime.Base64EncodedData
+            /// Creates a new `WorkoutLinkSpec`.
+            ///
+            /// - Parameters:
+            ///   - sessionId:
+            ///   - kind:
+            ///   - name:
+            ///   - detail:
+            ///   - lines:
+            ///   - jpegBase64:
+            package init(
+                sessionId: Components.Schemas.SessionID,
+                kind: Components.Schemas.WorkoutLinkSpec.KindPayload,
+                name: Swift.String,
+                detail: Swift.String? = nil,
+                lines: [Components.Schemas.WorkoutLinkLine],
+                jpegBase64: OpenAPIRuntime.Base64EncodedData
+            ) {
+                self.sessionId = sessionId
+                self.kind = kind
+                self.name = name
+                self.detail = detail
+                self.lines = lines
+                self.jpegBase64 = jpegBase64
+            }
+            package enum CodingKeys: String, CodingKey {
+                case sessionId = "session_id"
+                case kind
+                case name
+                case detail
+                case lines
+                case jpegBase64 = "jpeg_base64"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.sessionId = try container.decode(
+                    Components.Schemas.SessionID.self,
+                    forKey: .sessionId
+                )
+                self.kind = try container.decode(
+                    Components.Schemas.WorkoutLinkSpec.KindPayload.self,
+                    forKey: .kind
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.detail = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .detail
+                )
+                self.lines = try container.decode(
+                    [Components.Schemas.WorkoutLinkLine].self,
+                    forKey: .lines
+                )
+                self.jpegBase64 = try container.decode(
+                    OpenAPIRuntime.Base64EncodedData.self,
+                    forKey: .jpegBase64
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "session_id",
+                    "kind",
+                    "name",
+                    "detail",
+                    "lines",
+                    "jpeg_base64"
                 ])
             }
         }

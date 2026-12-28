@@ -65,7 +65,8 @@ extension AppTabs {
                 calendarAsked: $calendarAsked, bottomTaken: inputs.bottomTaken,
                 onAgain: startAgain,
                 links: PastWorkoutLinks(
-                    share: { AnyView(ShareSheet(moments: [$0])) }, edit: { AnyView(EditSetsScreen(workout: $0)) }),
+                    share: { AnyView(ShareSheet(moments: [$0], sync: sync)) },
+                    edit: { AnyView(EditSetsScreen(workout: $0)) }),
                 recap: { AnyView(RecapScreen(period: $0)) }
             )
             .pageWidth()

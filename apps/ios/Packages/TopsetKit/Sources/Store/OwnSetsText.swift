@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Training
 
-/// The lifter's own number of sets in words, for Today's row, its page, the
+/// The lifter's own number of sets in words, for the week's page, its own, the
 /// program's notice and the sheet that changes a muscle's sets.
 public enum OwnSetsText {
     /// "Your chest grows best on 12 sets", or "Your back doesn’t need more sets".
@@ -24,7 +24,7 @@ public enum OwnSetsText {
             : String(localized: "\(find.best.sets) a week did as much as \(now)")
     }
 
-    /// The page's title: Today's, with "a week" where it names a number.
+    /// The page's title: the week's, with "a week" where it names a number.
     public static func headline(_ find: OwnSetsFind) -> String {
         find.verdict == .best ? String(localized: "\(title(find)) a week") : title(find)
     }
@@ -40,6 +40,9 @@ public enum OwnSetsText {
         )
     }
 
+    /// Fewer minutes a week than this either way is the same time.
+    static let sameMinutes = 5
+
     /// What going back does.
     public static func lead(_ find: OwnSetsFind) -> String {
         let fewer = HouseText.sets(find.planned - Double(find.best.sets))
@@ -47,10 +50,18 @@ public enum OwnSetsText {
             return String(
                 localized: "About the same gain on \(fewer) fewer sets a week. Put the time into something else.")
         }
-        guard abs(find.minutes) >= 5 else { return String(localized: "Your workouts take about the same time.") }
+        guard abs(find.minutes) >= sameMinutes else {
+            return String(localized: "Your workouts take about the same time.")
+        }
         return find.minutes > 0
-            ? String(localized: "Going back to \(find.best.sets) saves you about \(find.minutes) minutes a week.")
-            : String(localized: "Going back to \(find.best.sets) adds about \(-find.minutes) minutes a week.")
+            ? String(localized: "Going back to \(find.best.sets) saves you about \(minutes(find)) a week.")
+            : String(localized: "Going back to \(find.best.sets) adds about \(minutes(find)) a week.")
+    }
+
+    /// "13 minutes", more or fewer.
+    static func minutes(_ find: OwnSetsFind) -> String {
+        let count = abs(find.minutes)
+        return count == 1 ? String(localized: "1 minute") : String(localized: "\(count) minutes")
     }
 
     public static func button(_ find: OwnSetsFind) -> String { String(localized: "Go back to \(find.best.sets)") }

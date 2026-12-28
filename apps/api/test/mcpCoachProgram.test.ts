@@ -11,7 +11,7 @@ import { userCaller } from "../src/services/caller.ts";
 import { acceptProposal } from "../src/services/decideProposal.ts";
 import { listProposals } from "../src/services/proposalList.ts";
 import { connectAi, errorOf, okOf, write } from "./aiConnection.ts";
-import { PERCENT_BLOCK, SHEET_NAMES, WHITEBOARD_SPLIT } from "./coachPrograms.ts";
+import { FIVE_THREE_ONE, PERCENT_BLOCK, SHEET_NAMES, WHITEBOARD_SPLIT } from "./coachPrograms.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
 import { mcpAs } from "./mcpClient.ts";
@@ -117,6 +117,21 @@ describe("a coach's program sent to the app", () => {
       ...write("Your knees asked for less."),
     });
     expect(change.isError ?? false).toBe(false);
+  });
+
+  it("takes a 5/3/1 day as one squat with a weight for each set, and reads it back that way", async () => {
+    const mcp = await as();
+    expect(await validate(FIVE_THREE_ONE)).toMatchObject({ valid: true, errors: [] });
+    const program = { ...FIVE_THREE_ONE, start_on: "2026-12-15" };
+    const sent = await mcp.call("propose_program", { program, as_written: true, ...write("Your 5/3/1 squat day.") });
+    const { proposal } = okOf(sent, ProposeProgramOutput);
+    await acceptProposal(database.deps, userCaller(athleteId), { id: proposal.id });
+    const read = okOf(await mcp.call("get_program", { detail: "full" }), GetProgramOutput);
+    expect(read.days.map((day) => day.slots.length)).toEqual([1]);
+    const [squat] = read.days[0]?.slots ?? [];
+    expect(squat?.prescription).toContain("65% × 5, 75% × 5, 85% × 5+");
+    expect(squat?.next?.display).toContain("200 × 5, 235 × 5, 265 × 5+");
+    expect(squat?.weeks).toContain("week 3: 75% × 5, 85% × 3, 95% × 1+");
   });
 
   it("names as_written in the error a brought program would meet without it", async () => {

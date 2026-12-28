@@ -45,7 +45,9 @@ public enum WorkoutActivity {
             number: number,
             count: working.count,
             figure: WorkoutProgress.figure(of: set),
-            target: exercise.flatMap { ExerciseReadout.target(reps: $0.repRange, rpe: $0.rpeRange, effort: effort) },
+            target: exercise.flatMap {
+                ExerciseReadout.target(reps: set.ownReps ?? $0.repRange, rpe: $0.rpeRange, effort: effort)
+            },
             lastTime: exercise?.lastTime,
             part: set.type.isPart ? (set.type == .drop ? .drop : .mini) : nil,
             missing: SetCheck.missingField(set) == nil ? nil : .number

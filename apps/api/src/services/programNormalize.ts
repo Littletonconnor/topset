@@ -5,6 +5,7 @@ import { snapLoad } from "@topset/training/loads.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import { exerciseById } from "./catalog.ts";
 import { freeDayKey } from "./programKeys.ts";
+import { ledByHeaviest } from "./programSets.ts";
 
 export interface Finding {
   readonly code: string;
@@ -38,6 +39,19 @@ const WHY: Record<string, string> = {
   cable: "The stack moves in these steps.",
   bodyweight: "Added load goes in the smallest plate.",
 };
+
+/** Every set of a lift whose sets differ goes to what the gym can load; its target follows the heaviest. */
+function snapSets(prescription: Prescription, gym: GymInput): Prescription {
+  const exercise = exerciseById(prescription.exercise_id);
+  if (prescription.by_set === null || exercise === undefined) {
+    return prescription;
+  }
+  const to = { loadingType: exercise.loading_type, gym };
+  const bySet = prescription.by_set.map((set) =>
+    set.load_lb === undefined ? set : { ...set, load_lb: snapLoad(set.load_lb, to) },
+  );
+  return ledByHeaviest({ ...prescription, by_set: bySet });
+}
 
 function snapTarget(prescription: Prescription, gym: GymInput, path: string): SnappedLoad | null {
   const exercise = exerciseById(prescription.exercise_id);
@@ -105,7 +119,7 @@ function normalizeDay(spec: SpecDay, context: DayContext, gym: GymInput): Progra
   const prescriptions = spec.prescriptions.map((item, j) => {
     const slotKey = slotFor(item, j, context);
     context.usedSlots.add(slotKey);
-    const prescription: Prescription = { ...item, slot_key: slotKey };
+    const prescription = ledByHeaviest({ ...item, slot_key: slotKey });
     if (item.slot_key === undefined) {
       const name = exerciseById(item.exercise_id)?.name ?? item.exercise_id;
       context.out.keysAssigned[`${spec.name} / ${name}`] = slotKey;
@@ -114,7 +128,7 @@ function normalizeDay(spec: SpecDay, context: DayContext, gym: GymInput): Progra
     if (snapped !== null) {
       context.out.loadsSnapped.push(snapped);
     }
-    return prescription;
+    return snapSets(prescription, gym);
   });
   return { day_key: context.dayKey, name: spec.name, weekday: spec.weekday, prescriptions };
 }

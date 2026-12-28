@@ -15,13 +15,7 @@ extension ProgramBook {
             save()
             Diagnostics.note("program link made", area: "friends")
         }
-        return Self.url(code: code)
-    }
-
-    /// "https://mcp.gettopset.app/p/7K3M9Q2X5V".
-    static func url(code: String) -> URL {
-        let api = Backend.production?.api ?? URL(filePath: "/")
-        return api.appending(path: "p").appending(path: code)
+        return LinkBook.url("p", code: code)
     }
 
     /// Starts the lifter's own copy of a friend's program and runs it with them. It starts on the phone now;

@@ -90,6 +90,9 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
     /// The one change worth making after this week when nothing is in the way; nil once answered, for an
     /// older week, or with nothing to change.
     public var suggestion: CheckInHighlight?
+    /// A bigger question Topset has, asked in place of the suggestion: new maxes, a lighter week, what comes after
+    /// six weeks of extra sets, the number of sets to go back to, or a weight goal. One a week; nil once answered.
+    public var change: WeekChange?
     /// Nothing needs changing: the lift that went up, and what else is fine. Nil with an answer or a suggestion.
     public var steady: CoachSteady?
     /// The nights, cardio and body weight behind either answer.

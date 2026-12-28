@@ -31,8 +31,10 @@ import { REQUEST_LIMITS, requestLimiter } from "./requestLimits.ts";
 import { exerciseRoutes, programRoutes } from "./programs.ts";
 import { changeRoutes, proposalRoutes } from "./proposals.ts";
 import { sessionChangeRoutes } from "./sessionChanges.ts";
+import { sharedLinkRoutes } from "./sharedLinks.ts";
 import { sessionRoutes } from "./sessions.ts";
 import { signIn } from "./signIn.ts";
+import { workoutLinkRoutes } from "./workoutLinkPage.ts";
 
 /** Whether the server and its database are up, for Railway's checks. */
 function healthCheck({ deps, logger }: Pick<HttpOptions, "deps" | "logger">) {
@@ -71,7 +73,7 @@ export function createHttpApp(options: HttpOptions) {
   app.get("/healthz", healthCheck(options));
 
   app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", programLinkRoutes(options));
-  app.route("/", pageImageRoutes());
+  app.route("/", workoutLinkRoutes(options)).route("/", pageImageRoutes(options));
   app.route("/", privacyRoutes()).route("/", termsRoutes());
   app.route("/", supportRoutes());
   app.route("/", aiGuideRoutes());
@@ -99,7 +101,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/programs", programRoutes(options));
   app.route("/v1/exercises", exerciseRoutes(options));
   app.route("/v1/feedback", feedbackRoutes(options));
-  app.route("/v1/friends", friendsRoutes(options));
+  app.route("/v1/friends", friendsRoutes(options)).route("/v1/links", sharedLinkRoutes(options));
   app.route("/v1/home", homeRoutes(options)).route("/v1/kept", keptRoutes(options));
   app.route("/v1/goals", goalRoutes(options));
   app.route("/v1/insights", insightRoutes(options));

@@ -6,23 +6,30 @@ import SwiftUI
 
 /// Share a workout or a PR: the picture as it will look, its size and
 /// background, and Show weights; then the system share sheet. A workout with a
-/// new best offers both, the workout first, and a workout can go as text instead.
-/// Only the picture goes, with no link and no words beside it: a friend link is
-/// sent from Add friends, where sending it is the point.
+/// new best offers both, the workout first. The picture goes alone, with no link
+/// and no words beside it. With an account it can go as a link instead, which Messages
+/// shows as a scene of the workout and anyone can open; a workout can go as text too.
 public struct ShareSheet: View {
     private let moments: [ShareMoment]
+    private let sync: SyncService
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @Query private var athletes: [Athlete]
     /// The moment picked, by its place in `moments`.
     @State private var picked = 0
     @State private var size: ShareCard.Size = .square
     @State private var background: ShareCard.Background = .white
     @State private var weights = true
+    @State private var sending: SharedLink?
+    @State private var naming = false
 
-    /// - Parameter moments: what the lifter can share, the one shown first in front; never empty.
-    public init(moments: [ShareMoment]) {
+    /// - Parameters:
+    ///   - moments: what the lifter can share, the one shown first in front; never empty.
+    ///   - sync: sends what a link shows.
+    public init(moments: [ShareMoment], sync: SyncService) {
         self.moments = moments
+        self.sync = sync
     }
 
     private var name: String { athletes.first.map { FriendsText.firstName($0.displayName) } ?? "" }
@@ -46,6 +53,14 @@ public struct ShareSheet: View {
                 if moments.indices.contains(picked) {
                     ToolbarItem(placement: .primaryAction) { imageLink(moments[picked]) }
                 }
+            }
+            .sheet(item: $sending) { link in
+                LinkShareSheet(link) { keep($0, for: link.url) }
+            }
+            .asksFirstName(isPresented: $naming) { name in
+                if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
+            } then: {
+                sendLink(moments[picked])
             }
         }
     }
@@ -82,13 +97,32 @@ public struct ShareSheet: View {
             }
             Toggle("Show weights", isOn: $weights)
         }
-        if case .workout(let workout) = moment {
-            Section {
+        Section {
+            if athletes.first?.hasAccount == true, moment.workoutID != nil {
+                Button("Share as link", systemImage: "link") { sendLink(moment) }
+            }
+            if case .workout(let workout) = moment {
                 ShareLink(item: workout.text(weights: weights)) {
                     Label("Share as text", systemImage: "text.alignleft")
                 }
             }
         }
+    }
+
+    /// Its title says whose workout it is, so a lifter who hasn't said gives a first name on the way.
+    private func sendLink(_ moment: ShareMoment) {
+        guard athletes.first?.isUnnamed != true else {
+            naming = true
+            return
+        }
+        sending = SharedLink(
+            url: LinkBook(context: context).newWorkoutLink(), title: moment.linkTitle(from: name),
+            scene: moment.linkScene(weights: weights, gym: WorkoutLog(context: context).gym))
+    }
+
+    private func keep(_ picture: Data?, for link: URL) {
+        LinkBook(context: context).keep(picture, for: link, showing: moments[picked], weights: weights)
+        sync.schedule(after: .zero)
     }
 
     private static func title(_ moment: ShareMoment) -> LocalizedStringKey {

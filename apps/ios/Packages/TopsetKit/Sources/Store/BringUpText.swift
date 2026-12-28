@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Training
 
-/// Bringing up a muscle in words, for Today's row, the program's row and the pages behind them.
+/// Bringing up a muscle in words, for the week's page, the program's row and the pages behind them.
 public enum BringUpText {
     /// "Side delts" or "Chest and side delts".
     public static func names(_ muscles: [BlockChoices.Focus]) -> String {
@@ -19,8 +19,13 @@ public enum BringUpText {
     /// "Side delts, 6 weeks on", or "Side delts, week 2 of 6".
     public static func progress(_ run: BringUpRun, at date: Date = .now) -> String {
         run.isDone(at: date)
-            ? String(localized: "\(names(run.muscles)), \(BringUp.weeks) weeks on")
+            ? over(run)
             : String(localized: "\(names(run.muscles)), week \(run.week(at: date)) of \(BringUp.weeks)")
+    }
+
+    /// "Side delts, 6 weeks on".
+    static func over(_ run: BringUpRun) -> String {
+        String(localized: "\(names(run.muscles)), \(BringUp.weeks) weeks on")
     }
 
     /// "6 sets a week now, 11 for the next 6 weeks."

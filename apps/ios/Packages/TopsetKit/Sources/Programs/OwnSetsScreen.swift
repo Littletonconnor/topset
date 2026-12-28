@@ -74,7 +74,7 @@ public struct OwnSetsScreen: View {
             if isOutdated {
                 Notice(
                     .attention, title: Text("Your program has changed"),
-                    detail: Text("Close this, and Today checks it again."))
+                    detail: Text("Close this, and your week shows what fits it now."))
                 PrimaryButton("Close") { onClose(false) }
             } else {
                 PrimaryButton(OwnSetsText.button(find), detail: nil) {

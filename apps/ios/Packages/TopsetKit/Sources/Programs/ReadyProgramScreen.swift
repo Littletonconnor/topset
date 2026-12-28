@@ -6,14 +6,15 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The one program the answers lead to: its block as stacks of plates, why it fits, the week, and one button
-/// that starts it. A day opens its lifts, each with its reason.
+/// The one program the answers lead to: its block as stacks of plates, when it runs, the week, why it fits, and one
+/// button that starts it. A day opens its lifts, each with its reason.
 struct ReadyProgramScreen: View {
     let ready: ReadyProgram
     let draft: PlanDraft
     let input: ReadyProgram.Input
     /// The program a new lifter asked for, to do after First Full Body.
     let after: String?
+    let when: ReadyWhenSection
     let onDay: (String) -> Void
     let onAdjust: () -> Void
     let onOthers: () -> Void
@@ -31,6 +32,8 @@ struct ReadyProgramScreen: View {
         List {
             picture
             if !draft.plan.percentLifts.isEmpty { maxesSection }
+            when
+            weekSection
             whySection
             if !toFix.isEmpty {
                 Section(label: "Worth a look") {
@@ -40,7 +43,6 @@ struct ReadyProgramScreen: View {
                     }
                 }
             }
-            weekSection
             Section {
                 Button(action: onAdjust) {
                     Label("Focus and length", systemImage: "slider.horizontal.3")
@@ -59,8 +61,8 @@ struct ReadyProgramScreen: View {
         .scrollEdgeEffectStyle(.hard, for: .bottom)
         .onChange(of: draft.plan, initial: true) { check() }
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton(startTitle, detail: nil) { onStart(startOn) }
-                .disabled(!draft.isComplete)
+            PrimaryButton(startTitle, detail: nil) { onStart(when.startOn) }
+                .disabled(!draft.isComplete || when.isUnsettled)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
         }
@@ -123,11 +125,11 @@ struct ReadyProgramScreen: View {
 
     private var weekSection: some View {
         Section {
-            ForEach(draft.plan.days) { day in
+            ForEach(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
                 Button {
                     onDay(day.dayKey)
                 } label: {
-                    DayRow(day: day, chevron: true).contentShape(.rect)
+                    DayRow(day: day, chevron: true, place: index + 1).contentShape(.rect)
                 }
                 .buttonStyle(.plain)
                 .listRowBackground(Palette.surface1)
@@ -135,7 +137,7 @@ struct ReadyProgramScreen: View {
         } header: {
             SectionLabel("Your week")
         } footer: {
-            if let current { Text(verbatim: StartDateRow.replaced(current, by: startOn)) }
+            if let current { Text(verbatim: StartDateRow.replaced(current, by: when.startOn)) }
         }
     }
 
@@ -152,10 +154,17 @@ struct ReadyProgramScreen: View {
 
     private var current: Program? { programs.first { $0.status == .active } }
 
-    private var startOn: Date { ProgramCalendar.defaultStart(for: draft.plan.days) }
+    private var startTitle: String { Self.startTitle(when.startOn) }
 
-    private var startTitle: String {
-        if Calendar.current.isDateInToday(startOn) { return String(localized: "Start today") }
-        return String(localized: "Start \(startOn.formatted(.dateTime.weekday(.wide)))")
+    /// "Start today", "Start Wednesday", or "Start Mon, Jan 11" from a week away.
+    static func startTitle(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents(
+            [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)
+        ).day
+        switch days ?? 0 {
+        case ...0: return String(localized: "Start today")
+        case 1..<7: return String(localized: "Start \(date.formatted(.dateTime.weekday(.wide)))")
+        default: return String(localized: "Start \(date.formatted(.dateTime.weekday().month().day()))")
+        }
     }
 }

@@ -105,4 +105,13 @@ struct ExerciseReadoutAimTests {
         #expect(ExerciseReadout.aim(of: entry, effort: .rpe) == "Your max: 315")
         #expect(ExerciseReadout.aim(of: entry, isAtTarget: false, effort: .rpe) == "4–6 reps")
     }
+
+    @Test("a set with reps of its own aims for those, and the open last one for more")
+    func ownReps() {
+        let set = WorkoutSet(position: 1, row: .init(type: .working, loadLb: 200, reps: 5))
+        set.ownReps = Bounds(min: 5, max: 5)
+        #expect(ExerciseReadout.aim(of: set, effort: .rpe) == "5 reps")
+        set.ownReps = Bounds(min: 1, max: 1)
+        #expect(ExerciseReadout.aim(of: set, effort: .rpe) == "1 rep")
+    }
 }

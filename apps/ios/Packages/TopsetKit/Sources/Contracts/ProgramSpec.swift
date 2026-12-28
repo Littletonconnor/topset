@@ -2,32 +2,6 @@
 /// describes it: days in week order, each with its prescriptions in the order
 /// they are done. Values only; the phone's database keeps them as JSON.
 
-/// A day of the week, Monday first, as the schema spells it.
-public enum Weekday: String, Codable, Hashable, Sendable, CaseIterable, Comparable {
-    case mon, tue, wed, thu, fri, sat, sun
-
-    /// 1 for Monday through 7 for Sunday.
-    public var number: Int { (Self.allCases.firstIndex(of: self) ?? 0) + 1 }
-
-    /// "Mon".
-    public var short: String { rawValue.prefix(1).uppercased() + rawValue.dropFirst() }
-
-    /// "Monday".
-    public var name: String {
-        switch self {
-        case .mon: "Monday"
-        case .tue: "Tuesday"
-        case .wed: "Wednesday"
-        case .thu: "Thursday"
-        case .fri: "Friday"
-        case .sat: "Saturday"
-        case .sun: "Sunday"
-        }
-    }
-
-    public static func < (lhs: Weekday, rhs: Weekday) -> Bool { lhs.number < rhs.number }
-}
-
 /// When the lifter trains: each day on its weekday, or the days in order on
 /// any days of the week, done once the week's days are.
 public enum PlanSchedule: String, Codable, Hashable, Sendable, CaseIterable {
@@ -161,6 +135,9 @@ public struct Prescription: Hashable, Sendable, Identifiable {
     public var progression: PlanProgression?
     public var warmups: Warmups
     public var note: String?
+    /// Every working set in order when they differ in weight or reps; empty when all are the same.
+    /// `sets`, `reps` and `target` then follow the heaviest one.
+    public var bySet: [SetDose]
     /// The weeks a program writes out for this lift; empty when every week runs as written.
     public var byWeek: [WeekDose]
 
@@ -185,6 +162,7 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         progression: PlanProgression? = nil,
         warmups: Warmups = .auto,
         note: String? = nil,
+        bySet: [SetDose] = [],
         byWeek: [WeekDose] = []
     ) {
         self.slotKey = slotKey
@@ -205,6 +183,7 @@ public struct Prescription: Hashable, Sendable, Identifiable {
         self.progression = progression
         self.warmups = warmups
         self.note = note
+        self.bySet = bySet
         self.byWeek = byWeek
     }
 }

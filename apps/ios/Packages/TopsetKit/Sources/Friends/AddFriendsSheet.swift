@@ -84,6 +84,7 @@ public struct AddFriendsSheet: View {
             }
             .cue(.success, trigger: copied)
             .task(id: link?.url) { drawCode() }
+            .modifier(FriendLinkPicture(sync: sync, link: link))
         }
     }
 

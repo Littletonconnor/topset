@@ -110,6 +110,43 @@ export const WHITEBOARD_SPLIT = {
   ],
 };
 
+const setsAt = (...sets: (readonly [pct: number, count: number])[]) =>
+  sets.map(([pct, count]) => ({ pct, reps: reps(count) }));
+
+/**
+ * A 5/3/1 squat day from a screenshot, training max 315:
+ *
+ *   Wk1 65%x5 75%x5 85%x5+ / Wk2 70%x3 80%x3 90%x3+
+ *   Wk3 75%x5 85%x3 95%x1+ / Wk4 40%x5 50%x5 60%x5
+ */
+export const FIVE_THREE_ONE = {
+  name: "5/3/1 Squat",
+  goal: "strength",
+  weeks: 4,
+  schedule: "any_days",
+  days: [
+    {
+      name: "Squat",
+      weekday: null,
+      prescriptions: [
+        {
+          exercise_id: "back-squat",
+          sets: 3,
+          reps: reps(5),
+          amrap_last: true,
+          target: { kind: "pct_e1rm", pct: 85, max_lb: 315 },
+          by_set: setsAt([65, 5], [75, 5], [85, 5]),
+          by_week: [
+            { week: 2, by_set: setsAt([70, 3], [80, 3], [90, 3]) },
+            { week: 3, by_set: setsAt([75, 5], [85, 3], [95, 1]) },
+            { week: 4, amrap_last: false, by_set: setsAt([40, 5], [50, 5], [60, 5]) },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 /** The lifts of a full coach's sheet, in the coach's own shorthand. */
 export const SHEET_NAMES = [
   "Squat",
