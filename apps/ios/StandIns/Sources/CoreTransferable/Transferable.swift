@@ -1,7 +1,7 @@
 import Foundation
 @_exported import UniformTypeIdentifiers
 
-public protocol Transferable {
+public protocol Transferable: Sendable {
     associatedtype Representation: TransferRepresentation
     @TransferRepresentationBuilder<Self> static var transferRepresentation: Representation { get }
 }

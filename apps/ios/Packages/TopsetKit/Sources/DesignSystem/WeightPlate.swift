@@ -4,7 +4,7 @@ import Foundation
 /// A plate from the lifter's gym: the size and colour a plate of that weight
 /// has. Pounds and kilograms each have their own set, because a 25 is a big
 /// red plate in one and a small green one in the other.
-public struct WeightPlate: Equatable, Sendable {
+public nonisolated struct WeightPlate: Equatable, Sendable {
     /// Its weight in the lifter's unit, as stamped on it.
     let weight: Double
     let metric: Bool
