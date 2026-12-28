@@ -154,39 +154,6 @@ struct WorkoutSummaryScreen: View {
         workout.orderedExercises.flatMap(\.orderedSets).filter { $0.isLogged && $0.loadInDoubt }
     }
 
-    /// Logged sets still to rate. The guide rates its own as it goes.
-    private var missing: [WorkoutSet] {
-        practice == nil ? MissingRatings.sets(in: workout, athlete: athlete, attempts: attempts) : []
-    }
-
-    private func openRating() {
-        rating = Rating(sets: missing, gym: WorkoutLog(context: context).gym)
-    }
-
-    private func rate(_ set: WorkoutSet, _ value: Double?) {
-        guard !set.isGone, let lift = set.exercise?.exerciseID else { return }
-        WorkoutLog(context: context).rate(set, rpe: value)
-        onRated(lift)
-    }
-
-    /// The weight is right: the lift's bests and next weight take it in.
-    private func confirm(_ set: WorkoutSet) {
-        guard let lift = set.exercise?.exerciseID else { return }
-        let log = WorkoutLog(context: context)
-        Motion.animate(.layout) { log.confirmLoad(of: set) }
-        Task { await log.refigure([lift]) }
-    }
-
-    /// Makes next week lighter, or puts the offer away; the card leaves either way.
-    private func answer(_ offer: EarlyDeload, take: Bool) {
-        if take {
-            ProgramBook(context: context).takeDeload(offer)
-        } else {
-            WorkoutLog(context: context).answer(offer)
-        }
-        Motion.animate(.layout) { deload = nil }
-    }
-
     /// The Stack bars fill from the bottom as the workout-done swell plays.
     private var header: some View {
         HStack(alignment: .top, spacing: Space.s3) {
@@ -223,6 +190,39 @@ struct WorkoutSummaryScreen: View {
 }
 
 extension WorkoutSummaryScreen {
+    /// Logged sets still to rate. The guide rates its own as it goes.
+    private var missing: [WorkoutSet] {
+        practice == nil ? MissingRatings.sets(in: workout, athlete: athlete, attempts: attempts) : []
+    }
+
+    private func openRating() {
+        rating = Rating(sets: missing, gym: WorkoutLog(context: context).gym)
+    }
+
+    private func rate(_ set: WorkoutSet, _ value: Double?) {
+        guard !set.isGone, let lift = set.exercise?.exerciseID else { return }
+        WorkoutLog(context: context).rate(set, rpe: value)
+        onRated(lift)
+    }
+
+    /// The weight is right: the lift's bests and next weight take it in.
+    private func confirm(_ set: WorkoutSet) {
+        guard let lift = set.exercise?.exerciseID else { return }
+        let log = WorkoutLog(context: context)
+        Motion.animate(.layout) { log.confirmLoad(of: set) }
+        Task { await log.refigure([lift]) }
+    }
+
+    /// Makes next week lighter, or puts the offer away; the card leaves either way.
+    private func answer(_ offer: EarlyDeload, take: Bool) {
+        if take {
+            ProgramBook(context: context).takeDeload(offer)
+        } else {
+            WorkoutLog(context: context).answer(offer)
+        }
+        Motion.animate(.layout) { deload = nil }
+    }
+
     /// What the rating sheet opens with, kept as its sets lose their place in the list.
     private struct Rating: Identifiable {
         let id = UUID()

@@ -12,7 +12,11 @@ extension WorkoutLog {
         let whole = await ExerciseBests.load(for: lifts, from: context.container)
         guard !workout.isGone else { return result }
         let done = workout.orderedExercises.filter { $0.sets.contains(where: \.isLogged) }
-        guard done.map(\.exerciseID) == result.nextTimes.map(\.exerciseID) else { return result }
+        guard done.map(\.exerciseID) == result.nextTimes.map(\.exerciseID) else {
+            // A lift was taken out of the workout since: its figures still move, and the summary stays.
+            await refigure(lifts)
+            return result
+        }
         let reading = readingOnce()
         let loading = reading.loadingSettings(before: workout.startedAt)
         var rated = result
