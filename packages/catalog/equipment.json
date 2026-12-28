@@ -37,17 +37,20 @@
         {
           "id": "swiss_bar",
           "name": "Swiss bar",
+          "with": "barbell",
           "rare": true,
           "also": ["Football bar", "Multi-grip bar", "Neutral grip bar"]
         },
         {
           "id": "cambered_bar",
           "name": "Cambered bar",
+          "with": "barbell",
           "rare": true
         },
         {
           "id": "axle_bar",
           "name": "Axle bar",
+          "with": "barbell",
           "rare": true,
           "also": ["Fat bar", "Thick bar"]
         },
@@ -307,12 +310,14 @@
         {
           "id": "jammer_machine",
           "name": "Jammer",
+          "with": "machine",
           "rare": true,
           "also": ["Jammer arms", "Ground base"]
         },
         {
           "id": "wrist_curl_machine",
           "name": "Wrist curl or gripper",
+          "with": "machine",
           "rare": true
         }
       ]
@@ -370,6 +375,7 @@
         {
           "id": "deadlift_machine",
           "name": "Deadlift",
+          "with": "machine",
           "rare": true,
           "also": ["Shrug deadlift"]
         }
@@ -500,6 +506,7 @@
         {
           "id": "ab_coaster",
           "name": "Ab coaster",
+          "with": "machine",
           "rare": true
         },
         {
@@ -518,6 +525,7 @@
         {
           "id": "neck_machine",
           "name": "Neck machine",
+          "with": "machine",
           "rare": true
         },
         {
@@ -599,23 +607,27 @@
         {
           "id": "vertical_climber",
           "name": "Vertical climber",
+          "with": "machine",
           "rare": true,
           "also": ["VersaClimber"]
         },
         {
           "id": "jacobs_ladder",
           "name": "Jacob’s ladder",
+          "with": "machine",
           "rare": true
         },
         {
           "id": "arm_bike",
           "name": "Arm bike",
+          "with": "machine",
           "rare": true,
           "also": ["Arm ergometer", "UBE"]
         },
         {
           "id": "recumbent_stepper",
           "name": "Recumbent stepper",
+          "with": "machine",
           "rare": true,
           "also": ["NuStep"]
         }

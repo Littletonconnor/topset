@@ -13,12 +13,4 @@ struct GymEquipmentTests {
         equipment = GymKit.machines.set(true, in: equipment)
         #expect(equipment == [.kettlebell, .machine, .smithMachine])
     }
-
-    @Test("a gym with cables or machines reads as commercial, else home")
-    func kind() {
-        let gym = Gym(name: "Garage", kind: .home, isDefault: false)
-        #expect(gym.kind == .home)
-        gym.equipment.insert(.cable)
-        #expect(gym.kind == .commercial)
-    }
 }

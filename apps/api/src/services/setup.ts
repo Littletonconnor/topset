@@ -14,7 +14,7 @@ export type SettingsSetup = Pick<
   "rest_compound_s" | "rest_accessory_s" | "rpe_prompt" | "default_progression" | "steps_lb" | "units"
 >;
 
-/** A typical commercial gym, used until the lifter sets theirs up. */
+/** Every piece of equipment and a typical gym's plates, used until the lifter's own gym arrives. */
 export const DEFAULT_GYM: GymSetup = {
   name: "Standard commercial gym",
   bar_lb: 45,
@@ -105,7 +105,7 @@ export async function getSetup(deps: Deps, caller: Caller): Promise<Setup> {
 export function setupCaveats(setup: Setup): string[] {
   const caveats: string[] = [];
   if (setup.defaulted.includes("gym")) {
-    caveats.push("No gym set up yet; equipment and plates are a standard commercial gym's.");
+    caveats.push("No gym set up yet; all equipment is on, with a standard commercial gym's plates.");
   }
   if (setup.defaulted.includes("settings")) {
     caveats.push("Settings not synced yet; defaults shown.");

@@ -20,8 +20,8 @@ const ITEMS = z
 
 /**
  * The gym's equipment in full. The app's equipment list always saves
- * "bodyweight" with what was picked, so that list stands as it is; one saved
- * before it gets what its ten answers stood for.
+ * "bodyweight" with what was picked, so that list stands as it is. All ten
+ * first answers, as every gym starts, are everything on the list.
  */
 export const fullKit = (equipment: readonly Equipment[]): readonly Equipment[] =>
   z.array(Equipment).parse(fullGear(equipment, ITEMS));
