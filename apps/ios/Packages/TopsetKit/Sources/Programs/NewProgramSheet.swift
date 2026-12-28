@@ -138,7 +138,7 @@ struct NewProgramSheet: View {
             case .review:
                 BuildReviewScreen(
                     draft: draft, label: String(localized: "Step 3 of 3 · Review"),
-                    choosesSchedule: start == .forMe || start == .readyMade,
+                    choosesSchedule: start == .forMe || start == .readyMade, startOn: finder.picked,
                     onSave: save)
             }
         }

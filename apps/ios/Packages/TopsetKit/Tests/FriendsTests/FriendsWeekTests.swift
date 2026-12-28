@@ -43,7 +43,7 @@ struct FriendsWeekTests {
         #expect(week.bars.map(\.id) == ["me", "r", "m"])
         #expect(week.bars.map(\.name) == ["You", "Riley", "Maya"])
         #expect(week.bars.map(\.count) == ["1 of 3", "1 of 4", "0 of 3"])
-        let riley = try #require(week.bar(of: "r"))
+        let riley = try #require(week.bars.first { $0.id == "r" })
         #expect(riley.plates == [.init(color: .red, name: "Riley", gold: true)])
         #expect(week.colors["m"] == .yellow, "colours go by when a friend was added, not by the tab's order")
         #expect(week.showsBar && !week.showsTrail)
@@ -88,7 +88,7 @@ struct FriendsWeekTests {
             from: monday, planned: 7, plates: [], distances: [.init(athleteID: "m", metres: 8000)])
         let week = FriendsWeek(
             tab: tab(shared), own: OwnWeek(days: ["2026-12-22"], metres: 900), monday: monday, sharesDays: false)
-        #expect(week.bar(of: "me") == nil)
+        #expect(!week.bars.contains { $0.id == "me" })
         #expect(week.walkers.map(\.id) == ["m"])
     }
 

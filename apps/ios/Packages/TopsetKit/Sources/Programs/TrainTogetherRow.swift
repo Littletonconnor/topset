@@ -13,6 +13,7 @@ struct TrainTogetherRow: View {
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
     @State private var sending: SharedLink?
+    @State private var naming = false
     /// The week with friends, read when the program or the friends' side changes, never in `body`.
     @State private var week: TogetherWeek?
 
@@ -28,6 +29,12 @@ struct TrainTogetherRow: View {
         }
         .cardSurface()
         .sheet(item: $sending) { LinkShareSheet($0) }
+        .asksFirstName(isPresented: $naming) { name in
+            let profile = Profile(context: context)
+            if let athlete = profile.current() { profile.setName(name, for: athlete) }
+        } then: {
+            send()
+        }
         .onAppear(perform: read)
         .onChange(of: states.first?.version) { read() }
     }
@@ -39,6 +46,10 @@ struct TrainTogetherRow: View {
     /// It needs an account, so a lifter without one signs in first.
     private func send() {
         guard Profile(context: context).current()?.hasAccount == true else { return onRoute(.signIn) }
+        guard Profile(context: context).current()?.isUnnamed != true else {
+            naming = true
+            return
+        }
         sending = SharedLink(
             url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name))
         onRoute(.sendNow)

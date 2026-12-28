@@ -1,5 +1,5 @@
 {
-  "id": "a6a5e1d8-6b49-41a2-a271-fcdb02282baa",
+  "id": "b32c73c0-27d7-45e8-b7b9-17ec489f4fd0",
   "prevId": "f0ece113-9f90-4a23-b16d-57cd1446f46d",
   "version": "7",
   "dialect": "postgresql",
@@ -2514,6 +2514,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true
+        },
+        "joined_you": {
+          "name": "joined_you",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {},
@@ -4596,12 +4603,6 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'[]'::jsonb"
-        },
-        "phase": {
-          "name": "phase",
-          "type": "jsonb",
-          "primaryKey": false,
-          "notNull": false
         },
         "origin": {
           "name": "origin",

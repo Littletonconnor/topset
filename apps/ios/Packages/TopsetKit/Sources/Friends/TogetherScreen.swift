@@ -22,6 +22,7 @@ public struct TogetherScreen: View {
     @State private var week: TogetherWeek?
     @State private var opened: TogetherDayRoute?
     @State private var sending: SharedLink?
+    @State private var naming = false
     @State private var isStopping = false
 
     /// - Parameters:
@@ -54,6 +55,12 @@ public struct TogetherScreen: View {
             if let week { TogetherDayScreen(dayKey: route.dayKey, week: week) }
         }
         .sheet(item: $sending) { LinkShareSheet($0) }
+        .asksFirstName(isPresented: $naming) { name in
+            let profile = Profile(context: context)
+            if let athlete = profile.current() { profile.setName(name, for: athlete) }
+        } then: {
+            send()
+        }
         .onAppear(perform: read)
         .onChange(of: states.first?.version) { read() }
         .onChange(of: finished.first?.updatedAt) { read() }
@@ -93,6 +100,10 @@ public struct TogetherScreen: View {
     private var program: Program? { ProgramBook(context: context).activeProgram() }
 
     private func send() {
+        guard Profile(context: context).current()?.isUnnamed != true else {
+            naming = true
+            return
+        }
         guard let program else { return }
         sending = SharedLink(
             url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name))

@@ -20,8 +20,7 @@ extension ProgramBookTests {
     }
 
     private func start(on day: Date) throws -> [Program] {
-        let first = book.start(Self.phased, startOn: day, at: day)
-        let phases = book.phases(of: first)
+        let phases = book.phases(of: book.start(Self.phased, startOn: day, at: day))
         try #require(phases.count == 3)
         return phases
     }

@@ -16,7 +16,7 @@ extension NewProgramSheet {
     func readyScreen(_ draft: PlanDraft) -> some View {
         if let ready = finder.ready, let input = finder.input {
             ReadyProgramScreen(
-                ready: ready, draft: draft, input: input, after: finder.after,
+                ready: ready, draft: draft, input: input, after: finder.after, when: when(draft),
                 onDay: { path.append(.readyDay($0)) }, onAdjust: { path.append(.readyAdjust) },
                 onOthers: showOthers, onStart: save
             )
@@ -114,17 +114,49 @@ extension NewProgramSheet {
     }
 
     /// The plan with the maxes the lifter's own log knows, or the ones they typed before changing it.
-    func draftReady() async {
+    func draftReady(_ refitted: ProgramSpec? = nil) async {
         guard let ready = finder.ready else { return }
+        let base = refitted ?? ready.plan
         let typed = draft?.plan.maxes ?? [:]
-        let kept = ready.plan.percentLifts.reduce(ready.plan) { plan, lift in
+        let kept = base.percentLifts.reduce(base) { plan, lift in
             typed[lift].map { plan.settingMax($0, of: lift) } ?? plan
         }
         let plan = kept.percentLifts.isEmpty ? kept : await kept.fillingMaxes(in: context.container)
         // Another program may have been picked while the log was read.
         guard finder.ready == ready else { return }
-        draft = newDraft(plan)
+        draft = newDraft(finder.laidOut(plan, draft?.plan.schedule ?? .setDays))
         Diagnostics.note("ready-made program shown", area: "programs", ["days": .int(plan.days.count)])
+    }
+
+    /// What the page's choices of days and start date do.
+    private func when(_ draft: PlanDraft) -> ReadyWhenSection {
+        let plan = draft.plan
+        return ReadyWhenSection(
+            plan: plan, picksDays: finder.picksDays, weekdays: finder.pending ?? draft.weekdays,
+            dayCounts: finder.dayCounts(with: plan), note: finder.daysNeeded(for: plan),
+            isUnsettled: finder.pending != nil, startOn: finder.startOn(plan.days),
+            onSchedule: { schedule in
+                finder.dropPending()
+                draft.plan = finder.laidOut(draft.plan, schedule)
+            },
+            onWeekdays: { weekdays in train { await finder.train(on: weekdays, from: $0) } },
+            onCount: { count in train { await finder.train(days: count, from: $0) } },
+            onStart: { date in
+                finder.picked = date
+                draft.plan = finder.laidOut(draft.plan, draft.plan.schedule)
+            })
+    }
+
+    /// Puts the plan on other days: at once when it has as many, and off the main actor when it is fitted again.
+    private func train(_ change: @escaping (ProgramSpec) async -> ProgramSpec?) {
+        Task.immediate {
+            guard let before = draft?.plan, let plan = await change(before) else { return }
+            if plan.days.count == before.days.count {
+                draft?.plan = finder.laidOut(plan, before.schedule)
+            } else {
+                await draftReady(plan)
+            }
+        }
     }
 
     func newDraft(_ plan: ProgramSpec) -> PlanDraft {
