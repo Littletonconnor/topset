@@ -25,7 +25,7 @@ extension SlotEditorSheet {
     static let percents = 40.0...100.0
 
     /// Lifts done for reps with their weight on a bar, a machine or in the hands.
-    private var picksSource: Bool { takesLoad && draft.reps != nil && !isBodyweight && !isAssisted }
+    var picksSource: Bool { takesLoad && draft.reps != nil && !isBodyweight && !isAssisted }
 
     @ViewBuilder var loadRows: some View {
         if picksSource {
@@ -41,10 +41,8 @@ extension SlotEditorSheet {
         if let percent = draft.target.percent {
             NumberField(
                 "Percent", value: pct, unit: "%", in: Self.percents)
-            NumberField(
-                "Your max", value: typedMax(percent.maxLb), unit: WeightUnit.current.symbol,
-                scale: WeightUnit.current.fromPounds(1), in: 0...1500)
-            Toggle("Last set as many as you can", isOn: $edit.draft.amrapLast).tint(Palette.accent)
+            maxField(percent.maxLb)
+            lastSetToggle
         } else if takesLoad, hasLoad.wrappedValue, edit.weekStartLb == nil {
             NumberField(
                 loadFieldTitle, value: load, unit: WeightUnit.current.symbol,
@@ -52,6 +50,16 @@ extension SlotEditorSheet {
                 in: 0...1500)
         }
         weekWeight
+    }
+
+    func maxField(_ now: Double?) -> some View {
+        NumberField(
+            "Your max", value: typedMax(now), unit: WeightUnit.current.symbol,
+            scale: WeightUnit.current.fromPounds(1), in: 0...1500)
+    }
+
+    var lastSetToggle: some View {
+        Toggle("Last set as many as you can", isOn: $edit.draft.amrapLast).tint(Palette.accent)
     }
 
     private var effortSource: LocalizedStringKey {
@@ -122,7 +130,7 @@ extension SlotEditorSheet {
     }
 
     /// What ✓ does when it asks nothing.
-    private var savingNote: String? {
+    var savingNote: String? {
         if edit.thisWeek == nil { return edit.fromNowOn == nil ? nil : changeNote }
         return edit.fromNowOn == nil
             ? String(localized: "After this week, the weight goes by what you lift.") : nil

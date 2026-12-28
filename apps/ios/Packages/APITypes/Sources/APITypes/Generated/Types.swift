@@ -28061,6 +28061,67 @@ extension Components {
             ///
             /// - Remark: Generated from `#/components/schemas/WeekDose/pct`.
             package var pct: Swift.Double?
+            /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload`.
+            package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload/reps`.
+                package var reps: Components.Schemas.Range
+                /// Percent of max, with a pct_e1rm target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload/pct`.
+                package var pct: Swift.Double?
+                /// The weight, with a load target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/WeekDose/BySetPayload/load_lb`.
+                package var loadLb: Components.Schemas.Lb?
+                /// Creates a new `BySetPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - reps:
+                ///   - pct: Percent of max, with a pct_e1rm target.
+                ///   - loadLb: The weight, with a load target.
+                package init(
+                    reps: Components.Schemas.Range,
+                    pct: Swift.Double? = nil,
+                    loadLb: Components.Schemas.Lb? = nil
+                ) {
+                    self.reps = reps
+                    self.pct = pct
+                    self.loadLb = loadLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case reps
+                    case pct
+                    case loadLb = "load_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.reps = try container.decode(
+                        Components.Schemas.Range.self,
+                        forKey: .reps
+                    )
+                    self.pct = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .pct
+                    )
+                    self.loadLb = try container.decodeIfPresent(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "reps",
+                        "pct",
+                        "load_lb"
+                    ])
+                }
+            }
+            /// Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WeekDose/by_set`.
+            package typealias BySetPayload = [Components.Schemas.WeekDose.BySetPayloadPayload]
+            /// Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.
+            ///
+            /// - Remark: Generated from `#/components/schemas/WeekDose/by_set`.
+            package var bySet: Components.Schemas.WeekDose.BySetPayload?
             /// Creates a new `WeekDose`.
             ///
             /// - Parameters:
@@ -28070,13 +28131,15 @@ extension Components {
             ///   - rpe:
             ///   - amrapLast:
             ///   - pct: Percent of max, for a pct_e1rm target only.
+            ///   - bySet: Every working set of the week, for a lift whose sets differ. It takes the place of sets, reps and pct.
             package init(
                 week: Swift.Int,
                 sets: Swift.Int? = nil,
                 reps: Components.Schemas.Range? = nil,
                 rpe: Components.Schemas.Range? = nil,
                 amrapLast: Swift.Bool? = nil,
-                pct: Swift.Double? = nil
+                pct: Swift.Double? = nil,
+                bySet: Components.Schemas.WeekDose.BySetPayload? = nil
             ) {
                 self.week = week
                 self.sets = sets
@@ -28084,6 +28147,7 @@ extension Components {
                 self.rpe = rpe
                 self.amrapLast = amrapLast
                 self.pct = pct
+                self.bySet = bySet
             }
             package enum CodingKeys: String, CodingKey {
                 case week
@@ -28092,6 +28156,7 @@ extension Components {
                 case rpe
                 case amrapLast = "amrap_last"
                 case pct
+                case bySet = "by_set"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -28119,13 +28184,18 @@ extension Components {
                     Swift.Double.self,
                     forKey: .pct
                 )
+                self.bySet = try container.decodeIfPresent(
+                    Components.Schemas.WeekDose.BySetPayload.self,
+                    forKey: .bySet
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "week",
                     "sets",
                     "reps",
                     "rpe",
                     "amrap_last",
-                    "pct"
+                    "pct",
+                    "by_set"
                 ])
             }
         }
@@ -28181,7 +28251,68 @@ extension Components {
             package var warmups: Components.Schemas.Prescription.WarmupsPayload
             /// - Remark: Generated from `#/components/schemas/Prescription/note`.
             package var note: Swift.String?
-            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload`.
+            package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload/reps`.
+                package var reps: Components.Schemas.Range
+                /// Percent of max, with a pct_e1rm target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload/pct`.
+                package var pct: Swift.Double?
+                /// The weight, with a load target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/Prescription/BySetPayload/load_lb`.
+                package var loadLb: Components.Schemas.Lb?
+                /// Creates a new `BySetPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - reps:
+                ///   - pct: Percent of max, with a pct_e1rm target.
+                ///   - loadLb: The weight, with a load target.
+                package init(
+                    reps: Components.Schemas.Range,
+                    pct: Swift.Double? = nil,
+                    loadLb: Components.Schemas.Lb? = nil
+                ) {
+                    self.reps = reps
+                    self.pct = pct
+                    self.loadLb = loadLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case reps
+                    case pct
+                    case loadLb = "load_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.reps = try container.decode(
+                        Components.Schemas.Range.self,
+                        forKey: .reps
+                    )
+                    self.pct = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .pct
+                    )
+                    self.loadLb = try container.decodeIfPresent(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "reps",
+                        "pct",
+                        "load_lb"
+                    ])
+                }
+            }
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Prescription/by_set`.
+            package typealias BySetPayload = [Components.Schemas.Prescription.BySetPayloadPayload]
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/Prescription/by_set`.
+            package var bySet: Components.Schemas.Prescription.BySetPayload?
+            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             ///
             /// - Remark: Generated from `#/components/schemas/Prescription/by_week`.
             package var byWeek: [Components.Schemas.WeekDose]?
@@ -28206,7 +28337,8 @@ extension Components {
             ///   - progression:
             ///   - warmups:
             ///   - note:
-            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            ///   - bySet: For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             package init(
                 slotKey: Components.Schemas.SlotKey,
                 exerciseId: Components.Schemas.ExerciseID,
@@ -28226,6 +28358,7 @@ extension Components {
                 progression: Components.Schemas.ProgressionRule? = nil,
                 warmups: Components.Schemas.Prescription.WarmupsPayload,
                 note: Swift.String? = nil,
+                bySet: Components.Schemas.Prescription.BySetPayload? = nil,
                 byWeek: [Components.Schemas.WeekDose]? = nil
             ) {
                 self.slotKey = slotKey
@@ -28246,6 +28379,7 @@ extension Components {
                 self.progression = progression
                 self.warmups = warmups
                 self.note = note
+                self.bySet = bySet
                 self.byWeek = byWeek
             }
             package enum CodingKeys: String, CodingKey {
@@ -28267,6 +28401,7 @@ extension Components {
                 case progression
                 case warmups
                 case note
+                case bySet = "by_set"
                 case byWeek = "by_week"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -28343,6 +28478,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .note
                 )
+                self.bySet = try container.decodeIfPresent(
+                    Components.Schemas.Prescription.BySetPayload.self,
+                    forKey: .bySet
+                )
                 self.byWeek = try container.decodeIfPresent(
                     [Components.Schemas.WeekDose].self,
                     forKey: .byWeek
@@ -28366,6 +28505,7 @@ extension Components {
                     "progression",
                     "warmups",
                     "note",
+                    "by_set",
                     "by_week"
                 ])
             }
@@ -28531,7 +28671,68 @@ extension Components {
             package var warmups: Components.Schemas.PrescriptionSpec.WarmupsPayload
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/note`.
             package var note: Swift.String?
-            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload`.
+            package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload/reps`.
+                package var reps: Components.Schemas.Range
+                /// Percent of max, with a pct_e1rm target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload/pct`.
+                package var pct: Swift.Double?
+                /// The weight, with a load target.
+                ///
+                /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/BySetPayload/load_lb`.
+                package var loadLb: Components.Schemas.Lb?
+                /// Creates a new `BySetPayloadPayload`.
+                ///
+                /// - Parameters:
+                ///   - reps:
+                ///   - pct: Percent of max, with a pct_e1rm target.
+                ///   - loadLb: The weight, with a load target.
+                package init(
+                    reps: Components.Schemas.Range,
+                    pct: Swift.Double? = nil,
+                    loadLb: Components.Schemas.Lb? = nil
+                ) {
+                    self.reps = reps
+                    self.pct = pct
+                    self.loadLb = loadLb
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case reps
+                    case pct
+                    case loadLb = "load_lb"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.reps = try container.decode(
+                        Components.Schemas.Range.self,
+                        forKey: .reps
+                    )
+                    self.pct = try container.decodeIfPresent(
+                        Swift.Double.self,
+                        forKey: .pct
+                    )
+                    self.loadLb = try container.decodeIfPresent(
+                        Components.Schemas.Lb.self,
+                        forKey: .loadLb
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "reps",
+                        "pct",
+                        "load_lb"
+                    ])
+                }
+            }
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/by_set`.
+            package typealias BySetPayload = [Components.Schemas.PrescriptionSpec.BySetPayloadPayload]
+            /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///
+            /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/by_set`.
+            package var bySet: Components.Schemas.PrescriptionSpec.BySetPayload?
+            /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             ///
             /// - Remark: Generated from `#/components/schemas/PrescriptionSpec/by_week`.
             package var byWeek: [Components.Schemas.WeekDose]?
@@ -28556,7 +28757,8 @@ extension Components {
             ///   - progression:
             ///   - warmups:
             ///   - note:
-            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+            ///   - bySet: For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+            ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
             package init(
                 slotKey: Components.Schemas.SlotKey? = nil,
                 exerciseId: Components.Schemas.ExerciseID,
@@ -28576,6 +28778,7 @@ extension Components {
                 progression: Components.Schemas.ProgressionRule? = nil,
                 warmups: Components.Schemas.PrescriptionSpec.WarmupsPayload,
                 note: Swift.String? = nil,
+                bySet: Components.Schemas.PrescriptionSpec.BySetPayload? = nil,
                 byWeek: [Components.Schemas.WeekDose]? = nil
             ) {
                 self.slotKey = slotKey
@@ -28596,6 +28799,7 @@ extension Components {
                 self.progression = progression
                 self.warmups = warmups
                 self.note = note
+                self.bySet = bySet
                 self.byWeek = byWeek
             }
             package enum CodingKeys: String, CodingKey {
@@ -28617,6 +28821,7 @@ extension Components {
                 case progression
                 case warmups
                 case note
+                case bySet = "by_set"
                 case byWeek = "by_week"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -28693,6 +28898,10 @@ extension Components {
                     Swift.String.self,
                     forKey: .note
                 )
+                self.bySet = try container.decodeIfPresent(
+                    Components.Schemas.PrescriptionSpec.BySetPayload.self,
+                    forKey: .bySet
+                )
                 self.byWeek = try container.decodeIfPresent(
                     [Components.Schemas.WeekDose].self,
                     forKey: .byWeek
@@ -28716,6 +28925,7 @@ extension Components {
                     "progression",
                     "warmups",
                     "note",
+                    "by_set",
                     "by_week"
                 ])
             }
@@ -30606,7 +30816,7 @@ extension Components {
             package var op: Components.Schemas.UpdatePrescriptionOp.OpPayload
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/slot_key`.
             package var slotKey: Components.Schemas.SlotKey
-            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.
+            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too.
             ///
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set`.
             package struct SetPayload: Codable, Hashable, Sendable {
@@ -30656,7 +30866,68 @@ extension Components {
                 package var warmups: Components.Schemas.UpdatePrescriptionOp.SetPayload.WarmupsPayload?
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/note`.
                 package var note: Swift.String?
-                /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload`.
+                package struct BySetPayloadPayload: Codable, Hashable, Sendable {
+                    /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload/reps`.
+                    package var reps: Components.Schemas.Range
+                    /// Percent of max, with a pct_e1rm target.
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload/pct`.
+                    package var pct: Swift.Double?
+                    /// The weight, with a load target.
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/BySetPayload/load_lb`.
+                    package var loadLb: Components.Schemas.Lb?
+                    /// Creates a new `BySetPayloadPayload`.
+                    ///
+                    /// - Parameters:
+                    ///   - reps:
+                    ///   - pct: Percent of max, with a pct_e1rm target.
+                    ///   - loadLb: The weight, with a load target.
+                    package init(
+                        reps: Components.Schemas.Range,
+                        pct: Swift.Double? = nil,
+                        loadLb: Components.Schemas.Lb? = nil
+                    ) {
+                        self.reps = reps
+                        self.pct = pct
+                        self.loadLb = loadLb
+                    }
+                    package enum CodingKeys: String, CodingKey {
+                        case reps
+                        case pct
+                        case loadLb = "load_lb"
+                    }
+                    package init(from decoder: any Swift.Decoder) throws {
+                        let container = try decoder.container(keyedBy: CodingKeys.self)
+                        self.reps = try container.decode(
+                            Components.Schemas.Range.self,
+                            forKey: .reps
+                        )
+                        self.pct = try container.decodeIfPresent(
+                            Swift.Double.self,
+                            forKey: .pct
+                        )
+                        self.loadLb = try container.decodeIfPresent(
+                            Components.Schemas.Lb.self,
+                            forKey: .loadLb
+                        )
+                        try decoder.ensureNoAdditionalProperties(knownKeys: [
+                            "reps",
+                            "pct",
+                            "load_lb"
+                        ])
+                    }
+                }
+                /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+                ///
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/by_set`.
+                package typealias BySetPayload = [Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayloadPayload]
+                /// For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+                ///
+                /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/by_set`.
+                package var bySet: Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayload?
+                /// For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
                 ///
                 /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set/by_week`.
                 package var byWeek: [Components.Schemas.WeekDose]?
@@ -30679,7 +30950,8 @@ extension Components {
                 ///   - progression:
                 ///   - warmups:
                 ///   - note:
-                ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. Topset's ramp leaves these lifts alone. No loads by week: the app works out the weight.
+                ///   - bySet: For a lift whose working sets differ in weight or reps, such as 5/3/1: every working set in order, all on one prescription, such as [{"reps":{"min":5,"max":5},"pct":65},{"reps":{"min":5,"max":5},"pct":75},{"reps":{"min":5,"max":5},"pct":85}]. Give each set pct with a pct_e1rm target, or load_lb with a load target, and keep scheme straight. sets, reps and the target's own number then follow the heaviest set, whatever you send there; amrap_last is the last set. Leave warm-ups out. When the lifter gets stronger every set goes up together.
+                ///   - byWeek: For a lift whose sets, reps, RPE or percent the program writes week by week. The prescription itself is week 1; list here each later week that differs from it, with only the fields that differ, such as [{"week":2,"pct":75},{"week":3,"pct":80,"reps":{"min":3,"max":3}}]. Every week not listed runs as week 1, so repeat a change in each week it holds. A lift with by_set lists the week's own by_set; a week with sets, reps or pct and no by_set does every set the same. Topset's ramp leaves these lifts alone. Outside by_set there are no loads by week: the app works out the weight.
                 package init(
                     superset: Swift.String? = nil,
                     sets: Swift.Int? = nil,
@@ -30697,6 +30969,7 @@ extension Components {
                     progression: Components.Schemas.ProgressionRule? = nil,
                     warmups: Components.Schemas.UpdatePrescriptionOp.SetPayload.WarmupsPayload? = nil,
                     note: Swift.String? = nil,
+                    bySet: Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayload? = nil,
                     byWeek: [Components.Schemas.WeekDose]? = nil
                 ) {
                     self.superset = superset
@@ -30715,6 +30988,7 @@ extension Components {
                     self.progression = progression
                     self.warmups = warmups
                     self.note = note
+                    self.bySet = bySet
                     self.byWeek = byWeek
                 }
                 package enum CodingKeys: String, CodingKey {
@@ -30734,6 +31008,7 @@ extension Components {
                     case progression
                     case warmups
                     case note
+                    case bySet = "by_set"
                     case byWeek = "by_week"
                 }
                 package init(from decoder: any Swift.Decoder) throws {
@@ -30802,6 +31077,10 @@ extension Components {
                         Swift.String.self,
                         forKey: .note
                     )
+                    self.bySet = try container.decodeIfPresent(
+                        Components.Schemas.UpdatePrescriptionOp.SetPayload.BySetPayload.self,
+                        forKey: .bySet
+                    )
                     self.byWeek = try container.decodeIfPresent(
                         [Components.Schemas.WeekDose].self,
                         forKey: .byWeek
@@ -30823,11 +31102,12 @@ extension Components {
                         "progression",
                         "warmups",
                         "note",
+                        "by_set",
                         "by_week"
                     ])
                 }
             }
-            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.
+            /// Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too.
             ///
             /// - Remark: Generated from `#/components/schemas/UpdatePrescriptionOp/set`.
             package var set: Components.Schemas.UpdatePrescriptionOp.SetPayload
@@ -30836,7 +31116,7 @@ extension Components {
             /// - Parameters:
             ///   - op:
             ///   - slotKey:
-            ///   - set: Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same.
+            ///   - set: Only the fields to change, such as { reps: { min: 5, max: 8 } }. A field you change holds in every week from then on: by_week entries lose it unless you send by_week too, and null makes every week the same. A change to sets, reps, scheme or the target's weight also makes every set the same unless you send by_set too.
             package init(
                 op: Components.Schemas.UpdatePrescriptionOp.OpPayload,
                 slotKey: Components.Schemas.SlotKey,

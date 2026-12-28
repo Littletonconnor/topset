@@ -11,10 +11,12 @@ public struct WeekDose: Hashable, Sendable, Codable {
     public var lastSet: LastSet?
     /// Percent of the lifter's max, for a target written as one.
     public var pct: Double?
+    /// Every working set of the week, for a lift whose sets differ; it takes the place of sets, reps and pct.
+    public var bySet: [SetDose]?
 
     public init(
         week: Int, sets: Int? = nil, reps: WireRange? = nil, rpe: WireRange? = nil, lastSet: LastSet? = nil,
-        pct: Double? = nil
+        pct: Double? = nil, bySet: [SetDose]? = nil
     ) {
         self.week = week
         self.sets = sets
@@ -22,14 +24,19 @@ public struct WeekDose: Hashable, Sendable, Codable {
         self.rpe = rpe
         self.lastSet = lastSet
         self.pct = pct
+        self.bySet = bySet
     }
 
     /// Whether the week names nothing of its own.
-    var isEmpty: Bool { sets == nil && reps == nil && rpe == nil && lastSet == nil && pct == nil }
+    var isEmpty: Bool { hasSetsOfItsOwn == false && rpe == nil && lastSet == nil }
+
+    /// Whether the week names its sets, reps or percent.
+    var hasSetsOfItsOwn: Bool { bySet != nil || sets != nil || reps != nil || pct != nil }
 
     enum CodingKeys: String, CodingKey {
         case week, sets, reps, rpe, pct
         case amrapLast = "amrap_last"
+        case bySet = "by_set"
     }
 
     public init(from decoder: any Decoder) throws {
@@ -42,6 +49,7 @@ public struct WeekDose: Hashable, Sendable, Codable {
             $0 ? .asManyAsPossible : .prescribed
         }
         pct = try container.decodeIfPresent(Double.self, forKey: .pct)
+        bySet = try container.decodeIfPresent([SetDose].self, forKey: .bySet)
     }
 
     /// Fields the week doesn't name are left out: the schema takes no nulls here.
@@ -53,11 +61,13 @@ public struct WeekDose: Hashable, Sendable, Codable {
         try container.encodeIfPresent(rpe, forKey: .rpe)
         try container.encodeIfPresent(lastSet.map { $0 == .asManyAsPossible }, forKey: .amrapLast)
         try container.encodeIfPresent(pct, forKey: .pct)
+        try container.encodeIfPresent(bySet, forKey: .bySet)
     }
 }
 
 extension Prescription {
-    /// The prescription as the program writes it for a week.
+    /// The prescription as the program writes it for a week. A week with sets, reps or
+    /// a percent and no sets of their own does every set the same.
     public func inWeek(_ week: Int) -> Prescription {
         guard let dose = byWeek.first(where: { $0.week == week }) else { return self }
         var slot = self
@@ -68,21 +78,25 @@ extension Prescription {
         if let pct = dose.pct, case .percentOfE1RM(_, let max) = target {
             slot.target = .percentOfE1RM(pct, maxLb: max)
         }
-        return slot
+        if dose.hasSetsOfItsOwn { slot.bySet = dose.bySet ?? [] }
+        return slot.ledByHeaviest()
     }
 
     /// The prescription after an edit to `old`: what the edit changed holds in every week,
     /// so the written weeks lose that field, and a week left with nothing of its own goes.
     public func settled(from old: Prescription) -> Prescription {
         guard !byWeek.isEmpty else { return self }
+        let isEachSetNew = bySet != old.bySet
         var slot = self
         slot.byWeek = byWeek.compactMap { dose in
             var dose = dose
-            if sets != old.sets { dose.sets = nil }
-            if reps != old.reps { dose.reps = nil }
+            if isEachSetNew || sets != old.sets { dose.sets = nil }
+            if isEachSetNew || reps != old.reps { dose.reps = nil }
             if rpe != old.rpe { dose.rpe = nil }
             if amrapLast != old.amrapLast { dose.lastSet = nil }
-            if target.writtenPct == nil || target.writtenPct != old.target.writtenPct { dose.pct = nil }
+            let pct = target.writtenPct
+            if isEachSetNew || pct == nil || pct != old.target.writtenPct { dose.pct = nil }
+            if setsMoved(from: old) { dose.bySet = nil }
             return dose.isEmpty ? nil : dose
         }
         return slot

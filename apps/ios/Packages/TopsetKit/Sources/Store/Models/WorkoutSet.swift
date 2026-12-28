@@ -40,6 +40,9 @@ public final class WorkoutSet {
     /// The pre-filled numbers, so "as planned" and "nudged" can be told apart.
     public var plannedLoadLb: Double?
     public var plannedReps: Int?
+    /// The reps the program asks of this set alone, on a lift whose sets differ; see `ownReps`.
+    var repsMin: Double?
+    var repsMax: Double?
     /// Edits made after logging.
     public var editCount: Int
     public var createdAt: Date

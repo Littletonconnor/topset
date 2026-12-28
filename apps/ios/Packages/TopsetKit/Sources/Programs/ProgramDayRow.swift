@@ -107,7 +107,7 @@ struct ProgramDayRow: View {
 
     /// "Back squat 235 × 6", for a day still to come whose first lift has a weight.
     private var mainLift: String? {
-        guard let main = thisWeek.running.first?.shown, let load = PlanText.load(main), case .load = main.target
+        guard let main = thisWeek.running.first?.shown, let load = PlanText.heaviest(main), case .load = main.target
         else { return nil }
         return "\(Catalog.name(main.exerciseID)) \(load)"
     }

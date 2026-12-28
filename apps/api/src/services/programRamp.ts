@@ -8,6 +8,7 @@ import { rampPlan } from "@topset/training/rampPlan.ts";
 import type { RampedSlot } from "@topset/training/rampPlan.ts";
 import type { SetInput } from "@topset/training/types.ts";
 import { exerciseById } from "./catalog.ts";
+import { rampedSets } from "./programSets.ts";
 import type { LoggedSession } from "./history.ts";
 
 export interface RampScope {
@@ -64,5 +65,5 @@ export function rampedSlot(slot: Prescription, ramped: ReadonlyMap<string, Rampe
     return { ...slot, sets, rpe };
   }
   const { pct, reps, amrap_last } = percent;
-  return { ...slot, sets, rpe, reps, amrap_last, target: { ...slot.target, pct } };
+  return { ...slot, sets, rpe, reps, amrap_last, by_set: rampedSets(slot, percent), target: { ...slot.target, pct } };
 }

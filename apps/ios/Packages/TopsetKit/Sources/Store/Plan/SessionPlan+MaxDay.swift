@@ -97,6 +97,7 @@ extension SessionPlan.Slot {
         var slot = written
         slot.superset = nil
         slot.scheme = .straight
+        slot.bySet = []
         slot.amrapLast = false
         slot.sets = dose.allSets
         slot.reps = WireRange(min: dose.single == nil ? Double(dose.reps) : 1, max: Double(dose.reps))

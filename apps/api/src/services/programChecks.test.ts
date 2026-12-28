@@ -48,3 +48,38 @@ describe("set style settings", () => {
     expect(codes({ scheme: "drop", mini_sets: 4 })).toEqual(["style_mismatch days[0].prescriptions[0].mini_sets"]);
   });
 });
+
+describe("a weight for each set", () => {
+  const reps = { min: 5, max: 5 };
+  const percent = { kind: "pct_e1rm", pct: 85, max_lb: 200 };
+  const by_set = [
+    { reps, pct: 65 },
+    { reps, pct: 85 },
+  ];
+
+  test("each set has a weight of the target's kind, and straight sets", () => {
+    expect(codes({ sets: 2, target: percent, by_set })).toEqual([]);
+    expect(codes({ sets: 2, by_set })).toEqual(["by_set_target days[0].prescriptions[0].target"]);
+    expect(codes({ sets: 2, target: { kind: "load", load_lb: 100 }, by_set })).toEqual([
+      "by_set_weight days[0].prescriptions[0].by_set",
+    ]);
+    expect(codes({ sets: 2, target: percent, by_set, scheme: "top_backoff", backoff_pct: 10 })).toEqual([
+      "by_set_scheme days[0].prescriptions[0].scheme",
+    ]);
+  });
+
+  test("a later week's sets are percents", () => {
+    const by_week = [
+      {
+        week: 2,
+        by_set: [
+          { reps, load_lb: 100 },
+          { reps, load_lb: 120 },
+        ],
+      },
+    ];
+    expect(codes({ sets: 2, target: { kind: "load", load_lb: 120 }, by_week })).toEqual([
+      "load_by_week days[0].prescriptions[0].by_week[0].by_set",
+    ]);
+  });
+});

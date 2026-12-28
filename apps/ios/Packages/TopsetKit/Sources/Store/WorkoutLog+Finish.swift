@@ -138,7 +138,8 @@ extension WorkoutLog {
             ?? ExerciseStatsQuery.exposures(
                 of: exercise.exerciseID, before: workout.startedAt, in: context, limit: Self.progressionHistory)
         let earlier = sessions.map(\.exposure)
-        let history = [Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)] + earlier
+        let today = Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)
+        let history = (exercise.isJudged ? [today] : []) + sessions.filter(\.isJudged).map(\.exposure)
         let calibration = calibrationState(
             of: exercise, nearFailure: loading.nearFailure, own: earlier, offset: loading.offset)
         let input = loading.paced(
@@ -186,11 +187,11 @@ extension WorkoutLog {
         return (best, previousBestLb, next)
     }
 
-    /// The lift's plan, as the progression rule reads it.
+    /// The lift's plan, as the progression rule reads it: one done set by set goes by its heaviest.
     private static func plan(of exercise: WorkoutExercise) -> PrescriptionInput {
         PrescriptionInput(
             sets: exercise.plannedSets, reps: exercise.repRange, rpe: exercise.rpeRange, target: exercise.target,
-            scheme: exercise.scheme == .topBackoff ? .topBackoff : .straight)
+            scheme: exercise.scheme == .topBackoff || exercise.isSetBySet ? .topBackoff : .straight)
     }
 
     /// The lift's stats row, made on its first workout.

@@ -1,0 +1,774 @@
+{
+  "about": "Sets at different weights in one lift. heaviest: the set that asks for the most, the later one when two do. resized: fewer sets drop the lightest, more repeat the last. shifted: every set by the same points and reps, never under 40%. loads: percents of max_lb round down; otherwise the heaviest set takes top_lb, the others go up by the same pounds or down by the same share, on the default gym.",
+  "heaviest": [
+    {
+      "name": "the top percent",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "expected": {
+        "reps": {
+          "min": 5,
+          "max": 5
+        },
+        "pct": 85
+      }
+    },
+    {
+      "name": "the later of two equal ones",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        },
+        {
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "load_lb": 265
+        },
+        {
+          "reps": {
+            "min": 8,
+            "max": 8
+          },
+          "load_lb": 200
+        }
+      ],
+      "expected": {
+        "reps": {
+          "min": 3,
+          "max": 3
+        },
+        "load_lb": 265
+      }
+    },
+    {
+      "name": "first in a reverse pyramid",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        },
+        {
+          "reps": {
+            "min": 8,
+            "max": 8
+          },
+          "pct": 75
+        }
+      ],
+      "expected": {
+        "reps": {
+          "min": 5,
+          "max": 5
+        },
+        "pct": 85
+      }
+    }
+  ],
+  "resized": [
+    {
+      "name": "one fewer drops the lightest",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "count": 2,
+      "expected": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ]
+    },
+    {
+      "name": "one set keeps the heaviest",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "count": 1,
+      "expected": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ]
+    },
+    {
+      "name": "one more repeats the last",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "count": 4,
+      "expected": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ]
+    },
+    {
+      "name": "the same count changes nothing",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ],
+      "count": 3,
+      "expected": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ]
+    },
+    {
+      "name": "a reverse pyramid keeps its first sets",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        },
+        {
+          "reps": {
+            "min": 8,
+            "max": 8
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 10,
+            "max": 10
+          },
+          "load_lb": 200
+        }
+      ],
+      "count": 2,
+      "expected": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        },
+        {
+          "reps": {
+            "min": 8,
+            "max": 8
+          },
+          "load_lb": 235
+        }
+      ]
+    }
+  ],
+  "shifted": [
+    {
+      "name": "a week before the heaviest: 5 points down, a rep more",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "points": -5,
+      "more_reps": 1,
+      "expected": [
+        {
+          "reps": {
+            "min": 6,
+            "max": 6
+          },
+          "pct": 60
+        },
+        {
+          "reps": {
+            "min": 6,
+            "max": 6
+          },
+          "pct": 70
+        },
+        {
+          "reps": {
+            "min": 6,
+            "max": 6
+          },
+          "pct": 80
+        }
+      ]
+    },
+    {
+      "name": "the lighter week never goes under 40%",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 50
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 60
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 70
+        }
+      ],
+      "points": -20,
+      "more_reps": 2,
+      "expected": [
+        {
+          "reps": {
+            "min": 7,
+            "max": 7
+          },
+          "pct": 40
+        },
+        {
+          "reps": {
+            "min": 7,
+            "max": 7
+          },
+          "pct": 40
+        },
+        {
+          "reps": {
+            "min": 7,
+            "max": 7
+          },
+          "pct": 50
+        }
+      ]
+    }
+  ],
+  "loads": [
+    {
+      "name": "percents of a 315 max round down",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "top_lb": 265,
+      "max_lb": 315,
+      "loading_type": "barbell",
+      "expected": [
+        200,
+        235,
+        265
+      ]
+    },
+    {
+      "name": "weights the plan names stay as written",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ],
+      "top_lb": 265,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        200,
+        235,
+        265
+      ]
+    },
+    {
+      "name": "the heaviest set earned 5 lb, so all go up 5",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ],
+      "top_lb": 270,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        205,
+        240,
+        270
+      ]
+    },
+    {
+      "name": "three steps on, all are up 15",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ],
+      "top_lb": 280,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        215,
+        250,
+        280
+      ]
+    },
+    {
+      "name": "a day 10% lighter keeps the sets in proportion",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ],
+      "top_lb": 240,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        180,
+        215,
+        240
+      ]
+    },
+    {
+      "name": "a lifter far under the plan keeps the sets in proportion",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        }
+      ],
+      "top_lb": 135,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        100,
+        120,
+        135
+      ]
+    },
+    {
+      "name": "percents with a lighter day follow the heaviest set",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 65
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 75
+        },
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "pct": 85
+        }
+      ],
+      "top_lb": 240,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        185,
+        210,
+        240
+      ]
+    },
+    {
+      "name": "heaviest first, as a reverse pyramid",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 265
+        },
+        {
+          "reps": {
+            "min": 8,
+            "max": 8
+          },
+          "load_lb": 235
+        },
+        {
+          "reps": {
+            "min": 10,
+            "max": 10
+          },
+          "load_lb": 200
+        }
+      ],
+      "top_lb": 270,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        270,
+        240,
+        205
+      ]
+    },
+    {
+      "name": "two sets at the heaviest weight move together",
+      "sets": [
+        {
+          "reps": {
+            "min": 5,
+            "max": 5
+          },
+          "load_lb": 200
+        },
+        {
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "load_lb": 265
+        },
+        {
+          "reps": {
+            "min": 3,
+            "max": 3
+          },
+          "load_lb": 265
+        }
+      ],
+      "top_lb": 270,
+      "max_lb": null,
+      "loading_type": "barbell",
+      "expected": [
+        205,
+        270,
+        270
+      ]
+    },
+    {
+      "name": "dumbbells stay on the rack's steps",
+      "sets": [
+        {
+          "reps": {
+            "min": 10,
+            "max": 10
+          },
+          "load_lb": 40
+        },
+        {
+          "reps": {
+            "min": 8,
+            "max": 8
+          },
+          "load_lb": 50
+        },
+        {
+          "reps": {
+            "min": 6,
+            "max": 6
+          },
+          "load_lb": 60
+        }
+      ],
+      "top_lb": 65,
+      "max_lb": null,
+      "loading_type": "dumbbell",
+      "expected": [
+        45,
+        55,
+        65
+      ]
+    }
+  ]
+}

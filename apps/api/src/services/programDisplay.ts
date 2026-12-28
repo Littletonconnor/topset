@@ -5,6 +5,7 @@ import type { Target } from "@topset/schema/target.ts";
 import { exerciseById } from "./catalog.ts";
 import type { DistanceUnit } from "@topset/schema/vocab.ts";
 import { distanceText, distanceValue, timeText } from "@topset/training/measures.ts";
+import { setsLine } from "./programSets.ts";
 import { clock, loadText, num, plural, range } from "./display.ts";
 
 export function exerciseName(id: string): string {
@@ -56,13 +57,17 @@ export function targetLine(target: Target, scale: DistanceUnit = "short"): strin
   }
 }
 
-/** "3 × 6–8 @ 8 · 185 lb". */
+/** "3 × 6–8 @ 8 · 185 lb", "65% × 5, 75% × 5, 85% × 5+ · of 315 lb". */
 export function doseLine(
-  item: Pick<Prescription, "sets" | "reps" | "rpe" | "target">,
+  item: Pick<Prescription, "sets" | "reps" | "rpe" | "target" | "by_set" | "amrap_last">,
   scale: DistanceUnit = "short",
 ): string {
   const reps = item.reps === null ? "" : ` × ${range(item.reps)}`;
   const rpe = item.rpe === null ? "" : ` @ ${range(item.rpe)}`;
+  if (item.by_set !== null) {
+    const max = item.target.kind === "pct_e1rm" ? item.target.max_lb : null;
+    return `${setsLine(item.by_set, item.amrap_last)}${rpe}${max === null ? "" : ` · of ${loadText(max)}`}`;
+  }
   return `${item.sets}${reps}${rpe} · ${targetLine(item.target, scale)}`;
 }
 
@@ -74,15 +79,19 @@ export function prescriptionLine(item: Prescription): string {
 
 const AMRAP_LINE = { true: "last set as many as possible", false: "last set like the rest" } as const;
 
-/** "week 2: 4 sets, 5 reps, 75%; week 3: 80%", or "same every week". */
-export function weeksLine(byWeek: Prescription["by_week"]): string {
+/**
+ * "week 2: 4 sets, 5 reps, 75%; week 3: 80%", "week 2: 70% × 3, 80% × 3, 90% × 3+", or "same every week".
+ * A week that says nothing about its last set keeps the lift's own, `amrapLast`.
+ */
+export function weeksLine(byWeek: Prescription["by_week"], amrapLast = false): string {
   const weeks = (byWeek ?? []).map((dose) => {
     const parts = [
       dose.sets === undefined ? null : plural(dose.sets, "set"),
       dose.reps === undefined ? null : `${range(dose.reps)} reps`,
-      dose.amrap_last === undefined ? null : AMRAP_LINE[`${dose.amrap_last}`],
+      dose.amrap_last === undefined || dose.by_set !== undefined ? null : AMRAP_LINE[`${dose.amrap_last}`],
       dose.rpe === undefined ? null : `RPE ${range(dose.rpe)}`,
       dose.pct === undefined ? null : `${num(dose.pct)}%`,
+      dose.by_set === undefined ? null : setsLine(dose.by_set, dose.amrap_last ?? amrapLast),
     ];
     return `week ${dose.week}: ${parts.filter((part) => part !== null).join(", ")}`;
   });
@@ -105,7 +114,10 @@ export function changeLines(before: Prescription, after: Prescription): { from: 
   if (from !== to) {
     return { from, to };
   }
-  const [weeksBefore, weeksAfter] = [weeksLine(before.by_week), weeksLine(after.by_week)];
+  const [weeksBefore, weeksAfter] = [
+    weeksLine(before.by_week, before.amrap_last),
+    weeksLine(after.by_week, after.amrap_last),
+  ];
   if (weeksBefore !== weeksAfter) {
     return { from: cut(`${from} · ${weeksBefore}`), to: cut(`${to} · ${weeksAfter}`) };
   }

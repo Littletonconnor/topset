@@ -107,15 +107,23 @@ public struct MaxSteps: Hashable, Sendable, Identifiable {
         func sessions(in weeks: ClosedRange<Int>) -> [String: [MaxStep.Session]] {
             var found: [String: [MaxStep.Session]] = [:]
             for workout in workouts(in: weeks) where !workout.deload {
-                for lift in workout.exercises {
+                for lift in workout.exercises where lift.isJudged {
                     guard let max = lift.maxLb, let load = lift.targetLoadLb, let reps = lift.repsMin else { continue }
                     found[lift.exerciseID, default: []].append(
                         MaxStep.Session(
                             week: calendar.week(of: workout.startedAt), maxLb: max, loadLb: load, reps: Int(reps),
-                            sets: lift.orderedSets.filter(\.isLogged).counted))
+                            sets: lift.orderedSets.filter(\.isLogged).counted, planned: Self.planned(lift)))
                 }
             }
             return found
+        }
+
+        /// What each working set asked for, on a lift done set by set.
+        private static func planned(_ lift: WorkoutExercise) -> [MaxStep.Session.Planned] {
+            lift.orderedSets.filter { $0.isLogged && $0.type != .warmup }.compactMap { set in
+                guard let load = set.plannedLoadLb, let reps = set.ownReps else { return nil }
+                return .init(loadLb: load, reps: Int(reps.min))
+            }
         }
 
         /// Nil for a lift with no max, not trained, or whose max the lifter already changed since.
