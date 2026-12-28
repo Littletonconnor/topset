@@ -39,6 +39,21 @@ nonisolated struct CardioBuckets: Hashable, Sendable {
     let length: Length
     /// The days the span is set against; nil for all of it.
     let before: Range<String>?
+    /// As much of `before` as the span has had so far: on a Thursday, last week up to its Thursday. What adds up is
+    /// set against this, so a week that has just begun never reads as a bad one.
+    var beforeSoFar: Range<String>? {
+        guard let before else { return nil }
+        let back =
+            switch span {
+            case .week: 7
+            case .sixMonths: 364
+            case .year: 365
+            case .month, .all: 0
+            }
+        guard back > 0 else { return before }
+        let end = min(before.upperBound, LocalDay.adding(1 - back, to: today))
+        return before.lowerBound..<max(before.lowerBound, end)
+    }
 
     /// Weeks while everything is newer than this, so a first month is more than one bar.
     private static let weeksUpTo = 70

@@ -33,6 +33,7 @@ struct WidgetCrashReportingTests {
     func privacy() throws {
         let options = try #require(WidgetCrashReporting.options(dsn: dsn))
         #expect(!options.sendDefaultPii)
+        #expect(options.beforeSend?(Event(level: .error))?.user?.geo?.region == "not kept")
         #expect(!options.attachScreenshot)
         #expect(!options.attachViewHierarchy)
         #expect(!options.enableNetworkBreadcrumbs)

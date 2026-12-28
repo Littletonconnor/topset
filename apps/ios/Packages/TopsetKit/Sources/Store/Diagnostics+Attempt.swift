@@ -41,13 +41,18 @@ extension Diagnostics {
 
     /// Notes something the lifter waited for and how long it took, and raises
     /// it once per launch when it ran past its budget, so a slow
-    /// phone shows up without anyone saying so.
+    /// phone shows up without anyone saying so. A wait timed in steps says which took longest.
     public static func timing(
         _ message: StaticString, area: StaticString, _ wait: Wait, _ attributes: [String: Value] = [:]
     ) {
-        note(message, area: area, attributes.merging(["ms": .double(wait.ms)]) { _, measured in measured })
+        var measured = attributes
+        measured["ms"] = .double(wait.ms)
+        for (name, ms) in wait.steps { measured["\(name)_ms"] = .double(ms) }
+        note(message, area: area, measured)
         guard wait.ms > wait.budget else { return }
-        raise(Issue(area: "\(area)", kind: "Slow: \(message)", code: nil, isWarning: true))
+        let slow = Issue(area: "\(area)", kind: "Slow: \(message)", code: nil, isWarning: true)
+        let longest = wait.steps.max { $0.value < $1.value }.map { "\($0.key)" }
+        raise(slow, detail: longest)
     }
 
     /// Records are in what the server sent that this build can't read. They

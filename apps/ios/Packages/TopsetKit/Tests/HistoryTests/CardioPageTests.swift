@@ -67,10 +67,16 @@ struct CardioPageTests {
         let steps = ["2026-12-22": 9000, "2026-12-23": 8000]
         #expect(page([], steps: steps).trends[.week]?.charts.map(\.title) == ["Steps"])
         #expect(page([.walk("2026-12-21", miles: 1)], steps: steps).trends[.week]?.charts.first?.title == "Steps")
-        #expect(
-            page([.walk("2026-12-21", miles: 1)], steps: steps, kind: .walks).trends[.week]?.charts.first?.title
-                == "Mile time")
+        let walks: [RunSummary] = [.walk("2026-12-21", miles: 1), .walk("2026-12-22", miles: 1)]
+        #expect(page(walks, steps: steps, kind: .walks).trends[.week]?.charts.first?.title == "Mile time")
         #expect(page([]).trends.values.allSatisfy { $0.charts.isEmpty && $0.headline == nil })
+    }
+
+    @Test("one workout has its headline and no charts, which would only repeat it")
+    func first() {
+        let week = page([.walk("2026-12-21", miles: 1)]).trends[.week]
+        #expect(week?.headline != nil)
+        #expect(week?.charts.isEmpty == true)
     }
 
     @Test("a long list shows the latest and leads to the rest")

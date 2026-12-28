@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Two weeks of sleep under a night sky: a bar for each night, with a dashed
-/// top for what is missing against the usual. A night nothing recorded leaves
-/// its place empty. It says nothing to VoiceOver: the words beside it do.
+/// Two weeks of sleep under a night sky: a bar for each night, and one line
+/// across them at the usual. A night nothing recorded leaves its place empty. It says nothing to VoiceOver: the words beside it do.
 public struct NightBars: View {
     private let nights: [Double?]
     private let usual: Double?
@@ -87,8 +86,6 @@ struct NightBarsShape {
     /// The strip the dates stand on.
     static let ground: CGFloat = 28
     static let edge: CGFloat = 16
-    /// Less than this missing isn't worth a dashed top.
-    private static let least = 15.0
 
     private var step: CGFloat { (size.width - leading - trailing) / CGFloat(max(nights.count, 1)) }
     private var width: CGFloat { step * 0.72 }
@@ -103,10 +100,10 @@ struct NightBarsShape {
 
     func bar(_ night: Int) -> CGRect? { nights[night].map { column(night, minutes: $0) } }
 
-    /// The usual behind a night that fell short of it.
-    func missing(_ night: Int) -> CGRect? {
-        guard let usual, let slept = nights[night], usual - slept >= Self.least else { return nil }
-        return column(night, minutes: usual)
+    /// The height of the usual, right across the nights; nil when there is none, or nothing to set against it.
+    var usualLine: CGFloat? {
+        guard let usual, nights.contains(where: { $0 != nil }) else { return nil }
+        return floor - CGFloat(usual) * scale
     }
 
     func middle(of night: Int) -> CGFloat { leading + step * (CGFloat(night) + 0.5) }
@@ -120,26 +117,32 @@ struct NightBarsShape {
 }
 
 extension NightBarsShape {
-    /// Every night's bar, with a dashed top where it fell short.
+    /// Every night's bar, and over them the line at the usual.
     ///
     /// - Parameter last: the inks of the last night's, top to bottom, when it stands out.
     func paint(last: [Color]? = nil, in context: GraphicsContext) {
         // The top of a bar is lighter, under the moon.
         let inks = [Palette.accent.mix(with: .white, by: 0.35), Palette.accent]
         for night in nights.indices {
-            if let gap = missing(night) { dash(gap, in: context) }
             guard let bar = bar(night) else { continue }
             context.fill(
                 Path(roundedRect: bar, cornerRadius: corner),
                 with: LandPainter.down(
                     (night == nights.count - 1 ? last : nil) ?? inks, from: bar.minY, to: bar.maxY))
         }
+        if let usualLine {
+            let line = CGRect(x: leading, y: usualLine - 0.75, width: size.width - leading - trailing, height: 1.5)
+            // A dark edge keeps it in sight across last night's white bar.
+            context.fill(Path(line.insetBy(dx: 0, dy: -0.75)), with: .color(.black.opacity(0.35)))
+            context.fill(Path(line), with: .color(.white))
+        }
     }
 
-    func dash(_ rect: CGRect, in context: GraphicsContext) {
-        context.stroke(
-            Path(roundedRect: rect.insetBy(dx: 0.75, dy: 0.75), cornerRadius: corner),
-            with: .color(.white.opacity(0.8)), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+    /// The bars to come, before anything is recorded.
+    func paintAhead(in context: GraphicsContext) {
+        for bar in nights.indices.compactMap({ bar($0) }) {
+            context.fill(Path(roundedRect: bar, cornerRadius: corner), with: .color(.white.opacity(0.22)))
+        }
     }
 }
 

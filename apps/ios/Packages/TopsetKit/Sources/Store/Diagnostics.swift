@@ -33,7 +33,7 @@ public enum Diagnostics {
         public let kind: String
         /// An HTTP status for API errors, else the error's code.
         public let code: Int?
-        /// For a decoding error, the path of keys to the value that failed.
+        /// For a decoding error, the path of keys to the value that failed; for a slow wait, its longest step.
         public let detail: String?
         /// True for something to work through, such as a slow save, rather than a failure.
         public let isWarning: Bool
@@ -153,9 +153,13 @@ public enum Diagnostics {
     }
 
     /// Hands an issue to the sink, unless it was already sent.
-    static func raise(_ issue: Issue) {
+    /// - Parameter detail: what this one adds, which doesn't make it another issue.
+    static func raise(_ issue: Issue, detail: String? = nil) {
         let sink = state.withLock { state in state.sent.insert(issue).inserted ? state.sink : nil }
-        sink?.issue(issue)
+        sink?.issue(
+            Issue(
+                area: issue.area, kind: issue.kind, code: issue.code, detail: detail ?? issue.detail,
+                isWarning: issue.isWarning))
     }
 
     /// Records that something happened. `message` and `area` are string

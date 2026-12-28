@@ -4,7 +4,7 @@ import Training
 
 /// The first page, read at a glance mid-stride, most important first: time
 /// largest, then distance, then mile time and speed side by side, then heart
-/// rate, then steps on walks and treadmills. A ride leaves out the mile time.
+/// rate, then steps on walks and treadmills until the belt's speed is set. A ride leaves out the mile time.
 /// Each figure is a number with its unit and at most two words under
 /// it, one VoiceOver element each, the same for runs and walks. Mile time is
 /// the one now (the average waits for the summary); speed is the average. A
@@ -41,9 +41,9 @@ struct LiveRunFigures<Header: View>: View {
                 }
                 LiveHeartLine(reading: reading)
                 // Outdoor runs leave steps out.
-                if activity.isWalk || activity.isTreadmill {
+                if activity.isWalk || activity.isTreadmill, let steps = reading.steps {
                     RunFigureLine(
-                        reading.steps.formatted(), label: Text("Steps"), paused: reading.paused)
+                        steps.formatted(), label: Text("Steps"), paused: reading.paused)
                 }
             }
             .padding(.horizontal, Space.s5)

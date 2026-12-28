@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The last seven nights of sleep on the trailing side of a night sky, words
-/// going on the other: a bar for each night, last night's white, with a dashed
-/// top for what is missing against the usual. With nothing recorded, seven
-/// dashed bars show what will be. It says nothing to VoiceOver: the words
+/// going on the other: a bar for each night, last night's white, and one line
+/// across them at the usual. With nothing recorded, seven faint bars show
+/// what will be. It says nothing to VoiceOver: the words
 /// beside it do.
 public struct NightWeek: View {
     private let nights: [Double?]
@@ -54,9 +54,7 @@ public struct NightWeek: View {
         painter.mountains(.init(peaks: LandPainter.farLow, inks: light.far, foot: size.height), in: context)
         painter.haze(foot: ground, height: size.height * 0.3, opacity: 0.5, in: context)
         if isEmpty {
-            for night in nights.indices {
-                if let bar = shape.bar(night) { shape.dash(bar, in: context) }
-            }
+            shape.paintAhead(in: context)
         } else {
             shape.paint(last: [.white, light.plate.face], in: context)
         }

@@ -32,18 +32,24 @@ nonisolated extension CardioTrend {
         let first = [runs.last?.localDate, source.steps.keys.min()].compactMap { $0 }.min() ?? today
         let buckets = CardioBuckets(span, today: today, first: first)
         headline = CardioHeadline(runs, measure: source.measure, in: buckets, now: source.now)
+        // One workout's chart is a single bar that says again what the page already does.
         let timed = source.kind == nil ? runs.filter { CardioGroup.of($0.exerciseID) == .runs } : runs
         charts = [
             CardioChart.steps(source.steps, in: buckets),
             // All cardio has only the runs' own: a walk's mile among them would read as slowing down.
-            CardioChart.rate(
-                timed, title: source.kind == nil ? Self.runTitle(unit) : nil, in: buckets, unit: unit),
-            CardioChart.amount(runs, measure: source.measure, in: buckets),
+            timed.count < Self.fewest
+                ? nil
+                : CardioChart.rate(
+                    timed, title: source.kind == nil ? Self.runTitle(unit) : nil, in: buckets, unit: unit),
+            runs.count < Self.fewest ? nil : CardioChart.amount(runs, measure: source.measure, in: buckets),
         ].compactMap { $0 }
         kinds =
             source.kind == nil
             ? CardioPage.Kind.all(runs, since: buckets.all.first?.id ?? "", span: span, now: source.now) : []
     }
+
+    /// Workouts before there is anything over time to draw.
+    private static let fewest = 2
 
     private static func runTitle(_ unit: RunUnit) -> String {
         unit == .mi ? String(localized: "Run mile time") : String(localized: "Run km time")

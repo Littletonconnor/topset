@@ -28,4 +28,13 @@ struct LiveRunReadingTests {
         let later = reading(track, at: 76)
         #expect(later.speedText(later.avgSpeed) == "3.0")
     }
+
+    @Test("steps go once the treadmill's speed is set, when a phone put down feels none")
+    func stepsGo() {
+        var track = RunTrack(startedAt: start, unitMetres: RunUnit.mi.metres, stride: StepStride(walking: true))
+        track.apply(.steps(total: 30, phoneMetres: 21, at: start.addingTimeInterval(16)))
+        #expect(reading(track, at: 20).steps == 30)
+        track.setBelt(speed: 1.5, at: start.addingTimeInterval(20))
+        #expect(reading(track, at: 40).steps == nil)
+    }
 }

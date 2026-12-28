@@ -128,7 +128,7 @@ private struct HowAIWorksScreen: View {
                 LabeledContent("Address") {
                     Text(verbatim: AIClient.serverAddress).font(.footnote.monospaced())
                 }
-                LabeledContent("Sign-in", value: String(localized: "OAuth, approved by you"))
+                LabeledContent("Sign-in", value: String(localized: "You approve it when you connect"))
             }
         }
         .scrollContentBackground(.hidden)

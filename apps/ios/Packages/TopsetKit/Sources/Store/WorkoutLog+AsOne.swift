@@ -6,6 +6,8 @@ extension WorkoutLog {
     /// What one tap has changed so far, waiting for its one save.
     final class Gathering {
         var needsSave = false
+        /// How long the one save took, in milliseconds.
+        var saveMs = 0.0
         /// Workouts already in the outbox for this tap.
         var queued: Set<String> = []
         var afterSaving: [() -> Void] = []
@@ -22,7 +24,11 @@ extension WorkoutLog {
         var gathered = self
         gathered.gathering = gathering
         let answer = work(gathered)
-        if gathering.needsSave { save() }
+        if gathering.needsSave {
+            let watch = Stopwatch()
+            save()
+            gathering.saveMs = watch.total
+        }
         for each in gathering.afterSaving { each() }
         return answer
     }

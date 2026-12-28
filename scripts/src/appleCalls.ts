@@ -21,6 +21,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "BarMark",
   "Binding",
   "Breadcrumb",
+  "Geo",
   "Button",
   "Calendar",
   "CancellationError",
