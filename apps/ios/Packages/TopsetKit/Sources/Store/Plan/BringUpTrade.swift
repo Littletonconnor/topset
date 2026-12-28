@@ -114,9 +114,7 @@ public struct BringUpTrade: Hashable, Sendable {
     /// The program's day with the new sets, order and lifts. A day with a superset keeps its order, so pairs stay together.
     private static func rebuilt(_ day: ProgramDay, as new: BringUp.Day) -> ProgramDay {
         var slots = new.lifts.map { lift in
-            guard var slot = day.prescriptions.first(where: { $0.slotKey == lift.slotKey }) else { return added(lift) }
-            slot.sets = lift.sets
-            return slot
+            day.prescriptions.first { $0.slotKey == lift.slotKey }?.withSets(lift.sets) ?? added(lift)
         }
         if day.prescriptions.contains(where: { $0.superset != nil }) {
             let order = day.prescriptions.map(\.slotKey)

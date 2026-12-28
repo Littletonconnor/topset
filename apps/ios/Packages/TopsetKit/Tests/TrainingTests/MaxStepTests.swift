@@ -27,6 +27,22 @@ struct MaxStepTests {
         #expect(step.pastPlan == MaxStep.Extra(loadLb: 265, reps: 5, planned: 3))
     }
 
+    @Test("sets planned at their own weights are each held to their own, never to the heaviest")
+    func eachSet() {
+        func session(_ heavyReps: Int) -> MaxStep.Session {
+            MaxStep.Session(
+                week: 3, maxLb: 315, loadLb: 295, reps: 1,
+                sets: [(235, 5), (265, 3), (295, heavyReps)].map {
+                    SetInput(type: .working, loadLb: $0.0, reps: $0.1, rpe: nil)
+                },
+                planned: [.init(loadLb: 235, reps: 5), .init(loadLb: 265, reps: 3), .init(loadLb: 295, reps: 1)])
+        }
+        let made = MaxStep(maxLb: 315, size: Self.size, sessions: [session(3)], heaviest: 3)
+        #expect(made.reason == .made)
+        #expect(made.pastPlan == MaxStep.Extra(loadLb: 295, reps: 3, planned: 1))
+        #expect(MaxStep(maxLb: 315, size: Self.size, sessions: [session(0)], heaviest: 3).reason == .missed(week: 3))
+    }
+
     @Test("a missed rep: it stays")
     func missed() {
         let step = MaxStep(maxLb: 315, size: Self.size, sessions: Self.short, heaviest: 3)

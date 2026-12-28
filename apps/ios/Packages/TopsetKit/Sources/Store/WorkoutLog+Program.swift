@@ -191,7 +191,9 @@ extension WorkoutLog {
             rows = Prefill.backOffs(rows, pct: pct) { Loads.snap($0, loadingType: exercise.loadingType, gym: gym) }
         }
         for (index, row) in rows.enumerated() {
-            insertSet(WorkoutSet(position: index + 1, row: row), into: entry)
+            let set = WorkoutSet(position: index + 1, row: row)
+            if opening.sets.indices.contains(index) { set.ownReps = opening.sets[index].reps }
+            insertSet(set, into: entry)
         }
         return entry
     }

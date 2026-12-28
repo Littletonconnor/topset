@@ -31,9 +31,11 @@ extension WorkoutLog {
                 Loads.snap($0 * Double(100 + pct) / 100, loadingType: loading)
             }
         case .setLoad(_, let loadLb):
+            let own = left.filter { $0.ownReps != nil }
+            _ = exercise.shift(own, from: exercise.targetLoadLb, to: loadLb) { Loads.snap($0, loadingType: loading) }
             for set in left {
-                set.loadLb = loadLb
-                set.plannedLoadLb = loadLb
+                if set.ownReps == nil { set.loadLb = loadLb }
+                set.plannedLoadLb = set.loadLb
             }
             exercise.targetLoadLb = loadLb
         case .changeSets(_, let delta):

@@ -25,11 +25,16 @@ struct OpeningLoad {
     private(set) var fromHarder: String?
     /// Fewer reps on the way back from something that hurt, on a lift with no weight to take off.
     private var repShare = 1.0
+    /// The program's own sets, when they differ, and what turns them into weights.
+    let doses: [BySet.Dose]
+    let kit: (loadingType: LoadingType, gym: GymInput)
 
     init(
         _ slot: SessionPlan.Slot, exercise: CatalogExercise, stats: ExerciseStats?, gym: GymInput, on date: Date,
         log: WorkoutLog
     ) {
+        doses = slot.prescription.doses
+        kit = (exercise.loadingType, gym)
         var first: String?
         var known = stats?.nextLoadLb ?? slot.prescription.target.loadLb
         // Read only for a lift with no history and no load in the plan.
@@ -49,7 +54,7 @@ struct OpeningLoad {
         let isRule = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil
         because = isRule ? fit?.because ?? stats?.because : first
         aim = loadLb == fit?.loadLb ? fit?.reps : nil
-        if let stats, isRule, fit == nil, plan.scheme != .topBackoff { climb = stats.nextClimb }
+        if let stats, isRule, fit == nil, plan.scheme != .topBackoff, doses.isEmpty { climb = stats.nextClimb }
         if slot.loadLb == nil, let written = plan.target.percent {
             openAtPercent(slot, of: written, exercise: exercise, gym: gym)
         } else if slot.loadLb == nil, slot.loadPct == 0, stats?.nextLoadLb != nil || plan.target.loadLb == nil {
@@ -121,6 +126,7 @@ struct OpeningLoad {
     /// The rows the lift opens with: last time's reps at last time's load,
     /// kept inside today's range, its first sets heavier while it climbs one set at a time, or the reps its load was worked out for.
     func rows(_ plan: PrescriptionInput, stats: ExerciseStats?) -> [Prefill.Row] {
+        if let rowsBySet { return repShare < 1 ? Self.fewer(rowsBySet, share: repShare) : rowsBySet }
         let rows = Prefill.workingSets(
             .init(sets: plan.sets, reps: plan.reps, loadLb: loadLb, climb: climb), last: stats?.lastSets ?? [])
         if repShare < 1 {

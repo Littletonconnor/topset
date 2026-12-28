@@ -61,11 +61,7 @@ struct SlotEditorSheet: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
-                prescriptionSection
-                if !edit.isWeekOnly {
-                    if takesStyle { styleSection }
-                    effortSection
-                }
+                sections
             }
             .navigationTitle("Sets and reps")
             .navigationBarTitleDisplayMode(.inline)
@@ -131,35 +127,14 @@ struct SlotEditorSheet: View {
         }
     }
 
-    private var effort: EffortScale { .current }
-
-    private var effortTitle: LocalizedStringKey {
-        effort == .rpe ? "Target effort (RPE)" : "Target reps left"
-    }
-
-    /// Rest, target effort and an optional starting weight.
-    private var effortSection: some View {
-        Section {
-            Picker("Rest", selection: $edit.draft.restSeconds) {
-                Text("Your setting, \(PlanText.rest(Catalog.defaultRest(draft.exerciseID)))").tag(Int?.none)
-                ForEach(Self.rests(including: draft.restSeconds), id: \.self) {
-                    Text(verbatim: PlanText.rest($0)).tag(Int?.some($0))
-                }
+    var restPicker: some View {
+        Picker("Rest", selection: $edit.draft.restSeconds) {
+            Text("Your setting, \(PlanText.rest(Catalog.defaultRest(draft.exerciseID)))").tag(Int?.none)
+            ForEach(Self.rests(including: draft.restSeconds), id: \.self) {
+                Text(verbatim: PlanText.rest($0)).tag(Int?.some($0))
             }
-            .tint(Palette.ink2)
-            Picker(effortTitle, selection: rpe) {
-                Text("Off").tag(Double?.none)
-                ForEach(RPE.values, id: \.self) {
-                    Text(verbatim: effort.value($0)).tag(Double?.some($0))
-                }
-            }
-            .tint(Palette.ink2)
-            loadRows
-        } header: {
-            InfoHeader("Rest and effort", topic: .rpe)
-        } footer: {
-            if let note { Text(verbatim: note) }
         }
+        .tint(Palette.ink2)
     }
 
     private var repsMin: Binding<Double> {
@@ -178,6 +153,45 @@ struct SlotEditorSheet: View {
 }
 
 extension SlotEditorSheet {
+    @ViewBuilder private var sections: some View {
+        if draft.isSetBySet, !edit.isWeekOnly {
+            styleSection
+            eachSetSection
+            eachSetWeightSection
+        } else {
+            prescriptionSection
+            if !edit.isWeekOnly {
+                if takesStyle { styleSection }
+                effortSection
+            }
+        }
+    }
+
+    private var effort: EffortScale { .current }
+
+    private var effortTitle: LocalizedStringKey {
+        effort == .rpe ? "Target effort (RPE)" : "Target reps left"
+    }
+
+    /// Rest, target effort and an optional starting weight.
+    private var effortSection: some View {
+        Section {
+            restPicker
+            Picker(effortTitle, selection: rpe) {
+                Text("Off").tag(Double?.none)
+                ForEach(RPE.values, id: \.self) {
+                    Text(verbatim: effort.value($0)).tag(Double?.some($0))
+                }
+            }
+            .tint(Palette.ink2)
+            loadRows
+        } header: {
+            InfoHeader("Rest and effort", topic: .rpe)
+        } footer: {
+            if let note { Text(verbatim: note) }
+        }
+    }
+
     /// Common rests, plus the current one if it is not among them.
     static func rests(including current: Int?) -> [Int] {
         Set([30, 45, 60, 90, 120, 150, 180, 240, 300] + [current].compactMap(\.self)).sorted()
