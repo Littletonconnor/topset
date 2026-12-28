@@ -119,10 +119,10 @@ final class MonthPhone {
             keep("workout-still-open")
             tap("Minimize")
         }
-        tap("Today", within: 4)
+        goTo("Today", within: 4)
         keepPage("today")
         doing()
-        tap("Today", within: 3, optional: true)
+        goTo("Today", within: 3, optional: true)
         keep("today-end")
     }
 }
