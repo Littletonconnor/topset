@@ -17,14 +17,28 @@ struct GymTests {
         #expect(gym.equipment == [.barbell, .squatRack, .bench, .dumbbell, .pullupBar])
     }
 
-    @Test("a gym set up with six answers has what they stand for, until the full list is picked from")
+    @Test("a new gym has every piece of equipment, until the lifter picks from the list")
     func kit() {
         let gym = Gym(name: "Gym", kind: .commercial, isDefault: true)
-        #expect(gym.kit.isSuperset(of: ["incline_bench", "rope_attachment", "leg_press_machine", "dip_bars", "sled"]))
-        #expect(!gym.kit.contains("yoke"))
+        #expect(EquipmentList.owned(in: gym.kit) == EquipmentList.count)
         gym.kit = ["cable", "leg_press_machine"]
         #expect(gym.kit == ["bodyweight", "cable", "leg_press_machine"])
         #expect(gym.equipment == [.cable])
+    }
+
+    @Test("a switch turned off on a new gym takes only what goes with it, and back on brings it all back")
+    func switchOffAndOn() {
+        let gym = Gym(name: "Gym", kind: .commercial, isDefault: true)
+        let everything = gym.kit
+        gym.equipment.remove(.pullupBar)
+        #expect(!gym.kit.contains("pullup_bar"))
+        #expect(gym.kit.isSuperset(of: ["yoke", "rope_attachment", "leg_press_machine", "treadmill"]))
+        gym.equipment.insert(.pullupBar)
+        #expect(gym.kit == everything)
+        gym.equipment = GymKit.machines.set(false, in: gym.equipment)
+        #expect(gym.kit.isDisjoint(with: ["machine", "leg_press_machine", "neck_machine"]))
+        gym.equipment = GymKit.machines.set(true, in: gym.equipment)
+        #expect(gym.kit == everything)
     }
 
     @Test("setup's switches on a picked list change only what goes with them")

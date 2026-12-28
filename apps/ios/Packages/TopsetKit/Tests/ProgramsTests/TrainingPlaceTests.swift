@@ -26,6 +26,9 @@ struct TrainingPlaceTests {
         TrainingPlace.home.save(for: athlete, in: profile)
         #expect(TrainingPlace(athlete) == .home)
         #expect(athlete.defaultGym?.equipment.contains(.cable) == false)
+        #expect(athlete.defaultGym?.kit.contains("sled") == false)
+        TrainingPlace.gym.save(for: athlete, in: profile)
+        #expect(athlete.defaultGym?.kit == Gym.commercialKit)
     }
 
     @Test("training both places adds a home gym and keeps the gym first")
