@@ -37,8 +37,10 @@ struct SkyGround: View {
                     Text(verbatim: first).padding(.leading, Space.s5)
                 }
                 if let last = dates.last {
+                    // Centred under its dot, which stands `trailing` in from the edge.
                     Text(verbatim: last)
-                        .frame(width: width - SkyPlot.trailing + Space.s4, alignment: .trailing)
+                        .frame(width: 2 * SkyPlot.trailing)
+                        .offset(x: width - 2 * SkyPlot.trailing)
                 }
             }
         }

@@ -48,7 +48,6 @@ nonisolated struct SkyWords: Equatable, Sendable {
         let style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
         let isThisYear = Calendar.current.isDate(dot.date, equalTo: now, toGranularity: .year)
         let day = dot.date.formatted(isThisYear ? style : style.year())
-        let sets = dot.reps ?? dot.sets
-        return sets.isEmpty ? day : "\(day) · \(sets)"
+        return dot.sets.isEmpty ? day : "\(day) · \(dot.sets)"
     }
 }

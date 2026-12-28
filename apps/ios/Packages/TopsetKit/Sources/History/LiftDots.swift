@@ -13,10 +13,9 @@ nonisolated struct LiftDots: Hashable, Sendable {
         let date: Date
         /// In the lifter's unit, or reps.
         let value: Double
-        /// "215 lb × 8, 8, 7", shown while the dot is touched.
+        /// "8, 8, 7 reps", the sets at `value`, shown under it while the dot is touched; empty for a friend
+        /// whose weights are yet to show. The day's other weights are on its own row in every workout.
         let sets: String
-        /// "8, 8, 7 reps" for a day at one weight, which the number over the chart already says.
-        var reps: String?
         /// Far lighter than the workouts around it, such as warm-ups alone: a faint dot off the line.
         let isLight: Bool
     }
@@ -58,8 +57,8 @@ nonisolated struct LiftDots: Hashable, Sendable {
             measure.value(session, best: history.best).map { value in
                 let sets = SetLine(session.sets, columns: columns)
                 return Dot(
-                    id: session.id, date: session.date, value: value, sets: sets.text,
-                    reps: history.best == nil ? Self.reps(sets) : nil,
+                    id: session.id, date: session.date, value: value,
+                    sets: history.best == nil ? Self.reps(sets, at: value, measure) : sets.text,
                     isLight: light.contains(session.id))
             }
         }
@@ -86,9 +85,10 @@ nonisolated struct LiftDots: Hashable, Sendable {
     static var startNote: String { String(localized: "Your first working set starts the chart.") }
     static var emptyNote: String { String(localized: "Pick a longer range to see your workouts.") }
 
-    /// "8, 8, 7 reps"; nil for a day at more than one weight.
-    private static func reps(_ sets: SetLine) -> String? {
-        guard sets.groups.count == 1, let figures = sets.groups.first?.figures else { return nil }
+    /// "8, 8, 7 reps", every set done at the weight the dot stands for, or every set where the dot is reps.
+    private static func reps(_ sets: SetLine, at value: Double, _ measure: LiftMeasure) -> String {
+        let shown = measure == .reps ? sets.groups : sets.groups.filter { $0.weight == value }
+        let figures = shown.map(\.figures).joined(separator: ", ")
         return figures == "1" ? String(localized: "1 rep") : String(localized: "\(figures) reps")
     }
 

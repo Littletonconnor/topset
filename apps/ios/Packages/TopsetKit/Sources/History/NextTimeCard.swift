@@ -6,7 +6,7 @@ import Training
 
 /// What the progression rule has you do next time, the same target the
 /// workout shows ("100 × 7" and its one line of why), over what you did last
-/// time, every working set, heaviest first. Before the first time it says what to start with.
+/// time, every working set in the order you did them. Before the first time it says what to start with.
 struct NextTimeCard: View {
     let next: (target: String, because: String)?
     let last: LastTime?
@@ -40,12 +40,24 @@ struct NextTimeCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// One weight sits beside the day. More of them go under it, a row each with its
+    /// own effort at the end, as every workout's row reads.
     private func sets(_ last: LastTime) -> some View {
-        SideBySide(alignment: .firstTextBaseline) {
-            Text(verbatim: Self.label(last.date))
-                .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-        } trailing: {
-            SetLineView(line: last.line, style: .callout, stacked: true)
+        let day = Text(verbatim: Self.label(last.date))
+            .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
+        return Group {
+            if last.line.groups.count > 1 {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    day
+                    SetRowsView(line: last.line)
+                }
+            } else {
+                SideBySide(alignment: .firstTextBaseline) {
+                    day
+                } trailing: {
+                    SetLineView(line: last.line, style: .callout)
+                }
+            }
         }
         .accessibilityElement(children: .combine)
     }

@@ -68,7 +68,10 @@ struct LiftSkyScene: View {
                             .onSky(light)
                             .inFixedShape()
                             .fixedSize()
-                            .position(x: max(dot.x, SkyPlot.leading), y: dot.y + Space.s5)
+                            // Under the dot from its left edge, never outside the line the page's words start on.
+                            .offset(
+                                x: max(dot.x - SkyPlot.radius(lift.dots.count), Space.s5), y: dot.y + Space.s3
+                            )
                             .allowsHitTesting(false)
                             .accessibilityHidden(true)
                     }

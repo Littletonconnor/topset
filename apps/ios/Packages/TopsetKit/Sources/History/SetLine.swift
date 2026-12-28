@@ -13,6 +13,8 @@ nonisolated struct SetLine: Hashable, Sendable {
         let load: String?
         /// Whether the load takes the unit after it: not for "BW".
         let hasUnit: Bool
+        /// The load as a number in the lifter's unit; body weight alone is 0.
+        var weight: Double { load.flatMap(Double.init) ?? 0 }
         /// "6, 6, 5", "0:55, 1:05", "500 m in 1:58".
         let figures: String
         /// Sets at this weight with reps logged.
