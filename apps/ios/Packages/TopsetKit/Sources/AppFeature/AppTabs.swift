@@ -130,6 +130,8 @@ struct AppTabs: View {
             sync.schedule()
             WidgetRefresh.start(in: context)
             openTour()
+            // The friend's link that brought a new lifter to Topset.
+            if let invite = InviteLink.take() { open(invite) }
             // Runs with the first frame; both hangs seen on a phone came within a second or two of it.
             Diagnostics.note(
                 "tabs opened", area: "launch",

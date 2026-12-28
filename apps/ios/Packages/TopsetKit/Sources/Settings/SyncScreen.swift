@@ -11,6 +11,7 @@ struct SyncScreen: View {
     var syncedAt: Date?
     /// Runs Sync now; nil in previews.
     var sync: SyncService?
+    var onSignIn: () -> Void = {}
 
     @Environment(\.modelContext) private var context
     @Query(sort: \OutboxEntry.createdAt, order: .reverse) private var entries: [OutboxEntry]
@@ -48,15 +49,7 @@ struct SyncScreen: View {
             cached = SyncItem.items(entries, in: context)
         }
         .safeAreaBar(edge: .bottom) {
-            if let sync, status != .waitingForAccount {
-                PrimaryButton(sync.isSyncing ? "Syncing…" : "Sync now") {
-                    Diagnostics.note("sync now tapped", area: "sync", ["waiting": .int(entries.count)])
-                    Task { await sync.syncNow() }
-                }
-                .disabled(sync.isSyncing)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-            }
+            button
         }
     }
 
@@ -111,7 +104,7 @@ struct SyncScreen: View {
             return Summary(
                 title: String(localized: "Sign in again to sync"),
                 message: String(
-                    localized: "Your changes are safe on this phone. They send once you sign in from Account."))
+                    localized: "Your changes are safe on this phone. They send once you sign in."))
         case .upToDate, .pending:
             break
         }
@@ -171,6 +164,26 @@ struct SyncScreen: View {
         case .offline: String(localized: "Waiting")
         case .retrying: String(localized: "Retrying")
         case .refused: nil
+        }
+    }
+}
+
+extension SyncScreen {
+    /// Sync now, or the sign-in it needs first.
+    @ViewBuilder
+    private var button: some View {
+        if !Self.canSend(status) {
+            PrimaryButton(status == .needsSignIn ? "Sign in again" : "Sign in", action: onSignIn)
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s2)
+        } else if let sync {
+            PrimaryButton(sync.isSyncing ? "Syncing…" : "Sync now") {
+                Diagnostics.note("sync now tapped", area: "sync", ["waiting": .int(entries.count)])
+                Task { await sync.syncNow() }
+            }
+            .disabled(sync.isSyncing)
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
         }
     }
 }

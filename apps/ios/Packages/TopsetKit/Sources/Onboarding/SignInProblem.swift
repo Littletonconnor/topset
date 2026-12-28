@@ -11,6 +11,7 @@ extension SignInError {
         case .expiredCode: "That code has expired."
         case .tooSoon: "A code is on its way."
         case .offline: "No connection"
+        case .otherAccount: "That's a different account."
         case .failed: "Sign-in didn't finish."
         }
     }
@@ -21,6 +22,9 @@ extension SignInError {
         case .expiredCode: "Codes last 10 minutes. Send a new one."
         case .tooSoon: "You can ask for another in a minute."
         case .offline: "Signing in needs the internet once. After that, Topset works offline."
+        case .otherAccount(.apple, _): "The training on this iPhone is yours through Sign in with Apple. Use that."
+        case .otherAccount(_, .some(let email)): "The training on this iPhone belongs to \(email). Use that email."
+        case .otherAccount: "The training on this iPhone belongs to the email you first signed in with. Use that."
         case .failed: "Try again, or use the other way in."
         }
     }

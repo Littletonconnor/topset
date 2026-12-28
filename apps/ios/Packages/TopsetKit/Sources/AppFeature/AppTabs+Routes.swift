@@ -47,6 +47,7 @@ extension AppTabs {
         case .recap(let period): sheet = .recap(period)
         case .firstMonth: sheet = .firstMonth
         case .remindMe: remindMe()
+        case .signIn: sheet = .signIn
         case .newProgram(let start):
             selection = .programs
             switch start {

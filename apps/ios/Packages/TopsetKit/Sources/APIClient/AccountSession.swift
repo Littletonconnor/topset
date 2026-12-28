@@ -6,6 +6,12 @@ public protocol SessionVault: Sendable {
     func load() -> AuthSession?
     func save(_ session: AuthSession)
     func clear()
+    /// True while the phone hasn't been unlocked since it started, when nothing kept can be read.
+    var isLocked: Bool { get }
+}
+
+extension SessionVault {
+    public var isLocked: Bool { false }
 }
 
 /// The phone's one signed-in account. Hands out an access token that is good
@@ -41,6 +47,9 @@ public actor AccountSession {
             loaded = true
         }
     }
+
+    /// True while the kept session can't be read yet.
+    public var isLocked: Bool { !loaded && vault.isLocked }
 
     /// The account's UUID, or nil when no one is signed in.
     public var userID: String? { session?.userID }

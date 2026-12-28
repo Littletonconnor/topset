@@ -164,7 +164,9 @@ extension SyncService {
     ) async -> FriendsOutcome<Value> {
         guard let configuration else { return .needsAccount }
         do {
-            return .done(try await call(try await configuration.interactiveAPI()))
+            let api = try await configuration.interactiveAPI()
+            await engine.sendWaitingProfile(using: api, athleteID: configuration.athleteID)
+            return .done(try await call(api))
         } catch APIError.rejected(status: 404, _) {
             return .gone
         } catch AuthError.signedOut, APIError.unauthorized {

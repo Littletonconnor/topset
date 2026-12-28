@@ -50,7 +50,9 @@ struct SignOutSection: View {
 
     /// "Sign out" when nothing is lost; "Sign out anyway" when something is.
     static func button(for check: SyncService.SignOutCheck?) -> String {
-        guard let check, check.hasAccount, check.unsent == 0 else { return String(localized: "Sign out anyway") }
+        guard let check, check.hasAccount, !check.needsSignIn, check.unsent == 0 else {
+            return String(localized: "Sign out anyway")
+        }
         return String(localized: "Sign out")
     }
 
@@ -59,6 +61,14 @@ struct SignOutSection: View {
         switch check {
         case .some(let check) where !check.hasAccount:
             String(localized: "Your training is only on this iPhone. Export it first to keep a copy.")
+        case .some(let check) where check.needsSignIn && check.unsent == 0:
+            String(localized: "Sign in again first, so anything new reaches your account.")
+        case .some(let check) where check.needsSignIn:
+            check.unsent == 1
+                ? String(localized: "1 change hasn't reached your account. Sign in again first to keep it.")
+                : String(
+                    localized: "\(check.unsent) changes haven't reached your account. Sign in again first to keep them."
+                )
         case .some(let check) where check.unsent == 1:
             String(
                 localized: "1 change hasn't reached your account yet. Sync once you're online to keep it.")

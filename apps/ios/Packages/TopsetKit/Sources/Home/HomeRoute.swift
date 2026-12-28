@@ -66,6 +66,8 @@ public enum HomeRoute: Equatable, Sendable {
     case firstMonth
     /// Yes to a reminder before the usual start on workout days.
     case remindMe
+    /// Sign in again, once the account's session has ended here.
+    case signIn
     /// A new program: found for the lifter, or asked of their AI.
     case newProgram(NewProgram)
 

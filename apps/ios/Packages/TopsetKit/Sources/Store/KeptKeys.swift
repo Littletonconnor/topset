@@ -41,7 +41,7 @@ enum KeptKeys {
     static let phoneOnly: Set<String> = [
         "sync.restoreThrough", "sync.restoreTouched",
         "kept.sent", "kept.takenBack", "kept.readThrough", "kept.readAt", "kept.files", "kept.held", "kept.deleted",
-        "health.asked", "watch.received", "watch.recordings", "liveWorkout.place",
+        "health.asked", "watch.received", "watch.recordings", "liveWorkout.place", "inviteLink",
         "app.topset.distribution", "testServer.session",
         "TopsetServer", "TopsetSeed", "TopsetScreen", "TopsetAppearance", "TopsetFresh",
     ]

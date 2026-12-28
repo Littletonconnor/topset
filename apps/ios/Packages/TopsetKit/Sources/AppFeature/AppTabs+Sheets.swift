@@ -20,9 +20,14 @@ extension AppTabs {
         case .editProposal(let id): ProposalEditorScreen(proposalID: id)
         // An AI reaches training through the account: without one, sign in
         // first, and the sheet turns into Connect your AI once it's there.
+        case .signInFor(let link):
+            SignInSheet(signIn: signIn, reason: .init(for: athlete)) {
+                self.sheet = nil
+                open(link)
+            }
         case .connectAI, .connectApp, .signIn:
             if sheet == .signIn || !athlete.hasAccount {
-                SignInSheet(signIn: signIn, reason: sheet == .signIn ? .account : .connectAI) {
+                SignInSheet(signIn: signIn, reason: sheet == .signIn ? .init(for: athlete) : .connectAI) {
                     if sheet == .signIn { self.sheet = nil }
                 }
             } else if case .connectApp(let client) = sheet {
@@ -74,11 +79,14 @@ extension AppTabs {
     }
 
     private func friendInvite(_ code: String) -> some View {
-        FriendInviteSheet(code: code, sync: sync, onSignIn: { sheet = .signIn }, onAdded: { selection = .home })
+        FriendInviteSheet(
+            code: code, sync: sync, onSignIn: { sheet = .signInFor(.friend(code)) }, onAdded: { selection = .home })
     }
 
     private func sharedProgram(_ code: String) -> some View {
-        SharedProgramSheet(code: code, sync: sync, onSignIn: { sheet = .signIn }, onOpen: { selection = .programs })
+        SharedProgramSheet(
+            code: code, sync: sync, onSignIn: { sheet = .signInFor(.sharedProgram(code)) },
+            onOpen: { selection = .programs })
     }
 
     /// An exercise's history, opened on a day when one is given.
@@ -155,6 +163,8 @@ enum AppSheet: Identifiable, Hashable {
     case connectAI
     /// Sign in, for a lifter who started without an account.
     case signIn
+    /// Sign in to use a friend's link: the link opens again once the account is there.
+    case signInFor(DeepLink)
     /// Connect your AI, opened on one app's steps.
     case connectApp(AIClient)
     /// What the lifter trains for and how long they have lifted, from Today.

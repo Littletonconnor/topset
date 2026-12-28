@@ -33,6 +33,8 @@ public struct KeychainVault: SessionVault {
         return Diagnostics.attempt { try JSONDecoder().decode(AuthSession.self, from: data) }
     }
 
+    public var isLocked: Bool { SecItemCopyMatching(query as CFDictionary, nil) == errSecInteractionNotAllowed }
+
     public func save(_ session: AuthSession) {
         guard let data = Diagnostics.attempt({ try JSONEncoder().encode(session) }) else { return }
         SecItemDelete(query as CFDictionary)

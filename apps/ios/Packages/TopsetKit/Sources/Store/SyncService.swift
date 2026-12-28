@@ -18,7 +18,12 @@ public final class SyncService {
         case needsSignIn
     }
 
-    public internal(set) var status: Status = .waitingForAccount
+    public internal(set) var status: Status = .waitingForAccount {
+        didSet { if needsSignIn != (status == .needsSignIn) { needsSignIn.toggle() } }
+    }
+    /// The lifter's account has no session on this phone: it ended, or the app came over from another iPhone.
+    /// Changes only then, so Today reads it without following every change sent.
+    public private(set) var needsSignIn = false
     /// When the last pass left nothing waiting, for "Synced just now".
     public private(set) var syncedAt: Date?
     /// The worst reason a waiting change last failed, or nil when none has.
@@ -30,6 +35,7 @@ public final class SyncService {
     public var configuration: SyncConfiguration? {
         didSet {
             Diagnostics.identify(configuration?.athleteID)
+            if configuration != nil, needsSignIn { status = .upToDate }
             schedule()
             restoreHistory()
         }
@@ -73,7 +79,7 @@ public final class SyncService {
     /// the change: another pass follows it instead.
     public func schedule(after delay: Duration = .seconds(2)) {
         guard let configuration else {
-            status = .waitingForAccount
+            if !needsSignIn { status = .waitingForAccount }
             return
         }
         if isSyncing {
@@ -155,20 +161,6 @@ public final class SyncService {
         }
     }
 
-    /// Runs a sync pass now and then every `interval` for as long as the
-    /// calling task runs, so a draft an AI sends while the app is open shows
-    /// up without a relaunch. Run it from a `.task` tied to the app being
-    /// active, which ends it when the app goes to the background.
-    public func keepFresh(every interval: Duration = .seconds(60)) async {
-        schedule(after: .zero)
-        restoreHistory()
-        while !Task.isCancelled {
-            try? await Task.sleep(for: interval)
-            // A pass already waiting or running reads the server too; don't cut it short.
-            if pass == nil, !Task.isCancelled { schedule(after: .zero) }
-        }
-    }
-
     /// A token couldn't be had: sign in again, or try again in a minute.
     private func record(_ error: AuthError) {
         if error == .signedOut {
@@ -203,6 +195,23 @@ public final class SyncService {
                 let wait = min(60, max(1, next.timeIntervalSinceNow))
                 schedule(after: .seconds(wait))
             }
+        }
+    }
+}
+
+/// While the app is open.
+extension SyncService {
+    /// Runs a sync pass now and then every `interval` for as long as the
+    /// calling task runs, so a draft an AI sends while the app is open shows
+    /// up without a relaunch. Run it from a `.task` tied to the app being
+    /// active, which ends it when the app goes to the background.
+    public func keepFresh(every interval: Duration = .seconds(60)) async {
+        schedule(after: .zero)
+        restoreHistory()
+        while !Task.isCancelled {
+            try? await Task.sleep(for: interval)
+            // A pass already waiting or running reads the server too; don't cut it short.
+            if pass == nil, !Task.isCancelled { schedule(after: .zero) }
         }
     }
 }

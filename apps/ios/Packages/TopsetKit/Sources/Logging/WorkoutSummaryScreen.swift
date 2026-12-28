@@ -66,6 +66,7 @@ struct WorkoutSummaryScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s6) {
                 header
+                UnsavedNotice()
                 if let bar = ownBar {
                     OwnBarAfterWorkout(week: bar, next: summary.week?.next)
                 }
@@ -143,11 +144,6 @@ struct WorkoutSummaryScreen: View {
         Task { await log.refigure([lift]) }
     }
 
-    private var shareMoments: [ShareMoment] {
-        let bests = Set(result.bests.map(\.exerciseID))
-        return WorkoutSummaryText.shareMoments(result, workout: WorkoutShare.moment(of: workout, bests: bests))
-    }
-
     /// Makes next week lighter, or puts the offer away; the card leaves either way.
     private func answer(_ offer: EarlyDeload, take: Bool) {
         if take {
@@ -190,5 +186,12 @@ struct WorkoutSummaryScreen: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+}
+
+extension WorkoutSummaryScreen {
+    private var shareMoments: [ShareMoment] {
+        let bests = Set(result.bests.map(\.exerciseID))
+        return WorkoutSummaryText.shareMoments(result, workout: WorkoutShare.moment(of: workout, bests: bests))
     }
 }

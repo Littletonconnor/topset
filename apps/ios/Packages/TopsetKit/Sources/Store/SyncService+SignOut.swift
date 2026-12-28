@@ -7,10 +7,13 @@ extension SyncService {
         public var unsent: Int
         /// False when this phone never had an account, so nothing is backed up.
         public var hasAccount: Bool
+        /// The account's session has ended here, so nothing can be sent before signing in again.
+        public var needsSignIn: Bool
 
-        public init(unsent: Int, hasAccount: Bool) {
+        public init(unsent: Int, hasAccount: Bool, needsSignIn: Bool = false) {
             self.unsent = unsent
             self.hasAccount = hasAccount
+            self.needsSignIn = needsSignIn
         }
     }
 
@@ -37,6 +40,6 @@ extension SyncService {
             unsent += await unsentFiles()
         }
         Diagnostics.note("checked before sign-out", area: "sync", ["unsent": .int(unsent)])
-        return SignOutCheck(unsent: unsent, hasAccount: hasAccount)
+        return SignOutCheck(unsent: unsent, hasAccount: hasAccount || needsSignIn, needsSignIn: needsSignIn)
     }
 }

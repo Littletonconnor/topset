@@ -64,6 +64,8 @@ struct RootView: View {
                 OnboardingFlow(signIn: signIn)
                     .pageWidth()
                     .motionTransition(.fade)
+                    // A friend's link brought them here: it opens once they are in.
+                    .onOpenURL { InviteLink.keep($0) }
                     // Today comes minutes later, after setup: nobody waited for it to open.
                     .onAppear { LaunchWait.current.forget() }
             }

@@ -1,7 +1,6 @@
 import Foundation
 import SwiftData
 import Training
-import os
 
 extension WorkoutLog {
     /// What one tap has changed so far, waiting for its one save.
@@ -72,11 +71,6 @@ extension WorkoutLog {
             gathering.needsSave = true
             return
         }
-        do {
-            try context.save()
-        } catch {
-            Self.log.error("Could not save: \(error.localizedDescription, privacy: .public)")
-            Diagnostics.report(error, area: "workout-log.save")
-        }
+        SaveWatch.shared.save { try context.save() }
     }
 }

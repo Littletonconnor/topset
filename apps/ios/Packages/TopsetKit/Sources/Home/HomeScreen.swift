@@ -21,6 +21,8 @@ public struct HomeScreen: View {
     let now: Date
     /// Workouts back so far while a signed-in account's history restores; nil otherwise.
     let restoredSoFar: Int?
+    /// The account's session has ended on this phone, so nothing new reaches it.
+    let needsSignIn: Bool
     /// Friends, above Your progress. `AppFeature` builds it, since features never
     /// import each other.
     let friends: () -> AnyView
@@ -131,13 +133,14 @@ public struct HomeScreen: View {
     private let connectivity = Connectivity.shared
 
     public init(
-        now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil,
+        now: Date = .now, offersHealth _: Bool = false, restoredSoFar: Int? = nil, needsSignIn: Bool = false,
         friends: @escaping () -> AnyView = { AnyView(EmptyView()) },
         waitingFriends: @escaping (@escaping ([WaitingItem]) -> AnyView) -> AnyView = { $0([]) },
         onRoute: @escaping (HomeRoute) -> Void
     ) {
         self.now = now
         self.restoredSoFar = restoredSoFar
+        self.needsSignIn = needsSignIn
         self.friends = friends
         self.waitingFriends = waitingFriends
         self.onRoute = onRoute

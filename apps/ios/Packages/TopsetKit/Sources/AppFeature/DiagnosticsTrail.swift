@@ -112,7 +112,7 @@ extension AppSheet {
         case .exercise, .exerciseDay: "exercise"
         case .connectAI: "connectAI"
         case .connectApp: "connectApp"
-        case .signIn: "signIn"
+        case .signIn, .signInFor: "signIn"
         case .aboutYou: "aboutYou"
         case .importHistory: "importHistory"
         case .importStopped: "importStopped"

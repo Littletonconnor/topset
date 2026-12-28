@@ -12,6 +12,8 @@ import Training
 /// in here instead, and Delete my data clears this iPhone.
 struct AccountScreen: View {
     let athlete: Athlete
+    /// The account's session has ended on this iPhone.
+    let needsSignIn: Bool
     /// Opens the sign-in sheet, for a lifter without an account.
     let onSignIn: () -> Void
     /// Sends what is waiting and says what is still only on this phone.
@@ -24,6 +26,7 @@ struct AccountScreen: View {
     let onPhotoChange: () -> Void
     @Environment(\.modelContext) private var context
     @Query private var friends: [FriendsState]
+    @Query(AccountScreen.anyWorkout) private var workouts: [Workout]
     /// Every avatar of yours reads it.
     private let photo = ProfilePhoto.shared
     @State private var picked: PhotosPickerItem?
@@ -56,6 +59,13 @@ struct AccountScreen: View {
 
     @ViewBuilder
     private var accountSections: some View {
+        if needsSignIn {
+            Section {
+                Button("Sign in again", action: onSignIn)
+            } footer: {
+                Text("Your training is safe on this iPhone. What’s new goes to your account once you’re in.")
+            }
+        }
         Section(label: "Sign-in") {
             LabeledContent {
                 Text(athlete.signIn == .apple ? "Apple" : "Email")
@@ -74,6 +84,9 @@ struct AccountScreen: View {
             } label: {
                 SettingsLabel("Member since", symbol: "calendar")
             }
+        } footer: {
+            // Another way in makes another account, so someone back on an empty Topset learns where theirs is.
+            if workouts.isEmpty, !needsSignIn { Text(verbatim: Self.otherWayIn(athlete.signIn)) }
         }
         SignOutSection(check: onCheckSignOut, signOut: onSignOut)
         DeleteSection(
@@ -82,6 +95,22 @@ struct AccountScreen: View {
             question: "Delete your account?",
             message: "Everything is deleted for good and your AI loses access. Export first to keep a copy.",
             delete: onDelete)
+    }
+
+    private static var anyWorkout: FetchDescriptor<Workout> {
+        var descriptor = FetchDescriptor<Workout>()
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
+
+    static func otherWayIn(_ signIn: Athlete.SignIn) -> String {
+        signIn == .apple
+            ? String(
+                localized: "No training on this account yet. Used Topset with an email before? Sign out, then use it.")
+            : String(
+                localized:
+                    "No training on this account yet. Used Topset with Apple or another email before? Sign out, then use that."
+            )
     }
 
     /// Training only on this iPhone: Sign in, and Delete my data.

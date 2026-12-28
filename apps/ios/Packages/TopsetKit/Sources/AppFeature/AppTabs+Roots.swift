@@ -17,7 +17,7 @@ extension AppTabs {
         SteadyTab(inputs: inputs) { [inputs] in
             HomeScreen(
                 now: inputs.now,
-                restoredSoFar: sync.restoredSoFar,
+                restoredSoFar: sync.restoredSoFar, needsSignIn: sync.needsSignIn,
                 friends: { AnyView(friendsSection) },
                 waitingFriends: { list in AnyView(FriendsWaiting(sync: sync, list: list)) },
                 onRoute: { openFromHome($0) }
