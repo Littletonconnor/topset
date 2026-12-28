@@ -14,10 +14,8 @@ extension WorkoutLog {
         _ day: ProgramDay, for athlete: Athlete?, at date: Date = .now, size: WorkoutSize = .init()
     ) -> Workout {
         let allSets = size.sets == .all
-        let watch = Stopwatch()
+        var watch = Stopwatch()
         if let running = activeWorkout() { return running }
-        let workout = Workout(name: day.name, startedAt: date)
-        context.insert(workout)
         let book = ProgramBook(context: context, defaults: defaults)
         let program = book.activeProgram()
         // A planned day done before the program's first day starts the program
@@ -27,33 +25,44 @@ extension WorkoutLog {
         }
         let layoff = program.flatMap { book.layoff(of: $0, at: date) }
         if let program, layoff != nil { book.pickUp(program, on: date) }
-        workout.programID = program?.id
-        workout.dayKey = program == nil ? nil : day.dayKey
         var plan =
             program.map { book.thisWeek(day, in: $0, at: date, allSets: allSets) } ?? SessionPlan(day: day, changes: [])
         if layoff != nil && !allSets || size.sets == .two { plan.ease() }
         let slots = Self.slots(of: plan, minutes: size.minutes, focus: program?.current?.plan.focus ?? [])
+        let warmsUp = athlete?.preferences?.suggestWarmups == true
+        // Everything is read before the first row is written.
         let opening = readingOnce()
+        opening.readAhead(
+            of: Set(slots.map(\.prescription.exerciseID)), calibrating: { _, stats in warmsUp || stats == nil },
+            before: date)
+        let readMs = watch.lap()
+        let workout = Workout(name: day.name, startedAt: date)
+        workout.programID = program?.id
+        workout.dayKey = program == nil ? nil : day.dayKey
+        context.insert(workout)
         for (index, slot) in slots.enumerated() {
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             opening.add(exercise, to: workout, slot: slot, position: index + 1)
         }
         markDeload(workout, plan: plan, program: program)
         tidySupersets(workout.orderedExercises)
-        if athlete?.preferences?.suggestWarmups == true {
-            for exercise in workout.orderedExercises { fillWarmUps(exercise) }
+        if warmsUp {
+            for exercise in workout.orderedExercises { opening.fillWarmUps(exercise) }
         }
         // A superset rests after the round, as long as its last lift's rest.
         for block in workout.blocks where block.count > 1 {
             let rest = block.last?.supersetRestSeconds
             for lift in block { lift.supersetRestSeconds = rest }
         }
+        let writeMs = watch.lap()
         commit(workout, at: date)
+        let saveMs = watch.lap()
         Diagnostics.timing(
             "workout started", area: "workout", watch.wait(budget: Budget.openWorkout),
             [
                 "plan": .name("program"), "exercises": .int(slots.count), "cut_to_minutes": .int(size.minutes ?? 0),
-                "two_sets": .bool(plan.isEasy),
+                "two_sets": .bool(plan.isEasy), "read_ms": .double(readMs), "write_ms": .double(writeMs),
+                "save_ms": .double(saveMs),
             ])
         return workout
     }
@@ -129,8 +138,8 @@ extension WorkoutLog {
         -> WorkoutExercise
     {
         let prescription = slot.prescription
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
-        let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
+        let gym = self.gym
+        let stats = self.stats(of: exercise.id)
         let opening = OpeningLoad(
             slot, exercise: exercise, stats: stats, gym: gym, on: workout.startedAt, log: self)
         let load = opening.loadLb

@@ -27,6 +27,7 @@ extension SyncEngine {
     /// What a change last failed with stays until the next try says otherwise.
     public func makeAllDue(now: Date = .now) {
         pulledFriendDetailsAt = nil
+        heldParts = nil
         let fresh = ModelContext(modelContainer)
         for entry in Diagnostics.attempt({ try fresh.fetch(FetchDescriptor<OutboxEntry>()) }) ?? []
         where entry.notBefore > now {

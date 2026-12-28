@@ -42,11 +42,30 @@ extension SyncEngine {
     func pullFriends(using api: TopsetAPI, now: Date) async throws {
         let state = friendsState()
         async let challenges = api.challenges()
-        var tab = try await api.friends()
+        take(try await api.friends(), into: state, now: now)
+        takeChallenges(try await challenges, into: state)
+        try await pullAroundFriends(using: api, now: now)
+    }
+
+    func take(_ latest: FriendsTabRecord, into state: FriendsState, now: Date) {
+        var tab = latest
         // Stopping goes up after this read or fails for now: the week with friends stays gone meanwhile.
         if waiting(.leaveProgram) { tab.together = nil }
         state.apply(tab, at: now)
-        takeChallenges(try await challenges, into: state)
+        for page in friendPages(isFriend: false, in: tab) { modelContext.delete(page) }
+        pruneFriendLifts(to: tab, now: now)
+    }
+
+    /// The pages the phone keeps of people who are friends in `tab`, or of those who no longer are.
+    private func friendPages(isFriend: Bool, in tab: FriendsTabRecord) -> [FriendPageState] {
+        let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
+        let pages = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<FriendPageState>()) } ?? []
+        return pages.filter { friendIDs.contains($0.id) == isFriend }
+    }
+
+    /// The lifter's link, and what is read every few minutes.
+    func pullAroundFriends(using api: TopsetAPI, now: Date) async throws {
+        let state = friendsState()
         // The server makes the link on a profile, which goes up once the lifter signs in;
         // one still waiting to go up may not be there yet.
         if state.linkCode == nil, !waiting(.putProfile),
@@ -54,15 +73,11 @@ extension SyncEngine {
         {
             state.apply(try await api.friendLink())
         }
-        let friendIDs = Set(tab.people.filter { !$0.me }.map(\.athleteID))
-        let pages = Diagnostics.attempt { try modelContext.fetch(FetchDescriptor<FriendPageState>()) } ?? []
-        for page in pages where !friendIDs.contains(page.id) { modelContext.delete(page) }
-        pruneFriendLifts(to: tab, now: now)
         if let pulledFriendDetailsAt, now.timeIntervalSince(pulledFriendDetailsAt) < Self.friendDetailsInterval {
             return
         }
         try await pullFriendDetails(into: state, using: api)
-        await refresh(pages.filter { friendIDs.contains($0.id) }, using: api, now: now)
+        await refresh(friendPages(isFriend: true, in: state.tab), using: api, now: now)
         pulledFriendDetailsAt = now
     }
 

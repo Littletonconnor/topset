@@ -111,4 +111,37 @@ struct WorkoutLogFirstLoadTests {
         let entry = log.add(try #require(Catalog.exercise("push-up")), to: log.start(), for: nil)
         #expect(entry.targetLoadLb == nil)
     }
+
+    @Test("what was read ahead is never read again, so starting a workout reads nothing once its rows are waiting")
+    func readsAhead() throws {
+        lifter(.intermediate, bodyweightLb: 180)
+        let context = container.mainContext
+        let earlier = log.start(at: .now.addingTimeInterval(-3 * 86_400))
+        let entry = log.add(try #require(Catalog.exercise("back-squat")), to: earlier, for: nil)
+        for set in entry.orderedSets {
+            log.update(set, loadLb: 225, reps: 8)
+            log.log(set, via: .row, restSeconds: 0, at: earlier.startedAt)
+        }
+        _ = log.finish(earlier, at: earlier.startedAt.addingTimeInterval(3_600))
+
+        let now = Date.now
+        let reading = log.readingOnce()
+        // The bench has no history, so its first guess comes from the squat.
+        reading.readAhead(
+            of: ["back-squat", "barbell-bench-press"], calibrating: { _, stats in stats == nil }, before: now)
+        let load = reading.firstLoad(
+            try #require(Catalog.exercise("barbell-bench-press")), target: (8, 8), gym: .standard, on: now)
+        // With nothing left to find, only what was read ahead can answer.
+        try context.delete(model: Workout.self)
+        try context.delete(model: ExerciseStats.self)
+        try context.delete(model: Athlete.self)
+        #expect(reading.stats(of: "back-squat") != nil)
+        #expect(reading.stats(of: "barbell-bench-press") == nil)
+        #expect(reading.lifter != nil)
+        #expect(reading.recentExposures(of: "back-squat", before: now).count == 1)
+        #expect(load != nil)
+        #expect(
+            reading.firstLoad(
+                try #require(Catalog.exercise("barbell-bench-press")), target: (8, 8), gym: .standard, on: now) == load)
+    }
 }

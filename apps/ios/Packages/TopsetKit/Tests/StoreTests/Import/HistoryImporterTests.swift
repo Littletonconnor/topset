@@ -97,6 +97,20 @@ struct HistoryImporterTests {
         #expect(ExerciseStatsQuery.stats(for: "barbell-bench-press", in: container.mainContext) != nil)
     }
 
+    @Test("the background import leaves the same figures as one written on the screens' own store")
+    func sameFigures() async throws {
+        let file = try HistoryFile.read(Self.text, unit: .pounds)
+        try #require(await importer.importInBackground(file, fileName: "strong.csv") != nil)
+        let other = try TopsetStore.makeContainer(inMemory: true)
+        try #require(HistoryImporter(context: other.mainContext).apply(file, fileName: "strong.csv") != nil)
+        let figures = { (container: ModelContainer) in
+            try container.mainContext.fetch(FetchDescriptor<ExerciseStats>(sortBy: [SortDescriptor(\.name)]))
+                .map { [$0.name, "\($0.nextLoadLb ?? 0)", "\($0.bestE1RMLb ?? 0)", "\($0.lastSets.count)"] }
+        }
+        #expect(try !figures(container).isEmpty)
+        #expect(try figures(container) == figures(other))
+    }
+
     @Test("the same workout from another app, with no start time, is a duplicate; a different day's isn't")
     func acrossApps() throws {
         try #require(importer.apply(try HistoryFile.read(Self.text, unit: .pounds), fileName: "strong.csv") != nil)

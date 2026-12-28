@@ -36,7 +36,9 @@ struct LeaderDestinations: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .navigationDestination(for: LeaderboardRoute.self) { _ in LeaderboardScreen(sync: sync, starts: starts) }
+            .navigationDestination(for: LeaderboardRoute.self) { _ in
+                LeaderboardScreen(sync: sync, starts: starts).timed(as: .leaderboard)
+            }
             .navigationDestination(for: TrophyShelfRoute.self) { TrophyShelfScreen(personID: $0.personID, sync: sync) }
             .navigationDestination(for: RecordRoute.self) {
                 RecordScreen(recordID: $0.recordID, sync: sync, onRun: starts.run)
