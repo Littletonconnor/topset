@@ -10,12 +10,16 @@ struct LiftScroll<Content: View>: View {
     let typingID: WorkoutSet.ID?
     /// The first set still to do, which the guide scrolls to.
     let firstToLog: WorkoutSet.ID?
+    /// The message over the page's foot that says Topset changed the sets to come.
+    let changeID: ToastMessage.ID?
     let putKeypadAway: () -> Void
     @ViewBuilder let content: Content
 
     @State private var place = CheckPlace()
     /// Room under the page, as tall as the lines logged above the card, so it can scroll that far.
     @State private var room: CGFloat = 0
+    /// What a message of two lines covers, with the gap under it.
+    @ScaledMetric(relativeTo: .headline) private var messageHeight: CGFloat = 76
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -49,7 +53,11 @@ struct LiftScroll<Content: View>: View {
             // moves to another, and again once the keypad has risen.
             .onChange(of: typingID) { showTypedSet(proxy) }
             .onScrollGeometryChange(for: CGFloat.self, of: \.contentInsets.bottom) { was, now in
-                if now > was { showTypedSet(proxy) }
+                if now > was { showTypedSet(proxy) } else { uncover(proxy) }
+            }
+            .onChange(of: changeID) {
+                place.covered = changeID == nil ? 0 : messageHeight
+                uncover(proxy)
             }
             // The check is at the foot of the set's card.
             .practiceScroll(to: .logSet) {
@@ -70,6 +78,17 @@ struct LiftScroll<Content: View>: View {
     private func keep(_ setID: WorkoutSet.ID, at span: CheckPlace.Span, _ proxy: ScrollViewProxy) {
         guard typingID == nil else { return place.typing() }
         guard let move = place.moved(setID, to: span) else { return }
+        slide(setID, by: move, proxy)
+    }
+
+    /// Lifts the set Topset just changed off the message that says so. The
+    /// keypad has gone by then, and the page may still be growing back.
+    private func uncover(_ proxy: ScrollViewProxy) {
+        guard typingID == nil, let firstToLog, let move = place.uncover() else { return }
+        slide(firstToLog, by: move, proxy)
+    }
+
+    private func slide(_ setID: WorkoutSet.ID, by move: CheckPlace.Move, _ proxy: ScrollViewProxy) {
         room = min(max(0, room + move.shift), place.page.height / 2)
         Motion.animate(.scroll) { proxy.scrollTo(setID, anchor: UnitPoint(x: 0.5, y: move.anchor)) }
     }

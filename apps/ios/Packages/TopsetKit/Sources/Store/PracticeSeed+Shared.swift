@@ -17,9 +17,9 @@ extension PracticeSeed {
         save()
     }
 
-    /// A program from the lifter's AI, waiting for them to accept it.
+    /// A program from the lifter's AI that passes the fit check, waiting for them to accept it.
     func addDraft(from author: String) -> String {
-        var plan = DemoSeed.claudeProgram
+        var plan = DemoSeed.fitting(DemoSeed.claudeProgram)
         plan.name = "Strength"
         for day in plan.days.indices {
             for slot in plan.days[day].prescriptions.indices {
