@@ -2,8 +2,8 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// Every friend as a row of faces, whoever trained last first, each with how
-/// much of their own week is done. A face opens that friend's page.
+/// Every friend as a row of faces, whoever trained last first. A face opens
+/// that friend's page, which has their week.
 struct FriendFaces: View {
     let week: FriendsWeek
 
@@ -26,9 +26,6 @@ struct FriendFaces: View {
         VStack(spacing: Space.s1) {
             FriendFace(id: item.id, name: item.friend.displayName, size: 52, color: week.colors[item.id])
             Text(verbatim: item.name).font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink)
-            if let count = week.bar(of: item.id)?.count {
-                Text(verbatim: count).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-            }
         }
         .maxLines(1)
         .frame(minWidth: 64)

@@ -15,6 +15,8 @@ public enum PartnerSide: CaseIterable, Sendable {
 /// drawn on a picture 170 points tall, and `unit` is one of those points.
 struct BallPassShape: Equatable {
     let size: CGSize
+    /// They stand higher, on ground deep enough for a button, and leave the sky to a card's words.
+    var isOverButton = false
 
     /// A lifter's picture, in units.
     static let figure = CGSize(width: 122, height: 130)
@@ -22,8 +24,11 @@ struct BallPassShape: Equatable {
     static let ball: CGFloat = 28
 
     /// Narrow pictures shrink the people, so both stay in.
-    var unit: CGFloat { min(size.height / 170, size.width / 290) }
-    var ground: CGFloat { size.height * 0.935 }
+    var unit: CGFloat { min(isOverButton ? 0.84 : size.height / 170, size.width / 290) }
+    /// Where their feet are.
+    var ground: CGFloat { isOverButton ? size.height - Self.buttonFoot + 10 : size.height * 0.935 }
+    /// How deep the ground is under a button.
+    static let buttonFoot: CGFloat = 66
     /// The plate in the sky, between the two of them. It is as large as they are, so a tall picture keeps
     /// its sky for words.
     var plate: CGRect {

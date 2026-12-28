@@ -19,6 +19,9 @@ public struct SharedProgramSheet: View {
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @State private var state = Phase.loading
     @State private var path: [String] = []
+    /// The day they picked to start, while their first name is asked.
+    @State private var startDay: Date?
+    @State private var naming = false
     /// The friend's own exercises, known to the app only while the page shows unless the lifter starts.
     @State private var borrowed: Set<String> = []
 
@@ -57,6 +60,14 @@ public struct SharedProgramSheet: View {
                 }
         }
         .task { await look() }
+        .asksFirstName(
+            isPresented: $naming,
+            detail: sender.map { String(localized: "\($0) sees it when you join.") } ?? FirstNameAsk.onLink
+        ) { name in
+            if let athlete = athletes.first { Profile(context: context).setName(name, for: athlete) }
+        } then: {
+            if case .page(let shared, let draft, _) = state, let startDay { start(shared, draft, on: startDay) }
+        }
         .onDisappear { Catalog.unregister(borrowed) }
     }
 
@@ -98,25 +109,6 @@ public struct SharedProgramSheet: View {
         }
     }
 
-    private func message(
-        _ symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey,
-        @ViewBuilder action: () -> some View
-    ) -> some View {
-        VStack(spacing: Space.s4) {
-            VStack(spacing: Space.s2) {
-                Image(systemName: symbol).font(.topsetSymbolEmpty).foregroundStyle(Palette.ink2)
-                    .accessibilityHidden(true)
-                Text(title).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text(detail).font(.topsetCallout).foregroundStyle(Palette.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .multilineTextAlignment(.center)
-            .accessibilityElement(children: .combine)
-            action()
-        }
-        .padding(.horizontal, Space.s4)
-    }
-
     private func look() async {
         state = .loading
         let watch = Stopwatch()
@@ -153,7 +145,19 @@ public struct SharedProgramSheet: View {
         state = .page(shared, draft, input)
     }
 
+    /// The friend who sent it: "Connor".
+    private var sender: String? {
+        guard case .page(let shared, _, _) = state else { return nil }
+        return shared.displayName.split(separator: " ").first.map(String.init)
+    }
+
     private func start(_ shared: SharedProgramRecord, _ draft: PlanDraft, on date: Date) {
+        // Running it with them makes the two friends, so they hear who joined.
+        guard shared.full || athletes.first?.isUnnamed != true else {
+            startDay = date
+            naming = true
+            return
+        }
         borrowed = []
         let friends = FriendsBook(context: context)
         // Read before the friend is on the phone: what the page said is what happens.
@@ -168,5 +172,26 @@ public struct SharedProgramSheet: View {
     private func done() {
         dismiss()
         onOpen()
+    }
+}
+
+extension SharedProgramSheet {
+    private func message(
+        _ symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey,
+        @ViewBuilder action: () -> some View
+    ) -> some View {
+        VStack(spacing: Space.s4) {
+            VStack(spacing: Space.s2) {
+                Image(systemName: symbol).font(.topsetSymbolEmpty).foregroundStyle(Palette.ink2)
+                    .accessibilityHidden(true)
+                Text(title).font(.topsetTitle2).foregroundStyle(Palette.ink)
+                Text(detail).font(.topsetCallout).foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(.center)
+            .accessibilityElement(children: .combine)
+            action()
+        }
+        .padding(.horizontal, Space.s4)
     }
 }

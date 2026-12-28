@@ -31,6 +31,8 @@ export const friendships = topset
     {
       ...rowColumns(),
       friendId: text("friend_id").$type<AthleteID>().notNull(),
+      /** The friend opened athlete_id's link, so athlete_id is the one to tell. */
+      joinedYou: boolean("joined_you").notNull().default(false),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.friendId] }),

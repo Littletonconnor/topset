@@ -9,7 +9,7 @@ extension AthleteProfileRecord {
     init(athlete: Athlete) {
         let name = athlete.displayName.trimmingCharacters(in: .whitespaces)
         self.init(
-            displayName: name.isEmpty ? "Lifter" : String(name.prefix(40)),
+            displayName: name.isEmpty ? Self.placeholderName : String(name.prefix(40)),
             tz: athlete.tz,
             experience: athlete.experience.rawValue,
             goal: athlete.goal.rawValue,
