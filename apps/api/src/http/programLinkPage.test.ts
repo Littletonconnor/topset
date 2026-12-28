@@ -25,27 +25,32 @@ it("writes each lift's sets with its reps, time or distance", () => {
 });
 
 it("lists every day, greets with the sender's first name and escapes what they typed", () => {
-  const html = programLinkPage({
-    code: "ABCDEF1234",
-    id: newId("ath", AthleteID),
-    name: "connor <Lee>",
-    programId: newId("prg", ProgramID),
-    plan: {
-      name: "Strength & Size",
-      goal: "strength",
-      weeks: 8,
-      deload: null,
-      ramp: true,
-      schedule: "set_days",
-      progression: { kind: "double", miss_limit: 2, miss_action: "hold" },
-      days: [{ day_key: "upper", name: "Upper", weekday: "mon", prescriptions: [slot({})] }],
-      exercises: [],
+  const html = programLinkPage(
+    {
+      code: "ABCDEF1234",
+      id: newId("ath", AthleteID),
+      name: "connor <Lee>",
+      programId: newId("prg", ProgramID),
+      sentAt: new Date("2026-12-28T15:00:00Z"),
+      plan: {
+        name: "Strength & Size",
+        goal: "strength",
+        weeks: 8,
+        deload: null,
+        ramp: true,
+        schedule: "set_days",
+        progression: { kind: "double", miss_limit: 2, miss_action: "hold" },
+        days: [{ day_key: "upper", name: "Upper", weekday: "mon", prescriptions: [slot({})] }],
+        exercises: [],
+      },
     },
-  });
+    "/images/links/ABCDEF1234?v=1",
+  );
   expect(html).toContain("<h1>Train Strength &amp; Size with Connor</h1>");
   expect(html).toContain("<h2>Upper</h2>");
   expect(html).toContain("<span>3 × 6–8</span>");
   expect(html).toContain('og:description" content="1 day a week, 8 weeks"');
   expect(html).toContain('href="topset://p/ABCDEF1234"');
+  expect(html).toContain('og:image" content="https://mcp.gettopset.app/images/links/ABCDEF1234?v=1"');
   expect(html).not.toContain("Lee");
 });

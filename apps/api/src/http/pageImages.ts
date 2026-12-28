@@ -1,9 +1,12 @@
 // The pictures the pages' links use: Topset's icon, for Messages, browser tabs
-// and the Home Screen, and the cards Messages shows for a friend link
-// and for a program sent to a friend. Read from disk once, at start.
+// and the Home Screen, the picture a phone drew for one link, and the ones
+// Topset shows for a link that has none, read from disk once, at start.
 import { readFileSync } from "node:fs";
 import { Hono } from "hono";
-import type { HttpEnv } from "./context.ts";
+import { FriendCode } from "@topset/schema/friends.ts";
+import { normalCode } from "../services/friendLinks.ts";
+import { linkPicture } from "../services/linkPictures.ts";
+import type { HttpEnv, HttpOptions } from "./context.ts";
 
 const FILES = {
   "icon.png": readFileSync(new URL("topsetIcon.png", import.meta.url)),
@@ -15,16 +18,35 @@ export const ICON_PATH = "/images/icon.png";
 /** 1200 × 630, the shape link previews are drawn in. */
 export const FRIEND_LINK_IMAGE_PATH = "/images/friend-link.png";
 export const PROGRAM_LINK_IMAGE_PATH = "/images/program-link.png";
+/** The same loaded bar as a program's: a workout link always carries its own picture. */
+export const WORKOUT_LINK_IMAGE_PATH = PROGRAM_LINK_IMAGE_PATH;
+
+/** Where a link's own picture is, or null for a link without one. A new picture has a new address. */
+export const linkPicturePath = (code: string, version: string | null): string | null =>
+  version === null ? null : `/images/links/${code}?v=${version}`;
+
+const NOTHING = { error: "not_found", message: "Topset has nothing at this path." } as const;
 
 const isFile = (name: string): name is keyof typeof FILES => Object.hasOwn(FILES, name);
 
-export function pageImageRoutes() {
-  return new Hono<HttpEnv>().get("/images/:name", (c) => {
-    const name = c.req.param("name");
-    if (!isFile(name)) {
-      return c.json({ error: "not_found", message: "Topset has nothing at this path." }, 404);
-    }
-    c.header("Cache-Control", "public, max-age=86400");
-    return c.body(new Uint8Array(FILES[name]), 200, { "Content-Type": "image/png" });
-  });
+export function pageImageRoutes(options: Pick<HttpOptions, "deps">) {
+  const { deps } = options;
+  return new Hono<HttpEnv>()
+    .get("/images/links/:code", async (c) => {
+      const code = FriendCode.safeParse(c.req.param("code"));
+      const jpeg = code.success ? await linkPicture(deps, normalCode(code.data)) : null;
+      if (jpeg === null) {
+        return c.json(NOTHING, 404);
+      }
+      c.header("Cache-Control", "public, max-age=86400");
+      return c.body(new Uint8Array(jpeg), 200, { "Content-Type": "image/jpeg" });
+    })
+    .get("/images/:name", (c) => {
+      const name = c.req.param("name");
+      if (!isFile(name)) {
+        return c.json(NOTHING, 404);
+      }
+      c.header("Cache-Control", "public, max-age=86400");
+      return c.body(new Uint8Array(FILES[name]), 200, { "Content-Type": "image/png" });
+    });
 }

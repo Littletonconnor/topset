@@ -45,7 +45,7 @@ extension AppTabs {
             case .exerciseHistory(let exerciseID):
                 AnyView(ExerciseScreen(exerciseID: exerciseID).environment(\.addFriendsLink, nil))
             case .share(let moments):
-                AnyView(ShareSheet(moments: moments))
+                AnyView(ShareSheet(moments: moments, sync: sync))
             case .countsFor(let localDate):
                 AnyView(CountsForCard(localDate: localDate, sync: sync))
             }

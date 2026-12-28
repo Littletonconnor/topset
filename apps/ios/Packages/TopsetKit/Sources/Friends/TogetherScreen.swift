@@ -54,7 +54,12 @@ public struct TogetherScreen: View {
         .navigationDestination(item: $opened) { route in
             if let week { TogetherDayScreen(dayKey: route.dayKey, week: week) }
         }
-        .sheet(item: $sending) { LinkShareSheet($0) }
+        .sheet(item: $sending) { link in
+            LinkShareSheet(link) { picture in
+                LinkBook(context: context).keep(picture, for: link.url)
+                sync.schedule(after: .zero)
+            }
+        }
         .asksFirstName(isPresented: $naming) { name in
             let profile = Profile(context: context)
             if let athlete = profile.current() { profile.setName(name, for: athlete) }
@@ -106,7 +111,8 @@ public struct TogetherScreen: View {
         }
         guard let program else { return }
         sending = SharedLink(
-            url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name))
+            url: ProgramBook(context: context).link(to: program), title: TogetherText.link(to: program.name),
+            scene: .program(name: program.name, lines: program.linkLines, days: program.linkDays))
         sync.schedule(after: .zero)
     }
 

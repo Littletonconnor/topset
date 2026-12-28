@@ -27,10 +27,12 @@ public struct SharedWorkout: Hashable, Sendable {
         public var figureWithoutWeights: String
         /// A new best in the workout, tagged PR.
         public var isBest: Bool
+        /// How many sets counted.
+        public var sets: Int
 
         public init(
             exerciseID: String, name: String, set: String, figure: String, figureWithoutWeights: String,
-            isBest: Bool = false
+            isBest: Bool = false, sets: Int = 0
         ) {
             self.exerciseID = exerciseID
             self.name = name
@@ -38,6 +40,7 @@ public struct SharedWorkout: Hashable, Sendable {
             self.figure = figure
             self.figureWithoutWeights = figureWithoutWeights
             self.isBest = isBest
+            self.sets = sets
         }
     }
 
@@ -49,8 +52,16 @@ public struct SharedWorkout: Hashable, Sendable {
     public var detail: String
     /// Every lift, in the order it was done.
     public var lines: [Line]
+    /// "18 sets, 1 PR", for a link.
+    public var tally: String
+    /// The workout it is, for a link to it; nil for one that can't be linked to.
+    public var workoutID: String?
 
-    public init(name: String, day: String, detail: String, lines: [Line]) {
+    public init(
+        name: String, day: String, detail: String, lines: [Line], tally: String = "", workoutID: String? = nil
+    ) {
+        self.tally = tally
+        self.workoutID = workoutID
         self.name = name
         self.day = day
         self.detail = detail
@@ -89,9 +100,19 @@ public struct SharedBest: Hashable, Sendable {
     public var figure: Figure
     /// The same with no load in it: "6" over "reps".
     public var figureWithoutWeights: Figure
+    /// What was on the bar, for the picture of it.
+    public var loadLb: Double?
+    /// The workout it was done in, for a link to it.
+    public var workoutID: String?
 
-    /// - Parameter set: the set the best came from.
-    public init(exerciseID: String, name: String, set: SetInput, unit: WeightUnit = .current) {
+    /// - Parameters:
+    ///   - set: the set the best came from.
+    ///   - workoutID: the workout it was done in.
+    public init(
+        exerciseID: String, name: String, set: SetInput, workoutID: String? = nil, unit: WeightUnit = .current
+    ) {
+        self.workoutID = workoutID
+        loadLb = set.loadLb
         self.exerciseID = exerciseID
         self.name = name
         let reps = set.reps.map(String.init) ?? "–"

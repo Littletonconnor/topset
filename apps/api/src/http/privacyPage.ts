@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "27 December 2026";
+const UPDATED = "28 December 2026";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -29,6 +29,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 </ul>
 <p>Friends you add see your workouts, with the weight and reps of your sets. The weights always come with the lifts. They also see how far and how long your cardio went, and your fastest mile and longest walk or run, cardio from Apple Health included. They never see your heart rate, sleep, body weight or measurements. In What friends see you can turn off your lifts, the days you trained with the cardio in them, and your photo, and you can remove a friend at any time.</p>
 <p>A program you send to a friend opens for anyone who has its link. It shows the program and your first name, never your weights, notes or workouts. Stop training it together and the link stops working.</p>
+<p>A workout or PR you send as a link opens for anyone who has it. It shows your first name and what you chose to send: the lifts, and their weights unless you turned Show weights off. Delete the workout and the link stops working.</p>
 <p>Your profile photo is optional. A small copy is kept in your account, so it is there when you sign in again. Friends you added see it only while Profile photo is on in What friends see. Remove the photo and the copy is deleted.</p>
 <p>Progress photos are kept in your account too, in a smaller size, and only you can see them. Delete one and its copy is deleted. Neither kind of photo goes in an export, and no AI can see them.</p>
 <p>Your steps from Apple Health stay on your iPhone: they draw the charts on Cardio and never sync.</p>
