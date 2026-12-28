@@ -88,6 +88,8 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         case .putAutomatic: return (String(localized: "Automatic challenges"), nil)
         case .leaveChallenge: return (String(localized: "Left challenge"), nil)
         case .putProgramLink: return (String(localized: "Program link"), nil)
+        case .putLinkPicture: return (String(localized: "Link preview"), nil)
+        case .putWorkoutLink: return (String(localized: "Workout link"), nil)
         case .joinProgram: return (String(localized: "Program with a friend"), nil)
         case .leaveProgram: return (String(localized: "Stopped training together"), nil)
         case .postInsightEvent, .deleteSuppression: return (String(localized: "Today"), nil)

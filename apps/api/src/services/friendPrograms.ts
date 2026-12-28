@@ -15,6 +15,7 @@ import { befriend, needsProfile, normalCode } from "./friendLinks.ts";
 import { isBlockedBetween } from "./friendships.ts";
 import { openProgramLink } from "./friendProgramPlan.ts";
 import type { ProgramLink } from "./friendProgramPlan.ts";
+import { dropPictures } from "./linkPictures.ts";
 import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -97,6 +98,7 @@ export async function putProgramLink(
 
 /** Stops running the program with friends: the caller leaves everyone else's page, and their links stop working. */
 export async function leaveProgramFriends(deps: Deps, caller: Caller, programId: ProgramID): Promise<void> {
+  await dropPictures(deps, caller, { links: programLinks, which: eq(programLinks.programId, programId) });
   await deps.db.transaction(async (tx) => {
     await tx
       .delete(programLinks)

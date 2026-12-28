@@ -10,6 +10,7 @@ import { CHALLENGE_ROUTES } from "./challengeRoutes.ts";
 import { RAN_WITH_ROUTES } from "./ranWithRoutes.ts";
 import { FRIEND_PHOTO_ROUTES } from "./friendPhotoRoutes.ts";
 import { FRIEND_PROGRAM_ROUTES } from "./friendProgramRoutes.ts";
+import { SHARED_LINK_ROUTES } from "./sharedLinkRoutes.ts";
 import { FRIEND_ROUTES } from "./friendRoutes.ts";
 import { HOME_ROUTES } from "./homeRoutes.ts";
 import { KEPT_ROUTES } from "./keptRoutes.ts";
@@ -187,4 +188,5 @@ export const ROUTES: readonly Route[] = [
   ...RAN_WITH_ROUTES,
   ...FRIEND_ROUTES,
   ...FRIEND_PHOTO_ROUTES,
+  ...SHARED_LINK_ROUTES,
 ];

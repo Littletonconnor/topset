@@ -16,6 +16,7 @@ import * as friendMonth from "./friendMonth.ts";
 import * as friendPhotos from "./friendPhotos.ts";
 import * as friendsTab from "./friendsTab.ts";
 import * as ranWith from "./ranWith.ts";
+import * as sharedLinks from "./sharedLinks.ts";
 
 export const FRIEND_SCHEMAS = {
   FriendCode: friends.FriendCode,
@@ -104,4 +105,6 @@ export const FRIEND_SCHEMAS = {
   RetiredClubs: friendsTab.RetiredClubs,
   RunsTogether: ranWith.RunsTogether,
   RunNearby: ranWith.RunNearby,
+  WorkoutLinkLine: sharedLinks.WorkoutLinkLine,
+  WorkoutLinkSpec: sharedLinks.WorkoutLinkSpec,
 } satisfies Record<string, z.ZodType>;

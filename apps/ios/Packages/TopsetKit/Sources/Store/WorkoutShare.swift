@@ -30,8 +30,10 @@ public enum WorkoutShare {
                 exerciseID: exercise.exerciseID, name: exercise.name,
                 sets: exercise.orderedSets.filter(\.isLogged).counted, isBest: bests.contains(exercise.exerciseID))
         }
-        return moment(
+        var moment = moment(
             name: workout.name, startedAt: workout.startedAt, seconds: figures.durationSeconds, lifts: lifts)
+        moment.workoutID = workout.id
+        return moment
     }
 
     /// "Back Squat 255 × 6 @ 8": a workout's first lift with a working set, and its top set.
@@ -46,21 +48,21 @@ public enum WorkoutShare {
 
     /// - Parameter seconds: the workout's length; 0 for an imported one that has none.
     static func moment(name: String, startedAt: Date, seconds: Int, lifts: [Lift]) -> SharedWorkout {
-        let done = merged(lifts).filter { !working($0.sets).isEmpty }
-        let lines = done.map { lift in
+        let trained = merged(lifts).filter { !working($0.sets).isEmpty }
+        let lines = trained.map { lift in
             SharedWorkout.Line(
                 exerciseID: lift.exerciseID, name: lift.name, set: topSet(lift),
                 figure: figure(lift), figureWithoutWeights: count(working(lift.sets).count, "set"),
-                isBest: lift.isBest)
+                isBest: lift.isBest, sets: working(lift.sets).count)
         }
         let time = seconds > 0 ? "\(max(1, Int((Double(seconds) / 60).rounded()))) min" : nil
-        let sets = count(done.reduce(0) { $0 + working($1.sets).count }, "set")
+        let sets = count(trained.reduce(0) { $0 + working($1.sets).count }, "set")
         let newBests = lines.count(where: \.isBest)
-        let detail = [time, sets, newBests == 0 ? nil : count(newBests, "PR")]
-            .compactMap { $0 }.joined(separator: " · ")
+        let done = [sets, newBests == 0 ? nil : count(newBests, "PR")].compactMap { $0 }
+        let detail = ((time.map { [$0] } ?? []) + done).joined(separator: " · ")
         return SharedWorkout(
             name: name, day: startedAt.formatted(.dateTime.weekday(.wide).month(.wide).day()), detail: detail,
-            lines: lines)
+            lines: lines, tally: done.joined(separator: ", "))
     }
 
     /// A lift done twice in the workout reads once, where it first came.
