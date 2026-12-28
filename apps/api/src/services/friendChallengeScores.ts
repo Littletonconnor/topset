@@ -1,6 +1,5 @@
 // One member's score in one period of a challenge: sets done of sets planned for
-// a week, plan points for a league week, pace for a duel, minutes for all
-// cardio, and days trained against days planned for a goal.
+// a week, pace for a duel, metres for walks and runs, and minutes for all cardio.
 import { duelScore, planPoints } from "@topset/training/challengeScore.ts";
 import { metresIn, milesScore } from "@topset/training/milesScore.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
@@ -11,15 +10,12 @@ import { duelSide } from "./friendDuelStarts.ts";
 import { headStartOf, sideOf } from "./friendSides.ts";
 import { plannedOver, plannedSetsOver } from "./friendChallengePlans.ts";
 
-/** Kinds scored by distance run, challenges and results alike. */
-const RUN_KINDS: ReadonlySet<string> = new Set(["miles", "miles_goal", "miles_week", "miles_race"]);
-
 export interface MemberScore {
   readonly score: number;
   readonly gainPct: number | null;
   readonly trained: number;
   readonly planned: number;
-  /** Metres run in the span, for a miles duel or miles goal; null otherwise. */
+  /** Metres run in the span, for a miles duel; null otherwise. */
   readonly metres: number | null;
   /** Working sets done and planned in the span, for a week between two. */
   readonly sets?: number;
@@ -54,18 +50,14 @@ function duelOf(context: Context, member: MemberRow, scope: { lifter: Lifter; sp
   return duelScore(side, exposures, weeks);
 }
 
-/** A miles duel, miles goal or miles race: the distance, and an evened duel's percent of the runner's usual week. */
+/** A miles duel: the distance, and an evened duel's percent of the runner's usual week. */
 function milesOf(
   context: Context,
   member: MemberRow,
   ran: { lifter: Lifter; span: { from: string; to: string } },
 ): Omit<MemberScore, "trained"> {
   const { span } = ran;
-  const { period } = context;
-  const metres = span.to < span.from ? 0 : metresIn(period.kind === "miles" ? ran.lifter.moved : ran.lifter.runs, span);
-  if (period.kind !== "miles") {
-    return { score: metres, gainPct: null, planned: 0, metres };
-  }
+  const metres = span.to < span.from ? 0 : metresIn(ran.lifter.moved, span);
   const { even } = context.challenge;
   const headStartM = headStartOf(context.world, context.challenge, member);
   const score = milesScore(metres, member.usualM, even) + (headStartM ?? 0);
@@ -98,38 +90,24 @@ export function memberScore(context: Context, member: MemberRow, lifter: Lifter)
   if (period.kind === "minutes") {
     return { score: cardioMinutes(lifter, span), gainPct: null, trained, planned: 0, metres: null };
   }
-  if (RUN_KINDS.has(period.kind)) {
+  if (period.kind === "miles") {
     return { ...milesOf(context, member, { lifter, span }), trained };
   }
   const planned = plannedOver(context, lifter);
-  if (period.kind === "goal") {
-    const counted = member.state === "left" ? Math.min(planned, trained) : planned;
-    return { score: trained, gainPct: null, trained, planned: counted, metres: null, days };
-  }
-  if (period.kind === "week") {
-    const done = days.reduce((sum, day) => sum + (lifter.liftSets.get(day) ?? 0), 0);
-    const plannedSets = plannedSetsOver(context, lifter);
-    // Sets past the plan never count, so nobody wins a week by overdoing it.
-    const sets = Math.min(Math.round(done), plannedSets);
-    const score = planPoints(sets, plannedSets);
-    return {
-      score,
-      gainPct: null,
-      trained,
-      planned,
-      metres: null,
-      days,
-      sets,
-      plannedSets,
-      side: sideOf(context.world, context.challenge, member),
-    };
-  }
+  const done = days.reduce((sum, day) => sum + (lifter.liftSets.get(day) ?? 0), 0);
+  const plannedSets = plannedSetsOver(context, lifter);
+  // Sets past the plan never count, so nobody wins a week by overdoing it.
+  const sets = Math.min(Math.round(done), plannedSets);
+  const score = planPoints(sets, plannedSets);
   return {
-    score: planPoints(trained, planned),
+    score,
     gainPct: null,
     trained,
     planned,
     metres: null,
     days,
+    sets,
+    plannedSets,
+    side: sideOf(context.world, context.challenge, member),
   };
 }

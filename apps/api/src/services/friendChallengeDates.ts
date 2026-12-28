@@ -1,15 +1,11 @@
 // When a challenge runs and when each of its results is due. On dates the
-// lifter picked it runs just those days. Otherwise a week, miles duel or cardio minutes runs to Sunday, a duel 4 or 8 weeks, a
-// league 12 weeks scored each week and then as a season, a miles race 4 weeks
-// scored each week and then as a whole, a goal or miles goal to the month's end. A result is
+// lifter picked it runs just those days. Otherwise it runs to Sunday, or a duel 4 or 8 weeks. A result is
 // final 12 hours after the period's last day ends for every member.
 import type { ChallengeKind, ChallengeSpec } from "@topset/schema/challenges.ts";
 import type { ResultKind } from "@topset/training/challengeScore.ts";
 import { addDays, weekStart } from "@topset/training/weeks.ts";
 import { localDate } from "./periods.ts";
 
-export const LEAGUE_WEEKS = 12;
-export const MILES_RACE_WEEKS = 4;
 /** An invite waits this long for an answer. */
 export const INVITE_DAYS = 3;
 /** Results wait this long after the last member's last day ends, so late syncs still count. */
@@ -21,57 +17,21 @@ export interface Period {
   readonly to: string;
 }
 
-const monthEnd = (date: string) => addDays(`${addDays(`${date.slice(0, 7)}-28`, 4).slice(0, 7)}-01`, -1);
-
-/** The first day: this week's Monday, today, or the next Monday (the 1st of next month for a goal). */
-export function firstDay(
-  kind: ChallengeKind,
-  starts: Exclude<ChallengeSpec["starts"], "dates">,
-  today: string,
-): string {
+/** The first day: this week's Monday, today, or the next Monday. */
+export function firstDay(starts: Exclude<ChallengeSpec["starts"], "dates">, today: string): string {
   if (starts === "this_week") {
     return weekStart(today);
   }
   if (starts === "now") {
     return today;
   }
-  return kind === "goal" || kind === "miles_goal" ? addDays(monthEnd(today), 1) : addDays(weekStart(today), 7);
+  return addDays(weekStart(today), 7);
 }
 
 /** The last day for a challenge starting on `from`. */
 export function lastDay(kind: ChallengeKind, from: string, weeks: number | null): string {
-  switch (kind) {
-    case "week":
-    case "both":
-    case "miles":
-    case "minutes":
-    case "ball":
-    case "bingo":
-    case "sun":
-    case "relay":
-    case "match":
-    case "push_ups":
-    case "most_reps":
-    case "deck":
-    case "hang":
-    case "fastest_mile":
-    case "first_miles": {
-      return addDays(weekStart(from), 6);
-    }
-    case "duel": {
-      return addDays(from, (weeks ?? 4) * 7 - 1);
-    }
-    case "league": {
-      return addDays(weekStart(from), LEAGUE_WEEKS * 7 - 1);
-    }
-    case "miles_race": {
-      return addDays(weekStart(from), MILES_RACE_WEEKS * 7 - 1);
-    }
-    case "goal":
-    case "miles_goal": {
-      return monthEnd(from);
-    }
-  }
+  const days = kind === "duel" ? (weeks ?? 4) * 7 : 7;
+  return addDays(kind === "duel" ? from : weekStart(from), days - 1);
 }
 
 /** The days a new challenge runs: the ones the lifter picked, or worked out from today. */
@@ -79,26 +39,16 @@ export function spanOf(spec: ChallengeSpec, today: string): { from: string; to: 
   if (spec.starts === "dates") {
     return { from: spec.starts_on ?? today, to: spec.ends_on ?? today };
   }
-  const from = firstDay(spec.kind, spec.starts, today);
+  const from = firstDay(spec.starts, today);
   return { from, to: lastDay(spec.kind, from, spec.weeks) };
 }
 
-/** Every period that gets a result, in order; a league's season, or a miles race as a whole, comes last. */
-export function periodsOf(challenge: { kind: ChallengeKind; startsOn: string; endsOn: string }): Period[] {
-  const { kind, startsOn: from, endsOn: to } = challenge;
-  if (kind !== "league" && kind !== "miles_race") {
-    return [{ kind, from, to }];
-  }
-  const week = kind === "league" ? "league_week" : "miles_week";
-  const weeks: Period[] = [];
-  for (let monday = weekStart(from); monday <= to; monday = addDays(monday, 7)) {
-    weeks.push({ kind: week, from: monday < from ? from : monday, to: addDays(monday, 6) });
-  }
-  return [...weeks, { kind: kind === "league" ? "season" : "miles_race", from, to }];
-}
-
-/** Whether a period is one week of a longer challenge, so it is the one running "this week". */
-export const isWholeSpan = (period: Period): boolean => period.kind === "season" || period.kind === "miles_race";
+/** The one period a challenge gets a result for: all of it. */
+export const periodOf = (challenge: { kind: ChallengeKind; startsOn: string; endsOn: string }): Period => ({
+  kind: challenge.kind,
+  from: challenge.startsOn,
+  to: challenge.endsOn,
+});
 
 /** Whether every member's last day of the period ended at least 12 hours ago. */
 export function isDue(period: Period, timeZones: readonly string[], now: Date): boolean {

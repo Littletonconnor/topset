@@ -3031,7 +3031,7 @@
     "/v1/friends/challenges/{challengeId}/leave": {
       "post": {
         "operationId": "leaveChallenge",
-        "summary": "Leaves a league or goal; points so far stay until Sunday. Idempotent.",
+        "summary": "Leaves a challenge with several friends, which goes on without them. Idempotent.",
         "parameters": [
           {
             "name": "challengeId",
@@ -13592,12 +13592,7 @@
         "enum": [
           "week",
           "duel",
-          "league",
-          "goal",
           "miles",
-          "miles_goal",
-          "miles_race",
-          "both",
           "minutes",
           "ball",
           "bingo",
@@ -13842,29 +13837,6 @@
               "null"
             ]
           },
-          "weeks_won": {
-            "default": null,
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
-          },
-          "season_points": {
-            "default": null,
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "total_m": {
-            "default": null,
-            "type": [
-              "number",
-              "null"
-            ]
-          },
           "side": {
             "default": null,
             "type": [
@@ -13986,9 +13958,6 @@
           "days",
           "gain_weeks",
           "usual_pct",
-          "weeks_won",
-          "season_points",
-          "total_m",
           "side",
           "head_start_m",
           "squares",
@@ -14090,62 +14059,6 @@
               "$ref": "#/components/schemas/ChallengeMember"
             }
           },
-          "last_week": {
-            "default": null,
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "from": {
-                "type": "string",
-                "format": "date"
-              },
-              "to": {
-                "type": "string",
-                "format": "date"
-              },
-              "places": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "athlete_id": {
-                      "$ref": "#/components/schemas/AthleteID"
-                    },
-                    "display_name": {
-                      "type": "string"
-                    },
-                    "me": {
-                      "type": "boolean"
-                    },
-                    "score": {
-                      "type": "number"
-                    },
-                    "place": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    }
-                  },
-                  "required": [
-                    "athlete_id",
-                    "display_name",
-                    "me",
-                    "score",
-                    "place"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "from",
-              "to",
-              "places"
-            ],
-            "additionalProperties": false
-          },
           "ball": {
             "$ref": "#/components/schemas/BallNow"
           },
@@ -14196,7 +14109,6 @@
           "playing_for",
           "several",
           "members",
-          "last_week",
           "card",
           "deck"
         ],
@@ -14215,15 +14127,9 @@
         "enum": [
           "week_won",
           "duel_won",
-          "league_week",
-          "season_champion",
-          "goal_reached",
           "rematch_won",
           "miles_won",
-          "miles_goal_reached",
-          "miles_race_won",
           "plan_kept",
-          "week_together",
           "cardio_won",
           "ball_won",
           "bingo_won",
@@ -14450,14 +14356,7 @@
             "enum": [
               "week",
               "duel",
-              "league_week",
-              "season",
-              "goal",
               "miles",
-              "miles_goal",
-              "miles_week",
-              "miles_race",
-              "both",
               "minutes",
               "ball",
               "bingo",

@@ -32,11 +32,8 @@ export const challenges = topset
         enum: [
           "week",
           "duel",
-          "league",
-          "goal",
           "miles",
-          "miles_goal",
-          "miles_race",
+          // A week together: never started since 24 December 2026, and read by nothing.
           "both",
           "minutes",
           "ball",
@@ -58,14 +55,14 @@ export const challenges = topset
       /** How the start was picked, which says where a late one moves to when it begins. */
       starts: text("starts", { enum: ["this_week", "now", "monday", "dates"] }).notNull(),
       invitedUntil: instant("invited_until").notNull(),
-      /** When everyone had answered or the invite ran out, which begins it; null while it waits, and always for leagues and goals. */
+      /** When everyone had answered or the invite ran out, which begins it; null while it waits. */
       begunAt: instant("begun_at"),
       /** Its days never move: it was picked to count from a day already gone. */
       daysFixed: boolean("days_fixed").notNull().default(false),
       rematchOf: text("rematch_of").$type<ChallengeID>(),
       /** Ended with no result, for illness or injury, by this member. */
       pausedBy: text("paused_by").$type<AthleteID>(),
-      /** The distance of a miles goal or of first to a distance, in metres. */
+      /** The distance of first to a distance, in metres. */
       goalM: doublePrecision("goal_m"),
       /** Push-ups to get to, or the cards in the deck. */
       target: integer("target"),

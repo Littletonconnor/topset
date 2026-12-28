@@ -98,7 +98,7 @@ enum Route: Sendable {
     case playChallenge(challengeId: String)
     /// Ends a running challenge with no result, for illness or injury. Once per member.
     case pauseChallenge(challengeId: String)
-    /// Leaves a league or goal; points so far stay until Sunday. Idempotent.
+    /// Leaves a challenge with several friends, which goes on without them. Idempotent.
     case leaveChallenge(challengeId: String)
     /// Ran with asks waiting on the lifter, and who they ran with on their own runs.
     case getRunsTogether

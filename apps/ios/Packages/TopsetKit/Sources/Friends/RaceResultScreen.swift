@@ -48,7 +48,7 @@ public struct RaceResultScreen: View {
                 } else if let result {
                     page(result)
                 } else {
-                    RaceResultMissing(older: states.first?.challenges.past.first { $0.id == resultID })
+                    RaceResultMissing(result: states.first?.challenges.past.first { $0.id == resultID })
                 }
             }
             .toolbar {

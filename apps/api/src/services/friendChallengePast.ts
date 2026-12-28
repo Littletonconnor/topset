@@ -15,31 +15,8 @@ import { isGame } from "./friendGames.ts";
 const PAST_DAYS = 365;
 const FORMER_FRIEND = "A former friend";
 
-const RIVAL_KINDS: ReadonlySet<string> = new Set([
-  "week",
-  "duel",
-  "miles",
-  "both",
-  "minutes",
-  "ball",
-  "bingo",
-  "sun",
-  "relay",
-  "match",
-  "push_ups",
-  "most_reps",
-  "deck",
-  "hang",
-  "fastest_mile",
-  "first_miles",
-]);
-
-/** Whether a kind starts with one yes: against a friend or several, a game, or a week together. */
-export const rivalKind = (challenge: Pick<ChallengeRow, "kind">) => RIVAL_KINDS.has(challenge.kind);
-
 /** Whether a challenge is between just two lifters. */
-export const betweenTwo = (challenge: Pick<ChallengeRow, "kind" | "several">) =>
-  rivalKind(challenge) && !challenge.several;
+export const betweenTwo = (challenge: Pick<ChallengeRow, "several">) => !challenge.several;
 
 /** "Sam Kim" reads "Sam K." to members of a group who are not friends. */
 const shortName = (name: string) => {
@@ -63,18 +40,6 @@ export function nameOf(view: View, challenge: { pair: boolean }, id: AthleteID):
   }
   return challenge.pair || name === undefined ? FORMER_FRIEND : shortName(name);
 }
-
-/** A miles goal ranks no one: you first, then by name. */
-const byMeThenName =
-  (view: View) =>
-  (a: ResultRow, b: ResultRow): number => {
-    const me = view.caller.athleteId;
-    if (a.athleteId === me || b.athleteId === me) {
-      return a.athleteId === me ? -1 : 1;
-    }
-    const name = (r: ResultRow) => view.world.people.get(r.athleteId)?.name ?? "";
-    return name(a).localeCompare(name(b));
-  };
 
 /** What a result is decided on: a duel's gain, or the score. */
 function rankOf(r: ResultRow): number {
@@ -119,7 +84,7 @@ export function pastOf(view: View, results: readonly ResultRow[]): ChallengeResu
         trophies: trophiesOf(mine),
         members: results
           .filter((r) => r.challengeId === mine.challengeId && r.kind === mine.kind && r.fromDate === mine.fromDate)
-          .toSorted(mine.kind === "miles_goal" ? byMeThenName(view) : byResult)
+          .toSorted(byResult)
           .map((r) => ({
             athlete_id: r.athleteId,
             display_name: nameOf(view, { pair: isPair(r.challengeId) }, r.athleteId),

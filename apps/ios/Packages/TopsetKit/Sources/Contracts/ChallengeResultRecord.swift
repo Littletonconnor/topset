@@ -9,11 +9,11 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var score: Double
     /// A duel's gain, or an evened miles duel's percent of the runner's usual week.
     public var gainPct: Double?
-    /// Metres run, for a miles duel or a miles goal.
+    /// Metres run, for a miles duel.
     public var metres: Double?
     public var outcome: ChallengeOutcome
-    /// Days trained and planned, and which days ("2026-12-16"), for a week, a
-    /// league week or a goal; nil otherwise, and on results stored before they were kept.
+    /// Days trained and planned, and which days ("2026-12-16"), for a week;
+    /// nil otherwise, and on results stored before they were kept.
     public var trained: Int?
     public var planned: Int?
     public var days: [String]?
@@ -41,15 +41,11 @@ public struct ResultMemberRecord: Codable, Hashable, Sendable, Identifiable {
     }
 }
 
-/// One finished week, duel, league week, season or goal, stored once by the server.
+/// One finished week, duel or game, stored once by the server.
 public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     public enum Kind: String, Codable, Hashable, Sendable {
-        case week, duel, season, goal, miles
-        case leagueWeek = "league_week"
-        case milesGoal = "miles_goal"
-        case milesWeek = "miles_week"
-        case milesRace = "miles_race"
-        case both, minutes, ball, bingo, sun, relay, match, deck, hang
+        case week, duel, miles
+        case minutes, ball, bingo, sun, relay, match, deck, hang
         case pushUps = "push_ups"
         case mostReps = "most_reps"
         case fastestMile = "fastest_mile"
@@ -61,7 +57,7 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     public var exerciseID: String?
     public var from: String
     public var to: String
-    /// The reader's outcome; for a goal, the sun or a relay, won means everyone did it.
+    /// The reader's outcome; for the sun or a relay, won means everyone did it.
     public var outcome: ChallengeOutcome
     public var trophies: [TrophyKind]
     public var members: [ResultMemberRecord]
@@ -76,7 +72,7 @@ public struct ChallengeResultRecord: Codable, Hashable, Sendable, Identifiable {
     /// Bingo's nine squares, from the top left.
     public var card: [BingoSquare]?
 
-    /// Unique across results: a league stores one per week and one for the season.
+    /// Unique across results.
     public var id: String { "\(challengeID):\(kind.rawValue):\(from)" }
 
     enum CodingKeys: String, CodingKey {

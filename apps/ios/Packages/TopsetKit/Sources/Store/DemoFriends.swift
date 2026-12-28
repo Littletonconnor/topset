@@ -164,8 +164,8 @@ extension DemoFriends {
     /// The trophies Riley and Sam each hold in the demo.
     var trophies: [JSON] {
         [
-            ["kind": "plan_kept", "count": 9], ["kind": "week_won", "count": 4], ["kind": "week_together", "count": 2],
-            ["kind": "duel_won", "count": 1], ["kind": "season_champion", "count": 1],
+            ["kind": "plan_kept", "count": 9], ["kind": "week_won", "count": 4],
+            ["kind": "duel_won", "count": 1], ["kind": "miles_won", "count": 2], ["kind": "push_ups_won", "count": 1],
         ]
     }
 

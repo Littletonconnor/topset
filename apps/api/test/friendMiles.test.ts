@@ -1,7 +1,6 @@
 // Runs between friends: a weekly miles duel goes to whoever ran farther, or
 // with "Even it out" to whoever ran more of their own usual week, earning the
-// Miles won trophy and moving the record; a monthly miles goal is reached once
-// the group's distance meets it, and Topset suggests one when none is given.
+// Miles won trophy and moving the record.
 import type { ChallengeSpec } from "@topset/schema/challenges.ts";
 import { AthleteID, CatalogExerciseID, ChallengeID, SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -25,8 +24,6 @@ let database: TestDatabase;
 const at = (iso: string): Deps => ({ ...database.deps, now: () => new Date(iso) });
 const today = (): Deps => at(SEED_NOW.toISOString());
 const AFTER_WEEK = "2026-12-22T12:00:00Z";
-const AFTER_MONTH = "2027-01-02T12:00:00Z";
-const MILE = 1609.344;
 
 async function lifter(name: string): Promise<Caller> {
   const id = newId("ath", AthleteID);
@@ -147,48 +144,5 @@ describe("a weekly miles duel", () => {
       ["Ana", 3000, 60],
       ["Ben", 5000, 50],
     ]);
-  });
-});
-
-describe("a monthly miles goal", () => {
-  it("is reached once the group's distance meets it, and missed short of it", async () => {
-    const { ana, ben } = await friends();
-    const reached = spec({ kind: "miles_goal", friend_ids: [ben.athleteId], goal_m: 10_000 });
-    expect(await startChallenge(today(), ana, reached)).toBeNull();
-    expect(await acceptChallenge(today(), ben, reached.id)).toBeNull();
-    await runOn(ana, "2026-12-16", 6000);
-    await runOn(ben, "2026-12-28", 5000);
-
-    const running = await getChallenges(today(), ben);
-    expect(running.running.map((c) => [c.kind, c.ends_on, c.goal_m])).toEqual([["miles_goal", "2026-12-31", 10_000]]);
-
-    const done = await getChallenges(at(AFTER_MONTH), ben);
-    expect(done.past.map((r) => [r.kind, r.outcome, r.trophies])).toEqual([
-      ["miles_goal", "won", ["miles_goal_reached"]],
-    ]);
-    // No ranking: the reader first, then by name, though Ana ran farther.
-    expect(done.past[0]?.members.map((m) => [m.display_name, m.metres])).toEqual([
-      ["Ben", 5000],
-      ["Ana", 6000],
-    ]);
-  });
-
-  it("is missed when the group runs short", async () => {
-    const { ana, ben } = await friends();
-    const missed = spec({ kind: "miles_goal", friend_ids: [ben.athleteId], goal_m: 50_000 });
-    expect(await startChallenge(today(), ana, missed)).toBeNull();
-    expect(await acceptChallenge(today(), ben, missed.id)).toBeNull();
-    await runOn(ana, "2026-12-16", 6000);
-
-    const done = await getChallenges(at(AFTER_MONTH), ana);
-    expect(done.past.map((r) => [r.kind, r.outcome, r.trophies])).toEqual([["miles_goal", "lost", []]]);
-  });
-
-  it("suggests 20 miles a member when nobody ran last month", async () => {
-    const { ana, ben } = await friends();
-    const suggested = spec({ kind: "miles_goal", friend_ids: [ben.athleteId] });
-    expect(await startChallenge(today(), ana, suggested)).toBeNull();
-    const invited = await getChallenges(today(), ben);
-    expect(invited.invites.map((c) => c.goal_m)).toEqual([40 * MILE]);
   });
 });

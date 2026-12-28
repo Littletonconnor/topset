@@ -126,10 +126,8 @@ describe("the trophy a won challenge leaves on the leaderboard", () => {
   test("is one for a win, whatever else it earned", () => {
     expect(challengeTrophy(week)).toBe("week_won");
     expect(challengeTrophy({ kind: "deck", outcome: "won", rematch: false })).toBe("deck_won");
-    expect(challengeTrophy({ kind: "season", outcome: "won", rematch: false })).toBe("season_champion");
   });
-  test("is none for a loss with the plan kept, or one week of a league", () => {
+  test("is none for a loss with the plan kept", () => {
     expect(challengeTrophy({ ...week, outcome: "lost" })).toBeNull();
-    expect(challengeTrophy({ ...week, kind: "league_week" })).toBeNull();
   });
 });

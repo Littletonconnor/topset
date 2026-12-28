@@ -3,15 +3,11 @@ import DesignSystem
 import SwiftUI
 
 /// Challenges on Friends: a card for each that is on, with everyone in its picture, Start beside the
-/// title and past challenges under them. With none on, what one is and the way to start. The kinds that came before
-/// these sit under them, by name, until they end.
+/// title and past challenges under them. With none on, what one is and the way to start.
 struct ChallengesSection: View {
     let races: [Race]
-    let older: [ChallengeRecord]
     /// A challenge has ended or a trophy is won, so past challenges has something in it.
     let hasPast: Bool
-    /// Each person's colour by athlete id.
-    let colors: [String: PlateColor]
     /// "2026-12-24".
     let today: String
     let onStart: () -> Void
@@ -28,7 +24,6 @@ struct ChallengesSection: View {
             VStack(alignment: .leading, spacing: Space.s3) {
                 if races.isEmpty { start }
                 ForEach(races) { RaceCard(race: $0, today: today) }
-                if !older.isEmpty { before }
                 if hasPast { past }
             }
         }
@@ -52,19 +47,6 @@ struct ChallengesSection: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .cardSurface()
-    }
-
-    private var before: some View {
-        VStack(spacing: 0) {
-            ForEach(older) { challenge in
-                if challenge.id != older.first?.id { Divider().padding(.leading, 68) }
-                NavigationLink(value: OlderChallengeRoute(challengeID: challenge.id)) {
-                    OlderChallengeRow(challenge: challenge, colors: colors, today: today)
-                }
-                .buttonStyle(.plain)
-            }
-        }
         .cardSurface()
     }
 

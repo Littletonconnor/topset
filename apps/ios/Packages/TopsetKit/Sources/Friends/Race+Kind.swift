@@ -63,7 +63,6 @@ extension Race {
         }
 
         init?(_ kind: ChallengeResultRecord.Kind) {
-            // A result keeps its challenge's name; only the older kinds split theirs up.
             guard let same = ChallengeKind(rawValue: kind.rawValue).flatMap(Self.init) else { return nil }
             self = same
         }

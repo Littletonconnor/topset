@@ -1,5 +1,5 @@
 // What a lifter already has going: whether the same people have a challenge of
-// a kind on, so nobody is asked twice, and how many leagues they are in. A challenge with one friend never stops one with several.
+// a kind on, so nobody is asked twice. A challenge with one friend never stops one with several.
 import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import type { ChallengeKind } from "@topset/schema/challenges.ts";
 import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
@@ -7,8 +7,6 @@ import { athletes } from "../db/athletes.ts";
 import { challengeMembers, challenges } from "../db/challenges.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { localDate } from "./periods.ts";
-
-export const LEAGUES_MAX = 3;
 
 export async function todayOf(deps: Deps, caller: Caller): Promise<string> {
   const [row] = await deps.db.select({ tz: athletes.tz }).from(athletes).where(eq(athletes.id, caller.athleteId));
@@ -55,22 +53,4 @@ export async function alreadyRunning(deps: Deps, caller: Caller, asked: Asked): 
     // An invite still waiting blocks a second one; once it runs out, only a challenge two people joined does.
     return same && open && (joined >= 2 || row.until > deps.now());
   });
-}
-
-export async function leaguesOf(deps: Deps, caller: Caller): Promise<number> {
-  const today = await todayOf(deps, caller);
-  const rows = await deps.db
-    .select({ id: challenges.id })
-    .from(challengeMembers)
-    .innerJoin(challenges, eq(challenges.id, challengeMembers.challengeId))
-    .where(
-      and(
-        eq(challengeMembers.athleteId, caller.athleteId),
-        eq(challengeMembers.state, "joined"),
-        eq(challenges.kind, "league"),
-        isNull(challenges.pausedBy),
-        gte(challenges.endsOn, today),
-      ),
-    );
-  return rows.length;
 }

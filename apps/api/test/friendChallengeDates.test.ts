@@ -106,7 +106,6 @@ describe("a challenge on picked dates", () => {
     const { ana, ben } = await friends();
     const refused = async (spec: ChallengeSpec) => (await startChallenge(today(), ana, spec))?.error.code;
     expect(await refused(on(ben, ["2026-12-15", null]))).toBe("invalid_input");
-    expect(await refused(on(ben, ["2026-12-15", "2026-12-20"], { kind: "both" }))).toBe("invalid_input");
     expect(await refused(on(ben, ["2026-12-18", "2026-12-17"]))).toBe("not_allowed");
     expect(await refused(on(ben, ["2026-12-14", "2026-12-14"]))).toBe("not_allowed");
     expect(await refused(on(ben, ["2026-12-06", "2026-12-20"]))).toBe("not_allowed");

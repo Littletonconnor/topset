@@ -4,17 +4,10 @@ import Foundation
 public enum TrophyKind: String, Codable, Hashable, Sendable, CaseIterable {
     case weekWon = "week_won"
     case duelWon = "duel_won"
-    case leagueWeek = "league_week"
-    case seasonChampion = "season_champion"
-    case goalReached = "goal_reached"
     case rematchWon = "rematch_won"
     case milesWon = "miles_won"
-    case milesGoalReached = "miles_goal_reached"
-    case milesRaceWon = "miles_race_won"
     /// Every planned day of a challenge week trained, win or lose.
     case planKept = "plan_kept"
-    /// Both of you trained your whole plan in a week together.
-    case weekTogether = "week_together"
     case cardioWon = "cardio_won"
     case ballWon = "ball_won"
     case bingoWon = "bingo_won"

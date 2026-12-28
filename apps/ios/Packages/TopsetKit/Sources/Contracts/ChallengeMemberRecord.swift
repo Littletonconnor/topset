@@ -8,32 +8,27 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
     public var displayName: String
     public var me: Bool
     public var state: State
-    /// Points so far (week, league), pace so far (duel), whole minutes (minutes), push-ups or reps, or the seconds of a
-    /// hang, a deck or a mile; nil for a goal, before it starts and before someone's first go.
+    /// Points so far (week), pace so far (duel), whole minutes (minutes), push-ups or reps, or the seconds of a
+    /// hang, a deck or a mile; nil before it starts and before someone's first go.
     public var score: Double?
     /// A duel's gain above the start, in percent.
     public var gainPct: Double?
     /// A duel's level at the start.
     public var level: String?
-    /// Days of plan trained and planned so far, for a week, a league or a goal.
+    /// Days of plan trained and planned so far, for a week.
     public var trained: Int?
     public var planned: Int?
     /// Working sets done, never past the plan, and planned, for a week between two.
     public var sets: Int?
     public var plannedSets: Int?
-    /// Metres run so far in a miles duel or a miles goal.
+    /// Metres run so far in a miles duel.
     public var metres: Double?
-    /// Days trained so far in the running week (week, league) or month (goal), "2026-12-16".
+    /// Days trained so far in a week, "2026-12-16".
     public var days: [String]?
     /// A duel's gain at the end of each week so far, the running week last, in percent.
     public var gainWeeks: [Double]?
     /// A duel's usual gain over its whole length at this member's level, in percent: a pace of 1×.
     public var usualPct: Double?
-    /// A league's weeks won so far and season points.
-    public var weeksWon: Int?
-    public var seasonPoints: Double?
-    /// Metres run over a miles race so far, which decides it.
-    public var totalM: Double?
     /// The side of the rope, 0 or 1, in a week with several friends.
     public var side: Int?
     /// Metres a miles duel with a head start began them with.
@@ -66,9 +61,6 @@ public struct ChallengeMemberRecord: Codable, Hashable, Sendable, Identifiable {
         case gainPct = "gain_pct"
         case gainWeeks = "gain_weeks"
         case usualPct = "usual_pct"
-        case weeksWon = "weeks_won"
-        case seasonPoints = "season_points"
-        case totalM = "total_m"
     }
 }
 
@@ -91,9 +83,6 @@ extension ChallengeMemberRecord {
         days = try values.decodeIfPresent([String].self, forKey: .days)
         gainWeeks = try values.decodeIfPresent([Double].self, forKey: .gainWeeks)
         usualPct = try values.decodeIfPresent(Double.self, forKey: .usualPct)
-        weeksWon = try values.decodeIfPresent(Int.self, forKey: .weeksWon)
-        seasonPoints = try values.decodeIfPresent(Double.self, forKey: .seasonPoints)
-        totalM = try values.decodeIfPresent(Double.self, forKey: .totalM)
         side = try values.decodeIfPresent(Int.self, forKey: .side)
         headStartM = try values.decodeIfPresent(Double.self, forKey: .headStartM)
         squares = try values.decodeIfPresent([Int].self, forKey: .squares)

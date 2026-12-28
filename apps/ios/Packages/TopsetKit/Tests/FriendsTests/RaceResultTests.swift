@@ -63,12 +63,10 @@ struct RaceResultTests {
         #expect(try #require(RaceResult(lost, past: [lost], colors: [:])).wins == "Jo’s first win against you")
     }
 
-    @Test("a tie has no wins, and only challenges between two people have a page")
+    @Test("a tie has no wins")
     func others() {
         let tie = record(.miles, .tied, mine: 5000)
         #expect(RaceResult(tie, past: [tie], colors: [:])?.wins == nil)
-        let goal = record(.goal, .won)
-        #expect(RaceResult(goal, past: [goal], colors: [:]) == nil)
     }
 
     @Test("a tug of war is told in sets, and both plans done in full is a tie worth saying")

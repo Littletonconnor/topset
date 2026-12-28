@@ -16,14 +16,7 @@ export const challengeResults = topset
         enum: [
           "week",
           "duel",
-          "league_week",
-          "season",
-          "goal",
           "miles",
-          "miles_goal",
-          "miles_week",
-          "miles_race",
-          "both",
           "minutes",
           "ball",
           "bingo",
@@ -43,9 +36,9 @@ export const challengeResults = topset
       toDate: date("to_date", { mode: "string" }).notNull(),
       score: doublePrecision("score").notNull(),
       gainPct: doublePrecision("gain_pct"),
-      /** Metres run, for a miles duel or a miles goal. */
+      /** Metres run, for a miles duel. */
       metres: doublePrecision("metres"),
-      /** Days trained and planned in the period, and which days, for the result's replay; null for a season or the miles kinds. */
+      /** Days trained and planned in the period, and which days, for the result's replay; null for the miles kinds. */
       trained: integer("trained"),
       planned: integer("planned"),
       days: date("days", { mode: "string" }).array(),

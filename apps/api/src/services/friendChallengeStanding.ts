@@ -3,7 +3,6 @@
 import type { Challenge } from "@topset/schema/challenges.ts";
 import { addDays } from "@topset/training/weeks.ts";
 import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
-import { periodsOf } from "./friendChallengeDates.ts";
 import type { ChallengeRow, ChallengeWorld, MemberRow, ResultRow } from "./friendChallengeLoad.ts";
 import { betweenTwo } from "./friendChallengePast.ts";
 import type { View } from "./friendChallengePast.ts";
@@ -32,19 +31,13 @@ export function shownIn(view: View, challenge: ChallengeRow): MemberRow[] {
 function isOver(view: View, challenge: ChallengeRow, results: readonly ResultRow[]): boolean {
   const others = membersOf(view.world, challenge).filter((m) => m.athleteId !== view.caller.athleteId);
   const brokenPair = betweenTwo(challenge) && others.some((m) => !view.friends.has(m.athleteId));
-  const finished = periodsOf(challenge).every((p) =>
-    results.some((r) => r.challengeId === challenge.id && r.kind === p.kind && r.fromDate === p.from),
-  );
+  const finished = results.some((r) => r.challengeId === challenge.id);
   // Results are due within a day of the end; anything still open 3 days on never had two people counting.
   return challenge.pausedBy !== null || brokenPair || finished || challenge.endsOn < addDays(view.today, -3);
 }
 
-/** Who is in it: someone who left a league counts to Sunday, but leaving several friends is the end of it. */
-const isIn = (challenge: ChallengeRow, member: MemberRow) =>
-  member.state === "joined" || (member.state === "left" && !challenge.several);
-
 const isOn = (challenge: ChallengeRow, members: readonly MemberRow[]) =>
-  !isWaiting(challenge) && members.filter((m) => isIn(challenge, m)).length >= 2;
+  !isWaiting(challenge) && members.filter((m) => m.state === "joined").length >= 2;
 
 /** Where a challenge stands for the reader: an invite, running, or nothing to show. */
 export function standing(
@@ -57,7 +50,7 @@ export function standing(
   if (mine === undefined || isOver(view, challenge, results)) {
     return null;
   }
-  const joined = isIn(challenge, mine);
+  const joined = mine.state === "joined";
   if (joined && isOn(challenge, members)) {
     return "running";
   }

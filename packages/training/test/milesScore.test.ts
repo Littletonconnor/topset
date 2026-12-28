@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { metresIn, milesGoalReached, milesScore, suggestedGoal, usualWeek } from "../src/milesScore.ts";
+import { metresIn, milesScore, usualWeek } from "../src/milesScore.ts";
 
 const MILE = 1609.344;
 const runs = [
@@ -37,28 +37,5 @@ describe("milesScore", () => {
 
   test("evened with no usual week counts against 5 km", () => {
     expect(milesScore(7500, null, true)).toBe(150);
-  });
-});
-
-describe("suggestedGoal", () => {
-  test("last month plus 5%, to a whole mile", () => {
-    expect(suggestedGoal(100 * MILE, 4, "mi")).toBeCloseTo(105 * MILE, 6);
-    expect(suggestedGoal(97 * MILE, 4, "mi")).toBeCloseTo(102 * MILE, 6);
-  });
-
-  test("to 5 km for kilometres", () => {
-    expect(suggestedGoal(160_000, 3, "km")).toBe(170_000);
-  });
-
-  test("20 miles a member when nobody ran", () => {
-    expect(suggestedGoal(0, 3, "mi")).toBeCloseTo(60 * MILE, 6);
-  });
-});
-
-describe("milesGoalReached", () => {
-  test("meets or passes the goal", () => {
-    expect(milesGoalReached(100, 100)).toBe(true);
-    expect(milesGoalReached(99, 100)).toBe(false);
-    expect(milesGoalReached(0, 0)).toBe(false);
   });
 });

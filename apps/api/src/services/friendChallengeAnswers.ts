@@ -1,5 +1,5 @@
 // Answering a challenge: accept, decline silently, pause once for illness or
-// injury (which ends it with no result), and leave a league, a goal or one
+// injury (which ends it with no result), and leave one
 // with several friends. A yes fixes a duel's start; the challenge begins once
 // everyone has answered (friendChallengeBegin.ts).
 import { and, eq, ne } from "drizzle-orm";
@@ -9,8 +9,9 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
-import { betweenTwo, rivalKind } from "./friendChallengePast.ts";
-import { LEAGUES_MAX, alreadyRunning, leaguesOf, todayOf } from "./friendChallengeRunning.ts";
+import { isPlayed } from "./friendChallengeLoad.ts";
+import { betweenTwo } from "./friendChallengePast.ts";
+import { alreadyRunning, todayOf } from "./friendChallengeRunning.ts";
 import { fixStarts } from "./friendFixStarts.ts";
 import type { Starting } from "./friendFixStarts.ts";
 
@@ -24,7 +25,7 @@ async function membership(deps: Deps, caller: Caller, id: ChallengeID) {
     .from(challengeMembers)
     .innerJoin(challenges, eq(challenges.id, challengeMembers.challengeId))
     .where(and(eq(challengeMembers.athleteId, caller.athleteId), eq(challengeMembers.challengeId, id)));
-  if (row === undefined) {
+  if (row === undefined || !isPlayed(row.challenges)) {
     return null;
   }
   const others = await deps.db
@@ -52,11 +53,8 @@ async function acceptProblem(deps: Deps, caller: Caller, found: Found & { today:
     except: challenge.id,
     span: { from, to },
   };
-  if (rivalKind(challenge) && (await alreadyRunning(deps, caller, asked))) {
+  if (await alreadyRunning(deps, caller, asked)) {
     return refused("You already have one of these on those days.", "Finish it first.");
-  }
-  if (challenge.kind === "league" && (await leaguesOf(deps, caller)) >= LEAGUES_MAX) {
-    return refused(`You're in ${LEAGUES_MAX} races already.`, "Leave one to join this one.");
   }
   return null;
 }
@@ -136,8 +134,7 @@ export async function pauseChallenge(deps: Deps, caller: Caller, id: ChallengeID
 }
 
 /**
- * Leaves a league or a goal, whose points so far count to Sunday, or a
- * challenge with several friends, which goes on without the lifter and ends
+ * Leaves a challenge with several friends, which goes on without the lifter and ends
  * when nobody is left in it. Leaving twice changes nothing.
  */
 export async function leaveChallenge(deps: Deps, caller: Caller, id: ChallengeID): Promise<Failure | null> {
@@ -152,14 +149,14 @@ export async function leaveChallenge(deps: Deps, caller: Caller, id: ChallengeID
     return null;
   }
   const leftOn = await todayOf(deps, caller);
-  if (found.challenge.several && (await hasEnded(deps, caller, found.challenge))) {
+  if (await hasEnded(deps, caller, found.challenge)) {
     return refused("This challenge has already ended.", "See how it went on Friends.");
   }
   await deps.db
     .update(challengeMembers)
     .set({ state: "left", leftOn, updatedAt: deps.now() })
     .where(mineOnly(caller, id));
-  if (found.challenge.several && !found.others.some((m) => m.state === "joined")) {
+  if (!found.others.some((m) => m.state === "joined")) {
     await end(deps, caller, id);
   }
   return null;

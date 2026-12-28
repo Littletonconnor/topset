@@ -1,5 +1,5 @@
-// What a finished challenge leaves behind: one result per week, duel, season,
-// goal or game, with what each member did, stored once and never changed.
+// What a finished challenge leaves behind: one result per week, duel or
+// game, with what each member did, stored once and never changed.
 import { z } from "zod";
 import { BingoSquare, gameResult } from "./challengeGames.ts";
 import { Outcome, TrophyKind } from "./challengeParts.ts";
@@ -15,9 +15,9 @@ export const ResultMember = z.object({
   score: z.number(),
   /** A duel's gain, or an evened miles duel's percent of the runner's usual week. */
   gain_pct: z.number().nullable(),
-  /** Metres run, for a miles duel, a miles goal or a miles race. */
+  /** Metres run, for a miles duel. */
   metres: z.number().nullable().default(null),
-  /** Days trained and planned, and which days, for a week, a league week or a goal; null otherwise. */
+  /** Days trained and planned, and which days, for a week; null otherwise. */
   trained: z.number().int().nullable().default(null),
   planned: z.number().int().nullable().default(null),
   days: z.array(LocalDate).nullable().default(null),
@@ -30,20 +30,13 @@ export const ResultMember = z.object({
   outcome: Outcome,
 });
 
-/** One finished week, duel, league week, season or goal, stored once and never changed. */
+/** One finished week, duel or game, stored once and never changed. */
 export const ChallengeResult = z.object({
   challenge_id: ChallengeID,
   kind: z.enum([
     "week",
     "duel",
-    "league_week",
-    "season",
-    "goal",
     "miles",
-    "miles_goal",
-    "miles_week",
-    "miles_race",
-    "both",
     "minutes",
     "ball",
     "bingo",
@@ -60,7 +53,7 @@ export const ChallengeResult = z.object({
   exercise_id: z.string().nullable(),
   from: LocalDate,
   to: LocalDate,
-  /** The reader's outcome; for a goal, the sun or a relay, won means everyone did it. */
+  /** The reader's outcome; for the sun or a relay, won means everyone did it. */
   outcome: Outcome,
   trophies: z.array(TrophyKind),
   /** Started with more than one friend: everyone level at the top won it. */

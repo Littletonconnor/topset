@@ -2,6 +2,7 @@
 // zones, and the frozen plans and stored results under them, in a fixed
 // number of queries however many challenges there are.
 import { and, eq, inArray, ne } from "drizzle-orm";
+import type { ChallengeKind } from "@topset/schema/challenges.ts";
 import type { AthleteID, ChallengeID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
 import { challengeResults } from "../db/challengeResults.ts";
@@ -11,7 +12,8 @@ import type { RunInput } from "@topset/training/runRecords.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { mileRuns } from "./friendMileRuns.ts";
 
-export type ChallengeRow = typeof challenges.$inferSelect;
+type StoredChallenge = typeof challenges.$inferSelect;
+export type ChallengeRow = Omit<StoredChallenge, "kind"> & { readonly kind: ChallengeKind };
 export type MemberRow = typeof challengeMembers.$inferSelect;
 export type ResultRow = typeof challengeResults.$inferSelect;
 
@@ -41,6 +43,10 @@ export interface ChallengeWorld {
 export const planKey = (athleteId: AthleteID, challengeId: ChallengeID, weekOf: string) =>
   `${athleteId}:${challengeId}:${weekOf}`;
 
+/** A week together, from before 24 December 2026, is no longer played: what is left of one shows nowhere. */
+export const isPlayed = (challenge: StoredChallenge): challenge is StoredChallenge & ChallengeRow =>
+  challenge.kind !== "both";
+
 /** The challenges the caller is in or was invited to, and has not declined. */
 export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<ChallengeWorld> {
   const mine = await deps.db
@@ -63,7 +69,7 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
     .select({ id: challengeMembers.athleteId })
     .from(challengeMembers)
     .where(inArray(challengeMembers.challengeId, ids));
-  const [rows, members, plans, results, plays, named] = await Promise.all([
+  const [stored, members, plans, results, plays, named] = await Promise.all([
     deps.db.select().from(challenges).where(inArray(challenges.id, ids)),
     deps.db.select().from(challengeMembers).where(inArray(challengeMembers.challengeId, ids)),
     deps.db.select().from(challengePlans).where(inArray(challengePlans.challengeId, ids)),
@@ -74,6 +80,7 @@ export async function loadChallengeWorld(deps: Deps, caller: Caller): Promise<Ch
       .from(athletes)
       .where(inArray(athletes.id, everyMember)),
   ]);
+  const rows = stored.filter(isPlayed);
   return {
     challenges: rows,
     members,

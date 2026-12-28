@@ -3,7 +3,7 @@ import Foundation
 import Training
 
 /// The demo lifter's challenges: one on workouts, one on one lift, one on walks
-/// and runs, one on all cardio with two friends, one asked for, one waiting on two of three friends with everyone at the start, two older Weeks together, one of them unanswered, and results from the last weeks.
+/// and runs, one on all cardio with two friends, one asked for, one waiting on two of three friends with everyone at the start, and results from the last weeks.
 extension DemoFriends {
     var challenges: ChallengesRecord? {
         read([
@@ -15,12 +15,9 @@ extension DemoFriends {
                         member(Self.maya, ["metres": 14_800.0]),
                     ]),
                 waiting,
-                challenge(
-                    "together-asked", "both", (0, 6, Self.sam),
-                    [member(Self.sam, ["trained": 2, "planned": 4]), member(Self.theo, state: "invited")]),
             ],
             // With a full bar no walks and runs challenge is on, so Friends shows everyone's trail.
-            "running": [workoutsRace, liftRace] + (barIsFull ? [] : [distanceRace]) + [cardioRace, together],
+            "running": [workoutsRace, liftRace] + (barIsFull ? [] : [distanceRace]) + [cardioRace],
             "past": [lastWeekWon, workoutsLost, duelLost],
             "trophies": trophies,
         ])
@@ -78,14 +75,6 @@ extension DemoFriends {
                 member(Self.sam, ["score": 95]), member(Self.maya, ["score": 140]), member(Self.priya, ["score": 60]),
             ]
         ).merging(["can_pause": false, "several": true]) { $1 }
-    }
-
-    private var together: JSON {
-        challenge(
-            "together", "both", (0, 6, Self.jo),
-            [
-                member(Self.sam, ["trained": 2, "planned": 4]), member(Self.jo, ["trained": 1, "planned": 2]),
-            ])
     }
 
     // MARK: Finished

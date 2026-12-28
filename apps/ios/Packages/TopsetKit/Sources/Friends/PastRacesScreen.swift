@@ -16,7 +16,7 @@ struct PastRacesScreen: View {
     @State private var story: TrophyCountRecord?
     /// The results by month, worked out when the results change, never in `body`.
     @State private var months: [(month: String, results: [ChallengeResultRecord])] = []
-    /// The results people raced for, by id; older kinds of challenge have no picture.
+    /// The results people raced for, by id; one with nobody else left in it has none.
     @State private var races: [String: RaceResult] = [:]
 
     private var challenges: ChallengesRecord { states.first?.challenges ?? .empty }
@@ -86,7 +86,7 @@ struct PastRacesScreen: View {
         .buttonStyle(.plain)
     }
 
-    /// How it ended, or for an older challenge its lift, or the land everyone was on.
+    /// How it ended, or its lift where nobody else is left in it.
     @ViewBuilder
     private func picture(_ result: ChallengeResultRecord) -> some View {
         if let race = races[result.id] {
