@@ -15,6 +15,8 @@ public struct ReadyProgram: Hashable, Sendable {
     public let plan: ProgramSpec
     /// The muscles its equipment can bring up, worked out once as it is fitted.
     public let focusChoices: [BlockChoices.Focus]
+    /// How many days a week it can run for this lifter: 2, 3, 4 or 5.
+    public let dayCounts: Set<Int>
 
     /// The one program for the lifter's answers.
     public static func make(_ want: ReadyPrograms.Want, for input: Input) -> ReadyProgram? {
@@ -48,7 +50,15 @@ public struct ReadyProgram: Hashable, Sendable {
             name: program.name, goal: program.goal.rawValue, weeks: weeks,
             deload: PlanDeload(weeks: lighterWeeks(weeks, of: program)), ramp: true, progression: .double(),
             focus: input.focus.compactMap(\.muscles.first?.rawValue), days: PlanKeys.assigningKeys(days))
-        return ReadyProgram(program: program, plan: plan, focusChoices: choices)
+        return ReadyProgram(
+            program: program, plan: plan, focusChoices: choices, dayCounts: dayCounts(program, for: input))
+    }
+
+    /// The lengths of week it is written for that still hold with the equipment and limits the lifter has.
+    private static func dayCounts(_ program: ReadyPrograms.Program, for input: Input) -> Set<Int> {
+        let written = program.versions.map(\.days.count)
+        guard written.count > 1 else { return Set(written) }
+        return Set(written.filter { library.week(program, days: $0, for: input.lifter).count == $0 })
     }
 
     /// The one program for the lifter's answers, picked and fitted off the main

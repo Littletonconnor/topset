@@ -83,9 +83,11 @@ final class FlowTourTests: XCTestCase {
     }
 
     /// The button that starts with `label`, scrolled to: a list makes its rows only as they come near,
-    /// and the largest text puts some many screens down.
+    /// and the largest text puts some many screens down. One that opens with a comma is looked for inside the
+    /// label: ", Upper A" is that day whichever weekday it falls on.
     @MainActor func find(_ label: String, in app: XCUIApplication) -> XCUIElement? {
-        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        let match = label.hasPrefix(",") ? "label CONTAINS %@" : "label BEGINSWITH %@"
+        let button = app.buttons.matching(NSPredicate(format: match, label)).firstMatch
         _ = button.waitForExistence(timeout: 6)
         for _ in 0..<16 where !button.exists || !button.isHittable { scroll(app) }
         return button.exists && button.isHittable ? button : nil
