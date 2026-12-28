@@ -20,7 +20,7 @@ const databases: TestDatabase[] = [];
 let database: TestDatabase;
 
 const base64 = (text: string): string => Buffer.from(text).toString("base64");
-const PHOTO = { key: "photo/2026-12-14-A.jpg", bytes_base64: base64("a photo") };
+const PHOTO = { key: "avatar", bytes_base64: base64("a photo") };
 const ROUTE = { key: "route/ses_1/run", bytes_base64: base64("4076640 -7397430") };
 const later = (minutes: number): Deps => ({
   ...database.deps,
@@ -85,7 +85,7 @@ describe("kept files", () => {
 
   it("are refused when one is too large, or when the lifter's space is full", async () => {
     const large = Buffer.alloc(KEPT_FILE_MAX_BYTES + 1).toString("base64");
-    expect(isFailure(await putKeptFile(database.deps, ana, { key: "photo/a", bytes_base64: large }))).toBe(true);
+    expect(isFailure(await putKeptFile(database.deps, ana, { key: "avatar", bytes_base64: large }))).toBe(true);
     await putKeptFile(database.deps, ana, PHOTO);
     await database.deps.db.update(keptFiles).set({ size: KEPT_SPACE_BYTES });
     expect(isFailure(await putKeptFile(database.deps, ana, ROUTE))).toBe(true);
@@ -93,7 +93,14 @@ describe("kept files", () => {
     expect(await putKeptFile(database.deps, ana, PHOTO)).toBeNull();
   });
 
-  it("lose the routes but not the photos with Delete all data", async () => {
+  it("refuse a progress photo from an older app, and let it delete one", async () => {
+    const key = "photo/2026-12-14-A.jpg";
+    expect(isFailure(await putKeptFile(database.deps, ana, { ...PHOTO, key }))).toBe(true);
+    expect(await putKeptFile(database.deps, ana, { key, bytes_base64: null })).toBeNull();
+    expect((await getKept(database.deps, ana, database.deps.now())).files).toEqual([]);
+  });
+
+  it("lose the routes but not the profile photo with Delete all data", async () => {
     await putKeptFile(database.deps, ana, PHOTO);
     await putKeptFile(database.deps, ana, ROUTE);
     await putKeptFile(database.deps, ben, ROUTE);

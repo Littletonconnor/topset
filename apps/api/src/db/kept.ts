@@ -1,5 +1,5 @@
 // What the app keeps for a lifter so signing out loses nothing: values only
-// the app reads, and their photos and run routes. Row-level security with no
+// the app reads, and their profile photo and run routes. Row-level security with no
 // policies keeps both out of Supabase's data API.
 import { foreignKey, index, integer, primaryKey, text } from "drizzle-orm/pg-core";
 import { athletes } from "./athletes.ts";

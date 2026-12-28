@@ -92,9 +92,9 @@ enum Route: Sendable {
     case getKept
     /// Stores the values that changed on the phone. Idempotent; the last one sent wins.
     case putKept
-    /// One photo or route.
+    /// The profile photo, or one route.
     case getKeptFile
-    /// Stores one photo or route, or deletes it. Idempotent.
+    /// Stores the profile photo or a route, or deletes it. Idempotent.
     case putKeptFile
     /// Every body metric the lifter has, for a phone they just signed in on.
     case listMetrics

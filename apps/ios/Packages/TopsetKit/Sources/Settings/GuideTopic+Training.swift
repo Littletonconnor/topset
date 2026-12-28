@@ -106,7 +106,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "body", symbol: "scalemass", lift: "bodyweight-squat", title: "Track your body",
                 text:
-                    "Log weight, measurements and photos. Weight reads as an average, so one heavy morning doesn't throw it off.",
+                    "Log your weight and measurements. Weight reads as an average, so one heavy morning doesn't throw it off.",
                 place: "You › Body",
                 picture: .rows([
                     GuideRow(title: "7-day average", trail: .value(GuidePicture.load(lb: 181, kg: 82))),

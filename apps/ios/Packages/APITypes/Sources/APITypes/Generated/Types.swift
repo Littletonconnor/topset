@@ -233,12 +233,12 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/kept`.
     /// - Remark: Generated from `#/paths//v1/kept/put(putKept)`.
     func putKept(_ input: Operations.PutKept.Input) async throws -> Operations.PutKept.Output
-    /// One photo or route.
+    /// The profile photo, or one route.
     ///
     /// - Remark: HTTP `GET /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)`.
     func getKeptFile(_ input: Operations.GetKeptFile.Input) async throws -> Operations.GetKeptFile.Output
-    /// Stores one photo or route, or deletes it. Idempotent.
+    /// Stores the profile photo or a route, or deletes it. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
@@ -999,7 +999,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// One photo or route.
+    /// The profile photo, or one route.
     ///
     /// - Remark: HTTP `GET /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)`.
@@ -1012,7 +1012,7 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Stores one photo or route, or deletes it. Idempotent.
+    /// Stores the profile photo or a route, or deletes it. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
@@ -13935,7 +13935,7 @@ package enum Operations {
             }
         }
     }
-    /// One photo or route.
+    /// The profile photo, or one route.
     ///
     /// - Remark: HTTP `GET /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/get(getKeptFile)`.
@@ -14267,7 +14267,7 @@ package enum Operations {
             }
         }
     }
-    /// Stores one photo or route, or deletes it. Idempotent.
+    /// Stores the profile photo or a route, or deletes it. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
@@ -14369,7 +14369,7 @@ package enum Operations {
                     self.body = body
                 }
             }
-            /// Not a whole KeptFileSpec, or the lifter's space is full.
+            /// Not a whole KeptFileSpec, a progress photo, or the lifter's space is full.
             ///
             /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)/responses/400`.
             ///

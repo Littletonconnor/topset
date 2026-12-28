@@ -97,7 +97,7 @@ public final class ProfilePhoto {
         }
     }
 
-    /// Keeps the photo out of iCloud and computer backups, like progress photos.
+    /// Keeps the photo out of iCloud and computer backups.
     private func excludeFromBackup() {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
