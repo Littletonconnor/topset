@@ -97,7 +97,8 @@ extension HomeScreen {
             return .legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) })
         }
         if let sore {
-            return .sore(sore, notYet: { SoreLift.notYet(sore.id) }) { onRoute(.wayBack(exerciseID: sore.id)) }
+            let open = { onRoute(.wayBack(exerciseID: sore.id)) }
+            return .sore(sore, notYet: { SoreLift.notYet(sore.id) }, open: open)
         }
         if let checkIn { return .week(checkIn) { onRoute(.week(checkIn)) } }
         if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {
