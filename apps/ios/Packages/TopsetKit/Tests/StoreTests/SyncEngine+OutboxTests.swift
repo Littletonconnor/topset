@@ -4,6 +4,7 @@ import Foundation
 import SwiftData
 import Synchronization
 import Testing
+import Training
 
 @testable import Store
 
@@ -112,5 +113,38 @@ struct SyncEngineOutboxTests {
         let kinds: [OutboxEntry.Kind] = [.putProfile, .putSession, .putSession, .putMetrics, .putSession]
         let due = kinds.enumerated().map { OutboxEntry(kind: $1, recordID: "\($0)") }
         #expect(SyncEngine.batches(of: due).map(\.count) == [1, 2, 1, 1])
+    }
+}
+
+/// A workout finished as the signal comes and goes.
+@MainActor
+@Suite("Sync engine: finishing with a poor signal")
+struct SyncEngineFinishTests {
+    private let account = Account()
+    private let start = Date(timeIntervalSince1970: Date.now.timeIntervalSince1970.rounded(.down) - 1800)
+
+    @Test("the signal drops as Finish is sent: a set deleted offline stays gone")
+    func answerLost() async throws {
+        let phone = try Phone()
+        let api = TopsetAPI(baseURL: URL(filePath: "/"), token: "dev", transport: account)
+        let athlete = AthleteID()
+        let workout = phone.log.start(at: start)
+        phone.log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        try phone.logSet(reps: 8, at: start.addingTimeInterval(60))
+        let extra = try phone.logSet(reps: 7, at: start.addingTimeInterval(120))
+        _ = await phone.engine.drain(using: api, athleteID: athlete, now: .now)
+
+        _ = phone.log.finish(workout, at: start.addingTimeInterval(1200))
+        account.fail { .answerLost }
+        _ = await phone.engine.drain(using: api, athleteID: athlete, now: .now)
+        account.fail { .offline }
+        phone.log.delete(extra)
+        _ = await phone.engine.drain(using: api, athleteID: athlete, now: .now.addingTimeInterval(3600))
+        account.fail { nil }
+        _ = await phone.engine.drain(using: api, athleteID: athlete, now: .now.addingTimeInterval(7200))
+
+        #expect(phone.reps == [[8]] && phone.queued == 0)
+        #expect(account.session(workout.id)?.status == .completed)
+        #expect(account.session(workout.id)?.exercises.flatMap(\.sets).compactMap(\.reps) == [8])
     }
 }

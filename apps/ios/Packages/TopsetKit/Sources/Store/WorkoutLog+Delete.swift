@@ -12,9 +12,11 @@ extension WorkoutLog {
         return deleted
     }
 
-    /// Puts a deleted set back where it was, with its numbers and check.
+    /// Puts a deleted set back where it was, with its numbers and check. One
+    /// still to do stays out of a workout finished since.
     public func restore(_ deleted: DeletedSet) {
         guard !deleted.exercise.isGone, let workout = deleted.exercise.workout,
+            workout.status == .inProgress || deleted.completedAt != nil,
             !deleted.exercise.sets.contains(where: { $0.id == deleted.id })
         else { return }
         insertSet(deleted.remade(), into: deleted.exercise)

@@ -53,6 +53,34 @@ struct PersistentModelGoneTests {
         #expect(workout.exercises.isEmpty)
     }
 
+    @Test("putting a superset back leaves out a lift removed since")
+    func undoUngroup() throws {
+        let entry = try bench()
+        let workout = try #require(entry.workout)
+        let row = log.add(try #require(Catalog.exercise("chest-supported-dumbbell-row")), to: workout, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: workout, for: nil)
+        log.arrangeSuperset([entry, row, curl], restSeconds: 90)
+        let undo = log.ungroup(entry)
+        log.remove(entry)
+        log.arrangeSuperset(undo.lifts, restSeconds: undo.restSeconds)
+        #expect(workout.blocks.map(\.count) == [2])
+        #expect(row.supersetRestSeconds == 90 && curl.supersetRestSeconds == 90)
+    }
+
+    @Test("Undo after the workout finished puts no planned set in it, and a logged one goes back")
+    func undoAfterFinish() throws {
+        let entry = try bench()
+        let workout = try #require(entry.workout)
+        let sets = entry.orderedSets
+        for set in sets.prefix(2) { log.log(set, via: .row, restSeconds: 0) }
+        let planned = try #require(log.delete(sets[2]))
+        let logged = try #require(log.delete(sets[1]))
+        _ = log.finish(workout)
+        log.restore(planned)
+        log.restore(logged)
+        #expect(entry.orderedSets.map(\.isLogged) == [true, true])
+    }
+
     @Test("a lighter day is over once its lift is out of the workout")
     func lighterDay() throws {
         let entry = try bench()
