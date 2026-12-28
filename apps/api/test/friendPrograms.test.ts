@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { saveCustomExercise } from "../src/services/customExercises.ts";
 import { deleteProgram } from "../src/services/deleteProgram.ts";
 import { isFailure } from "../src/services/failures.ts";
+import { getFriendLink } from "../src/services/friendLinks.ts";
 import {
   getSharedProgram,
   joinSharedProgram,
@@ -88,6 +89,14 @@ describe("who a program's link works for", () => {
       error: { code: "not_allowed" },
     });
     expect(ok(await getSharedProgram(deps(), ana, code)).display_name).toBe("Ben");
+  });
+
+  it("can't take the code of someone's friend link", async () => {
+    const [ana, ben] = [await lifter("Ana"), await lifter("Ben")];
+    const { code } = await getFriendLink(deps(), ben);
+    expect(await putProgramLink(deps(), ana, { programId: await running(ana), code })).toMatchObject({
+      error: { code: "not_allowed" },
+    });
   });
 
   it("is hidden from someone the sender blocked", async () => {

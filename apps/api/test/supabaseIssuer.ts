@@ -15,6 +15,8 @@ export interface TokenOptions {
   readonly sub: string;
   readonly clientId?: string;
   readonly email?: string;
+  /** How the user signed in, such as "otp", "oauth" or "password". */
+  readonly method?: string;
   /** Seconds from now; negative for an expired token. */
   readonly expiresIn?: number;
   readonly iss?: string;
@@ -52,6 +54,7 @@ export async function fakeIssuer(kid = "key-1"): Promise<FakeIssuer> {
         exp: Math.floor(Date.now() / 1000) + (options.expiresIn ?? 3600),
         ...(options.clientId === undefined ? {} : { client_id: options.clientId }),
         ...(options.email === undefined ? {} : { email: options.email }),
+        ...(options.method === undefined ? {} : { amr: [{ method: options.method, timestamp: 1_765_000_000 }] }),
       });
       const signature = await webcrypto.subtle.sign(
         { name: "ECDSA", hash: "SHA-256" },

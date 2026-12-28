@@ -26,7 +26,7 @@
     "@topset/schema": "workspace:*",
     "@topset/training": "workspace:*",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.24",
+    "hono": "4.13.26",
     "postgres": "3.4.11",
     "zod": "4.6.7"
   },

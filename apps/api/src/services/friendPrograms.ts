@@ -15,6 +15,7 @@ import { befriend, needsProfile, normalCode } from "./friendLinks.ts";
 import { isBlockedBetween } from "./friendships.ts";
 import { openProgramLink } from "./friendProgramPlan.ts";
 import type { ProgramLink } from "./friendProgramPlan.ts";
+import { isTaken } from "./linkCodes.ts";
 import { dropPictures } from "./linkPictures.ts";
 import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
@@ -80,6 +81,10 @@ export async function putProgramLink(
     return unready;
   }
   const code = normalCode(link.code);
+  const inUse = failure("not_allowed", { message: "This link is already in use.", fix: "Send the program again." });
+  if (await isTaken(deps, caller, code)) {
+    return inUse;
+  }
   const meta = writeMeta(caller, deps.now());
   await deps.db
     .insert(programLinks)
@@ -87,7 +92,7 @@ export async function putProgramLink(
     .onConflictDoNothing();
   const [stored] = await deps.db.select().from(programLinks).where(eq(programLinks.code, code));
   if (stored?.athleteId !== caller.athleteId || stored.programId !== link.programId) {
-    return failure("not_allowed", { message: "This link is already in use.", fix: "Send the program again." });
+    return inUse;
   }
   await deps.db
     .insert(programPeople)
