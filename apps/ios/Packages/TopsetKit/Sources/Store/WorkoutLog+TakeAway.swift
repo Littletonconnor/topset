@@ -19,7 +19,7 @@ extension WorkoutLog {
             if let run = RunQuery.run(workout.id, in: context), let seconds = run.seconds {
                 SettledCardio.add(run.startedAt, seconds: seconds)
             }
-            routes.remove(workoutID: workout.id)
+            routes.remove(workoutID: workout.id, defaults: defaults)
             context.delete(workout)
         }
         save()
