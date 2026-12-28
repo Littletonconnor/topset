@@ -1,0 +1,60 @@
+name: Lifters
+
+# Plays the test lifters' checks in the real app against the real API: signing
+# out and in, a second phone, a weight ten times too heavy, a full phone and a
+# friend's link (LifterChecksTests). It fails when a check does, and lists each
+# on the run's page. It takes a Mac most of an hour, so on pull requests only a
+# change to the checks themselves plays it.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/lifters.yml
+      - apps/ios/TopsetUITests/LifterChecks*
+      - apps/ios/TopsetUITests/MonthPhone+Account.swift
+      - apps/api/test/liveAccounts.ts
+      - apps/api/test/livePhone.ts
+      - apps/api/test/liveQuestions.ts
+
+concurrency:
+  group: lifters-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lifters:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Start Postgres
+        run: |
+          ls /opt/homebrew/opt | grep -i postgres || brew install postgresql@17
+          bin=$(ls -d /opt/homebrew/opt/postgresql@*/bin | tail -1)
+          "$bin/initdb" -D "$RUNNER_TEMP/pg" -U topset --auth=trust --no-locale -E UTF8 >/dev/null
+          "$bin/pg_ctl" -D "$RUNNER_TEMP/pg" -l "$RUNNER_TEMP/pg.log" -w start
+
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Play the checks
+        env:
+          TEST_DATABASE_ADMIN_URL: postgres://topset@localhost:5432/postgres
+          SIMULATOR: iphone \d+ pro$
+        run: |
+          export DEVELOPER_DIR="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
+          apps/ios/scripts/xcode.sh lifters

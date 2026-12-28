@@ -60,6 +60,13 @@ public final class XCUIDevice {
     init() {}
     public var location: XCUILocation?
     public func press(_ button: Button) {}
+    public let system = XCUISystem()
+}
+
+@MainActor
+public final class XCUISystem {
+    nonisolated init() {}
+    public func open(_ url: URL) {}
 }
 
 public final class XCUILocation {

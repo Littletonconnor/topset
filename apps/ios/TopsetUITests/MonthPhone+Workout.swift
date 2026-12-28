@@ -186,6 +186,18 @@ extension MonthPhone {
 
     /// Finishes, keeps the summary, and goes back to Today.
     func finish(_ how: Training = Training(), keeping: Bool = true) {
+        finishWorkout(how, keeping: keeping)
+        if keeping { keepPage("summary", screens: 4, back: false) }
+        leaveSummary(keeping: keeping)
+        Launch.settle(1.5)
+        for name in ["Don’t Allow", "Not now", "Close"] where look().button(name) != nil {
+            keep("asks-after-workout")
+            tap(name, within: 1)
+        }
+    }
+
+    /// Finishes, answering what it asks, and stops on the summary.
+    func finishWorkout(_ how: Training = Training(), keeping: Bool = true) {
         if !tap("Finish workout", within: 1.5, optional: true) { tap("Finish") }
         Launch.settle(0.8)
         if how.addsRPE, tap("Add RPE", within: 2, optional: true) {
@@ -206,17 +218,10 @@ extension MonthPhone {
         }
         saved += 1
         Launch.settle(2)
-        if keeping { keepPage("summary", screens: 4, back: false) }
-        leaveSummary(keeping: keeping)
-        Launch.settle(1.5)
-        for name in ["Don’t Allow", "Not now", "Close"] where look().button(name) != nil {
-            keep("asks-after-workout")
-            tap(name, within: 1)
-        }
     }
 
     /// The week's last workout leads to how the week went; any other goes back to Today.
-    private func leaveSummary(keeping: Bool) {
+    func leaveSummary(keeping: Bool) {
         if look().button("See your week") != nil {
             tap("See your week")
             Launch.settle(2)

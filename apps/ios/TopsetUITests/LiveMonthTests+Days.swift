@@ -6,17 +6,7 @@ extension LiveMonthTests {
     /// Signs in with an email code, then finds and starts a program from Today. False when it never reached Today.
     @MainActor func signUp(_ phone: MonthPhone) -> Bool {
         phone.keep("welcome")
-        phone.tap("Continue with email")
-        phone.enter("sam@example.com")
-        // iOS teaches sliding over the letters the first time its keyboard shows.
-        phone.tap("Send code")
-        // A busy Mac's first request can take longer than the app waits; a person tries again.
-        for _ in 0..<3 where !phone.waitFor("Enter the 6-digit code", optional: true) {
-            phone.tap("Try again", optional: true)
-        }
-        guard phone.waitFor("Enter the 6-digit code", within: 1) else { return false }
-        Launch.settle(1.5)
-        phone.enter("123456")
+        guard phone.signIn(as: "sam@example.com") else { return false }
         guard phone.waitFor("Find my program") else { return false }
         phone.keep("signed-up")
         phone.tap("Find my program")

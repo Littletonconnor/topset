@@ -1,25 +1,20 @@
-// The server behind apps/ios's LiveMonthTests: the real API over its own
+// The server behind apps/ios's LiveMonthTests and LifterChecksTests: the real API over its own
 // database, a stand-in for Supabase's email codes, and between them and the phone
 // a signal that comes and goes. The UI test writes what day it is and how good
 // the signal is into the folder named by MONTH_FOLDER. `scripts/xcode.sh month`
-// starts it; it stops with a SIGTERM and drops its database.
-import { randomUUID } from "node:crypto";
+// or `lifters` starts it; it stops with a SIGTERM and drops its database.
 import { appendFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { setTimeout as wait } from "node:timers/promises";
-import { sessions } from "../src/db/sessions.ts";
 import { createLogger } from "../src/log.ts";
-import { athleteIdForUser } from "../src/services/auth.ts";
 import { createTestDatabase } from "./database.ts";
-import { sendCoachProgram } from "./liveMonthCoach.ts";
+import { LiveAccounts } from "./liveAccounts.ts";
+import { liveQuestions } from "./liveQuestions.ts";
 import { serveApp } from "./serve.ts";
 
 const folder = process.env.MONTH_FOLDER ?? "/tmp/topset-month";
 const port = Number(process.env.MONTH_PORT ?? 8790);
-const USER = "0c5d1a3e-7a41-4a55-9d3c-5b1f0e2a9c44";
-const TOKEN = `month.${USER}`;
-const CLAIMS = { sub: USER, clientId: null, email: "sam@example.com" };
 
 /** Seconds the phone's clock is ahead of this machine's. */
 function ahead(): number {
@@ -46,6 +41,8 @@ const note = (what: string) => {
 
 const database = await createTestDatabase();
 const deps = { db: database.deps.db, now };
+const accounts = new LiveAccounts(now);
+const questions = liveQuestions(deps, accounts);
 const logger = createLogger({
   write: (line) => {
     appendFileSync(`${folder}/api.log`, line);
@@ -56,49 +53,31 @@ const api = await serveApp(deps, logger, {
     mode: "supabase",
     verify: async (token) => {
       await wait(0);
-      return token === TOKEN ? CLAIMS : null;
+      return accounts.claims(token);
     },
   },
 });
 
-/** Supabase Auth's answer to a code or a refresh token. */
-const session = () => ({
-  access_token: TOKEN,
-  refresh_token: randomUUID(),
-  expires_in: 3600,
-  expires_at: Math.floor(now().getTime() / 1000) + 3600,
-  user: { id: USER, email: "sam@example.com" },
-});
-
-/** Every workout the server holds, for comparing with what the phone logged. */
-async function held() {
-  const rows = await deps.db.select().from(sessions);
-  return rows.map((row) => ({ id: row.id, name: row.name, started_at: row.startedAt, deleted_at: row.deletedAt }));
+async function ask(question: string, name?: string): Promise<unknown> {
+  try {
+    return (await questions[question]?.(name)) ?? null;
+  } catch (error) {
+    return { failed: String(error) };
+  }
 }
 
-const answers: Readonly<Record<string, () => unknown>> = {
-  "/auth/v1/otp": () => ({}),
-  "/auth/v1/verify": session,
-  "/auth/v1/token": session,
-  "/auth/v1/logout": () => ({}),
-};
-
-/** What the test asks for itself, as a word in the file "question"; the answer goes in "answer". */
-const questions: Readonly<Record<string, () => Promise<unknown>>> = {
-  held,
-  coach: async () => sendCoachProgram(deps, athleteIdForUser(USER)),
-};
-
+/** Answers what the test asks for itself: a word, then whom it is about, in the file "question". */
 async function answerTest(): Promise<void> {
   const file = `${folder}/question`;
   if (!existsSync(file)) {
     return;
   }
-  const question = readFileSync(file, "utf8").trim();
+  const [question = "", name] = readFileSync(file, "utf8").trim().split(" ");
   rmSync(file);
-  const reply = await questions[question]?.();
+  const reply = await ask(question, name);
+  note(`asked ${question} ${name ?? ""}: ${JSON.stringify(reply).slice(0, 600)}`);
   // Renamed into place, so the test never reads half of it.
-  writeFileSync(`${folder}/answer.part`, JSON.stringify(reply ?? null));
+  writeFileSync(`${folder}/answer.part`, JSON.stringify(reply));
   renameSync(`${folder}/answer.part`, `${folder}/answer`);
 }
 
@@ -111,9 +90,9 @@ async function bodyOf(request: IncomingMessage): Promise<Buffer> {
 }
 
 async function answer(request: IncomingMessage, body: Buffer, path: string) {
-  const own = answers[path];
-  if (own !== undefined) {
-    return { status: 200, type: "application/json", body: Buffer.from(JSON.stringify(await own())) };
+  const own = accounts.answer(path, body);
+  if (own !== null) {
+    return { status: own.status, type: "application/json", body: Buffer.from(JSON.stringify(own.body)) };
   }
   const headers = Object.fromEntries(
     Object.entries(request.headers).filter(([name]) => !["host", "connection", "content-length"].includes(name)),
