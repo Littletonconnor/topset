@@ -134,20 +134,10 @@ private struct AutomaticPeople: View {
     let inPanel: Bool
 
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 44
-    /// Half a row shows that there are more.
-    private static let shown = 4.5
 
     var body: some View {
-        if inPanel, Double(automatic.standings.count) > Self.shown {
-            ScrollView { list }.frame(height: min(rowHeight * Self.shown, 260)).scrollIndicators(.visible)
-        } else {
-            list
-        }
-    }
-
-    private var list: some View {
         let sides = automatic.sides
-        return VStack(spacing: 0) {
+        PanelList(count: automatic.standings.count, rowHeight: rowHeight, inPanel: inPanel) {
             ForEach(automatic.standings) { standing in
                 HStack(spacing: Space.s3) {
                     Text(verbatim: standing.place.map { "\($0)" } ?? "")

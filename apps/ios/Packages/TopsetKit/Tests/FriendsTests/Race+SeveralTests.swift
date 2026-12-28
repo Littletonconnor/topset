@@ -87,7 +87,7 @@ struct RaceSeveralTests {
         let race = try #require(race(asked, state: .invited))
         #expect(race.stage == .asked)
         #expect(RaceText.headline(race).hasPrefix("Maya challenged you, Jo"))
-        #expect(RaceText.answers(race).map(\.detail) == ["Started it", "Is in", "Hasn’t answered"])
+        #expect(RaceText.answers(race).map(\.detail) == ["Started it", "In", "Hasn’t answered"])
         #expect(RaceText.invited(race, today: today) == "Group of 4 · Ends Sunday")
         // Jo's answer decides the day it starts, so its last day isn't known yet.
         #expect(RaceText.invited(race, today: monday) == "Group of 4 · 7 days")
@@ -102,8 +102,8 @@ struct RaceSeveralTests {
         #expect(RaceText.title(race, today: today) == "Waiting for Theo")
         #expect(RaceText.detail(race, today: today) == "All cardio · Starts once everyone answers")
         let rows = RaceText.answers(race)
-        #expect(rows.map(\.side.id) == ["me", "maya", "jo", "theo"])
-        #expect(rows.map(\.detail) == ["Is in", "Is in", "Is in", "Hasn’t answered"])
+        #expect(rows.map(\.side.id) == ["theo", "me", "maya", "jo"])
+        #expect(rows.map(\.detail) == ["Hasn’t answered", "In", "In", "In"])
         race.answerBy = "2026-12-25"
         #expect(
             RaceText.start(race, today: monday)
