@@ -85,6 +85,24 @@ struct PracticeStageTests {
         #expect(!stage.isDraftOpen)
     }
 
+    @Test("the AI's draft passes the fit check, whoever practises", arguments: Experience.allCases)
+    func draftFits(experience: Experience) async throws {
+        for (goal, unit) in [(Goal.strength, WeightUnit.pounds), (.muscle, .kilograms)] {
+            let lifter = Profile(context: real.mainContext).create(
+                name: "Sam", account: .none, goal: goal, experience: experience)
+            Profile(context: real.mainContext).setUnits(unit, for: lifter)
+            let stage = try #require(await PracticeStage.make(.draft(author: "Claude"), like: lifter))
+            let context = stage.container.mainContext
+            let proposal = try #require(context.fetch(ProgramQuery.pendingProposals()).first)
+            guard case .newProgram(let plan)? = proposal.record?.payload else {
+                Issue.record("The draft is not a new program")
+                return
+            }
+            let toFix = ProgramFit.check(plan, in: context).rows.filter { $0.status == .fix }
+            #expect(toFix.isEmpty, "\(toFix.map(\.detail))")
+        }
+    }
+
     @Test("nothing done in a practice reaches the lifter's own training or the server's queue")
     func staysOut() async throws {
         let scenes: [PracticeStage.Scene] = [.workout, .finished, .swap, .friends, .draft(author: "Claude")]

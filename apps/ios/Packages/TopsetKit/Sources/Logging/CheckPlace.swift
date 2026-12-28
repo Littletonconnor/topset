@@ -23,6 +23,8 @@ final class CheckPlace {
 
     /// The page's visible part, clear of the strip and the dock.
     var page = Span(top: 0, height: 0)
+    /// How much of its foot a message lies over for now: "Working sets now 145 lb" never covers the set it changed.
+    var covered: CGFloat = 0
     private var card: (setID: String, span: Span)?
     /// Where the check has been since the lifter last scrolled.
     private var held: CGFloat?
@@ -35,8 +37,22 @@ final class CheckPlace {
         card = (setID, span)
         guard last?.setID != setID, let bottom = held ?? last?.span.bottom else { return nil }
         held = bottom
-        guard let anchor = Self.anchor(bottom: bottom, height: span.height, in: page) else { return nil }
-        return Move(anchor: anchor, shift: span.bottom - bottom)
+        return move(span, to: min(bottom, clear))
+    }
+
+    /// The scroll that lifts the open card off the message; nil when it is clear already.
+    func uncover() -> Move? {
+        guard covered > 0, let span = card?.span, span.bottom > clear else { return nil }
+        return move(span, to: clear)
+    }
+
+    /// Where the page's clear part ends.
+    private var clear: CGFloat { page.bottom - covered }
+
+    private func move(_ span: Span, to bottom: CGFloat) -> Move? {
+        Self.anchor(bottom: bottom, height: span.height, in: page).map {
+            Move(anchor: $0, shift: span.bottom - bottom)
+        }
     }
 
     /// The keypad moves the card about: once it is away, the next goes where the check was before it came up.
