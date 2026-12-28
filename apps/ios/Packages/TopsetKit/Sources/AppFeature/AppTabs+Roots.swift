@@ -105,4 +105,16 @@ extension AppTabs {
         }
         times.move(front, to: latest)
     }
+
+    /// The app is on screen again: what can't wait for the first frame, each part timed.
+    func handleReturn() {
+        var watch = Stopwatch()
+        closeForgotten()
+        freshenNow()
+        let tabs = watch.lap()
+        WorkoutActivity.clearRestOver()
+        let alert = watch.lap()
+        runs.reopen()
+        ReturnWatch.current.handled(tabs: tabs, alert: alert, run: watch.lap())
+    }
 }

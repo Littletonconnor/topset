@@ -22,6 +22,13 @@ struct LaunchWaitTests {
         #expect(wait.wait(endingAt: start.addingTimeInterval(9)) == nil)
     }
 
+    @Test("a launch says how long the app, iOS and Today each took")
+    func steps() {
+        let steps = launch(builtAfter: 0.25, openedAfter: 0.5).steps(endingAt: start.addingTimeInterval(1))
+        #expect(steps.map { "\($0.key)" } == ["app", "system", "today"])
+        #expect(steps.map(\.value) == [250, 250, 500])
+    }
+
     @Test("a launch nobody saw is not a wait, opened later or never")
     func unseen() {
         let never = launch(builtAfter: 0.1, openedAfter: nil)
