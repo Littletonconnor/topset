@@ -158,7 +158,7 @@ public struct SettingsScreen: View {
                 onImport: { onRoute(.importHistory) }, onDeleteAll: { await delete(.deleteAllData) })
         case .sync:
             SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync) { onRoute(.signIn) }
-        case .guide, .topic: guidePage(page, countsRepsLeft: athlete.experience == .new)
+        case .guide, .topic: guidePage(page, effort: athlete.effort)
         case .account:
             accountScreen(athlete)
         case .feedback: FeedbackScreen(version: version)
@@ -180,11 +180,11 @@ extension SettingsScreen {
     }
 
     @ViewBuilder
-    private func guidePage(_ page: SettingsPage, countsRepsLeft: Bool) -> some View {
+    private func guidePage(_ page: SettingsPage, effort: EffortScale?) -> some View {
         if case .topic(let id) = page {
-            if let topic = GuideTopic.find(id, countsRepsLeft: countsRepsLeft) { GuideTopicScreen(topic: topic) }
+            if let topic = GuideTopic.find(id, effort: effort) { GuideTopicScreen(topic: topic) }
         } else {
-            GuideScreen(countsRepsLeft: countsRepsLeft) { onRoute(.practice) }
+            GuideScreen(effort: effort) { onRoute(.practice) }
         }
     }
 

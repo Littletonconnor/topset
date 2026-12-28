@@ -3,8 +3,8 @@ import Foundation
 import Training
 
 extension GuideTopic {
-    static func workout(countsRepsLeft: Bool) -> [GuideTopic] {
-        [logSet, rate(countsRepsLeft: countsRepsLeft)] + sets + lifts
+    static func workout(effort: EffortScale?) -> [GuideTopic] {
+        [logSet] + (effort.map { [rate($0)] } ?? []) + sets + lifts
     }
 
     private static let logSet = GuideTopic(
@@ -12,14 +12,14 @@ extension GuideTopic {
         text: "Tap ✓. The weight and reps are already filled in, and rest starts for you.",
         place: "The set card", picture: .setCard)
 
-    private static func rate(countsRepsLeft: Bool) -> GuideTopic {
+    private static func rate(_ effort: EffortScale) -> GuideTopic {
         GuideTopic(
             id: "rate-set", symbol: "gauge.with.dots.needle.67percent", lift: "back-squat", title: "Rate a set",
-            text: countsRepsLeft
+            text: effort == .repsLeft
                 ? "Pick how many good reps you had left. A set that was much easier or harder than planned changes the weight of the sets after it."
                 : "Pick the RPE. A set that was much easier or harder than planned changes the weight of the sets after it.",
-            place: countsRepsLeft ? "A logged set › Add reps left" : "A logged set › Add RPE",
-            picture: .rating(repsLeft: countsRepsLeft))
+            place: effort == .repsLeft ? "A logged set › Add reps left" : "A logged set › Add RPE",
+            picture: .rating(repsLeft: effort == .repsLeft))
     }
 
     private static var sets: [GuideTopic] {

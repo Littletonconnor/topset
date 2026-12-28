@@ -53,6 +53,11 @@ extension Athlete {
         set { sexRaw = newValue }
     }
 
+    /// How they rate a set, by the reps left in a first year and by RPE after; nil when they chose never to be asked.
+    public var effort: EffortScale? {
+        preferences?.rpePrompt == .never ? nil : EffortScale(experience)
+    }
+
     public var experience: Experience {
         get { Experience(rawValue: experienceRaw) ?? .intermediate }
         set { experienceRaw = newValue.rawValue }

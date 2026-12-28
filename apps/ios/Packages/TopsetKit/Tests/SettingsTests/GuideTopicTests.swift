@@ -1,21 +1,22 @@
 import Foundation
 import Store
 import Testing
+import Training
 
 @testable import Settings
 
 @MainActor
 @Suite("The guide's topics in You")
 struct GuideTopicTests {
-    private let topics = GuideTopic.groups(countsRepsLeft: false).flatMap(\.topics)
+    private let topics = GuideTopic.groups(effort: .rpe).flatMap(\.topics)
 
     @Test("every topic has an id of its own that opens its page")
     func ids() {
         #expect(Set(topics.map(\.id)).count == topics.count)
         for topic in topics {
-            #expect(GuideTopic.find(topic.id, countsRepsLeft: false)?.heading == topic.heading)
+            #expect(GuideTopic.find(topic.id, effort: .rpe)?.heading == topic.heading)
         }
-        #expect(GuideTopic.find("gone", countsRepsLeft: false) == nil)
+        #expect(GuideTopic.find("gone", effort: .rpe) == nil)
     }
 
     @Test("every topic opens on a lift from the catalog")
@@ -42,10 +43,20 @@ struct GuideTopicTests {
 
     @Test("a lifter in their first year reads reps left, never RPE")
     func repsLeft() {
-        for topic in GuideTopic.groups(countsRepsLeft: true).flatMap(\.topics) {
+        for topic in GuideTopic.groups(effort: .repsLeft).flatMap(\.topics) {
             #expect(!String(localized: topic.text).contains("RPE"), "\(topic.id)")
             #expect(!String(localized: topic.place).contains("RPE"), "\(topic.id)")
         }
+    }
+
+    @Test("a lifter who is never asked to rate a set has no topic on it")
+    func neverRates() {
+        let topics = GuideTopic.groups(effort: nil).flatMap(\.topics)
+        #expect(!topics.contains { $0.id == "rate-set" })
+        for topic in topics {
+            #expect(!String(localized: topic.text).contains("RPE"), "\(topic.id)")
+        }
+        #expect(GuideTopic.find("rate-set", effort: nil) == nil)
     }
 
     @Test("VoiceOver hears the way there as words")

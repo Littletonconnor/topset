@@ -34,8 +34,8 @@ public struct PracticeStage {
     /// Reads and sends nothing: it has no server to talk to.
     public let sync: SyncService
 
-    /// Builds the scene for a lifter like `lifter`: the same name, experience
-    /// and unit. The database is made off the main actor and filled in short
+    /// Builds the scene for a lifter like `lifter`: the same name, experience,
+    /// unit and way of rating sets. The database is made off the main actor and filled in short
     /// steps, so the page on screen never waits for the next one. Nil when it
     /// can't be made, and then the guide steps aside.
     public static func make(_ scene: Scene, like lifter: Athlete, at now: Date = .now) async -> PracticeStage? {
