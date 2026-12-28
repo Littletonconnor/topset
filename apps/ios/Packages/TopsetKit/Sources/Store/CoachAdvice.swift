@@ -26,7 +26,7 @@ public struct CoachAdvice: Codable, Hashable, Sendable {
     }
 }
 
-/// What the lifter said to each answer, kept on this phone: a fix gets two
+/// What the lifter said to each answer, kept with their account: a fix gets two
 /// weeks to work, and an answer turned down twice stops coming back.
 public struct CoachMemory: Codable, Sendable {
     /// A fix the lifter took, with the change-log lines that undo it.

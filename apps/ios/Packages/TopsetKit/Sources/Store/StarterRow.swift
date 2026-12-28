@@ -75,9 +75,4 @@ public enum StarterRow: String, CaseIterable, Sendable {
     private static func names(_ done: String) -> Set<String> {
         Set(done.split(separator: ",").map(String.init))
     }
-
-    /// The account left this phone: whoever signs up next starts with all of them.
-    public static func forget(in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: doneKey)
-    }
 }

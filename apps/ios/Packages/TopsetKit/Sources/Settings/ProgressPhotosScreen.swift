@@ -4,8 +4,8 @@ import Store
 import SwiftUI
 
 /// You › Body › Progress photos: photos by month, newest first, added from the
-/// photo library. They stay on this iPhone: never synced, never exported, and
-/// never shown to an AI. Touch and hold a photo to share or delete it; a
+/// photo library. The lifter's account keeps a copy only they can see: never
+/// exported, and never shown to a friend or an AI. Touch and hold a photo to share or delete it; a
 /// delete waits for its Undo to go before the file goes.
 struct ProgressPhotosScreen: View {
     @State private var photos: [ProgressPhotos.Photo] = []
@@ -23,7 +23,7 @@ struct ProgressPhotosScreen: View {
                     "dumbbell-curl",
                     title: photos.isEmpty ? Text("See the change") : Text("^[\(photos.count) photo](inflect: true)"),
                     detail: Text(
-                        "Only on this iPhone. Photos never sync, never leave in an export, and no AI sees them."))
+                        "Only you see these. They stay with your account, so they’re here when you sign in again."))
                 if photos.isEmpty {
                     Text("Same spot, same light, every few weeks shows the change best.")
                         .font(.topsetCallout).foregroundStyle(Palette.ink2)

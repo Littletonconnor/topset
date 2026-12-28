@@ -17,7 +17,7 @@ public struct CardioTargetWeek: Equatable, Sendable {
         self.daysLeft = daysLeft
     }
 
-    /// The target in minutes, kept on this phone; 0 for none.
+    /// The target in minutes, kept with their account; 0 for none.
     public static let key = "cardio.weeklyTarget"
 
     @MainActor

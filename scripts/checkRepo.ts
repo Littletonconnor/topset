@@ -30,6 +30,7 @@ import {
 import { checkNoOwnModel } from "./src/noOwnModel.ts";
 import { checkPins } from "./src/pins.ts";
 import { report } from "./src/problem.ts";
+import { checkKeptKeys } from "./src/keptKeys.ts";
 import { checkSharedFixtures } from "./src/sharedFixtures.ts";
 import { checkTestRfcLinks } from "./src/testLinks.ts";
 import { checkSectionFooters } from "./src/sectionFooters.ts";
@@ -129,6 +130,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftFileNames(repo.files),
   ...checkTypeScriptImports(repo.files, repo.read),
   ...checkDisableComments(repo.files, repo.read),
+  ...checkKeptKeys(repo.files, repo.read),
   ...checkSharedFixtures(repo.files, repo.read),
   ...checkTestRfcLinks(repo.files, repo.read),
   ...checkPins(repo.files, repo.read),

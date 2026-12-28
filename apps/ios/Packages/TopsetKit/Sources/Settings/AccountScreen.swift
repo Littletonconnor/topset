@@ -117,7 +117,7 @@ extension AccountScreen {
             if hasPhoto {
                 Toggle("Show to friends", systemImage: "person.2", isOn: showsPhoto)
                 Button("Remove photo", systemImage: "trash", role: .destructive) {
-                    Motion.animate(.layout) { photo.remove() }
+                    Motion.animate(.layout) { photo.delete() }
                     FriendsBook(context: context).photoChanged(hadPhoto: true, hasPhoto: false)
                     onPhotoChange()
                 }
@@ -128,7 +128,7 @@ extension AccountScreen {
             } else if showsPhoto.wrappedValue {
                 Text("Friends you added see it beside your name. Your AI never does.")
             } else {
-                Text("Only you see it, on this iPhone.")
+                Text("Only you see it.")
             }
         }
         .onChange(of: picked) { _, item in
