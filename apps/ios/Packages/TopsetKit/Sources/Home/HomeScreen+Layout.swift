@@ -80,7 +80,8 @@ extension HomeScreen {
     /// What needs the lifter's answer: how the week went, a lighter week after two
     /// stalls, and any AI's drafts. What friends ask comes after them.
     var waiting: [WaitingItem] {
-        var items = needsSignIn ? [WaitingItem.signIn { onRoute(.signIn) }] : []
+        var items =
+            needsSignIn ? [WaitingItem.signIn(name: athletes.first?.displayName ?? "") { onRoute(.signIn) }] : []
         items += [maxDayItem].compactMap(\.self)
         // First: it is about today, and gone once its day has passed.
         if let missed, running.isEmpty {

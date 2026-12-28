@@ -1,51 +1,44 @@
 import SwiftUI
 
-/// Waiting on you: everything that needs the lifter's answer, in one list
-/// under Today's card, and what friends asked at the top of Friends. Three rows show and a tap shows the rest, so a busy day never
-/// buries what is under it. With nothing waiting it isn't there.
+/// Waiting on you: everything that needs the lifter's answer, as a shelf of cards to swipe
+/// under Today's card, and what friends asked at the top of Friends. The next card shows at the
+/// edge, and the only one fills the page. With nothing waiting it isn't there.
 public struct WaitingSection: View {
-    /// Rows before Show more takes over.
-    static let shown = 3
-
     private let items: [WaitingItem]
 
-    @State private var showsAll = false
+    @Environment(\.skyTime) private var skyTime
 
-    /// How many rows Show more holds back.
-    static func hidden(of count: Int, showsAll: Bool) -> Int {
-        showsAll ? 0 : max(0, count - shown)
-    }
+    /// Narrow enough that the next card shows at the edge.
+    private static let width: CGFloat = 312
 
     public init(items: [WaitingItem]) { self.items = items }
 
     public var body: some View {
         if !items.isEmpty {
-            let hidden = Self.hidden(of: items.count, showsAll: showsAll)
+            let light = TrailLight(at: skyTime ?? .now)
             TitledSection("Waiting on you") {
-                VStack(spacing: 0) {
-                    ForEach(items.dropLast(hidden)) { item in
-                        if item.id != items.first?.id { divider }
-                        WaitingRow(item)
-                    }
-                    if hidden > 0 {
-                        divider
-                        Button {
-                            Motion.animate(.layout) { showsAll = true }
-                        } label: {
-                            Text("Show \(hidden) more").font(.topsetCallout.weight(.semibold)).foregroundStyle(.tint)
-                                .frame(maxWidth: .infinity, minHeight: HitTarget.min)
-                                .contentShape(.rect)
+                ScrollView(.horizontal) {
+                    HStack(spacing: Space.s3) {
+                        ForEach(items) { item in
+                            WaitingCard(item: item, light: light)
+                                .containerRelativeFrame(.horizontal) { page, _ in
+                                    Self.width(of: items.count, page: page)
+                                }
                         }
-                        .buttonStyle(.plain)
                     }
+                    // Every card is as tall as the one with the most words.
+                    .fixedSize(horizontal: false, vertical: true)
+                    .scrollTargetLayout()
                 }
-                .cardSurface()
+                .scrollTargetBehavior(.viewAligned)
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
             }
         }
     }
 
-    /// Starts under the words, past the mark.
-    private var divider: some View {
-        Divider().overlay(Palette.separator).padding(.leading, Space.s4 + WaitingRow.mark + Space.s3)
+    /// How wide each card is: the page for the only one, and less for several.
+    nonisolated static func width(of count: Int, page: CGFloat) -> CGFloat {
+        count == 1 ? page : min(page, width)
     }
 }

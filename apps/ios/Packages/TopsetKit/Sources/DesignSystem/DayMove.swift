@@ -1,24 +1,19 @@
 import SwiftUI
 
-/// A day that could move: a calendar leaf for the day it is, and a blue one
-/// for the day it would be. It says nothing to VoiceOver: the question beside it does.
-public struct DayMove: View {
-    private let from: Date
-    private let to: Date
+/// A day that could move: a blue calendar leaf for the day it would be, over the grey one
+/// for the day it is. It says nothing to VoiceOver: the question beside it does.
+struct DayMove: View {
+    let from: Date
+    let to: Date
 
-    public init(from: Date, to: Date) {
-        self.from = from
-        self.to = to
-    }
-
-    public var body: some View {
-        HStack(spacing: Space.s2) {
-            leaf(from, isNew: false)
-            Image(systemName: "chevron.right").font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.ink3)
-            leaf(to, isNew: true)
-        }
-        .inFixedShape()
-        .accessibilityHidden(true)
+    var body: some View {
+        leaf(to, isNew: true)
+            .rotationEffect(.degrees(3))
+            .background { leaf(from, isNew: false).rotationEffect(.degrees(-7)).offset(x: -34, y: -10) }
+            .inFixedShape()
+            // A leaf is paper: white on the picture in dark mode too.
+            .environment(\.colorScheme, .light)
+            .accessibilityHidden(true)
     }
 
     private func leaf(_ day: Date, isNew: Bool) -> some View {
@@ -32,13 +27,13 @@ public struct DayMove: View {
             Text(day, format: .dateTime.weekday(.abbreviated)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 .padding(.bottom, Space.s1)
         }
-        .frame(width: 64)
+        .frame(width: 66)
         .background(Palette.surface1, in: .rect(cornerRadius: Radius.md))
         .clipShape(.rect(cornerRadius: Radius.md))
-        .overlay { RoundedRectangle(cornerRadius: Radius.md).strokeBorder(Palette.separator, lineWidth: 1) }
+        .shadow(color: .black.opacity(0.22), radius: 5, y: 3)
     }
 }
 
 #Preview {
-    DayMove(from: .now, to: .now.addingTimeInterval(7 * 86_400)).padding().background(Palette.surface1)
+    DayMove(from: .now, to: .now.addingTimeInterval(7 * 86_400)).padding(Space.s6)
 }
