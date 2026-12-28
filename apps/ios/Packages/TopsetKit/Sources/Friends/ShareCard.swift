@@ -9,7 +9,7 @@ import Training
 /// came from. Drawn on the phone at a fixed text size, so every picture looks
 /// the same whatever the lifter's Dynamic Type.
 struct ShareCard: View {
-    enum Size: Sendable {
+    nonisolated enum Size: Sendable {
         /// As tall as the lifts need, for a message.
         case post
         /// 9 by 16.

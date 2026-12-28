@@ -3,7 +3,7 @@ import SwiftUI
 /// A workout's lifts side by side on one floor in the order they come, a small plate under each for every set, with
 /// the plate in the sky behind the one that's next. It says nothing to VoiceOver: the list under it does.
 public struct WorkoutFloor: View {
-    public struct Lift: Equatable, Sendable {
+    public nonisolated struct Lift: Equatable, Sendable {
         let exerciseID: String
         let sets: Int
 

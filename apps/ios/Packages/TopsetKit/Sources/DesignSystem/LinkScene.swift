@@ -3,7 +3,7 @@ import UIKit
 
 /// What Messages shows for a link: one scene at sunset, about what is on the other end of it. Everything in it is
 /// public, so it holds a first name and never a face, and a weight only when the lifter shows weights.
-public enum LinkScene: Equatable, Sendable {
+public nonisolated enum LinkScene: Equatable, Sendable {
     /// A friend link: the sender on one end of the rope, whoever reads it on the other.
     case friend(name: String)
     /// A program sent to a friend: its name, a line or two about it, and a plate for each of its days.
