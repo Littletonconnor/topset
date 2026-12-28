@@ -113,20 +113,10 @@ struct RacePeople: View {
     var inPanel = false
 
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 44
-    /// Half a row shows that there are more.
-    private static let shown = 4.5
 
     var body: some View {
-        if inPanel, Double(rows.count) > Self.shown {
-            ScrollView { list }.frame(height: min(rowHeight * Self.shown, 260)).scrollIndicators(.visible)
-        } else {
-            list
-        }
-    }
-
-    private var list: some View {
         let numbered = rows.contains { $0.place != nil }
-        return VStack(spacing: 0) {
+        PanelList(count: rows.count, rowHeight: rowHeight, inPanel: inPanel) {
             ForEach(rows) { row in
                 HStack(spacing: Space.s3) {
                     if numbered {

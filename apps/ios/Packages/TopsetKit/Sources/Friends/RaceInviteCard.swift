@@ -7,12 +7,20 @@ import SwiftUI
 /// it goes in three steps, and one answer. A sheet from its row on Today and on Friends.
 struct RaceInviteCard: View {
     let race: Race
-    let sync: SyncService
+    /// Says yes, and answers how that went.
+    let join: () async -> SyncService.ChallengeAnswer
     /// Says no; the friend is not told.
     let onDecline: () -> Void
+    /// The yes went through and the card has said so.
+    let onJoined: () -> Void
 
-    @State private var joining = false
+    /// How far the lifter's yes has got.
+    private enum Yes { case unsaid, sending, sent }
+    @State private var yes = Yes.unsaid
     @State private var refusal: String?
+
+    /// Long enough to read "You’re in" before the page closes.
+    private static let beat: Duration = .milliseconds(900)
 
     private static let picture: CGFloat = 140
 
@@ -35,9 +43,19 @@ struct RaceInviteCard: View {
                 Text(verbatim: refusal).font(.topsetFootnote).foregroundStyle(Palette.attention)
             }
             ButtonPair {
-                CardButton("Not now", .gray, action: onDecline)
-                CardButton(joining ? "Joining" : "I’m in", action: join).disabled(joining)
+                CardButton("Not now", .gray) { if yes == .unsaid { onDecline() } }
+                CardButton(label, action: sayYes)
             }
+            .disabled(yes == .sending)
+        }
+        .cue(trigger: yes) { _, now in now == .sent ? .success : nil }
+    }
+
+    private var label: LocalizedStringKey {
+        switch yes {
+        case .unsaid: "I’m in"
+        case .sending: "Joining"
+        case .sent: "You’re in"
         }
     }
 
@@ -63,11 +81,19 @@ struct RaceInviteCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func join() {
-        joining = true
+    /// A yes is over when the server has it, whether or not the challenge still waits for someone else.
+    private func sayYes() {
+        guard yes == .unsaid else { return }
+        yes = .sending
         Task {
-            refusal = RaceText.refusal(await sync.acceptChallenge(race.id))
-            joining = false
+            refusal = RaceText.refusal(await join())
+            guard refusal == nil else {
+                yes = .unsaid
+                return
+            }
+            yes = .sent
+            try? await Task.sleep(for: Self.beat)
+            onJoined()
         }
     }
 }
