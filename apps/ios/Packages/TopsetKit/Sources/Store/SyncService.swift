@@ -43,6 +43,8 @@ public final class SyncService {
     var filing: Task<Void, Never>?
     /// Files that didn't fit, left alone until the next launch.
     var refusedFiles: Set<String> = []
+    /// Signing out is being checked, so a pass sends everything the account lacks.
+    var isLeaving = false
     let folder: KeptFolder
     let photo: ProfilePhoto
     private var pass: Task<Void, Never>?

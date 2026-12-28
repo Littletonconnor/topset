@@ -154,7 +154,7 @@ struct WorkoutLogTests {
     }
 
     /// A budget's limit in milliseconds from perf-budgets.json at the repo root.
-    private static func budget(_ id: String, file: String = #filePath) throws -> Int {
+    nonisolated static func budget(_ id: String, file: String = #filePath) throws -> Int {
         var root = URL(filePath: file)
         // Tests/StoreTests/WorkoutLogTests.swift is seven levels below the root.
         for _ in 0..<7 { root.deleteLastPathComponent() }

@@ -2,15 +2,27 @@ import Foundation
 import SwiftData
 import Training
 
-/// The last offset learned, by database and cut-off. A workout's offset reads
+/// The offsets learned, by database and cut-off, newest last. A workout's offset reads
 /// only sets from before it started, so logging, rating and adding lifts to
 /// it never changes the answer: it is learned once a workout, off the main
 /// actor when the workout opens (`learnRatingOffset(for:)`), and every tap
 /// after reads it remembered. A set edited in an earlier workout counts from
-/// the next workout on.
+/// the next workout on. More than one, so finishing or correcting another
+/// workout never makes a tap in the running one read its history again.
 @MainActor
 enum RatingOffsetMemo {
-    static var last: (context: ModelContext, before: Date, offset: RatingOffset)?
+    private static var known: [(context: ModelContext, before: Date, offset: RatingOffset)] = []
+    private static let most = 6
+
+    static func offset(in context: ModelContext, before date: Date) -> RatingOffset? {
+        known.last { $0.context === context && $0.before == date }?.offset
+    }
+
+    static func remember(_ offset: RatingOffset, in context: ModelContext, before date: Date) {
+        known.removeAll { $0.context !== context || $0.before == date }
+        known.append((context, date, offset))
+        if known.count > most { known.removeFirst() }
+    }
 }
 
 /// Reads 8 weeks of rated sets and learns the offset from them, on whichever
@@ -68,7 +80,7 @@ extension WorkoutLog {
     public func ratingOffset(before date: Date = .now) -> RatingOffset {
         if let known = knownOffset(before: date) { return known }
         let offset = RatingOffsetScan.learn(in: context, before: date, experience: experience)
-        RatingOffsetMemo.last = (context, date, offset)
+        RatingOffsetMemo.remember(offset, in: context, before: date)
         return offset
     }
 
@@ -84,13 +96,12 @@ extension WorkoutLog {
         let offset = await Task.detached(priority: .userInitiated) {
             RatingOffsetScan.learn(in: ModelContext(container), before: date, experience: experience)
         }.value
-        RatingOffsetMemo.last = (context, date, offset)
+        RatingOffsetMemo.remember(offset, in: context, before: date)
     }
 
     /// The offset already learned for `date`, or nil. Never reads sets.
     func knownOffset(before date: Date) -> RatingOffset? {
-        guard let last = RatingOffsetMemo.last, last.context === context, last.before == date else { return nil }
-        return last.offset
+        RatingOffsetMemo.offset(in: context, before: date)
     }
 
     /// What a tap reads ratings through: the offset learned for the workout,

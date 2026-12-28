@@ -113,6 +113,7 @@ public struct WorkoutLog {
     public func log(_ set: WorkoutSet, via: WorkoutSet.Via, restSeconds: Int, at date: Date = .now) {
         var watch = Stopwatch()
         guard !set.isLogged, let workout = set.exercise?.workout else { return }
+        if gathering != nil { queue(workout, at: date) }
         set.completedAt = date
         set.via = via
         set.updatedAt = date
@@ -136,7 +137,10 @@ public struct WorkoutLog {
                     steps: [
                         "write": writeMs, "reminder": reminderMs, "next_sets": max(0, restMs - saveMs), "save": saveMs,
                     ]),
-                ["via": .name(via.rawValue), "rest_seconds": .int(restSeconds)])
+                [
+                    "via": .name(via.rawValue), "rest_seconds": .int(restSeconds),
+                    "lifts_read": .int(gathering?.liftsRead ?? 0),
+                ])
         }
     }
 
@@ -153,17 +157,10 @@ public struct WorkoutLog {
     /// Changes a set's numbers. On a logged set this is an edit and is counted.
     public func update(_ set: WorkoutSet, loadLb: Double?, reps: Int?) {
         guard set.loadLb != loadLb || set.reps != reps, let workout = set.exercise?.workout else { return }
+        if gathering != nil { queue(workout) }
         set.loadLb = loadLb
         set.reps = reps
         if set.isLogged { set.editCount += 1 }
-        set.updatedAt = .now
-        commit(workout)
-    }
-
-    /// Records true RPE on a set, or clears it. Warm-ups never carry one.
-    public func rate(_ set: WorkoutSet, rpe: Double?) {
-        guard let workout = set.exercise?.workout else { return }
-        set.rpe = set.type == .warmup ? nil : rpe.flatMap { RPE.isValid($0) ? $0 : nil }
         set.updatedAt = .now
         commit(workout)
     }
@@ -190,6 +187,14 @@ public struct WorkoutLog {
 }
 
 extension WorkoutLog {
+    /// Records true RPE on a set, or clears it. Warm-ups never carry one.
+    public func rate(_ set: WorkoutSet, rpe: Double?) {
+        guard let workout = set.exercise?.workout else { return }
+        set.rpe = set.type == .warmup ? nil : rpe.flatMap { RPE.isValid($0) ? $0 : nil }
+        set.updatedAt = .now
+        commit(workout)
+    }
+
     /// Appends a set: a copy of the last one, or a warm-up before the first working set.
     public func addSet(to exercise: WorkoutExercise, warmup: Bool = false) {
         guard let workout = exercise.workout else { return }

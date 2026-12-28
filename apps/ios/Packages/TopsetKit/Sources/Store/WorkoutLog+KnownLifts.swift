@@ -13,7 +13,7 @@ enum CalibrationMemo {
         let before: Date
         let offset: Double
         /// By exercise id; a lift the catalog doesn't know has none.
-        let lifts: [String: Calibration]
+        var lifts: [String: Calibration]
     }
 
     static var last: Known?
@@ -27,14 +27,21 @@ extension WorkoutLog {
         return (known?.state ?? .calibrated) != .calibrated
     }
 
-    /// The lift's calibration as remembered for its workout, or read now when
-    /// the workout wasn't opened or the lift joined it since.
+    /// The lift's calibration as remembered for its workout, or read now, once,
+    /// when the workout wasn't opened or the lift joined it since.
     func knownCalibration(of exercise: WorkoutExercise, offset: RatingOffset) -> Calibration? {
-        if let last = CalibrationMemo.last, last.context === context, last.before == exercise.workout?.startedAt,
-            last.offset == offset.applied, let known = last.lifts[exercise.exerciseID]
-        {
-            return known
+        let memo = CalibrationMemo.last.flatMap { last in
+            last.context === context && last.before == exercise.workout?.startedAt && last.offset == offset.applied
+                ? last : nil
         }
-        return calibration(of: exercise, offset: offset)
+        if let known = memo?.lifts[exercise.exerciseID] { return known }
+        gathering?.liftsRead += 1
+        let read = calibration(of: exercise, offset: offset)
+        if let before = exercise.workout?.startedAt, let read {
+            CalibrationMemo.last =
+                memo ?? .init(context: context, before: before, offset: offset.applied, lifts: [:])
+            CalibrationMemo.last?.lifts[exercise.exerciseID] = read
+        }
+        return read
     }
 }
