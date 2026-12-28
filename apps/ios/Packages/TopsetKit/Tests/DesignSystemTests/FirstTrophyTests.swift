@@ -27,6 +27,16 @@ struct FirstTrophyTests {
         #expect(abs(sun.midY - (500 - 24 - shape.height + shape.cup.midY)) < 0.01)
     }
 
+    @Test("the plate stays under the trophy's top, so words over it never touch it", arguments: [true, false])
+    func plateUnderWords(hasFaces: Bool) {
+        for size in [PodiumSize.page, .card] {
+            let shape = FirstTrophyShape(width: 402, people: hasFaces ? 4 : 0, size: size)
+            let sun = Landscape.Stage.firstTrophy(size, foot: 60, under: 24, hasFaces: hasFaces)
+                .plate(in: CGSize(width: 402, height: 520))
+            #expect(sun.minY >= 520 - 24 - shape.height - 0.01)
+        }
+    }
+
     @Test("everyone's face fits along the block", arguments: [2, 5, 10, 30], [CGFloat(288), 402])
     func faces(people: Int, width: CGFloat) {
         let shape = FirstTrophyShape(width: width, people: people, size: .page)
