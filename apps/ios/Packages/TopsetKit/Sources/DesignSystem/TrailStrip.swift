@@ -59,10 +59,12 @@ public struct TrailStrip<Face: View>: View {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in TrailPainter(shape: shape, light: light, way: way).land(in: context) }
                     .clipped()
-                StripRoad(
-                    shape: shape, light: light, way: way, furthest: shape.furthest,
-                    mine: walkers.first { $0.id == me }?.metres ?? -1
-                )
+                // Your stretch of the path fills up to your face as it opens.
+                Arriving { progress in
+                    StripRoad(
+                        shape: shape, light: light, way: way, furthest: shape.furthest,
+                        mine: walkers.first { $0.id == me }.map { $0.metres * min(1, progress) } ?? -1)
+                }
                 .clipped()
                 TrailFaces(walkers: walkers, crowd: crowd, me: me, light: light) { walker, _ in
                     face(walker)

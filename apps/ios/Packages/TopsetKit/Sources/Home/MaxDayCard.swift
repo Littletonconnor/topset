@@ -14,8 +14,7 @@ struct MaxDayCard: View {
     var body: some View {
         let lifts = run.testing()
         VStack(alignment: .leading, spacing: 0) {
-            LiftSceneHeader(
-                lifts.first?.exerciseID ?? "back-squat", eyebrow: eyebrow, title: title, light: TrailLight(at: now))
+            header(lifts, TrailLight(at: now))
             VStack(alignment: .leading, spacing: Space.s4) {
                 if today == .rest {
                     Text("Sleep well. Your light sets are done.").font(.topsetBody)
@@ -35,6 +34,18 @@ struct MaxDayCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
+    }
+
+    /// Every lift tested on one floor, a plate under each for an attempt.
+    @ViewBuilder
+    private func header(_ lifts: [MaxDayRun.Lift], _ light: TrailLight) -> some View {
+        if today == .day, lifts.count > 1 {
+            SceneHeader(eyebrow: eyebrow, title: title, light: light, below: WorkoutFloor.room) {
+                WorkoutFloor(lifts.map { .init($0.exerciseID, sets: 3) }, light: light)
+            }
+        } else {
+            LiftSceneHeader(lifts.first?.exerciseID ?? "back-squat", eyebrow: eyebrow, title: title, light: light)
+        }
     }
 
     private var eyebrow: String {

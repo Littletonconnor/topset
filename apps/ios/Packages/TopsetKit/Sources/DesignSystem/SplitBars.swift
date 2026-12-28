@@ -40,16 +40,21 @@ public struct SplitBars: View {
                         Text("New best in gold").font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                ForEach(Array(rows.enumerated()), id: \.offset) { place, row in
                     HStack(spacing: Space.s3) {
                         Text(verbatim: row.label).font(.topsetFootnote)
                             .foregroundStyle(Palette.ink2).frame(minWidth: 28, alignment: .leading)
                         Capsule().fill(Palette.track).frame(height: 8)
                             .overlay(alignment: .leading) {
                                 GeometryReader { proxy in
-                                    Capsule()
-                                        .fill(row.isBest ? Palette.recordShape : Palette.accent)
-                                        .frame(width: proxy.size.width * row.share)
+                                    // Each fills as the card opens, the first mile first.
+                                    Arriving { progress in
+                                        Capsule()
+                                            .fill(row.isBest ? Palette.recordShape : Palette.accent)
+                                            .frame(
+                                                width: proxy.size.width * row.share
+                                                    * Turns.share(place, of: rows.count, at: progress))
+                                    }
                                 }
                             }
                         if let heartRate = row.heartRate {

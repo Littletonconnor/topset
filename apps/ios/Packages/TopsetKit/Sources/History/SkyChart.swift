@@ -5,8 +5,8 @@ import SwiftUI
 import Training
 
 /// A lift's dots in the sky: one for every workout at the weight lifted, over
-/// a faint line that steps as the weight does. The latest is blue. Touch and
-/// hold to read a workout; the words above show it.
+/// a faint line that steps as the weight does. They come in from the first
+/// workout to the latest, which lands last, in blue. Touch and hold to read a workout; the words above show it.
 struct SkyChart: View {
     let picture: SkyPicture
     let ink: Color
@@ -16,6 +16,12 @@ struct SkyChart: View {
 
     var body: some View {
         SkyDots(lift: picture.lift, plot: picture.plot, ink: ink, touched: $touched)
+            .mask {
+                Arriving { progress in
+                    // Past its edges, so no dot is ever cut.
+                    Rectangle().padding(-Space.s4).scaleEffect(x: min(1, progress / 0.8), anchor: .leading)
+                }
+            }
             .background(alignment: .topLeading) { rule }
             .overlay(alignment: .topLeading) { mark }
             .onChange(of: touched) { _, date in selected = date.flatMap { picture.lift.nearest($0) } }
@@ -27,11 +33,14 @@ struct SkyChart: View {
     @ViewBuilder private var mark: some View {
         if let dot = selected ?? picture.mark {
             let radius = SkyPlot.radius(picture.lift.dots.count)
-            Circle().fill(Palette.plateBlue).strokeBorder(.white, lineWidth: 2.5)
-                .frame(width: 2 * (radius + 5.5), height: 2 * (radius + 5.5))
-                .position(picture.plot.point(dot, picture.lift.measure))
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
+            Arriving { progress in
+                Circle().fill(Palette.plateBlue).strokeBorder(.white, lineWidth: 2.5)
+                    .frame(width: 2 * (radius + 5.5), height: 2 * (radius + 5.5))
+                    .scaleEffect(Turns.share(1, of: 2, at: progress))
+            }
+            .position(picture.plot.point(dot, picture.lift.measure))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
         }
     }
 
