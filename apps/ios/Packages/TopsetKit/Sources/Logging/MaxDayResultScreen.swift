@@ -38,13 +38,13 @@ struct MaxDayResultScreen: View {
         .titleOnScroll(MaxDayText.headline(run))
         .background(Palette.bg)
         .navigationBarBackButtonHidden()
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                Button("Share", systemImage: "square.and.arrow.up") { sharing = true }
-            }
-        }
         .safeAreaBar(edge: .bottom) {
-            PrimaryButton("Done", action: onDone).padding(.horizontal, Space.s4).padding(.bottom, Space.s2)
+            HStack(spacing: Space.s2) {
+                SecondaryButton("Share", systemImage: "square.and.arrow.up") { sharing = true }
+                PrimaryButton("Done", action: onDone)
+            }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s2)
         }
         .sheet(isPresented: $sharing) {
             let shared = WorkoutShare.moment(of: workout, bests: Set(result.bests.map(\.exerciseID)))
