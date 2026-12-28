@@ -24,6 +24,7 @@ extension SyncService {
         // A day ahead, so a workout logged today in a time zone ahead of this phone's comes too.
         let through = LocalDate.adding(days: 1, to: LocalDate.string(for: today))
         defaults.set(through, forKey: Self.restoreKey)
+        KeptValues(defaults).forgetAccount()
         Diagnostics.note("history restore started", area: "sync")
         restoreHistory()
     }
@@ -71,6 +72,7 @@ extension SyncService {
             // Programs and the lifter's own exercises first, so restored workouts read with their names.
             await engine.forgetLibraryPull()
             try await engine.pullLibrary(using: api, now: .now)
+            try await engine.restoreMetrics(using: api)
             while !Task.isCancelled {
                 let page = try await engine.restorePage(through: through, using: configuration.api())
                 let touched = Set(defaults.stringArray(forKey: Self.touchedKey) ?? []).union(page.touched)
@@ -81,6 +83,7 @@ extension SyncService {
                 defaults.set(through, forKey: Self.restoreKey)
             }
             guard !Task.isCancelled else { return }
+            try await linkImports(using: configuration.api())
             // Workouts from phones that never sent their program day get it back by name.
             if await engine.linkProgramDays() > 0 { schedule() }
             // Once, at the end: each lift's figures read its whole history, so working

@@ -2,7 +2,7 @@ import Foundation
 
 /// Stretches of time whose recordings in Apple Health stay out: cardio the
 /// lifter deleted, which would come back on the next read, and cardio inside a
-/// longer workout, which already counts it. Kept on the phone.
+/// longer workout, which already counts it. Kept with their account.
 public enum SettledCardio {
     static let key = "health.runs.settled"
     /// Longer than Health is read back.

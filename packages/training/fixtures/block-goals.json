@@ -1,5 +1,5 @@
 {
-  "about": "Block goals: a set to hit by a block's end, compared by e1RM (reps all out). suggest projects the start e1RM at the lift's pace (never below zero) over the training weeks and writes it as a set at the reps (1 to 10), rounded down to the load step, at least one step above the start. progress: reached at or past the goal's e1RM; flat when stalled; on pace within 1% of the goal's e1RM of the straight line from start to goal; ahead above; behind below, weeks behind = the gap over the weekly gain, rounded, at least 1. now, projected = e1RMs as sets at the goal's reps. share = progress from start to goal, 0 to 1, to the hundredth. Expected values come from an independent Python mirror.",
+  "about": "Block goals: a set to hit by a block's end, compared by e1RM (reps all out). suggest projects the start e1RM at the lift's pace (never below zero) over the training weeks and writes it as a set at the reps (1 to 10), rounded down to the load step, at least one step above the start. choices: easy is 60% and stretch 140% of the suggestion's climb in whole steps, easy null when the suggestion is one step up. progress: reached at or past the goal's e1RM; flat when stalled; on pace within 1% of the goal's e1RM of the straight line from start to goal; ahead above; behind below, weeks behind = the gap over the weekly gain, rounded, at least 1. now, projected = e1RMs as sets at the goal's reps. share = progress from start to goal, 0 to 1, to the hundredth. Expected values come from an independent Python mirror.",
   "suggest": [
     {
       "name": "squat at 2 lb a week for 6 weeks",
@@ -111,6 +111,101 @@
       "expected": {
         "load_lb": 425,
         "reps": 1
+      }
+    }
+  ],
+  "choices": [
+    {
+      "name": "five steps up: three, five and seven",
+      "input": {
+        "start_max_lb": 280,
+        "lb_per_week": 5,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 5
+      },
+      "expected": {
+        "easy": {
+          "load_lb": 255,
+          "reps": 5
+        },
+        "challenging": {
+          "load_lb": 265,
+          "reps": 5
+        },
+        "stretch": {
+          "load_lb": 275,
+          "reps": 5
+        }
+      }
+    },
+    {
+      "name": "two steps up: one, two and three",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": 2,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 5
+      },
+      "expected": {
+        "easy": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "challenging": {
+          "load_lb": 255,
+          "reps": 5
+        },
+        "stretch": {
+          "load_lb": 260,
+          "reps": 5
+        }
+      }
+    },
+    {
+      "name": "one step up leaves no easier one",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": null,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 5
+      },
+      "expected": {
+        "easy": null,
+        "challenging": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "stretch": {
+          "load_lb": 255,
+          "reps": 5
+        }
+      }
+    },
+    {
+      "name": "zero step falls back to 5",
+      "input": {
+        "start_max_lb": 290,
+        "lb_per_week": 2,
+        "weeks": 6,
+        "reps": 5,
+        "step_lb": 0
+      },
+      "expected": {
+        "easy": {
+          "load_lb": 250,
+          "reps": 5
+        },
+        "challenging": {
+          "load_lb": 255,
+          "reps": 5
+        },
+        "stretch": {
+          "load_lb": 260,
+          "reps": 5
+        }
       }
     }
   ],

@@ -2,7 +2,7 @@ import Contracts
 import Foundation
 import Training
 
-/// What the lifter said about their own number of sets, kept on this phone.
+/// What the lifter said about their own number of sets, kept with their account.
 public struct OwnSetsMemory: Codable, Hashable, Sendable {
     /// A number gone back to, with the change-log line that undoes it.
     public struct Taken: Codable, Hashable, Sendable {

@@ -45,6 +45,68 @@ extension ProgramBookTests {
         #expect(goals.first?.reps == 5)
     }
 
+    @Test("each main lift with sets gets Topset's goal, and one the lifter set stays")
+    func missingGoals() async throws {
+        try logBench(sessions: 3, from: -24)
+        let program = book.start(Self.sixWeeks, startOn: Self.day(0), at: Self.day(0))
+        #expect(book.isMissingGoals(program, at: Self.day(0)))
+        await book.setMissingGoals(at: Self.day(0))
+        let builder = CheckInBuilder(context: container.mainContext)
+        let goals = try #require(builder.programGoals(program, at: Self.day(0)))
+        let bench = try #require(goals.goals.first { $0.exerciseID == "barbell-bench-press" })
+        #expect(bench.current == bench.offer?.choices.challenging)
+        #expect(bench.progress != nil)
+        // Nothing to say until a week is finished.
+        #expect(bench.status == nil)
+        #expect(goals.weeksDone == 0)
+
+        book.setGoal(GoalSet(loadLb: 300, reps: 3), exerciseID: "barbell-bench-press", for: program)
+        await book.setMissingGoals(at: Self.day(1))
+        #expect(builder.goals(of: program.id).first { $0.exerciseID == "barbell-bench-press" }?.loadLb == 300)
+    }
+
+    @Test("a lift with no sets waits for its first, and a program not started yet sets nothing")
+    func goalsWait() async throws {
+        let program = book.start(Self.sixWeeks, startOn: Self.day(0), at: Self.day(0))
+        await book.setMissingGoals(at: Self.day(0))
+        let builder = CheckInBuilder(context: container.mainContext)
+        #expect(builder.goals(of: program.id).isEmpty)
+        try logBench(sessions: 1, from: 0)
+        #expect(!book.isMissingGoals(program, at: Self.day(-1)))
+        await book.setMissingGoals(at: Self.day(1))
+        #expect(builder.goals(of: program.id).map(\.exerciseID) == ["barbell-bench-press"])
+    }
+
+    @Test("a goal says the day it was hit, and the next ones to pick start from there")
+    func hitGoal() throws {
+        try logBench(sessions: 3, from: -24)
+        let program = book.start(Self.sixWeeks, startOn: Self.day(-14), at: Self.day(-15))
+        try logBench(sessions: 6, from: -13)
+        book.setGoal(GoalSet(loadLb: 190, reps: 8), exerciseID: "barbell-bench-press", for: program)
+        let builder = CheckInBuilder(context: container.mainContext)
+        let goals = try #require(builder.programGoals(program, at: Self.day(0)))
+        let bench = try #require(goals.goals.first { $0.exerciseID == "barbell-bench-press" })
+        #expect(bench.status == .reached)
+        #expect(bench.hitOn != nil)
+        #expect(goals.tally.hit == 1)
+        let now = try #require(bench.progress?.now)
+        #expect(try #require(bench.offer).choices.challenging.e1rm > now.e1rm)
+    }
+
+    @Test("two phones that each set a lift's goal keep one, the first made")
+    func onePerLift() throws {
+        let program = book.start(Self.sixWeeks, startOn: Self.day(-14))
+        let first = try #require(
+            book.setGoal(GoalSet(loadLb: 200, reps: 6), exerciseID: "barbell-bench-press", for: program))
+        let other = LifterGoal(
+            target: .init(
+                kind: LifterGoalRecord.Target.liftSet, exerciseID: "barbell-bench-press", loadLb: 210, reps: 6,
+                programID: program.id), by: nil, at: Self.day(-20))
+        other.id = "gol_7ZZZZZZZZZZZZZZZZZZZZZZZZZ"
+        container.mainContext.insert(other)
+        #expect(CheckInBuilder(context: container.mainContext).goals(of: program.id).map(\.id) == [first.id])
+    }
+
     @Test("a finished week's check-in reads the goal against the block's start")
     func weekCheckIn() throws {
         let defaults = try freshDefaults()

@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 import ImageIO
 import Observation
@@ -6,9 +5,9 @@ import UniformTypeIdentifiers
 import os
 
 /// The lifter's own photo, shown in a circle wherever their avatar appears.
-/// One small JPEG in the app's own folder on this iPhone: sent to Topset only
-/// while friends see it (`FriendsBook.setShowsPhoto`), never exported, never
-/// shown to an AI. Until one is set, the person symbol stays.
+/// One small JPEG in the app's own folder, with a copy in the lifter's account
+/// (`SyncService.exchangeFiles`). Friends see it only while it is shown to them
+/// (`FriendsBook.setShowsPhoto`); it is never exported and never shown to an AI. Until one is set, the person symbol stays.
 /// One copy for the whole app, so Account's picker and every avatar agree.
 @MainActor
 @Observable
@@ -21,15 +20,18 @@ public final class ProfilePhoto {
     /// The saved JPEG, or nil while the symbol shows.
     public private(set) var jpeg: Data?
     /// The same version the server gives these bytes; nil with no photo.
-    var version: String? {
-        jpeg.map { SHA256.hash(data: $0).prefix(8).map { String(format: "%02x", $0) }.joined() }
-    }
+    var version: String? { jpeg.map { KeptText.version(of: $0) } }
+    /// What the account keeps it under.
+    static let accountName = "avatar"
     /// There is a photo, but the app started while the phone was locked and can't read it yet.
     var isLocked: Bool { jpeg == nil && FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) }
     let folder: URL
     private var file: URL { folder.appending(path: "avatar.jpg") }
 
-    init(folder: URL? = nil) {
+    private let defaults: UserDefaults
+
+    init(folder: URL? = nil, defaults: UserDefaults = .standard) {
+        self.defaults = defaults
         self.folder =
             folder ?? URL.applicationSupportDirectory.appending(path: "ProfilePhoto", directoryHint: .isDirectory)
         jpeg = try? Data(contentsOf: file)
@@ -45,7 +47,14 @@ public final class ProfilePhoto {
             Self.log.error("Could not read a picked profile photo")
             return false
         }
+        KeptFileList(defaults).keep(Self.accountName)
         return save(small)
+    }
+
+    /// The lifter removes their photo, here and, with the next sync, from their account.
+    public func delete() {
+        KeptFileList(defaults).delete(Self.accountName)
+        remove()
     }
 
     /// Reads a photo the phone was locked for when the app started.

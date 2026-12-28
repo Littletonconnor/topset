@@ -3,8 +3,8 @@ import Foundation
 /// The lifts that keep being taken when the lifter gets to them. A lift
 /// swapped for today alone before its first set was most likely in use, and
 /// gyms fill up the same way each week, so two of those on one weekday inside
-/// four weeks make it "often taken on Mondays". Kept on the phone: it is about
-/// a gym at an hour, not about training.
+/// four weeks make it "often taken on Mondays". It is about a
+/// gym at an hour, not about training.
 public enum TakenLifts {
     static let key = "workout.taken"
     /// Older swaps no longer say how busy the gym is.
@@ -39,11 +39,6 @@ public enum TakenLifts {
             times[parts[1], default: 0] += 1
         }
         return Set(times.filter { $0.value >= timesToCount }.keys)
-    }
-
-    /// The account left this phone.
-    public static func forget(in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: key)
     }
 
     /// "2026-12-21 leg-press" for each swap in the last four weeks, oldest first.

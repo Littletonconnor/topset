@@ -42,11 +42,6 @@ public struct KeptPlan: Codable, Equatable, Identifiable {
         write(all, to: defaults)
     }
 
-    /// Everything unfinished, when the lifter signs out or deletes their data.
-    public static func forgetAll(in defaults: UserDefaults = .standard) {
-        defaults.removeObject(forKey: key)
-    }
-
     private static func all(in data: Data?) -> [String: KeptPlan] {
         guard let data else { return [:] }
         return Diagnostics.attempt { try JSONDecoder().decode([String: KeptPlan].self, from: data) } ?? [:]

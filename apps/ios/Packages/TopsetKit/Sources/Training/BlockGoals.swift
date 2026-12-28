@@ -45,6 +45,10 @@ public enum BlockGoals {
     public static let onPaceShare = 0.01
     /// A suggested goal is at least this many load steps above where the lift starts.
     public static let minGoalSteps = 1.0
+    /// An easy goal asks for this share of the suggested climb.
+    public static let easyShare = 0.6
+    /// A stretch goal asks for this share of it.
+    public static let stretchShare = 1.4
     /// Goals are suggested for sets of this many reps at most.
     public static let maxGoalReps = 10
 
@@ -83,6 +87,27 @@ public enum BlockGoals {
         let projected = setAt(input.startMaxLb + gain, reps: reps, stepLb: input.stepLb)
         let floor = start.loadLb + minGoalSteps * (input.stepLb > 0 ? input.stepLb : 5)
         return GoalSet(loadLb: Swift.max(projected.loadLb, floor), reps: reps)
+    }
+
+    /// The three goals to pick from: the suggestion, and a smaller and a bigger climb.
+    public struct Choices: Codable, Hashable, Sendable {
+        /// Nil when the suggestion is already the smallest step up.
+        public var easy: GoalSet?
+        /// What Topset suggests.
+        public var challenging: GoalSet
+        public var stretch: GoalSet
+    }
+
+    /// The suggestion with a smaller and a bigger climb either side, in whole load steps.
+    public static func choices(_ input: SuggestInput) -> Choices {
+        let challenging = suggest(input)
+        let step = input.stepLb > 0 ? input.stepLb : 5
+        let start = setAt(input.startMaxLb, reps: challenging.reps, stepLb: step).loadLb
+        let steps = roundHalfUp((challenging.loadLb - start) / step)
+        let easy = Swift.max(minGoalSteps, roundHalfUp(steps * easyShare))
+        let stretch = Swift.max(steps + 1, roundHalfUp(steps * stretchShare))
+        func above(_ count: Double) -> GoalSet { GoalSet(loadLb: start + count * step, reps: challenging.reps) }
+        return Choices(easy: easy < steps ? above(easy) : nil, challenging: challenging, stretch: above(stretch))
     }
 
     public struct ProgressInput: Codable, Hashable, Sendable {

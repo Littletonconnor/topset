@@ -1,7 +1,7 @@
 import Foundation
 import Training
 
-/// Remembers on the phone which kinds of cardio the lifter does, for the four
+/// Remembers which kinds of cardio the lifter does, for the four
 /// tiles at the top of the Cardio sheet and the two on the Train tab.
 public struct CardioMemory {
     /// Where the choices are kept, for a screen that redraws when they change.
