@@ -81,6 +81,9 @@ struct Race: Identifiable, Equatable {
 
     var others: [Side] { [friend] + more }
     var sides: [Side] { [me] + others }
+
+    /// Its last day is over, so nothing the lifter does now counts; its result takes its place once it syncs.
+    func isOver(on today: String) -> Bool { stage == .on && to < today }
 }
 
 extension Race {

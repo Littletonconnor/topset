@@ -193,6 +193,15 @@ public final class FriendsState {
         version &+= 1
     }
 
+    /// A result that a late sync turned round is news again, for the hours it still can.
+    func forgetTurned(from old: ChallengesRecord, to new: ChallengesRecord) {
+        let was = Dictionary(old.past.map { ($0.id, $0.outcome) }) { first, _ in first }
+        let turned = new.past.filter { result in was[result.id].map { $0 != result.outcome } ?? false }.map(\.id)
+        guard !seenResults.isDisjoint(with: turned) else { return }
+        seenResultsData = Diagnostics.attempt { try WireFormat.encoder().encode(seenResults.subtracting(turned)) }
+        version &+= 1
+    }
+
     func apply(_ sharing: FriendSharingRecord) {
         take(Diagnostics.attempt { try WireFormat.encoder().encode(sharing) }, at: \.sharingData)
     }

@@ -25,7 +25,7 @@ struct RacePage: View {
     @State private var catcher: String?
 
     var body: some View {
-        if race.kind == .bingo, race.hasStarted {
+        if race.kind == .bingo, race.hasStarted, !isOver {
             BingoPage(race: race, start: start, play: play)
         } else if typeSize.isAccessibilitySize {
             scrolled
@@ -33,6 +33,8 @@ struct RacePage: View {
             scene
         }
     }
+
+    private var isOver: Bool { race.isOver(on: LocalDate.string(for: .now)) }
 
     private var scene: some View {
         let light = TrailLight(at: .now)
@@ -45,7 +47,7 @@ struct RacePage: View {
                 .padding(.horizontal, Space.s4)
         }
         .picturePanel(covered: $covered) {
-            if race.kind.isFeat, race.stage == .on {
+            if race.kind.isFeat, race.stage == .on, !isOver {
                 FeatPanel(race: race, start: start, count: count, inPanel: true)
             } else {
                 Card { panel(scrolls: true) }
@@ -62,7 +64,7 @@ struct RacePage: View {
                     .frame(height: 200)
                     .cardSurface()
                     .clipShape(.rect(cornerRadius: Radius.xl))
-                if race.kind.isFeat, race.stage == .on {
+                if race.kind.isFeat, race.stage == .on, !isOver {
                     FeatPanel(race: race, start: start, count: count)
                 } else {
                     Card { panel(scrolls: false) }
@@ -79,6 +81,14 @@ struct RacePage: View {
         if race.stage != .on {
             VStack(alignment: .leading, spacing: Space.s3) {
                 RaceAnswers(race: race, inPanel: scrolls)
+                if let prize = race.playingFor { PlayedFor(prize) }
+            }
+        } else if isOver {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                RacePagePeople(race: race, inPanel: scrolls)
+                Text("The winner shows here once the last day is over for everyone.")
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
                 if let prize = race.playingFor { PlayedFor(prize) }
             }
         } else if race.kind.isGame {

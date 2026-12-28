@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 
 /// A challenge that is on: its page with the menu to end or leave it. The faces
-/// set off from the start once it is open.
+/// set off from the start once it is open. If its result comes in meanwhile, that opens over it.
 struct RaceScreen: View {
     let raceID: String
     let sync: SyncService
@@ -19,6 +19,7 @@ struct RaceScreen: View {
     @Query private var states: [FriendsState]
     @State private var race: Race?
     @State private var ending = false
+    @State private var revealing: RaceResultRoute?
     /// The faces move to where they are once the page is open.
     @State private var ready = false
 
@@ -70,6 +71,9 @@ struct RaceScreen: View {
                 Text("It ends for both of you with no winner.")
             }
         }
+        .fullScreenCover(item: $revealing, onDismiss: { dismiss() }) { route in
+            RaceResultScreen(resultID: route.id, sync: sync)
+        }
         .onChange(of: states.first?.version, initial: true) { read() }
         .task {
             try? await Task.sleep(for: .milliseconds(300))
@@ -81,7 +85,12 @@ struct RaceScreen: View {
     private var leaves: Bool { race.map { $0.several && $0.others.contains(where: \.isIn) } ?? false }
 
     private func read() {
-        guard let state = states.first else { return }
+        // The page under a result keeps the challenge as it last was.
+        guard let state = states.first, revealing == nil else { return }
+        if race != nil, let result = state.challenges.past.first(where: { $0.challengeID == raceID }) {
+            revealing = RaceResultRoute(id: result.id)
+            return
+        }
         let week = FriendsWeek(
             tab: state.tab, own: OwnWeek.read(in: context, for: state.challenges), monday: FriendsWeek.monday())
         race = (state.challenges.running + state.challenges.invites).first { $0.id == raceID }

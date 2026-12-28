@@ -29,6 +29,16 @@ struct RaceTextTests {
         return race
     }
 
+    @Test("the day after the last says its result is on its way, never who is ahead")
+    func over() {
+        let race = race((2, 4), (3, 4))
+        #expect(!race.isOver(on: "2026-12-27"))
+        #expect(race.isOver(on: "2026-12-28"))
+        #expect(RaceText.title(race, today: "2026-12-27") == RaceText.headline(race))
+        #expect(RaceText.title(race, today: "2026-12-28") == "Result on its way")
+        #expect(!self.race((2, 4), (3, 4), stage: .sent).isOver(on: "2026-12-28"))
+    }
+
     @Test("whoever has done more of their own plan pulls ahead, and both plans done is worth saying")
     func workouts() {
         #expect(RaceText.standing(race((20, 52), (29, 45))) == "Riley’s pulling ahead")

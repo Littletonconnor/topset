@@ -7,6 +7,7 @@ import type { ChallengeID } from "@topset/schema/ids.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { devToken } from "../src/services/auth.ts";
 import type { Caller } from "../src/services/caller.ts";
+import { getChallenges } from "../src/services/friendChallengeReads.ts";
 import { playChallenge } from "../src/services/friendGamePlay.ts";
 import { startChallenge } from "../src/services/friendChallengeStart.ts";
 import { createTestDatabase } from "./database.ts";
@@ -39,8 +40,11 @@ const go = async ({ who, id }: Told, play: ChallengePlay) => playChallenge(at(da
 const add = (reps: number, time: string) => ({ kind: "add", reps, at: time }) as const;
 const timed = (kind: "hang" | "deck", seconds: number, hour: number) =>
   ({ kind, seconds, at: `2026-12-16T${hour}:00:00.000Z` }) as const;
+/** By name: the members come in whatever order the database keeps them. */
 const scores = async (told: Told) =>
-  (await seen(database, WEDNESDAY, told)).members.map((m) => [m.display_name.split(" ")[0], m.score]);
+  (await seen(database, WEDNESDAY, told)).members
+    .toSorted((a, b) => a.display_name.localeCompare(b.display_name))
+    .map((m) => [m.display_name.split(" ")[0], m.score]);
 
 describe("first to 100 push-ups", () => {
   it("adds goes up, counts one sent twice once, and ends when someone gets there", async () => {
@@ -64,6 +68,18 @@ describe("first to 100 push-ups", () => {
     expect(await go(mine, add(40, "2026-12-16T11:00:00.000Z"))).toBeNull();
     expect((await seen(database, WEDNESDAY, mine)).first?.id).toBe(ana.athleteId);
     expect(await result(database, mine)).toEqual({ to: "2026-12-16", won: ["Ana Hart"] });
+  });
+
+  it("counts a go done in time and sent the morning after, over a result already in", async () => {
+    const { ana, ben, id } = await game(database, "push_ups", { target: 100 });
+    expect(await go({ who: ben, id }, add(60, "2026-12-16T12:00:00.000Z"))).toBeNull();
+    const past = async (iso: string) => (await getChallenges(at(database, iso), ana)).past[0]?.members[0]?.display_name;
+    expect(await past("2026-12-22T13:00:00Z")).toBe("Ben Oak");
+    const late = { id, play: add(70, "2026-12-21T20:00:00.000Z") };
+    expect(await playChallenge(at(database, "2026-12-22T14:00:00Z"), ana, late)).toBeNull();
+    expect(await past("2026-12-22T14:00:00Z")).toBe("Ana Hart");
+    const tooLate = { id, play: add(90, "2026-12-21T21:00:00.000Z") };
+    expect((await playChallenge(at(database, "2026-12-23T14:00:00Z"), ben, tooLate))?.error.code).toBe("not_found");
   });
 
   it("takes back only your own go", async () => {

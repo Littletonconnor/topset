@@ -1,6 +1,7 @@
 // The lifter's challenges: invites, running challenges
 // with scores so far, past results for a year and the trophy case.
 import type { Challenge, ChallengeMember, Challenges } from "@topset/schema/challenges.ts";
+import type { ChallengeID } from "@topset/schema/ids.ts";
 import { monthsWon, withMonths } from "./automaticTrophies.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { daysOn, isWaiting } from "./friendChallengeBegin.ts";
@@ -15,6 +16,7 @@ import { challengeView } from "./friendChallengeView.ts";
 import { sideOf } from "./friendSides.ts";
 import { localDate } from "./periods.ts";
 import { trophyCase } from "./friendChallengeResults.ts";
+import { isFinal } from "./friendResultRows.ts";
 import { countsIn, memberScore } from "./friendChallengeScores.ts";
 import { daysOf, duelTrail } from "./friendChallengeTrail.ts";
 import type { MemberScore } from "./friendChallengeScores.ts";
@@ -145,4 +147,22 @@ export async function getChallenges(deps: Deps, caller: Caller): Promise<Challen
     past: pastOf(view, results),
     trophies: withMonths(trophyCase(results.filter((r) => r.athleteId === caller.athleteId)), months, caller.athleteId),
   };
+}
+
+/**
+ * One invite or running challenge, or null. One whose result can still change is running here, so a go done in
+ * time and sent late still counts.
+ */
+export async function openChallenge(deps: Deps, caller: Caller, id: ChallengeID): Promise<Challenge | null> {
+  const { view, results } = await challengeView(deps, caller);
+  const challenge = view.world.challenges.find((each) => each.id === id);
+  if (challenge === undefined) {
+    return null;
+  }
+  const state = standing(
+    view,
+    challenge,
+    results.filter((row) => isFinal(view.world, row)),
+  );
+  return state === null ? null : challengeOf(view, challenge, state);
 }

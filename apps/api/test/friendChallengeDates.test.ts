@@ -83,17 +83,6 @@ describe("a challenge on picked dates", () => {
     expect(planned(running)).toEqual(planned(week));
   });
 
-  it("still shows the last score between its end and its result", async () => {
-    const { ana, ben } = await friends();
-    const picked = on(ben, ["2026-12-15", "2026-12-16"]);
-    expect(await startChallenge(today(), ana, picked)).toBeNull();
-    expect(await acceptChallenge(today(), ben, picked.id)).toBeNull();
-    const [ended] = (await getChallenges(at("2026-12-17T13:00:00Z"), ana)).running;
-    expect(ended?.members.every((m) => m.score !== null)).toBe(true);
-    const done = await getChallenges(at("2026-12-18T12:00:00Z"), ana);
-    expect(done.past.map((r) => [r.from, r.to])).toEqual([["2026-12-15", "2026-12-16"]]);
-  });
-
   it("starts beside one on other days, never on the same", async () => {
     const { ana, ben } = await friends();
     expect(await startChallenge(today(), ana, on(ben, ["2027-01-01", "2027-01-31"]))).toBeNull();
@@ -136,4 +125,19 @@ it("cuts picked dates into weeks from the first day, and the rest at Mondays", (
     ["2026-12-25", "2026-12-27"],
     ["2026-12-28", "2027-01-03"],
   ]);
+});
+
+describe("a challenge past its last day", () => {
+  it("has its result as soon as the last day is over for everyone, and not before", async () => {
+    const { ana, ben } = await friends();
+    const picked = on(ben, ["2026-12-15", "2026-12-16"]);
+    expect(await startChallenge(today(), ana, picked)).toBeNull();
+    expect(await acceptChallenge(today(), ben, picked.id)).toBeNull();
+    // Still 16 December where they live.
+    const [ended] = (await getChallenges(at("2026-12-17T02:00:00Z"), ana)).running;
+    expect(ended?.members.every((m) => m.score !== null)).toBe(true);
+    const done = await getChallenges(at("2026-12-17T13:00:00Z"), ana);
+    expect(done.running).toEqual([]);
+    expect(done.past.map((r) => [r.from, r.to])).toEqual([["2026-12-15", "2026-12-16"]]);
+  });
 });

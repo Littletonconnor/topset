@@ -49,5 +49,11 @@ extension TrophyKind {
         }
     }
 
+    /// The cup a challenge of this kind gives whoever wins it.
+    init?(_ race: Race.Kind) {
+        guard let cup = Self.allCases.first(where: { $0.race == race }) else { return nil }
+        self = cup
+    }
+
     var mark: TrophyCup.Mark { .init(ChallengeText.trophySymbol(self), color: ChallengeText.trophyColor(self)) }
 }

@@ -41,10 +41,10 @@ struct ChallengeTextTests {
 
     @Test("a result says who won what")
     func outcomes() {
-        #expect(ChallengeText.outcome(result(.week, .won)) == "You won the challenge")
-        #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won the challenge")
-        #expect(ChallengeText.outcome(result(.week, .tied)) == "Tied the challenge")
-        #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won the challenge")
+        #expect(ChallengeText.outcome(result(.week, .won)) == "You won Tug of war")
+        #expect(ChallengeText.outcome(result(.duel, .lost)) == "Ben won Raise the bar")
+        #expect(ChallengeText.outcome(result(.week, .tied)) == "Tied Tug of war")
+        #expect(ChallengeText.outcome(result(.miles, .lost)) == "Ben won Walks and runs")
     }
 
     @Test("runs read as distance, with the share of a usual week when evened")

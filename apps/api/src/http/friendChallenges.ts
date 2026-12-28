@@ -5,7 +5,6 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { ChallengePlay } from "@topset/schema/challengeGames.ts";
 import { ChallengeSpec } from "@topset/schema/challenges.ts";
-import type { Challenge } from "@topset/schema/challenges.ts";
 import { ChallengeID } from "@topset/schema/ids.ts";
 import type { Caller, Deps } from "../services/caller.ts";
 import {
@@ -14,7 +13,7 @@ import {
   leaveChallenge,
   pauseChallenge,
 } from "../services/friendChallengeAnswers.ts";
-import { getChallenges } from "../services/friendChallengeReads.ts";
+import { getChallenges, openChallenge } from "../services/friendChallengeReads.ts";
 import { startChallenge } from "../services/friendChallengeStart.ts";
 import { playChallenge } from "../services/friendGamePlay.ts";
 import type { Failure } from "../services/failures.ts";
@@ -31,11 +30,6 @@ const refuse = (c: Context<HttpEnv>, refused: Failure) =>
 
 const notFound = (c: Context<HttpEnv>) =>
   c.json({ error: "not_found", message: "Topset has nothing at this path." }, 404);
-
-async function challengeNamed(deps: Deps, caller: Caller, id: ChallengeID): Promise<Challenge | null> {
-  const { invites, running } = await getChallenges(deps, caller);
-  return [...invites, ...running].find((challenge) => challenge.id === id) ?? null;
-}
 
 export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
@@ -60,7 +54,7 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
       if (refused !== null) {
         return refuse(c, refused);
       }
-      const challenge = await challengeNamed(deps, c.get("caller"), id.data);
+      const challenge = await openChallenge(deps, c.get("caller"), id.data);
       return challenge === null ? notFound(c) : c.json(challenge);
     })
     .post("/challenges/:challengeId/accept", async (c) => {
@@ -72,7 +66,7 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
       if (refused !== null) {
         return refuse(c, refused);
       }
-      const challenge = await challengeNamed(deps, c.get("caller"), id.data);
+      const challenge = await openChallenge(deps, c.get("caller"), id.data);
       return challenge === null ? notFound(c) : c.json(challenge);
     })
     .post("/challenges/:challengeId/play", async (c) => {
@@ -89,7 +83,7 @@ export function challengeRoutes(options: Pick<HttpOptions, "deps">) {
       if (refused !== null) {
         return refuse(c, refused);
       }
-      const challenge = await challengeNamed(deps, c.get("caller"), id.data);
+      const challenge = await openChallenge(deps, c.get("caller"), id.data);
       return challenge === null ? notFound(c) : c.json(challenge);
     })
     .post("/challenges/:challengeId/decline", answer(declineChallenge))

@@ -72,6 +72,8 @@ struct AppTabs: View {
     @State var workoutAfterSheet = false
     /// The day and time the tabs show, held still between taps so a tap doesn't change what they read.
     @State var now = Date.now
+    /// When the app last came on screen: a challenge's result opens by itself just after.
+    @State private var cameIn = Date.now
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
@@ -102,6 +104,7 @@ struct AppTabs: View {
         // History's search comes up beside it (`LiftSearch`).
         .tabBarMinimizeBehavior(.onScrollDown)
         .modifier(accessoryBar)
+        .background { ResultWatch(cameIn: cameIn, onResult: showResult) }
         .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
         .modifier(LiveRunCover(runs: runs, shown: $runShown, onDismiss: openSheetAfterCover))
         .modifier(practiceCover)
@@ -140,6 +143,7 @@ struct AppTabs: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             switch phase {
             case .active:
+                cameIn = .now
                 closeForgotten()
                 freshenNow()
                 WorkoutActivity.clearRestOver()

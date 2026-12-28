@@ -2,9 +2,11 @@ import SwiftUI
 
 /// Draws a cup 120 wide and 150 tall.
 struct CupPainter {
-    static let size = CGSize(width: 120, height: 150)
+    nonisolated static let size = CGSize(width: 120, height: 150)
     /// Where the challenge's plate goes.
     static let plate = CGRect(center: CGPoint(x: 60, y: 51), radius: 22)
+    /// The mouth of the cup, seen from a little above.
+    nonisolated static let opening = CGRect(x: 26, y: 11.4, width: 68, height: 5.2)
 
     private static let steel = [0xDCE6EC, 0xFFFFFF, 0xDCE6EC, 0x9FB3BF, 0x5F7884].map { TrailLight.color($0) }
     private static let stops: [CGFloat] = [0, 0.2, 0.46, 0.8, 1]
@@ -14,7 +16,7 @@ struct CupPainter {
     private static let handles = StrokeStyle(lineWidth: 7.5, lineCap: .round)
 
     /// Takes the cup's own points into a frame, standing on its foot in the middle.
-    static func fit(_ frame: CGSize) -> CGAffineTransform {
+    nonisolated static func fit(_ frame: CGSize) -> CGAffineTransform {
         let scale = min(frame.width / size.width, frame.height / size.height)
         return CGAffineTransform(
             a: scale, b: 0, c: 0, d: scale, tx: (frame.width - size.width * scale) / 2,
@@ -55,7 +57,7 @@ struct CupPainter {
     /// a bar, and a steel nameplate on the plinth.
     private func details(in context: GraphicsContext) {
         context.fill(
-            Path(ellipseIn: CGRect(x: 26, y: 11.4, width: 68, height: 5.2)),
+            Path(ellipseIn: Self.opening),
             with: .linearGradient(
                 Gradient(colors: [Self.steel[4], Self.steel[3]]), startPoint: CGPoint(x: 26, y: 0),
                 endPoint: CGPoint(x: 94, y: 0)))

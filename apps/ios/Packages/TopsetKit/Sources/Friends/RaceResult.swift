@@ -31,6 +31,12 @@ struct RaceResult: Equatable, Identifiable {
     let playingFor: String?
     /// The cup the lifter won with it.
     let trophy: TrophyKind?
+    /// Whoever the cup went to, the lifter first; empty for a tie or a game nobody won.
+    let winners: [Race.Side]
+    /// "Walks and runs", "First to 100 push-ups".
+    let name: String
+    /// "Jo won Walks and runs": who won and what, in one line.
+    let headline: String
     /// How a game ended, for its picture.
     let game: RaceGame
 
@@ -43,8 +49,7 @@ struct RaceResult: Equatable, Identifiable {
         else { return nil }
         let several = result.several
         let colors = several ? Race.colors(others.map(\.athleteID), known: colors) : colors
-        id = result.id
-        challengeID = result.challengeID
+        (id, challengeID) = (result.id, result.challengeID)
         self.kind = kind
         exerciseID = result.exerciseID
         (from, to) = (result.from, result.to)
@@ -75,6 +80,10 @@ struct RaceResult: Equatable, Identifiable {
         playingFor = result.playingFor
         trophy = result.trophies.first(where: \.isCup)
         game = RaceGame(result)
+        let won = Set(result.members.filter { $0.outcome == .won }.map(\.athleteID))
+        winners = ([me, friend] + more).filter { won.contains($0.id) }
+        name = RaceText.name(kind, aim: RaceAim(result))
+        headline = ChallengeText.outcome(result)
         guard !kind.isGame else {
             title = GameText.title(result)
             detail = ChallengeText.what(result)
