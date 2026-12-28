@@ -2,8 +2,8 @@
 // of requests costs Topset a bounded amount of CPU, memory and bandwidth:
 // a largest body, a request rate per address for anything not signed in, and
 // a request rate per signed-in lifter (the app and all their AIs together).
-// Buckets live in this process's memory: the API runs as one replica, and a
-// restart only hands each client a fresh minute.
+// Buckets live in this process's memory: with two servers a client gets at most
+// twice its limit, and a restart only hands it a fresh minute.
 import type { Context, MiddlewareHandler, Next } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Logger } from "../log.ts";
@@ -116,10 +116,8 @@ export interface Limiter {
   readonly body: MiddlewareHandler<HttpEnv>;
   /** Counts a request outside /v1 against its address; /v1 counts in sign-in. */
   readonly anonymous: MiddlewareHandler<HttpEnv>;
-  /** Seconds until this address may try to sign in again; 0 when it may now. */
-  readonly signInWait: (c: Context) => number;
-  /** Counts a failed sign-in against its address. */
-  readonly failedSignIn: (c: Context) => void;
+  /** Counts a failed sign-in against its address: seconds to wait, or 0. */
+  readonly failedSignIn: (c: Context) => number;
   /** Counts a signed-in request against its lifter: seconds to wait, or 0. */
   readonly lifter: (athleteId: string) => number;
   /** A 429 for this wait. */
@@ -151,10 +149,7 @@ export function requestLimiter(limits: RequestLimits, now: () => Date, logger: L
       await next();
       return undefined;
     },
-    signInWait: (c) => addresses.wait(clientAddress(c)),
-    failedSignIn: (c) => {
-      addresses.take(clientAddress(c));
-    },
+    failedSignIn: (c) => addresses.take(clientAddress(c)),
     lifter: (athleteId) => lifters.take(athleteId),
     refuse,
   };
