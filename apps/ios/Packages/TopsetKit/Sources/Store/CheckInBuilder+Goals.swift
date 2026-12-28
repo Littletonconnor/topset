@@ -3,30 +3,12 @@ import Foundation
 import SwiftData
 import Training
 
-/// A main lift's goal as the Goals screen offers it: Topset's suggestion from
-/// the lift's pace, where the lift starts, and the goal already set, if any.
-public struct GoalSuggestion: Hashable, Sendable, Identifiable {
-    public var exerciseID: String
-    public var name: String
-    /// The lift's best when the block starts, as a set at the goal's reps; nil with no sets logged yet.
-    public var start: GoalSet?
-    public var suggested: GoalSet
-    /// The lift's own pace, pounds of e1RM a week.
-    public var lbPerWeek: Double?
-    /// The block's training weeks, lighter weeks left out.
-    public var weeks: Int
-    public var startMaxLb: Double?
-    public var stepLb: Double
-    /// The goal already set for this block.
-    public var goalID: String?
-    public var current: GoalSet?
+/// A compound lift the plan loads, at the reps its goal is set at.
+public struct MainLift: Sendable {
+    public var exercise: CatalogExercise
+    public var reps: Int
 
-    public var id: String { exerciseID }
-
-    /// Pounds of e1RM a week a goal needs from the block's start; nil before the lift has a set.
-    public func neededPerWeek(_ goal: GoalSet) -> Double? {
-        startMaxLb.map { (goal.e1rm - $0) / Double(max(1, weeks)) }
-    }
+    public var id: String { exercise.id }
 }
 
 extension CheckInBuilder {
@@ -50,54 +32,25 @@ extension CheckInBuilder {
     }
 
     public func goals(of programID: String) -> [LifterGoal] {
-        Diagnostics.attempt { try context.fetch(Self.goalQuery(programID)) } ?? []
+        (Diagnostics.attempt { try context.fetch(Self.goalQuery(programID)) } ?? []).onePerLift()
     }
 
-    /// Each main lift's suggested goal: the compound lifts the plan loads, first four in day order.
-    public func goalSuggestions(for program: Program, at date: Date = .now) -> [GoalSuggestion] {
-        guard let plan = program.current?.plan, let schedule = program.calendar else { return [] }
-        let lifts = Self.mainLifts(plan)
-        let histories = BlockReviewer(context: context).histories(of: Set(lifts.map(\.id)), before: date)
-        let blockStart = LocalDate.string(for: schedule.firstDate(week: 1))
-        let experience = BlockReviewer(context: context).lifter()?.experience ?? .intermediate
-        let weeks = max(1, plan.weeks - (plan.deload?.weeks.filter { $0 <= plan.weeks }.count ?? 0))
-        let set = Dictionary(goals(of: program.id).compactMap { goal in goal.exerciseID.map { ($0, goal) } }) {
-            first, _ in
-            first
-        }
-        return lifts.map { lift in
-            let read = LiftRead(lift.exercise, history: histories[lift.id] ?? [], blockStart: blockStart)
-            let pace = Pace.of(read.points, experience: experience, mechanic: lift.exercise.mechanic)
-            let step = Loads.step(for: lift.exercise.loadingType)
-            let start = read.startMax
-            let suggested =
-                start.map {
-                    BlockGoals.suggest(
-                        .init(startMaxLb: $0, lbPerWeek: pace.lbPerWeek, weeks: weeks, reps: lift.reps, stepLb: step))
-                } ?? GoalSet(loadLb: 0, reps: lift.reps)
-            let goal = set[lift.id]
-            return GoalSuggestion(
-                exerciseID: lift.id, name: lift.exercise.name,
-                start: start.map { BlockGoals.setAt($0, reps: lift.reps, stepLb: step) }, suggested: suggested,
-                lbPerWeek: pace.lbPerWeek, weeks: weeks, startMaxLb: start, stepLb: step, goalID: goal?.id,
-                current: goal.flatMap { goal in goal.reps.map { GoalSet(loadLb: goal.loadLb, reps: $0) } })
-        }
+    /// The plan's main lifts, in day order: at most four.
+    public static func mainLifts(_ plan: ProgramSpec) -> [MainLift] {
+        Array(allMainLifts(plan).prefix(mainLiftCount))
     }
 
-    /// The plan's main lifts: compound lifts counted in weight and reps, each once, at most four.
-    public static func mainLifts(_ plan: ProgramSpec) -> [(id: String, exercise: CatalogExercise, reps: Int)] {
+    /// Every compound lift in the plan counted in weight and reps, each once.
+    static func allMainLifts(_ plan: ProgramSpec) -> [MainLift] {
         var seen = Set<String>()
-        var lifts: [(id: String, exercise: CatalogExercise, reps: Int)] = []
-        for slot in plan.days.flatMap(\.prescriptions) where !seen.contains(slot.exerciseID) {
+        return plan.days.flatMap(\.prescriptions).compactMap { slot in
             guard let exercise = Catalog.exercise(slot.exerciseID), exercise.mechanic == .compound,
-                exercise.tracking == .weightReps, exercise.loadingType != .bodyweight
-            else { continue }
-            seen.insert(slot.exerciseID)
+                exercise.tracking == .weightReps, exercise.loadingType != .bodyweight,
+                seen.insert(slot.exerciseID).inserted
+            else { return nil }
             let reps = Int(slot.reps?.min ?? 5)
-            lifts.append((slot.exerciseID, exercise, min(BlockGoals.maxGoalReps, max(1, reps))))
-            if lifts.count == mainLiftCount { break }
+            return MainLift(exercise: exercise, reps: min(BlockGoals.maxGoalReps, max(1, reps)))
         }
-        return lifts
     }
 
     /// Each lift with a goal, or each main lift when none has one: the set it could do as the
@@ -123,8 +76,12 @@ extension CheckInBuilder {
     func goalLines(_ read: WeekRead) -> [GoalRead] {
         let experience = BlockReviewer(context: context).lifter()?.experience ?? .intermediate
         let weekStart = LocalDate.string(for: read.schedule.firstDate(week: read.week))
+        let planned = Set(read.plan.days.flatMap(\.prescriptions).map(\.exerciseID))
         return goals(of: read.program.id).compactMap { goal in
-            guard let id = goal.exerciseID, let reps = goal.reps, let exercise = Catalog.exercise(id) else {
+            // A lift swapped out of the plan takes its goal with it.
+            guard let id = goal.exerciseID, planned.contains(id), let reps = goal.reps,
+                let exercise = Catalog.exercise(id)
+            else {
                 return nil
             }
             let target = GoalSet(loadLb: goal.loadLb, reps: reps)
@@ -147,6 +104,7 @@ extension CheckInBuilder {
             }
             let now = progress(done: read.weeksDone, through: nil)
             line.progress = now
+            if now.status == .reached { line.hitOn = lift.firstDay(reaching: target) }
             let before = read.weeksDone > 1 ? progress(done: read.weeksDone - 1, through: weekStart) : nil
             let behind = now.status == .behind ? (before?.status == .behind ? 2 : 1) : 0
             return GoalRead(
@@ -186,5 +144,12 @@ struct LiftRead {
     func best(through: String?) -> Double? {
         points.filter { point in point.localDate >= blockStart && (through.map { point.localDate < $0 } ?? true) }
             .map(\.e1rmLb).max()
+    }
+
+    /// The first day since the block started that was worth this set; nil when it was already there at the start.
+    func firstDay(reaching goal: GoalSet) -> Date? {
+        points.last { $0.localDate >= blockStart && $0.e1rmLb >= goal.e1rm }.flatMap {
+            LocalDate.date(from: $0.localDate)
+        }
     }
 }

@@ -165,11 +165,7 @@ struct NextChoiceRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Space.s3) {
-                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
-                    .font(.title2)
-                    .inFixedShape()
-                    .foregroundStyle(isSelected ? Palette.accentText : Palette.ink3)
-                    .accessibilityHidden(true)
+                RadioMark(isSelected: isSelected)
                 AnswerText(title: title, detail: detail)
                 Spacer(minLength: 0)
             }

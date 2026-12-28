@@ -16,6 +16,7 @@ struct BlockGoalsTests {
 
     struct Goals: Decodable, Sendable {
         let suggest: [Case<BlockGoals.SuggestInput, GoalSet>]
+        let choices: [Case<BlockGoals.SuggestInput, BlockGoals.Choices>]
         let progress: [Case<BlockGoals.ProgressInput, BlockGoalProgress>]
     }
 
@@ -36,6 +37,11 @@ struct BlockGoalsTests {
     func suggest(_ testCase: Case<BlockGoals.SuggestInput, GoalSet>) {
         let goal = BlockGoals.suggest(testCase.input)
         #expect(goal == testCase.expected)
+    }
+
+    @Test("choices match block-goals.json", arguments: goals?.choices ?? [])
+    func choices(_ testCase: Case<BlockGoals.SuggestInput, BlockGoals.Choices>) {
+        #expect(BlockGoals.choices(testCase.input) == testCase.expected)
     }
 
     @Test("progress matches block-goals.json", arguments: goals?.progress ?? [])
