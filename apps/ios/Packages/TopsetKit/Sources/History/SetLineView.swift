@@ -3,31 +3,18 @@ import SwiftUI
 import Training
 
 /// A `SetLine` on screen: the weights bold with a small unit, the reps after
-/// them, and the RPE of each set on a quieter line under it. `stacked` puts
-/// each weight on its own line, heaviest first, as Last time reads: the top
-/// set, then the back-offs under it.
+/// them, and the RPE of each set on a quieter line under it.
 struct SetLineView: View {
     let line: SetLine
     var style: Font.TextStyle = .body
-    var stacked = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Group {
-                if stacked {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach(Array(line.groups.enumerated()), id: \.offset) { _, group in
-                            Self.text(group)
-                        }
-                    }
-                } else {
-                    sets
-                }
-            }
-            .font(.system(style, design: .rounded, weight: .semibold))
-            .monospacedDigit()
-            .foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
+            sets
+                .font(.system(style, design: .rounded, weight: .semibold))
+                .monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
             if let rpe = line.rpe {
                 Text(verbatim: rpe)
                     .font(.topsetFootnote).monospacedDigit()

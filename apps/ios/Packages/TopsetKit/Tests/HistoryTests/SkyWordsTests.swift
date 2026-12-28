@@ -36,13 +36,26 @@ struct SkyWordsTests {
         #expect(words.change == .better("10 lb", since: LiftGain.sinceText(day(0))))
     }
 
-    @Test("a touched workout is its weight, day and reps, and every weight when there were several")
+    @Test("a touched workout is its weight, day and the reps at that weight, short enough for one line")
     func touched() {
         let lift = lift([[set(135, 8), set(135, 7)], [set(145, 6), set(135, 8)]])
         let words = lift.dots.map { SkyWords(lift, touched: $0, now: day(7)) }
         #expect(words[0].number == "135")
         #expect(words[0].change == .note("\(date(0)) · 8, 7 reps"))
-        #expect(words[1].change == .note("\(date(7)) · 145 lb × 6 · 135 lb × 8"))
+        #expect(words[1].change == .note("\(date(7)) · 6 reps"))
+    }
+
+    @Test("a build-up of many weights says only the sets at the number above it")
+    func buildUp() {
+        let sets = [set(135, 5), set(135, 5), set(185, 5), set(225, 3), set(255, 7), set(185, 7), set(255, 5)]
+        let heavy = lift([sets])
+        #expect(SkyWords(heavy, touched: heavy.dots[0], now: day(0)).change == .note("\(date(0)) · 7, 5 reps"))
+        let dip = lift([[set(nil, 12), set(25, 1)]], bodyweight: true)
+        #expect(SkyWords(dip, touched: dip.dots[0], now: day(0)).change == .note("\(date(0)) · 1 rep"))
+        let pullUp = lift([[set(nil, 9), set(nil, 8)]], bodyweight: true)
+        #expect(SkyWords(pullUp, touched: pullUp.dots[0], now: day(0)).change == .note("\(date(0)) · 9, 8 reps"))
+        let help = lift([[set(60, 8), set(40, 6)]], tracking: .assistedReps)
+        #expect(SkyWords(help, touched: help.dots[0], now: day(0)).change == .note("\(date(0)) · 6 reps"))
     }
 
     @Test("added weight says so, since the number alone isn't what was lifted")

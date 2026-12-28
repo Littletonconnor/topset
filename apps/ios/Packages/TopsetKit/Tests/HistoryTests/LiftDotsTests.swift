@@ -36,7 +36,7 @@ struct LiftDotsTests {
             since: .distantPast)
         #expect(lift.measure == .weight)
         #expect(lift.dots.map(\.value) == [210])
-        #expect(lift.dots.first?.sets == "200 lb × 6 · 210 lb × 4")
+        #expect(lift.dots.first?.sets == "4 reps")
         #expect(lift.change == .note("On \(day(0).formatted(.dateTime.month(.abbreviated).day()))"))
     }
 
