@@ -33,6 +33,7 @@ import { report } from "./src/problem.ts";
 import { checkKeptKeys } from "./src/keptKeys.ts";
 import { checkSharedFixtures } from "./src/sharedFixtures.ts";
 import { checkTestRfcLinks } from "./src/testLinks.ts";
+import { checkGalleryLight } from "./src/galleryLight.ts";
 import { checkSectionFooters } from "./src/sectionFooters.ts";
 import { checkUserCopy } from "./src/userCopy.ts";
 import { HOOKS_PATH, checkHookSetup } from "./src/verifiedPush.ts";
@@ -137,6 +138,7 @@ process.exitCode = report("check:repo", [
   ...checkNoOwnModel(repo.files, repo.read),
   ...checkUserCopy(repo.files, repo.read),
   ...checkSectionFooters(repo.files, repo.read),
+  ...checkGalleryLight(repo.files, repo.read),
   ...checkSwiftDiagnostics(repo.files, repo.read),
   ...checkSwiftImports(swiftSources),
   ...checkSwiftAccess(swiftSources),
