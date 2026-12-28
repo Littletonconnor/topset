@@ -51,6 +51,19 @@ struct LiftSceneTests {
         #expect(layout.place(feet: 1).height > 0)
     }
 
+    @Test(
+        "the plate is whole under a title, with no window bar behind the words",
+        arguments: [ScenePlace.land, .treadmill, .gym], [230, 420, 670] as [CGFloat])
+    func underTitle(place: ScenePlace, height: CGFloat) {
+        let layout = LiftSceneLayout(
+            size: CGSize(width: 402, height: height), across: 0.5, clear: min(62, height * 0.13), place: place,
+            title: 115)
+        #expect(layout.sun.minY >= 114.9 && layout.figure > 40)
+        // A lifter out on the land stands on it, never above it.
+        #expect(place != .land || layout.ground >= layout.floor)
+        #expect(layout.windowBars.allSatisfy { !(0.3...0.68).contains($0) })
+    }
+
     @Test("the plate stands behind the lifter, whole and as tall as they are", arguments: [0.3, 0.5, 0.7])
     func sun(across: CGFloat) {
         let layout = LiftSceneLayout(size: CGSize(width: 370, height: 148), across: across)

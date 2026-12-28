@@ -37,4 +37,15 @@ struct LiveRunReadingTests {
         track.setBelt(speed: 1.5, at: start.addingTimeInterval(20))
         #expect(reading(track, at: 40).steps == nil)
     }
+
+    @Test("each activity shows what it measures, and a class only its time")
+    func figures() {
+        var track = RunTrack(startedAt: start, unitMetres: RunUnit.mi.metres, stride: StepStride(walking: true))
+        track.apply(.steps(total: 30, phoneMetres: 21, at: start.addingTimeInterval(16)))
+        let reading = reading(track, at: 20)
+        #expect(reading.figures(for: .treadmillWalk).map(\.id) == [.distance, .pace, .speed, .steps])
+        #expect(reading.figures(for: .outdoorRun).map(\.id) == [.distance, .pace, .speed])
+        #expect(reading.figures(for: .outdoorRide).map(\.id) == [.distance, .speed])
+        #expect(reading.figures(for: .spinClass).isEmpty)
+    }
 }
