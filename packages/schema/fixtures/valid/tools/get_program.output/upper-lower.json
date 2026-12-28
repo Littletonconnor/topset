@@ -12,9 +12,13 @@
     "version": 1,
     "weeks": 12,
     "started_on": "2026-11-30",
+    "ended_on": null,
     "deload": null,
     "progression": "double",
-    "schedule": { "kind": "set_days", "display": "Set days" },
+    "schedule": {
+      "kind": "set_days",
+      "display": "Set days"
+    },
     "origin": "Built in Topset"
   },
   "position": {
@@ -178,5 +182,14 @@
   "proposals": {
     "pending": [],
     "recent": []
-  }
+  },
+  "past": [
+    {
+      "id": "prg_01JQ0000000000000000000009",
+      "name": "Full Body Base",
+      "started_on": "2026-09-07",
+      "ended_on": "2026-10-18",
+      "weeks": 6
+    }
+  ]
 }

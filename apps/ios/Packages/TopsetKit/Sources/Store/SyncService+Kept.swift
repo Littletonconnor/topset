@@ -32,12 +32,13 @@ extension SyncService {
     func exchangeKept(using api: TopsetAPI, now: Date = .now) async -> Bool {
         do {
             let values = KeptValues(defaults)
-            if values.isDue(at: now) {
+            let isDue = values.isDue(at: now)
+            if isDue {
                 let kept = try await api.kept(since: values.readThrough)
                 try Task.checkCancellation()
                 await take(kept, into: values, now: now)
             }
-            let changes = values.changes(and: await engine.keptRows())
+            let changes = await keptChanges(rows: isDue || isLeaving)
             for batch in KeptValues.batches(of: changes) {
                 try await api.putKept(batch)
                 try Task.checkCancellation()
@@ -55,6 +56,13 @@ extension SyncService {
             Diagnostics.report(error, area: "sync.kept")
             return true
         }
+    }
+
+    /// What the account hasn't heard. The change log and imports are gone
+    /// through with each read of the account and at sign out, not after every set.
+    func keptChanges(rows: Bool) async -> [KeptItemRecord] {
+        guard let snapshot = KeptValues(defaults).snapshot() else { return [] }
+        return await engine.keptChanges(snapshot, rows: rows)
     }
 
     private func take(_ kept: KeptRecord, into values: KeptValues, now: Date) async {

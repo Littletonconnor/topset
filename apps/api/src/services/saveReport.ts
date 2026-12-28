@@ -20,7 +20,6 @@ import { reportFigures } from "./reportFigures.ts";
 import { guardedWrite } from "./writeGuard.ts";
 import { hasScope, writer } from "./caller.ts";
 import { exerciseById } from "./catalog.ts";
-import { getActiveProgram } from "./programs.ts";
 import { checkInFigures, updateCheckIn } from "./reportSeries.ts";
 import { lifterName } from "./athletes.ts";
 
@@ -123,7 +122,7 @@ async function figuresFor(deps: Deps, caller: Caller, input: Input) {
   });
   // The words may quote anything get_training_summary showed for the period, or the figures.
   const quotable = { summary: summaryOutput(loaded, query), figures };
-  return { span, figures, quotable, athleteName };
+  return { span, figures, quotable, athleteName, program: loaded.found };
 }
 
 async function liftProblem(
@@ -158,8 +157,8 @@ export async function saveReport(deps: Deps, caller: Caller, input: Input): Prom
   if (problem !== null) {
     return problem;
   }
-  const program = await getActiveProgram(deps, caller);
-  const report = { input, span: found.span, figures: found.figures, program, athleteName: found.athleteName };
+  const { span, figures, program, athleteName } = found;
+  const report = { input, span, figures, program, athleteName };
   const card = await checkInFigures(deps, caller, input.kind);
   return guardedWrite(deps, caller, {
     output: SaveReportOutput,

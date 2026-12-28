@@ -15,13 +15,15 @@ export interface Span {
 
 /**
  * A program run: its first day (any weekday), its length in weeks and its
- * deload weeks, and each time it picked up again after a stop.
+ * deload weeks, each time it picked up again after a stop, and the day it ended.
  */
 export interface BlockInput {
   readonly start: string;
   readonly weeks: number;
   readonly deload_weeks: readonly number[];
   readonly resumes?: readonly BlockResume[];
+  /** The last day it ran, once it was stopped or replaced; its later weeks never happened. */
+  readonly ended_on?: string | undefined;
 }
 
 export type PeriodName = "this_week" | "last_week" | "last_7_days" | "last_28_days" | "this_block" | "last_block";
@@ -34,16 +36,17 @@ export interface CompareSpan extends Span {
   readonly vs: CompareVs;
 }
 
-/** The last day of the block's last week, counted from the run going on now. */
+/** The last day of the block's last week, counted from the run going on now, or the day it ended before that. */
 export function blockEnd(block: BlockInput): string {
   const runs = blockRuns(block.start, block.resumes);
   const last = runs.at(-1) ?? { from: block.start, week: 1 };
-  return addDays(last.from, 7 * (block.weeks - last.week + 1) - 1);
+  const planned = addDays(last.from, 7 * (block.weeks - last.week + 1) - 1);
+  return block.ended_on !== undefined && block.ended_on < planned ? block.ended_on : planned;
 }
 
-/** Week 1, 2 … of the block a date falls in, or null outside it or while it was stopped. */
+/** Week 1, 2 … of the block a date falls in, or null outside it, while it was stopped or once it ended. */
 export function blockWeek(block: BlockInput | null, localDate: string): number | null {
-  if (block === null) {
+  if (block === null || (block.ended_on !== undefined && localDate > block.ended_on)) {
     return null;
   }
   const run = runOf(blockRuns(block.start, block.resumes), localDate);

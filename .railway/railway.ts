@@ -1,17 +1,18 @@
 // The Railway project that hosts the API and MCP server: one always-on Node 24
-// service, deployed from main once CI passes, in the same region as the
+// service, deployed from the server branch, in the same region as the
 // Supabase database. `railway config plan` shows any drift from the live project.
 import { defineRailway, github, preserve, service } from "railway/iac";
 
 export default defineRailway((_ctx, project) => {
   const api = service("@topset/api", {
-    // checkSuites is Railway's "Wait for CI": a merge deploys only once GitHub's checks pass.
-    source: github("Littletonconnor/topset", { branch: "main", checkSuites: true }),
+    // CI's release job moves `server` to each commit of main whose server checks passed (ci.yml), so the
+    // gate is in the branch. checkSuites, Railway's "Wait for CI", would wait for the iPhone build too.
+    source: github("Littletonconnor/topset", { branch: "server", checkSuites: false }),
     build: {
       // Railpack reads Node from .nvmrc and pnpm from packageManager, then installs with the lockfile.
       // TypeScript runs as is, so installing is the whole build.
       builder: "RAILPACK",
-      // A merge deploys only when it changes what the server runs: the API, the packages it imports
+      // A release deploys only when it changes what the server runs: the API, the packages it imports
       // (pnpm check:repo keeps this list in step with apps/api/package.json), and the install inputs.
       // Tests, fixtures and docs never deploy; later "!" patterns win over earlier ones.
       watchPatterns: [

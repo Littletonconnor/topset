@@ -24,10 +24,6 @@ extension WorkoutLog {
         exercise.orderedSets.first { $0.type.isWork && $0.isLogged }?.id == set.id
     }
 
-    private var gymInput: GymInput {
-        Profile(context: context).gym
-    }
-
     /// A top set's back-offs from what it showed today: the sets still at
     /// their planned back-off load move.
     private func backOffs(after top: WorkoutSet, of exercise: WorkoutExercise, offset: Double) -> LoadChange? {

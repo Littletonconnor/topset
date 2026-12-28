@@ -17,7 +17,7 @@ import { daysAgo, plural } from "./display.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { historyOf, loadSessions, prsBySession } from "./history.ts";
-import { blockOf, spanOf } from "./periods.ts";
+import { periodScope } from "./pastPrograms.ts";
 import { prescriptionLine } from "./programSlots.ts";
 import { getActiveProgram, versionsById } from "./programs.ts";
 import { writtenSlot } from "./programWeeks.ts";
@@ -162,18 +162,14 @@ export async function sessionHistory(deps: Deps, caller: Caller, input: Input): 
     getSetup(deps, caller),
     getActiveProgram(deps, caller),
   ]);
-  const span = spanOf(input.period, context.today, blockOf(active));
-  if (isFailure(span)) {
-    return span;
+  const scope = await periodScope(deps, caller, { period: input.period, context, active });
+  if (isFailure(scope)) {
+    return scope;
   }
+  const { found, span } = scope;
   const ids = filterIds(input);
-  const page = await sessionPage(deps, caller, {
-    from: span.from,
-    to: span.to,
-    exerciseIds: ids,
-    after,
-    limit: input.limit,
-  });
+  const { from, to } = span;
+  const page = await sessionPage(deps, caller, { from, to, exerciseIds: ids, after, limit: input.limit });
   const exerciseIds = [...new Set(page.sessions.flatMap((s) => s.exercises.map((e) => e.exercise_id)))];
   const withAdjusted = ids === null && after === null;
   const [loaded, versions, names, adjusted] = await Promise.all([
@@ -184,7 +180,7 @@ export async function sessionHistory(deps: Deps, caller: Caller, input: Input): 
       page.sessions.flatMap((s) => (s.version_id === null ? [] : [s.version_id])),
     ),
     exerciseNames(deps, caller, exerciseIds),
-    withAdjusted ? datedAdjustments({ deps, caller }, active, span) : [],
+    withAdjusted ? datedAdjustments({ deps, caller }, found, span) : [],
   ]);
   const prs = prsBySession(loaded, historyOf(loaded));
   const shaping = { input, prs, versions, setup, names, only: ids === null ? null : new Set<string>(ids) };

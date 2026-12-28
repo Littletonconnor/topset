@@ -36,23 +36,25 @@ struct KeptValues {
 
     // MARK: Going up
 
-    /// What changed since the account last heard, with `rows` from the database beside the values.
-    func changes(and rows: [KeptItemRecord] = []) -> [KeptItemRecord] {
-        let sent = sent
-        var here: [String: String] = [:]
-        for key in names() {
-            here[key] = defaults.object(forKey: key).flatMap { KeptText.text(of: $0) }
-        }
-        let now = here.map { KeptItemRecord(key: $0.key, value: $0.value) } + rows
-        let changed = now.filter { item in
-            guard let value = item.value, value.count <= KeptItemRecord.longest else { return false }
-            return sent[item.key] != KeptText.version(of: value)
-        }
-        let taken = sent.filter { KeptKeys.isKept($0.key) && here[$0.key] == nil && $0.value != Self.gone }
-            .map { KeptItemRecord(key: $0.key, value: nil) }
-        let back = takenBack.map { KeptItemRecord(key: $0, value: nil) }
-        return (changed.filter { !takenBack.contains($0.key) } + taken + back).sorted { $0.key < $1.key }
+    /// The lifter's values and what the account has of them, lifted out in
+    /// one step so the comparing can happen off the main actor.
+    struct Snapshot: Sendable {
+        /// The values as one property list, the form they are already in.
+        let values: Data
+        let sent: [String: String]
+        let takenBack: [String]
     }
+
+    func snapshot() -> Snapshot? {
+        let here = defaults.dictionaryRepresentation().filter { KeptKeys.isKept($0.key) }
+        let values = Diagnostics.attempt {
+            try PropertyListSerialization.data(fromPropertyList: here, format: .binary, options: 0)
+        }
+        return values.map { Snapshot(values: $0, sent: sent, takenBack: takenBack) }
+    }
+
+    /// What changed since the account last heard, with `rows` from the database beside the values.
+    func changes(and rows: [KeptItemRecord] = []) -> [KeptItemRecord] { snapshot()?.changes(and: rows) ?? [] }
 
     /// The changes split so each request stays well under the server's largest.
     static func batches(of items: [KeptItemRecord]) -> [[KeptItemRecord]] {
@@ -139,4 +141,26 @@ struct KeptValues {
 
     /// The lifter's names with something under them, those that carry an id included.
     private func names() -> [String] { defaults.dictionaryRepresentation().keys.filter(KeptKeys.isKept) }
+}
+
+extension KeptValues.Snapshot {
+    /// What changed since the account last heard, with `rows` from the database
+    /// beside the values. Reads, writes out and stamps every value, so sync calls it off the main actor.
+    func changes(and rows: [KeptItemRecord]) -> [KeptItemRecord] {
+        let read = Diagnostics.attempt {
+            try PropertyListSerialization.propertyList(from: values, format: nil) as? [String: Any]
+        }
+        // Unread is not the same as taken away: say nothing.
+        guard let table = read ?? nil else { return [] }
+        let here = table.compactMapValues { KeptText.text(of: $0) }
+        let now = here.map { KeptItemRecord(key: $0.key, value: $0.value) } + rows
+        let changed = now.filter { item in
+            guard let value = item.value, value.count <= KeptItemRecord.longest else { return false }
+            return sent[item.key] != KeptText.version(of: value)
+        }
+        let taken = sent.filter { KeptKeys.isKept($0.key) && here[$0.key] == nil && $0.value != KeptValues.gone }
+            .map { KeptItemRecord(key: $0.key, value: nil) }
+        let back = takenBack.map { KeptItemRecord(key: $0, value: nil) }
+        return (changed.filter { !takenBack.contains($0.key) } + taken + back).sorted { $0.key < $1.key }
+    }
 }
