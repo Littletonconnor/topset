@@ -25,17 +25,22 @@ public struct PillButtonStyle: ButtonStyle {
 }
 
 /// The small capsule action over a picture: blue words on white, whatever the
-/// hour and the appearance.
+/// hour and the appearance. A quiet one beside it, for a no, is dark words on a
+/// white the picture shows through.
 public struct PicturePillButtonStyle: ButtonStyle {
-    public init() {}
+    private let quiet: Bool
+
+    public init(quiet: Bool = false) {
+        self.quiet = quiet
+    }
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(.subheadline, weight: .semibold))
-            .foregroundStyle(Palette.accentText)
+            .foregroundStyle(quiet ? Palette.ink : Palette.accentText)
             .padding(.horizontal, 14)
             .frame(minHeight: 36)
-            .background(.white, in: .capsule)
+            .background(.white.opacity(quiet ? 0.84 : 1), in: .capsule)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .padding(.vertical, (HitTarget.min - 36) / 2)
             .contentShape(.rect)
@@ -47,6 +52,8 @@ public struct PicturePillButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == PicturePillButtonStyle {
     /// A white capsule action over a picture.
     public static var pillOnPicture: PicturePillButtonStyle { PicturePillButtonStyle() }
+    /// The no beside it.
+    public static var quietPillOnPicture: PicturePillButtonStyle { PicturePillButtonStyle(quiet: true) }
 }
 
 /// Icon and title close together, the icon a little smaller.

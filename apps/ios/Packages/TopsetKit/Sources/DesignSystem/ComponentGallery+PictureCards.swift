@@ -103,6 +103,64 @@ extension ComponentGallery {
     }
 }
 
+/// Waiting on you's cards: each kind of picture, at each hour.
+extension ComponentGallery {
+    @MainActor static var waitingCards: some View {
+        VStack(spacing: Space.s3) {
+            waitingCard(
+                .init(
+                    id: "week", title: "How week 3 went", detail: "Next week could go lighter", button: "See",
+                    picture: .lift("back-squat")
+                ) {})
+            waitingCard(
+                .init(
+                    id: "draft", title: "Strength 2", detail: "Claude · new program", button: "Review",
+                    picture: .lift("deadlift"), client: "claude"
+                ) {}, light: .dusk)
+            waitingCard(
+                .init(
+                    id: "sore", title: "Shoulder feeling better?", detail: "Bring Bench Press back", button: "Yes",
+                    picture: .lift("barbell-bench-press"), decline: .init("No") {}
+                ) {})
+            waitingCard(
+                .init(
+                    id: "ask", title: "Maya turned on Most miles", detail: "A new one starts every Monday",
+                    button: "Join",
+                    picture: .person { Circle().fill(Palette.plateYellow).frame(width: $0, height: $0) },
+                    decline: .init("Not now") {}
+                ) {})
+            waitingCard(
+                .init(
+                    id: "won", title: "Riley won Walks and runs", detail: "by 4.5 mi", button: "See",
+                    picture: .cup(.init("figure.run", color: .green), winners: ["Riley"]) { _, size in
+                        Circle().fill(Palette.plateRed).frame(width: size, height: size)
+                    }
+                ) {}, light: .night)
+            waitingCard(
+                .init(
+                    id: "reminder", title: "Remind you at 5 PM?", detail: "You start workouts around 5:30 PM",
+                    button: "Remind me", picture: .clock(minutes: 17 * 60)
+                ) {}, light: .dusk)
+            waitingCard(maxDay)
+        }
+        .frame(width: 312)
+    }
+
+    private static var maxDay: WaitingItem {
+        .init(
+            id: "max-day", title: "Move max day back a week?", detail: "You missed a week of heavy sets.",
+            button: "Move it",
+            picture: .days(
+                from: Date(timeIntervalSince1970: 1_801_915_200), to: Date(timeIntervalSince1970: 1_802_520_000)),
+            decline: .init("Keep it") {}
+        ) {}
+    }
+
+    @MainActor private static func waitingCard(_ item: WaitingItem, light: TrailLight = .day) -> some View {
+        WaitingCard(item: item, light: light).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Get set up's cards, each with its picture.
 extension ComponentGallery {
     @MainActor static var setupCards: some View {
