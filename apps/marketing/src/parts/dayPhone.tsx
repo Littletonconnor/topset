@@ -27,12 +27,17 @@ export function DayPhone({ day, weekday }: { readonly day: Day; readonly weekday
   const [first] = day.lifts;
   const sets = day.lifts.reduce((sum, lift) => sum + lift.sets, 0);
   return (
-    <div className={phone.phone} role="img" aria-label={`${day.name} in Topset: its lifts, sets and reps`}>
-      <div className={styles.screen}>
+    <figure className={phone.phone} aria-label={`${day.name} in Topset: its lifts, sets and reps`}>
+      <div className={styles.screen} aria-hidden>
         <div className={styles.status}>
           <span>9:41</span>
           <span className={styles.island} />
-          <span className={styles.battery} />
+          <svg className={styles.signs} viewBox="0 0 76 13">
+            <path d="M0 9h3v4H0zM5 6h3v7H5zM10 3h3v10h-3zM15 0h3v13h-3z" />
+            <path d="M25 5a10 10 0 0114 0M28 8a6 6 0 018 0M32 11v0" className={styles.waves} />
+            <rect x="47.5" y="0.5" width="23" height="12" rx="3.800" className={styles.case} />
+            <path d="M51 2h16a2 2 0 012 2v5a2 2 0 01-2 2H51a2 2 0 01-2-2V4a2 2 0 012-2zM72 4.500v4c2-.7 2-3.300 0-4z" />
+          </svg>
         </div>
         <div className={styles.back}>
           <svg viewBox="0 0 24 24">
@@ -61,6 +66,6 @@ export function DayPhone({ day, weekday }: { readonly day: Day; readonly weekday
           ))}
         </ul>
       </div>
-    </div>
+    </figure>
   );
 }

@@ -62,22 +62,23 @@ function stepUp({ exercise, sets, reps }: ProgramLift, pounds: number): number {
   return target.load_lb ?? pounds;
 }
 
+const atWeight = (load: number, done: readonly number[], up = false): PegWeek => ({
+  top: `${load} lb`,
+  under: done.join(", "),
+  plates: up ? 5 : 4,
+  gold: up,
+});
+
 function byWeight(lift: ProgramLift, pounds: number): PegWeek[] {
   const { sets, reps } = lift;
   const { min, max } = reps;
   const span = max - min;
-  const week = (load: number, done: readonly number[], up = false): PegWeek => ({
-    top: `${load} lb`,
-    under: done.join(", "),
-    plates: up ? 5 : 4,
-    gold: up,
-  });
   const nearly = min + Math.ceil(span * 0.75);
   return [
-    week(pounds, falling(sets, min + Math.round(span / 2), min)),
-    week(pounds, [nearly, ...falling(sets - 1, nearly - 1, nearly - 1)]),
-    week(pounds, falling(sets, max, max)),
-    week(stepUp(lift, pounds), [min + 1, ...falling(sets - 1, min, min)], true),
+    atWeight(pounds, falling(sets, min + Math.round(span / 2), min)),
+    atWeight(pounds, [nearly, ...falling(sets - 1, nearly - 1, nearly - 1)]),
+    atWeight(pounds, falling(sets, max, max)),
+    atWeight(stepUp(lift, pounds), [min + 1, ...falling(sets - 1, min, min)], true),
   ];
 }
 

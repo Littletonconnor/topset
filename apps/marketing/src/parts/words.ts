@@ -2,7 +2,7 @@
 import type { Program, ProgramLift } from "./catalog.ts";
 
 const NAMES = new Map(
-  ["Bulgarian", "Copenhagen", "EZ-Bar", "Nordic", "Romanian", "Smith", "Spoto", "T-Bar"].map((name) => [
+  ["Bayesian", "Bulgarian", "Copenhagen", "EZ-bar", "Nordic", "Romanian", "Smith", "Spoto", "T-bar"].map((name) => [
     name.toLowerCase(),
     name,
   ]),
@@ -34,7 +34,7 @@ export function setsText({ sets, reps, percent }: ProgramLift): string {
 /** "3 days a week", "3 or 4 days a week", "2 to 5 days a week". */
 export function daysText({ versions }: Program): string {
   const counts = versions.map(({ days }) => days.length);
-  const [least = 0, most = least] = [Math.min(...counts), Math.max(...counts)];
+  const [least, most] = [Math.min(...counts), Math.max(...counts)];
   if (least === most) {
     return `${least} days a week`;
   }

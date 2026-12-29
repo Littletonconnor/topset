@@ -5,7 +5,17 @@ import type { Program } from "./catalog.ts";
 import { inSentence } from "./words.ts";
 
 /** Equipment a program may name. Anything else a lift lists, such as a rope handle, comes with these. */
-const KIT = new Set(["band", "barbell", "bench", "cable", "dumbbell", "kettlebell", "machine", "pullup_bar", "squat_rack"]);
+const KIT = new Set([
+  "band",
+  "barbell",
+  "bench",
+  "cable",
+  "dumbbell",
+  "kettlebell",
+  "machine",
+  "pullup_bar",
+  "squat_rack",
+]);
 const SAME_AS: Readonly<Record<string, string>> = {
   incline_bench: "bench",
   plate_loaded_machine: "machine",

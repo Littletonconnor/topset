@@ -8,7 +8,7 @@ import styles from "./addWeight.module.css";
 
 interface Advice {
   readonly title: string;
-  readonly rules: readonly { readonly when: string; readonly then: string }[];
+  readonly rules: readonly { readonly when: string; readonly answer: string }[];
   readonly first: string;
 }
 
@@ -16,9 +16,12 @@ function byPercent(top: number): Advice {
   return {
     title: "Heavier for three weeks, then lighter.",
     rules: [
-      { when: "Got every rep?", then: "Add 5 lb to your max after week 4. Every weight goes up with it." },
-      { when: "Missed one?", then: "Keep the same max and run the four weeks again." },
-      { when: "The lighter week?", then: `Do it even if you feel good. It’s what gets you ready to go past ${top}%.` },
+      { when: "Got every rep?", answer: "Add 5 lb to your max after week 4. Every weight goes up with it." },
+      { when: "Missed one?", answer: "Keep the same max and run the four weeks again." },
+      {
+        when: "The lighter week?",
+        answer: `Do it even if you feel good. It’s what gets you ready to go past ${top}%.`,
+      },
     ],
     first: "Work out your max from a hard set of 3 to 5, then take 5% off it. Starting light leaves room to climb.",
   };
@@ -31,9 +34,12 @@ function byReps({ lift }: Example, harder: string | undefined): Advice {
   return {
     title: harder === undefined ? "Add reps first, then weight." : "Add reps first, then make it harder.",
     rules: [
-      { when: `${max} reps on every set?`, then: harder ?? `Add 5 lb next time and start again from ${min}.` },
-      { when: between, then: `Keep ${harder === undefined ? "the weight" : "it the same"} and get one more rep.` },
-      { when: `Fewer than ${min}?`, then: harder === undefined ? lighter : "Pick an easier version until you get there." },
+      { when: `${max} reps on every set?`, answer: harder ?? `Add 5 lb next time and start again from ${min}.` },
+      { when: between, answer: `Keep ${harder === undefined ? "the weight" : "it the same"} and get one more rep.` },
+      {
+        when: `Fewer than ${min}?`,
+        answer: harder === undefined ? lighter : "Pick an easier version until you get there.",
+      },
     ],
     first: "Stop each set with about three reps left, and write down what you get.",
   };
@@ -53,10 +59,10 @@ export function AddWeight({ page }: { readonly page: ProgramPage }) {
     >
       <WeekPegs weeks={example.weeks} label={`Four weeks of the ${example.name}: ${weeks}`} />
       <div className={styles.rules}>
-        {rules.map(({ when, then }) => (
+        {rules.map(({ when, answer }) => (
           <div key={when}>
             <h3 className={text.heading}>{when}</h3>
-            <p className={text.soft}>{then}</p>
+            <p className={text.soft}>{answer}</p>
           </div>
         ))}
       </div>

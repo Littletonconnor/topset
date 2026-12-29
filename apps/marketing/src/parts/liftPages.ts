@@ -36,7 +36,9 @@ export const LIFT_LINKS = Object.entries(WORDS).map(([slug, { short }]) => ({ sl
 
 function programOf(id: string, exercise: string): Program {
   const program = PROGRAMS.find((one) => one.id === id);
-  const has = program?.versions.some(({ days }) => days.some(({ lifts }) => lifts.some((l) => l.exercise === exercise)));
+  const has = program?.versions.some(({ days }) =>
+    days.some(({ lifts }) => lifts.some((l) => l.exercise === exercise)),
+  );
   if (program === undefined || has !== true) {
     throw new Error(`liftWords.json sends "${exercise}" to "${id}", which doesn't have it.`);
   }

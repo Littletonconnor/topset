@@ -19,7 +19,10 @@ function daysOf(name: string | undefined): string | undefined {
     return undefined;
   }
   const [least, most] = [Math.min(...counts), Math.max(...counts)];
-  return least === most ? `${least} days a week` : `${least} to ${most} days a week`;
+  if (least === most) {
+    return `${least} days a week`;
+  }
+  return `${least} ${most === least + 1 ? "or" : "to"} ${most} days a week`;
 }
 
 it("gives each program the days it has in the app", () => {

@@ -24,7 +24,7 @@ export const generateStaticParams = () => PROGRAMS.map(({ id }) => ({ program: i
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { program, search, lead } = programPage((await params).program);
-  return pageMetadata({ path: `/programs/${program.id}`, title: `${search}: every lift, set and rep`, about: lead });
+  return pageMetadata({ path: `/programs/${program.id}`, title: `${search}, set by set`, about: lead });
 }
 
 export default async function Page({ params }: Props) {
@@ -38,7 +38,7 @@ export default async function Page({ params }: Props) {
         <WeekChoice start={version.days.length}>
           <ProgramWeek page={page} />
           <AddWeight page={page} />
-          <WhyEachLift program={program} />
+          <WhyEachLift page={page} />
         </WeekChoice>
         <BeforeYouStart page={page} />
         <Section
@@ -48,7 +48,7 @@ export default async function Page({ params }: Props) {
           rest={`There are ${others.length} more.`}
           wide={<ProgramShelf programs={others} on="gray" />}
         />
-        <Last title="Topset picks the weight for every set.">
+        <Last title={`Topset picks the ${page.harder === undefined ? "weight" : "reps"} for every set.`}>
           {day !== undefined && <DayPhone day={day} weekday={dayNames(program, version)[0] ?? ""} />}
         </Last>
       </main>

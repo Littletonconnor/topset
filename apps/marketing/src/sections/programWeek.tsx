@@ -15,7 +15,12 @@ function DayTile({ day, weekday, first }: { readonly day: Day; readonly weekday:
   return (
     <li className={styles.day}>
       {lead !== undefined && (
-        <Picture src={sceneOf(lead.exercise)} alt={exerciseOf(lead.exercise).name} className={styles.scene} first={first} />
+        <Picture
+          src={sceneOf(lead.exercise)}
+          alt={exerciseOf(lead.exercise).name}
+          className={styles.scene}
+          first={first}
+        />
       )}
       <div className={styles.words}>
         <h2 className={text.heading}>{day.name}</h2>

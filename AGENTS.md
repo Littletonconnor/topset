@@ -67,7 +67,7 @@ up a merge.
   `apps/ios/Packages/TopsetKit/`, one Swift target per layer and feature.
 - `apps/api/`: the Hono API and MCP server, with http and mcp folders over
   services over db. Oxlint enforces that order. Needs Docker for Postgres.
-- `apps/marketing/`: gettopset.app, in Next.js, built to plain files. `pnpm dev:site` serves it on port 3100.
+- `apps/marketing/`: gettopset.app and its program and lift pages, in Next.js, built to plain files. `pnpm dev:site` serves it on port 3100.
 - `scripts/`: the repo checks behind `pnpm check`, `check:repo` and
   `check:agents`.
 - `.railway/railway.ts`: the Railway services that host the API and the website.

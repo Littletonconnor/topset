@@ -33,11 +33,16 @@ const website = () =>
       buildCommand: "pnpm --filter @topset/marketing build",
       watchPatterns: [
         "/apps/marketing/**",
+        // The programs, lifts and training math the pages are written from.
+        "/packages/catalog/**",
+        "/packages/schema/**",
+        "/packages/training/**",
         "/package.json",
         "/pnpm-lock.yaml",
         "/pnpm-workspace.yaml",
         "/.nvmrc",
         "!**/test/**",
+        "!**/fixtures/**",
         "!**/*.md",
       ],
     },

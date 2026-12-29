@@ -43,6 +43,8 @@ export function weekNote({ days }: Version, weekdays: readonly string[]): string
       ? `${sets} × ${written} is ${counted(sets)} sets of ${amount}.`
       : `${sets} × ${written} at ${percent}% is ${counted(sets)} sets of ${amount} at ${percent}% of your max, in the heaviest week.`;
   const weekend = weekdays[0] === NAMES.sat;
-  const spacing = weekend ? `${startingSentence(counted(days.length))} days in a row, then five off.` : SPACING[days.length];
+  const spacing = weekend
+    ? `${startingSentence(counted(days.length))} days in a row, then five off.`
+    : SPACING[days.length];
   return `${meaning} ${spacing ?? ""}`;
 }

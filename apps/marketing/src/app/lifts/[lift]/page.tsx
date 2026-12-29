@@ -8,6 +8,7 @@ import { pageMetadata } from "../../../parts/pageMetadata.ts";
 import { Phone } from "../../../parts/phone.tsx";
 import { ProgramShelf } from "../../../parts/programShelf.tsx";
 import { Section } from "../../../parts/section.tsx";
+import { inSentence } from "../../../parts/words.ts";
 import bench from "../../../pictures/bench.webp";
 import { Footer } from "../../../sections/footer.tsx";
 import { HowTo } from "../../../sections/howTo.tsx";
@@ -25,11 +26,9 @@ interface Props {
 export const dynamicParams = false;
 export const generateStaticParams = () => LIFT_LINKS.map(({ slug }) => ({ lift: slug }));
 
-/** What the calculator gives back, for this lift. */
-function leadFor({ exercise }: LiftPage): string {
-  const extras = exerciseOf(exercise).loading_type === "dumbbell" ? "a warm-up" : "the plates and warm-ups";
-  return `Put in your last workout. Get your next weight, with ${extras}.`;
-}
+/** What the calculator gives back beside the weight. */
+const extrasFor = ({ exercise }: LiftPage): string =>
+  exerciseOf(exercise).loading_type === "dumbbell" ? "a warm-up" : "the plates and warm-ups";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lift = liftPage((await params).lift);
@@ -38,7 +37,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     path: `/lifts/${slug}`,
     title: `${short} calculator: your next weight`,
-    about: `${leadFor(lift)} Then ${also}.`,
+    about: `Put in your last ${inSentence(short)} workout and get your next weight, with ${extrasFor(lift)}. Then ${also}.`,
   });
 }
 
@@ -50,7 +49,11 @@ export default async function Page({ params }: Props) {
   return (
     <>
       <main>
-        <PageTop topic={`${short} calculator`} title={search} lead={leadFor(lift)}>
+        <PageTop
+          topic={`${short} calculator`}
+          title={search}
+          lead={`Put in your last workout. Get your next weight, with ${extrasFor(lift)}.`}
+        >
           <LiftCalculator
             kit={{ loading, mechanic, fromFloor: startsFromFloor(exercise, movement_pattern, loading) }}
             aims={lift.aims}

@@ -10,6 +10,22 @@
   padding: 28px var(--edge) 32px;
 }
 
+.lifts {
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding-bottom: 20px;
+}
+
+.lifts h2 {
+  color: var(--color-ink);
+  flex: 1 0 100%;
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .footer p {
   flex: 1 0 100%;
 }

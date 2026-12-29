@@ -27,18 +27,24 @@ export function HowTo({ lift }: { readonly lift: LiftPage }) {
   const { cues, tips } = guideFor(lift.exercise);
   return (
     <Section topic={lift.how} title="One thing to think about at each point.">
-      <ol className={`${styles.steps} ${cues.length === 3 ? styles.three : ""}`}>
-        {cues.map(({ phase, cue, why }, place) => (
-          <li key={cue} className={styles.step}>
-            <Picture src={stepOf(lift.exercise, place + 1)} alt={`${lift.short}: ${phase}`} className={styles.drawing} />
-            <div className={styles.words}>
-              <p className={text.soft}>{phase}</p>
-              <h3 className={styles.cue}>{cue}</h3>
-              <p className={`${text.soft} ${styles.why}`}>{why}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div className={styles.width}>
+        <ol className={`${styles.steps} ${cues.length === 3 ? styles.three : ""}`}>
+          {cues.map(({ phase, cue, why }, place) => (
+            <li key={cue} className={styles.step}>
+              <Picture
+                src={stepOf(lift.exercise, place + 1)}
+                alt={`${lift.short}: ${phase}`}
+                className={styles.drawing}
+              />
+              <div className={styles.words}>
+                <p className={text.soft}>{phase}</p>
+                <h3 className={styles.cue}>{cue}</h3>
+                <p className={`${text.soft} ${styles.why}`}>{why}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
       <ul className={styles.tips}>
         {tips.map(({ tip }) => (
           <Tip key={tip} tip={tip} />

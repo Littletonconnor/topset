@@ -5,11 +5,11 @@ import type { WeightUnit } from "@topset/training/units.ts";
 import { useState } from "react";
 import { Choice } from "../parts/choice.tsx";
 import type { Drawing } from "../parts/drawings.ts";
-import { LoadedBar } from "../parts/loadedBar.tsx";
 import { NextFacts } from "../parts/nextFacts.tsx";
 import { inOtherUnit, nextWorkout } from "../parts/nextWorkout.ts";
-import type { LiftKit } from "../parts/nextWorkout.ts";
-import { Picture } from "../parts/picture.tsx";
+import type { LiftKit, NextWorkout } from "../parts/nextWorkout.ts";
+import { NextPicture } from "../parts/nextPicture.tsx";
+import { NumberField } from "../parts/numberField.tsx";
 import text from "../parts/text.module.css";
 import styles from "./liftCalculator.module.css";
 
@@ -23,27 +23,13 @@ interface CalculatorProps {
   readonly scene: Drawing | null;
 }
 
-interface FieldProps {
-  readonly label: string;
-  readonly value: string;
-  readonly decimal?: boolean;
-  readonly onChange: (value: string) => void;
-}
-
-function Field({ label, value, decimal = false, onChange }: FieldProps) {
-  return (
-    <label className={`${styles.field} ${decimal ? styles.whole : ""}`}>
-      <span>{label}</span>
-      <input
-        value={value}
-        inputMode={decimal ? "decimal" : "numeric"}
-        maxLength={decimal ? 6 : 2}
-        autoComplete="off"
-        onFocus={(event) => event.target.select()}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    </label>
-  );
+/** What is typed and picked, as it is on the screen. */
+interface Typed {
+  readonly unit: WeightUnit;
+  readonly weight: string;
+  readonly reps: readonly string[];
+  /** Which rep range, from 0. */
+  readonly aim: number;
 }
 
 /** The most a weight or a set of reps can be before it's a slip of the finger. */
@@ -52,7 +38,7 @@ const MOST = { weight: 2000, reps: 50 };
 /** The number typed, or null when it isn't one a lifter could mean. */
 function read(typed: string, most: number): number | null {
   const value = Number(typed.trim().replace(",", "."));
-  return typed.trim() !== "" && value > 0 && value <= most ? value : null;
+  return value > 0 && value <= most ? value : null;
 }
 
 const UNITS = [
@@ -60,79 +46,109 @@ const UNITS = [
   { value: "kg", text: "kg" },
 ] as const;
 
-/** Last workout in, next weight out. */
-export function LiftCalculator({ kit, aims, aim, start, scene }: CalculatorProps) {
-  const [unit, setUnit] = useState<WeightUnit>("lb");
-  const [weight, setWeight] = useState(String(start.lb));
-  const [picked, setPicked] = useState(aim);
-  const range = aims[picked] ?? { min: 6, max: 8 };
-  const [reps, setReps] = useState(() => [range.max, range.max, range.max].map(String));
+/** The answer to what is typed, or null until it makes sense. */
+function answer(kit: LiftKit, range: Range, { unit, weight, reps }: Typed): NextWorkout | null {
   const lifted = read(weight, MOST.weight);
-  const done = reps.map((typed) => read(typed, MOST.reps)).filter((count) => count !== null && Number.isInteger(count));
-  const next =
-    lifted === null || done.length < reps.length
-      ? null
-      : nextWorkout(kit, { weight: lifted, unit, reps: done.map(Number), aim: range });
+  const done = reps.map((count) => read(count, MOST.reps)).filter((count) => count !== null);
+  const whole = done.length === reps.length && done.every((count) => Number.isInteger(count));
+  return lifted === null || !whole ? null : nextWorkout(kit, { weight: lifted, unit, reps: done, aim: range });
+}
 
-  const changeUnit = (chosen: WeightUnit) => {
-    // Untouched, it opens on a round number in either unit.
-    const untouched = weight === String(start[unit]);
-    if (chosen !== unit && lifted !== null) {
-      setWeight(String(untouched ? start[chosen] : inOtherUnit(kit, { weight: lifted, unit })));
-    }
-    setUnit(chosen);
+/** The same workout in the other unit. A weight nobody has touched stays a round number. */
+function changeUnit({ kit, start }: CalculatorProps, typed: Typed, unit: WeightUnit): Typed {
+  const lifted = read(typed.weight, MOST.weight);
+  if (unit === typed.unit || lifted === null) {
+    return { ...typed, unit };
+  }
+  const weight = lifted === start[typed.unit] ? start[unit] : inOtherUnit(kit, { weight: lifted, unit: typed.unit });
+  return { ...typed, unit, weight: String(weight) };
+}
+
+interface LastTimeProps {
+  readonly typed: Typed;
+  readonly change: (changes: Partial<Typed>) => void;
+  readonly onUnit: (unit: WeightUnit) => void;
+}
+
+/** The weight, and the reps on each set. */
+function LastTime({ typed, change, onUnit }: LastTimeProps) {
+  return (
+    <>
+      <div className={styles.row}>
+        <h2 className={text.heading}>Last time</h2>
+        <Choice name="unit" label="Unit" size="small" options={UNITS} chosen={typed.unit} onChoose={onUnit} />
+      </div>
+      <div className={styles.fields}>
+        <NumberField
+          label="Weight"
+          value={typed.weight}
+          decimal
+          onChange={(weight) => {
+            change({ weight });
+          }}
+        />
+        {["Set 1", "Set 2", "Set 3"].map((label, set) => (
+          <NumberField
+            key={label}
+            label={label}
+            value={typed.reps[set] ?? ""}
+            onChange={(count) => {
+              change({ reps: typed.reps.map((old, other) => (other === set ? count : old)) });
+            }}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
+/** Last workout in, next weight out. */
+export function LiftCalculator(props: CalculatorProps) {
+  const { kit, aims, start, scene } = props;
+  const [typed, setTyped] = useState<Typed>(() => {
+    const top = String(aims[props.aim]?.max ?? 0);
+    return { unit: "lb", weight: String(start.lb), reps: [top, top, top], aim: props.aim };
+  });
+  const [before, setBefore] = useState<NextWorkout | null>(null);
+  const range = aims[typed.aim] ?? { min: 0, max: 0 };
+  const next = answer(kit, range, typed);
+  // The last facts stay up while a number is being retyped, so nothing below them moves.
+  const facts = next ?? before;
+  const change = (changes: Partial<Typed>) => {
+    setTyped({ ...typed, ...changes });
+    setBefore(facts);
   };
-
   return (
     <div className={styles.calculator}>
       <div className={styles.halves}>
-        <form className={styles.last} onSubmit={(event) => event.preventDefault()}>
-          <div className={styles.row}>
-            <h2 className={text.heading}>Last time</h2>
-            <Choice name="unit" label="Unit" size="small" options={UNITS} chosen={unit} onChoose={changeUnit} />
-          </div>
-          <div className={styles.fields}>
-            <Field label="Weight" value={weight} decimal onChange={setWeight} />
-            {["Set 1", "Set 2", "Set 3"].map((label, set) => (
-              <Field
-                key={label}
-                label={label}
-                value={reps[set] ?? ""}
-                onChange={(value) => setReps(reps.map((old, other) => (other === set ? value : old)))}
-              />
-            ))}
-          </div>
+        <form
+          className={styles.last}
+          onSubmit={(event) => {
+            event.preventDefault();
+          }}
+        >
+          <LastTime
+            typed={typed}
+            change={change}
+            onUnit={(unit) => {
+              change(changeUnit(props, typed, unit));
+            }}
+          />
           <p className={styles.label}>Reps you’re aiming for</p>
           <Choice
             name="aim"
             label="Reps you’re aiming for"
             size="full"
             options={aims.map(({ min, max }, value) => ({ value, text: `${min} to ${max}` }))}
-            chosen={picked}
-            onChoose={setPicked}
+            chosen={typed.aim}
+            onChoose={(aim) => {
+              change({ aim });
+            }}
           />
         </form>
-        <div className={styles.next}>
-          <div className={styles.picture}>
-            {scene === null ? (
-              <LoadedBar plates={next?.plates ?? []} unit={unit} className={styles.bar} />
-            ) : (
-              <Picture src={scene} alt="" className={styles.scene} first />
-            )}
-            <output className={styles.answer}>
-              <span className={text.heading}>Next time</span>
-              {next !== null && (
-                <span className={styles.weight}>
-                  {next.weight}
-                  <small> {unit}</small>
-                </span>
-              )}
-            </output>
-          </div>
-          <p className={styles.why}>{next?.why ?? "Put in the weight, and the reps you got on each set."}</p>
-        </div>
+        <NextPicture next={next} unit={typed.unit} scene={scene} />
       </div>
-      <NextFacts next={next} kit={kit} aim={range} />
+      {facts !== null && <NextFacts next={facts} kit={kit} aim={range} />}
     </div>
   );
 }

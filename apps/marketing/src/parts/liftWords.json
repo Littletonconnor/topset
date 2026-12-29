@@ -4,100 +4,185 @@
     "short": "Bench press",
     "search": "What to bench next",
     "how": "How to bench press",
-    "aims": [[3, 5], [6, 8], [8, 12]],
+    "aims": [
+      [3, 5],
+      [6, 8],
+      [8, 12]
+    ],
     "aim": 1,
     "start": { "lb": 185, "kg": 85 },
     "standards": "How much should I bench?",
     "taken": "Someone on the bench?",
     "want": "Want a bigger bench?",
-    "programs": ["bigger-bench", "first-barbell-lifts", "chest-first", "strength-and-size", "push-pull-legs", "stronger-big-lifts"]
+    "programs": [
+      "bigger-bench",
+      "first-barbell-lifts",
+      "chest-first",
+      "strength-and-size",
+      "push-pull-legs",
+      "stronger-big-lifts"
+    ]
   },
   "squat": {
     "exercise": "back-squat",
     "short": "Squat",
     "search": "What to squat next",
     "how": "How to squat",
-    "aims": [[3, 5], [6, 8], [8, 12]],
+    "aims": [
+      [3, 5],
+      [6, 8],
+      [8, 12]
+    ],
     "aim": 0,
     "start": { "lb": 225, "kg": 100 },
     "standards": "How much should I squat?",
     "taken": "No rack free?",
     "want": "Want a bigger squat?",
-    "programs": ["bigger-squat-and-deadlift", "first-barbell-lifts", "quads-first", "stronger-big-lifts", "strength-and-size", "strong-by-percent"]
+    "programs": [
+      "bigger-squat-and-deadlift",
+      "first-barbell-lifts",
+      "quads-first",
+      "stronger-big-lifts",
+      "strength-and-size",
+      "strong-by-percent"
+    ]
   },
   "deadlift": {
     "exercise": "deadlift",
     "short": "Deadlift",
     "search": "What to deadlift next",
     "how": "How to deadlift",
-    "aims": [[3, 5], [6, 8], [8, 12]],
+    "aims": [
+      [3, 5],
+      [6, 8],
+      [8, 12]
+    ],
     "aim": 0,
     "start": { "lb": 275, "kg": 125 },
     "standards": "How much should I deadlift?",
     "taken": "No room to pull?",
     "want": "Want a bigger deadlift?",
-    "programs": ["bigger-squat-and-deadlift", "first-barbell-lifts", "stronger-big-lifts", "strong-by-percent", "powerlifting"]
+    "programs": [
+      "bigger-squat-and-deadlift",
+      "first-barbell-lifts",
+      "stronger-big-lifts",
+      "strong-by-percent",
+      "powerlifting"
+    ]
   },
   "shoulder-press": {
     "exercise": "overhead-press",
     "short": "Shoulder press",
     "search": "Your next shoulder press",
     "how": "How to shoulder press",
-    "aims": [[3, 5], [6, 8], [8, 12]],
+    "aims": [
+      [3, 5],
+      [6, 8],
+      [8, 12]
+    ],
     "aim": 1,
     "start": { "lb": 95, "kg": 42.5 },
     "standards": "How much should I shoulder press?",
     "taken": "No bar free?",
     "want": "Want bigger shoulders?",
-    "programs": ["shoulders-first", "first-barbell-lifts", "stronger-big-lifts", "strength-and-size", "muscle-all-over", "bigger-upper-body"]
+    "programs": [
+      "shoulders-first",
+      "first-barbell-lifts",
+      "stronger-big-lifts",
+      "strength-and-size",
+      "muscle-all-over",
+      "bigger-upper-body"
+    ]
   },
   "romanian-deadlift": {
     "exercise": "romanian-deadlift",
     "short": "Romanian deadlift",
     "search": "Your next Romanian deadlift",
     "how": "How to do a Romanian deadlift",
-    "aims": [[6, 8], [8, 10], [10, 12]],
+    "aims": [
+      [6, 8],
+      [8, 10],
+      [10, 12]
+    ],
     "aim": 1,
     "start": { "lb": 155, "kg": 70 },
     "standards": "How much should I Romanian deadlift?",
     "taken": "No bar free?",
     "want": "Want stronger hamstrings?",
-    "programs": ["glutes-and-legs-first", "bigger-squat-and-deadlift", "strength-and-size", "push-pull-legs", "stronger-runner", "two-days-a-week"]
+    "programs": [
+      "glutes-and-legs-first",
+      "bigger-squat-and-deadlift",
+      "strength-and-size",
+      "push-pull-legs",
+      "stronger-runner",
+      "two-days-a-week"
+    ]
   },
   "hip-thrust": {
     "exercise": "barbell-hip-thrust",
     "short": "Hip thrust",
     "search": "Your next hip thrust",
     "how": "How to hip thrust",
-    "aims": [[6, 8], [8, 12], [12, 15]],
+    "aims": [
+      [6, 8],
+      [8, 12],
+      [12, 15]
+    ],
     "aim": 1,
     "start": { "lb": 185, "kg": 85 },
     "taken": "No bar free?",
     "want": "Want stronger glutes?",
-    "programs": ["glutes-and-legs-first", "strength-and-size", "stronger-runner", "stronger-for-sport", "barbell-and-a-rack"]
+    "programs": [
+      "glutes-and-legs-first",
+      "strength-and-size",
+      "stronger-runner",
+      "stronger-for-sport",
+      "barbell-and-a-rack"
+    ]
   },
   "lateral-raise": {
     "exercise": "dumbbell-lateral-raise",
     "short": "Lateral raise",
     "search": "Your next lateral raise",
     "how": "How to do a lateral raise",
-    "aims": [[8, 12], [12, 15], [15, 20]],
+    "aims": [
+      [8, 12],
+      [12, 15],
+      [15, 20]
+    ],
     "aim": 1,
     "start": { "lb": 15, "kg": 8 },
     "taken": "No dumbbells free?",
     "want": "Want wider shoulders?",
-    "programs": ["shoulders-first", "first-full-body", "dumbbells-and-a-bench", "glutes-and-legs-first", "strong-after-sixty"]
+    "programs": [
+      "shoulders-first",
+      "first-full-body",
+      "dumbbells-and-a-bench",
+      "glutes-and-legs-first",
+      "strong-after-sixty"
+    ]
   },
   "leg-press": {
     "exercise": "leg-press",
     "short": "Leg press",
     "search": "Your next leg press",
     "how": "How to leg press",
-    "aims": [[6, 10], [8, 12], [12, 15]],
+    "aims": [
+      [6, 10],
+      [8, 12],
+      [12, 15]
+    ],
     "aim": 1,
     "start": { "lb": 270, "kg": 120 },
     "taken": "Someone on the leg press?",
     "want": "Want stronger legs?",
-    "programs": ["quads-first", "first-full-body", "all-machines", "easy-on-your-lower-back", "push-pull-legs", "muscle-all-over"]
+    "programs": [
+      "quads-first",
+      "first-full-body",
+      "all-machines",
+      "easy-on-your-lower-back",
+      "push-pull-legs",
+      "muscle-all-over"
+    ]
   }
 }

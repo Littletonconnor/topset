@@ -2,16 +2,17 @@ import { exerciseOf, reasonFor } from "../parts/catalog.ts";
 import type { Program } from "../parts/catalog.ts";
 import { drawingOf } from "../parts/drawings.ts";
 import { Picture } from "../parts/picture.tsx";
+import type { ProgramPage } from "../parts/programPages.ts";
 import { Section } from "../parts/section.tsx";
 import { swapNames } from "../parts/swaps.ts";
 import text from "../parts/text.module.css";
 import { ForDays } from "../parts/weekChoice.tsx";
 import styles from "./whyEachLift.module.css";
 
-/** Each lift in the program once, with the numbers of days whose week has it. */
-function liftsOf({ versions }: Program): Map<string, number[]> {
+/** Each lift in the program once, with the numbers of days whose week has it. The version it opens on sets the order. */
+function liftsOf({ program, version }: ProgramPage): Map<string, number[]> {
   const found = new Map<string, number[]>();
-  for (const { days } of versions) {
+  for (const { days } of [version, ...program.versions.filter((one) => one !== version)]) {
     for (const id of new Set(days.flatMap(({ lifts }) => lifts.map(({ exercise }) => exercise)))) {
       found.set(id, [...(found.get(id) ?? []), days.length]);
     }
@@ -44,13 +45,13 @@ function Lift({ id, program }: { readonly id: string; readonly program: Program 
 }
 
 /** Why the program has each of its lifts, and what to do when one is taken. */
-export function WhyEachLift({ program }: { readonly program: Program }) {
+export function WhyEachLift({ page }: { readonly page: ProgramPage }) {
   return (
     <Section tone="gray" topic="The lifts" title="Why each one is here." rest="And what to do if it’s taken.">
       <div className={styles.lifts}>
-        {[...liftsOf(program)].map(([id, days]) => (
+        {[...liftsOf(page)].map(([id, days]) => (
           <ForDays key={id} days={days}>
-            <Lift id={id} program={program} />
+            <Lift id={id} program={page.program} />
           </ForDays>
         ))}
       </div>

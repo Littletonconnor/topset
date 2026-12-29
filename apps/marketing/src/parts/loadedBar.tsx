@@ -28,7 +28,7 @@ const PER_PIXEL = MM / 1.7;
 /** Where the sleeve ends, and how much of it holds plates. */
 const SLEEVE = 418;
 const ROOM = 369;
-const COLLAR = { x: 178 + SLEEVE * 0.866 * MM, y: 206 };
+const COLLAR = { x: 206 + SLEEVE * 0.866 * MM, y: 226 };
 
 /** The point this far out along the bar, from the angle its pictures were taken. */
 const at = (out: number) => ({ x: COLLAR.x - out * 0.866 * MM, y: COLLAR.y + out * 0.0868 * MM });
@@ -133,7 +133,12 @@ export function LoadedBar({ plates, unit, className }: LoadedBarProps) {
   const placed = place(plates, unit);
   const last = placed.at(-1);
   return (
-    <svg className={className} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} preserveAspectRatio="xMinYMax slice" aria-hidden>
+    <svg
+      className={className}
+      viewBox={`0 0 ${VIEW.width} ${VIEW.height}`}
+      preserveAspectRatio="xMinYMax slice"
+      aria-hidden
+    >
       <image href="/pictures/bar/day.webp" width={VIEW.width} height={VIEW.height} />
       <Bar />
       {placed.map((plate) => (

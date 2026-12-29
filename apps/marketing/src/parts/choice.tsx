@@ -18,7 +18,15 @@ export function Choice<Value extends string | number>(props: ChoiceProps<Value>)
     <fieldset className={`${styles.choice} ${size === undefined ? "" : styles[size]}`} aria-label={label}>
       {options.map(({ value, text }) => (
         <label key={value} className={styles.option}>
-          <input type="radio" name={name} value={value} checked={value === chosen} onChange={() => onChoose(value)} />
+          <input
+            type="radio"
+            name={name}
+            value={value}
+            checked={value === chosen}
+            onChange={() => {
+              onChoose(value);
+            }}
+          />
           <span>{text}</span>
         </label>
       ))}

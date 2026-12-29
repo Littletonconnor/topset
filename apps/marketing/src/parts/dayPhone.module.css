@@ -21,7 +21,7 @@
   font-weight: 600;
   height: calc(59 * var(--pt));
   justify-content: space-between;
-  padding: 0 calc(34 * var(--pt));
+  padding: 0 calc(16 * var(--pt)) 0 calc(34 * var(--pt));
 }
 
 .island {
@@ -31,11 +31,22 @@
   width: calc(126 * var(--pt));
 }
 
-.battery {
-  background: var(--color-ink);
-  border-radius: calc(4 * var(--pt));
-  height: calc(13 * var(--pt));
-  width: calc(27 * var(--pt));
+.signs {
+  fill: var(--color-ink);
+  width: calc(76 * var(--pt));
+}
+
+.waves {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.case {
+  fill: none;
+  opacity: 0.4;
+  stroke: var(--color-ink);
 }
 
 .back {
