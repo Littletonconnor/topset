@@ -94,16 +94,9 @@ extension DayScreen {
                 summary: Self.summary(of: override.changes, in: day, days: program.current?.plan.days ?? []),
                 reason: proposal?.reason)
         }
-        resolved = Resolved(week: week, lines: lines, plates: plates(for: week.running.first?.shown))
-    }
-
-    /// Each side's plates for a lift on a straight bar at a weight known now.
-    private func plates(for lift: Prescription?) -> [WeightPlate]? {
-        guard let lift, case .load(let pounds) = lift.target,
-            case .bar(let plates) = LiftLoad(
-                Catalog.exercise(lift.exerciseID), loadLb: pounds, gym: WorkoutLog(context: context).gym)
-        else { return nil }
-        return plates.map { WeightPlate($0, metric: WeightUnit.current == .kilograms) }
+        resolved = Resolved(
+            week: week, lines: lines,
+            plates: week.running.first?.shown.barPlates(gym: Profile(context: context).gym))
     }
 
     /// "Lighter day" for a whole-day change, "Rest day", "Moved to Fri, Dec

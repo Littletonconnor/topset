@@ -12,41 +12,66 @@ struct BlockSection: View {
     let experience: Experience
 
     var body: some View {
-        Section {
-            Picker("Goal", selection: $block.goal) {
-                Text("Build muscle").tag(Goal.muscle)
-                Text("Get stronger").tag(Goal.strength)
-                Text("General fitness").tag(Goal.general)
+        TitledSection("Your program") {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                PageRows {
+                    PageMenu("Goal", value: Self.name(block.goal), selection: $block.goal) {
+                        ForEach([Goal.muscle, .strength, .general], id: \.self) {
+                            Text(verbatim: Self.name($0)).tag($0)
+                        }
+                    }
+                    FocusMenu(block: $block)
+                    ToggleStrip(
+                        items: Weekday.allCases, selected: block.weekdays, minimum: 1,
+                        letter: { String($0.short.prefix(1)) }, name: { $0.name }
+                    ) { block.weekdays = $0.sorted() }
+                    .inFixedShape()
+                    PageMenu(
+                        "Workout length", value: Self.length(block.sessionMinutes), selection: $block.sessionMinutes
+                    ) {
+                        ForEach([nil] + BlockChoices.minuteOptions, id: \.self) {
+                            Text(verbatim: Self.length($0)).tag($0)
+                        }
+                    }
+                    PageMenu("Length", value: Self.weeks(block.weeks), selection: $block.weeks) {
+                        ForEach(BlockChoices.weekOptions, id: \.self) { Text(verbatim: Self.weeks($0)).tag($0) }
+                    }
+                    PageMenu("Exercises", value: Self.name(block.exercises), selection: $block.exercises) {
+                        ForEach([BlockChoices.Exercises.keep, .fresh], id: \.self) {
+                            Text(verbatim: Self.name($0)).tag($0)
+                        }
+                    }
+                }
+                Text(verbatim: Self.footer(block, experience: experience))
+                    .font(.topsetFootnote)
+                    .foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s4)
             }
-            .listRowBackground(Palette.surface1)
-            FocusMenu(block: $block)
-            ToggleStrip(
-                items: Weekday.allCases, selected: block.weekdays, minimum: 1,
-                letter: { String($0.short.prefix(1)) }, name: { $0.name }
-            ) { block.weekdays = $0.sorted() }
-            .inFixedShape()
-            .listRowBackground(Palette.surface1)
-            Picker("Workout length", selection: $block.sessionMinutes) {
-                Text("No limit").tag(Int?.none)
-                ForEach(BlockChoices.minuteOptions, id: \.self) { Text("\($0) min").tag(Int?.some($0)) }
-            }
-            .listRowBackground(Palette.surface1)
-            Picker("Length", selection: $block.weeks) {
-                ForEach(BlockChoices.weekOptions, id: \.self) { Text("\($0) weeks").tag($0) }
-            }
-            .listRowBackground(Palette.surface1)
-            Picker("Exercises", selection: $block.exercises) {
-                Text("Keep my main lifts").tag(BlockChoices.Exercises.keep)
-                Text("Fresh start").tag(BlockChoices.Exercises.fresh)
-            }
-            .listRowBackground(Palette.surface1)
-        } header: {
-            SectionLabel("Your program")
-        } footer: {
-            Text(verbatim: Self.footer(block, experience: experience))
         }
-        .pickerStyle(.menu)
         .cue(.selection, trigger: block)
+    }
+
+    private static func name(_ goal: Goal) -> String {
+        switch goal {
+        case .muscle: String(localized: "Build muscle")
+        case .strength: String(localized: "Get stronger")
+        case .general: String(localized: "General fitness")
+        }
+    }
+
+    private static func name(_ exercises: BlockChoices.Exercises) -> String {
+        switch exercises {
+        case .keep: String(localized: "Keep my main lifts")
+        case .fresh: String(localized: "Fresh start")
+        }
+    }
+
+    private static func length(_ minutes: Int?) -> String {
+        minutes.map { String(localized: "\($0) min") } ?? String(localized: "No limit")
+    }
+
+    private static func weeks(_ count: Int) -> String {
+        count == 1 ? String(localized: "1 week") : String(localized: "\(count) weeks")
     }
 
     /// What the choices add up to: the sets each muscle starts at, and the deload.

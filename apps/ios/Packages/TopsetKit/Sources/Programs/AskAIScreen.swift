@@ -9,10 +9,10 @@ import UIKit
 /// Ask your AI: there is no chatbot in Topset. You ask the AI you already use,
 /// it reads your history through its Topset connection, and its program or
 /// change arrives here as a draft to review. The topic says what to ask for: a
-/// new program, or a change to a day, an exercise or the program. The sheet
-/// names the AIs you connected:
-/// none points to connecting one, one is asked by name, and with several an
-/// Ask in list picks which. The button carries the prompt: it opens the AI
+/// new program, or a change to a day, an exercise or the program, which stands
+/// in the sky at the top. The button names the AI you connected: none points to
+/// connecting one, one is asked by name, and with several an Ask in list picks
+/// which. The button carries the prompt: it opens the AI
 /// with it typed in, or copies it where the AI can't take it in a link.
 struct AskAIScreen: View {
     let athlete: Athlete?
@@ -32,32 +32,42 @@ struct AskAIScreen: View {
     /// A new program's Your block answers, filled in from the profile on first show.
     @State private var block: BlockChoices?
 
+    @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The day, the lift or the program it is about, read once as the sheet opens.
+    @State private var sky: AskSky?
+
     var body: some View {
-        List {
-            if choice.entries.count > 1 { picker(choice) }
-            if let client = choice.selected {
-                if topic == .newProgram { blockSections }
-                stepsSection(client, choice: choice)
-            } else {
-                connectSteps(choice)
+        let sky = sky ?? AskSky(topic)
+        let light = TrailLight(at: skyTime ?? .now)
+        SkyPage(title: topic.title, light: light, spacing: Space.s5) { place in
+            SkyHeader(sky.picture, place: place, light: light) {
+                SkyWords(eyebrow: sky.eyebrow, title: topic.title)
+            } ground: {
             }
+        } rest: {
+            if topic == .newProgram, choice.selected != nil {
+                BlockSection(
+                    block: Binding(get: { block ?? BlockChoices(athlete: athlete) }, set: { block = $0 }),
+                    experience: athlete?.experience ?? .intermediate)
+            }
+            steps
+            if choice.entries.count > 1 { picker }
             if let onCoach {
-                Section {
-                    Button("Bring in a coach's program", systemImage: "doc.viewfinder", action: onCoach)
-                        .foregroundStyle(Palette.ink)
-                        .listRowBackground(Palette.surface1)
+                PageRows {
+                    Button(action: onCoach) { PageLink("Bring in a coach's program") }
                 }
             }
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(Palette.bg)
-        .navigationTitle("Ask your AI")
-        .navigationBarTitleDisplayMode(.inline)
         .cue(.success, trigger: copied)
         .onChange(of: connections, initial: true) { updateChoice() }
         .onChange(of: remembered) { updateChoice() }
-        .onAppear { if block == nil { block = BlockChoices(athlete: athlete) } }
+        .onChange(of: topic, initial: true) {
+            self.sky = AskSky(topic, in: context)
+            if block == nil { block = BlockChoices(athlete: athlete) }
+        }
+        .presentationDetents(detents)
         .safeAreaBar(edge: .bottom) {
             actionButton(choice.selected)
                 .padding(.horizontal, Space.s4)
@@ -65,52 +75,56 @@ struct AskAIScreen: View {
         }
     }
 
-    // MARK: Sections
-
-    /// One row per connected app; the checkmark is the one asked.
-    private func picker(_ choice: AskAIChoice) -> some View {
-        Section {
-            ForEach(choice.entries) { entry in
-                Button {
-                    remembered = entry.client.rawValue
-                } label: {
-                    HStack(spacing: Space.s3) {
-                        AIMark(client: entry.client.rawValue, size: 30)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: entry.client.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                            Text(verbatim: entry.detail)
-                                .font(.topsetFootnote)
-                                .foregroundStyle(Palette.ink2)
-                        }
-                        Spacer(minLength: 0)
-                        if entry.client == choice.selected {
-                            Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
-                        }
-                    }
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .listRowBackground(Palette.surface1)
-                .accessibilityAddTraits(entry.client == choice.selected ? .isSelected : [])
-            }
-        } header: {
-            titleHeader(choice, label: "Ask in")
-        }
-        .cue(.selection, trigger: remembered)
+    /// As tall as a two-line title over its picture, the steps and the button, so the workout or the program stays in view behind a short ask.
+    private var detents: Set<PresentationDetent> {
+        let isShort = topic != .newProgram && topic != .coachProgram && choice.entries.count <= 1
+        return isShort && !typeSize.isAccessibilitySize
+            ? [.height(choice.selected == nil ? 690 : 640), .large] : [.large]
     }
 
-    /// The title over Your block, when no Ask in list carries it.
-    @ViewBuilder private var blockSections: some View {
-        if choice.entries.count <= 1 {
-            Section {
-                EmptyView()
-            } header: {
-                titleHeader(choice)
+    // MARK: Parts
+
+    private var steps: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(topic.steps(choice.selected).enumerated()), id: \.element.id) { index, step in
+                if index > 0 { PageRow.divider }
+                HStack(alignment: .top, spacing: Space.s3) {
+                    StepNumber(index + 1)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: step.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        Text(verbatim: step.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(Space.s4)
+                .accessibilityElement(children: .combine)
             }
         }
-        BlockSection(
-            block: Binding(get: { block ?? BlockChoices(athlete: athlete) }, set: { block = $0 }),
-            experience: athlete?.experience ?? .intermediate)
+        .cardSurface()
+    }
+
+    /// One row per connected app; the checkmark is the one asked.
+    private var picker: some View {
+        TitledSection("Ask in") {
+            PageRows {
+                ForEach(choice.entries) { entry in
+                    Button {
+                        remembered = entry.client.rawValue
+                    } label: {
+                        HStack(spacing: Space.s3) {
+                            AIMark(client: entry.client.rawValue, size: 30)
+                            Text(verbatim: entry.client.name).frame(maxWidth: .infinity, alignment: .leading)
+                            if entry.client == choice.selected {
+                                Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.accentText)
+                            }
+                        }
+                        .contentShape(.rect)
+                    }
+                    .accessibilityAddTraits(entry.client == choice.selected ? .isSelected : [])
+                }
+            }
+        }
+        .cue(.selection, trigger: remembered)
     }
 
     // MARK: The button
@@ -127,6 +141,15 @@ struct AskAIScreen: View {
             }
         } else {
             PrimaryButton("Connect your AI", systemImage: "link", action: onConnect)
+        }
+    }
+
+    /// "Ask ChatGPT"; "Copy prompt and open Gemini".
+    static func askTitle(_ client: AIClient) -> String {
+        switch client.askStyle {
+        case .prefilled: String(localized: "Ask \(client.name)")
+        case .copyAndOpen: String(localized: "Copy prompt and open \(client.name)")
+        case .copyOnly: String(localized: "Copy prompt")
         }
     }
 

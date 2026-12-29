@@ -19,7 +19,10 @@ struct FocusMenu: View {
                     .disabled(!block.focus.contains(muscle) && block.focus.count >= BlockChoices.maxFocus)
                 }
             } label: {
-                Text(verbatim: block.focusText ?? String(localized: "Nothing in particular"))
+                HStack(spacing: Space.s1) {
+                    Text(verbatim: block.focusText ?? String(localized: "Nothing in particular"))
+                    Image(systemName: "chevron.up.chevron.down").font(.topsetFootnote).accessibilityHidden(true)
+                }
             }
         }
         .listRowBackground(Palette.surface1)

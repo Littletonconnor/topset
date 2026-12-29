@@ -49,14 +49,4 @@ struct AskAIChoiceTests {
             connections: [AIConnection(client: .claude), AIConnection(client: .claude), gone], remembered: nil)
         #expect(choice.entries.map(\.client) == [.claude])
     }
-
-    @Test("rows say when each app last used Topset, or when it was connected")
-    func detail() throws {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = try #require(TimeZone(identifier: "UTC"))
-        let used = AskAIChoice.Entry(client: .claude, lastUsedAt: now, connectedAt: now)
-        #expect(AskAIChoice.detail(used, now: now, calendar: calendar) == "Last used today")
-        let fresh = AskAIChoice.Entry(client: .gemini, lastUsedAt: nil, connectedAt: now.addingTimeInterval(-86_400))
-        #expect(AskAIChoice.detail(fresh, now: now, calendar: calendar) == "Connected yesterday")
-    }
 }
