@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Foundation
 import Store
 import Testing
@@ -100,26 +101,31 @@ struct TodayCardTests {
     }
 
     @MainActor
-    @Test("the day's first lift is the picture, then the week's bar once the day is done, unless friends share it")
+    @Test("the workout to come is the picture, a plate for each set, or one lifter when there is only one lift to draw")
     func picture() {
         let day = ProgramDay(
             dayKey: "a", name: "Upper", weekday: nil, prescriptions: ["barbell-bench-press", "pull-up"].map(slot))
         let next = HomeToday.Next(day: day, date: .now)
-        func week(shared: Bool) -> FinishWeek {
-            FinishWeek(
-                days: [], planned: 4, deload: false, lifetime: 1,
-                plates: [FinishWeek.Plate(name: "Lower", isToday: true, newBest: false)], isShared: shared)
+        let lifts = HeaderPicture.lifts([
+            WorkoutFloor.Lift("barbell-bench-press", sets: 3), WorkoutFloor.Lift("pull-up", sets: 3),
+        ])
+        func picture(_ today: HomeToday) -> HeaderPicture {
+            TodayCard(today: today, week: nil, hasAI: false) { _ in }.picture
         }
-        func picture(_ today: HomeToday, _ bar: FinishWeek?) -> TodayCard.Picture {
-            TodayCard(today: today, week: nil, hasAI: false, bar: bar) { _ in }.picture
-        }
-        let own = week(shared: false)
-        #expect(picture(.today(day: day, week: 1), own) == .lift("barbell-bench-press"))
-        #expect(picture(.done(name: "Lower", on: .now, next: next), own) == .week(own))
-        #expect(picture(.rest(next: next), own) == .week(own))
-        #expect(picture(.done(name: "Lower", on: .now, next: next), week(shared: true)) == .lift("barbell-bench-press"))
-        #expect(picture(.rest(next: next), nil) == .lift("barbell-bench-press"))
-        #expect(picture(.noProgram, own) == .lift("overhead-press"))
+        #expect(picture(.today(day: day, week: 1)) == lifts)
+        #expect(picture(.done(name: "Lower", on: .now, next: next)) == lifts)
+        #expect(picture(.rest(next: next)) == lifts)
+        #expect(picture(.noProgram) == .lifter("overhead-press"))
+        let one = ProgramDay(dayKey: "b", name: "Pull", weekday: nil, prescriptions: [slot("pull-up")])
+        #expect(picture(.today(day: one, week: 1)) == .lifter("pull-up"))
+    }
+
+    @MainActor
+    @Test("with no program and nothing to list, the workout has no card under the sky")
+    func hasBody() {
+        let day = ProgramDay(dayKey: "a", name: "Upper", weekday: nil, prescriptions: [slot("pull-up")])
+        #expect(!TodayCard(today: .noProgram, week: nil, hasAI: false) { _ in }.hasBody)
+        #expect(TodayCard(today: .today(day: day, week: 1), week: nil, hasAI: false) { _ in }.hasBody)
     }
 
     @MainActor

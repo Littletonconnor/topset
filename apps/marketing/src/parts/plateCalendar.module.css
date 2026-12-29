@@ -37,6 +37,11 @@
   font-weight: 700;
 }
 
+.month .best {
+  background-color: var(--color-plate-yellow);
+  color: var(--color-on-plate-light);
+}
+
 .month .today {
   background: var(--color-surface1);
   box-shadow: 0 0 0 3px var(--color-plate-blue);

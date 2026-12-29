@@ -111,7 +111,7 @@ struct LiftSkyScene: View {
     }
 
     /// "↑ 10 lb since Jan 5", or a note.
-    private func change(_ words: SkyWords?) -> Text {
+    private func change(_ words: LiftSkyWords?) -> Text {
         switch words?.change {
         case .better(let size, let since):
             let arrow = Image(systemName: words?.goesDown == true ? "arrow.down" : "arrow.up")

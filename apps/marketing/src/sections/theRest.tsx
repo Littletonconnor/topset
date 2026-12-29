@@ -69,7 +69,7 @@ export function TheRest() {
         </Tile>
         <Tile
           title="Every day you trained"
-          what="Tap a day to see the workout."
+          what="Gold is a new best."
           scene={calendarScene}
           className={styles.calendar}
         >

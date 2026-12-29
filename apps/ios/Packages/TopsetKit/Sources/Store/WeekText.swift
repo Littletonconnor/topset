@@ -36,6 +36,11 @@ public enum WeekText {
         }
     }
 
+    /// "4 of 4 workouts done".
+    public static func done(_ week: WeeklyCheckIn) -> String {
+        week.hasProgram ? String(localized: "\(workouts(week)) done") : workouts(week)
+    }
+
     /// The one thing the week came to: "2 lifts went up", "Back Squat is stuck", "3 of 4 goals hit".
     public static func headline(_ week: WeeklyCheckIn) -> String {
         if week.asksWhatsNext { return lastWeek(week) }
@@ -48,6 +53,24 @@ public enum WeekText {
         if week.isLighter { return String(localized: "A lighter week, done") }
         return week.daysPlanned > 0 && week.daysDone >= week.daysPlanned
             ? String(localized: "Every workout done") : String(localized: "Week \(week.week) is over")
+    }
+
+    /// "Upper Lower is done", or the week it is in while workouts are left.
+    public static func ending(_ week: WeeklyCheckIn) -> String {
+        guard let total = week.total, total.done < total.planned else {
+            return String(localized: "\(week.programName) is done")
+        }
+        return span(week)
+    }
+
+    /// The big line on the week's first page: what went up, or how it went. What to do about it has a page of its own.
+    public static func opening(_ week: WeeklyCheckIn) -> String {
+        if week.asksWhatsNext { return lastWeek(week) }
+        guard week.gains.isEmpty else { return wentUp(week.gains.count) }
+        guard week.advice != nil, stuckLift(week) == nil else { return headline(week) }
+        var plain = week
+        plain.advice = nil
+        return headline(plain)
     }
 
     private static func lastWeek(_ week: WeeklyCheckIn) -> String {

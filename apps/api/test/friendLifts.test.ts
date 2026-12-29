@@ -123,3 +123,15 @@ it("never shows a lift whose load is mostly body weight", async () => {
   expect(showsLoad(BENCH)).toBe(true);
   expect(await friendLifts(database.deps, ana, pullUp)).toEqual({ exercise_id: pullUp, friends: [] });
 });
+
+it("marks a friend's days with a new best among the days they trained, and none once they hide either", async () => {
+  const { ana, ben } = await pair();
+  const benFrom = async () => (await friendsTab(database.deps, ana)).people.find((person) => !person.me);
+  const shown = await benFrom();
+  expect(shown?.best_days.length).toBeGreaterThan(0);
+  expect(shown?.days).toEqual(expect.arrayContaining(shown?.best_days ?? [""]));
+  await putFriendSharing(database.deps, ben, { ...ALL, strength: false });
+  expect((await benFrom())?.best_days).toEqual([]);
+  await putFriendSharing(database.deps, ben, { ...ALL, days: false });
+  expect((await benFrom())?.best_days).toEqual([]);
+});

@@ -55,7 +55,7 @@ struct Leaders: Equatable {
     /// Newest first.
     let latest: [Best]
     /// The months the weeks on it cover.
-    let months: [DotWeeks.Month]
+    let months: [QuarterWeeks.Month]
 
     var me: Person? { people.first(where: \.me) }
     /// Nobody has a trophy to rank yet, and someone holds a record.
@@ -89,7 +89,7 @@ struct Leaders: Equatable {
         let byID = people.reduce(into: [String: Person]()) { $0[$1.id] = $1 }
         records = record.records.compactMap { RecordBoard($0, people: byID) }
         latest = record.bests.compactMap { best in byID[best.athleteID].map { Best(person: $0, record: best) } }
-        months = DotWeeks.months(monday: FriendsWeek.monday(of: now))
+        months = QuarterWeeks.months(monday: FriendsWeek.monday(of: now))
     }
 
     /// What the phone last read; nil before it has, or without friends.

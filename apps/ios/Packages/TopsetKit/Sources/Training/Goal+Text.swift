@@ -18,6 +18,15 @@ extension Goal {
         }
     }
 
+    /// "Building muscle", for a line about the lifter.
+    public var doing: String {
+        switch self {
+        case .strength: "Getting stronger"
+        case .muscle: "Building muscle"
+        case .general: "Getting fitter"
+        }
+    }
+
     public var detail: String {
         switch self {
         case .strength: "Lift heavier on the big compound lifts"

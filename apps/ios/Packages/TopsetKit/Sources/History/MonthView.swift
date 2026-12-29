@@ -1,11 +1,12 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
 import Training
 
-/// One month of History: the calendar with its count, and the day sheet a
-/// trained day opens.
+/// One month of History: its days on a sky with their count, every workout under it, and the day sheet each
+/// opens.
 /// Its query is fixed to the month, so moving months makes a new view with a
 /// new query.
 struct MonthView: View {
@@ -19,11 +20,11 @@ struct MonthView: View {
     let grid: MonthGrid
     /// No workout finished yet, ever: the month says what will show here.
     let isNew: Bool
-    /// A month before this one to move to.
-    let hasEarlier: Bool
-    /// A month after this one to move to.
-    let hasLater: Bool
-    let onMove: (Int) -> Void
+    /// Where the page is on the screen, and what the tab bar covers of it.
+    let place: SkyPlace
+    let bottom: CGFloat
+    /// The month's name went under the bar, or came back.
+    let onScrolled: (Bool) -> Void
     let onAgain: (Workout) -> Void
     /// A past workout's share card and Edit sets.
     let links: PastWorkoutLinks
@@ -34,6 +35,7 @@ struct MonthView: View {
     /// Every program, for the days their weeks changed this month.
     @Query private var programs: [Store.Program]
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     @State private var day: Day?
     /// The workout Do this again picked, started once the day sheet has closed.
     @State private var again: Workout?
@@ -43,22 +45,25 @@ struct MonthView: View {
     @State private var offDays = OffDays(in: DateInterval())
     /// Days the running program plans from today to the month's end.
     @State private var planned: Set<String> = []
-    /// "9 days this month · 2 this week", counted when the workouts change.
-    @State private var summary: MonthSummary?
+    /// "9 days", "2 this week", counted when the workouts change.
+    @State private var summary: MonthSummary
+    /// The month's list and its new bests, read off the main actor.
+    @State private var read = TrainedMonth()
     /// This is a December and its year has workouts in another month too, so the year has a recap of its own.
     @State private var hasYear = false
     /// The lifter's first four weeks ended in this month, so it keeps the page about them.
     @State private var hasFirstMonth = false
 
     init(
-        month: Date, isNew: Bool, hasEarlier: Bool, hasLater: Bool, onMove: @escaping (Int) -> Void,
+        month: Date, isNew: Bool, place: SkyPlace, bottom: CGFloat, onScrolled: @escaping (Bool) -> Void,
         onAgain: @escaping (Workout) -> Void, links: PastWorkoutLinks
     ) {
         grid = MonthGrid(month: month)
         self.isNew = isNew
-        self.hasEarlier = hasEarlier
-        self.hasLater = hasLater
-        self.onMove = onMove
+        self.place = place
+        self.bottom = bottom
+        self.onScrolled = onScrolled
+        _summary = State(initialValue: MonthSummary(trained: 0, when: .past(before: 0, month: "")))
         self.onAgain = onAgain
         self.links = links
         _workouts = Query(WorkoutQuery.completed(in: grid.interval))
@@ -66,14 +71,16 @@ struct MonthView: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.s4) {
-            MonthCalendar(
-                grid: grid, trained: trained, rested: offDays.restKeys, planned: planned, summary: summary,
-                hasEarlier: hasEarlier, hasLater: hasLater, onMove: onMove
-            ) { cell in
-                if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
-            }
-            footer
+        let light = TrailLight(at: skyTime ?? .now)
+        SkyScroll(place: place, bottom: bottom, light: light, onScrolled: onScrolled) { place in
+            MonthSky(
+                calendar: MonthCalendar(
+                    grid: grid, trained: trained, bests: Set(read.bests.keys).intersection(trained.keys),
+                    rested: offDays.restKeys, planned: planned, light: light
+                ) { cell in
+                    if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
+                }, summary: summary, lift: read.rows.first?.exerciseID ?? "back-squat", place: place)
+        } rest: {
             if !workouts.isEmpty, grid.interval.end <= .now {
                 RecapRow(period: .month(of: grid.interval.start))
                 if hasYear { RecapRow(period: .year(of: grid.interval.start)) }
@@ -81,7 +88,10 @@ struct MonthView: View {
             if hasFirstMonth {
                 RecapRow(title: FirstMonthText.title, route: FirstMonthScreen.Route())
             }
-            if !offDays.rows.isEmpty { OffDaysCard(rows: offDays.rows) }
+            list
+        }
+        .task(id: workouts.map { "\($0.id):\($0.rev)" }) {
+            read = await TrainedMonthReader(modelContainer: context.container).month(grid.interval)
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
             // The system's sheet, rising from the bottom. A zoom out of a
@@ -104,6 +114,32 @@ struct MonthView: View {
         .onAppear(perform: openTour)
     }
 
+    /// Every workout of the month, newest first, with the planned days that were changed among them.
+    @ViewBuilder private var list: some View {
+        let entries = MonthEntry.list(read.rows, offDays.rows)
+        if !entries.isEmpty {
+            VStack(spacing: 0) {
+                ForEach(entries) { entry in
+                    if entry.id != entries.first?.id { Divider().padding(.leading, MonthRow.inset) }
+                    if case .workout(let row) = entry {
+                        Button {
+                            day = Day(key: row.key, date: row.date)
+                        } label: {
+                            MonthRow(entry)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        MonthRow(entry)
+                    }
+                }
+            }
+            .cardSurface()
+        }
+    }
+
+}
+
+extension MonthView {
     /// Changes whenever a program's dated changes do.
     private var overridesKey: [String] {
         programs.flatMap { program in program.overrides.filter(\.isActive).map(\.id) }.sorted()
@@ -114,19 +150,28 @@ struct MonthView: View {
         programs.map { "\($0.id):\($0.status.rawValue):\($0.startedOn):\($0.current?.number ?? 0)" }.sorted()
     }
 
-    /// Counts the month's days and this week's, so drawing only reads.
-    /// Nil while the month has no workouts.
+    /// Counts the month's days and what they are measured against, so drawing only reads.
     private func recount() {
-        guard !trained.isEmpty else {
-            summary = nil
-            return
-        }
-        var week: Int?
-        if grid.interval.contains(.now) {
+        summary = MonthSummary(trained: trained.count, when: when())
+    }
+
+    private func when() -> MonthSummary.When {
+        let month = grid.interval
+        if month.contains(.now) {
             let program = ProgramBook(context: context).activeProgram()?.calendar
-            week = HistoryCounts.week(nearby.map(\.startedAt), now: .now, program: program)
+            let week = HistoryCounts.week(nearby.map(\.startedAt), now: .now, program: program)
+            return .now(week: week, isNew: isNew)
         }
-        summary = MonthSummary(days: trained.count, week: week, month: grid.interval.start)
+        if month.start > .now {
+            let weekly = ProgramBook(context: context).activeProgram()?.current?.plan.days.count ?? 0
+            return .ahead(planned: planned.count, weekly: weekly)
+        }
+        let before = HistoryMonths.start(of: month.start.addingTimeInterval(-86_400))
+        let days =
+            Diagnostics.attempt {
+                try context.fetch(WorkoutQuery.completed(in: DateInterval(start: before, end: month.start)))
+            } ?? []
+        return .past(before: Set(days.map(\.localDate)).count, month: before.formatted(.dateTime.month(.wide)))
     }
 
     /// Whether December's year was trained in another month: one count, only on a December with workouts.
@@ -171,28 +216,6 @@ struct MonthView: View {
         guard let workout = again else { return }
         again = nil
         onAgain(workout)
-    }
-
-    /// Nothing under a month with workouts, or one still ahead. A new lifter
-    /// reads what will show here; a month with none says so in one line.
-    @ViewBuilder
-    private var footer: some View {
-        if isNew, grid.interval.contains(.now) {
-            VStack(spacing: Space.s1) {
-                Text("Nothing logged yet").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text("Workouts you finish show on this calendar.")
-                    .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            .padding(.top, Space.s2)
-        } else if workouts.isEmpty, grid.interval.start <= .now {
-            Text("No workouts in \(grid.interval.start.formatted(.dateTime.month(.wide)))")
-                .font(.topsetHeadline)
-                .foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity)
-                .padding(.top, Space.s2)
-        }
     }
 
     /// Debug builds launched with `-TopsetScreen history-day` open the latest day.

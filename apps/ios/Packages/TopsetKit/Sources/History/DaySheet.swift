@@ -20,7 +20,6 @@ struct DaySheet: View {
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
     @Query var workouts: [Workout]
-    @Query private var stats: [ExerciseStats]
     @State private var path: [ExerciseScreen.Route] = []
     @State private var detent: PresentationDetent = Self.firstDetent
     @State var deleting: Workout?
@@ -35,7 +34,9 @@ struct DaySheet: View {
     @State var sharing: ShareMoment?
     /// Made when the day's workouts change, so drawing only reads.
     @State private var summary = DaySummary([])
-    /// Exercises whose best estimated max ever was set on this day.
+    /// "6:12 PM · 9 sets".
+    @State private var detail = ""
+    /// Exercises with a new best on this day.
     @State var bests: Set<String> = []
     /// What moved in each lift since its session before this day.
     @State var changes: [String: SessionChange] = [:]
@@ -45,7 +46,7 @@ struct DaySheet: View {
     /// A workout is running, so the button resumes it instead.
     @State private var running = false
 
-    /// "Today", "Yesterday", else "Friday, December 11". Fixed for the sheet.
+    /// "Today", "Yesterday", else "Friday, Dec 11". Fixed for the sheet.
     private let title: String
 
     /// Opens a little over half the screen, so the ⋯ sits in the top half and
@@ -65,7 +66,7 @@ struct DaySheet: View {
             calendar.isDateInToday(date)
             ? String(localized: "Today")
             : calendar.isDateInYesterday(date)
-                ? String(localized: "Yesterday") : date.formatted(.dateTime.weekday(.wide).month(.wide).day())
+                ? String(localized: "Yesterday") : date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
         _workouts = Query(WorkoutQuery.completed(onDay: key))
     }
 
@@ -75,20 +76,16 @@ struct DaySheet: View {
 
     private var content: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s4) {
-                    scene
-                    lifts
-                    notes
+            SkyPage(title: summary.title, light: light) { place in
+                SkyHeader(picture, place: place, light: light, startsBesideBar: true) {
+                    SkyWords(eyebrow: title, title: summary.title, detail: detail)
+                } ground: {
                 }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s6)
+            } rest: {
+                lifts
+                notes
             }
-            .background(Palette.bg)
             .safeAreaBar(edge: .bottom) { againButton }
-            .navigationTitle(title)
-            .navigationSubtitle(summary.subtitle)
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) { menu }
                 ToolbarItem(placement: .topBarTrailing) {
@@ -110,16 +107,19 @@ struct DaySheet: View {
             if isEmpty { dismiss() }
         }
         .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
-            summary = DaySummary(workouts.map(DaySummary.Entry.init))
-            labels = Dictionary(
-                uniqueKeysWithValues: workouts.map { ($0.id, "\($0.name) · \(time($0)) · \(setsText($0))") })
+            readDay()
         }
         // The sets too, so an edited weight compares again.
         .task(id: summary.lifts.map { Logged(id: $0.id, sets: $0.lines.flatMap(\.sets)) }) { await loadChanges() }
-        .onChange(of: stats.map(\.bestAt), initial: true) {
-            let onDay = stats.filter { $0.bestAt.map { LocalDate.string(for: $0) == key } ?? false }
-            bests = Set(onDay.map(\.exerciseID))
-        }
+    }
+
+    /// The day in words, worked out when its workouts change so drawing only reads.
+    private func readDay() {
+        summary = DaySummary(workouts.map(DaySummary.Entry.init))
+        detail = [started?.formatted(date: .omitted, time: .shortened), summary.sets].compactMap(\.self)
+            .joined(separator: " · ")
+        labels = Dictionary(
+            uniqueKeysWithValues: workouts.map { ($0.id, "\($0.name) · \(time($0)) · \(setsText($0))") })
     }
 
     /// Do this again: the day's last workout, started fresh. While another
@@ -170,6 +170,9 @@ struct DaySheet: View {
     private func loadChanges() async {
         var found: [String: SessionChange] = [:]
         let start = Calendar.current.startOfDay(for: date)
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? date
+        bests = await TrainedMonthReader(modelContainer: context.container)
+            .bests(on: DateInterval(start: start, end: end))
         for lift in summary.lifts {
             let history = await ExerciseHistoryQuery.load(lift.id, from: context.container)
             guard !Task.isCancelled else { return }
@@ -190,15 +193,19 @@ struct DaySheet: View {
 }
 
 extension DaySheet {
-    /// The day's first lift, in the light it was done in.
-    @ViewBuilder
-    fileprivate var scene: some View {
-        if let first = summary.lifts.first {
-            SceneCard(
-                first.id, title: Text("^[\(summary.lifts.count) lift](inflect: true)"),
-                detail: workouts.map(\.startedAt).min().map { Text($0, format: .dateTime.hour().minute()) },
-                size: .strip, light: TrailLight(at: workouts.map(\.startedAt).min() ?? date))
-        }
+    /// The light the day's first workout was done in.
+    fileprivate var light: TrailLight { TrailLight(at: started ?? date) }
+
+    private var started: Date? { workouts.map(\.startedAt).min() }
+
+    /// The day's lifts side by side, a plate a set, gold on a new best.
+    fileprivate var picture: HeaderPicture {
+        .lifts(
+            summary.lifts.map { lift in
+                let sets = lift.lines.flatMap(\.sets).count { $0.type.isWork }
+                return WorkoutFloor.Lift(
+                    lift.id, sets: sets, isBest: (changes[lift.id] ?? .same).marksRecord(bests.contains(lift.id)))
+            })
     }
 
     @ViewBuilder

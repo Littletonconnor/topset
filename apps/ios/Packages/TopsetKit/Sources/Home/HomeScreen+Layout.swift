@@ -28,7 +28,6 @@ extension HomeScreen {
             now: now, changes: changes ?? [], offers: offersFromLog)
         today = snapshot.today
         todayNote = snapshot.todayNote
-        bar = FinishWeek.read(context, now: now)
         readMaxDay()
         readTimeOff()
         await readChanges()

@@ -18,7 +18,7 @@ extension WholeAppTests {
             await app.reading.settle(limit: 20)
             // Friends comes before Your progress on Today, so the first See all is its own.
             try #require(app.reading.buttons.first { $0.words == "See all" }).tap()
-            for tap in ["Riley, Push", "6 friends"] {
+            for tap in ["R Riley", "6 friends"] {
                 let button = await app.button(saying: tap)
                 try #require(button, "no \(tap) among \(app.reading.buttons.map(\.words).prefix(60))").tap()
             }

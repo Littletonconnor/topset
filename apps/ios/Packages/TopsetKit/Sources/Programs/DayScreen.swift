@@ -6,7 +6,8 @@ import SwiftData
 import SwiftUI
 
 /// One day of a program in a given week: every exercise with what that week
-/// asks for (sets × reps, weight or RPE, rest) and your AI's note. A deload
+/// asks for (sets × reps, weight or RPE, rest) and your AI's note, under a sky with its first lift beside the bar
+/// loaded for it. A deload
 /// week shows the lighter numbers; this week's changes show on the exercises
 /// they touch and in a card above them, each undoable. An exercise's ⋯, or a
 /// press and hold, changes it, then asks whether that is for this week or
@@ -16,6 +17,8 @@ struct DayScreen: View {
     struct Resolved: Equatable {
         let week: DayWeek
         let lines: [DayChangesCard.Line]
+        /// One side's plates for the first lift, when it goes on a bar at a weight known now.
+        var plates: [WeightPlate]?
     }
 
     let program: Program
@@ -25,6 +28,7 @@ struct DayScreen: View {
     let onRoute: (ProgramsRoute) -> Void
 
     @Environment(\.modelContext) var context
+    @Environment(\.skyTime) private var skyTime
     /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
     @Query(WorkoutQuery.inProgress()) private var running: [Workout]
     @State var editing: DayWeek.Row?
@@ -55,19 +59,18 @@ struct DayScreen: View {
 
     private var page: some View {
         let thisWeek = resolved?.week ?? DayWeek(day: opened, deload: nil, changes: [])
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
-                header(thisWeek)
-                if let lines = resolved?.lines, !lines.isEmpty {
-                    DayChangesCard(changes: lines) { undo($0) }
-                }
-                exercises(thisWeek)
+        let light = TrailLight(at: skyTime ?? .now)
+        return SkyPage(title: day.name, light: light) { place in
+            SkyHeader(picture(thisWeek), place: place, light: light) {
+                SkyWords(eyebrow: eyebrow, title: day.name, detail: Self.detail(thisWeek, of: day))
+            } ground: {
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+        } rest: {
+            if let lines = resolved?.lines, !lines.isEmpty {
+                DayChangesCard(changes: lines) { undo($0) }
+            }
+            exercises(thisWeek)
         }
-        .titleOnScroll(day.name)
-        .background(Palette.bg)
         // Before the dock, so the toast sits above Start and never on it.
         .toast($toast)
         .toolbar {
@@ -81,19 +84,17 @@ struct DayScreen: View {
 
     // MARK: Parts
 
-    private func header(_ thisWeek: DayWeek) -> some View {
-        SceneCard(
-            day.prescriptions.first?.exerciseID ?? "back-squat",
-            title: Text(verbatim: day.name).strikethrough(thisWeek.whole == .rest),
-            detail: Text(
-                verbatim: [eyebrow, thisWeek.whole.map(Self.wholeText)].compactMap(\.self).joined(separator: "\n")))
+    /// The first lift this week and the bar loaded for it, or the lift alone.
+    private func picture(_ thisWeek: DayWeek) -> HeaderPicture {
+        let first = thisWeek.running.first?.shown.exerciseID ?? day.prescriptions.first?.exerciseID ?? "back-squat"
+        return resolved?.plates.map { .loaded(first, $0) } ?? .lifter(first)
     }
 
     private func exercises(_ thisWeek: DayWeek) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(thisWeek.rows.enumerated()), id: \.element.id) { index, row in
-                if index > 0 { Divider().padding(.leading, Space.s4 + 48 + Space.s3) }
-                HStack(alignment: .top, spacing: 0) {
+                if index > 0 { Divider().padding(.leading, DayExerciseRow.inset) }
+                HStack(spacing: 0) {
                     DayExerciseRow(row: row, rest: thisWeek.whole == .rest)
                         .contentShape(.rect)
                         .onTapGesture { onRoute(.exercise(id: row.shown.exerciseID)) }
@@ -114,8 +115,6 @@ struct DayScreen: View {
 
     private func menu(_ row: DayWeek.Row) -> some View {
         MoreMenu("More for \(Catalog.name(row.shown.exerciseID))", placement: .inline) { menuItems(row) }
-            // The circle's middle sits on the middle of the exercise's name.
-            .padding(.top, Space.s1)
             .padding(.leading, -Space.s3)
             .padding(.trailing, Space.s2)
     }
@@ -131,6 +130,21 @@ struct DayScreen: View {
         }
         .padding(.horizontal, Space.s4)
         .padding(.bottom, Space.s2)
+    }
+
+    /// "4 lifts, about 50 min", or that the whole day rests or moved this week.
+    static func detail(_ thisWeek: DayWeek, of day: ProgramDay) -> String {
+        let running = thisWeek.running
+        var lasting = day
+        lasting.prescriptions = running.map(\.shown)
+        let count = running.count
+        let lifts = String(
+            localized: "\(count == 1 ? "1 lift" : "\(count) lifts"), about \(PlanText.minutes(lasting)) min")
+        return switch thisWeek.whole {
+        case .rest: wholeText(.rest)
+        case .moved(let date): "\(wholeText(.moved(date)))\n\(lifts)"
+        case nil: lifts
+        }
     }
 
     /// "Rest day this week", "Moved to Fri, Dec 18 this week".

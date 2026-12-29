@@ -31,17 +31,8 @@ extension TrainingRecap {
             Diagnostics.attempt {
                 try context.fetch(WorkoutQuery.completed(in: DateInterval(start: previous, end: start)))
             } ?? []
-        let sets =
-            (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: DateInterval(start: history, end: end))) }
-            ?? [])
-            .filter { $0.isLogged && $0.type.isWork && $0.exercise?.workout?.status == .completed }
-        let days = Dictionary(grouping: sets) { set in
-            "\(set.exercise?.exerciseID ?? ""):\(set.exercise?.workout?.localDate ?? "")"
-        }
-        .compactMap { _, group -> Day? in
-            guard let exercise = group.first?.exercise, let workout = exercise.workout else { return nil }
-            return Day(exerciseID: exercise.exerciseID, localDate: workout.localDate, sets: group.counted)
-        }
+        let sets = workSets(context, in: DateInterval(start: history, end: end))
+        let days = days(sets)
         let progress = progress(days, from: LocalDate.string(for: start, calendar: calendar), against: baseline)
         let inPeriod = sets.filter { ($0.exercise?.workout?.startedAt).map { $0 >= start } ?? false }
         let trainedOn = Set(workouts.map(\.localDate))
@@ -49,6 +40,25 @@ extension TrainingRecap {
             period: period, days: trainedOn.count, daysBefore: Set(before.map(\.localDate)).count,
             parts: parts(of: period, trainedOn: trainedOn, calendar: calendar), workouts: workouts.count,
             sets: inPeriod.count, newBests: progress.newBests, lifts: progress.lifts)
+    }
+}
+
+extension TrainingRecap {
+    /// The working sets logged in finished workouts, in one read.
+    static func workSets(_ context: ModelContext, in interval: DateInterval) -> [WorkoutSet] {
+        (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? [])
+            .filter { $0.isLogged && $0.type.isWork && $0.exercise?.workout?.status == .completed }
+    }
+
+    /// Those sets as each lift's days.
+    static func days(_ sets: [WorkoutSet]) -> [Day] {
+        Dictionary(grouping: sets) { set in
+            "\(set.exercise?.exerciseID ?? ""):\(set.exercise?.workout?.localDate ?? "")"
+        }
+        .compactMap { _, group in
+            guard let exercise = group.first?.exercise, let workout = exercise.workout else { return nil }
+            return Day(exerciseID: exercise.exerciseID, localDate: workout.localDate, sets: group.counted)
+        }
     }
 }
 

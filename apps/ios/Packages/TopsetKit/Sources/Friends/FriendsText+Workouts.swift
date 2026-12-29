@@ -17,6 +17,19 @@ extension FriendsText {
         }
     }
 
+    /// "Maya trained today", for whoever trained last; nil when nobody has in three months.
+    static func trained(_ friends: [FriendNews], now: Date = .now, calendar: Calendar = .current) -> String? {
+        let last = friends.map { news in (name: news.name, day: news.workout?.localDate ?? news.friend.days.last ?? "")
+        }
+        guard let day = last.map(\.day).max(), !day.isEmpty,
+            let who = everyone(last.filter { $0.day == day }.map(\.name)),
+            let date = LocalDate.date(from: day, calendar: calendar)
+        else { return nil }
+        let when = when(day, now: now, calendar: calendar)
+        let ago = calendar.dateComponents([.day], from: date, to: calendar.startOfDay(for: now)).day ?? 0
+        return ago < 2 ? String(localized: "\(who) trained \(when)") : String(localized: "\(who) trained on \(when)")
+    }
+
     /// "today", "yesterday", "Tuesday" within the week, then "Dec 3".
     ///
     /// - Parameter starting: it starts its line, so "Today".
@@ -40,12 +53,12 @@ extension FriendsText {
         count == 1 ? String(localized: "1 workout") : String(localized: "\(count) workouts")
     }
 
-    /// "Riley · yesterday · 52 min".
+    /// "Yesterday, 52 min".
     static func details(_ workout: FriendWorkoutRecord, now: Date = .now, calendar: Calendar = .current) -> String {
         [
-            firstName(workout.displayName), when(workout.localDate, now: now, calendar: calendar),
+            when(workout.localDate, starting: true, now: now, calendar: calendar),
             workout.minutes.map { minutes($0) },
-        ].compactMap { $0 }.joined(separator: " · ")
+        ].compactMap { $0 }.joined(separator: ", ")
     }
 
     /// "205 lb × 5 @ 8".

@@ -122,15 +122,8 @@ public struct TrainingRecap: Hashable, Sendable {
         var lifts: [Lift] = []
         for (id, ofLift) in Dictionary(grouping: days, by: \.exerciseID) {
             guard let exercise = Catalog.exercise(id) else { continue }
-            let bests = ofLift.sorted { $0.localDate < $1.localDate }.compactMap { day -> DayBest? in
-                E1RM.best(day.sets, tracking: exercise.tracking, loadingType: exercise.loadingType)
-                    .map { DayBest(localDate: day.localDate, e1rmLb: $0.e1rmLb) }
-            }
-            var top: Double?
-            for best in bests {
-                if best.localDate >= from, let earlier = top, best.e1rmLb > earlier { newBests += 1 }
-                top = max(top ?? best.e1rmLb, best.e1rmLb)
-            }
+            let bests = Self.bests(ofLift, of: exercise)
+            newBests += Self.newBests(bests, from: from).count
             guard let gain = Self.gain(bests, from: from, against: baseline) else { continue }
             let percent = Int(((gain.to / gain.from - 1) * 100).rounded())
             if percent >= 1 {
@@ -140,6 +133,33 @@ public struct TrainingRecap: Hashable, Sendable {
         }
         let ordered = lifts.sorted { ($0.percent, $1.name) > ($1.percent, $0.name) }
         return (newBests, Array(ordered.prefix(liftLimit)))
+    }
+
+    /// The lifts with a new best on each day of a period, by the day.
+    static func bestsByDay(_ days: [Day], from: String) -> [String: Set<String>] {
+        var found: [String: Set<String>] = [:]
+        for (id, ofLift) in Dictionary(grouping: days, by: \.exerciseID) {
+            guard let exercise = Catalog.exercise(id) else { continue }
+            for day in newBests(bests(ofLift, of: exercise), from: from) { found[day, default: []].insert(id) }
+        }
+        return found
+    }
+
+    private static func bests(_ days: [Day], of exercise: CatalogExercise) -> [DayBest] {
+        days.sorted { $0.localDate < $1.localDate }.compactMap { day in
+            E1RM.best(day.sets, tracking: exercise.tracking, loadingType: exercise.loadingType)
+                .map { DayBest(localDate: day.localDate, e1rmLb: $0.e1rmLb) }
+        }
+    }
+
+    /// The days that beat every earlier one of the lift.
+    private static func newBests(_ bests: [DayBest], from: String) -> [String] {
+        var top: Double?
+        return bests.compactMap { best in
+            let isNew = best.localDate >= from && top.map { best.e1rmLb > $0 } == true
+            top = max(top ?? best.e1rmLb, best.e1rmLb)
+            return isNew ? best.localDate : nil
+        }
     }
 
     /// A lift's best est. max on one day.

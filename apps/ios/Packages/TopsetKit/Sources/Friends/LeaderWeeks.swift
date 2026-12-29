@@ -34,7 +34,7 @@ struct LeaderWeeks: View {
         VStack(spacing: 0) {
             ForEach(ranked) { entry in
                 let words = Text(verbatim: "\(entry.place), \(entry.person.name)")
-                let weeks = Text(verbatim: "\(LeaderText.weeks(entry.count)) of \(DotWeeks.count)")
+                let weeks = Text(verbatim: "\(LeaderText.weeks(entry.count)) of \(QuarterWeeks.count)")
                 if entry.person.me {
                     Color.clear.accessibilityElement().accessibilityLabel(words).accessibilityValue(weeks)
                 } else {
@@ -60,7 +60,7 @@ struct LeaderWeeks: View {
                     .fixedSize()
                     .frame(width: 0, alignment: .leading)
                     .position(
-                        x: WeekRackBar.across(week: month.week, of: DotWeeks.count, width: proxy.size.width),
+                        x: WeekRackBar.across(week: month.week, of: QuarterWeeks.count, width: proxy.size.width),
                         y: proxy.size.height / 2)
             }
         }

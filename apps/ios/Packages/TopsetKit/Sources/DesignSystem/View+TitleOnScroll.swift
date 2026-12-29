@@ -15,6 +15,11 @@ extension View {
     public func titleOnScroll(_ title: String, after: CGFloat = 56) -> some View {
         modifier(TitleOnScroll(title: title, after: after))
     }
+
+    /// The same bar for a page that knows itself when its header has gone, such as one of several side by side.
+    public func barTitle(_ title: String, isShown: Bool) -> some View {
+        modifier(BarTitle(title: title, isShown: isShown))
+    }
 }
 
 private struct TitleOnScroll: ViewModifier {
@@ -30,6 +35,16 @@ private struct TitleOnScroll: ViewModifier {
                 shown = scrolled
             }
             .scrollEdgeEffectStyle(.hard, for: .top)
+            .barTitle(title, isShown: shown)
+    }
+}
+
+private struct BarTitle: ViewModifier {
+    let title: String
+    let isShown: Bool
+
+    func body(content: Content) -> some View {
+        content
             .navigationTitle(Text(verbatim: title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -38,9 +53,9 @@ private struct TitleOnScroll: ViewModifier {
                         .font(.topsetHeadline)
                         .foregroundStyle(Palette.ink)
                         .lineLimit(1).inFixedShape()
-                        .opacity(shown ? 1 : 0)
-                        .motion(.fade, value: shown)
-                        .accessibilityHidden(!shown)
+                        .opacity(isShown ? 1 : 0)
+                        .motion(.fade, value: isShown)
+                        .accessibilityHidden(!isShown)
                 }
             }
     }

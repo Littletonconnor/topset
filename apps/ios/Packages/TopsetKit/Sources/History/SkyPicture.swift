@@ -9,7 +9,7 @@ nonisolated struct SkyPicture: Equatable, Sendable {
     let plot: SkyPlot
     let dates: SkyDates
     /// The words while no dot is touched.
-    let words: SkyWords
+    let words: LiftSkyWords
     /// The latest dot, which stands out while no other is touched.
     let mark: LiftDots.Dot?
 
@@ -17,13 +17,13 @@ nonisolated struct SkyPicture: Equatable, Sendable {
         self.lift = lift
         plot = SkyPlot(lift, size: CGSize(width: width, height: SkyPlot.height))
         dates = SkyDates(lift, now: now)
-        words = SkyWords(lift, now: now)
+        words = LiftSkyWords(lift, now: now)
         mark = lift.mark
     }
 
     /// The words with a dot touched, or none.
-    func words(touching dot: LiftDots.Dot?) -> SkyWords {
-        dot.map { SkyWords(lift, touched: $0) } ?? words
+    func words(touching dot: LiftDots.Dot?) -> LiftSkyWords {
+        dot.map { LiftSkyWords(lift, touched: $0) } ?? words
     }
 
     /// Works the picture out off the main actor.

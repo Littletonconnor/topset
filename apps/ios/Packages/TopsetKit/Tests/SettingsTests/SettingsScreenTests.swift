@@ -25,20 +25,32 @@ struct SettingsScreenTests {
             SettingsScreen.text(for: .upToDate, syncedAt: now.addingTimeInterval(-600), now: now).hasPrefix("Synced "))
     }
 
-    @Test("the notifications row lists what is on, or says Off")
-    func notificationsSummary() {
-        #expect(
-            SettingsScreen.notificationsSummary(drafts: true, reminders: false, weekly: false, challenges: false)
-                == "Drafts")
-        #expect(
-            SettingsScreen.notificationsSummary(drafts: true, reminders: true, weekly: true, challenges: true)
-                == "Reminders, your week, challenge results, drafts")
-        #expect(
-            SettingsScreen.notificationsSummary(drafts: false, reminders: false, weekly: false, challenges: true)
-                == "Challenge results")
-        #expect(
-            SettingsScreen.notificationsSummary(drafts: false, reminders: false, weekly: false, challenges: false)
-                == "Off")
+    @Test("the notifications row says Off once nothing is sent, and nothing before")
+    func notificationsValue() {
+        let preferences = Preferences()
+        preferences.notifyAIDrafts = true
+        #expect(SettingsScreen.notificationsValue(preferences) == nil)
+        preferences.notifyAIDrafts = false
+        preferences.notifyWeeklySummary = false
+        preferences.notifyChallengeResults = false
+        preferences.notifyReminder = false
+        #expect(SettingsScreen.notificationsValue(preferences) == "Off")
+    }
+
+    @Test("Your data speaks up only when something needs the lifter")
+    func syncValue() {
+        #expect(SettingsScreen.syncValue(.needsSignIn, trouble: nil) == "Sign in again")
+        #expect(SettingsScreen.syncValue(.pending(2), trouble: .refused) == "Not all saved")
+        #expect(SettingsScreen.syncValue(.pending(2), trouble: .offline) == nil)
+        #expect(SettingsScreen.syncValue(.upToDate, trouble: nil) == nil)
+    }
+
+    @Test("the line under the name says the goal in words, or asks for it")
+    func goalLine() {
+        #expect(SettingsScreen.goalLine(.muscle, days: 4) == "Building muscle, 4 days a week")
+        #expect(SettingsScreen.goalLine(.strength, days: 1) == "Getting stronger, 1 day a week")
+        #expect(SettingsScreen.goalLine(.general, days: 0) == "Getting fitter")
+        #expect(SettingsScreen.goalLine(nil, days: 0) == "Add your goal and experience")
     }
 
     @Test("the profile row reads the goal, experience and training days")
@@ -56,38 +68,23 @@ struct SettingsScreenTests {
             SettingsScreen.profileSummary(goal: nil, experience: nil, days: 0) == "Add your goal and experience")
     }
 
-    @Test("the training row reads the rule and when RPE is asked")
-    func trainingSummary() {
-        let preferences = Preferences()
-        #expect(SettingsScreen.trainingSummary(preferences) == "Add reps, then weight · RPE on working sets")
-        preferences.progression = .fixed
-        preferences.rpePrompt = .never
-        #expect(SettingsScreen.trainingSummary(preferences) == "Fixed · no RPE")
+    @Test("connections are named, then counted past two")
+    func connectionsValue() {
+        #expect(SettingsScreen.connectionsValue([]) == nil)
+        let two = [AIConnection(client: .claude), AIConnection(client: .chatgpt)]
+        #expect(SettingsScreen.connectionsValue([two[0]]) == "Claude")
+        #expect(SettingsScreen.connectionsValue(two) == "Claude and ChatGPT")
+        #expect(SettingsScreen.connectionsValue(two + [AIConnection(client: .claude)]) == "3")
     }
 
-    @Test("the sounds row reads the haptics level and the sounds switch")
-    func soundsSummary() {
-        let preferences = Preferences()
-        #expect(SettingsScreen.soundsSummary(preferences) == "Full haptics · Sounds on")
-        preferences.haptics = .minimal
-        preferences.sounds = false
-        #expect(SettingsScreen.soundsSummary(preferences) == "Minimal haptics · Sounds off")
-    }
-
-    @Test("connections list by name, or say there are none")
-    func connectionsSummary() {
-        #expect(SettingsScreen.connectionsSummary([]) == "Claude, ChatGPT and others")
-        let names = SettingsScreen.connectionsSummary([AIConnection(client: .claude), AIConnection(client: .chatgpt)])
-        #expect(names == "Claude and ChatGPT connected")
-    }
-
-    @Test("the Body row shows the latest weight and waist, or what it holds")
-    func bodySummary() {
-        #expect(SettingsScreen.bodySummary([], unit: .pounds) == "Weight, measurements")
+    @Test("the Body row shows the latest weight, else the waist, else nothing")
+    func bodyValue() {
+        #expect(SettingsScreen.bodyValue([], unit: .pounds) == nil)
         let weight = BodyMetric(
             MetricRecord(type: .bodyweightLb, value: 182.4, measuredAt: .now, localDate: "2026-12-14"), at: .now)
         let waist = BodyMetric(
             MetricRecord(type: .waistIn, value: 33.5, measuredAt: .now, localDate: "2026-12-14"), at: .now)
-        #expect(SettingsScreen.bodySummary([weight, waist], unit: .pounds) == "182.4 lb · waist 33.5 in")
+        #expect(SettingsScreen.bodyValue([weight, waist], unit: .pounds) == "182.4 lb")
+        #expect(SettingsScreen.bodyValue([waist], unit: .pounds) == "33.5 in")
     }
 }

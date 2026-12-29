@@ -1,89 +1,60 @@
 import Contracts
 import DesignSystem
 import Store
-import SwiftData
 import SwiftUI
 import Training
 
-/// The athlete's photo (or initial until they set one), name and a one-line summary at the top of You, in the landscape with the lifter their goal makes them.
-/// At the largest text sizes it is a plain row.
+/// The top of You: the lifter's photo (or initial until they set one), name and goal on a full-width sky, beside
+/// the lifter their goal makes them. The words open the profile.
 struct ProfileHeader: View {
     let athlete: Athlete
+    let place: SkyPlace
+    let light: TrailLight
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.skyTime) private var skyTime
+    private static let photo: CGFloat = 64
 
     var body: some View {
-        let light = TrailLight(at: skyTime ?? .now)
-        let plain = typeSize.isAccessibilitySize
-        HStack(spacing: Space.s3) {
-            ProfileAvatar(size: 56) {
-                Text(verbatim: initial)
+        SkyHeader(.lifter(athlete.goal.liftID), place: place, light: light, startsBesideBar: true, isBeside: true) {
+            NavigationLink(value: SettingsPage.profile) { words }.buttonStyle(.plain)
+        } ground: {
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ProfileAvatar(size: Self.photo) {
+                Image(systemName: "person.fill")
                     .font(.topsetTitle2)
+                    .opacity(athlete.displayName.isEmpty ? 1 : 0)
+                    .overlay {
+                        Text(verbatim: athlete.displayName.isEmpty ? "" : FriendFace.initial(athlete.displayName))
+                            .font(.topsetTitle2)
+                    }
                     .inFixedShape()
                     .foregroundStyle(Palette.onAccent)
-                    .frame(width: 56, height: 56)
+                    .frame(width: Self.photo, height: Self.photo)
                     .background(Palette.accent, in: .circle)
             }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(spacing: Space.s2) {
-                    Text(verbatim: name).font(.topsetTitle3).foregroundStyle(plain ? Palette.ink : light.ink)
-                    // Beside the name, in the sky: at the edge the lifter stands in front of it.
-                    if !plain { Chevron(on: light) }
-                }
-                Text(
-                    verbatim: SettingsScreen.profileSummary(
-                        goal: athlete.basicsAnswered ? athlete.goal : nil,
-                        experience: athlete.basicsAnswered ? athlete.experience : nil, days: athlete.trainingDays.count)
-                )
-                .font(.topsetFootnote)
-                .foregroundStyle(plain ? Palette.ink2 : light.ink)
+            .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+            .accessibilityHidden(true)
+            .padding(.bottom, Space.s1)
+            HStack(spacing: Space.s2) {
+                Text(verbatim: name).font(.topsetLargeTitle).maxLines(1).minimumScaleFactor(0.6)
+                Chevron(on: light)
             }
-            // The lifter stands on the other side.
-            .frame(maxWidth: plain ? .infinity : 176, alignment: .leading)
+            Text(
+                verbatim: SettingsScreen.goalLine(
+                    athlete.basicsAnswered ? athlete.goal : nil, days: athlete.trainingDays.count)
+            )
+            .font(.topsetBody)
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, Space.s1)
-        .frame(maxWidth: .infinity, minHeight: plain ? nil : 118, alignment: plain ? .leading : .topLeading)
-        // The list's own is grey, which the land hides.
-        .overlay(alignment: .trailing) {
-            if plain { Chevron.likeLinks }
-        }
+        .onSky(light)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 
     private var name: String {
         athlete.displayName.isEmpty ? String(localized: "Your profile") : athlete.displayName
-    }
-
-    private var initial: String {
-        athlete.displayName.first.map { String($0).uppercased() } ?? "T"
-    }
-}
-
-/// The header as You's first row, opening the profile.
-struct ProfileHeaderRow: View {
-    let athlete: Athlete
-
-    var body: some View {
-        NavigationLink(value: SettingsPage.profile) { ProfileHeader(athlete: athlete) }
-            .listRowBackground(ProfileHeaderLand(goal: athlete.goal))
-            .listRowSeparator(.hidden)
-            .navigationLinkIndicatorVisibility(.hidden)
-    }
-}
-
-/// The land behind the header. A list takes a row's background only from the
-/// row itself, never from inside its link, so the list sets this one.
-struct ProfileHeaderLand: View {
-    let goal: Goal
-
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.skyTime) private var skyTime
-
-    var body: some View {
-        if typeSize.isAccessibilitySize {
-            Palette.surface1
-        } else {
-            LiftScene(goal.liftID, light: .init(at: .now), across: 0.76)
-        }
     }
 }

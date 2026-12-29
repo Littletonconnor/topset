@@ -6,9 +6,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// How a week went, on one page: what got better, where the goals stand and
-/// the one thing for next week. A program's last week shows what the goals
-/// came to and asks what's next. With no program it is a calendar week. Built on the phone.
+/// How a week went, on a few full-screen pages: what got better, where the goals stand and
+/// the one thing for next week. A program's last week opens on what the goals
+/// came to and ends on what's next. With no program it is a calendar week. Built on the phone.
 public struct WeekPage: View {
     /// Finds a new program, or opens the builder.
     let onNew: (ProgramStart) -> Void
@@ -20,11 +20,11 @@ public struct WeekPage: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.systemPermissions) var permissions
-    @Environment(\.skyTime) private var skyTime
     @Query(ProgramQuery.all()) private var programs: [Program]
     /// The week as it was opened, then again after each change made here.
     @State var review: WeeklyCheckIn
-    @State private var showingGoals = false
+    @State var step: WeekStep
+    @State var showingGoals = false
     /// Each main lift's goal as the goal sheet offers it.
     @State var goals: ProgramGoals?
     @State var editing: ProgramGoal?
@@ -46,8 +46,10 @@ public struct WeekPage: View {
     /// The last change made here, with the change-log line that undoes it.
     @State var done: Done?
     /// What's next in the program's last week: running it again, less the changes switched off, or another.
-    @State private var keepsGoing = true
-    @State private var off: Set<String> = []
+    @State var keepsGoing = true
+    @State var off: Set<String> = []
+    /// The days the coach's fix adds sets to, worked out once.
+    @State var moreSets: [GroundFigures.Figure] = []
 
     /// A change made here: what it did, and how to undo it.
     struct Done {
@@ -73,6 +75,7 @@ public struct WeekPage: View {
         onConnect: @escaping () -> Void, onWeight: @escaping () -> Void
     ) {
         _review = State(initialValue: review)
+        _step = State(initialValue: review.asksWhatsNext ? .results : .week)
         self.onNew = onNew
         self.onClose = onClose
         self.onConnect = onConnect
@@ -85,45 +88,22 @@ public struct WeekPage: View {
     /// The lifter can still change what comes after this week.
     var canChange: Bool { review.isLatest && program?.isInUse == true }
 
+    /// The pages, in order. New maxes keep theirs once answered, to say what changed.
+    var steps: [WeekStep] {
+        WeekStep.list(
+            review, canChange: canChange || !review.hasProgram,
+            asksMaxes: review.change != nil || done != nil || fixTrouble != nil)
+    }
+
     public var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s6) {
-                    scene
-                    if let next = review.nextBlock {
-                        if !review.results.isEmpty { TitledSection(resultsTitle) { ProgramResults(review.results) } }
-                        newMaxes
-                        TitledSection("What’s next?") {
-                            WhatsNextChoice(next: next, keepsGoing: $keepsGoing, off: $off)
-                        }
-                    } else {
-                        if !review.gains.isEmpty { TitledSection("Got better") { WeekGains(review.gains) } }
-                        if let words = WeekGoalWords(review) { goalsRow(words) }
-                        if canChange || !review.hasProgram { nextWeek }
-                    }
-                    WeekReminderOffer(permissions: permissions)
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.top, Space.s2)
-                .padding(.bottom, Space.s6)
-            }
-            .background(Palette.bg)
-            .navigationTitle(Text(verbatim: WeekText.span(review)))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(role: .close) { onClose() }
-                }
-            }
-            .safeAreaBar(edge: .bottom) {
-                dock.padding(.horizontal, Space.s4).padding(.bottom, Space.s2)
-            }
-            .navigationDestination(isPresented: $showingGoals) {
-                if let program { GoalsScreen(program: program) }
-            }
+        SkyTour(steps, at: $step, light: \.light, onClose: onClose) { step, place in
+            page(step, in: place)
+        } dock: { step in
+            dock(step)
         }
         .cue(.selection, trigger: off)
         .cue(.selection, trigger: keepsGoing)
+        .sheet(isPresented: $showingGoals, onDismiss: { Task { await reload() } }) { goalsPage }
         .sheet(item: $editing, onDismiss: { suggested = nil }) { goal in
             GoalSheet(goal: goal, by: goals?.by, suggested: suggested) { set in save(set, for: goal) }
         }
@@ -138,48 +118,24 @@ public struct WeekPage: View {
             let book = ProgramBook(context: context)
             if let next = review.nextBlock { off = book.answer(to: next) ?? [] }
             fixTaken = book.fixTaken(programID: review.programID, week: review.week)
+            moreSets = review.advice.map { NextStep.days($0, in: program?.current?.plan) } ?? []
             // Read once it is open: its row on Today has done its job.
             book.markRead(review)
         }
         .task { await loadGoals() }
     }
 
-    private var scene: some View {
-        LiftSceneHeader(
-            WeekText.lift(review), eyebrow: WeekText.workouts(review), title: WeekText.headline(review),
-            light: TrailLight(at: skyTime ?? .now)
-        )
-        .clipShape(.rect(cornerRadius: Radius.xl))
-    }
-
-    /// Goals, once one of the lifts has one.
-    private var resultsTitle: LocalizedStringKey {
-        review.results.contains { $0.goal != nil } ? "Goals" : "Your lifts"
-    }
-
-    private func goalsRow(_ words: WeekGoalWords) -> some View {
-        TitledSection("Goals") {
-            PageRow("\(words.title)", systemImage: "flag", detail: words.detail) { showingGoals = true }
-                .cardSurface()
-                .disabled(program == nil)
-        }
-    }
-
-    @ViewBuilder private var dock: some View {
-        if let next = review.nextBlock {
-            if keepsGoing {
-                PrimaryButton(WhatsNextChoice.button(next), detail: nil) {
-                    ProgramBook(context: context).answer(next, off: off)
-                    onClose()
-                }
-            } else {
-                VStack(spacing: Space.s2) {
-                    PrimaryButton("Find my program") { onNew(.forMe) }
-                    SecondaryButton("Build it yourself") { onNew(.build) }
-                }
+    /// The goals on their own page, to change one.
+    @ViewBuilder private var goalsPage: some View {
+        if let program {
+            NavigationStack {
+                GoalsScreen(program: program)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { showingGoals = false }
+                        }
+                    }
             }
-        } else {
-            PrimaryButton("Done", action: onClose)
         }
     }
 

@@ -11,7 +11,7 @@ struct PlanRow: View {
     var body: some View {
         if let membership, membership.isAsked {
             NavigationLink(value: SettingsPage.plan) {
-                SettingsLabel("Your plan", verbatimDetail: PlanText.headline(membership.standing), symbol: "creditcard")
+                YouRow("Your plan", value: PlanText.headline(membership.standing), symbol: "creditcard")
             }
         }
     }

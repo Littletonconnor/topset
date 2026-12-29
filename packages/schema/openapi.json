@@ -13819,6 +13819,14 @@
               "format": "date"
             }
           },
+          "best_days": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
           "usual_week_m": {
             "default": null,
             "type": [
@@ -13836,6 +13844,7 @@
           "said_yes",
           "lifts",
           "days",
+          "best_days",
           "usual_week_m"
         ],
         "additionalProperties": false

@@ -2,20 +2,19 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// This week at the top of Home, on the page itself rather than in a card, so
-/// it reads as part of the screen the way Fitness and Calendar draw a week.
-/// Seven discs from DesignSystem's `WeekRow`, the same row Workout complete
-/// draws. Nothing else: no title, count, verdict, date range or key. The discs
+/// This week on Today's sky: a plate for each day lifted, the days History's
+/// calendar draws the same way. Nothing else: no title, count, verdict, date range or key. The plates
 /// say it at a glance, VoiceOver says the week, count and verdict in words,
 /// and a tap opens the calendar on this month.
 struct WeekStrip: View {
     /// Worked out when Home's data is built, never in `body`.
     let week: WeekPlan
+    let light: TrailLight
     let onOpen: () -> Void
 
     var body: some View {
         Button(action: onOpen) {
-            WeekRow(days: week.days.map(\.disc))
+            WeekRow(days: week.days.map(\.disc), on: light)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

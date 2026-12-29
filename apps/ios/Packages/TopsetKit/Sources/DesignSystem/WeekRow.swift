@@ -27,28 +27,38 @@ public struct WeekRowDay: Identifiable, Equatable, Sendable {
 /// for a day lifted, a blue ring for today, a grey ring for a day the program
 /// plans. A planned day that passed without a workout keeps its ring and dims,
 /// with nothing red, so a missed day reads as what happened rather than a
-/// failure. Home's week and Workout complete draw the same row. With
-/// `landed` false, today's disc waits unfilled, so a screen can fill it as
-/// its moment lands. The row is drawn only; the screen says it to VoiceOver.
+/// failure. Today's week draws it on its sky. The row is drawn only; the
+/// screen says it to VoiceOver.
 public struct WeekRow: View {
     private let days: [WeekRowDay]
-    private let landed: Bool
+    private let sky: TrailLight?
+    @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 40
 
-    public init(days: [WeekRowDay], landed: Bool = true) {
+    /// - Parameter sky: the light it is drawn over, on the top of a page; nil on the page itself.
+    public init(days: [WeekRowDay], on sky: TrailLight? = nil) {
         self.days = days
-        self.landed = landed
+        self.sky = sky
     }
 
     public var body: some View {
         HStack(spacing: 0) {
             ForEach(days) { day in
-                WeekRowDisc(day: day, filled: day.lifted && (landed || !day.isToday))
-                    .scaleEffect(day.isToday && !landed ? 0.6 : 1)
-                    .motion(.enter, value: landed)
+                disc(day)
                     .frame(maxWidth: .infinity)
             }
         }
         .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func disc(_ day: WeekRowDay) -> some View {
+        if let sky {
+            DayPlate(
+                day.letter, day.lifted ? .trained : day.planned && !day.past ? .planned : .plain, isToday: day.isToday,
+                light: sky, size: min(diameter, 46))
+        } else {
+            WeekRowDisc(day: day, filled: day.lifted)
+        }
     }
 }
 

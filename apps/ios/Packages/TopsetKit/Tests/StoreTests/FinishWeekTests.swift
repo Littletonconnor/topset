@@ -52,31 +52,16 @@ struct FinishWeekTests {
         #expect(week.lifted == 2)
         #expect(week.lifetime == 4)
         #expect(week.planned == nil)
-        #expect(week.plates.map(\.name) == ["Bench", "Bench"])
-        #expect(week.plates.map(\.isToday) == [false, true])
-        #expect(!week.isShared)
     }
 
-    @Test("a run puts no plate on the bar and counts toward no planned day")
+    @Test("a run counts toward no planned day")
     func runs() throws {
         try finished(on: "2026-12-14")
         let run = try #require(ProgramBook.date(from: "2026-12-15", calendar: .iso)).addingTimeInterval(7 * 3600)
         log.logRun(RunEntry(exerciseID: "outdoor-run", startedAt: run, metres: 6437, seconds: 2400))
         let week = FinishWeek.read(container.mainContext, now: run.addingTimeInterval(3600))
         #expect(week.lifted == 1)
-        #expect(week.plates.map(\.name) == ["Bench"])
         #expect(week.lifetime == 2)
-    }
-
-    @Test("a plate is gold when a lift done before beats its best, never on a first time")
-    func goldPlates() throws {
-        for (date, load) in [("2026-12-07", 135.0), ("2026-12-14", 135), ("2026-12-16", 155)] {
-            try finished(on: date, loadLb: load)
-        }
-        try finished(on: "2026-12-17", lift: "back-squat")
-        let now = try #require(ProgramBook.date(from: "2026-12-17", calendar: .iso)).addingTimeInterval(13 * 3600)
-        let week = FinishWeek.read(container.mainContext, now: now)
-        #expect(week.plates.map(\.newBest) == [false, true, false])
     }
 
     @Test("reading the week stays inside its budget with years of history")

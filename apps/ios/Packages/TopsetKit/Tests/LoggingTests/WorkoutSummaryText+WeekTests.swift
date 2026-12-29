@@ -26,25 +26,23 @@ struct WorkoutSummaryTextWeekTests {
             figures: WorkoutFigures(durationSeconds: 3130, tonnageLb: 0, workingSets: 14), bests: [], nextTimes: [])
     }
 
-    @Test("an ordinary day leads with the week: days lifted of days planned, and what closes it")
+    @Test("the week counts days lifted of days planned, and what closes it")
     func ordinary() {
         let text = WorkoutSummaryText.week(week(today: 3, lifted: [0, 1, 3], planned: [0, 1, 3, 5]))
-        #expect(text.short == "3 of 4 days")
-        #expect(text.days.filter(\.past).count == 3)
-        #expect(text.days.filter(\.lifted).count == 3)
+        #expect(text.short == "3 of 4 this week")
         #expect(text.line?.hasPrefix("One more on ") == true)
         #expect(text.line?.hasSuffix(" closes the week.") == true)
         let summary = WorkoutSummaryText.Summary(
             result(), week: week(today: 3, lifted: [0, 1, 3], planned: [0, 1, 3, 5]))
-        #expect(summary.moment == nil)
-        #expect(summary.week?.short == "3 of 4 days")
+        #expect(summary.hero.title == "14 sets")
+        #expect(summary.week?.short == "3 of 4 this week")
     }
 
     @Test("a full plan says the week is done; a deload says it is lighter on purpose")
     func doneAndDeload() {
         let done = WorkoutSummaryText.week(week(today: 5, lifted: [0, 1, 3, 5], planned: [0, 1, 3, 5]))
         #expect(done.line == "Week done.")
-        #expect(done.short == "4 of 4 · done")
+        #expect(done.short == "4 of 4 this week")
         let deload = WorkoutSummaryText.week(week(today: 1, lifted: [0, 1], planned: [0, 1, 3], deload: true))
         #expect(deload.line == "Deload day 2 of 3. Lighter on purpose.")
     }
@@ -52,7 +50,7 @@ struct WorkoutSummaryTextWeekTests {
     @Test("a day past the plan never pads the count past it")
     func pastThePlan() {
         let extra = WorkoutSummaryText.week(week(today: 6, lifted: [0, 1, 3, 5, 6], planned: [0, 1, 3, 5]))
-        #expect(extra.short == "4 of 4 · done")
+        #expect(extra.short == "4 of 4 this week")
         #expect(extra.line == "Week done.")
     }
 
@@ -63,15 +61,13 @@ struct WorkoutSummaryTextWeekTests {
         #expect(text.line == nil)
     }
 
-    @Test("workout 100 is a milestone with the next one to aim for, and the count leads the meta line")
+    @Test("workout 100 is a milestone with the next one to aim for")
     func milestone() {
         let base = week(today: 0, lifted: [0], planned: [0])
         let hundred = FinishWeek(days: base.days, planned: base.planned, deload: false, lifetime: 100)
         let summary = WorkoutSummaryText.Summary(result(), week: hundred)
         #expect(
-            summary.moment
-                == .init(kind: .milestone, title: "100 workouts", lines: ["Next: 250."], picture: .plate(100)))
-        #expect(summary.meta.hasPrefix("Workout 100 · "))
+            summary.hero == .init(title: "100 workouts", detail: "Next: 250"))
         #expect(WorkoutSummaryText.milestone(99) == nil)
     }
 }
