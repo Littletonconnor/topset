@@ -194,6 +194,7 @@ extension MonthPhone {
             keep("asks-after-workout")
             tap(name, within: 1)
         }
+        putAwayHealth()
     }
 
     /// Finishes, answering what it asks, and stops on the summary.

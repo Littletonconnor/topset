@@ -89,7 +89,7 @@ extension WhyThisWeight {
     private static func stepTitle(_ change: Double) -> String {
         guard loadText(abs(change)) != "0" else { return String(localized: "Same weight") }
         return change > 0
-            ? String(localized: "Up \(loadLabel(change))") : String(localized: "Down \(loadLabel(-change))")
+            ? String(localized: "Up \(gapLabel(change))") : String(localized: "Down \(gapLabel(-change))")
     }
 
     /// A lighter day, a first day back and a lift that moves set by set say so before the numbers do.
