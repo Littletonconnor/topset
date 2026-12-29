@@ -38,6 +38,23 @@ struct CardioChartTests {
         #expect(steps([:]) == nil)
     }
 
+    @Test("a bar's number stands clear of the taller bars beside it, and inside the chart's edge")
+    func numberClearsBars() throws {
+        // Ten days: the last is low, the one three before it the tallest.
+        let shares = [0.9, 0.2, 0.5, 0.2, 0.3, 0.4, 1, 0.6, 0.7, 0.1]
+        let chart = CardioChart(
+            title: "Steps", number: "", unit: nil, gained: nil, detail: nil,
+            bars: shares.enumerated().map { .init(id: "\($0)", share: $1, number: "", name: "", label: nil) },
+            marked: nil)
+        func top(_ index: Int, width: Double) -> Double { chart.top(over: chart.bars[index], width: width) }
+        #expect(top(9, width: 0.05) == 0.1, "a narrow number stands on its own bar")
+        #expect(top(9, width: 0.25) == 0.7, "kept inside the edge, it reaches the two before")
+        #expect(top(9, width: 0.35) == 1)
+        #expect(top(4, width: 0.2) == 0.4 && top(4, width: 0.05) == 0.3)
+        #expect(top(6, width: 0.35) == 1, "over the tallest it never moves")
+        #expect(top(1, width: 2) == 1, "wider than the chart, it clears every bar")
+    }
+
     @Test("fewer steps than before are said without a verdict")
     func fewer() throws {
         let chart = try #require(steps(["2026-12-21": 7000, "2026-12-15": 8000]))
