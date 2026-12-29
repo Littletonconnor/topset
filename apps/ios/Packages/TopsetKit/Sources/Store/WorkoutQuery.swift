@@ -87,10 +87,13 @@ public enum WorkoutQuery {
     /// Finished workouts on one local day ("2026-12-12"), earliest first.
     public static func completed(onDay localDate: String) -> FetchDescriptor<Workout> {
         let status = Workout.Status.completed.rawValue
-        return FetchDescriptor<Workout>(
+        var descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.statusRaw == status && $0.localDate == localDate },
             sortBy: [SortDescriptor(\.startedAt)]
         )
+        // The sheet lists them as it opens; asking for each lift by itself was a read apiece.
+        descriptor.relationshipKeyPathsForPrefetching = [\.exercises]
+        return descriptor
     }
 
     /// How many workouts are finished, counted without reading them.

@@ -18,6 +18,6 @@ struct SyncServiceFriendsTests {
     @Test("with no account, a friend's lifts ask for a sign-in and never say offline")
     func signedOut() async throws {
         let sync = SyncService(container: try TopsetStore.makeContainer(inMemory: true))
-        #expect(await sync.refreshFriendLifts("back-squat") == .needsAccount)
+        #expect(await sync.refreshFriendLifts("back-squat", friendID: "ath_sam") == .needsAccount)
     }
 }

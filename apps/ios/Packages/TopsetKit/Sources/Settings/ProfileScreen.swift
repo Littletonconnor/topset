@@ -22,6 +22,8 @@ struct ProfileScreen: View {
                 LabeledContent("Name") {
                     TextField("Name", text: $athlete.displayName, prompt: Text("Optional"))
                         .textContentType(.name)
+                        // A name has no spelling to check, and a double tap on one held the screen while iOS guessed.
+                        .autocorrectionDisabled()
                         .multilineTextAlignment(.trailing)
                         .foregroundStyle(Palette.ink2)
                         .onSubmit(saveName)
@@ -203,9 +205,7 @@ extension ProfileScreen {
         let year = Calendar.current.component(.year, from: .now)
         return Array(stride(from: year - 13, through: year - 90, by: -1))
     }
-}
 
-extension ProfileScreen {
     /// The lift the lifter's goal is about.
     fileprivate var scene: some View {
         SceneSection(

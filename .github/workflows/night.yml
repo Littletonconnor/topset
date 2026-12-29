@@ -2,7 +2,8 @@ name: Night
 
 # Plays lifters at the edges of Topset through the real app against the real API
 # every night (NightLiftersTests): one who has never lifted, one testing maxes in
-# kilograms and one who builds their own program. Every screen they meet is
+# kilograms, one who builds their own program and one with fifty friends and six
+# years of workouts. Every screen they meet is
 # printed into the job's log as a picture with its words, for the nightly review
 # to read in the morning. A night after a day with no change to the app is
 # skipped. On pull requests only a change to the lifters themselves plays them,

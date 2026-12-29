@@ -22,6 +22,8 @@ struct DiagnosticsTrail: ViewModifier {
     let cover: TrailCover?
     /// The tabs shown since launch: a tab's first visit builds its screen, a later one only shows it again.
     @State private var visited: Set<AppTab> = []
+    /// The sheets opened since launch, by name: the first of each builds what later ones reuse.
+    @State private var opened: Set<String> = []
 
     /// What a slow report says the lifter was looking at, before any page open inside the tab.
     private var place: SlowWatch.Place { .init(tab: "\(tab)", over: cover?.rawValue ?? sheet?.trailName) }
@@ -37,7 +39,10 @@ struct DiagnosticsTrail: ViewModifier {
         opened: { SlowWatch.current.opened($0.rawValue) },
         closed: { SlowWatch.current.closed($0.rawValue) },
         // The next turn of the main thread comes once Today's answers are drawn.
-        todayReady: { Task { @MainActor in LaunchWait.current.finish() } })
+        todayReady: { took in
+            let ready = Date.now
+            Task { @MainActor in LaunchWait.current.finish(ready: ready, took: took) }
+        })
 
     func body(content: Content) -> some View {
         content
@@ -74,10 +79,13 @@ struct DiagnosticsTrail: ViewModifier {
             .onChange(of: sheet) {
                 guard let sheet else { return }
                 let watch = Stopwatch()
+                let isFirst = opened.insert(sheet.trailName).inserted
                 Task {
                     Diagnostics.timing(
                         "sheet shown", area: "navigation", watch.wait(budget: Budget.hang),
-                        ["sheet": .name(sheet.trailName)].merging(PhoneStrain.now) { mine, _ in mine })
+                        ["sheet": .name(sheet.trailName), "first_visit": .bool(isFirst)].merging(PhoneStrain.now) {
+                            mine, _ in mine
+                        })
                 }
             }
             .onChange(of: cover == .workout) { _, isOpen in

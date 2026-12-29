@@ -11,19 +11,27 @@ extension ProgramBook {
     public func goBack(
         to find: OwnSetsFind, defaults: UserDefaults = .standard, at date: Date = .now
     ) -> Bool {
+        pick(find.change, inPlaceOf: find, defaults: defaults, at: date)
+    }
+
+    /// The same with a number of the lifter's own: `change` is how many sets a week more, or fewer.
+    public func pick(
+        _ change: Int, inPlaceOf find: OwnSetsFind, defaults: UserDefaults = .standard, at date: Date = .now
+    ) -> Bool {
         guard let program = activeProgram(), program.id == find.programID,
             program.current.flatMap({ OwnSetsFind.sets(find.group, in: $0.plan) }) == find.planned,
-            let entry = changeSets(find.group, by: find.change, in: program, at: date)
+            let entry = changeSets(find.group, by: change, in: program, at: date)
         else {
             Diagnostics.note("own sets no longer fit", area: "coach")
             return false
         }
+        let verdict = change == find.change ? find.verdict : nil
         answer(find, defaults: defaults, at: date) {
             $0.taken = .init(
-                programID: program.id, group: find.group, sets: find.best.sets, verdict: find.verdict, at: date,
-                entryID: entry.id)
+                programID: program.id, group: find.group, sets: find.best.sets + change - find.change,
+                verdict: verdict, at: date, entryID: entry.id)
         }
-        Diagnostics.note("own sets taken", area: "coach", ["kind": .name(find.verdict.rawValue)])
+        Diagnostics.note("own sets taken", area: "coach", ["kind": .name(verdict?.rawValue ?? "picked")])
         return true
     }
 
@@ -58,7 +66,7 @@ extension ProgramBook {
         var memory = OwnSetsMemory.read(defaults)
         memory.taken = nil
         memory.save(defaults, at: date)
-        Diagnostics.note("own sets undone", area: "coach", ["kind": .name(taken.verdict.rawValue)])
+        Diagnostics.note("own sets undone", area: "coach", ["kind": .name(taken.verdict?.rawValue ?? "picked")])
     }
 
     private func change(_ id: String) -> ChangeEntry? {

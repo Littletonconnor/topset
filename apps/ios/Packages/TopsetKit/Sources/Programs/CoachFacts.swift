@@ -15,7 +15,7 @@ struct CoachFacts: View {
             ForEach(facts) { fact in
                 if fact.id != facts.first?.id { Divider().padding(.leading, PageRow.inset) }
                 HStack(spacing: Space.s3) {
-                    RowIcon("checkmark.circle.fill", tint: Palette.statusUp)
+                    RowIcon("checkmark", tint: Palette.statusUp)
                     AnswerText(title: fact.title, detail: fact.detail)
                     Spacer(minLength: 0)
                 }

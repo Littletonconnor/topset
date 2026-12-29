@@ -48,8 +48,9 @@
 #                                  heavy and run out of space, the same way
 #                                  (LifterChecksTests); into build/lifters
 #   scripts/xcode.sh night         a few days each of lifters at the edges: a
-#                                  first-timer, a max day in kilograms and a
-#                                  program built by hand, the same way
+#                                  first-timer, a max day in kilograms, a
+#                                  program built by hand and six years with
+#                                  fifty friends, the same way
 #                                  (NightLiftersTests, night.yml); into
 #                                  build/night
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
@@ -437,6 +438,9 @@ C
 # In CI, print the month's pictures, each with its words, then its logs.
 print_month() {
   [[ -n "${CI:-}" ]] || return 0
+  # The API server leaves the log so that a full pipe refuses a write instead of waiting, which cut the
+  # pictures off at the first one.
+  python3 -c 'import os; os.set_blocking(1, True); os.set_blocking(2, True)'
   local file name
   for name in month.log server.log; do
     echo "ios: log-begin $name"

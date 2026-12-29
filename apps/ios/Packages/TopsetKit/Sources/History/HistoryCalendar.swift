@@ -23,6 +23,14 @@ struct HistoryCalendar: View {
     @Query private var latest: [Workout]
     /// The first finished workout, which the months reach back to.
     @Query private var earliest: [Workout]
+    /// The programs, the changes made for one week only and the newest version: what tells that the plan changed,
+    /// without reading a program's versions to find out.
+    @Query private var programs: [Store.Program]
+    @Query(ProgramQuery.standingOverrides()) private var overrides: [SessionOverride]
+    @Query(ProgramQuery.newestVersion()) private var newestVersion: [ProgramVersion]
+    @Environment(\.modelContext) private var context
+    /// What every month shows of the programs.
+    @State private var plan = HistoryPlan()
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
     /// A past workout's share card and Edit sets.
@@ -49,9 +57,18 @@ struct HistoryCalendar: View {
         .background(Palette.bg)
         .barTitle(name, isShown: scrolled.contains(shown))
         .onChange(of: shown, initial: true) { _, month in name = month.formatted(.dateTime.month(.wide).year()) }
+        .onChange(of: planKey, initial: true) { _, key in
+            plan = HistoryPlan(overrides: overrides, key: key, from: context)
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) { arrows }
         }
+    }
+
+    /// Changes when a program starts, stops, moves its first day or gets a new version, or a week's changes do.
+    private var planKey: [String] {
+        programs.map { "\($0.id):\($0.status.rawValue):\($0.startedOn):\($0.updatedAt.timeIntervalSince1970)" }.sorted()
+            + overrides.map(\.id).sorted() + newestVersion.map(\.id)
     }
 
     /// The month on screen.
@@ -82,7 +99,7 @@ struct HistoryCalendar: View {
             LazyHStack(alignment: .top, spacing: 0) {
                 ForEach(months, id: \.self) { start in
                     MonthView(
-                        month: start, isNew: latest.isEmpty, place: place, bottom: bottom,
+                        month: start, isNew: latest.isEmpty, plan: plan, place: place, bottom: bottom,
                         onScrolled: { isUp in
                             if isUp { scrolled.insert(start) } else { scrolled.remove(start) }
                         }, onAgain: onAgain, links: links

@@ -51,6 +51,24 @@ struct ChallengeTextTests {
     func distances() {
         #expect(ChallengeText.ran(metres: 8046.72, ofUsual: nil, unit: .pounds) == "5 mi")
         #expect(ChallengeText.ran(metres: 5000, ofUsual: 62.4, unit: .kilograms) == "5 km · 62% of usual")
+        #expect(ChallengeText.ran(metres: 160_934, ofUsual: nil, unit: .kilograms) == "160.9 km")
+    }
+
+    @Test("a big one lists its first three and the lifter, a small one everyone")
+    func bigScores() {
+        let lost = result(.week, .lost)
+        #expect(ChallengeText.scores(lost).components(separatedBy: " · ").count == lost.members.count)
+        var big = lost
+        big.members = (0..<10).map { place in
+            var line = ResultMemberRecord(
+                athleteID: "\(place)", displayName: place == 7 ? "Sam" : "Friend\(place) Lee", me: place == 7,
+                score: 0, outcome: .lost)
+            (line.trained, line.planned) = (4, 4)
+            return line
+        }
+        let all = "4 of 4 days"
+        #expect(
+            ChallengeText.scores(big) == "Friend0 \(all) · Friend1 \(all) · Friend2 \(all) · You \(all)")
     }
 
     @Test("a start within the week is its weekday, a later one its date, and one over waits as ended")

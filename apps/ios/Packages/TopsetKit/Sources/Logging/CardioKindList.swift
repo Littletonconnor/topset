@@ -39,7 +39,8 @@ struct CardioKindList: View {
     }
 
     private func rows(_ kinds: [CardioActivity]) -> some View {
-        VStack(spacing: 0) {
+        // Lazy: each row has a drawing, and a group runs past the end of the screen.
+        LazyVStack(spacing: 0) {
             ForEach(kinds) { kind in
                 if kind != kinds.first { Divider().overlay(Palette.separator).padding(.leading, 66) }
                 Button {

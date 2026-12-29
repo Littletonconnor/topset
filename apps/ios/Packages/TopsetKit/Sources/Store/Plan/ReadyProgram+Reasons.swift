@@ -40,11 +40,6 @@ extension ReadyProgram {
         return lines
     }
 
-    /// "4 days a week · 6 weeks".
-    public static func line(_ plan: ProgramSpec) -> String {
-        String(localized: "\(plan.days.count) days a week · \(plan.weeks) weeks")
-    }
-
     /// "Side delts come up": what the lifter asked to bring up, early in its workouts.
     private func focusReason(_ input: Input) -> ReadyPrograms.Reason? {
         let choices = BlockChoices(goal: program.goal, focus: input.focus, weekdays: input.weekdays)

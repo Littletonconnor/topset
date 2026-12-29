@@ -52,12 +52,51 @@ extension DiagnosticsTests {
         let issues = received.issues.withLock { $0.filter { $0.area.hasPrefix("freeze-") } }
         #expect(
             issues == [
-                .init(area: "freeze-a", kind: "Slow: screen froze", code: nil, ms: 300, isWarning: true),
-                .init(area: "freeze-b", kind: "Slow: screen froze", code: nil, ms: 500, isWarning: true),
+                .init(
+                    area: "freeze-a", kind: "Slow: screen froze", code: nil, detail: "opening", ms: 300, isWarning: true
+                ),
+                .init(
+                    area: "freeze-b", kind: "Slow: screen froze", code: nil, detail: "opening", ms: 500, isWarning: true
+                ),
             ])
         let notes = received.notes.withLock { $0.filter { $0.message == "screen froze" } }
         #expect(notes.map { $0.attributes["ms"] } == [.double(300), .double(400), .double(500)])
         #expect(notes.allSatisfy { $0.attributes["slow"] == true })
+    }
+
+    @Test("the part of a wait iOS took is logged and not held against the budget")
+    func systemTime() {
+        let received = Received.installed()
+        defer { Diagnostics.install(nil) }
+
+        for system in [300.0, 100] {
+            Diagnostics.timing(
+                "return timed", area: "system-test",
+                Wait(ms: 400, budget: 250, steps: ["system": system, "drawn": 90], system: system))
+        }
+
+        let notes = received.notes.withLock { $0.filter { $0.area == "system-test" } }
+        #expect(notes.map { $0.attributes["ms"] } == [.double(400), .double(400)])
+        #expect(notes.map { $0.attributes["slow"] } == [false, true])
+        let issues = received.issues.withLock { $0.filter { $0.area == "system-test" } }
+        #expect(issues.map(\.detail) == ["drawn"])
+    }
+
+    @Test("a freeze says whether the screen was opening, else the last thing the app did")
+    func freezeCause() async {
+        let received = Received.installed()
+        defer { Diagnostics.install(nil) }
+
+        Diagnostics.note("set logged", area: "workout")
+        await Diagnostics.froze(.init(on: "cause-a", ms: 300, since: 20), settle: .zero)
+        Diagnostics.note("set logged", area: "workout")
+        await Diagnostics.froze(.init(on: "cause-b", ms: 300, since: 9000), settle: .zero)
+
+        let issues = received.issues.withLock { $0.filter { $0.area.hasPrefix("cause-") } }
+        #expect(issues.map(\.detail) == ["opening", "set logged"])
+        let notes = received.notes.withLock { $0.filter { $0.message == "screen froze" } }
+        #expect(notes.map { $0.attributes["opening"] } == [true, false])
+        #expect(notes.map { $0.attributes["last_step"] } == [.name("set logged"), .name("set logged")])
     }
 
     @Test("a freeze a timed wait or the SDK already reported is logged and not raised again")

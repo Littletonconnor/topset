@@ -2,12 +2,12 @@ import Activities
 import Foundation
 import Sentry
 import Store
+import Synchronization
 
 /// Sends crashes, app hangs, out-of-memory terminations and runtime issues
 /// from release builds to Sentry, so a failure on a tester's phone arrives
 /// with a stack trace and the build it came from, without anyone describing
-/// it. Each tap goes too, with the database reads it caused, so a slow one
-/// shows up as it happens.
+/// it. Each tap goes too, so a slow one shows up as it happens.
 ///
 /// Reports carry the stack, device model, iOS version and build, and nothing
 /// about the lifter but their account id, once they sign in: no name, email,
@@ -136,7 +136,7 @@ enum CrashReporting {
         options.enableNetworkBreadcrumbs = false
         options.enableCaptureFailedRequests = false
         options.enableNetworkTracking = false
-        // Every tap is traced with the database reads it caused. One lifter's
+        // Every tap is traced. One lifter's
         // traffic is far inside the plan's span quota.
         options.tracesSampleRate = NSNumber(value: 1.0)
         options.enableAutoPerformanceTracing = true
@@ -145,6 +145,9 @@ enum CrashReporting {
         // sent no screen or app start trace, so the launch pays for nothing.
         options.enableUIViewControllerTracing = false
         options.enableFileIOTracing = false
+        // Database tracing writes down the whole main thread's stack at every read while a tap is traced, so a tap
+        // that made 119 reads paid for 119 stacks. A freeze's own report says which reads held it up.
+        options.enableCoreDataTracing = false
         // On by default; named here because they are why reporting exists.
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
@@ -155,6 +158,7 @@ enum CrashReporting {
         options.beforeSend = { @Sendable event in
             // Before the lifter signs in, the SDK has put only its random number for this install here.
             event.user = CrashReporting.withoutPlace(event.user ?? User())
+            CrashReporting.nameScreen(SlowWatch.onScreen.withLock { $0 }, on: event)
             return CrashReporting.isSent(event, hangSeconds: hangSeconds) ? event : nil
         }
         addSystemReports(to: options)

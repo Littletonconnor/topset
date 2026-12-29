@@ -39,7 +39,7 @@ struct ProgramCard: View {
             }
             if let phase = phases?.next(after: program) {
                 Divider().padding(.horizontal, Space.s4)
-                PageRow("\(phase.name) is next", systemImage: "calendar", detail: phase.when(), action: onOpenNext)
+                PageRow("\(phase.name) is next", detail: phase.when(), action: onOpenNext)
             }
             if let together {
                 Divider().padding(.horizontal, Space.s4)

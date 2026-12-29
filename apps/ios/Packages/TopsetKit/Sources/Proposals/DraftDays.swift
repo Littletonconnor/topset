@@ -6,12 +6,58 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// A new program's week: every day with every exercise, its sets and reps,
-/// and where its first workout starts, so the whole program can be read
-/// before accepting.
-struct NewProgramSummary: View {
-    let plan: ProgramSpec
+/// A draft's week: each day a tap from its lifts, so the whole program can be read before accepting.
+struct DraftDays: View {
+    let days: [ProgramDay]
     /// The AI that drafted it: "Claude".
+    let author: String
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .headline) private var nameWidth: CGFloat = 44
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(Array(days.enumerated()), id: \.element.id) { index, day in
+                if index > 0 { Divider().padding(.leading, Space.s4) }
+                NavigationLink {
+                    DraftDayPage(day: day, author: author)
+                } label: {
+                    row(day, place: index + 1)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .cardSurface()
+    }
+
+    private func row(_ day: ProgramDay, place: Int) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout =
+            isLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: Space.s3))
+        return HStack(spacing: Space.s3) {
+            layout {
+                Text(verbatim: day.weekday?.short ?? "\(place)").font(.topsetHeadline).foregroundStyle(Palette.ink2)
+                    .frame(minWidth: isLarge ? nil : nameWidth, alignment: .leading)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: PlanText.contents(day)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Chevron()
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One day of a draft: every lift with its sets and reps, and where its first workout starts.
+private struct DraftDayPage: View {
+    let day: ProgramDay
     let author: String
 
     @Environment(\.modelContext) private var context
@@ -20,32 +66,31 @@ struct NewProgramSummary: View {
     @State private var lastLb: [String: Double] = [:]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            Text("Each week").font(.topsetTitle3).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
-            VStack(spacing: Space.s2) {
-                ForEach(plan.days) { day in
-                    DraftDayCard(day: day, lastLb: lastLb)
-                }
+        ScrollView {
+            VStack(alignment: .leading, spacing: Space.s3) {
+                DraftDayCard(day: day, lastLb: lastLb)
+                Text(verbatim: note)
+                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Space.s1)
             }
-            Text(verbatim: note)
-                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                .fixedSize(horizontal: false, vertical: true)
+            .padding(Space.s4)
         }
-        .task(id: exerciseIDs) {
-            lastLb = ExerciseStatsQuery.nextLoads(for: exerciseIDs, in: context)
+        .background(Palette.bg)
+        .navigationTitle(Text(verbatim: day.name))
+        .onAppear {
+            lastLb = ExerciseStatsQuery.nextLoads(for: Set(day.prescriptions.map(\.exerciseID)), in: context)
         }
     }
 
-    private var exerciseIDs: Set<String> { Set(plan.days.flatMap { $0.prescriptions.map(\.exerciseID) }) }
-
-    /// Where the weights come from, in one line under the days.
+    /// Where the weights come from, in one line under the lifts.
     private var note: String {
         "Starting weights come from your recent sets, "
             + "or \(author)’s pick for new lifts. A lift with no weight starts where you choose."
     }
 }
 
-/// One day of a draft: its name and weekday, then each exercise with its
+/// Each exercise of a day with its
 /// sets and reps and, under them, its starting weight.
 private struct DraftDayCard: View {
     let day: ProgramDay
@@ -58,14 +103,6 @@ private struct DraftDayCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: day.name).font(.topsetTitle3).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: Space.s2)
-                if let weekday = day.weekday {
-                    Text(verbatim: weekday.name).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-            }
             ForEach(day.prescriptions) { prescription in
                 HStack(spacing: Space.s3) {
                     ExerciseIcon(prescription.exerciseID, size: 36)

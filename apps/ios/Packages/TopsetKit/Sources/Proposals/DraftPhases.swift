@@ -90,7 +90,7 @@ private struct DraftPhasePage: View {
                     ReviewSummary.Cell("Days a week", value: "\(phase.plan.days.count)"),
                     ReviewSummary.Cell("Starts", value: phase.day),
                 ])
-                NewProgramSummary(plan: phase.plan, author: author)
+                DraftDays(days: phase.plan.days, author: author)
                 PlanReview(from: nil, to: phase.plan) { Catalog.exercise($0)?.input }.sections(newProgram: true)
             }
             .padding(.horizontal, Space.s5)
