@@ -11,27 +11,37 @@ final class ReturnWatch: NSObject {
     static let current = ReturnWatch()
 
     private var cameAt: ContinuousClock.Instant?
+    /// When iOS said the app is active.
+    private var activeAt: ContinuousClock.Instant?
 
     init(center: NotificationCenter = .default) {
         super.init()
         center.addObserver(
             self, selector: #selector(cameOnScreen), name: UIApplication.willEnterForegroundNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
 
-    @objc func cameOnScreen() { cameAt = .now }
+    @objc func cameOnScreen() { (cameAt, activeAt) = (.now, nil) }
 
-    /// What the tabs did on becoming active, in milliseconds. The rest is iOS and the screens: `before` them, and
-    /// `drawn` after, until the main thread is free again. Says nothing at launch, which `LaunchWait` times, or after
-    /// a glance at Control Center, which never leaves Topset.
+    @objc func becameActive() { activeAt = .now }
+
+    /// What the tabs did on becoming active, in milliseconds. The rest is iOS bringing the app forward (`system`), the
+    /// screens hearing of it (`screens`), and `drawn` after, until the main thread is free again. Says nothing at
+    /// launch, which `LaunchWait` times, or after a glance at Control Center, which never leaves Topset.
     func handled(tabs: Double, alert: Double, run: Double) {
         guard let cameAt else { return }
         self.cameAt = nil
-        let before = Self.milliseconds(since: cameAt) - tabs - alert - run
         let handledAt = ContinuousClock.now
+        // SwiftUI can tell the tabs before iOS posts that the app is active: then all of the wait was iOS's.
+        let began = handledAt - .milliseconds(tabs + alert + run)
+        let active = min(activeAt ?? began, began)
+        let system = CrashReporting.milliseconds(active - cameAt)
+        let screens = CrashReporting.milliseconds(began - active)
         // The next turn of the main thread comes once this one is drawn.
         Task {
             let steps: KeyValuePairs<StaticString, Double> = [
-                "before": before, "tabs": tabs, "alert": alert, "run": run,
+                "system": system, "screens": screens, "tabs": tabs, "alert": alert, "run": run,
                 "drawn": Self.milliseconds(since: handledAt),
             ]
             Diagnostics.timing(

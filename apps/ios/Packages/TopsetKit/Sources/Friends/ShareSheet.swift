@@ -182,7 +182,10 @@ extension ShareSheet {
             // Drawing takes the main actor for a moment, so swiping and the switch settle first, or a tap shows.
             try? await Task.sleep(for: .milliseconds(way == nil ? 500 : 50))
             guard !Task.isCancelled else { return }
-            if let png = try? image.png() { drawn = (image, png) }
+            let png = try? await image.png()
+            // Another picture or a tap came meanwhile, and has a drawing of its own under way.
+            guard !Task.isCancelled else { return }
+            if let png { drawn = (image, png) }
         }
         wanted = nil
         if let way, let drawn, drawn.image == image { send(drawn.png, of: image, by: way) }
