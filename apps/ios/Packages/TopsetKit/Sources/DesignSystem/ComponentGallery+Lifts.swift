@@ -28,10 +28,10 @@ extension ComponentGallery {
     /// One shelf of a month's workouts, and four of a year's.
     @MainActor static var liftRacks: some View {
         VStack(spacing: Space.s3) {
-            HeaderPictureView(picture: .plates([shelf("December", 6)]), light: .night)
+            HeaderPictureView(picture: .plateRack([shelf("December", 6)]), light: .night)
                 .frame(height: 210).background(TrailLight.night.sky[0])
             HeaderPictureView(
-                picture: .plates([
+                picture: .plateRack([
                     shelf("Jan to Mar", 14), shelf("Apr to Jun", 13), shelf("Jul to Sep", 9), shelf("Oct to Dec", 18),
                 ]), light: .day
             )

@@ -15,4 +15,14 @@ extension PercentWeeks {
                     load: week.loadLb, isLighter: week.isLighter)
             })
     }
+
+    /// The same weeks as loading pins, for the top of a page: a heavier week stands taller.
+    static func pins(_ weeks: [ProgramSpec.PercentWeek]) -> [PlatePins.Pin] {
+        zip(weeks, plates(weeks.map(\.loadLb))).map { week, plates in
+            let (name, load) = (String(localized: "Week \(week.week)"), loadLabel(week.loadLb))
+            return PlatePins.Pin(
+                id: "\(week.week)", label: name, detail: load, done: plates, spoken: "\(name), \(load)",
+                isEasy: week.isLighter)
+        }
+    }
 }

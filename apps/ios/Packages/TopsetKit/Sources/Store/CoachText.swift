@@ -97,6 +97,11 @@ public enum CoachText {
         String(localized: "\(lift(answer)) hasn’t beaten \(set(answer.set)) in \(answer.weeks ?? 0) weeks.")
     }
 
+    /// "Barbell Bench Press is stuck at 195 × 6".
+    static func stuckAt(_ answer: CoachAnswer) -> String {
+        String(localized: "\(lift(answer)) is stuck at \(set(answer.set))")
+    }
+
     /// "195 × 6" in the lifter's unit; "× 12" for a lift with no weight added.
     public static func set(_ set: GoalSet?) -> String {
         guard let set else { return "" }

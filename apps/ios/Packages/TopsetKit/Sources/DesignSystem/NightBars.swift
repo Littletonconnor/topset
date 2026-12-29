@@ -1,29 +1,30 @@
 import SwiftUI
 
-/// Two weeks of sleep under a night sky: a bar for each night, and one line
+/// Two weeks of sleep, for a page's night sky: a bar for each night, and one line
 /// across them at the usual. A night nothing recorded leaves its place empty. It says nothing to VoiceOver: the words beside it do.
-public struct NightBars: View {
+struct NightBars: View {
     private let nights: [Double?]
     private let usual: Double?
     private let dates: (first: String, last: String)
 
-    public nonisolated static let height: CGFloat = 190
+    nonisolated static let height: CGFloat = 164
 
     /// - Parameters:
     ///   - nights: minutes asleep, oldest first; nil where nothing was recorded.
     ///   - usual: minutes the lifter usually sleeps.
     ///   - dates: the first night's and the last one's.
-    public init(_ nights: [Double?], usual: Double?, dates: (first: String, last: String)) {
+    init(_ nights: [Double?], usual: Double?, dates: (first: String, last: String)) {
         self.nights = nights
         self.usual = usual
         self.dates = dates
     }
 
-    public var body: some View {
+    var body: some View {
         GeometryReader { proxy in
             Arriving { progress in
                 Canvas { context, size in
-                    paint(NightBarsShape(size: size, nights: nights, usual: usual, grown: progress), in: context)
+                    NightBarsShape(size: size, nights: nights, usual: usual, sky: 12, grown: progress)
+                        .paint(in: context)
                 }
             }
             HStack {
@@ -41,34 +42,6 @@ public struct NightBars: View {
         .frame(height: Self.height)
         .clipped()
         .accessibilityHidden(true)
-    }
-
-    /// Where the stars are, as shares of the sky.
-    private static let stars: [(x: CGFloat, y: CGFloat, radius: CGFloat)] = [
-        (0.08, 0.1, 1.2), (0.2, 0.17, 0.9), (0.33, 0.07, 1.1), (0.47, 0.15, 0.9), (0.6, 0.06, 1.2), (0.7, 0.16, 0.8),
-        (0.95, 0.19, 1),
-    ]
-
-    private func paint(_ shape: NightBarsShape, in context: GraphicsContext) {
-        let size = shape.size
-        let light = TrailLight.night
-        let moon = CGRect(x: size.width - 58, y: 10, width: 30, height: 30)
-        let painter = LandPainter(size: size, light: light, sun: moon)
-        painter.sky(in: context)
-        for star in Self.stars {
-            let center = CGPoint(x: star.x * size.width, y: star.y * size.height)
-            context.fill(
-                Path(ellipseIn: CGRect(center: center, radius: star.radius)), with: .color(.white.opacity(0.85)))
-        }
-        painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: size.height), in: context)
-        painter.haze(foot: size.height * 0.9, height: size.height * 0.5, opacity: 0.4, in: context)
-        shape.paint(in: context)
-        context.fill(
-            Path(
-                CGRect(
-                    x: 0, y: size.height - NightBarsShape.ground, width: size.width, height: NightBarsShape.ground)),
-            with: .color(light.ground))
-        painter.grain(in: context)
     }
 }
 
@@ -163,8 +136,9 @@ extension NightBarsShape {
     VStack(spacing: Space.s4) {
         NightBars(
             [410, 340, 350, 335, 345, 360, 350, nil, 340, 355, 330, 345, 365, 350], usual: 420,
-            dates: ("Dec 14", "Dec 27"))
+            dates: ("Dec 22", "Jan 4"))
         NightBars([430, 425, 410, 440, 420, 415, 435], usual: nil, dates: ("Dec 21", "Dec 27"))
     }
     .padding()
+    .background(TrailLight.night.ground)
 }

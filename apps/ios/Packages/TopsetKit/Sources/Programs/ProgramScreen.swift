@@ -21,11 +21,11 @@ struct ProgramScreen: View {
     let onDelete: (Program) -> Void
     let onCopy: (Program) -> Void
     let onRunAgain: (Program) -> Void
-    /// Opens every program's change log.
     /// Pushes a page of its own: the change log, its versions or another phase.
     let onOpen: (ProgramsPath) -> Void
 
     @Environment(\.modelContext) var context
+    @Environment(\.skyTime) var skyTime
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
@@ -46,8 +46,13 @@ struct ProgramScreen: View {
     @State var results: [String: String] = [:]
     /// The day Start opens, worked out when the day turns or what it reads changes, never in `body`.
     @State var nextDay: ProgramDay?
-    /// The workouts done in each week, for the stacks.
+    /// The workouts done in each week, for the pins, and those with a new best.
     @State var doneByWeek: [Int] = []
+    @State var bestByWeek: [Int] = []
+    /// "2026-12-22" for each day of the program with a new best, read off the main actor.
+    @State var bestDays: Set<String> = []
+    /// A week was picked on a finished program, whose days show only then.
+    @State var hasPickedWeek = false
     /// Every phase of a program that has several, read with `doneByWeek`.
     @State var phases: ProgramPhases?
     /// Where this week's days can go, for the menu a press and hold opens; nil for another week.
@@ -106,31 +111,25 @@ struct ProgramScreen: View {
     var body: some View {
         let plan = program.current?.plan
         let calendar = program.calendar
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
-                header
-                if startsLater, !isPhaseAhead {
-                    startCard
-                }
-                if !program.isInUse {
-                    finishedSection
-                }
-                if let plan, let calendar {
-                    weekSection(plan, calendar: calendar)
-                }
-                if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
-                phasesSection
-                weekFollowUp
-                if program.isInUse, !isPhaseAhead { TrainTogetherRow(program: program, onRoute: onRoute) }
-                maxesSection
-                waitingChange
-                if !isActive || week == currentWeek { recapSection }
+        SkyPage(title: program.name, light: light, spacing: Space.s5) { place in
+            header(place)
+        } rest: {
+            if startsLater, !isPhaseAhead {
+                startCard
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+            if showsDays, let plan, let calendar {
+                weekSection(plan, calendar: calendar)
+            }
+            if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
+            if !isActive || week == currentWeek { recapSection }
+            if !program.isInUse {
+                changeLogRow
+            }
+            phasesSection
+            weekFollowUp
+            maxesSection
+            waitingChange
         }
-        .titleOnScroll(program.name)
-        .background(Palette.bg)
         // Before the dock, so the toast sits above Start and never on it.
         .toast($toast)
         .toolbar {
@@ -173,6 +172,7 @@ struct ProgramScreen: View {
         }
         .task(id: recapKey) { await loadRecap() }
         .task(id: openingsKey) { loadOpenings() }
+        .task(id: recapKey) { await loadBests() }
         .task(id: goalsKey) { await loadGoals() }
         .onAppear(perform: appear)
         .onChange(of: isActive) {
@@ -203,6 +203,8 @@ extension ProgramScreen {
             followToday()
         }
         countRun()
+        // One stopped part of the way opens on the week it goes on from.
+        if startWeek == nil, !hasPickedWeek, let resumeAt { week = resumeAt }
     }
 
     private func openConnectIfAsked() {

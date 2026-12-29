@@ -11,6 +11,9 @@ struct HeaderPictureTests {
         .loaded("deadlift", [WeightPlate(45, metric: false)]), .lifter("deadlift"), .land,
         .rack([.init(id: "a", name: "December", bells: [true, false], color: .blue)]),
         .pins([.init(id: "a", name: "Back Squat", weight: "255", share: 0.5, added: 0)]),
+        .plates([.init(id: "1", label: "1", done: 4, spoken: "")]), .days(["back-squat", "deadlift"]),
+        .sets(done: 6, toGo: 4), .nights([400, nil], usual: 420, first: "Dec 14", last: "Dec 27"),
+        .weeks([.init(amount: 12, label: "12", day: "Dec 21")], symbol: "figure.run"),
     ]
 
     @Test("the plate in the sky is behind the picture, on the page and over the ground")

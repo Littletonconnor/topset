@@ -55,7 +55,7 @@ public struct PercentWeeks: View {
     }
 
     /// Weeks that differ by a few plates in all, spread so each step shows.
-    nonisolated static func plates(_ loads: [Double]) -> [Int] {
+    nonisolated public static func plates(_ loads: [Double]) -> [Int] {
         guard let low = loads.min(), let high = loads.max(), high > low else { return loads.map { _ in plates.most } }
         return loads.map { load in
             plates.fewest + Int((Double(plates.most - plates.fewest) * (load - low) / (high - low)).rounded())

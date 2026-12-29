@@ -87,10 +87,15 @@ public struct TrainedMonth: Equatable, Sendable {
     }
 }
 
-/// Reads a month off the main actor: its bests need the six months before it.
+/// Reads a span of days off the main actor: its bests need the six months before it.
 @ModelActor
 public actor TrainedMonthReader {
     public func month(_ interval: DateInterval) -> TrainedMonth { TrainedMonth.build(modelContext, in: interval) }
+
+    /// "2026-12-22" for each day of a span with a new best.
+    public func bestDays(in interval: DateInterval) -> Set<String> {
+        Set(TrainedMonth.bests(modelContext, in: interval).keys)
+    }
 
     /// The lifts with a new best on one day.
     public func bests(on day: DateInterval) -> Set<String> {

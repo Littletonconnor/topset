@@ -100,21 +100,8 @@ extension CoachText {
         return (title, String(localized: "Look for \(set(proof)) on \(lift(advice.answer)) by \(day)"))
     }
 
-    /// The picture's caption: "6 sets a week now." and what most lifters grow on.
-    public static func setsNow(_ answer: CoachAnswer) -> (now: String, aim: String)? {
-        guard answer.kind == .moreSets, let group = answer.group, let from = answer.from else { return nil }
-        let range = PlanVolume.range(for: group)
-        let now =
-            from == 1
-            ? String(localized: "1 set a week now.")
-            : String(localized: "\(HouseText.sets(from)) sets a week now.")
-        return from < range.lowerBound
-            ? (now, String(localized: "Most people grow best on \(HouseText.sets(range.lowerBound)) or more."))
-            : (now, String(localized: "You have room up to \(HouseText.sets(range.upperBound))."))
-    }
-
     /// "1 set", "4 sets".
-    private static func sets(_ count: Int) -> String {
+    public static func sets(_ count: Int) -> String {
         count == 1 ? String(localized: "1 set") : String(localized: "\(count) sets")
     }
 

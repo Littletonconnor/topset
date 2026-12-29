@@ -1,28 +1,28 @@
 import DesignSystem
 import SwiftUI
 
-/// A row that opens a page of its own: a symbol, what it is and its first fact, and a chevron.
+/// A row that opens a page of its own: what it is and its first fact, and a chevron.
 struct PageRow: View {
     private let title: String
-    private let systemImage: String
-    private let detail: String
+    private let detail: String?
     private let action: () -> Void
 
-    /// Where the words start, for a divider between two rows.
+    /// Where the words of a row with an icon start, for a divider between two of them.
     static let inset: CGFloat = Space.s4 + 30 + Space.s3
+    /// Between two rows, from where their words start.
+    static var divider: some View { Divider().padding(.leading, Space.s4) }
 
     init(
-        _ title: String.LocalizationValue, systemImage: String, detail: String, action: @escaping () -> Void
+        _ title: String.LocalizationValue, detail: String? = nil, action: @escaping () -> Void
     ) {
         self.title = String(localized: title)
-        self.systemImage = systemImage
         self.detail = detail
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
-            PageRowLabel(title, systemImage: systemImage, detail: detail)
+            PageRowLabel(title, detail: detail)
         }
         .buttonStyle(.plain)
     }
@@ -31,21 +31,20 @@ struct PageRow: View {
 /// What a `PageRow` shows, for a link that pushes without a closure.
 struct PageRowLabel: View {
     private let title: String
-    private let systemImage: String
-    private let detail: String
+    private let detail: String?
 
-    init(_ title: String, systemImage: String, detail: String) {
+    init(_ title: String, detail: String? = nil) {
         self.title = title
-        self.systemImage = systemImage
         self.detail = detail
     }
 
     var body: some View {
         HStack(spacing: Space.s3) {
-            RowIcon(systemImage)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
+                Text(verbatim: title).font(.topsetBody).foregroundStyle(Palette.ink)
+                if let detail {
+                    Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2).maxLines(2)
+                }
             }
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)

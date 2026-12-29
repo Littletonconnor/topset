@@ -13,6 +13,11 @@ public struct KettlebellRack: View {
         case tap((KettlebellShelf.ID) -> Void)
         /// Pushes a page by its value, for one whose own links go by value: a page opened from state would cover them.
         case page((KettlebellShelf.ID) -> any Hashable)
+
+        /// What a tap runs, for a picture whose parts never push a page by value.
+        var tap: ((String) -> Void)? {
+            if case .tap(let run) = self { run } else { nil }
+        }
     }
 
     public init(_ shelves: [KettlebellShelf], light: TrailLight, opens: Opens? = nil) {

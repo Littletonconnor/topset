@@ -14,6 +14,8 @@ struct ProgramDayRow: View {
     var movedFrom: Date?
     /// On any days, the day's place in the week, in place of the date.
     var place: Int?
+    /// "Next up", in a program that stopped before it: its date is long gone.
+    var order: String?
     let done: Bool
     /// "Back Squat 255 × 6", once done.
     var result: String?
@@ -76,6 +78,7 @@ struct ProgramDayRow: View {
 
     /// "Today", "Monday, Dec 14", or "Day 2" on any days.
     private var when: String? {
+        if let order { return order }
         if isToday { return String(localized: "Today") }
         if let date { return date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()) }
         return place.map { String(localized: "Day \($0)") }

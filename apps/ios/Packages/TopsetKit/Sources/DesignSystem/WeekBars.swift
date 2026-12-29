@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A few weeks of cardio on the land: a chunky bar a week with its amount on
+/// A few weeks of cardio, for a page's own sky: a chunky bar a week with its amount on
 /// it, its first day on the ground, and the lifter running along the last one.
 public struct WeekBars: View {
     public struct Week: Hashable, Sendable {
@@ -21,12 +21,12 @@ public struct WeekBars: View {
     private let symbol: String
     private let light: TrailLight
 
-    public nonisolated static let height: CGFloat = 200
+    nonisolated static let height: CGFloat = 200
 
     /// - Parameters:
     ///   - weeks: oldest first.
     ///   - symbol: who stands on the last one, such as `figure.run`.
-    public init(_ weeks: [Week], symbol: String, light: TrailLight = .init(at: .now)) {
+    init(_ weeks: [Week], symbol: String, light: TrailLight) {
         self.weeks = weeks
         self.symbol = symbol
         self.light = light
@@ -43,9 +43,10 @@ public struct WeekBars: View {
                             Text(verbatim: week.label)
                                 .font(.topsetHeadline)
                                 .monospacedDigit()
-                                .foregroundStyle(shape.holdsLabel(index) ? Palette.onAccent : light.ink)
+                                .foregroundStyle(.white)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
+                                .background(shape.holdsLabel(index) ? .clear : light.ground, in: .capsule)
                                 .frame(width: shape.bar(index).width)
                                 .position(x: shape.bar(index).midX, y: shape.label(index))
                         }
@@ -72,18 +73,9 @@ public struct WeekBars: View {
     }
 
     private func paint(_ shape: WeekBarsShape, in context: GraphicsContext) {
-        let size = shape.size
-        let sun = CGRect(center: CGPoint(x: shape.runner.x, y: shape.runner.y + 8), radius: 32)
-        let painter = LandPainter(size: size, light: light, sun: sun, plate: light.wordPlate)
-        painter.sky(bands: light.wordSky, in: context)
-        painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: size.height), in: context)
-        painter.haze(foot: size.height * 0.9, height: size.height * 0.5, opacity: 0.55, in: context)
         for week in weeks.indices where weeks[week].amount > 0 {
             track(shape.bar(week), isLabelled: shape.holdsLabel(week), in: context)
         }
-        let floor = CGRect(x: 0, y: size.height - WeekBarsShape.ground, width: size.width, height: WeekBarsShape.ground)
-        context.fill(Path(floor), with: .color(light.ground))
-        painter.grain(in: context)
     }
 
     /// A week's bar as a straight of running track: lit along its top and its near side, with its lanes marked.
@@ -158,7 +150,9 @@ struct WeekBarsShape {
             WeekBars(
                 [12, 11, 0, 12, 17, 21].enumerated().map { index, miles in
                     .init(amount: miles, label: "\(Int(miles))", day: "Dec \(index * 5 + 1)")
-                }, symbol: "figure.run", light: light)
+                }, symbol: "figure.run", light: light
+            )
+            .background(light.ground)
         }
     }
     .padding()

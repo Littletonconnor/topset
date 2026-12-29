@@ -18,6 +18,8 @@ struct ProgramPhases: Equatable {
         let easy: Set<Int>
         /// The workouts done in each of its weeks.
         let done: [Int]
+        /// Those with a new best.
+        let best: [Int]
         let liftID: String?
         /// "Back Squat 4 × 6–8".
         let work: String?
@@ -33,7 +35,8 @@ struct ProgramPhases: Equatable {
     let parts: [Part]
 
     /// Nil for a program with one phase.
-    static func read(of program: Program, in context: ModelContext) -> ProgramPhases? {
+    /// - Parameter bests: "2026-12-22" for each day with a new best.
+    static func read(of program: Program, bests: Set<String> = [], in context: ModelContext) -> ProgramPhases? {
         let phases = ProgramBook(context: context).phases(of: program)
         guard phases.count > 1 else { return nil }
         var before = 0
@@ -42,9 +45,11 @@ struct ProgramPhases: Equatable {
                 return nil
             }
             defer { before += plan.weeks }
+            let counted = counted(phase, over: calendar, bests: bests, context)
             return Part(
                 id: phase.id, name: place.name, number: place.number, weeks: plan.weeks, planned: plan.days.count,
-                easy: Set(plan.deload?.weeks ?? []), done: done(in: phase, plan: plan, calendar: calendar, context),
+                easy: Set(plan.deload?.weeks ?? []), done: counted.done,
+                best: counted.best,
                 liftID: plan.leadLift, work: PlanText.lead(plan.days), first: calendar.firstDay,
                 last: calendar.lastDate(week: plan.weeks), status: phase.status,
                 week: calendar.hasStarted() ? calendar.currentWeek() : nil, before: before)
@@ -52,15 +57,19 @@ struct ProgramPhases: Equatable {
         return ProgramPhases(parts: parts)
     }
 
-    private static func done(
-        in phase: Program, plan: ProgramSpec, calendar: ProgramCalendar, _ context: ModelContext
-    ) -> [Int] {
-        let none = Array(repeating: 0, count: plan.weeks)
+    /// The workouts done in each week, and those with a new best.
+    private static func counted(
+        _ phase: Program, over calendar: ProgramCalendar, bests: Set<String>, _ context: ModelContext
+    ) -> (done: [Int], best: [Int]) {
+        let zeros = Array(repeating: 0, count: calendar.weeks)
+        let none = (done: zeros, best: zeros)
         // One that waits has nothing to read.
-        guard phase.status != .waiting, !phase.neverRan else { return none }
+        guard let plan = phase.current?.plan, phase.status != .waiting, !phase.neverRan else { return none }
         let workouts = Diagnostics.attempt { try context.fetch(WorkoutQuery.completed(in: calendar.interval)) } ?? []
-        let done = calendar.doneByWeek(days: plan.days, log: ProgramLog(programID: phase.id, workouts: workouts))
-        return done.count == plan.weeks ? done : none
+        let log = ProgramLog(programID: phase.id, workouts: workouts)
+        let done = calendar.doneByWeek(days: plan.days, log: log)
+        guard done.count == plan.weeks else { return none }
+        return (done, calendar.bestByWeek(days: plan.days, log: log, bests: bests))
     }
 
     /// The calendar's week now, counting through every phase; nil while none runs.

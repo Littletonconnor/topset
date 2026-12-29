@@ -12,8 +12,10 @@ public struct OwnSetsScreen: View {
     let onClose: (_ taken: Bool) -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     /// The program changed while this was open, so the number no longer fits it.
     @State private var isOutdated = false
+    @State private var picking: MuscleChoice?
 
     public init(find: OwnSetsFind, onClose: @escaping (_ taken: Bool) -> Void) {
         self.find = find
@@ -21,22 +23,28 @@ public struct OwnSetsScreen: View {
     }
 
     public var body: some View {
+        let light = TrailLight(at: skyTime ?? .now)
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s6) {
-                    Text(verbatim: OwnSetsText.headline(find)).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, Space.s2)
-                    proof
-                    Text(verbatim: OwnSetsText.lead(find)).font(.topsetBody).foregroundStyle(Palette.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+            SkyPage(title: OwnSetsText.subject(find), light: light) { place in
+                let pins = OwnSetsPins.pins(find)
+                SkyHeader(.plates(pins), place: place, light: light) {
+                    SkyWords(eyebrow: OwnSetsText.owner(find), title: OwnSetsText.headline(find))
+                } ground: {
+                    PlatePins.Names(pins, light: light)
                 }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s6)
+            } rest: {
+                Text(verbatim: "\(OwnSetsText.proof(find)) \(OwnSetsText.lead(find))")
+                    .font(.topsetBody)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Space.s1)
+                if let band = PeriodVolume.groupTargets[find.group], !isOutdated {
+                    PageRow("Pick your own number") {
+                        picking = .init(line: .init(group: find.group, sets: find.planned, band: band, answer: .keep))
+                    }
+                    .cardSurface()
+                }
             }
-            .titleOnScroll(OwnSetsText.subject(find))
-            .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { onClose(false) }
@@ -46,27 +54,16 @@ public struct OwnSetsScreen: View {
                 dock.padding(.horizontal, Space.s4).padding(.bottom, Space.s2)
             }
         }
-    }
-
-    private var proof: some View {
-        let words = OwnSetsText.proof(find)
-        return VStack(alignment: .leading, spacing: 0) {
-            GainStacks(
-                find.shown.map { stretch in
-                    GainStacks.Stack(
-                        gain: stretch.lbMonth, gainText: OwnSetsText.gain(stretch),
-                        sets: String(localized: "\(stretch.sets) sets"), when: OwnSetsText.when(stretch),
-                        isBest: stretch == find.best)
-                })
-            Text("\(Text(verbatim: words.lift).fontWeight(.semibold).foregroundStyle(Palette.ink)) \(words.rest)")
-                .font(.topsetCallout)
-                .foregroundStyle(Palette.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(Space.s4)
+        .sheet(item: $picking) { choice in
+            MuscleSetsSheet(choice: choice) { change in
+                picking = nil
+                if ProgramBook(context: context).pick(change, inPlaceOf: find) {
+                    onClose(true)
+                } else {
+                    isOutdated = true
+                }
+            }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
     }
 
     private var dock: some View {
