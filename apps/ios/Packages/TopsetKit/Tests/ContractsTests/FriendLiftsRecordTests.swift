@@ -32,10 +32,10 @@ struct FriendLiftsRecordTests {
         }
         let stored = FriendLiftsRecord(exerciseID: "back-squat", friends: [history("ben", 1), history("ana", 2)])
         let answer = FriendLiftsRecord(exerciseID: "back-squat", friends: [history("ana", 3)])
-        #expect(answer.replacing("ana", in: stored).friends.map(\.times) == [3, 1])
-        #expect(answer.replacing("ana", in: nil) == answer)
+        #expect(answer.putting("ana", in: stored).friends.map(\.times) == [3, 1])
+        #expect(answer.putting("ana", in: nil) == answer)
         let gone = FriendLiftsRecord(exerciseID: "back-squat", friends: [])
-        #expect(gone.replacing("ana", in: stored).friends.map(\.athleteID) == ["ben"])
+        #expect(gone.putting("ana", in: stored).friends.map(\.athleteID) == ["ben"])
     }
 
     @Test("a friend saved before lifts reads with none, and one with lifts keeps them")

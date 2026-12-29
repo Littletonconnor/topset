@@ -82,7 +82,7 @@ public struct FriendLiftsRecord: Codable, Hashable, Sendable {
 extension FriendLiftsRecord {
     /// This answer about one friend put into the phone's copy, where they stand first; gone from it when the answer
     /// has nothing of theirs. A server that answers with everyone replaces everyone.
-    public func replacing(_ friendID: String, in stored: FriendLiftsRecord?) -> FriendLiftsRecord {
+    public func putting(_ friendID: String, in stored: FriendLiftsRecord?) -> FriendLiftsRecord {
         let answered = Set(friends.map(\.athleteID)).union([friendID])
         var merged = self
         merged.friends += (stored?.friends ?? []).filter { !answered.contains($0.athleteID) }

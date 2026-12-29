@@ -12,7 +12,7 @@ extension SyncEngine {
         var descriptor = FetchDescriptor<FriendLiftsState>(predicate: #Predicate { $0.id == exerciseID })
         descriptor.fetchLimit = 1
         if let stored = Diagnostics.attempt({ try modelContext.fetch(descriptor) })?.first {
-            stored.apply(latest.replacing(friendID, in: stored.lifts), at: now)
+            stored.apply(latest.putting(friendID, in: stored.lifts), at: now)
         } else {
             modelContext.insert(FriendLiftsState(latest, at: now))
         }
