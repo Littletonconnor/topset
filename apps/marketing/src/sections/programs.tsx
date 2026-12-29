@@ -25,7 +25,7 @@ export function Programs() {
       topic="Programs"
       title={`${PROGRAMS.length} programs, ready to start.`}
       rest="Or build your own, set by set."
-      wide={<ProgramShelf programs={shown} on="white" />}
+      wide={<ProgramShelf programs={shown} />}
     />
   );
 }

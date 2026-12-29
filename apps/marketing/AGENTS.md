@@ -15,20 +15,24 @@ Railway serves from its CDN, so there is no server here and nothing to keep up.
   share. Imports point that way only; lint fails on the reverse.
 - Styles sit beside their component in a CSS Module. The page's widths and its
   one breakpoint are set in `src/app/globals.css`.
-- A section is a server component. Only the email form, the switches and the
-  calculator run in the browser (`"use client"`); add another only when a
+- A section is a server component. Only the email form, the switches, the
+  calculator and the set you can tap run in the browser (`"use client"`); add another only when a
   visitor has to change something.
 - Program and lift pages are written from the app's own files: programs, lifts and
   coaching through `src/parts/catalog.ts`, weights through `@topset/training`. A
   new program needs its words in `src/parts/programWords.json` (what people type
   to find it, a lead, two questions); the build stops without them. `catalog.ts` is
-  for server components only, so the catalog never reaches a browser.
+  for server components only, so the catalog never reaches a browser. It also needs its
+  poster, `public/pictures/posters/<program id>.webp`: one lifter, words left to the page.
 - A lift gets a page only when many people look it up and the page does something
   for them, never one per exercise: Google treats those as spam.
 - Pictures are WebP in `src/pictures/`, shown through `src/parts/picture.tsx`,
   which gives each its size and its words. A picture named by an exercise is in
   `public/pictures/`, found through `src/parts/drawings.ts`. They show the app's own screens and
   cards with made-up lifters, never a real person's training.
+- A big picture is a `Scene` (`src/parts/scene.tsx`): the land is a picture, and the words,
+  weights and plates on it are HTML. What moves follows the scroll in CSS and is
+  finished without it, for Reduce Motion and older browsers.
 - Say only what the app does today. No praise, user count or press that
   doesn't exist, and nobody's name behind Topset.
 - Nothing here tracks anyone: no analytics, cookies or outside scripts.

@@ -1,0 +1,65 @@
+.add,
+.rest {
+  align-items: center;
+  display: flex;
+  font-weight: 600;
+  height: 2.9em;
+  margin-top: 0.7em;
+}
+
+.add {
+  gap: 0.4em;
+  padding: 0 0.35em;
+}
+
+.green,
+.white {
+  align-content: center;
+  border-radius: 50%;
+  font-size: 0.95em;
+  height: 2.5em;
+  text-align: center;
+  width: 2.5em;
+}
+
+.green {
+  background: var(--color-plate-green);
+  color: var(--color-on-plate);
+  margin-left: auto;
+}
+
+.white {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.rest {
+  background: var(--color-bg);
+  border-radius: 1.45em;
+  color: var(--ink-soft);
+  gap: 0.6em;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 0 1em;
+  position: relative;
+}
+
+.rest b {
+  color: var(--color-ink);
+  font-size: 1.6em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.gone {
+  background: #cfe3fc;
+  inset: 0 auto 0 0;
+  position: absolute;
+  transition: width 1s linear;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gone {
+    transition: none;
+  }
+}

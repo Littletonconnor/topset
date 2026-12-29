@@ -1,119 +1,135 @@
-.words {
-  padding: 28px 24px 0;
-}
-
-.words p {
-  margin-top: 12px;
-}
-
-.claim {
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
-  line-height: 31px;
-  text-wrap: balance;
-}
-
 .scene {
-  display: flex;
-  justify-content: center;
-  padding: 32px 0 36px;
-}
-
-.phone {
-  --phone: 264px;
-
-  position: relative;
-}
-
-/* The set you are on, lifted out of the phone from where the app shows it. */
-.card {
-  bottom: 8%;
-  box-shadow:
-    0 24px 60px -12px rgb(20 30 50 / 38%),
-    0 0 0 1px rgb(0 0 0 / 4%);
-  font-size: 15px;
-  left: 50%;
-  position: absolute;
-  transform: translateX(-50%);
-  width: min(322px, 84vw);
-}
-
-.extras {
-  margin-top: 14px;
-}
-
-.extra {
-  display: flex;
-  flex-direction: column;
-}
-
-.extra > p {
-  padding: 26px 24px 20px;
-}
-
-.sets {
-  margin-top: auto;
-  padding: 0 24px 24px;
-}
-
-.sets > ul + div {
-  margin-top: 8px;
-}
-
-.plates {
-  flex: 1;
-  height: 214px;
-  object-fit: cover;
-  object-position: right;
+  aspect-ratio: 350 / 560;
   width: 100%;
 }
 
+/* The bar's own drawing is wider than the scene: only its loaded end shows. */
+.bar {
+  --plate-when: --scene;
+
+  left: -13%;
+  overflow: visible;
+  position: absolute;
+  top: 4%;
+  width: 138%;
+}
+
+/* The set you are on, lifted out of the phone. */
+.set {
+  box-shadow:
+    0 24px 60px -12px rgb(20 30 50 / 38%),
+    0 0 0 1px rgb(0 0 0 / 4%);
+  font-size: 16px;
+  margin: -132px auto 0;
+  position: relative;
+  width: min(340px, 92%);
+}
+
+.lead {
+  margin: 24px auto 0;
+  max-width: 560px;
+  text-align: center;
+}
+
+.more {
+  display: grid;
+  gap: 14px;
+  margin-top: 44px;
+}
+
+.tile {
+  height: 330px;
+}
+
+.title,
+.what {
+  padding: 0 24px;
+  position: relative;
+}
+
+.title {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 28px;
+  padding-top: 24px;
+}
+
+.what {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 23px;
+  margin-top: 4px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 34px;
+  padding-left: 24px;
+}
+
+.pair dt {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.pair dd {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
 @media (width >= 900px) {
-  .set {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-  }
-
-  .words {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 56px 0 56px 56px;
-  }
-
-  .words p {
-    max-width: 360px;
-  }
-
-  .claim {
-    font-size: 38px;
-    letter-spacing: -1.3px;
-    line-height: 44px;
-  }
-
   .scene {
-    padding: 48px 0;
+    aspect-ratio: 1200 / 680;
   }
 
-  .phone {
-    --phone: 290px;
+  .bar {
+    left: 34.6%;
+    top: -5.3%;
+    width: 76.5%;
   }
 
-  .card {
-    font-size: 20px;
-    width: 440px;
+  .set {
+    font-size: 22px;
+    margin-top: -176px;
+    width: 540px;
   }
 
-  .extras {
-    margin-top: 20px;
+  .lead {
+    margin-top: 32px;
   }
 
-  .extra > p {
-    padding: 34px clamp(20px, 2.5vw, 32px) 24px;
+  .more {
+    gap: 20px;
+    grid-template-columns: 3fr 2fr;
+    margin-top: 64px;
   }
 
-  .sets {
-    padding: 0 clamp(20px, 2.5vw, 32px) 32px;
+  .tile {
+    height: 400px;
+  }
+
+  .title,
+  .what {
+    padding-left: 32px;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 34px;
+    padding-top: 30px;
+  }
+
+  .what {
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  .pair {
+    margin-top: 40px;
+    padding-left: 32px;
   }
 }

@@ -7,7 +7,7 @@
 .record {
   aspect-ratio: 1.01;
   border-radius: 22px;
-  color: #0b2b3a;
+  color: var(--ink-sky);
   display: flex;
   flex-direction: column;
   isolation: isolate;

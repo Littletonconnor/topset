@@ -1,0 +1,55 @@
+.rim {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 7;
+}
+
+.mark {
+  stroke: #9aa0a8;
+  stroke-width: 2;
+}
+
+.pound {
+  stroke: var(--color-ink);
+  stroke-width: 4;
+}
+
+.number {
+  fill: var(--color-ink);
+  font-size: 21px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--color-surface1);
+  stroke-width: 6;
+  text-anchor: middle;
+}
+
+.needle {
+  stroke: var(--color-plate-blue);
+  stroke-linecap: round;
+  stroke-width: 8;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .needle {
+      animation: swing linear backwards;
+      animation-range: cover 10% cover 40%;
+      animation-timeline: --scene;
+    }
+  }
+}
+
+@keyframes swing {
+  from {
+    transform: rotate(-48deg);
+  }
+
+  70% {
+    transform: rotate(9deg);
+  }
+
+  88% {
+    transform: rotate(-4deg);
+  }
+}

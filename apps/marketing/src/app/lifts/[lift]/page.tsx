@@ -70,7 +70,7 @@ export default async function Page({ params }: Props) {
           topic="Programs"
           title={lift.want}
           rest="Start one of these."
-          wide={<ProgramShelf programs={lift.programs} on={levels ? "gray" : "white"} />}
+          wide={<ProgramShelf programs={lift.programs} />}
         />
         <Last title="Topset works this out for every lift.">
           <Phone screen={bench} alt="A year of bench press in Topset, from 155 to 215 lb" />

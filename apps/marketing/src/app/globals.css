@@ -3,6 +3,8 @@
   --ink-soft: #5a5a61;
   --ink-title: #6e6e75;
   --line: #d6d6db;
+  /* Words on a day sky, and the dark of what stands under it. */
+  --ink-sky: #0b2b3a;
   /* The widest the page gets, and the space it keeps at each side. */
   --page: 560px;
   --edge: 20px;

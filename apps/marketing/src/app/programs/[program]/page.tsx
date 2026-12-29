@@ -46,7 +46,7 @@ export default async function Page({ params }: Props) {
           topic="More programs"
           title="Not quite the one?"
           rest={`There are ${others.length} more.`}
-          wide={<ProgramShelf programs={others} on="gray" />}
+          wide={<ProgramShelf programs={others} />}
         />
         <Last title={`Topset picks the ${page.harder === undefined ? "weight" : "reps"} for every set.`}>
           {day !== undefined && <DayPhone day={day} weekday={dayNames(program, version)[0] ?? ""} />}

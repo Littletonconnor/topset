@@ -11,7 +11,14 @@ export const drawingOf = (id: string): Drawing => ({ src: `/pictures/lifts/${id}
 /** The lift outdoors by day, as on the app's program cards. */
 export const sceneOf = (id: string): Drawing => ({ src: `/pictures/scenes/${id}.webp`, width: 780, height: 472 });
 
-/** The same, drawn wide with room for words before it. */
+/** A program's own lift at the time of day that is its own, for its place on a shelf. */
+export const posterOf = (program: string): Drawing => ({
+  src: `/pictures/posters/${program}.webp`,
+  width: 579,
+  height: 840,
+});
+
+/** The same as a scene, drawn wide with room for words before it. */
 export const wideSceneOf = (id: string): Drawing => ({ src: `/pictures/wide/${id}.webp`, width: 740, height: 264 });
 
 /** One point of the rep: `step` counts the guide's cues from 1. */

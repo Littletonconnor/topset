@@ -1,0 +1,92 @@
+.light {
+  height: 0;
+  position: absolute;
+  width: 0;
+}
+
+.wide,
+.narrow {
+  font-weight: 700;
+  height: 100%;
+  inset: 0;
+  letter-spacing: -0.03em;
+  position: absolute;
+  text-anchor: middle;
+  width: 100%;
+}
+
+.wide {
+  display: none;
+}
+
+.shadow {
+  fill: var(--ink-sky);
+  opacity: 0.35;
+}
+
+.foot {
+  fill: var(--ink-sky);
+}
+
+.body {
+  stroke: var(--ink-sky);
+  stroke-opacity: 0.75;
+}
+
+.weight {
+  fill: var(--ink-sky);
+  font-weight: 600;
+}
+
+.names {
+  fill: var(--color-on-accent);
+}
+
+.note {
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.now .weight {
+  font-weight: 700;
+}
+
+.next .weight {
+  opacity: 0.72;
+}
+
+.next .plate {
+  opacity: 0.5;
+}
+
+/* Each plate drops onto its pin as the scene comes into view. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .plate {
+      animation: drop linear backwards;
+      animation-range: cover calc(16% + var(--order) * 2.4%) cover calc(24% + var(--order) * 2.4%);
+      animation-timeline: --scene;
+    }
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-190px);
+  }
+
+  80% {
+    transform: translateY(3px);
+  }
+}
+
+@media (width >= 900px) {
+  .wide {
+    display: block;
+  }
+
+  .narrow {
+    display: none;
+  }
+}

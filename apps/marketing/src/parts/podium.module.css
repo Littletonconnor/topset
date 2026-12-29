@@ -1,0 +1,71 @@
+.edge {
+  fill: var(--color-on-accent);
+  opacity: 0.3;
+}
+
+.ring,
+.name {
+  fill: var(--color-surface1);
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.gold,
+.silver,
+.bronze {
+  font-weight: 800;
+  stroke-width: 1.5;
+  text-anchor: middle;
+}
+
+.gold text,
+.silver text,
+.bronze text {
+  fill: var(--color-on-plate-light);
+}
+
+.gold {
+  fill: var(--color-plate-yellow);
+}
+
+.silver {
+  fill: #b9c7d1;
+}
+
+.bronze {
+  fill: #d39a5e;
+}
+
+.gold circle,
+.silver circle,
+.bronze circle {
+  stroke: rgb(42 32 0 / 45%);
+}
+
+.gold .dish,
+.silver .dish,
+.bronze .dish {
+  fill: rgb(255 255 255 / 30%);
+  stroke: rgb(42 32 0 / 22%);
+}
+
+/* The steps rise in the order they were won, third place first. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .step {
+      animation: rise linear backwards;
+      animation-range: cover calc(8% + var(--order) * 6%) cover calc(24% + var(--order) * 6%);
+      animation-timeline: --scene;
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(270px);
+  }
+}

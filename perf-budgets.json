@@ -379,7 +379,7 @@
       "platform": "marketing",
       "measuredBy": "every script each built page names, compressed as it is sent; a script marked noModule is for browsers from before 2018",
       "test": "apps/marketing/test/page.test.ts",
-      "reason": "React and Next.js are nearly all of it; the pages need script only for the email form, a program's days and a lift's calculator. The words and pictures are in the page and wait for none of it."
+      "reason": "React and Next.js are nearly all of it; the pages need script only for the email form, the set you can tap, a program's days and a lift's calculator. The words and pictures are in the page and wait for none of it."
     },
     {
       "id": "site_pictures",

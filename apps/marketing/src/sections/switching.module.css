@@ -28,7 +28,7 @@
 @media (width >= 900px) {
   .tile {
     background: var(--color-surface1);
-    border-radius: 26px;
+    border-radius: 32px;
     display: grid;
     gap: 24px;
     grid-template-columns: 456px minmax(0, 1fr);
