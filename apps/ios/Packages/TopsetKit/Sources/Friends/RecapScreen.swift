@@ -72,7 +72,11 @@ public struct RecapScreen: View {
                     eyebrow: RecapText.name(period), title: recap.map(RecapText.title) ?? " ",
                     detail: recap.map(RecapText.detail) ?? " ")
             } ground: {
-                if let recap { PlatePins.Names(pins, light: light, note: RecapPins.note(recap)) }
+                // Its place is kept from the first frame, so the page under it doesn't move.
+                PlatePins.Names(
+                    recap == nil ? PlatePins.waiting : pins, light: light, note: recap.map(RecapPins.note) ?? " "
+                )
+                .accessibilityHidden(recap == nil)
             }
         }
     }

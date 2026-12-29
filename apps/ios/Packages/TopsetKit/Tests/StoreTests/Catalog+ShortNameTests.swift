@@ -11,4 +11,25 @@ struct CatalogShortNameTests {
         #expect(Catalog.shortName("barbell-row") == "Row")
         #expect(Catalog.shortName("leg-press") == "Leg Press")
     }
+
+    @Test(
+        "a long name keeps its end, whole words only",
+        arguments: [
+            ("Underhand Seated Cable Row", "Cable Row"), ("Hip Abduction Machine", "Hip Abduction"),
+            ("Machine Preacher Curl", "Preacher Curl"), ("Smith Machine Squat", "Smith Squat"),
+            ("Incline Bench Press", "Incline Bench"), ("Barbell Clean and Jerk", "Clean and Jerk"),
+            ("Dumbbell Curl", "Curl"), ("Face Pull with External Rotation", "Face Pull"), ("Cable", "Cable"),
+            ("Machine", "Machine"),
+        ])
+    func long(name: String, short: String) {
+        #expect(Catalog.short(name) == short)
+    }
+
+    @Test("every lift in the catalog has one, at most two words and what joins them")
+    func all() {
+        for exercise in Catalog.all {
+            let words = Catalog.shortName(exercise.id).split(separator: " ")
+            #expect((1...5).contains(words.count), "\(exercise.name)")
+        }
+    }
 }

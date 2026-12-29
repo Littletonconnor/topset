@@ -4,13 +4,11 @@ import SwiftData
 import SwiftUI
 
 /// The History tab: your cardio in one row once you have some, what
-/// you lifted lately, then every lift A to Z, each opening its page. Search
-/// comes up beside the shrunken tab bar as you scroll (`LiftSearch`); the
-/// calendar button in the bar pushes the month, with the days you trained and
-/// each day's sets.
+/// you lifted lately, then every lift A to Z, each opening its page. The bar's
+/// two buttons push a search of your lifts and the month, with the days you
+/// trained and each day's sets.
 public struct HistoryScreen: View {
     @State private var path = NavigationPath()
-    @State private var search = ""
     @State private var toast: ToastMessage?
     /// Workouts that just came in from another app: shown here with Undo, then cleared.
     @Binding private var added: HistoryImporter.Added?
@@ -21,8 +19,6 @@ public struct HistoryScreen: View {
     private let onStart: () -> Void
     /// Brings workouts in from another app.
     private let onImport: () -> Void
-    /// A workout or run put away above the tab bar, which rides beside it once it shrinks.
-    private let bottomTaken: Bool
     /// Do this again on a past workout: the app starts it and opens the workout.
     private let onAgain: (Workout) -> Void
     /// A past workout's share card and Edit sets, drawn by `AppFeature`.
@@ -33,7 +29,7 @@ public struct HistoryScreen: View {
     public init(
         onStart: @escaping () -> Void = {}, onImport: @escaping () -> Void = {},
         added: Binding<HistoryImporter.Added?> = .constant(nil),
-        calendarAsked: Binding<Bool> = .constant(false), bottomTaken: Bool = false,
+        calendarAsked: Binding<Bool> = .constant(false),
         onAgain: @escaping (Workout) -> Void = { _ in },
         links: PastWorkoutLinks = .none,
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
@@ -42,7 +38,6 @@ public struct HistoryScreen: View {
         _calendarAsked = calendarAsked
         self.onStart = onStart
         self.onImport = onImport
-        self.bottomTaken = bottomTaken
         self.links = links
         self.recap = recap
         self.onAgain = onAgain
@@ -69,9 +64,14 @@ public struct HistoryScreen: View {
 
     public var body: some View {
         NavigationStack(path: $path) {
-            LiftsList(search: search, onStart: onStart, onImport: onImport) { path.append(ExerciseScreen.Route($0)) }
+            LiftsList(onStart: onStart, onImport: onImport) { path.append(ExerciseScreen.Route($0)) }
                 .toast($toast)
                 .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink(value: LiftSearchScreen.Route()) {
+                            Label("Search your lifts", systemImage: "magnifyingglass")
+                        }
+                    }
                     ToolbarItem(placement: .topBarTrailing) {
                         NavigationLink(value: HistoryCalendar.Route()) {
                             Label("Calendar", systemImage: "calendar")
@@ -79,7 +79,9 @@ public struct HistoryScreen: View {
                         .accessibilityHint("Shows the days you trained")
                     }
                 }
-                .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
+                .navigationDestination(for: LiftSearchScreen.Route.self) { _ in
+                    LiftSearchScreen().timed(as: .liftSearch)
+                }
                 .navigationDestination(for: HistoryCalendar.Route.self) { route in
                     HistoryCalendar(onAgain: onAgain, links: links).id(route.asked).timed(as: .calendar)
                 }
@@ -106,7 +108,6 @@ extension HistoryScreen {
         guard let landed = added else { return }
         added = nil
         path = NavigationPath()
-        search = ""
         let count = landed.workouts
         toast = .undo(count == 1 ? String(localized: "1 workout added") : String(localized: "\(count) workouts added"))
         {

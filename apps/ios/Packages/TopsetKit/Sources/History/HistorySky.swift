@@ -19,8 +19,8 @@ struct HistorySky: Equatable {
     /// What a gold plate is; nil when there is no weight to stack.
     let note: String?
 
-    /// Pins that keep room for their names.
-    static let most = 6
+    /// Pins that keep room for "Overhead" and "Abduction" at full size.
+    static let most = 5
     /// Gold plates a pin holds over its blue one.
     static let plates = 7
 

@@ -49,6 +49,9 @@ public struct PlatePins: View {
     /// Room that keeps one height however many plates land, for pins whose counts are still being read.
     public nonisolated static let tall = 6
 
+    /// Stands in for the pins under a page's sky until they are read, so their names keep their place.
+    public static let waiting = [Pin(id: "", label: " ", done: 0, spoken: "")]
+
     private let pins: [Pin]
     private let room: Int
     private let light: TrailLight

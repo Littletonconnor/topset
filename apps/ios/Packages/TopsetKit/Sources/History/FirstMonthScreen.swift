@@ -35,7 +35,7 @@ public struct FirstMonthScreen: View {
                     eyebrow: FirstMonthText.title, title: month.map(FirstMonthText.headline) ?? " ",
                     detail: month.map { FirstMonthText.detail($0, today: today) } ?? " ")
             } ground: {
-                PlatePins.Names(pins, light: light, onSelect: open)
+                PlatePins.Names(month == nil ? PlatePins.waiting : pins, light: light, onSelect: open)
             }
         } rest: {
             if let month, !month.others.isEmpty { others(month) }

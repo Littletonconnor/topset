@@ -58,14 +58,13 @@ extension AppTabs {
 
     var historyTab: SteadyTab<some View> {
         var inputs = inputs(for: .history)
-        inputs.bottomTaken = accessoryBar.isShown
         inputs.calendarAsked = calendarAsked
         inputs.added = added?.batchID
-        return SteadyTab(inputs: inputs) { [inputs] in
+        return SteadyTab(inputs: inputs) {
             HistoryScreen(
                 onStart: { open(HomeRoute.startWorkout) }, onImport: { sheet = .importHistory },
                 added: $added,
-                calendarAsked: $calendarAsked, bottomTaken: inputs.bottomTaken,
+                calendarAsked: $calendarAsked,
                 onAgain: startAgain,
                 links: PastWorkoutLinks(
                     share: { AnyView(ShareSheet(moments: [$0], sync: sync)) },

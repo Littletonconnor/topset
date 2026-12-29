@@ -11,8 +11,6 @@ nonisolated struct TabInputs: Equatable, Sendable {
     var programStart: String?
     /// The week of the running program to open; Programs clears it once it is open.
     var programWeek: Int?
-    /// A workout or run rides above the tab bar, where History's search would sit.
-    var bottomTaken = false
     /// Today asked History for its calendar; History sets it back once it is open.
     var calendarAsked = false
     /// The import that just landed, for History to show with Undo; it sets this back.

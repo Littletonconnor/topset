@@ -18,8 +18,9 @@ struct HistoryHeader: View {
             SkyWords(
                 eyebrow: sky?.title == title ? nil : title, title: sky?.title ?? " ", detail: sky.map(\.detail) ?? " ")
         } ground: {
-            if let sky, !sky.pins.isEmpty {
-                PlatePins.Names(sky.pins, light: light, note: sky.note, onSelect: onOpen)
+            // The names keep their place from the first frame, so the page under them doesn't move when they come.
+            if sky?.pins.isEmpty != true {
+                PlatePins.LiftNames(sky?.pins ?? [], light: light, note: sky?.note ?? " ", onSelect: onOpen)
             }
         }
     }

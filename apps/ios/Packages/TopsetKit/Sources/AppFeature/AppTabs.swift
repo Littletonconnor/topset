@@ -104,7 +104,6 @@ struct AppTabs: View {
             }
         }
         // The bar shrinks while you scroll down, as in Music and Fitness; the workout accessory goes inline beside it.
-        // History's search comes up beside it (`LiftSearch`).
         .tabBarMinimizeBehavior(.onScrollDown)
         .modifier(accessoryBar)
         .background { ResultWatch(cameIn: cameIn, onResult: showResult) }
