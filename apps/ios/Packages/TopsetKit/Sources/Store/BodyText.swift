@@ -64,11 +64,11 @@ public enum BodyText {
         return kind == .bodyFatPct ? "\(number)%" : "\(number) \(symbol(kind, unit: unit))"
     }
 
-    /// "Down 1.6 lb in 4 weeks", "Up 0.5 in in 4 weeks", "Same as 4 weeks ago".
+    /// "Down 1.6 lb over 4 weeks", "Up 0.5 in over 4 weeks", "Same as 4 weeks ago".
     /// Direction only: whether that is good depends on the lifter's goal.
     public static func change(_ kind: MetricKind, _ change: Double, unit: WeightUnit = .current) -> String {
         guard (shown(kind, abs(change), unit: unit) * 10).rounded() != 0 else { return "Same as 4 weeks ago" }
-        return "\(change > 0 ? "Up" : "Down") \(text(kind, abs(change), unit: unit)) in 4 weeks"
+        return "\(change > 0 ? "Up" : "Down") \(text(kind, abs(change), unit: unit)) over 4 weeks"
     }
 
     /// A number the lifter typed, stored the store's way (pounds, inches,

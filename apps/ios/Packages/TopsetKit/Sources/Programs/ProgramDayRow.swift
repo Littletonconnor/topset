@@ -39,7 +39,8 @@ struct ProgramDayRow: View {
                         Text(verbatim: when).font(.topsetFootnote.weight(isToday ? .semibold : .regular))
                             .foregroundStyle(isToday ? Palette.ink : Palette.ink2)
                     }
-                    Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(1)
+                    Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
+                        .multilineTextAlignment(.leading)
                     detailText.font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: Space.s2)

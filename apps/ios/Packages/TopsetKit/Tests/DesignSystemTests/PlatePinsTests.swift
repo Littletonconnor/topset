@@ -43,4 +43,13 @@ struct PlatePinsTests {
         let shape = PlatePinsShape(width: 393, height: 150, pins: pins(4, plates: 3, group: 2))
         #expect(shape.across(2) - shape.across(1) > shape.across(1) - shape.across(0))
     }
+
+    @Test("a pin with room for more keeps one height as its plates land")
+    func room() {
+        let heights = [0, 3, 8].map { count in
+            PlatePinsShape.height(
+                [.init(id: "1", label: "1", done: count, spoken: "")], room: PlatePins.tall)
+        }
+        #expect(Set(heights).count == 1)
+    }
 }

@@ -53,28 +53,27 @@ struct WeightGoalTests {
         #expect(read.weeks.count == 4)
         #expect(read.isOnTrail)
         #expect(abs(read.flagLb - 206) < 0.01)
-        let words = WeightGoalText.progress(read)
-        #expect(words.lead == "Up 0.5 lb a week, right on pace.")
-        #expect(words.detail == "Your goal is 206 lb.")
+        #expect(WeightGoalText.pace(read) == "Up 0.5 lb a week, right on pace")
+        #expect(WeightGoalText.goal(read) == "Goal 206 lb")
     }
 
     @Test(
         "off the pace, it says how fast and where the goal is, and nothing about what to do",
         arguments: [
-            (BodyDirection.gain, 1.4, "Up 1.4 lb a week."), (.hold, -1, "Down 1 lb a week."),
-            (.lose, 0, "Holding steady."),
+            (BodyDirection.gain, 1.4, "Up 1.4 lb a week"), (.hold, -1, "Down 1 lb a week"),
+            (.lose, 0, "Holding steady"),
         ])
     func off(way: BodyDirection, weekly: Double, lead: String) {
-        let words = WeightGoalText.progress(Self.read(way, weekly: weekly))
-        #expect(words.lead == lead)
-        #expect(words.detail.hasPrefix("Your goal is "))
+        let read = Self.read(way, weekly: weekly)
+        #expect(WeightGoalText.pace(read) == lead)
+        #expect(WeightGoalText.goal(read).hasPrefix("Goal "))
     }
 
     @Test("a week in, the pace is still to come")
     func early() {
         let read = Self.read(.lose, weekly: -4, count: 10)
         #expect(read.pace == nil)
-        #expect(WeightGoalText.progress(read).detail.hasPrefix("Weigh in a few mornings a week"))
+        #expect(WeightGoalText.pace(read) == "Your pace shows after three weeks")
     }
 
     @Test("a first week's water moves the trail, not the verdict")

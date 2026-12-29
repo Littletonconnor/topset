@@ -34,12 +34,12 @@ extension TrainingRecap {
         let sets = workSets(context, in: DateInterval(start: history, end: end))
         let days = days(sets)
         let progress = progress(days, from: LocalDate.string(for: start, calendar: calendar), against: baseline)
-        let inPeriod = sets.filter { ($0.exercise?.workout?.startedAt).map { $0 >= start } ?? false }
+        let bestOn = Set(bestsByDay(days, from: LocalDate.string(for: start, calendar: calendar)).keys)
         let trainedOn = Set(workouts.map(\.localDate))
         return TrainingRecap(
             period: period, days: trainedOn.count, daysBefore: Set(before.map(\.localDate)).count,
-            parts: parts(of: period, trainedOn: trainedOn, calendar: calendar), workouts: workouts.count,
-            sets: inPeriod.count, newBests: progress.newBests, lifts: progress.lifts)
+            parts: parts(of: period, trainedOn: trainedOn, bestOn: bestOn, calendar: calendar),
+            workouts: workouts.count, newBests: progress.newBests, lifts: progress.lifts)
     }
 }
 

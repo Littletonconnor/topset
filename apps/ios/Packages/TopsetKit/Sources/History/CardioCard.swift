@@ -4,9 +4,8 @@ import Store
 import SwiftUI
 import Training
 
-/// The way into Cardio at the top of History: the lifter doing the last one in
-/// its scene, with this week over the sky: how far for a lifter who only runs
-/// and walks, how long once they do anything else.
+/// The way into Cardio under History's sky: the last one's drawing with this week beside it, how far for a lifter who
+/// only runs and walks, how long once they do anything else.
 struct CardioCard: View {
     /// What the row says, worked out once per load off the main actor.
     nonisolated struct Figures: Equatable, Sendable {
@@ -49,10 +48,20 @@ struct CardioCard: View {
     let figures: Figures?
 
     var body: some View {
-        SceneCard(
-            figures?.exerciseID ?? RunExercises.outdoor, title: Text(verbatim: figures?.title ?? " "),
-            detail: Text(verbatim: figures?.detail ?? " "), size: .strip
-        )
+        HStack(spacing: Space.s3) {
+            ExerciseIcon(figures?.exerciseID ?? RunExercises.outdoor, size: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: figures?.title ?? " ").font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: figures?.detail ?? " ").font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            }
+            .monospacedDigit()
+            .multilineTextAlignment(.leading)
+            Spacer(minLength: 0)
+            Chevron()
+        }
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
+        .cardSurface()
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Shows your cardio")

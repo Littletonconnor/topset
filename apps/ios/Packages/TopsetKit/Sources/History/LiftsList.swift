@@ -4,26 +4,27 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Your lifts, the way History opens: whether you are stronger than two months
-/// ago, once there is enough to say; names to check after an import; a row into Cardio for someone
-/// who has some, then Recent, what you did in the two weeks
-/// up to your last workout, newest first; then the other
-/// lifts, A to Z. Each row names the lift, how far it has come and the weight its page
-/// leads with (or its reps, time or distance), and opens that page. A search shows one list
-/// of what matches, cardio too.
+/// History's first page: how many lifts are up, over a pin for each done lately; names to check after an import; a row
+/// into Cardio for someone who has some; then Recent, what you did in the two weeks up to your last workout, newest
+/// first; then the other lifts, A to Z. Each row names the lift, how far it has come and the weight its page leads with
+/// (or its reps, time or distance), and opens that page. A search shows one list of what matches, cardio too.
 struct LiftsList: View {
     let search: String
     /// Starts a workout, for a lifter with nothing here yet.
     let onStart: () -> Void
     /// Brings workouts in from another app.
     let onImport: () -> Void
+    /// Opens a lift's page.
+    let onOpen: (String) -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.skyTime) private var skyTime
     @Query(sort: [SortDescriptor(\ExerciseStats.lastPerformedAt, order: .reverse), SortDescriptor(\.name)])
     private var stats: [ExerciseStats]
     @Query(HistoryImporter.unchecked) private var unchecked: [ImportBatch]
-    /// "Stronger than in October"; nil until two lifts go back far enough.
-    @State private var strength: StrengthAnswer?
+    /// The top of the page; nil until the lifts are read.
+    @State private var sky: HistorySky?
     /// Where each lift is and how far it has come, for its row; nil until they are read.
     @State private var standings: [String: LiftListRow.Standing]?
     /// The Cardio card's words; nil until they load.
@@ -38,71 +39,111 @@ struct LiftsList: View {
     static let recentDays = 14
 
     var body: some View {
-        if stats.isEmpty {
-            NoLiftsYet(onStart: onStart, onImport: onImport)
-        } else {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                if !search.isEmpty {
-                    if lists.all.isEmpty {
-                        SceneCard(
-                            "front-rack-carry", title: Text("Try a shorter name"),
-                            detail: Text("Nothing you've logged matches “\(search)”."))
-                    } else {
-                        rows(lists.all)
-                    }
-                } else {
-                    if !unchecked.isEmpty {
-                        NamesToCheckRow(count: unchecked.reduce(0) { $0 + $1.namesToCheck })
-                            .padding(.bottom, Space.s4)
-                    }
-                    if let strength {
-                        NavigationLink(value: ExerciseScreen.Route(strength.exerciseID)) {
-                            StrengthAnswerCard(answer: strength)
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.bottom, Space.s4)
-                    }
-                    if lists.hasCardio {
-                        header("Cardio")
-                        NavigationLink(value: CardioScreen.Route()) { CardioCard(figures: cardio) }
-                            .buttonStyle(.plain)
-                            .padding(.bottom, Space.s4)
-                    }
-                    if !lists.recent.isEmpty {
-                        header("Recent")
-                        rows(lists.recent)
-                            .padding(.bottom, Space.s4)
-                    }
-                    if !lists.all.isEmpty {
-                        if let title = lists.restTitle { header(title) }
-                        rows(lists.all)
-                    }
-                }
-            }
-            .task(id: stats.map(\.lastPerformedAt)) {
-                // Coming back to History with nothing saved since keeps what it shows.
-                let mark = PhoneMark(LocalDate.string(for: .now))
-                guard mark != liftsMark else { return }
-                let start = Calendar.current.date(byAdding: .month, value: -LiftNumber.months, to: .now) ?? .distantPast
-                let trends = await LiftTrendQuery.load(since: start, from: context.container)
-                let read = await LiftListRow.Standing.all(trends, now: .now)
-                strength = StrengthAnswer(
-                    trends.values.compactMap { trend in
-                        read[trend.exerciseID].map { StrengthAnswer.Lift(trend: trend, number: $0.number) }
-                    }, now: .now)
-                standings = read
-                if !Task.isCancelled { liftsMark = mark }
-            }
+        page
+            .task(id: stats.map(\.lastPerformedAt)) { await readLifts() }
             .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {
-                let mark = PhoneMark(LocalDate.string(for: .now))
-                guard mark != cardioMark else { return }
-                cardio = await CardioCard.Figures.of(await RunQuery.loadCardio(from: context.container), now: .now)
-                if !Task.isCancelled { cardioMark = mark }
+                await readCardio()
             }
             .onChange(of: Arrangement(search: search, ids: stats.map(\.exerciseID)), initial: true) {
                 lists = Self.lists(stats, search: search)
             }
+    }
+
+    @ViewBuilder
+    private var page: some View {
+        if stats.isEmpty {
+            plain { NoLiftsYet(onStart: onStart, onImport: onImport) }
+        } else if !search.isEmpty {
+            plain {
+                if lists.all.isEmpty {
+                    SceneCard(
+                        "front-rack-carry", title: Text("Try a shorter name"),
+                        detail: Text("Nothing you've logged matches “\(search)”."))
+                } else {
+                    rows(lists.all)
+                }
+            }
+        } else {
+            let light = TrailLight(at: skyTime ?? .now)
+            SkyPage(title: String(localized: "History"), light: light, spacing: Space.s2) { place in
+                HistoryHeader(sky: sky, lifterID: lifterID, place: place, light: light, onOpen: onOpen)
+            } rest: {
+                content
+            }
         }
+    }
+
+    /// The page with nothing to picture: before the first lift, and while searching.
+    private func plain(@ViewBuilder _ content: () -> some View) -> some View {
+        ScrollView {
+            content()
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
+        }
+        .background(Palette.bg)
+        .navigationTitle("History")
+        // Large beside the calendar button: a title under the bar opens shrunk when search sits under it.
+        .toolbarTitleDisplayMode(.inlineLarge)
+    }
+
+    /// Whoever did the last lift or cardio, once it is known that no lift has weight to stack.
+    private var lifterID: String? {
+        let lifts = stats.filter { !CardioExercises.isCardio($0.exerciseID) }
+        guard let lift = lifts.first else { return stats.first?.exerciseID }
+        return sky?.pins.isEmpty == true ? lift.exerciseID : nil
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        // At the largest text the ground has no room for it.
+        if typeSize.isAccessibilitySize, let note = sky?.note {
+            Text(verbatim: note).font(.topsetBody).foregroundStyle(Palette.ink2).padding(.bottom, Space.s4)
+        }
+        if !unchecked.isEmpty {
+            NamesToCheckRow(count: unchecked.reduce(0) { $0 + $1.namesToCheck })
+                .padding(.bottom, Space.s4)
+        }
+        if lists.hasCardio {
+            header("Cardio")
+            NavigationLink(value: CardioScreen.Route()) { CardioCard(figures: cardio) }
+                .buttonStyle(.plain)
+                .padding(.bottom, Space.s4)
+        }
+        if !lists.recent.isEmpty {
+            header("Recent")
+            rows(lists.recent)
+                .padding(.bottom, Space.s4)
+        }
+        if !lists.all.isEmpty {
+            if let title = lists.restTitle { header(title) }
+            rows(lists.all)
+        }
+    }
+
+    private func readLifts() async {
+        // Coming back to History with nothing saved since keeps what it shows.
+        let mark = PhoneMark(LocalDate.string(for: .now))
+        guard mark != liftsMark, !stats.isEmpty else { return }
+        let start = Calendar.current.date(byAdding: .month, value: -LiftNumber.months, to: .now) ?? .distantPast
+        let trends = await LiftTrendQuery.load(since: start, from: context.container)
+        let read = await LiftListRow.Standing.all(trends, now: .now)
+        let answer = StrengthAnswer(
+            trends.values.compactMap { trend in
+                read[trend.exerciseID].map { StrengthAnswer.Lift(trend: trend, number: $0.number) }
+            }, now: .now)
+        let first = Diagnostics.attempt { try context.fetch(WorkoutQuery.first()) }?.first?.startedAt
+        let lifts = stats.filter { !CardioExercises.isCardio($0.exerciseID) }
+        sky = HistorySky(
+            lifts.map { .init(id: $0.exerciseID, standing: read[$0.exerciseID]) }, answer: answer, first: first)
+        standings = read
+        if !Task.isCancelled { liftsMark = mark }
+    }
+
+    private func readCardio() async {
+        let mark = PhoneMark(LocalDate.string(for: .now))
+        guard mark != cardioMark, !stats.isEmpty else { return }
+        cardio = await CardioCard.Figures.of(await RunQuery.loadCardio(from: context.container), now: .now)
+        if !Task.isCancelled { cardioMark = mark }
     }
 
     private func header(_ title: LocalizedStringKey) -> some View {
@@ -128,52 +169,5 @@ struct LiftsList: View {
     private struct Arrangement: Equatable {
         let search: String
         let ids: [String]
-    }
-
-    /// Recent and the rest, each lift in one of them.
-    struct Lists: Equatable {
-        /// Lifts done in the two weeks up to the latest, newest first; none
-        /// while searching, or when that is every lift.
-        let recent: [ExerciseStats]
-        /// The lifts not in Recent, A to Z, or everything a search matches.
-        let all: [ExerciseStats]
-        /// Whether any cardio is logged, which puts its card above the lifts.
-        var hasCardio = false
-        /// The rest needs a title only under something else.
-        var restTitle: LocalizedStringKey? { recent.isEmpty ? (hasCardio ? "All lifts" : nil) : "Other lifts" }
-
-        static func == (lhs: Lists, rhs: Lists) -> Bool {
-            lhs.recent.map(\.exerciseID) == rhs.recent.map(\.exerciseID)
-                && lhs.all.map(\.exerciseID) == rhs.all.map(\.exerciseID) && lhs.hasCardio == rhs.hasCardio
-        }
-    }
-
-    /// Splits the lifts, newest first as stored, into the two lists. Cardio has a page of its own, so they leave it out.
-    static func lists(_ stats: [ExerciseStats], search: String) -> Lists {
-        let byName: (ExerciseStats, ExerciseStats) -> Bool = {
-            $0.name.localizedStandardCompare($1.name) == .orderedAscending
-        }
-        guard search.isEmpty else {
-            // As in Add exercise: any order of words, and a lift's other names ("rdl", "press bench").
-            let found = Set(Catalog.search(search).map(\.id))
-            let matches = stats.filter { found.contains($0.exerciseID) || $0.name.localizedStandardContains(search) }
-            return Lists(recent: [], all: matches.sorted(by: byName))
-        }
-        let logged = stats.count
-        let stats = stats.filter { !CardioExercises.isCardio($0.exerciseID) }
-        let ids = recentIDs(stats.map { (id: $0.exerciseID, at: $0.lastPerformedAt) })
-        // Every lift is recent: one list says it once.
-        let recent = ids.count == stats.count ? [] : stats.filter { ids.contains($0.exerciseID) }
-        let rest = recent.isEmpty ? stats : stats.filter { !ids.contains($0.exerciseID) }
-        return Lists(recent: recent, all: rest.sorted(by: byName), hasCardio: stats.count < logged)
-    }
-
-    /// The lifts done within `recentDays` of the latest one, so a lifter back
-    /// from a break still sees what they did last.
-    static func recentIDs(_ lifts: [(id: String, at: Date)]) -> Set<String> {
-        guard let latest = lifts.map(\.at).max(),
-            let from = Calendar.current.date(byAdding: .day, value: -recentDays, to: latest)
-        else { return [] }
-        return Set(lifts.filter { $0.at > from }.map(\.id))
     }
 }

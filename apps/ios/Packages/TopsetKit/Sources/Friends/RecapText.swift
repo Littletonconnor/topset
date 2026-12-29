@@ -20,44 +20,6 @@ enum RecapText {
         }
     }
 
-    /// What is cast on its plate: "2026", "NOV".
-    static func cast(_ period: RecapPeriod) -> String {
-        switch period {
-        case .month(let start): start.formatted(.dateTime.month(.abbreviated)).uppercased()
-        case .year: name(period)
-        }
-    }
-
-    /// The stacks for a recap's weeks or months: "Nov 2" for a week, "N" for a month.
-    static func stacks(_ recap: TrainingRecap) -> [RecapStacks.Stack] {
-        recap.parts.map { part in
-            let label =
-                switch recap.period {
-                case .month: part.start.formatted(.dateTime.month(.abbreviated).day())
-                case .year: part.start.formatted(.dateTime.month(.narrow))
-                }
-            return RecapStacks.Stack(label: label, days: part.days)
-        }
-    }
-
-    /// What VoiceOver reads for the stacks: "Days trained each week: Nov 1, 1. Nov 2, 3."
-    static func stacksSpoken(_ recap: TrainingRecap) -> String {
-        let each =
-            switch recap.period {
-            case .month: "Days trained each week"
-            case .year: "Days trained each month"
-            }
-        let parts = recap.parts.map { part in
-            let label =
-                switch recap.period {
-                case .month: part.start.formatted(.dateTime.month(.abbreviated).day())
-                case .year: monthName(part.start)
-                }
-            return "\(label), \(part.days)"
-        }
-        return "\(each): \(parts.joined(separator: ". "))"
-    }
-
     /// "12 days" or "1 day".
     static func days(_ count: Int) -> String {
         count == 1 ? "1 day" : "\(count) days"
@@ -78,22 +40,35 @@ enum RecapText {
         return change > 0 ? "\(change) more than \(name)" : "\(-change) fewer than \(name)"
     }
 
-    /// "14 workouts · 212 sets · 3 new bests", "141 workouts · 2,204 sets".
-    static func figures(_ recap: TrainingRecap) -> String {
-        let workouts = recap.workouts == 1 ? "1 workout" : "\(recap.workouts) workouts"
-        let sets = recap.sets == 1 ? "1 set" : "\(recap.sets.formatted()) sets"
+    /// "13 days trained".
+    static func title(_ recap: TrainingRecap) -> String {
+        recap.days == 1 ? String(localized: "1 day trained") : String(localized: "\(recap.days) days trained")
+    }
+
+    /// "3 more than October, 5 new bests"; nil for a first month with neither.
+    static func detail(_ recap: TrainingRecap) -> String? {
         let bests: String? =
             switch recap.newBests {
             case 0: nil
-            case 1: "1 new best"
-            default: "\(recap.newBests) new bests"
+            case 1: String(localized: "1 new best")
+            default: String(localized: "\(recap.newBests) new bests")
             }
-        return [workouts, sets, bests].compactMap { $0 }.joined(separator: " · ")
+        let parts = [versus(recap), bests].compactMap(\.self)
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
-    /// "Est. max 225 → 235 lb".
-    static func moved(_ lift: TrainingRecap.Lift, unit: WeightUnit = .current) -> String {
-        "Est. max \(loadText(lift.fromLb, unit: unit, whole: true)) → \(loadLabel(lift.toLb, unit: unit, whole: true))"
+    /// "14 lb" up "from 318" to "332 lb": a lift's est. max before the month and its best in it.
+    static func moved(
+        _ lift: TrainingRecap.Lift, unit: WeightUnit = .current
+    ) -> (gained: String, from: String, now: String) {
+        // The two as they are shown, so the gain is what is between them.
+        let from = unit.fromPounds(lift.fromLb).rounded()
+        let now = unit.fromPounds(lift.toLb).rounded()
+        let start = loadText(lift.fromLb, unit: unit, whole: true)
+        return (
+            "\(decimalText(now - from)) \(unit.symbol)", String(localized: "from \(start)"),
+            loadLabel(lift.toLb, unit: unit, whole: true)
+        )
     }
 
     /// The award's name: "Most consistent".

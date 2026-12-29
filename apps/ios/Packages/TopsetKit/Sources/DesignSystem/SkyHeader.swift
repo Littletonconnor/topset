@@ -77,19 +77,22 @@ public struct SkyHeader<Words: View, Ground: View>: View {
 public struct SkyWords: View {
     private let eyebrow: String?
     private let title: String
+    private let unit: String?
     private let detail: String?
     @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 44
 
-    public init(eyebrow: String? = nil, title: String, detail: String? = nil) {
+    /// - Parameter unit: "lb", set smaller after a title that is a number.
+    public init(eyebrow: String? = nil, title: String, unit: String? = nil, detail: String? = nil) {
         self.eyebrow = eyebrow
         self.title = title
+        self.unit = unit
         self.detail = detail
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let eyebrow { DottedText(verbatim: eyebrow).font(.topsetHeadline) }
-            Text(verbatim: title)
+            headline
                 .font(.system(size: min(size, 64), weight: .bold))
                 .tracking(-1)
                 .lineLimit(3)
@@ -100,5 +103,11 @@ public struct SkyWords: View {
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+
+    private var headline: Text {
+        guard let unit else { return Text(verbatim: title) }
+        let small = Text(verbatim: unit).font(.system(size: min(size, 64) * 0.5, weight: .semibold))
+        return Text("\(Text(verbatim: title)) \(small)")
     }
 }

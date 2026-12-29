@@ -3,7 +3,7 @@ import Training
 
 /// One finished month or year of the lifter's own training, built on the phone from
 /// what they logged: days trained against the period before, days in each of its weeks
-/// or months, workouts and sets, new bests, and the lifts whose est. max moved most.
+/// or months, new bests, and the lifts whose est. max moved most.
 /// Needs no account, no friends and no AI.
 public struct TrainingRecap: Hashable, Sendable {
     /// A lift whose best est. max beat the one it is compared with: a month's
@@ -44,10 +44,13 @@ public struct TrainingRecap: Hashable, Sendable {
         /// The first of its days inside the period.
         public var start: Date
         public var days: Int
+        /// Those with a new best.
+        public var best: Int
 
-        public init(start: Date, days: Int) {
+        public init(start: Date, days: Int, best: Int = 0) {
             self.start = start
             self.days = days
+            self.best = best
         }
     }
 
@@ -58,7 +61,6 @@ public struct TrainingRecap: Hashable, Sendable {
     /// The month's weeks or the year's months, in order.
     public var parts: [Part]
     public var workouts: Int
-    public var sets: Int
     public var newBests: Int
     /// Up to three, most moved first.
     public var lifts: [Lift]
@@ -66,7 +68,7 @@ public struct TrainingRecap: Hashable, Sendable {
     public var isEmpty: Bool { workouts == 0 }
 
     public init(
-        period: RecapPeriod, days: Int, daysBefore: Int, parts: [Part], workouts: Int, sets: Int, newBests: Int,
+        period: RecapPeriod, days: Int, daysBefore: Int, parts: [Part], workouts: Int, newBests: Int,
         lifts: [Lift]
     ) {
         self.period = period
@@ -74,7 +76,6 @@ public struct TrainingRecap: Hashable, Sendable {
         self.daysBefore = daysBefore
         self.parts = parts
         self.workouts = workouts
-        self.sets = sets
         self.newBests = newBests
         self.lifts = lifts
     }
@@ -83,8 +84,12 @@ public struct TrainingRecap: Hashable, Sendable {
     static let liftLimit = 3
 
     /// The period split into its weeks, Monday first, or its months, each with its days trained.
-    /// - Parameter trainedOn: "2026-11-03" for each day trained in the period.
-    static func parts(of period: RecapPeriod, trainedOn: Set<String>, calendar: Calendar = .iso) -> [Part] {
+    /// - Parameters:
+    ///   - trainedOn: "2026-11-03" for each day trained in the period.
+    ///   - bestOn: those with a new best.
+    static func parts(
+        of period: RecapPeriod, trainedOn: Set<String>, bestOn: Set<String> = [], calendar: Calendar = .iso
+    ) -> [Part] {
         let whole = period.interval(calendar: calendar)
         let unit: Calendar.Component =
             switch period {
@@ -96,7 +101,8 @@ public struct TrainingRecap: Hashable, Sendable {
         while start < whole.end, let next = calendar.dateInterval(of: unit, for: start)?.end, next > start {
             let from = LocalDate.string(for: start, calendar: calendar)
             let until = LocalDate.string(for: min(next, whole.end), calendar: calendar)
-            parts.append(Part(start: start, days: trainedOn.count { $0 >= from && $0 < until }))
+            let isIn: (String) -> Bool = { $0 >= from && $0 < until }
+            parts.append(Part(start: start, days: trainedOn.count(where: isIn), best: bestOn.count(where: isIn)))
             start = next
         }
         return parts

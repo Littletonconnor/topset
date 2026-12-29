@@ -46,7 +46,11 @@ public struct PlatePins: View {
         var landed: Int { plates.count { $0 != .ahead } }
     }
 
+    /// Room that keeps one height however many plates land, for pins whose counts are still being read.
+    public nonisolated static let tall = 6
+
     private let pins: [Pin]
+    private let room: Int
     private let light: TrailLight
     private let onOpen: ((String) -> Void)?
     /// The pins before the last change, how many changes there have been, and how many have played.
@@ -55,16 +59,21 @@ public struct PlatePins: View {
     @State private var played = 0.0
     @Environment(\.isSettled) private var isSettled
 
-    /// - Parameter onOpen: a tap on a pin, with its id.
-    init(_ pins: [Pin], light: TrailLight, onOpen: ((String) -> Void)? = nil) {
+    /// - Parameters:
+    ///   - room: the plates a pin has room for at least.
+    ///   - onOpen: a tap on a pin, with its id.
+    init(
+        _ pins: [Pin], room: Int = PlatePinsShape.fewest, light: TrailLight, onOpen: ((String) -> Void)? = nil
+    ) {
         self.pins = pins
+        self.room = room
         self.light = light
         self.onOpen = onOpen
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let shape = PlatePinsShape(width: proxy.size.width, height: proxy.size.height, pins: pins)
+            let shape = PlatePinsShape(width: proxy.size.width, height: proxy.size.height, pins: pins, room: room)
             ZStack(alignment: .topLeading) {
                 LandingPins(
                     painter: PlatePinsPainter(shape: shape, pins: pins, before: before, light: light),

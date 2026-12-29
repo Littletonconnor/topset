@@ -33,4 +33,14 @@ struct GymScreenTests {
         #expect(none.list(.chest).isEmpty)
         #expect(GymLiftsSection.changed(none, all: chest, adding: true).list(.chest) == chest)
     }
+
+    @Test("a small gym is named by what stands in it, a full one by how much it has")
+    func equipmentLine() {
+        let gym = Gym(name: "Garage", kind: .home, isDefault: true)
+        gym.kit = ["bench", "dumbbell", "kettlebell"]
+        #expect(GymScreen.equipmentLine(gym) == "Kettlebells, bench, and dumbbells")
+        gym.kit = ["band"]
+        #expect(GymScreen.equipmentLine(gym).hasSuffix("of \(EquipmentList.count) kinds of equipment"))
+        #expect(GymScreen.exercises(1) == "1 exercise")
+    }
 }
