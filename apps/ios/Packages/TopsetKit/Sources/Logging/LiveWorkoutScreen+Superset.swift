@@ -6,9 +6,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Supersets on the live workout: make one from a lift's ⋯, edit it, add or
-/// take off rounds, move it as one, ungroup it with Undo, and drag lifts in
-/// and out. "From now on" saves the superset to the program, with Undo.
+/// Supersets on the live workout: make one from a lift's ⋯, edit it, take
+/// off a round, ungroup it with Undo, and drag lifts in and out. "From now on" saves the superset to the program, with Undo.
 extension LiveWorkoutScreen {
     /// Lifts that can join a superset with `lifts`: on their own, nothing logged yet.
     func supersetCandidates(for lifts: [WorkoutExercise]) -> [WorkoutExercise] {
@@ -23,13 +22,7 @@ extension LiveWorkoutScreen {
         SupersetMenu.Actions(
             liftCount: first.supersetLifts.count,
             edit: { sheet = .superset(first) },
-            addRound: {
-                log.addRound(first)
-                open = first.id
-            },
             removeRound: { log.removeLastRound(first) },
-            move: { offset in Motion.animate(.layout) { log.move(first, by: offset) } },
-            ungroup: { ungroup(first, for: .once) },
             remove: { removingSuperset = first }
         )
     }

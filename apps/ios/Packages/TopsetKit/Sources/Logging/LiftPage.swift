@@ -4,8 +4,8 @@ import SwiftUI
 import Training
 
 /// The lift you're on, filling the live workout under the strip: its name
-/// alone, then its sets, warm-ups first: each folded to a line but the one
-/// you're on, which opens into a card with big fields and the check. The set
+/// alone, its picture, the set you're on in a card with big fields and the
+/// check, then every other set as a line. The set
 /// card already names the set and the fields hold the reps and RPE, so
 /// nothing repeats them under the name. The ⋯ beside the name holds
 /// everything else, Why this weight included.
@@ -39,8 +39,8 @@ struct LiftPage: View {
         var hold: HoldTimer?
         /// The lift whose new-best band shows, for four seconds after its record set.
         var newBestBand: String?
-        /// "Each side of a 45 lb bar: 45 + 25", for a barbell set as planned.
-        var plates: (WorkoutSet) -> String? = { _ in nil }
+        /// The plates to add to the bar or take off it for a barbell set as planned.
+        var toLoad: (WorkoutSet) -> PlatesToLoad? = { _ in nil }
         /// Heavier sets offered under the open set, after one well past its reps.
         var heavier: (WorkoutSet) -> HeavierRow? = { _ in nil }
         /// The lifter's gym, for the plates in the lift's picture.

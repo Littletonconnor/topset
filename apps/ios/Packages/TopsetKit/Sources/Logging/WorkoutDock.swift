@@ -15,10 +15,12 @@ struct WorkoutDock: View {
         let phase: RestDock.Phase
         let upNext: UpNext?
         let logTitle: String?
+        let nextIsHere: Bool
     }
 
     struct Handlers {
         let action: () -> Void
+        let addRest: () -> Void
         let skipRest: () -> Void
         let openRest: () -> Void
         let logNext: () -> Void
@@ -37,7 +39,9 @@ struct WorkoutDock: View {
                     phase: rest.phase,
                     upNext: rest.upNext,
                     logTitle: rest.logTitle,
+                    nextIsHere: rest.nextIsHere,
                     tucked: $restTucked,
+                    onAdd: handlers.addRest,
                     onSkip: handlers.skipRest,
                     onOpen: handlers.openRest,
                     onLogNext: handlers.logNext,

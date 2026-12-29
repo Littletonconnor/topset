@@ -91,6 +91,8 @@ struct WorkoutProgressTests {
         #expect(progress.current?.id == curl.orderedSets.first?.id)
         #expect(progress.blocks.map(\.count) == [2, 1])
         #expect(WorkoutProgress.label(of: first, in: press.orderedSets) == "1A")
+        // The tiles say which lift, so the card counts its sets as any other lift's.
+        #expect(WorkoutProgress.title(of: first, label: "1A", in: press.orderedSets) == "Set 1 of 3")
         #expect(progress.block(of: curl.id)?.map(\.exercise.id) == [press.id, curl.id])
         #expect(progress.nextOpen(after: press.id)?.exercise.id == plank.id)
         #expect(!progress.isBlockDone(curl.id))

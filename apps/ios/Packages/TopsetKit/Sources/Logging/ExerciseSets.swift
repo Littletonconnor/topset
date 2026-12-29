@@ -5,11 +5,12 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The lift's sets under its name: the note, the lift's picture, then every set folded to a
-/// line but one, which opens into a card. That one is the set the keypad
-/// types into, else the next set to do; once none is left they're
-/// all lines. Then Add set. Its own view, so only the open lift queries
-/// its stats.
+/// The lift's sets under its name: the note, the lift's picture, the card of
+/// the set you're on right under it, then every other set as a line, in order.
+/// The card is the set the keypad types into, else the next set to do; once
+/// none is left they're all lines. A logged set goes under the card, so the
+/// name, the picture and the check stay where they are from set to set. Then
+/// Add set. Its own view, so only the open lift queries its stats.
 struct ExerciseSets: View {
     let exercise: WorkoutExercise
     /// Still finding its weight: no set counts as a new best yet.
@@ -45,31 +46,30 @@ struct ExerciseSets: View {
                 )
                 .padding(.bottom, Space.s1)
             }
-            ForEach(sets) { set in
-                let label = WorkoutProgress.label(of: set, in: sets)
-                if set.id == open?.id {
-                    SetCard(
-                        set: set,
-                        label: label,
-                        title: WorkoutProgress.title(of: set, label: label, in: sets),
-                        columns: columns,
-                        typing: actions.typing?.set.id == set.id ? actions.typing : nil,
-                        takesRPE: actions.takesRPE(set),
-                        plates: actions.plates(set),
-                        heavier: actions.heavier(set),
-                        hold: actions.hold?.setID == set.id ? actions.hold : nil,
-                        actions: actions.sets
-                    )
-                    .padding(.vertical, Space.s1)
-                    // The page scrolls to it by this id when the keypad opens on it.
-                    .id(set.id)
-                } else {
-                    line(set, label: label, columns: columns, best: best)
-                }
+            if let open {
+                let label = WorkoutProgress.label(of: open, in: sets)
+                SetCard(
+                    set: open,
+                    label: label,
+                    title: WorkoutProgress.title(of: open, label: label, in: sets),
+                    columns: columns,
+                    typing: actions.typing?.set.id == open.id ? actions.typing : nil,
+                    takesRPE: actions.takesRPE(open),
+                    plates: actions.toLoad(open),
+                    heavier: actions.heavier(open),
+                    hold: actions.hold?.setID == open.id ? actions.hold : nil,
+                    actions: actions.sets
+                )
+                .padding(.vertical, Space.s1)
+                // One card from set to set, so the check never moves; the page scrolls to it by this id.
+                .id(SetCard.place)
             }
             if let hint = firstTimeHint {
                 Text(verbatim: hint).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .padding(.horizontal, Space.s1)
+            }
+            OtherSets(sets: sets, open: open) { set in
+                line(set, label: WorkoutProgress.label(of: set, in: sets), columns: columns, best: best)
             }
             AddSetLine(title: "Add set", action: actions.addSet)
         }

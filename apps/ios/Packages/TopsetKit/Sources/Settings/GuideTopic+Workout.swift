@@ -35,7 +35,7 @@ extension GuideTopic {
                 ])),
             GuideTopic(
                 id: "rest", symbol: "timer", lift: "kettlebell-swing", title: "Rest between sets",
-                text: "Tap the rest bar to add or take off 15 seconds. Skip rest ends it early.",
+                text: "+15 s gives you longer and Skip ends it. Tap the time for the big timer.",
                 place: "The bar under your sets", picture: .restBar),
             GuideTopic(
                 id: "warm-up", symbol: "flame", lift: "goblet-squat", title: "Warm up",

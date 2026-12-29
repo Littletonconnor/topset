@@ -12,8 +12,8 @@ import Training
 /// logging it says when it was logged and saves from the keypad instead. On a
 /// hold the check runs the timer: 3-2-1 in the Time field, then it counts up
 /// and fills toward the plan, and the stop square logs what was held. On a
-/// barbell lift a line under the fields says what goes on each side, so the
-/// bar can be loaded while resting. After a set well past its reps, one more
+/// barbell lift a line under the fields shows the plates to add or take off,
+/// only when the bar has to change, so it can be loaded while resting. After a set well past its reps, one more
 /// line offers to go heavier. At the largest text sizes the fields stack.
 struct SetCard: View {
     let set: WorkoutSet
@@ -25,8 +25,8 @@ struct SetCard: View {
     let typing: SetTyping?
     /// A working set that takes an RPE, as the effort setting asks.
     let takesRPE: Bool
-    /// "Each side of a 45 lb bar: 45 + 25", on a barbell lift with a weight to load.
-    var plates: String?
+    /// The plates to add to the bar or take off it, on a barbell lift whose weight changes.
+    var plates: PlatesToLoad?
     /// "2 extra reps. Go heavier?", after a set well past its reps.
     var heavier: HeavierRow?
     /// The hold timer, while it runs on this set.
@@ -34,11 +34,12 @@ struct SetCard: View {
     let actions: SetActions
 
     static let field: CGFloat = 72
+    /// The card's id on its page, the same from set to set.
+    static let place = "set-card"
 
     @Environment(\.effortScale) private var effort
     @Environment(\.plannedEffort) private var plannedEffort
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.setCardMoves) private var moves
     private var stacked: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -54,10 +55,7 @@ struct SetCard: View {
             }
             // The keypad says the same for the weight being typed.
             if let plates, typing == nil {
-                Text(verbatim: plates)
-                    .font(.topsetFootnote).monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-                    .padding(.horizontal, Space.s1)
+                PlatesLine(load: plates).padding(.horizontal, Space.s1)
             }
             if let heavier, typing == nil {
                 heavier.motionTransition(.fade)
@@ -67,11 +65,6 @@ struct SetCard: View {
         .cardSurface()
         .motion(.tap, value: typing?.field)
         .setGestures(set, actions: actions)
-        .onGeometryChange(for: CheckPlace.Span.self) {
-            CheckPlace.Span($0)
-        } action: {
-            moves?.heard(set.id, $0)
-        }
     }
 
     @ViewBuilder

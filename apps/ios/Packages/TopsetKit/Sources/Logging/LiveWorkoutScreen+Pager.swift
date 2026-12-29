@@ -11,10 +11,9 @@ extension LiveWorkoutScreen {
     /// logged last set or an edit sets it, the pager follows.
     func pager(_ progress: WorkoutProgress) -> some View {
         let rows: [ExerciseRow] = ExerciseRow.rows(progress.blocks)
-        let count: Int = rows.count
         let shown: WorkoutExercise.ID? = shownRow(rows, progress)?.id
         return ScrollViewReader { proxy in
-            pages(rows, count: count, shown: shown)
+            pages(rows, shown: shown)
                 // A lift moved in the strip, or the screen came back: the scroll
                 // view keeps its offset, not its page, so the page there could be
                 // another lift's while `pageID` still names this one. Put it back.
@@ -26,16 +25,16 @@ extension LiveWorkoutScreen {
         }
     }
 
-    private func pages(_ rows: [ExerciseRow], count: Int, shown: WorkoutExercise.ID?) -> some View {
+    private func pages(_ rows: [ExerciseRow], shown: WorkoutExercise.ID?) -> some View {
         ScrollView(.horizontal) {
             LazyHStack(spacing: 0) {
                 if rows.isEmpty {
                     // No lifts yet: one page, so a change your AI has waiting still shows.
-                    liftPage(nil, count: 0)
+                    liftPage(nil)
                         .containerRelativeFrame(.horizontal)
                 } else {
                     ForEach(rows) { row in
-                        liftPage(row, count: count)
+                        liftPage(row)
                             .containerRelativeFrame(.horizontal)
                     }
                 }
@@ -84,17 +83,10 @@ extension LiveWorkoutScreen {
     }
 
     /// One lift's page, scrolling up and down under the strip.
-    private func liftPage(_ row: ExerciseRow?, count: Int) -> some View {
-        LiftScroll(
-            typingID: shownTyping?.set.id, firstToLog: firstToLog(row),
-            changeID: row?.id == pageID && toast?.kind == .topset ? toast?.id : nil, putKeypadAway: putKeypadAway
-        ) {
-            page(row, count: count)
+    private func liftPage(_ row: ExerciseRow?) -> some View {
+        LiftScroll(typingID: shownTyping?.set.id, putKeypadAway: putKeypadAway) {
+            page(row)
         }
-    }
-
-    private func firstToLog(_ row: ExerciseRow?) -> WorkoutSet.ID? {
-        row?.entries.lazy.flatMap(\.sets).first { !$0.isLogged }?.id
     }
 
     /// Moves the pager to the row `open` is in: slides to a next-door lift,

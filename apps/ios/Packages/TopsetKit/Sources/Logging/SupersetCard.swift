@@ -4,32 +4,37 @@ import Store
 import SwiftUI
 import Training
 
-/// A superset's page on the live workout: its title with the rest after each
-/// round and ⋯ for the whole superset, a line per lift with its letter and
-/// its ⋯, the picture of the lift you're on, then the sets in the order they're done: 1A, 1B, 2A, 2B, each
-/// folded to a line but the one you're on, which opens into a card.
+/// A superset's page on the live workout: its lifts as tiles across the top,
+/// the one you're on ringed, with one ⋯ beside them; that lift's note and
+/// picture; the set you're on in a card; then every other set in the order
+/// they're done, 1A, 1B, 2A, 2B, a line each.
 struct SupersetCard: View {
     let lifts: [WorkoutExercise]
-    let menu: SupersetMenu
+    /// The ⋯, for the lift you're on.
+    let menu: (WorkoutExercise) -> SupersetMenu
+    /// A tile's press and hold.
     let liftMenu: (WorkoutExercise) -> SupersetLiftMenu
-    /// Each lift's note for every workout, shown under its name.
+    /// Each lift's note for every workout.
     let pinned: (WorkoutExercise) -> LiftPage.Pinned?
     let dialogs: Dialogs
     let actions: LiftPage.Actions
 
-    /// The questions the ⋯ menus ask, each drawn from the ⋯ that asked.
+    /// The lift tapped to do out of turn, until its set is logged.
+    @State private var chosen: WorkoutExercise.ID?
+
+    /// The questions the ⋯ asks, drawn from it.
     struct Dialogs {
         let superset: RemoveSupersetDialog
-        let lift: (WorkoutExercise) -> RemoveExerciseDialog
+        let lift: RemoveExerciseDialog
     }
 
     var body: some View {
         let sets = SupersetOrder.sets(of: lifts)
-        let open = ExerciseSets.openSet(sets, typing: actions.typing?.set)
+        let open = Self.openSet(sets, chosen: chosen, typing: actions.typing?.set)
+        let current = (open ?? sets.last)?.exercise ?? lifts[0]
         VStack(alignment: .leading, spacing: Space.s1) {
-            header
-            ForEach(lifts) { lift in liftLine(lift) }
-                .padding(.bottom, Space.s1)
+            header(current)
+                .padding(.bottom, Space.s2)
             if actions.typing == nil {
                 LiftPicture(
                     set: open ?? sets.last, gym: actions.gym,
@@ -37,31 +42,42 @@ struct SupersetCard: View {
                 )
                 .padding(.bottom, Space.s1)
             }
-            ForEach(sets) { set in
-                let columns = set.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight)
-                if set.id == open?.id {
-                    SetCard(
-                        set: set,
-                        label: label(of: set),
-                        title: WorkoutProgress.title(ofLabel: label(of: set)),
-                        columns: columns,
-                        typing: actions.typing?.set.id == set.id ? actions.typing : nil,
-                        takesRPE: actions.takesRPE(set),
-                        plates: actions.plates(set),
-                        heavier: actions.heavier(set),
-                        hold: actions.hold?.setID == set.id ? actions.hold : nil,
-                        actions: actions.sets
-                    )
-                    .padding(.vertical, Space.s1)
-                    // The page scrolls to it by this id when the keypad opens on it.
-                    .id(set.id)
-                } else {
-                    line(set, columns: columns)
-                }
+            if let open { card(open) }
+            OtherSets(sets: sets, open: open) { set in
+                line(set, columns: set.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight))
             }
             AddSetLine(title: "Add round", action: actions.addSet)
         }
         .motion(.tap, value: actions.typing == nil)
+        .onChange(of: sets.count(where: \.isLogged)) { chosen = nil }
+    }
+
+    /// The set in the card: the one being typed into, else the next one of the
+    /// lift tapped, else the next in the round.
+    static func openSet(_ sets: [WorkoutSet], chosen: WorkoutExercise.ID?, typing: WorkoutSet?) -> WorkoutSet? {
+        if typing == nil, let chosen, let next = sets.first(where: { $0.isToDo && $0.exercise?.id == chosen }) {
+            return next
+        }
+        return ExerciseSets.openSet(sets, typing: typing)
+    }
+
+    private func card(_ open: WorkoutSet) -> some View {
+        let label = label(of: open)
+        return SetCard(
+            set: open,
+            label: label,
+            title: WorkoutProgress.title(of: open, label: label, in: open.exercise?.orderedSets ?? [open]),
+            columns: open.exercise?.columns ?? SetColumns(tracking: .weightReps, loadMode: .weight),
+            typing: actions.typing?.set.id == open.id ? actions.typing : nil,
+            takesRPE: actions.takesRPE(open),
+            plates: actions.toLoad(open),
+            heavier: actions.heavier(open),
+            hold: actions.hold?.setID == open.id ? actions.hold : nil,
+            actions: actions.sets
+        )
+        .padding(.vertical, Space.s1)
+        // One card from set to set, so the check never moves; the page scrolls to it by this id.
+        .id(SetCard.place)
     }
 
     /// A logged or later set as one line, with the new-best mark and band a
@@ -79,56 +95,25 @@ struct SupersetCard: View {
         }
     }
 
-    /// "Superset", "rest 1:30 after each round", and ⋯ for the superset.
-    private var header: some View {
-        HStack(alignment: .titleMiddle, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Superset").font(.topsetTitle1).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(verbatim: Self.restLine(lifts))
-                    .font(.topsetCallout).monospacedDigit().foregroundStyle(Palette.ink2)
-                    .maxLines(1)
+    /// The lifts, and ⋯ for the one you're on and the superset; its note under them.
+    private func header(_ current: WorkoutExercise) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: Space.s2) {
+                SupersetTiles(lifts: lifts, current: current.id) { lift in
+                    chosen = lift.id
+                } menu: { lift in
+                    liftMenu(lift)
+                }
+                MoreMenu("More for \(current.name)", placement: .inline) { menu(current) }
+                    .modifier(dialogs.superset)
+                    .modifier(dialogs.lift)
             }
-            .titleMiddle(.title1)
-            Spacer(minLength: 0)
-            MoreMenu("More for the superset", placement: .inline) { menu }
-                .modifier(dialogs.superset)
+            if let note = pinned(current) { LiftPage.pinnedLine(note).padding(.leading, Space.s1) }
         }
-        .padding(.leading, Space.s1)
-        .contextMenu { menu }
-    }
-
-    /// One lift: its letter over the Set column, its ⋯ over the check, and
-    /// its pinned note under its name.
-    private func liftLine(_ lift: WorkoutExercise) -> some View {
-        let liftMenu = liftMenu(lift)
-        return HStack(spacing: Space.s1) {
-            StepNumber(letter: lift.supersetPlace ?? "")
-            ExerciseIcon(lift.exerciseID, size: 32)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(lift.name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink).maxLines(1)
-                if let note = pinned(lift) { LiftPage.pinnedLine(note) }
-            }
-            .padding(.leading, Space.s1)
-            Spacer(minLength: 0)
-            MoreMenu("More for \(lift.name)", placement: .inline, width: HitTarget.min) { liftMenu }
-                .modifier(dialogs.lift(lift))
-        }
-        .padding(.horizontal, Space.s1)
-        .contextMenu { liftMenu }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("\(lift.supersetPlace ?? ""), \(lift.name)"))
     }
 
     /// "1A", "2B", "WA".
     private func label(of set: WorkoutSet) -> String {
         WorkoutProgress.label(of: set, in: set.exercise?.orderedSets ?? [set])
-    }
-
-    /// "rest 1:30 after each round".
-    static func restLine(_ lifts: [WorkoutExercise]) -> String {
-        let usual = lifts.last.map { $0.restSeconds ?? Catalog.defaultRest($0.exerciseID) }
-        let seconds = lifts.first?.supersetRestSeconds ?? usual ?? RestSetting.current.accessory
-        return String(localized: "rest \(PlanText.rest(seconds)) after each round")
     }
 }

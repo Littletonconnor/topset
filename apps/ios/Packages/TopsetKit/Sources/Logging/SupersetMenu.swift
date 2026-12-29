@@ -1,42 +1,43 @@
 import DesignSystem
 import SwiftUI
+import Training
 
-/// What the ⋯ on a superset's own row does: edit it, add or take off a
-/// round, move the lifts as one, ungroup them, or remove both (or all of a
-/// giant set's).
+/// Everything behind a superset's one ⋯: the lift you're on first, as on a
+/// lift by itself, then the superset. Edit superset has the order, the lifts,
+/// the rest and Ungroup; Add round is on the page; the strip moves it. A
+/// press and hold on the other lift's tile has that lift's own menu.
 struct SupersetMenu: View {
     struct Actions {
         /// The lifts in the superset, which Remove names.
         let liftCount: Int
         let edit: () -> Void
-        let addRound: () -> Void
         let removeRound: () -> Void
-        let move: (_ offset: Int) -> Void
-        let ungroup: () -> Void
         let remove: () -> Void
     }
 
-    let isFirst: Bool
-    let isLast: Bool
+    /// The menu of the lift you're on.
+    let lift: SupersetLiftMenu
     let canRemoveRound: Bool
     let actions: Actions
 
     var body: some View {
+        ControlGroup {
+            Button("History", systemImage: "clock.arrow.circlepath", action: lift.actions.history)
+            Button(lift.hasNote ? "Edit note" : "Note", systemImage: "note.text", action: lift.actions.note)
+            Button("Swap", systemImage: "arrow.left.arrow.right", action: lift.actions.swap)
+                .disabled(!lift.canSwap)
+        }
+        Section {
+            Button("This hurts", systemImage: "bandage", action: lift.actions.hurts)
+            LoadSwitch(mode: lift.loadMode, onChange: lift.actions.addsWeight)
+        }
         Section {
             Button("Edit superset", systemImage: "slider.horizontal.3", action: actions.edit)
-        }
-        Section {
-            Button("Add round", systemImage: "plus", action: actions.addRound)
             Button("Remove last round", systemImage: "minus", action: actions.removeRound)
                 .disabled(!canRemoveRound)
-            Button("Move up", systemImage: "arrow.up") { actions.move(-1) }.disabled(isFirst)
-            Button("Move down", systemImage: "arrow.down") { actions.move(1) }.disabled(isLast)
         }
         Section {
-            Button(action: actions.ungroup) {
-                Label("Ungroup", systemImage: "square.split.1x2")
-                Text("Back to separate lifts; logged sets stay")
-            }
+            Button("Remove \(lift.name)", systemImage: "trash", role: .destructive, action: lift.actions.remove)
             Button(
                 Self.removeTitle(actions.liftCount), systemImage: "trash", role: .destructive, action: actions.remove)
         }

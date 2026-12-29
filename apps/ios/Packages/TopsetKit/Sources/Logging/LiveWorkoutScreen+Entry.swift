@@ -101,8 +101,22 @@ extension LiveWorkoutScreen {
             straightBar: exercise?.usesStraightBar ?? false, field: typing.field, loadLb: typing.entry.loadLb, gym: gym)
     }
 
-    /// What goes on each side of the bar for a set as it stands, on straight-bar
-    /// lifts: read while resting, before the keypad is ever opened.
+    /// What to add to the bar or take off it for a set, after the lift's last
+    /// logged one, never one whose weight looks like a slip, on straight-bar lifts: read while resting.
+    func toLoad(for set: WorkoutSet) -> PlatesToLoad? {
+        guard let loadLb = set.loadLb, let lift = set.exercise,
+            Catalog.exercise(lift.exerciseID)?.usesStraightBar == true
+        else { return nil }
+        let last = lift.sets.filter { $0.isLogged && !$0.loadInDoubt }.max {
+            ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast)
+        }
+        // On max day the bar may still hold a missed attempt, which is no logged set; and two
+        // barbell lifts in a superset may share one bar. Then the whole side is named.
+        let shares = lift.supersetLifts.count { Catalog.exercise($0.exerciseID)?.usesStraightBar == true } > 1
+        return PlatesToLoad(loadLb: loadLb, onBarLb: isAttempt(set) || shares ? nil : last?.loadLb, gym: gym)
+    }
+
+    /// The whole bar in words, for the rest timer's sheet.
     func plates(for set: WorkoutSet) -> String? {
         guard let loadLb = set.loadLb, let id = set.exercise?.exerciseID,
             Catalog.exercise(id)?.usesStraightBar == true
