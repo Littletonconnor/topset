@@ -87,7 +87,7 @@
 }
 
 .choice:has(input:checked) {
-  background: var(--color-bg);
+  background: var(--color-surface1);
 }
 
 .choice:has(input:focus-visible) {

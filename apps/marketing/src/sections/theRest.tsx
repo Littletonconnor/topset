@@ -2,19 +2,16 @@ import type { StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 import { Picture } from "../parts/picture.tsx";
 import { PlateCalendar } from "../parts/plateCalendar.tsx";
+import { Podium } from "../parts/podium.tsx";
 import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
-import { WeightDial } from "../parts/weightDial.tsx";
 import bestLeft from "../pictures/bestLeft.avif";
 import bestRight from "../pictures/bestRight.avif";
 import bestScene from "../pictures/bestScene.webp";
 import calendarScene from "../pictures/calendarScene.webp";
 import cardioScene from "../pictures/cardioScene.webp";
-import goalsScene from "../pictures/goalsScene.webp";
-import liftLegPress from "../pictures/liftLegPress.webp";
 import liftRun from "../pictures/liftRun.avif";
-import liftSquat from "../pictures/liftSquat.webp";
-import swapScene from "../pictures/swapScene.webp";
+import podiumScene from "../pictures/podiumScene.webp";
 import styles from "./theRest.module.css";
 
 interface TileProps {
@@ -77,30 +74,9 @@ export function TheRest() {
         <Tile title="Cardio counts too" what="Runs, rides, classes and steps." scene={cardioScene}>
           <Runner />
         </Tile>
-        <Tile title="Goals for the big lifts" what="Gold is what you just added." scene={goalsScene}>
-          <p className={styles.goals}>
-            <span>Squat</span> <span>Bench</span> <span>Deadlift</span>
-          </p>
+        <Tile title="See who’s strongest" what="A trophy for every challenge you win." scene={podiumScene}>
+          <Podium className={styles.podium} />
         </Tile>
-        <Tile
-          title="Someone’s on the rack?"
-          what="Swap to a lift for the same muscles."
-          scene={swapScene}
-          className={styles.half}
-        >
-          <Picture src={liftSquat} alt="" className={styles.before} />
-          <svg className={styles.arrow} viewBox="0 0 60 40" aria-hidden>
-            <path d="M5 20h48M38 5l15 15-15 15" />
-          </svg>
-          <Picture src={liftLegPress} alt="" className={styles.after} />
-        </Tile>
-        <li className={styles.half}>
-          <div className={`${styles.tile} ${styles.scale}`}>
-            <h3>Your weight, averaged</h3>
-            <p>182.4 lb. One heavy morning won’t move it.</p>
-            <WeightDial className={styles.dial} />
-          </div>
-        </li>
       </ul>
     </Section>
   );
