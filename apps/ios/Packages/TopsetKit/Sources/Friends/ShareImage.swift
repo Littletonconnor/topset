@@ -19,15 +19,17 @@ struct ShareImage: Transferable, Equatable, Sendable {
         DataRepresentation(exportedContentType: .png) { item in try await item.png() }
     }
 
-    /// 3× the card's points: 1080 wide.
+    /// 3× the card's points: 1080 wide. Packed as a PNG off the main actor.
     @MainActor
-    func png() throws -> Data {
+    func png() async throws -> Data {
         let renderer = ImageRenderer(
             content: ShareCard(moment: moment, scene: scene, name: name, size: size, weights: weights)
                 .environment(\.isSettled, true))
         renderer.scale = 3
         renderer.isOpaque = true
-        guard let data = renderer.uiImage?.pngData() else {
+        let image = renderer.uiImage
+        let packing = Task.detached(priority: .userInitiated) { image?.pngData() }
+        guard let data = await packing.value else {
             Diagnostics.report(Failure.notDrawn, area: "share.card-render")
             throw Failure.notDrawn
         }

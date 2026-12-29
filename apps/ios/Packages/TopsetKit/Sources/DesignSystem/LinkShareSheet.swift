@@ -37,7 +37,7 @@ public struct LinkShareSheet: View {
         Activity(link: link)
             .presentationDetents([.medium, .large])
             .ignoresSafeArea()
-            .task(id: link.url) { if let scene = link.scene { onPicture(scene.jpeg()) } }
+            .task(id: link.url) { if let scene = link.scene { onPicture(await scene.jpeg()) } }
     }
 }
 
@@ -82,7 +82,7 @@ final class LinkItem: NSObject, UIActivityItemSource {
     private static func provider(of scene: LinkScene) -> NSItemProvider {
         let provider = NSItemProvider()
         provider.registerDataRepresentation(forTypeIdentifier: UTType.jpeg.identifier, visibility: .all) { done in
-            Task { @MainActor in done(scene.jpeg(), nil) }
+            Task { @MainActor in done(await scene.jpeg(), nil) }
             return nil
         }
         return provider

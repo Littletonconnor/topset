@@ -5,7 +5,7 @@ extension FriendsState {
     /// The challenges that start themselves; all off before the first read.
     public var automatic: AutomaticChallengesRecord {
         automaticData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(AutomaticChallengesRecord.self, from: data) }
+            RecordReader.read(AutomaticChallengesRecord.self, from: data)
         } ?? .off
     }
 

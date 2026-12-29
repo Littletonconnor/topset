@@ -33,7 +33,7 @@ struct FriendLinkPicture: ViewModifier {
         guard let link = face.link, book.needsPicture(link, name: face.name) else { return }
         try? await Task.sleep(for: .milliseconds(500))
         guard !Task.isCancelled else { return }
-        book.keep(LinkScene.friend(name: face.name).jpeg(), forFriendLink: link, name: face.name)
+        book.keep(await LinkScene.friend(name: face.name).jpeg(), forFriendLink: link, name: face.name)
         sync.schedule(after: .zero)
     }
 }
