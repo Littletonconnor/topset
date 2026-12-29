@@ -437,6 +437,8 @@ C
 # In CI, print the month's pictures, each with its words, then its logs.
 print_month() {
   [[ -n "${CI:-}" ]] || return 0
+  # The API server shares this log and can leave it refusing a write when it is full instead of waiting.
+  python3 -c 'import os; os.set_blocking(1, True); os.set_blocking(2, True)'
   local file name
   for file in "$1"/shots/*.jpg; do
     [[ -e "$file" ]] || continue

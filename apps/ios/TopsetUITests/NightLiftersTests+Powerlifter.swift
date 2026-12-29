@@ -4,7 +4,11 @@ import XCTest
 /// morning they test squat, bench and deadlift, and misses an attempt.
 extension NightLiftersTests {
     @MainActor func powerlifter(_ phone: MonthPhone) {
-        guard phone.waitFor("Start max day") else { return }
+        // What waits on them comes first on Today, so the workout can start below the first screen.
+        guard phone.waitFor("Today"), phone.find({ $0.label.hasPrefix("Start max day") }) != nil else {
+            return phone.problem("Today has no max day to start", keeping: "no-max-day")
+        }
+        phone.scrollUp()
         phone.keepPage("max-day-pounds")
         toKilograms(phone)
         phone.goTo("Today")
