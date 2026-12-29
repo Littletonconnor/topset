@@ -1,10 +1,43 @@
 .year {
-  display: none;
+  aspect-ratio: 350 / 520;
+  color: var(--color-on-plate);
   width: 100%;
 }
 
-.yearNarrow {
-  width: 100%;
+.words {
+  padding: 22px 24px 0;
+}
+
+.words h3,
+.words p {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.words .now {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  margin-bottom: 6px;
+}
+
+.now small {
+  font-size: 0.45em;
+  letter-spacing: -0.03em;
+}
+
+/* Under the first pin and the last. */
+.months {
+  bottom: 9px;
+  display: flex;
+  font-size: 14px;
+  font-weight: 600;
+  justify-content: space-between;
+  left: 3.4%;
+  position: absolute;
+  width: 51.5%;
 }
 
 .halves {
@@ -61,11 +94,30 @@
 
 @media (width >= 900px) {
   .year {
-    display: block;
+    aspect-ratio: 600 / 345;
+    container-type: inline-size;
   }
 
-  .yearNarrow {
-    display: none;
+  .words {
+    padding: 2.8cqi 0 0 4cqi;
+  }
+
+  .words h3,
+  .words p {
+    font-size: max(16px, 1.75cqi);
+    line-height: 1.38;
+  }
+
+  .words .now {
+    font-size: 7.4cqi;
+    margin-bottom: 0;
+  }
+
+  .months {
+    bottom: 1.4cqi;
+    font-size: 1.7cqi;
+    left: 4.2%;
+    width: 60.7%;
   }
 
   .halves {

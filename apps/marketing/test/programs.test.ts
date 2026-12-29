@@ -1,5 +1,5 @@
 // What the page says of Topset's programs, held to the programs the app offers.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { builtPage } from "./builtSite.ts";
 
@@ -31,5 +31,14 @@ it("gives each program the days it has in the app", () => {
 });
 
 it("counts every program", () => {
-  expect(page).toContain(`${programs.length} programs, ready to start.`);
+  expect(page).toContain(`${programs.length} are ready to start.`);
+});
+
+it("has a lifter to stand for every day the finder can show", () => {
+  const lifts = new Set([...page.matchAll(/\\"picture\\":\\"([a-z-]+)\\"/g)].map(([, lift]) => lift));
+  expect(lifts.size).toBeGreaterThan(5);
+  const missing = [...lifts].filter(
+    (lift) => !existsSync(new URL(`../out/pictures/stand/${lift}.avif`, import.meta.url)),
+  );
+  expect(missing).toEqual([]);
 });

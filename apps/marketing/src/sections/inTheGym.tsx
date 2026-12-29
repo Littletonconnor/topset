@@ -4,10 +4,10 @@ import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
 import { TapSet } from "../parts/tapSet.tsx";
 import text from "../parts/text.module.css";
-import gymScene from "../pictures/gymScene.webp";
-import gymSceneNarrow from "../pictures/gymSceneNarrow.webp";
-import pairScene from "../pictures/pairScene.webp";
-import warmScene from "../pictures/warmScene.webp";
+import gymScene from "../pictures/gymScene.avif";
+import gymSceneNarrow from "../pictures/gymSceneNarrow.avif";
+import pairScene from "../pictures/pairScene.avif";
+import warmScene from "../pictures/warmScene.avif";
 import styles from "./inTheGym.module.css";
 
 const WARM_UPS: readonly PinWeight[] = [
@@ -47,7 +47,7 @@ const NARROW = {
 
 export function InTheGym() {
   return (
-    <Section topic="In the gym" title="One tap a set." rest="Then your phone goes back in your pocket.">
+    <Section topic="In the gym" title="Log a set in one tap." rest="Then put your phone down.">
       <Scene wide={gymScene} narrow={gymSceneNarrow} className={styles.scene}>
         <TapSet lift="Back Squat" className={styles.set} />
       </Scene>

@@ -45,6 +45,7 @@
 
 .title span {
   color: var(--ink-title);
+  display: block;
 }
 
 .night .title span {

@@ -16,7 +16,7 @@ Railway serves from its CDN, so there is no server here and nothing to keep up.
 - Styles sit beside their component in a CSS Module. The page's widths and its
   one breakpoint are set in `src/app/globals.css`.
 - A section is a server component. Only the email form, the switches, the
-  calculator and the set you can tap run in the browser (`"use client"`); add another only when a
+  calculator, the set you can tap, the tug of war, the program finder and the program builder run in the browser (`"use client"`); add another only when a
   visitor has to change something.
 - Program and lift pages are written from the app's own files: programs, lifts and
   coaching through `src/parts/catalog.ts`, weights through `@topset/training`. A
@@ -26,9 +26,10 @@ Railway serves from its CDN, so there is no server here and nothing to keep up.
   poster, `public/pictures/posters/<program id>.webp`: one lifter, words left to the page.
 - A lift gets a page only when many people look it up and the page does something
   for them, never one per exercise: Google treats those as spam.
-- Pictures are WebP in `src/pictures/`, shown through `src/parts/picture.tsx`,
+- Pictures are AVIF or WebP, whichever is smaller, in `src/pictures/`, shown through `src/parts/picture.tsx`,
   which gives each its size and its words. A picture named by an exercise is in
-  `public/pictures/`, found through `src/parts/drawings.ts`. They show the app's own screens and
+  `public/pictures/`, found through `src/parts/drawings.ts`; a lift that stands for a day in the
+  program finder needs one in `public/pictures/stand/`, and a test names any that is missing. They show the app's own screens and
   cards with made-up lifters, never a real person's training.
 - A big picture is a `Scene` (`src/parts/scene.tsx`): the land is a picture, and the words,
   weights and plates on it are HTML. What moves follows the scroll in CSS and is
