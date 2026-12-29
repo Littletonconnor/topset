@@ -27,7 +27,7 @@ extension ProgramScreen {
 
     /// Every version of a program that is over.
     var changeLogRow: some View {
-        PageRow("Change log", detail: versionsLine) { showingVersions = true }.cardSurface()
+        PageRow("Change log", detail: versionsLine) { onOpen(.versions(program)) }.cardSurface()
     }
 
     /// "3 versions".

@@ -16,7 +16,7 @@ extension ProgramScreen {
         let weeks = weekPins
         let selected = showsDays ? pickedWeek.wrappedValue : nil
         let hasBest = !bestDays.isEmpty && (doneBests.contains { $0 > 0 })
-        return SkyHeader(.plates(weeks.pins), place: place, light: light, onOpen: pick) {
+        return SkyHeader(.plates(weeks.pins), place: place, light: light, opens: .tap(pick)) {
             SkyWords(eyebrow: program.name, title: words.title, detail: words.detail)
         } ground: {
             PlatePins.Names(

@@ -44,7 +44,7 @@ extension ProgramScreen {
                 } else if let phase = ProgramBook(context: context).phases(of: program).first(where: {
                     $0.id == place.part.id
                 }) {
-                    openPhase = OpenedWeek(program: phase, week: place.week)
+                    onOpen(.phase(OpenedWeek(program: phase, week: place.week)))
                 }
             })
     }
@@ -77,12 +77,5 @@ extension ProgramScreen {
         PhaseRow(
             part.name, liftID: part.liftID, when: part.when(), work: part.work,
             mark: part.status == .active ? .now : part.id == program.id ? .none : .opens)
-    }
-
-    /// One phase opened from another's page.
-    func phaseScreen(_ opened: OpenedWeek) -> some View {
-        ProgramScreen(
-            program: opened.program, startWeek: opened.week, onRoute: onRoute, onDelete: onDelete, onCopy: onCopy,
-            onRunAgain: onRunAgain, onChangeLog: onChangeLog)
     }
 }

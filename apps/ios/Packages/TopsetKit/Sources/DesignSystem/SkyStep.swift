@@ -30,14 +30,15 @@ public struct SkyStep<Words: View, Ground: View>: View {
         let room = StandRoom.step(place.size.height)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                words
+                VStack(alignment: .leading, spacing: 0) { words }
                     .onSky(light)
                     .padding(.horizontal, Space.s5)
                 Spacer(minLength: Space.s6)
                 HeaderPictureView(picture: picture, light: light, room: room)
                     .frame(height: picture.height(width: place.size.width, in: room))
                     .anchorPreference(key: PictureBounds.self, value: .bounds) { $0 }
-                ground
+                // In a stack, so a page with nothing on the ground keeps its depth.
+                VStack(alignment: .leading, spacing: 0) { ground }
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: Self.depth, alignment: .top)
                     .padding(.top, Space.s3)

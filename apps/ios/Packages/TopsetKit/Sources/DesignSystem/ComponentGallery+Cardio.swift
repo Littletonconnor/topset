@@ -43,7 +43,7 @@ extension ComponentGallery {
                 shelf("Runs", .shoe, "5 h 10 min"), shelf("Rides", .wheel, "4 h 5 min"),
                 shelf("Walks", .boot, "1 h 45 min"), shelf("Swims", .goggles, "40 min"),
                 shelf("Rows", .stopwatch, "9 min"),
-            ], light: .day, onOpen: { _ in }
+            ], light: .day, opens: .tap { _ in }
         )
         .background(TrailLight.day.sky[0])
     }

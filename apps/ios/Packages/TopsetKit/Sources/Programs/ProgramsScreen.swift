@@ -110,11 +110,11 @@ public struct ProgramsScreen: View {
         .onChange(of: friends.first?.version) { together = TogetherWeek.read(in: context) }
     }
 
-    private func programScreen(_ program: Program, startWeek: Int? = nil) -> some View {
+    func programScreen(_ program: Program, startWeek: Int? = nil) -> some View {
         ProgramScreen(
             program: program, startWeek: startWeek, onRoute: onRoute, onDelete: delete,
             onCopy: { copying = $0 }, onRunAgain: { runningAgain = $0 },
-            onChangeLog: { path.append(ProgramsPath.changeLog) })
+            onOpen: { path.append($0) })
     }
 
     /// Goes back to the list without animation, then deletes the program, so

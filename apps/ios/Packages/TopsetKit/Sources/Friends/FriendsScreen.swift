@@ -22,8 +22,6 @@ public struct FriendsScreen: View {
     @State private var own = OwnWeek()
     @State private var home = FriendsHome.empty
     @State private var rack: WorkoutRack?
-    /// The friend whose shelf was tapped.
-    @State private var opened: String?
     @State private var starting: RaceStart?
     @Environment(\.skyTime) private var skyTime
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -55,7 +53,6 @@ public struct FriendsScreen: View {
         .refreshable { await sync.syncNow() }
         .onAppear { readOwn() }
         .onChange(of: states.first?.version) { readOwn() }
-        .navigationDestination(item: $opened) { FriendPageScreen(friendID: $0, sync: sync).timed(as: .friend) }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
         .sheet(item: $starting) { start in RaceStartSheet(start: start, sync: sync, onSignIn: onSignIn) }
     }
@@ -84,9 +81,10 @@ public struct FriendsScreen: View {
         let light = TrailLight(at: skyTime ?? .now)
         let shelves = rack?.shelves ?? []
         return SkyPage(title: String(localized: "Friends"), light: light, spacing: Space.s5) { place in
-            SkyHeader(shelves.isEmpty ? .land : .rack(shelves), place: place, light: light) {
-                opened = $0
-            } words: {
+            SkyHeader(
+                shelves.isEmpty ? .land : .rack(shelves), place: place, light: light,
+                opens: .page { FriendPageRoute(friendID: $0) }
+            ) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Friends").font(.topsetLargeTitle).accessibilityAddTraits(.isHeader)
                     if let trained = FriendsText.trained(home.week.friends) {

@@ -21,15 +21,14 @@ struct ProgramScreen: View {
     let onDelete: (Program) -> Void
     let onCopy: (Program) -> Void
     let onRunAgain: (Program) -> Void
-    /// Opens every program's change log.
-    let onChangeLog: () -> Void
+    /// Pushes a page of its own: the change log, its versions or another phase.
+    let onOpen: (ProgramsPath) -> Void
 
     @Environment(\.modelContext) var context
     @Environment(\.skyTime) var skyTime
 
     @Query(ProgramQuery.pendingProposals()) private var proposals: [Proposal]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) var connections: [AIConnection]
-    @Query(ProgramQuery.changes()) var changes: [ChangeEntry]
     /// Only this program's weeks, so the screen's cost doesn't grow with history.
     @Query var workouts: [Workout]
     /// The workout running now: its bar above the tabs resumes it, so Start steps aside.
@@ -56,7 +55,6 @@ struct ProgramScreen: View {
     @State var hasPickedWeek = false
     /// Every phase of a program that has several, read with `doneByWeek`.
     @State var phases: ProgramPhases?
-    @State var openPhase: OpenedWeek?
     /// Where this week's days can go, for the menu a press and hold opens; nil for another week.
     @State var moves: WeekMoves?
     @State var toast: ToastMessage?
@@ -70,7 +68,6 @@ struct ProgramScreen: View {
     /// The week a stopped program picks up at; nil while it runs, or once no week is left.
     @State var resumeAt: Int?
     @State var confirmingResume = false
-    @State var showingVersions = false
     /// The program's recap, worked out when the workouts change.
     @State var recap: BlockRecap?
     /// A start date just picked; the program moves to it.
@@ -97,7 +94,7 @@ struct ProgramScreen: View {
         program: Program, startWeek: Int? = nil, onRoute: @escaping (ProgramsRoute) -> Void,
         onDelete: @escaping (Program) -> Void,
         onCopy: @escaping (Program) -> Void, onRunAgain: @escaping (Program) -> Void,
-        onChangeLog: @escaping () -> Void
+        onOpen: @escaping (ProgramsPath) -> Void
     ) {
         self.program = program
         self.startWeek = startWeek
@@ -105,7 +102,7 @@ struct ProgramScreen: View {
         self.onDelete = onDelete
         self.onCopy = onCopy
         self.onRunAgain = onRunAgain
-        self.onChangeLog = onChangeLog
+        self.onOpen = onOpen
         let span = program.calendar?.interval ?? DateInterval(start: .now, duration: 0)
         _workouts = Query(WorkoutQuery.completed(in: span))
         _blockGoals = Query(CheckInBuilder.goalQuery(program.id))
@@ -167,15 +164,11 @@ struct ProgramScreen: View {
         .navigationDestination(item: $openDay) { day in
             dayScreen(day)
         }
-        .navigationDestination(item: $openPhase) { phaseScreen($0) }
         .navigationDestination(isPresented: $showingGoals) { GoalsScreen(program: program) }
         .onChange(of: pickedStart) {
             guard let pickedStart else { return }
             ProgramBook(context: context).start(program, on: pickedStart)
             showThisWeek()
-        }
-        .navigationDestination(isPresented: $showingVersions) {
-            ProgramHistoryScreen(program: program, entries: changes)
         }
         .task(id: recapKey) { await loadRecap() }
         .task(id: openingsKey) { loadOpenings() }
