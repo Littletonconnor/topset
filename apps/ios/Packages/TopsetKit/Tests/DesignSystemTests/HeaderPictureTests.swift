@@ -14,6 +14,9 @@ struct HeaderPictureTests {
         .plates([.init(id: "1", label: "1", done: 4, spoken: "")]), .days(["back-squat", "deadlift"]),
         .sets(done: 6, toGo: 4), .nights([400, nil], usual: 420, first: "Dec 14", last: "Dec 27"),
         .weeks([.init(amount: 12, label: "12", day: "Dec 21")], symbol: "figure.run"),
+        .kit(.scale(.init(now: 182, from: 184, goal: 176))), .kit(.scale(nil)), .kit(.tape(.init(now: 33.5, from: 34))),
+        .kit(.gym([.cable, .rack(hasBench: true), .dumbbells])), .kit(.dumbbells(["5", "10"])),
+        .kit(.plates([WeightPlate(45, metric: false)])),
     ]
 
     @Test("the plate in the sky is behind the picture, on the page and over the ground")

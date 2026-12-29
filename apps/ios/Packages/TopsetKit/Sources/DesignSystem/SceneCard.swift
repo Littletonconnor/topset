@@ -6,7 +6,7 @@ import SwiftUI
 /// largest text sizes the picture and the card go, so the words are a plain
 /// heading and what the page is for fits on the screen.
 public struct SceneCard<Badge: View>: View {
-    private let subject: SceneSubject
+    private let exerciseID: String
     private let title: Text
     private let detail: Text?
     private let size: SceneSize
@@ -22,14 +22,7 @@ public struct SceneCard<Badge: View>: View {
         _ exerciseID: String, title: Text, detail: Text? = nil, size: SceneSize = .card,
         light: TrailLight = .init(at: .now), @ViewBuilder badge: () -> Badge
     ) {
-        self.init(.lift(exerciseID), title: title, detail: detail, size: size, light: light, badge: badge)
-    }
-
-    init(
-        _ subject: SceneSubject, title: Text, detail: Text?, size: SceneSize, light: TrailLight,
-        @ViewBuilder badge: () -> Badge
-    ) {
-        self.subject = subject
+        self.exerciseID = exerciseID
         self.title = title
         self.detail = detail
         self.size = size
@@ -52,12 +45,7 @@ public struct SceneCard<Badge: View>: View {
                     .padding([.top, .leading], Space.s4)
             }
             .background {
-                switch subject {
-                case .lift(let id):
-                    LiftScene(id, light: light, across: size.across, tallest: size.lifter).playing(play)
-                case .tipping(let side): TippingBar(side: side, light: light)
-                case .cast(let count): NotchedPlate(count: count, light: light)
-                }
+                LiftScene(exerciseID, light: light, across: size.across, tallest: size.lifter).playing(play)
             }
             .clipShape(.rect(cornerRadius: Radius.xl))
         }
@@ -85,27 +73,7 @@ public struct SceneCard<Badge: View>: View {
     }
 }
 
-/// What a scene shows.
-enum SceneSubject {
-    /// The lifter doing a lift, by its catalog slug.
-    case lift(String)
-    /// Then against now on one bar.
-    case tipping(HeavierSide)
-    /// A plate with a count cast on it.
-    case cast(String)
-}
-
 extension SceneCard where Badge == EmptyView {
-    /// Back then and today on one bar, which tips toward the heavier.
-    public init(heavier: HeavierSide, title: Text, detail: Text? = nil, light: TrailLight = .init(at: .now)) {
-        self.init(.tipping(heavier), title: title, detail: detail, size: .strip, light: light) { EmptyView() }
-    }
-
-    /// A count worth keeping, cast on a plate of its own.
-    public init(cast count: Int, title: Text, detail: Text? = nil, light: TrailLight = .init(at: .now)) {
-        self.init(.cast("\(count)"), title: title, detail: detail, size: .card, light: light) { EmptyView() }
-    }
-
     public init(
         _ exerciseID: String, title: Text, detail: Text? = nil, size: SceneSize = .card,
         light: TrailLight = .init(at: .now)

@@ -42,6 +42,8 @@ struct ProgramScreen: View {
     @State var openDay: ProgramDay?
     /// The selected week's days as their workouts would open, by day key: worked out when what they read changes.
     @State var openings: [String: OpeningDay] = [:]
+    /// The lifter's gym, which a lighter week's weights are rounded to, read with the openings.
+    @State var gym = WeightUnit.current.standardGym
     /// The top set of each of the selected week's days done, by day key.
     @State var results: [String: String] = [:]
     /// The day Start opens, worked out when the day turns or what it reads changes, never in `body`.

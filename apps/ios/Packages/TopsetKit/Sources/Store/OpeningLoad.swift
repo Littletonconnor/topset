@@ -50,7 +50,9 @@ struct OpeningLoad {
         let fit = target.flatMap { stats?.fit($0, exercise: exercise, gym: gym) }
         known = fit?.loadLb ?? known
         let planned = slot.load(from: known)
-        loadLb = slot.loadPct == 0 ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType) }
+        loadLb =
+            slot.loadPct == 0
+            ? planned : planned.map { Loads.snap($0, loadingType: exercise.loadingType, gym: gym) }
         let isRule = slot.loadLb == nil && slot.loadPct == 0 && stats?.nextLoadLb != nil
         because = isRule ? fit?.because ?? stats?.because : first
         aim = loadLb == fit?.loadLb ? fit?.reps : nil

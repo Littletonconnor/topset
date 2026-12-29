@@ -52,9 +52,11 @@ struct TrainingRecapTests {
     @Test("a month splits at its Mondays, first and last weeks cut to the month")
     func weeks() {
         let parts = TrainingRecap.parts(
-            of: .month(date(2026, 11, 1)), trainedOn: ["2026-11-01", "2026-11-02", "2026-11-08", "2026-11-30"])
+            of: .month(date(2026, 11, 1)), trainedOn: ["2026-11-01", "2026-11-02", "2026-11-08", "2026-11-30"],
+            bestOn: ["2026-11-08"])
         // November 2026 starts on a Sunday and ends on a Monday.
         #expect(parts.map(\.days) == [1, 2, 0, 0, 0, 1])
+        #expect(parts.map(\.best) == [0, 1, 0, 0, 0, 0])
         #expect(
             parts.map { LocalDate.string(for: $0.start, calendar: .iso) }.prefix(2) == ["2026-11-01", "2026-11-02"])
     }

@@ -52,7 +52,7 @@ extension SyncEngine {
         var count = 0
         var touched: Set<String> = []
         // Newest first, so the workout that comes back running is the latest one.
-        let newestFirst = records.sorted { ($0.startedAt ?? $0.meta.createdAt) > ($1.startedAt ?? $1.meta.createdAt) }
+        let newestFirst = records.sorted { $0.began > $1.began }
         for record in newestFirst where !known.contains(record.id.rawValue) {
             switch record.status {
             case .completed:
@@ -60,7 +60,7 @@ extension SyncEngine {
             case .inProgress:
                 // A workout with no set logged yet has nothing to lose.
                 guard resuming, record.exercises.contains(where: { !$0.sets.isEmpty }) else { continue }
-                let started = record.startedAt ?? record.meta.createdAt
+                let started = record.began
                 if canResume, now.timeIntervalSince(started) < Self.resumableFor {
                     Workout.restore(record, as: .inProgress, in: modelContext)
                     canResume = false

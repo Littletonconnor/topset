@@ -442,6 +442,11 @@ print_month() {
   # pictures off at the first one.
   python3 -c 'import os; os.set_blocking(1, True); os.set_blocking(2, True)'
   local file name
+  for name in month.log server.log; do
+    echo "ios: log-begin $name"
+    cat "$1/$name" 2>/dev/null || true
+    echo "ios: log-end $name"
+  done
   for file in "$1"/shots/*.jpg; do
     [[ -e "$file" ]] || continue
     name=$(basename "$file" .jpg)
@@ -452,11 +457,6 @@ print_month() {
     cat "${file%.jpg}.txt" 2>/dev/null || true
     echo
     echo "ios: words-end $name"
-  done
-  for name in month.log server.log; do
-    echo "ios: log-begin $name"
-    cat "$1/$name" 2>/dev/null || true
-    echo "ios: log-end $name"
   done
   for file in "$1"/sample-*.txt; do
     [[ -e "$file" ]] || continue
@@ -482,7 +482,8 @@ note_work() {
     [[ -e "$1/sampling" ]] || continue
     name=$(cat "$1/sampling")
     rm -f "$1/sampling"
-    sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >/dev/null 2>&1 || true
+    sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >"$1/noting" 2>&1 \
+      || echo "no notes for $name: $(tail -1 "$1/noting")" >>"$1/month.log"
   done
 }
 
@@ -506,7 +507,11 @@ live_tests() {
   export TEST_RUNNER_MONTH_FOLDER="$folder" TEST_RUNNER_MONTH_CLOCK_LIBRARY="$folder/clock.dylib"
   ui_tests "$1" "$2" || status=$?
   kill "$server" "$notes" 2>/dev/null || true
-  print_month "$folder"
+  # Two runs lost everything after the first picture to "base64: write error": some tool above can leave this
+  # output non-blocking, and then a write fails as soon as the log falls behind. A picture that can't be printed
+  # never costs the rest.
+  python3 -c 'import os; os.set_blocking(1, True); os.set_blocking(2, True)'
+  print_month "$folder" || true
   # The run's page on GitHub opens with what went wrong, in plain words.
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     sed -n 's/^.*CHECK /- /p' "$folder/month.log" >>"$GITHUB_STEP_SUMMARY"

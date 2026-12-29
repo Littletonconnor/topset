@@ -10,8 +10,8 @@ public enum HeaderPicture: Equatable, Sendable {
     case bar([WeightPlate])
     /// Lifts on the way to their goals.
     case pins([GoalPins.Pin])
-    /// A plate for each thing done, on a pin a week, a month or a lift.
-    case plates([PlatePins.Pin])
+    /// A plate for each thing done, on a pin a week, a month or a lift, with room for at least so many.
+    case plates([PlatePins.Pin], room: Int = 3)
     /// The end of a bar with a plate for each set done, and a white one for each there is room for.
     case sets(done: Int, toGo: Int)
     /// A bar for each night's sleep, oldest first, and a line at the usual.
@@ -24,6 +24,8 @@ public enum HeaderPicture: Equatable, Sendable {
     case plateRack([KettlebellShelf])
     /// A lift beside what goes on its bar: one side's plates.
     case loaded(String, [WeightPlate])
+    /// What the lifter measures or trains with: a scale, a tape, their gym.
+    case kit(OwnKit)
     /// One lifter, as large as the picture allows.
     case lifter(String)
     /// The land alone, for words with nothing to picture.
@@ -37,11 +39,12 @@ public enum HeaderPicture: Equatable, Sendable {
         case .bar: 132
         case .loaded: Self.barHeight
         case .pins: room.pins + Space.s2
-        case .plates(let pins): PlatePinsShape.height(pins) + Space.s2
+        case .plates(let pins, let room): PlatePinsShape.height(pins, room: room) + Space.s2
         case .sets: SetBarShape.height
         case .nights: NightBars.height
         case .weeks: WeekBars.height
         case .rack(let shelves): KettlebellRack.height(shelves.count) + Space.s4
+        case .kit(let kit): kit.height
         case .plateRack: KettlebellRack.height(4, step: Self.plateStep(4)) + Space.s4
         case .lifter: room.alone + Space.s2
         case .land: room.land
@@ -55,7 +58,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .bar: BentBarShape.foot
         case .nights: NightBarsShape.ground
         case .weeks: WeekBarsShape.ground
-        case .pins, .plates, .sets, .rack, .plateRack, .loaded, .lifter, .land: 0
+        case .pins, .plates, .sets, .rack, .plateRack, .loaded, .kit, .lifter, .land: 0
         }
     }
 
@@ -85,6 +88,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .weeks(let weeks, _):
             let shape = WeekBarsShape(size: chart.size, amounts: weeks.map(\.amount))
             return (CGPoint(x: chart.minX + shape.runner.x, y: chart.minY + shape.runner.y + 8), 40)
+        case .kit(let kit): return kit.plate(in: chart)
         case .pins, .plates, .rack, .plateRack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
         // Alone in a small sky it is low, as the sun or the moon is; on a page of its own it is what there is to see.
         case .land where room.land == StandRoom.header.land:
@@ -140,9 +144,9 @@ struct HeaderPictureView: View {
         case .bar(let plates): BentBar(plates: plates, light: light, hasLand: false)
         case .pins(let pins):
             GoalPins(pins, light: light, height: room.pins).frame(maxHeight: .infinity, alignment: .bottom)
-        case .plates(let pins):
-            PlatePins(pins, light: light, onOpen: opens?.tap)
-                .frame(height: PlatePinsShape.height(pins))
+        case .plates(let pins, let room):
+            PlatePins(pins, room: room, light: light, onOpen: opens?.tap)
+                .frame(height: PlatePinsShape.height(pins, room: room))
                 .frame(maxHeight: .infinity, alignment: .bottom)
         case .sets(let done, let toGo): SetBar(done: done, toGo: toGo, light: light)
         case .nights(let nights, let usual, let first, let last): NightBars(nights, usual: usual, dates: (first, last))
@@ -162,6 +166,7 @@ struct HeaderPictureView: View {
                 WeightBar(plates: plates, leading: proxy.size.width * HeaderPicture.besideBar.bar)
             }
             .accessibilityHidden(true)
+        case .kit(let kit): OwnKitView(kit: kit, light: light)
         case .lifter(let id):
             GeometryReader { proxy in
                 lifter(id, size: proxy.size, across: room.across, tall: room.alone)

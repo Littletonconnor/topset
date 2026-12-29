@@ -4,20 +4,25 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One finished month or year: a plate with a notch for every day trained, against the one before, a bar
-/// for each week or month, workouts, sets and new bests, and the lifts whose
-/// est. max moved most, all built on the phone. With friends, Friends in the
-/// month follows a month, with three awards.
+/// One finished month or year: the days trained against the one before, over a pin for each week or month with a plate
+/// for each of those days, then the lifts whose est. max moved most, all built on the phone. With friends, Friends in
+/// the month follows a month, with three awards.
 public struct RecapScreen: View {
     private let period: RecapPeriod
+    /// A lift's page, drawn by `AppFeature`.
+    private let lift: (String) -> AnyView
 
+    @Environment(\.skyTime) private var skyTime
     @Environment(\.modelContext) private var context
     @Query private var states: [FriendsState]
     /// Built once when the screen opens, never in `body`.
     @State private var recap: TrainingRecap?
+    /// The lift whose page is open.
+    @State private var opened: String?
 
-    public init(period: RecapPeriod) {
+    public init(period: RecapPeriod, lift: @escaping (String) -> AnyView = { _ in AnyView(EmptyView()) }) {
         self.period = period
+        self.lift = lift
     }
 
     /// Friends in this month, when the server's month is this one and holds a friend.
@@ -29,91 +34,63 @@ public struct RecapScreen: View {
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
-                if let recap {
-                    if recap.isEmpty {
-                        VStack(alignment: .leading, spacing: 0) {
-                            LiftSceneHeader(
-                                "back-squat", eyebrow: RecapText.name(period), title: String(localized: "No workouts"),
-                                light: TrailLight(at: .now))
-                            Text("Workouts you finish count toward the next recap.")
-                                .font(.topsetCallout)
-                                .foregroundStyle(Palette.ink2)
-                                .padding(Space.s4)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .cardSurface()
-                        .clipShape(.rect(cornerRadius: Radius.xl))
-                    } else {
-                        summary(recap)
-                        if !recap.lifts.isEmpty { lifts(recap.lifts) }
-                    }
-                }
-                if let friends {
-                    MonthFriendsSection(
-                        record: friends, month: period.start,
-                        colors: FriendsWeek.colors(states.first?.tab.people ?? []))
+        let light = TrailLight(at: skyTime ?? .now)
+        SkyPage(title: RecapText.name(period), light: light, spacing: Space.s5) { place in
+            header(place, light: light)
+        } rest: {
+            if let recap {
+                if recap.isEmpty {
+                    Text("Workouts you finish count toward the next recap.")
+                        .font(.topsetBody).foregroundStyle(Palette.ink2)
+                } else if !recap.lifts.isEmpty {
+                    lifts(recap.lifts)
                 }
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+            if let friends {
+                MonthFriendsSection(
+                    record: friends, month: period.start,
+                    colors: FriendsWeek.colors(states.first?.tab.people ?? []))
+            }
         }
-        .background(Palette.bg)
-        .navigationTitle(RecapText.name(period))
+        .navigationDestination(item: $opened) { lift($0) }
         .task(id: period) {
             recap = await TrainingRecapReader(modelContainer: context.container).build(period)
         }
     }
 
-    private func summary(_ recap: TrainingRecap) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let light = TrailLight(at: .now)
-            SceneHeader(eyebrow: String(localized: "You trained"), title: RecapText.days(recap.days), light: light) {
-                NotchedPlate(parts: recap.parts.map(\.days), letters: RecapText.cast(recap.period), light: light)
+    @ViewBuilder
+    private func header(_ place: SkyPlace, light: TrailLight) -> some View {
+        if let recap, recap.isEmpty {
+            SkyHeader(.lifter("back-squat"), place: place, light: light) {
+                SkyWords(eyebrow: RecapText.name(period), title: String(localized: "No workouts"))
+            } ground: {
             }
-            figures(recap).padding(Space.s4)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
-        .accessibilityElement(children: .combine)
-    }
-
-    private func figures(_ recap: TrainingRecap) -> some View {
-        VStack(alignment: .leading, spacing: Space.s1) {
-            if let versus = RecapText.versus(recap) {
-                Text(verbatim: versus).font(.topsetBody).foregroundStyle(Palette.ink)
+        } else {
+            let pins = recap.map(RecapPins.pins) ?? []
+            SkyHeader(.plates(pins, room: PlatePins.tall), place: place, light: light) {
+                SkyWords(
+                    eyebrow: RecapText.name(period), title: recap.map(RecapText.title) ?? " ",
+                    detail: recap.map(RecapText.detail) ?? " ")
+            } ground: {
+                if let recap { PlatePins.Names(pins, light: light, note: RecapPins.note(recap)) }
             }
-            Text(verbatim: RecapText.figures(recap)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            RecapStacks(stacks: RecapText.stacks(recap), height: 72)
-                .padding(.top, Space.s4)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: RecapText.stacksSpoken(recap)))
         }
     }
 
     private func lifts(_ lifts: [TrainingRecap.Lift]) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel("Lifts that moved")
+        TitledSection("Lifts that moved") {
             VStack(spacing: 0) {
-                ForEach(Array(lifts.enumerated()), id: \.element.id) { index, lift in
-                    if index > 0 { Divider().padding(.leading, 68) }
-                    HStack(spacing: Space.s3) {
-                        ExerciseIcon(lift.exerciseID, size: 36)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: lift.name).font(.topsetBody).foregroundStyle(Palette.ink).maxLines(1)
-                            Text(verbatim: RecapText.moved(lift))
-                                .font(.topsetFootnote)
-                                .monospacedDigit()
-                                .foregroundStyle(Palette.ink2)
-                        }
-                        Spacer(minLength: 0)
+                ForEach(lifts) { lift in
+                    if lift.id != lifts.first?.id { Divider().padding(.leading, 68) }
+                    let moved = RecapText.moved(lift)
+                    Button {
+                        opened = lift.id
+                    } label: {
+                        LiftGainRow(
+                            lift.id, name: lift.name, gained: moved.gained, detail: moved.from, now: moved.now,
+                            caption: String(localized: "Est. max"))
                     }
-                    .padding(.horizontal, Space.s4)
-                    .padding(.vertical, Space.s2)
-                    .frame(minHeight: 60)
-                    .accessibilityElement(children: .combine)
+                    .buttonStyle(.plain)
                 }
             }
             .cardSurface()

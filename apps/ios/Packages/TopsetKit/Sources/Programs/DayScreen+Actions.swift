@@ -85,7 +85,7 @@ extension DayScreen {
             opening: ahead ? book.opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
             before: isChanged
                 ? book.beforeChanges().opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
-            days: program.current?.plan.days ?? [])
+            days: program.current?.plan.days ?? [], gym: Profile(context: context).gym)
         let lines = overrides.map { override in
             let proposal = override.proposalID.flatMap(proposal(id:))
             return DayChangesCard.Line(

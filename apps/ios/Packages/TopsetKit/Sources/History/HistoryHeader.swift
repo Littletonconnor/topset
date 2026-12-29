@@ -1,0 +1,31 @@
+import DesignSystem
+import Store
+import SwiftUI
+
+/// The top of History: how many lifts are up, over a pin for each lift done lately. A pin opens its lift.
+struct HistoryHeader: View {
+    /// Nil until the lifts are read: the sky holds their place.
+    let sky: HistorySky?
+    /// Who stands there with no weight to stack: whoever did the last lift, or the last cardio.
+    let lifterID: String?
+    let place: SkyPlace
+    let light: TrailLight
+    let onOpen: (String) -> Void
+
+    var body: some View {
+        SkyHeader(picture, place: place, light: light, startsBesideBar: true, opens: .tap(onOpen)) {
+            let title = String(localized: "History")
+            SkyWords(
+                eyebrow: sky?.title == title ? nil : title, title: sky?.title ?? " ", detail: sky.map(\.detail) ?? " ")
+        } ground: {
+            if let sky, !sky.pins.isEmpty {
+                PlatePins.Names(sky.pins, light: light, note: sky.note, onSelect: onOpen)
+            }
+        }
+    }
+
+    private var picture: HeaderPicture {
+        if let lifterID, sky?.pins.isEmpty != false { return .lifter(lifterID) }
+        return .plates(sky?.pins ?? [], room: PlatePins.tall)
+    }
+}

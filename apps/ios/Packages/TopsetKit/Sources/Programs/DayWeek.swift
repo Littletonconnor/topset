@@ -45,16 +45,18 @@ struct DayWeek: Equatable {
     ///     sets and load; nil shows the plan as written, for a week gone by.
     ///   - before: the same without this week's changes, so a new weight can name the old one.
     ///   - days: the program's days, which a lift from another day is read from.
+    ///   - gym: the lifter's, which a lighter weight is rounded to.
     init(
         day: ProgramDay,
         deload: PlanDeload?,
         changes: [AdjustOp],
         opening: ProgramDay? = nil,
         before: ProgramDay? = nil,
-        days: [ProgramDay] = []
+        days: [ProgramDay] = [],
+        gym: GymInput = WeightUnit.current.standardGym
     ) {
         var rows = day.prescriptions.map { prescription in
-            let planned = PlanWeek.prescription(prescription, deload: deload)
+            let planned = PlanWeek.prescription(prescription, deload: deload, gym: gym)
             return Row(planned: planned, shown: planned)
         }
         var whole: Whole?
@@ -71,7 +73,7 @@ struct DayWeek: Equatable {
                 whole = ProgramBook.date(from: to).map(Whole.moved)
             default:
                 for index in rows.indices where change.slotKey.map({ $0 == rows[index].id }) ?? true {
-                    Self.apply(change, to: &rows[index])
+                    Self.apply(change, to: &rows[index], gym: gym)
                 }
             }
         }
@@ -126,7 +128,7 @@ struct DayWeek: Equatable {
         return Row(planned: lift, shown: lift, joined: true, change: String(localized: "From \(from)"))
     }
 
-    private static func apply(_ change: AdjustOp, to row: inout Row) {
+    private static func apply(_ change: AdjustOp, to row: inout Row, gym: GymInput) {
         var notes: [String] = []
         switch change {
         case .skipExercise:
@@ -144,7 +146,7 @@ struct DayWeek: Equatable {
         case .scaleLoad(_, let pct):
             if case .load(let lb) = row.shown.target {
                 let type = Catalog.exercise(row.shown.exerciseID)?.loadingType ?? .machine
-                row.shown.target = .load(lb: Loads.snap(lb * Double(100 + pct) / 100, loadingType: type))
+                row.shown.target = .load(lb: Loads.snap(lb * Double(100 + pct) / 100, loadingType: type, gym: gym))
             }
             row.reweighed = true
         case .setLoad(_, let loadLb):

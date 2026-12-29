@@ -15,6 +15,7 @@ import Training
 final class OpenApp {
     let reading: ScreenReading
     let container: ModelContainer
+    let sync: SyncService
     private let issues = Mutex<[String]>([])
 
     /// - Parameter lifter: a database already holding one, for a seed too large to load for each screen.
@@ -28,7 +29,7 @@ final class OpenApp {
         container = try lifter ?? TopsetStore.makeContainer(inMemory: true)
         DemoSeed.apply(seed, to: container.mainContext)
         ScreenTour.prepare(container.mainContext)
-        let sync = SyncService(container: container)
+        sync = SyncService(container: container)
         let root = RootView(
             version: "1", sync: sync, health: HealthService(container: container),
             runs: RunKeeper(container: container), membership: MembershipService(sync: sync), signIn: OnDeviceSignIn())

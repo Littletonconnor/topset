@@ -96,7 +96,8 @@ public struct LiftGain: Equatable, Sendable {
         String(localized: "since \(day(date, now: now))")
     }
 
-    private static func day(_ date: Date, now: Date) -> String {
+    /// "Sep 4", or "Dec 22, 2025" before this year.
+    public static func day(_ date: Date, now: Date) -> String {
         let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
         let day = Date.FormatStyle.dateTime.month(.abbreviated).day()
         return date.formatted(thisYear ? day : day.year())

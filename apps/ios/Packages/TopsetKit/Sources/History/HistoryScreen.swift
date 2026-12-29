@@ -69,39 +69,31 @@ public struct HistoryScreen: View {
 
     public var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                LiftsList(search: search, onStart: onStart, onImport: onImport)
-                    .padding(.horizontal, Space.s4)
-                    .padding(.bottom, Space.s6)
-            }
-            .background(Palette.bg)
-            .toast($toast)
-            .navigationTitle("History")
-            // Large beside the calendar button: a title under the bar opens shrunk when search sits under it.
-            .toolbarTitleDisplayMode(.inlineLarge)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    NavigationLink(value: HistoryCalendar.Route()) {
-                        Label("Calendar", systemImage: "calendar")
+            LiftsList(search: search, onStart: onStart, onImport: onImport) { path.append(ExerciseScreen.Route($0)) }
+                .toast($toast)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        NavigationLink(value: HistoryCalendar.Route()) {
+                            Label("Calendar", systemImage: "calendar")
+                        }
+                        .accessibilityHint("Shows the days you trained")
                     }
-                    .accessibilityHint("Shows the days you trained")
                 }
-            }
-            .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
-            .navigationDestination(for: HistoryCalendar.Route.self) { route in
-                HistoryCalendar(onAgain: onAgain, links: links).id(route.asked).timed(as: .calendar)
-            }
-            .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in
-                ImportedNamesScreen().timed(as: .importedNames)
-            }
-            .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen().timed(as: .cardio) }
-            .navigationDestination(for: ExerciseScreen.Route.self) { route in
-                ExerciseScreen(exerciseID: route.exerciseID, day: route.day).timed(as: .lift)
-            }
-            .navigationDestination(for: RecapRoute.self) { route in recap(route.period).timed(as: .recap) }
-            .navigationDestination(for: FirstMonthScreen.Route.self) { _ in
-                FirstMonthScreen().timed(as: .firstMonth)
-            }
+                .modifier(LiftSearch(text: $search, bottomTaken: bottomTaken))
+                .navigationDestination(for: HistoryCalendar.Route.self) { route in
+                    HistoryCalendar(onAgain: onAgain, links: links).id(route.asked).timed(as: .calendar)
+                }
+                .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in
+                    ImportedNamesScreen().timed(as: .importedNames)
+                }
+                .navigationDestination(for: CardioScreen.Route.self) { _ in CardioScreen().timed(as: .cardio) }
+                .navigationDestination(for: ExerciseScreen.Route.self) { route in
+                    ExerciseScreen(exerciseID: route.exerciseID, day: route.day).timed(as: .lift)
+                }
+                .navigationDestination(for: RecapRoute.self) { route in recap(route.period).timed(as: .recap) }
+                .navigationDestination(for: FirstMonthScreen.Route.self) { _ in
+                    FirstMonthScreen().timed(as: .firstMonth)
+                }
         }
         .onChange(of: calendarAsked, initial: true) { openCalendar() }
         .onChange(of: added, initial: true) { showAdded() }

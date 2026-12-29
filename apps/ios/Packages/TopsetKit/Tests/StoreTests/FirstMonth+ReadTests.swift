@@ -24,7 +24,7 @@ struct FirstMonthReadTests {
         #expect(month.weeks == [3, 3, 3, 3])
         #expect(month.span.isOffered(on: LocalDate.string(for: .now)))
         #expect(month.best?.change == .weight(20))
-        #expect(FirstMonthText.headline(month) == "Machine Chest Press is up 20 lb")
+        #expect(FirstMonthText.headline(month) == "Up 20 lb")
         #expect(month.others.count == 5)
         #expect(month.others.last?.change == .same)
     }

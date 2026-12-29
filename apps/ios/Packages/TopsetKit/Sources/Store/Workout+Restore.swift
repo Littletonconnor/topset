@@ -3,6 +3,11 @@ import Foundation
 import SwiftData
 import Training
 
+extension SessionRecord {
+    /// When the workout began. An AI adds one with no start, days or months later: its sets say when it was.
+    var began: Date { startedAt ?? exercises.flatMap(\.sets).map(\.completedAt).min() ?? meta.createdAt }
+}
+
 extension Workout {
     /// Writes a workout from the account back onto the phone, under the
     /// server's ids, so a later edit here replaces the same workout there.
@@ -12,7 +17,7 @@ extension Workout {
     static func restore(
         _ record: SessionRecord, as status: Workout.Status = .completed, in context: ModelContext
     ) -> Workout {
-        let started = record.startedAt ?? record.meta.createdAt
+        let started = record.began
         let workout = Workout(name: record.name, startedAt: started)
         workout.id = record.id.rawValue
         workout.status = status

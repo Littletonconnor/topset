@@ -51,7 +51,7 @@ async function logOldWorkout(deps: Deps, athleteId: AthleteID): Promise<() => Pr
   const logged = await ai.call("log_session", {
     date: addDays(deps.now().toISOString().slice(0, 10), -60),
     name: "Hotel gym",
-    exercises: [{ exercise_id: OLD_LIFT, sets: [{ load_lb: 70, reps: 12, rpe: 8 }] }],
+    exercises: [{ exercise_id: OLD_LIFT, sets: [{ load_lb: 70, reps: 8, rpe: 8 }] }],
     reason: "The workout from your notebook.",
     idempotency_key: randomUUID(),
   });

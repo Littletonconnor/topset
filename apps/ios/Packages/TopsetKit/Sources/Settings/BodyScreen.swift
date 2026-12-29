@@ -5,9 +5,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Body: the weight trend first, then each measurement. The big number is the 7-day average, so one heavy morning doesn't
-/// swing it, and its change says the direction only: cutting and bulking are
-/// both progress. Everything here is the lifter's own and works without an AI.
+/// You › Body: the weight on the lifter's own scale first, then its chart, their goal and each measurement. The big
+/// number is the 7-day average, so one heavy morning doesn't swing it, and its change says the direction only: cutting
+/// and bulking are both progress. Everything here is the lifter's own and works without an AI.
 struct BodyScreen: View {
     let permissions: SystemPermissions
 
@@ -17,27 +17,35 @@ struct BodyScreen: View {
     @State private var held: [HeldLift] = []
     @State private var isPicking = false
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
 
     var body: some View {
         let weight = BodyQuery.days(.bodyweightLb, in: rows)
-        Form {
+        let light = TrailLight(at: skyTime ?? .now)
+        let read = weight.isEmpty ? nil : goal.map { WeightTrailRead($0, days: weight) }
+        SkyPage(title: String(localized: "Body"), light: light, spacing: Space.s5) { place in
+            BodyHeader(sky: sky(weight, read: read), place: place, light: light)
+        } rest: {
             if weight.isEmpty {
-                // The lifter's own scale is the picture once there is a weigh-in.
-                SceneSection(SceneCard("bodyweight-squat", title: Text("Weigh in, then watch the trend")))
                 firstWeighIn
-            } else if let goal, let trend = BodyQuery.trend(weight), let newest = weight.first {
-                WeightGoalSections(
-                    read: WeightTrailRead(goal, days: weight), trend: trend, lastLogged: newest.measuredAt,
-                    held: held
-                ) { isPicking = true }
             } else {
-                weightSections(weight)
+                PageRows {
+                    if weight.count > 1 {
+                        BodyChart(kind: .bodyweightLb, days: weight).padding(.vertical, Space.s2)
+                    }
+                    weightRows(read)
+                }
+                if let read { WeightGoalLifts(goal: read.goal, held: held) }
             }
             measurements
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.bg)
-        .navigationTitle("Body")
+        .safeAreaBar(edge: .bottom) {
+            if weight.isEmpty {
+                PrimaryButton("Log weight") { logging = .bodyweightLb }
+                    .padding(.horizontal, Space.s4)
+                    .padding(.bottom, Space.s2)
+            }
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Log body", systemImage: "plus") { logging = .bodyweightLb }
@@ -59,48 +67,35 @@ struct BodyScreen: View {
         }
     }
 
-    /// The scale with the 7-day average, its chart once there are two days, then
-    /// every weigh-in, so even a first one can be opened and changed.
+    private func sky(_ weight: [BodyQuery.Day], read: WeightTrailRead?) -> BodySky {
+        guard let trend = BodyQuery.trend(weight), let newest = weight.first else { return .first }
+        return .weight(trend, last: newest.measuredAt, goal: read)
+    }
+
+    /// Their goal, then every weigh-in, so even a first one can be opened and changed.
     @ViewBuilder
-    private func weightSections(_ days: [BodyQuery.Day]) -> some View {
-        Section(label: "Weight") {
-            if let trend = BodyQuery.trend(days), let newest = days.first {
-                WeightHero(trend: trend, lastLogged: newest.measuredAt).listRowInsets(EdgeInsets())
-                if days.count > 1 { BodyChart(kind: .bodyweightLb, days: days).padding(.vertical, Space.s2) }
+    private func weightRows(_ read: WeightTrailRead?) -> some View {
+        Button {
+            isPicking = true
+        } label: {
+            if let read {
+                PageLink(read.goal.isDone() ? "Pick what’s next" : "Change your goal")
+            } else {
+                PageLink("Gain, hold or lose", detail: "Pick one, and see if you’re on pace")
             }
-            Button {
-                isPicking = true
-            } label: {
-                SettingsLabel(
-                    "Gain, hold or lose", detail: "Pick one, and see if you’re on pace", symbol: "flag")
-            }
-            NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
-                Text("Every weigh-in")
-            }
+        }
+        NavigationLink(value: SettingsPage.measurement(MetricKind.bodyweightLb.rawValue)) {
+            PageLink("Every weigh-in")
         }
     }
 
-    /// Nothing logged yet: one clear first step, and Apple Health so a smart
-    /// scale fills it in without typing. The chart takes no space.
-    @ViewBuilder
+    /// Nothing logged yet: Apple Health, so a smart scale fills it in without typing.
     private var firstWeighIn: some View {
-        Section {
-            EmptyCard(
-                systemImage: "scalemass", title: "Log your first weigh-in",
-                message:
-                    "Weigh in a few mornings a week. Topset charts the weekly average, so one high day doesn't move your trend."
-            ) {
-                CardButton("Log weight") { logging = .bodyweightLb }
-            }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets())
-        }
-        Section(label: "Apple Health") {
+        PageRows {
             Button {
                 Task { await permissions.requestHealth() }
             } label: {
-                SettingsLabel(
-                    "Read weight from Apple Health", detail: "Weigh-ins from your scale show here", symbol: "heart")
+                PageLink("Read weight from Apple Health", detail: "Weigh-ins from your scale show here")
             }
         }
     }
@@ -108,20 +103,23 @@ struct BodyScreen: View {
     /// Each logged measure, then one blue row to add another, from a menu.
     private var measurements: some View {
         let logged = BodyQuery.logged(in: rows).filter { $0 != .bodyweightLb }
-        return Section(label: "Measurements") {
-            ForEach(logged, id: \.self) { kind in
-                measurementRow(kind)
-            }
-            Menu {
-                ForEach(MetricKind.body.filter { $0 != .bodyweightLb && !logged.contains($0) }, id: \.self) { kind in
-                    Button(BodyText.title(kind)) { logging = kind }
+        return TitledSection("Measurements") {
+            PageRows {
+                ForEach(logged, id: \.self) { kind in
+                    measurementRow(kind)
                 }
-            } label: {
-                Label("Add a measurement", systemImage: "plus")
-                    .foregroundStyle(.tint)
+                Menu {
+                    ForEach(MetricKind.body.filter { $0 != .bodyweightLb && !logged.contains($0) }, id: \.self) {
+                        kind in
+                        Button(BodyText.title(kind)) { logging = kind }
+                    }
+                } label: {
+                    Label("Add a measurement", systemImage: "plus")
+                        .foregroundStyle(Palette.accentText)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                }
             }
-        } footer: {
-            if logged.isEmpty { Text("Waist, chest, arms, thighs and more.") }
         }
     }
 
@@ -129,16 +127,19 @@ struct BodyScreen: View {
         let days = BodyQuery.days(kind, in: rows)
         let trend = BodyQuery.trend(days)
         return NavigationLink(value: SettingsPage.measurement(kind.rawValue)) {
-            LabeledContent {
-                Text(verbatim: days.first.map { BodyText.text(kind, $0.value) } ?? "")
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink)
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: BodyText.title(kind)).foregroundStyle(Palette.ink)
-                    Text(verbatim: Self.detail(kind, days: days, trend: trend))
-                        .font(.topsetFootnote)
-                        .foregroundStyle(Palette.ink2)
+            PageLink {
+                LabeledContent {
+                    Text(verbatim: days.first.map { BodyText.text(kind, $0.value) } ?? "")
+                        .fontWeight(.semibold)
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.ink)
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: BodyText.title(kind))
+                        Text(verbatim: Self.detail(kind, days: days, trend: trend))
+                            .font(.topsetFootnote)
+                            .foregroundStyle(Palette.ink2)
+                    }
                 }
             }
         }
@@ -147,7 +148,7 @@ struct BodyScreen: View {
         }
     }
 
-    /// "Down 0.5 in in 4 weeks" once there are 4 weeks, else the latest date ("Dec 6"),
+    /// "Down 0.5 in over 4 weeks" once there are 4 weeks, else the latest date ("Dec 6"),
     /// and Apple Health's name on a reading that came from it.
     static func detail(_ kind: MetricKind, days: [BodyQuery.Day], trend: BodyTrend?) -> String {
         if let change = trend?.change4w { return BodyText.change(kind, change) }

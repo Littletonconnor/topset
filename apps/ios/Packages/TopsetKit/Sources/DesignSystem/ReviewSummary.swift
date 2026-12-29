@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Three figures in one card under a review's title: how many changes, sets
 /// a week before → after, and when it starts. Numbers are rounded and tabular.
+/// At the accessibility text sizes each has a line of its own.
 public struct ReviewSummary: View {
     public struct Cell: Hashable, Sendable {
         let label: String
@@ -22,15 +23,19 @@ public struct ReviewSummary: View {
 
     private let cells: [Cell]
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public init(_ cells: [Cell]) {
         self.cells = cells
     }
 
     public var body: some View {
-        HStack(spacing: 0) {
+        let isLarge = typeSize.isAccessibilitySize
+        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
             ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
                 if index > 0 {
-                    Rectangle().fill(Palette.separator).frame(width: 0.5)
+                    Rectangle().fill(Palette.separator).frame(width: isLarge ? nil : 0.5, height: isLarge ? 0.5 : nil)
                 }
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text(verbatim: cell.label).font(.topsetFootnote).foregroundStyle(Palette.ink2)

@@ -31,21 +31,19 @@ public enum WeightGoalText {
         }
     }
 
-    /// "Up 0.5 lb a week, right on pace." and "Your goal is 186 lb."
-    public static func progress(_ read: WeightTrailRead) -> (lead: String, detail: String) {
-        guard let pace = read.pace else {
-            return (
-                String(localized: "Your goal is \(whole(read.flagLb))."),
-                String(localized: "Weigh in a few mornings a week, and your pace shows after three weeks.")
-            )
-        }
-        let goal = String(localized: "Your goal is \(whole(read.flagLb)).")
+    /// How it is going, in a line: "Up 0.5 lb a week, right on pace", "Down 0.2 lb a week", what to do until there is
+    /// a pace, or how the twelve weeks went.
+    public static func pace(_ read: WeightTrailRead) -> String {
+        if read.goal.isDone() { return String(localized: "\(done(read).title) in \(weeks(WeightGoal.weeks))") }
+        guard let pace = read.pace else { return String(localized: "Your pace shows after three weeks") }
         let moved = moved(pace)
-        if pace.verdict != .on { return (String(localized: "\(moved)."), goal) }
+        if pace.verdict != .on { return moved }
         return read.isOnTrail
-            ? (String(localized: "\(moved), right on pace."), goal)
-            : (String(localized: "\(moved), a good pace."), goal)
+            ? String(localized: "\(moved), right on pace") : String(localized: "\(moved), a good pace")
     }
+
+    /// "Goal 186 lb".
+    public static func goal(_ read: WeightTrailRead) -> String { String(localized: "Goal \(whole(read.flagLb))") }
 
     /// Once the twelve weeks are over: "Up 5.5 lb in 12 weeks".
     public static func done(_ read: WeightTrailRead) -> (title: String, detail: String) {

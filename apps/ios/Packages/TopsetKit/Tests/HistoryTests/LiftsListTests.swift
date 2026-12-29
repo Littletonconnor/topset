@@ -93,9 +93,9 @@ struct LiftsListTests {
         let stat = ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: now)
         // The best of the last three workouts, so an easy day never reads as lost strength.
         let squat = number([(14, 215, 5), (7, 225, 5), (0, 205, 8)])
-        #expect(LiftListRow.figure(stat, number: squat) == .init(value: "225 lb", caption: "Weight"))
+        #expect(LiftListRow.figure(stat, number: squat) == .init(value: "225 lb", caption: nil))
         let pullUps = number([(7, nil, 8), (0, nil, 9)], bodyweight: true)
-        #expect(LiftListRow.figure(stat, number: pullUps) == .init(value: "9", caption: "Most reps"))
+        #expect(LiftListRow.figure(stat, number: pullUps) == .init(value: "9 reps", caption: nil))
     }
 
     @Test("a lift left alone for six months shows its best set, and nothing before there is one")

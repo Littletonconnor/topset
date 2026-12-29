@@ -16,8 +16,7 @@ struct MonthFriendsSection: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            SectionLabel("Friends in \(RecapText.monthName(month))")
+        TitledSection("Friends in \(RecapText.monthName(month))") {
             if !awards.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(awards.enumerated()), id: \.element) { index, kind in
