@@ -45,7 +45,6 @@ extension LiveWorkoutScreen {
     private func miss(_ set: WorkoutSet) {
         let exercise = set.exercise
         restOverAt = nil
-        restExercise = exercise?.name
         guard let missed = Motion.animate(.layout, { log.miss(set) }) else { return }
         readAttempts()
         toast = .undo(String(localized: "Attempt missed")) { [log] in

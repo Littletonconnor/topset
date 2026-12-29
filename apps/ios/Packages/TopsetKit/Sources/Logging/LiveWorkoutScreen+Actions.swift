@@ -180,9 +180,7 @@ extension LiveWorkoutScreen {
         case .rest:
             RestTimerSheet(
                 workout: workout,
-                exercise: restExercise,
-                upNext: WorkoutProgress(workout).current.map(upNext),
-                plates: WorkoutProgress(workout).current.flatMap(plates(for:)),
+                keeps: .init(after: WorkoutProgress(workout).lastLogged, in: log),
                 onAdjust: { log.adjustRest(of: workout, by: $0) },
                 onPreset: { seconds in
                     log.restartRest(of: workout, seconds: seconds)

@@ -65,6 +65,14 @@ private struct NumberStyleModifier: ViewModifier {
 }
 
 extension View {
+    /// The countdown in the big rest timer's ring, read from the floor between
+    /// sets. Fixed, like the ring it fills: it is far past the largest text already.
+    public func restCountdown() -> some View {
+        font(.system(size: 72, weight: .bold)).monospacedDigit().tracking(-1.5)
+    }
+}
+
+extension View {
     /// A live run's figure, rounded like Apple's Workout app so it reads at a
     /// glance mid-stride. The lead line (distance, or time on a treadmill) is
     /// the one big number; the others share one smaller size. Scales with

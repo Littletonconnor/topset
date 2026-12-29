@@ -31,15 +31,21 @@ extension WorkoutLog {
     /// come today, or for its superset's rounds. The short pauses around
     /// warm-ups, mini sets and drops keep their own.
     public func keepRest(_ seconds: Int, after set: WorkoutSet?) {
-        guard let set, set.type != .warmup, seconds > 0, let lift = set.exercise, let workout = lift.workout else {
+        guard let set, keepsRest(after: set), seconds > 0, let lift = set.exercise, let workout = lift.workout else {
             return
         }
         if lift.superset != nil {
             for each in lift.supersetLifts { each.supersetRestSeconds = seconds }
-        } else if plannedParts(after: set).isEmpty {
+        } else {
             lift.restSeconds = seconds
         }
         commit(workout)
+    }
+
+    /// Whether a rest length picked after `set` holds for the sets still to come, or only for this rest.
+    public func keepsRest(after set: WorkoutSet) -> Bool {
+        guard set.type != .warmup, let lift = set.exercise else { return false }
+        return lift.superset != nil || plannedParts(after: set).isEmpty
     }
 
     public func endRest(of workout: Workout) {
