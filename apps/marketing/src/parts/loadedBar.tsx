@@ -128,12 +128,10 @@ interface LoadedBarProps {
   readonly plates: readonly number[];
   readonly unit: WeightUnit;
   readonly className: string | undefined;
-  /** False where the bar already stands in a scene. */
-  readonly land?: boolean;
 }
 
 /** A bar with these plates on, drawn the way the app draws one. The words beside it say the same. */
-export function LoadedBar({ plates, unit, className, land = true }: LoadedBarProps) {
+export function LoadedBar({ plates, unit, className }: LoadedBarProps) {
   const placed = place(plates, unit);
   const last = placed.at(-1);
   return (
@@ -143,7 +141,7 @@ export function LoadedBar({ plates, unit, className, land = true }: LoadedBarPro
       preserveAspectRatio="xMinYMax slice"
       aria-hidden
     >
-      {land && <image href="/pictures/bar/day.webp" width={VIEW.width} height={VIEW.height} />}
+      <image href="/pictures/bar/day.webp" width={VIEW.width} height={VIEW.height} />
       <Bar />
       {placed.map((plate, order) => (
         <Plate key={plate.key} plate={plate} order={order} />

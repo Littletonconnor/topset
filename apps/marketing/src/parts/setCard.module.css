@@ -1,9 +1,18 @@
 /* Drawn in em, so a card can sit at its real size or be lifted out larger, and shrinks whole where it is narrow. */
 .card {
-  background: var(--color-surface1);
-  border-radius: 1.4em;
+  --well: linear-gradient(#ebeaf1, #f5f4f9);
+  --sunk: inset 0 0.07em 0.18em rgb(24 14 60 / 15%), 0 0.06em 0 #ffffff;
+
+  background: linear-gradient(#ffffff 40%, #f5f3f9);
+  border-radius: 1.5em;
+  box-shadow:
+    inset 0 0.1em 0 #ffffff,
+    inset 0 -0.12em 0 rgb(40 20 90 / 9%),
+    0 0.1em 0.2em rgb(20 6 48 / 30%),
+    0 0.6em 1.1em rgb(20 6 48 / 22%),
+    0 1.8em 3em -0.6em rgb(20 6 48 / 60%);
+  color: var(--color-ink);
   container-type: inline-size;
-  font-size: 16px;
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
@@ -46,8 +55,9 @@
 
 .fields div {
   align-content: center;
-  background: #ededf0;
-  border-radius: 0.95em;
+  background: var(--well);
+  border-radius: 1.05em;
+  box-shadow: var(--sunk);
   display: grid;
   padding: 0 0.7em;
 }
@@ -58,16 +68,21 @@
 }
 
 .fields dd {
-  font-size: 1.62em;
+  font-size: 1.75em;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .log {
   aspect-ratio: 1;
-  background: var(--color-accent);
+  background: linear-gradient(#4aa3ff, var(--color-accent) 55%, #0062cc);
   border: 0;
   border-radius: 50%;
+  box-shadow:
+    inset 0 0.1em 0.06em rgb(255 255 255 / 55%),
+    inset 0 -0.16em 0.2em rgb(0 38 110 / 35%),
+    0 0.12em 0.16em rgb(0 40 110 / 40%),
+    0 0.55em 1em -0.1em rgb(0 98 214 / 60%);
   color: var(--color-on-accent);
   display: grid;
   flex: none;
@@ -79,16 +94,49 @@
 
 button.log {
   cursor: pointer;
-  transition: transform 0.15s;
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+
+button.log:hover {
+  transform: translateY(-0.08em) scale(1.03);
 }
 
 button.log:active {
-  transform: scale(0.93);
+  transform: scale(0.91);
+  transition-duration: 0.08s;
+}
+
+/* A ring that spreads from the check now and then: this is the one thing to tap. */
+@media (prefers-reduced-motion: no-preference) {
+  button.log::after {
+    animation: ripple 2.8s ease-out infinite;
+    border: 0.12em solid var(--color-accent);
+    border-radius: 50%;
+    content: "";
+    inset: 0;
+    opacity: 0;
+    position: absolute;
+  }
+}
+
+@keyframes ripple {
+  30% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
 }
 
 .log .check {
-  height: 2.2em;
-  width: 2.2em;
+  filter: drop-shadow(0 0.08em 0.06em rgb(0 38 110 / 45%));
+  height: 2.3em;
+  width: 2.3em;
 }
 
 .check {
@@ -96,5 +144,5 @@ button.log:active {
   stroke: currentcolor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 2.4;
+  stroke-width: 2.7;
 }
