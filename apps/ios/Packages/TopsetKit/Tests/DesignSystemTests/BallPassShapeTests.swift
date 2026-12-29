@@ -38,6 +38,16 @@ struct BallPassShapeTests {
         }
     }
 
+    @Test("on a card as wide as the screen the pins still stand clear of its words")
+    func wideCard() {
+        for width in [290.0, 338, 398] {
+            let shape = BallPassShape(size: CGSize(width: width, height: SetupScene.height))
+            let pins = shape.head(.me).y - PinOutline.height(face: shape.faceSize)
+            // Its words are a title and a line, and end 62 points down.
+            #expect(pins >= 70)
+        }
+    }
+
     @Test("the pin for whoever is next stands clear of the ball in the lifter's hands")
     func open() {
         for shape in shapes {

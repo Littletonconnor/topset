@@ -25,7 +25,7 @@ extension WorkoutSummaryText {
         guard let today = judged(next).compactMap(\.loadLb).max() else { return nil }
         let diff = climbed(next) ?? load - today
         guard loadText(abs(diff)) != "0" else { return .same }
-        return diff > 0 ? .up(loadLabel(diff)) : .down(loadLabel(-diff))
+        return diff > 0 ? .up(gapLabel(diff)) : .down(gapLabel(-diff))
     }
 
     /// Today against the plan: "3 of 4 sets done.", "All 3 sets at 7, under the 8–10 range."

@@ -76,7 +76,7 @@ struct GymScreen: View {
             Picker("Units", selection: units) {
                 ForEach(WeightUnit.allCases, id: \.self) { Text(verbatim: Self.title($0)).tag($0) }
             }
-            .pickerStyle(.menu)
+            // The list's own style: a tap anywhere on the row opens it, not only one on the value.
             .tint(Palette.accentText)
             NavigationLink {
                 GymBarScreen(gym: gym, athlete: athlete)

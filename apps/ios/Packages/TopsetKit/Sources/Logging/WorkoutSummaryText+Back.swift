@@ -52,7 +52,7 @@ extension WorkoutSummaryText {
                 ? String(localized: "\(reps) more than before the break")
                 : String(localized: "\(reps) fewer than before the break")
         }
-        let load = loadLabel(abs(kept.loadChange))
+        let load = gapLabel(abs(kept.loadChange))
         guard kept.loadChange < 0 else { return String(localized: "\(load) more than before the break") }
         let lighter = String(localized: "\(load) lighter than before the break")
         if kept.repsChange == 0 { return lighter + String(localized: ", same reps") }

@@ -6,6 +6,8 @@ import Store
 nonisolated extension LiftPins {
     /// Every number stands over its pin up to here, then the first and the latest alone.
     private static let allNumbers = 6
+    /// Their characters side by side, past which "106.5" runs into "113.5".
+    private static let numberRoom = 25
     /// Every day stands under its pin up to here.
     private static let allDays = 7
 
@@ -14,13 +16,15 @@ nonisolated extension LiftPins {
         let names = names(calendar)
         let done = pins.filter { $0.best != nil }.map(\.id)
         let ends = Set([done.first, done.last].compactMap(\.self))
+        let longest = pins.compactMap { $0.best.map { measure.number($0.value).count } }.max() ?? 0
+        let showsAll = pins.count <= Self.allNumbers && longest * pins.count <= Self.numberRoom
         return pins.map { pin in
             LoadPins.Pin(
                 id: pin.id, value: pin.best.map { Self.height($0, measure) } ?? 0, added: pin.added,
                 tallest: tallest, plate: plate,
                 // A friend's strength has no number while their weights are yet to show.
                 number: measure == .gain ? nil : pin.best.map { measure.number($0.value) },
-                showsNumber: pins.count <= Self.allNumbers || ends.contains(pin.id), name: names[pin.id],
+                showsNumber: showsAll || ends.contains(pin.id), name: names[pin.id],
                 note: pins.count > Self.allDays || each != .workout ? nil : pin.best?.reps.map { "× \($0)" },
                 dots: each == .week || each == .month ? pin.dots.count : 0)
         }

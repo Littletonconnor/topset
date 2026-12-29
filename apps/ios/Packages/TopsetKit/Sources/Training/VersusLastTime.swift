@@ -58,7 +58,7 @@ public struct VersusLastTime: Equatable, Sendable {
             top.loadLb.flatMap { $0 > 0 ? "\(loadText($0)) × \(top.reps ?? 0)" : nil }
             ?? (top.reps == 1 ? "1 rep" : "\(top.reps ?? 0) reps")
         switch gain {
-        case .heavier(let byLb): return "\(name) \(set), \(loadLabel(byLb)) more than last time."
+        case .heavier(let byLb): return "\(name) \(set), \(gapLabel(byLb)) more than last time."
         case .moreReps(let reps):
             return "\(name) \(set), \(reps == 1 ? "1 more rep" : "\(reps) more reps") than last time."
         }
