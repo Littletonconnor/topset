@@ -9,7 +9,7 @@ import { dayNames } from "../parts/weekdays.ts";
 import findLand from "../pictures/findLand.webp";
 import findLandNarrow from "../pictures/findLandNarrow.webp";
 import wantGlutes from "../pictures/wantGlutes.avif";
-import wantMuscle from "../pictures/wantMuscle.webp";
+import wantMuscle from "../pictures/wantMuscle.avif";
 import wantStrength from "../pictures/wantStrength.avif";
 import wantUpper from "../pictures/wantUpper.avif";
 import styles from "./programs.module.css";
