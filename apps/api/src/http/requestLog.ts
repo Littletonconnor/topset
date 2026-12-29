@@ -7,6 +7,7 @@ import { matchedRoutes, routePath } from "hono/route";
 import { METHOD_NAME_ALL } from "hono/router";
 import type { Logger } from "../log.ts";
 import { RequestIssue, addToEvent, addedToEvent, inRequest, requestRef, tenths } from "../requestEvent.ts";
+import { addressCheck } from "./callerAddress.ts";
 import type { HttpEnv } from "./context.ts";
 
 /** The phone names its request here, so its failure and this server's line can be read together. */
@@ -104,6 +105,7 @@ export function requestLog(logger: Logger): MiddlewareHandler<HttpEnv> {
         addToEvent({ refusal });
       }
       addClient(c);
+      addToEvent({ address_check: addressCheck(c) });
       // Railway asks twice a minute whether the server is up. Only a slow or failed answer is news.
       if (route !== "/healthz" || status !== 200 || ms >= SLOW_MS) {
         logger.log("info", "request", { method, route, status, ms, ...addedToEvent() });
