@@ -48,6 +48,17 @@ struct EarlyDeloadTests {
         #expect(!offer.detail.contains("%"))
     }
 
+    @Test("the lighter weight it names is one the lifter's own plates make")
+    func ownPlates() throws {
+        let gym = try #require(Profile(context: container.mainContext).create(name: "Sam", account: .none).defaultGym)
+        gym.barLb = 40
+        gym.platesLb = [45, 25, 10]
+        try stall("back-squat", loadLb: 240)
+        try stall("barbell-bench-press", loadLb: 240)
+        let lighter = try #require(log.earlyDeload()?.lighterLb)
+        #expect(lighter.truncatingRemainder(dividingBy: 10) == 0)
+    }
+
     @Test("Not now puts the offer away")
     func notNow() throws {
         try stall("back-squat", loadLb: 225)

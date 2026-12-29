@@ -57,12 +57,12 @@ public struct EarlyDeload: Hashable, Sendable {
         return String(localized: "\(name) at about \(loadLabel(lighterLb))")
     }
 
-    /// The first stalled lift's next load, as the lighter week takes it down.
-    static func lighter(_ stats: ExerciseStats?) -> Double? {
+    /// The first stalled lift's next load, as the lighter week takes it down to what the lifter's gym can load.
+    static func lighter(_ stats: ExerciseStats?, gym: GymInput) -> Double? {
         guard let stats, let next = stats.nextLoadLb, next > 0, let lift = Catalog.exercise(stats.exerciseID),
             lift.tracking != .assistedReps
         else { return nil }
-        return Loads.snap(next * Double(100 + loadPct) / 100, loadingType: lift.loadingType)
+        return Loads.snap(next * Double(100 + loadPct) / 100, loadingType: lift.loadingType, gym: gym)
     }
 
     /// Half a slot's sets, at most 3 fewer, never below one.
@@ -72,6 +72,14 @@ public struct EarlyDeload: Hashable, Sendable {
 }
 
 extension CheckInBuilder {
+    /// The gym weights round to: the lifter's own, or the usual plates.
+    private var gym: GymInput {
+        var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
+        descriptor.fetchLimit = 1
+        let athlete = Diagnostics.attempt { try context.fetch(descriptor) }?.first
+        return athlete?.defaultGym?.input ?? WeightUnit.current.standardGym
+    }
+
     /// The offer after the lifts that stalled in a span of days, or nil: fewer than two of them, the lifter
     /// already answered, or the program is lighter around then anyway. While losing weight a flat lift is the
     /// win, not a stall.
@@ -95,7 +103,7 @@ extension CheckInBuilder {
         guard stalled.count >= EarlyDeload.stalls else { return nil }
         var offer = EarlyDeload(
             exerciseIDs: stalled.map(\.exerciseID), names: stalled.map(\.name), programID: nil, week: nil,
-            lighterLb: EarlyDeload.lighter(stalled.first))
+            lighterLb: EarlyDeload.lighter(stalled.first, gym: gym))
         if let next, let calendar = next.program.calendar {
             let planned = next.program.current?.plan.deload?.weeks ?? []
             guard !planned.contains(next.week - 1), !planned.contains(next.week) else { return nil }

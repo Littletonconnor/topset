@@ -105,6 +105,47 @@ function nextFollows(judged: Judged, reps: Range, { split, said }: { split: Spli
   return turn(judged, reps, { ...split, count: count + 1, decision: "add_load", because });
 }
 
+/** "at 20 lb", or "with 20 lb of help" on an assisted lift. */
+function atText(judged: Judged, up: number): string {
+  return judged.assisted ? `with ${withUnit(up)} of help` : `at ${withUnit(up)}`;
+}
+
+/** "Set 1 got 6 at 20 lb." */
+function gotText(judged: Judged, got: readonly number[], up: number): string {
+  return `${firstText(got.length)} got ${repList(got)} ${atText(judged, up)}.`;
+}
+
+/** The first sets fell far short: every set goes back to the load the others held. */
+function backDown(judged: Judged, load: number, said: string): NextTargetResult {
+  const because = clip(`${said} Back to ${loadText(load)} on every set to build reps.`);
+  return result(judged, { load_lb: load, decision: "drop", because });
+}
+
+/**
+ * After a workout that was to have its first sets heavier and stopped before
+ * the lighter ones: the same sets again, never every set at the heavier load.
+ * Null when it wasn't one. `asked` is what the workouts before it asked for.
+ */
+export function stoppedInTurn(judged: Judged, asked: NextTargetResult | null): NextTargetResult | null {
+  const reps = judged.input.prescription.reps;
+  const first = asked?.first_sets;
+  const load = asked?.load_lb ?? null;
+  if (reps === null || first === undefined || load === null) {
+    return null;
+  }
+  const up = first.load_lb;
+  if (judged.sets.length > first.sets || judged.load !== up) {
+    return null;
+  }
+  const got = repsOf(judged.sets);
+  if (tooFew(got, reps)) {
+    return backDown(judged, load, gotText(judged, got, up));
+  }
+  const sets = `${firstText(first.sets).toLowerCase()} ${atText(judged, up)}`;
+  const because = `Same again: ${sets}, the rest at ${loadText(load)}.`;
+  return turn(judged, reps, { count: first.sets, up, load, decision: "hold", because });
+}
+
 /**
  * After a workout with its first sets heavier: the next set follows, they
  * stay, or they come back down. Null when it wasn't one: `planned`, the load
@@ -118,11 +159,9 @@ export function onSplit(judged: Judged, planned: number | null): NextTargetResul
   }
   const { count, load, up } = split;
   const got = repsOf(judged.sets.slice(0, count));
-  const at = judged.assisted ? `with ${withUnit(up)} of help` : `at ${withUnit(up)}`;
-  const said = `${firstText(count)} got ${repList(got)} ${at}.`;
+  const said = gotText(judged, got, up);
   if (tooFew(got, reps)) {
-    const because = `${said} Back to ${loadText(load)} on every set to build reps.`;
-    return result(judged, { load_lb: load, decision: "drop", because: clip(because) });
+    return backDown(judged, load, said);
   }
   if (got.every((r) => r >= reps.min)) {
     return nextFollows(judged, reps, { split, said });

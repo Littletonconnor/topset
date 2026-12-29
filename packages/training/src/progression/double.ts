@@ -6,7 +6,7 @@ import { onStall } from "./stall.ts";
 import type { Judged, Outcome } from "./judged.ts";
 import type { ExerciseInput } from "../types.ts";
 import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
-import { onSplit } from "./oneSetUp.ts";
+import { onSplit, stoppedInTurn } from "./oneSetUp.ts";
 import { gainingReps, outOfReach } from "./reach.ts";
 import { fewerHeavySets } from "./setsBack.ts";
 import { clip, loadText, repList, times } from "./voice.ts";
@@ -101,15 +101,24 @@ function linearOutcome(judgedOutcome: Outcome, input: NextTargetInput, sets: Jud
   return top === undefined || sets.every((s) => (rpeForTarget(s, input) ?? 0) <= top) ? "top" : judgedOutcome;
 }
 
-/** The load the lift was set to before `history[0]`: as recorded, else what the sessions before it asked for. */
-function plannedBefore(input: NextTargetInput, sets: Judged["sets"]): number | null {
+/** What the sessions before `history[0]` asked for, or null with none to read. */
+function askedBefore(input: NextTargetInput): NextTargetResult | null {
   const [before, ...rest] = input.history.slice(1).filter((e) => e.deload !== true);
-  const mixed = sets.some((s) => s.load_lb !== sets[0]?.load_lb);
-  if (typeof input.current_load_lb === "number" || !mixed || before === undefined) {
-    return input.current_load_lb ?? null;
+  if (before === undefined || judgedSets(before, input.prescription.scheme ?? "straight").length === 0) {
+    return null;
   }
-  const judged = judgedSets(before, input.prescription.scheme ?? "straight");
-  return judged.length === 0 ? null : doubleProgression({ ...input, history: [before, ...rest] }, before).load_lb;
+  return doubleProgression({ ...input, current_load_lb: null, history: [before, ...rest] }, before);
+}
+
+/** After a workout whose first sets were heavier, or were to be: the next step, or null when it wasn't one. */
+function oneSetAtATime(judged: Judged): NextTargetResult | null {
+  const { input, sets } = judged;
+  const planned = input.current_load_lb ?? null;
+  if (sets.some((s) => s.load_lb !== sets[0]?.load_lb)) {
+    return onSplit(judged, planned ?? askedBefore(input)?.load_lb ?? null);
+  }
+  const cutShort = sets.length < input.prescription.sets && planned !== judged.load;
+  return cutShort ? stoppedInTurn(judged, askedBefore(input)) : null;
 }
 
 /** Double progression for one slot, given that history[0] is a judged, non-deload exposure. */
@@ -123,7 +132,7 @@ export function doubleProgression(input: NextTargetInput, last: Exposure): NextT
     assisted,
     hit: repList(sets.map((s) => s.reps ?? 0)),
   };
-  const split = onSplit(judged, plannedBefore(input, sets));
+  const split = oneSetAtATime(judged);
   if (split !== null) {
     return split;
   }

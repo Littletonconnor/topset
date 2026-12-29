@@ -72,6 +72,25 @@ extension ProgramBookTests {
         #expect(opening.because.isEmpty)
     }
 
+    @Test("a lighter day opens at a weight the lifter's own plates make")
+    func nextOpeningOwnPlates() throws {
+        try ownPlates()
+        let program = book.start(Self.plan, startOn: Self.thisMonday)
+        let day = try #require(program.current?.plan.days.first)
+        nextLoad(195, for: Self.bench)
+        book.changeThisWeek([.scaleLoad(slotKey: "push-a.1", pct: -10)], day: day, in: program)
+        let opening = try #require(book.nextOpening(of: Self.bench, at: Self.thisMonday.addingTimeInterval(43_200)))
+        #expect(opening.loadLb == 180)
+    }
+
+    /// A 40 lb bar and no small plates: every 10 lb, where a usual gym makes every 5.
+    func ownPlates() throws {
+        let athlete = Profile(context: container.mainContext).create(name: "Sam", account: .none)
+        let gym = try #require(athlete.defaultGym)
+        gym.barLb = 40
+        gym.platesLb = [45, 25, 10]
+    }
+
     @Test("with no program the rule's next target stands")
     func noNextOpening() {
         nextLoad(200, for: Self.bench)

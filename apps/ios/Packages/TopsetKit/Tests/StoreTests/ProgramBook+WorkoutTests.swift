@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import Testing
+import Training
 
 /// Changes from the live workout that reach the program, and changes to
 /// today that reach the live workout.
@@ -82,6 +83,18 @@ extension ProgramBookTests {
         let allLighter = !left.isEmpty && left.allSatisfy { $0 < 185 }
         #expect(allLighter)
         #expect(workout.orderedExercises.map(\.exerciseID) == ["barbell-bench-press"])
+    }
+
+    @Test("your AI's lighter weight for today is one the lifter's own plates make")
+    func acceptedChangeOwnPlates() throws {
+        try ownPlates()
+        let (program, workout) = try startPushA()
+        let bench = try #require(workout.orderedExercises.first)
+        let adjustment = SessionAdjustment(
+            date: LocalDate.string(for: .now), dayKey: "push-a", changes: [.scaleLoad(slotKey: nil, pct: -10)])
+        try book.accept(try proposal(.sessionAdjustment(adjustment), programID: program.id))
+        #expect(bench.targetLoadLb == 170)
+        #expect(bench.orderedSets.filter(\.type.isWork).allSatisfy { $0.loadLb == 170 })
     }
 
     @Test("This week only made while the day runs changes its sets left")
