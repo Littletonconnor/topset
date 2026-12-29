@@ -6,54 +6,58 @@ import Training
 @testable import History
 
 @MainActor
-@Suite("A lift's sky, worked out once")
+@Suite("A lift's picture, worked out once")
 struct SkyPictureTests {
-    private func day(_ offset: Int) -> Date { Date(timeIntervalSince1970: 1_790_000_000 + Double(offset) * 86_400) }
+    /// Monday, Dec 28, 2026.
+    private let now = Calendar.iso.date(from: DateComponents(year: 2026, month: 12, day: 28, hour: 12)) ?? .now
 
-    /// A workout every third day.
+    /// A workout every third day up to today, a pound heavier each time.
     private func lift(_ count: Int) -> LiftDots {
         LiftDots(
             ExerciseHistory(
                 (0..<count).map { index in
-                    let load = Double(135 + index % 120)
-                    return (
-                        id: "d\(index)", date: day(index * 3),
-                        sets: [SetInput(type: .working, loadLb: load, reps: 8, rpe: 8)]
+                    (
+                        id: "d\(index)", date: now.addingTimeInterval(-Double(count - 1 - index) * 3 * 86_400),
+                        sets: [SetInput(type: .working, loadLb: Double(135 + index), reps: 8, rpe: 8)]
                     )
                 },
                 traits: ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)),
-            since: .distantPast)
+            since: .distantPast, now: now)
     }
 
-    @Test("it says the weight now until a dot is touched, then that workout")
+    @Test("it says the weight now until a pin is touched, then that workout or month")
     func words() throws {
-        let lift = lift(5)
-        let picture = SkyPicture(lift, width: 402)
-        #expect(picture.words(touching: nil) == LiftSkyWords(lift))
-        #expect(picture.mark == lift.mark)
-        let first = try #require(lift.dots.first)
-        #expect(picture.words(touching: first).number == "135")
+        let few = SkyPicture(lift(5), over: .all, now: now)
+        #expect(few.words(touching: nil) == LiftSkyWords(few.lift, now: now))
+        #expect(few.words(touching: 0).number == "135")
+        #expect(few.words(touching: 99) == few.words)
+        let many = SkyPicture(lift(40), over: .year, now: now)
+        let last = many.words(touching: many.drawn.count - 1, now: now)
+        #expect(last.number == "174" && last.unit == "lb")
+        #expect(last.change == .note("Best in December · 10 workouts"))
     }
 
-    @Test("nothing logged draws nothing and marks nothing")
+    @Test("a day finds the pin it is on")
+    func day() {
+        let picture = SkyPicture(lift(5), over: .all, now: now)
+        #expect(picture.pin(on: LocalDate.string(for: now)) == 4)
+        #expect(picture.pin(on: "1999-01-01") == nil)
+    }
+
+    @Test("nothing logged draws nothing")
     func empty() {
-        let picture = SkyPicture(lift(0), width: 402)
-        #expect(picture.mark == nil && picture.dates.months.isEmpty && picture.dates.last == nil)
+        let picture = SkyPicture(lift(0), over: .year, now: now)
+        #expect(picture.drawn.isEmpty && picture.caption == nil)
+        #expect(picture.words(touching: 0) == picture.words)
     }
 
-    @Test("touching a dot fits in a frame with ten years of workouts")
+    @Test("touching a pin fits in a frame with ten years of workouts")
     func quick() throws {
-        let picture = SkyPicture(lift(1_040), width: 402)
+        let picture = SkyPicture(lift(1_040), over: .all, now: now)
         let clock = ContinuousClock()
         // What a touch does on the main thread; a frame's budget is 8 ms. The fastest run: the shared
         // CI machine stalls now and then.
-        let times = (0..<10).map { run in
-            clock.measure {
-                guard let dot = picture.lift.nearest(day(run * 300 + 1)) else { return }
-                _ = picture.words(touching: dot)
-                _ = picture.plot.point(dot, picture.lift.measure)
-            }
-        }
+        let times = (0..<10).map { run in clock.measure { _ = picture.words(touching: run) } }
         #expect(try #require(times.min()) < .milliseconds(8))
     }
 }

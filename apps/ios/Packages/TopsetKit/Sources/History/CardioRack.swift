@@ -149,7 +149,7 @@ nonisolated struct CardioRack: Hashable, Sendable {
         case .shoe: String(localized: "A shoe for each \(noun).")
         case .boot: String(localized: "A boot for each \(noun).")
         case .wheel: String(localized: "A wheel for each \(noun).")
-        case .goggles, .stopwatch, .kettlebell: String(localized: "One for each \(noun).")
+        case .goggles, .stopwatch, .kettlebell, .plate: String(localized: "One for each \(noun).")
         }
     }
 }

@@ -26,7 +26,7 @@ enum KeptKeys {
     /// How the lifter likes the app, and what it has already told them. Kept through Delete all data.
     static let choices: Set<String> = [
         "today.starter.done", "guide.tried", "reminders.askedAt", "weeklySummary.offered",
-        "run.speaks", "programs.follow-rest-setting", "cardioSpan",
+        "run.speaks", "programs.follow-rest-setting", "cardioSpan", "liftSpan",
         "askAI.client", "export.format", "export.range",
         "health.runs.skipped", "push-ups-added",
         "friends.fullBar.seen", "friends.joined.seen", "friends.trail.behind",

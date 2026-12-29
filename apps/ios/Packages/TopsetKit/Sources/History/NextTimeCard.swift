@@ -5,24 +5,14 @@ import SwiftUI
 import Training
 
 /// What the progression rule has you do next time, the same target the
-/// workout shows ("100 × 7" and its one line of why), over what you did last
-/// time, every working set in the order you did them. Before the first time it says what to start with.
+/// workout shows ("100 × 7" and its one line of why). Before the first time it says what to start with.
 struct NextTimeCard: View {
     let next: (target: String, because: String)?
-    let last: LastTime?
     /// The lift has never been done.
     var isFirst = false
 
     var body: some View {
-        if next != nil || last != nil {
-            Card {
-                VStack(alignment: .leading, spacing: Space.s3) {
-                    if let next { target(next) }
-                    if next != nil, last != nil { Divider().overlay(Palette.separator) }
-                    if let last { sets(last) }
-                }
-            }
-        }
+        if let next { Card { target(next) } }
     }
 
     private func target(_ next: (target: String, because: String)) -> some View {
@@ -38,33 +28,6 @@ struct NextTimeCard: View {
             }
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// One weight sits beside the day. More of them go under it, a row each with its
-    /// own effort at the end, as every workout's row reads.
-    private func sets(_ last: LastTime) -> some View {
-        let day = Text(verbatim: Self.label(last.date))
-            .font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-        return Group {
-            if last.line.groups.count > 1 {
-                VStack(alignment: .leading, spacing: Space.s2) {
-                    day
-                    SetRowsView(line: last.line)
-                }
-            } else {
-                SideBySide(alignment: .firstTextBaseline) {
-                    day
-                } trailing: {
-                    SetLineView(line: last.line, style: .callout)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// "Last time, Mon, Dec 14".
-    static func label(_ date: Date) -> String {
-        "\(String(localized: "Last time")), \(date.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()))"
     }
 
     /// "100 × 7", "100 × 6–8", or nil before the rule has a load and reps.

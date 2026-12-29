@@ -55,7 +55,7 @@ public enum ComponentGallery {
             Entry(id: "setup-cards", view: AnyView(setupCards)),
             Entry(id: "waiting-cards", view: AnyView(waitingCards)),
             Entry(id: "loads-edge-on", view: AnyView(loadsEdgeOn)),
-        ] + cardio + gear
+        ] + cardio + lifts + gear
     }
 
     @MainActor private static var card: some View {
