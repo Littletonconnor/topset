@@ -46,7 +46,7 @@
     private var kept: [String: [AnyObject]] = [:]
     private var watched: [String: Any] = [:]
     private var appeared: Set<String> = []
-    private var tasks: [String: Task<Void, Never>] = [:]
+    private let work = ScreenWork()
     private var due: [() -> Void] = []
     /// The views whose `onChange`, `onAppear` or `task` ran after the last draw.
     public private(set) var acted: [String] = []
@@ -66,15 +66,20 @@
         self.environment = environment
     }
 
-    /// Draws, lets what appeared do its work, and draws again until the screen stays the same.
+    /// Draws, lets what appeared do its work, and draws again until that work is done and the screen stays the same.
     /// - Returns: false when it was still changing after `limit` draws.
     @discardableResult public func settle(limit: Int = 12) async -> Bool {
         var last: [String]?
-        for _ in 0..<limit {
+        var changes = 0
+        while changes < limit {
             draw()
             let now = due
             due = []
-            if now.isEmpty, last == words { return true }
+            if now.isEmpty, last == words {
+                guard await work.finishesSome() else { return true }
+                continue
+            }
+            changes += 1
             changed = words.difference(from: last ?? []).insertions.map {
                 switch $0 {
                 case .insert(_, let word, _), .remove(_, let word, _): word
@@ -89,9 +94,8 @@
 
     /// Ends the work the screen started, as leaving it does.
     public func close() async {
-        for task in tasks.values { task.cancel() }
+        work.cancel { _ in true }
         for _ in 0..<5 { await Task.yield() }
-        tasks = [:]
     }
 
     public func draw() {
@@ -324,8 +328,8 @@
             let before = watched.updateValue(id as Any, forKey: place)
             guard before.map({ !isSame($0) }) ?? true else { return }
             acted.append(viewing)
-            tasks[place]?.cancel()
-            due.append { [weak self] in self?.tasks[place] = Task { await action() } }
+            work.cancel { $0 == place }
+            due.append { [weak self] in self?.work.start(at: place, action) }
         case .watches(let value, let isInitial, let isSame, let action):
             read([content], at: place)
             let before = watched.updateValue(value, forKey: place)
@@ -360,10 +364,7 @@
         watched = watched.filter { !$0.key.hasPrefix(place) }
         appeared = appeared.filter { !$0.hasPrefix(place) }
         opened = opened.filter { !$0.hasPrefix(place) }
-        for (key, task) in tasks where key.hasPrefix(place) {
-            task.cancel()
-            tasks[key] = nil
-        }
+        work.cancel { $0.hasPrefix(place) }
     }
 }
 

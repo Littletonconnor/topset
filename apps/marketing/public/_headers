@@ -10,3 +10,11 @@
   Cache-Control: public, max-age=31536000, immutable
 /pictures/*
   Cache-Control: public, max-age=604800
+# A phone asks whether a page has changed each time it opens one, so a visitor never sees last week's. The answer is
+# tiny when it hasn't.
+/
+  Cache-Control: no-cache
+/programs/*
+  Cache-Control: no-cache
+/lifts/*
+  Cache-Control: no-cache
