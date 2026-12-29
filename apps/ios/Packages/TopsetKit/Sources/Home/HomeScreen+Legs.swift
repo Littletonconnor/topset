@@ -28,7 +28,8 @@ extension WaitingItem {
     /// A leg day a run asks to change: the button does the best thing about it, the card opens every choice.
     static func legs(_ legs: LegsAfterRun, fix: @escaping () -> Void, choices: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "legs-after-run", title: LegsText.title(legs), detail: LegsText.detail(legs),
+            id: "legs-\(legs.day.dayKey)-\(LocalDate.string(for: legs.date))", title: LegsText.title(legs),
+            detail: LegsText.detail(legs),
             button: LegsText.button(legs.best), picture: .lift(RunExercises.outdoor),
             more: choices, open: fix)
     }

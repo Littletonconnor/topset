@@ -14,7 +14,8 @@ extension WaitingItem {
             id: "sign-in", title: String(localized: "Sign in again"),
             detail: String(localized: "New workouts are only on this iPhone until you do"),
             button: String(localized: "Sign in"),
-            picture: .person { FriendFace(id: "me", name: name, me: true, size: $0, color: .blue) }, open: open)
+            picture: .person { FriendFace(id: "me", name: name, me: true, size: $0, color: .blue) }, hiddenDays: 7,
+            open: open)
     }
 
     /// This build is older than the server still works well with. Everything on the phone goes on working.
@@ -23,7 +24,8 @@ extension WaitingItem {
             id: "update", title: String(localized: "Update Topset"),
             detail: String(localized: "Get the newest version to see everything from your friends"),
             button: String(localized: "Update"),
-            picture: .person { StackMark(size: $0 * 0.7).frame(width: $0, height: $0) }, open: open)
+            picture: .person { StackMark(size: $0 * 0.7).frame(width: $0, height: $0) }, hiddenDays: 7,
+            open: open)
     }
 
     /// How the week went, once it is ready and until it is opened; in a
@@ -31,7 +33,7 @@ extension WaitingItem {
     static func week(_ review: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {
         let lift = review.change.flatMap { WeekChangeText.card($0).lift } ?? review.gains.first?.exerciseID
         return WaitingItem(
-            id: "week", title: WeekText.title(review), detail: detail(review),
+            id: "week-\(review.programID)-\(review.week)", title: WeekText.title(review), detail: detail(review),
             button: review.asksWhatsNext ? String(localized: "Choose") : String(localized: "See"),
             picture: .lift(lift ?? review.goals.first?.exerciseID ?? "back-squat"), open: open)
     }
@@ -39,7 +41,8 @@ extension WaitingItem {
     /// A workout missed this week: the button does the best thing about it, the card opens every choice.
     static func missed(_ missed: MissedDay, fix: @escaping () -> Void, choices: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "missed-day", title: MissedText.title(missed), detail: MissedText.detail(missed),
+            id: "missed-\(missed.id)-\(LocalDate.string(for: missed.date))", title: MissedText.title(missed),
+            detail: MissedText.detail(missed),
             button: MissedText.button(missed.best),
             picture: .lift(missed.day.prescriptions.first?.exerciseID ?? "back-squat"),
             more: choices, open: fix)
@@ -56,8 +59,8 @@ extension WaitingItem {
     /// A lift on hold, once its days are up: better, or not yet.
     static func sore(_ lift: SoreLift, notYet: @escaping () -> Void, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "sore", title: SoreText.question(lift), detail: String(localized: "Bring \(lift.name) back"),
-            button: String(localized: "Yes"), picture: .lift(lift.id),
+            id: "sore-\(lift.id)", title: SoreText.question(lift), detail: String(localized: "Bring \(lift.name) back"),
+            button: String(localized: "Yes"), picture: .lift(lift.id), hiddenDays: WayBack.days,
             decline: .init(String(localized: "No"), action: notYet), open: open)
     }
 
@@ -65,7 +68,7 @@ extension WaitingItem {
     static func maxDay(_ ask: MaxDayAsk, keep: @escaping () -> Void, move: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
             id: "max-day", title: MaxDayText.question, detail: MaxDayText.why(ask),
-            button: String(localized: "Move it"), picture: .days(from: ask.run.date, to: ask.laterDate),
+            button: String(localized: "Move it"), picture: .days(from: ask.run.date, to: ask.laterDate), hiddenDays: 7,
             decline: .init(String(localized: "Keep it"), action: keep), open: move)
     }
 

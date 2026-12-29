@@ -7,11 +7,15 @@ import SwiftUI
 struct RecordTaken: Identifiable, Equatable {
     let board: RecordBoard
     var id: String { board.id }
+    /// Its card's: the same record taken again, by more, is news again.
+    var cardID: String { "record-\(id)-\(board.holder.entry.value)" }
 
-    /// The newest one not yet seen; nil when there is none.
-    static func unseen(_ state: FriendsState) -> RecordTaken? {
-        guard let id = state.takenRecords.last, let board = Leaders(state)?.record(id), board.isMine else { return nil }
-        return RecordTaken(board: board)
+    /// The newest one not yet seen, nor its card hidden; nil when there is none.
+    static func unseen(_ state: FriendsState, but hidden: WaitingHidden) -> RecordTaken? {
+        guard !state.takenRecords.isEmpty, let leaders = Leaders(state) else { return nil }
+        return state.takenRecords.reversed().lazy.compactMap { leaders.record($0) }
+            .filter(\.isMine).map { RecordTaken(board: $0) }
+            .first { !hidden.has($0.cardID, for: nil) }
     }
 }
 

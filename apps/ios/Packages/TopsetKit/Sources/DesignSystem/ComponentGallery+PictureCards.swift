@@ -82,7 +82,7 @@ extension ComponentGallery {
     }
 
     @MainActor private static func waitingCard(_ item: WaitingItem, light: TrailLight = .day) -> some View {
-        WaitingCard(item: item, light: light).fixedSize(horizontal: false, vertical: true)
+        WaitingCard(item: item, light: light, onHide: still).fixedSize(horizontal: false, vertical: true)
     }
 }
 

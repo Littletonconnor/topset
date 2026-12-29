@@ -32,7 +32,7 @@ public struct SetupCard<Picture: View>: View {
             card.cardSurface().clipShape(.rect(cornerRadius: Radius.xl)).contentShape(.rect(cornerRadius: Radius.xl))
         }
         .buttonStyle(.plain)
-        .overlay(alignment: .topTrailing) { hide }
+        .overlay(alignment: .topTrailing) { HideCardButton(title: title, action: onHide) }
     }
 
     @ViewBuilder private var card: some View {
@@ -58,27 +58,11 @@ public struct SetupCard<Picture: View>: View {
         VStack(alignment: .leading, spacing: 3) {
             Text(verbatim: title).font(.topsetTitle3.weight(.bold)).foregroundStyle(titleInk)
                 // Clear of ✕, which stands above the words once the picture does.
-                .padding(.trailing, typeSize.isAccessibilitySize ? 0 : HitTarget.min - Space.s2)
+                .padding(.trailing, typeSize.isAccessibilitySize ? 0 : HideCardButton.room)
             Text(verbatim: detail).font(.topsetFootnote.weight(.medium)).foregroundStyle(detailInk)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var hide: some View {
-        Button(action: onHide) {
-            Image(systemName: "xmark")
-                .font(.system(size: 12, weight: .bold))
-                .inFixedShape()
-                .onSky(.day)
-                .frame(width: 30, height: 30)
-                .background(.white.opacity(0.62), in: .circle)
-                .frame(width: HitTarget.min, height: HitTarget.min)
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .padding(Space.s1)
-        .accessibilityLabel(Text("Hide \(title)"))
     }
 }
 

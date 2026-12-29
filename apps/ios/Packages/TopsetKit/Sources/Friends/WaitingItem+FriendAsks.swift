@@ -7,7 +7,8 @@ extension WaitingItem {
     /// "Sam wants to add you", which opens the question.
     static func friendAsk(_ ask: FriendAskRecord, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
-            id: "friend-ask-\(ask.athleteID)", title: FriendAskText.title(ask),
+            id: "friend-ask-\(ask.athleteID)-\(Int(ask.askedAt.timeIntervalSince1970))",
+            title: FriendAskText.title(ask),
             detail: FriendAskText.know(ask) ?? String(localized: "You’ll see each other’s workouts"),
             button: String(localized: "See request"),
             picture: .person { FriendFace(id: ask.athleteID, name: ask.displayName, size: $0, color: .blue) },

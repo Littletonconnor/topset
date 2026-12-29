@@ -14,6 +14,8 @@ public struct FriendsWaiting: View {
     private let list: ([WaitingItem]) -> AnyView
 
     @Query private var states: [FriendsState]
+    /// What the lifter took away with ✕.
+    @AppStorage(WaitingHidden.key) private var hiddenWaiting: Data?
     @State private var answering: Race?
     @State private var asked: RanWithAskRecord?
     @State private var adding: FriendAskRecord?
@@ -38,11 +40,16 @@ public struct FriendsWaiting: View {
 
     public var body: some View {
         waiting.onChange(of: states.first?.version, initial: true) {
-            taken = states.first.flatMap { RecordTaken.unseen($0) }
+            readTaken()
             let book = FriendsBook(context: context)
             let shares = book.shareWeightsOnceTold()
             if book.letFriendsOfFriendsFindOnceTold() || shares { sync.schedule() }
         }
+        .onChange(of: hiddenWaiting) { readTaken() }
+    }
+
+    private func readTaken() {
+        taken = states.first.flatMap { RecordTaken.unseen($0, but: WaitingHidden(hiddenWaiting)) }
     }
 
     @ViewBuilder
@@ -78,15 +85,21 @@ public struct FriendsWaiting: View {
 
     /// Only reads the week when something waits, so Today costs nothing extra without it.
     private func rows(for state: FriendsState) -> [WaitingItem] {
+        let hidden = WaitingHidden(hiddenWaiting)
+        // The one after a hidden one shows in its place.
         let challenges = state.challenges
         let asks = state.runsTogether.asks
         let adds = state.tab.asks ?? []
         let today = LocalDate.string(for: .now)
-        let result = FriendsHome.unseen(challenges, seen: state.seenResults, today: today)
-        let month = AutomaticWonScreen.unseen(state, today: today)
+        let result = FriendsHome.unseen(challenges, seen: state.seenResults.union(hidden.ids), today: today)
+        let month = AutomaticWonScreen.unseen(state, hidden: hidden.ids, today: today)
         let colors = FriendsWeek.colors(state.tab.people)
         let automatic = WaitingItem.automatic(
-            state, colors: colors, book: AutomaticBook(context: context), sync: sync)
+            state, colors: colors, hidden: hidden
+        ) { kind, on in
+            AutomaticBook(context: context).set(kind, on: on)
+            sync.schedule()
+        }
         guard
             !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
                 || month != nil || automatic != nil || !adds.isEmpty || state.tellsAboutFriendsOfFriends
@@ -112,7 +125,7 @@ public struct FriendsWaiting: View {
         if state.tellsAboutFriendsOfFriends {
             rows.append(.friendsOfFriends(FriendsBook(context: context), sync: sync) { showsSharing = true })
         }
-        return rows
+        return rows.filter { !hidden.has($0.id, for: $0.hiddenDays) }
     }
 
     private func item(_ ask: RanWithAskRecord, color: PlateColor?) -> WaitingItem {
@@ -129,7 +142,7 @@ extension WaitingItem {
     static func record(_ taken: RecordTaken, open: @escaping () -> Void) -> WaitingItem {
         let passed = taken.board.rows.first { !$0.person.me }?.person
         return WaitingItem(
-            id: "record-\(taken.id)", title: RecordText.took(taken.board), detail: RecordText.name(taken.board),
+            id: taken.cardID, title: RecordText.took(taken.board), detail: RecordText.name(taken.board),
             button: String(localized: "See"),
             picture: .person { LeaderFace(person: passed ?? taken.board.holder.person, size: $0) },
             open: open)
@@ -160,23 +173,22 @@ extension WaitingItem {
     }
 
     /// "Maya turned on Most miles", once: yes puts the lifter in it from the next one, and no is an answer too.
-    static func automatic(_ state: FriendsState, colors: [String: PlateColor], book: AutomaticBook, sync: SyncService)
-        -> WaitingItem?
-    {
+    static func automatic(
+        _ state: FriendsState, colors: [String: PlateColor], hidden: WaitingHidden,
+        answer: @escaping (AutomaticChallengesRecord.Kind, Bool) -> Void
+    ) -> WaitingItem? {
         for challenge in state.automatic.challenges where !challenge.answered && !challenge.on {
+            let card = "automatic-\(challenge.kind.rawValue)"
+            if hidden.has(card, for: nil) { continue }
             guard let id = challenge.friends.first, let friend = state.tab.people.first(where: { $0.athleteID == id })
             else { continue }
-            let answer = { (on: Bool) in
-                book.set(challenge.kind, on: on)
-                sync.schedule()
-            }
             return WaitingItem(
-                id: "automatic-\(challenge.kind.rawValue)",
+                id: card,
                 title: AutomaticText.asks(friend.displayName, challenge.kind), detail: AutomaticText.again(challenge),
                 button: String(localized: "Join"),
                 picture: .person { FriendFace(id: id, name: friend.displayName, size: $0, color: colors[id]) },
-                decline: Decline(String(localized: "Not now")) { answer(false) }
-            ) { answer(true) }
+                decline: Decline(String(localized: "Not now")) { answer(challenge.kind, false) }
+            ) { answer(challenge.kind, true) }
         }
         return nil
     }

@@ -12,7 +12,7 @@ public enum PlanText {
         return "\(seconds / 60):\(rest < 10 ? "0" : "")\(rest)"
     }
 
-    /// "3 × 6–8", "3 × 45 s" or "3 × 30 s–1:00" for timed work, "3 × 500 m"
+    /// "3 × 6–8", "3 × 45 s" or "3 × 30 s–1:00" for timed work, "3 × 1 mi"
     /// for a distance, "3 × 8+" when the last set is AMRAP.
     public static func setsAndReps(_ prescription: Prescription) -> String {
         switch prescription.target {
@@ -20,9 +20,8 @@ public enum PlanText {
             let top = maxSeconds.flatMap { $0 > seconds ? "–\(rest($0))" : nil } ?? ""
             return "\(prescription.sets) × \(rest(seconds))\(top)"
         case .distance(let meters, let maxMeters, _, _):
-            let low = DistanceUnit.metres.text(meters)
-            guard let maxMeters, maxMeters > meters else { return "\(prescription.sets) × \(low)" }
-            return "\(prescription.sets) × \(low.dropLast(2))–\(DistanceUnit.metres.text(maxMeters))"
+            let scale = Catalog.exercise(prescription.exerciseID)?.scale ?? .short
+            return "\(prescription.sets) × \(scale.text(from: meters, to: maxMeters))"
         case .load, .percentOfE1RM, .rpe, .bodyweight, .assisted:
             break
         }
