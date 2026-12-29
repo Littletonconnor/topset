@@ -1,5 +1,5 @@
 // Every built page, checked as it will be served: nothing missing, nothing broken, and light enough to open at once.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   addresses,
@@ -24,7 +24,7 @@ function limitOf(id: "site_scripts" | "site_pictures"): number {
   return budget.limit;
 }
 
-const idsIn = (page: string): Set<string> => new Set(attributes(page, "[a-z]+", "id"));
+const idsIn = (page: string): Set<string> => new Set(attributes(page, "[a-zA-Z]+", "id"));
 const text = (page: string, tag: string): string => new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`).exec(page)?.[1] ?? "";
 const described = (page: string): string => /<meta name="description" content="([^"]*)"/.exec(page)?.[1] ?? "";
 
@@ -62,6 +62,10 @@ describe.each(addresses)("%s", (address) => {
     expect(page.match(/<h1/g)).toHaveLength(1);
   });
 
+  it("gives each id to one thing, so a link or a drawing's light finds the right one", () => {
+    expect(attributes(page, "[a-zA-Z]+", "id")).toHaveLength(idsIn(page).size);
+  });
+
   it("keeps room for every picture before it loads", () => {
     const pictures = attributes(page, "img", "src").length;
     expect(attributes(page, "img", "width")).toHaveLength(pictures);
@@ -86,6 +90,13 @@ it("never says the same thing about two pages", () => {
   expect(new Set(pages.map((page) => text(page, "title"))).size).toBe(pages.length);
   expect(new Set(pages.map((page) => text(page, "h1"))).size).toBe(pages.length);
   expect(new Set(pages.map(described)).size).toBe(pages.length);
+});
+
+it("gives every program a poster of its own", () => {
+  const folder = new URL("../public/pictures/posters/", import.meta.url);
+  const posters = readdirSync(folder).map((file) => readFileSync(new URL(file, folder)).toString("base64"));
+  expect(posters).toHaveLength(34);
+  expect(new Set(posters).size).toBe(posters.length);
 });
 
 it("puts every page within two taps of the home page", () => {

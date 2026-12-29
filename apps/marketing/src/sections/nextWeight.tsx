@@ -1,5 +1,5 @@
 import { Picture } from "../parts/picture.tsx";
-import { PinLight, Pins } from "../parts/pins.tsx";
+import { Pins } from "../parts/pins.tsx";
 import type { PinWeight } from "../parts/pins.tsx";
 import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
@@ -90,7 +90,6 @@ export function NextWeight() {
       rest="Tap the number and Topset shows you why."
     >
       <div className={styles.next}>
-        <PinLight />
         <Scene wide={nextScene} narrow={nextSceneNarrow} className={styles.scene}>
           {REASONS.map(({ lift, weight, why, lifter, pins }) => (
             <div key={lift} className={styles.reason}>

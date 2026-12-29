@@ -37,7 +37,7 @@ export interface PinSize {
   readonly type: readonly [number, number, number];
 }
 
-/** The light on a pin and its plates. One on a page serves every pin. */
+/** The light on a pin and its plates: once on a page that has `Pins`, for all of them. */
 export function PinLight() {
   return (
     <svg className={styles.light} aria-hidden>
