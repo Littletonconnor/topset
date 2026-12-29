@@ -69,6 +69,13 @@ export const HOME_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     signedIn: true,
     make: (ctx) => new Request(`${ctx.url}/v1/latest`, { headers: ctx.headers }),
   },
+  "GET /features": {
+    budget: "mcp_read",
+    status: 200,
+    output: FeatureList,
+    signedIn: false,
+    make: (ctx) => new Request(`${ctx.url}/features`),
+  },
   "GET /v1/features": {
     budget: "mcp_read",
     status: 200,

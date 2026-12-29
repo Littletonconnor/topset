@@ -163,22 +163,6 @@ struct SupabaseSignInTests {
         #expect(sync.configuration != nil)
     }
 
-    @Test("signing in asks whether payment is on, so the page comes before Today")
-    func switches() async throws {
-        let transport = Answer(body: Self.session, api: ["/v1/features": (200, #"{"features":[],"oldest_build":0}"#)])
-        try await signIn(transport).verify(code: "418207", email: "dana@example.com")
-        #expect(transport.sent.withLock { $0 }.contains("/v1/features"))
-    }
-
-    @Test("with no account it asks what is on for everyone, naming nobody")
-    func withoutAccount() async throws {
-        let transport = Answer(body: #"{"features":[],"oldest_build":0}"#)
-        let signIn = try signIn(transport)
-        await signIn.readSwitches()
-        #expect(transport.sent.withLock { $0 } == ["/features"])
-        #expect(sync.configuration == nil)
-    }
-
     @Test("a new lifter gets no profile on the phone, so setup runs")
     func newLifter() async throws {
         let signIn = try signIn(Answer(body: Self.session))

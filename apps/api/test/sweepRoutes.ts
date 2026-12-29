@@ -6,7 +6,6 @@ import { Proposal } from "@topset/schema/audit.ts";
 import { SessionExerciseID, SessionID, SetID } from "@topset/schema/ids.ts";
 import { Session } from "@topset/schema/log.ts";
 import { UndoResult } from "@topset/schema/syncRoutes.ts";
-import { FeatureList } from "@topset/schema/features.ts";
 import { z } from "zod";
 import { newId } from "../src/services/ids.ts";
 import type { BudgetId, SweepContext } from "./sweepCases.ts";
@@ -67,13 +66,6 @@ export const ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
     output: z.object({ ok: z.literal(true) }),
     signedIn: false,
     make: (ctx) => new Request(`${ctx.url}/healthz`),
-  },
-  "GET /features": {
-    budget: "mcp_read",
-    status: 200,
-    output: FeatureList,
-    signedIn: false,
-    make: (ctx) => new Request(`${ctx.url}/features`),
   },
   "GET /.well-known/apple-app-site-association": {
     budget: "mcp_read",

@@ -79,8 +79,16 @@ it("counts a group's months from the later of the gift and joining, and more mon
   expect(await getMembership(april, sam)).toMatchObject({ state: "free", until: "2027-05-10T00:00:00.000Z" });
   expect(await getMembership(april, ben)).toMatchObject({ state: "free", until: "2027-06-01T00:00:00.000Z" });
   expect(await getMembership(at("2027-05-11T00:00:00Z"), sam)).toMatchObject({ state: "ended" });
-  await set({ groups: ["testers"], months: 6 }, "2027-05-11T00:00:00Z");
+  await set({ groups: ["testers"], months: 6 }, "2027-04-20T00:00:00Z");
   expect(await getMembership(april, sam)).toMatchObject({ until: "2027-08-10T00:00:00.000Z" });
+});
+
+it("starts afresh when it is given again after it ran out", async () => {
+  const id = await name(sam.email, "testers");
+  await set({ people: [id], months: 3 });
+  await set({ people: [id], months: 3 }, "2028-01-15T00:00:00Z");
+  const february = at("2028-02-01T00:00:00Z");
+  expect(await getMembership(february, sam)).toMatchObject({ state: "free", until: "2028-04-15T00:00:00.000Z" });
 });
 
 it("gives the first lifters their months, and nobody who joins later", async () => {
