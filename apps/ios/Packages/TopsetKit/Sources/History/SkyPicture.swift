@@ -1,34 +1,42 @@
-import CoreGraphics
+import DesignSystem
 import Foundation
+import Store
 
-/// A lift's sky, worked out once for its dots and the page's width: where the
-/// dots go, the dates under them and the words over them. Touching a dot only
-/// looks that workout up, so nothing here is worked out again under the finger.
+/// The picture on a lift's page, worked out once for its range: the pins, and the words over and under them. Touching
+/// a pin only looks it up, so nothing here is worked out again under the finger.
 nonisolated struct SkyPicture: Equatable, Sendable {
     let lift: LiftDots
-    let plot: SkyPlot
-    let dates: SkyDates
-    /// The words while no dot is touched.
+    let pins: LiftPins
+    /// The pins as they are drawn.
+    let drawn: [LoadPins.Pin]
+    /// "Gold is what you added", at the end of the ground.
+    let caption: String?
+    /// The words while no pin is touched.
     let words: LiftSkyWords
-    /// The latest dot, which stands out while no other is touched.
-    let mark: LiftDots.Dot?
 
-    init(_ lift: LiftDots, width: CGFloat, now: Date = .now) {
+    /// - Parameter friend: "Maya", on a friend's page.
+    init(_ lift: LiftDots, over period: ExerciseScreen.Period, friend: String? = nil, now: Date = .now) {
         self.lift = lift
-        plot = SkyPlot(lift, size: CGSize(width: width, height: SkyPlot.height))
-        dates = SkyDates(lift, now: now)
+        pins = LiftPins(lift, over: period, now: now)
+        drawn = pins.drawn()
+        caption = pins.caption(friend: friend)
         words = LiftSkyWords(lift, now: now)
-        mark = lift.mark
     }
 
-    /// The words with a dot touched, or none.
-    func words(touching dot: LiftDots.Dot?) -> LiftSkyWords {
-        dot.map { LiftSkyWords(lift, touched: $0) } ?? words
+    /// The words with a pin touched, or none.
+    func words(touching pin: LiftPins.Pin.ID?, now: Date = .now) -> LiftSkyWords {
+        guard let pin, pins.pins.indices.contains(pin) else { return words }
+        return LiftSkyWords(lift, touched: pins.pins[pin], of: pins, now: now)
+    }
+
+    /// The pin a day's workout is on.
+    func pin(on day: String) -> LiftPins.Pin.ID? {
+        pins.pins.first { $0.dots.contains { LocalDate.string(for: $0.date) == day } }?.id
     }
 
     /// Works the picture out off the main actor.
     @concurrent
-    static func make(_ lift: LiftDots, width: CGFloat) async -> SkyPicture {
-        SkyPicture(lift, width: width)
+    static func make(_ lift: LiftDots, over period: ExerciseScreen.Period, friend: String? = nil) async -> SkyPicture {
+        SkyPicture(lift, over: period, friend: friend)
     }
 }

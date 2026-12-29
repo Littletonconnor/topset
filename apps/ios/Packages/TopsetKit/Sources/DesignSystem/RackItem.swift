@@ -10,6 +10,8 @@ public nonisolated enum RackItem: Hashable, Sendable {
     case wheel
     case goggles
     case stopwatch
+    /// A weight plate, as wide as its shelf has room for.
+    case plate
 
     /// The widest gap from the middle of one to the next.
     var apart: CGFloat {
@@ -19,6 +21,7 @@ public nonisolated enum RackItem: Hashable, Sendable {
         case .boot, .goggles: 38
         case .wheel: 35
         case .stopwatch: 32
+        case .plate: 26
         }
     }
 }

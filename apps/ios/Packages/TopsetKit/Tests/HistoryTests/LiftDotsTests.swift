@@ -145,13 +145,14 @@ struct LiftDotsTests {
         #expect(lift.now == 70)
     }
 
-    @Test("a touch reads the closest workout")
-    func nearest() {
-        let lift = dots([(0, 200), (7, 205), (14, 210)])
-        #expect(lift.nearest(day(-3))?.id == "d0")
-        #expect(lift.nearest(day(5))?.id == "d7")
-        #expect(lift.nearest(day(30))?.id == "d14")
-        #expect(dots([]).nearest(day(0)) == nil)
+    @Test("a dot keeps the most reps at its weight, and none where the number is the reps")
+    func mostReps() {
+        let lift = LiftDots(
+            ExerciseHistory([(id: "a", date: day(0), sets: [set(185, 12), set(210, 5), set(210, 6)])], traits: press),
+            since: .distantPast)
+        #expect(lift.dots.first?.reps == 6)
+        let pullUp = ExerciseTraits(tracking: .weightReps, loadingType: .bodyweight, laterality: .bilateral)
+        #expect(LiftDots(history([(0, set(nil, 9))], pullUp), since: .distantPast).dots.first?.reps == nil)
     }
 
     @Test("ten years of workouts stay quick")

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Draws a `KettlebellRack`: its posts, its shelves and a kettlebell for each workout, set down one after another.
+/// Draws a rack's posts and shelves with what stands on them, dropping on one after another.
 struct KettlebellPainter {
     let shape: KettlebellRackShape
     let shelves: [KettlebellShelf]
@@ -24,10 +24,15 @@ struct KettlebellPainter {
                 placed.translateBy(x: places[place], y: top - CGFloat(1 - on) * 14)
                 let color = shelf.color == .black ? TrailLight.color(0x4A5660) : shelf.color.fill
                 let inks = isBest ? PlateSlab.Inks.gold : .init(color)
-                if shelf.item == .kettlebell {
-                    bell(inks, in: placed)
-                } else {
-                    RackItemPainter(inks: inks, light: light).paint(shelf.item, in: placed)
+                switch shelf.item {
+                case .kettlebell: bell(inks, in: placed)
+                case .plate:
+                    let size = shelf.sizes.indices.contains(place) ? shelf.sizes[place] : 1
+                    let radius = (shape.apart(shelf.bells.count, of: .plate) / 2 - 0.6) * size
+                    // Standing on the shelf, whatever its size.
+                    BumperFace(color: isBest ? Palette.recordShape : color, light: light)
+                        .paint(at: CGPoint(x: 0, y: -radius * 1.04), radius: radius, in: placed)
+                default: RackItemPainter(inks: inks, light: light).paint(shelf.item, in: placed)
                 }
             }
         }
