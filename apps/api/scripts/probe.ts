@@ -2,9 +2,14 @@
 // phone reach it. A scheduled workflow runs it, so a broken deploy, a lapsed
 // domain or a data API that starts answering rows is caught within hours.
 //
+// Last, it calls faster than one address may, naming a new made-up address each
+// time, and expects to be slowed down all the same.
+//
 // Without PROBE_EMAIL and PROBE_PASSWORD it checks only what needs no account.
 // With them it signs in as the test athlete and reads their programs.
 // Exits 1 when a check fails; prints one line per check either way.
+import { lookup } from "node:dns";
+import { request } from "node:https";
 import { TABLES } from "./probeTables.ts";
 
 const PUBLIC_URL = process.env.PROBE_URL ?? "https://mcp.gettopset.app";
@@ -12,6 +17,10 @@ const PUBLIC_URL = process.env.PROBE_URL ?? "https://mcp.gettopset.app";
 const SUPABASE_URL = "https://wizgcgxtvqrfspurqakd.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_EKtjiIgKnZiAfYMeAdnH0w_ChyWSdm_";
 const TIMEOUT_MS = 15_000;
+/** Any name under up.railway.app answers with Railway's edge, which knows Topset by the Host header. */
+const RAILWAY_EDGE = "topset.up.railway.app";
+/** More than the 60 a minute one address may make without signing in (src/http/requestLimits.ts). */
+const FLOOD = 75;
 
 interface Outcome {
   readonly name: string;
@@ -101,6 +110,55 @@ async function readsPrograms(token: string): Promise<string | null> {
   return response.status === 200 && Array.isArray(programs) ? null : `answered ${response.status}`;
 }
 
+/** The status of one page read that claims to come from `address`, through `host`'s own servers. */
+async function statusClaiming(address: string, host: string): Promise<number> {
+  const { hostname } = new URL(PUBLIC_URL);
+  return new Promise((resolve, reject) => {
+    const call = request(
+      {
+        hostname,
+        servername: hostname,
+        path: "/privacy",
+        // Railway's edge may answer with a certificate in its own name, and nothing private is sent.
+        rejectUnauthorized: host === hostname,
+        lookup: (_name, options, done) => {
+          lookup(host, options, done);
+        },
+        headers: {
+          "x-real-ip": address,
+          "x-forwarded-for": address,
+          // Cloudflare refuses a caller who sends its own header, before Topset sees the call.
+          ...(host === hostname ? {} : { "cf-connecting-ip": address }),
+        },
+        timeout: TIMEOUT_MS,
+      },
+      (response) => {
+        response.resume();
+        resolve(response.statusCode ?? 0);
+      },
+    );
+    call.on("timeout", () => {
+      call.destroy(new Error("no answer in time"));
+    });
+    call.on("error", reject);
+    call.end();
+  });
+}
+
+/** Made-up addresses must not each get a limit of their own: some of the calls are told to wait. */
+async function slowsMadeUpAddresses(host: string): Promise<string | null> {
+  const statuses = await Promise.all(
+    Array.from({ length: FLOOD }, async (_, i) => statusClaiming(`198.51.100.${i + 1}`, host)),
+  );
+  const slowed = statuses.filter((status) => status === 429).length;
+  const other = statuses.filter((status) => status !== 429 && status !== 200);
+  if (other.length > 0) {
+    return `answered ${[...new Set(other)].join(", ")}`;
+  }
+  console.log(`probe:       ${slowed} of ${FLOOD} calls told to wait`);
+  return slowed > 0 ? null : `answered all ${FLOOD} calls`;
+}
+
 const outcomes = await Promise.all([
   check("health check", health),
   check("OAuth resource metadata", resourceMetadata),
@@ -122,6 +180,12 @@ if (email === undefined || email === "" || password === undefined || password ==
     outcomes.push({ name: "test athlete signs in", problem: token instanceof Error ? token.message : "failed" });
   }
 }
+
+// Last, because they use up this address's requests for the minute.
+outcomes.push(
+  await check("the limit holds through Cloudflare", async () => slowsMadeUpAddresses(new URL(PUBLIC_URL).hostname)),
+  await check("the limit holds at Railway's edge", async () => slowsMadeUpAddresses(RAILWAY_EDGE)),
+);
 
 for (const { name, problem } of outcomes) {
   console.log(problem === null ? `probe: ok    ${name}` : `probe: FAIL  ${name}: ${problem}`);
