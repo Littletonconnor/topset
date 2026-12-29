@@ -1,6 +1,6 @@
-// Which address a request is counted against when nobody is signed in.
-// Cloudflare, in front of mcp.gettopset.app, names the caller in
-// CF-Connecting-IP; Railway's edge names them in X-Real-IP.
+// Which address a request is counted against when nobody is signed in. Railway's
+// edge names the caller in X-Real-IP, for calls through Cloudflare too, and
+// writes it afresh on every request. CF-Connecting-IP is only compared with it.
 import { isIPv6 } from "node:net";
 import type { Context } from "hono";
 
@@ -36,7 +36,7 @@ const keyOf = (header: string | undefined): string | undefined =>
 
 /** The caller a request that is not signed in counts against. */
 export function clientAddress(c: Context): string {
-  return keyOf(c.req.header("cf-connecting-ip")) ?? keyOf(c.req.header("x-real-ip")) ?? "unknown";
+  return keyOf(c.req.header("x-real-ip")) ?? "unknown";
 }
 
 /** Whether Cloudflare and Railway name the same caller, for the request line. Never the address. */

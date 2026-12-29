@@ -28,6 +28,13 @@ async function seen(headers: Record<string, string>) {
 }
 
 describe("the caller's address", () => {
+  it("is the one Railway names", async () => {
+    const railway = { "x-real-ip": "203.0.113.1" };
+    expect(await seen(railway)).toMatchObject({ address: "203.0.113.1" });
+    expect(await seen({ ...railway, "cf-connecting-ip": "203.0.113.2" })).toMatchObject({ address: "203.0.113.1" });
+    expect(await seen({ "cf-connecting-ip": "203.0.113.2" })).toMatchObject({ address: "unknown" });
+  });
+
   it("says whether Cloudflare and Railway name the same caller", async () => {
     const cloudflare = { "cf-connecting-ip": "2001:db8:1:2::1" };
     expect(await seen({ ...cloudflare, "x-real-ip": "2001:db8:1:2:0:0:0:1" })).toMatchObject({ check: "same" });
