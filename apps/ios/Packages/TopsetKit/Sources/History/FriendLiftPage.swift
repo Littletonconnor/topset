@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's lift, laid out as the lifter's own page is: the dots in the sky,
-/// last time, their level, how to do it and every workout, all of it the friend's.
+/// A friend's lift, laid out as the lifter's own page is: the pins on the sky,
+/// the latest workouts, their level and how to do it, all of it the friend's.
 /// In words for how it moved while their weights are yet to show.
 struct FriendLiftPage: View {
     let exerciseID: String
@@ -19,11 +19,12 @@ struct FriendLiftPage: View {
     @Query private var stored: [FriendLiftsState]
     @State private var period: ExerciseScreen.Period = .sixMonths
     @State private var lift: FriendLift?
+    @State private var picture: SkyPicture?
     /// Every workout as a row, worked out once on load.
     @State private var rows: [SessionRows.Row] = []
     /// The phone has none of this friend's workouts on the lift.
     @State private var isMissing = false
-    @State private var selected: LiftDots.Dot?
+    @State private var selected: LiftPins.Pin.ID?
     @State private var showsWorkouts = false
 
     init(
@@ -47,17 +48,12 @@ struct FriendLiftPage: View {
 
     var body: some View {
         LiftSkyPage(
-            exerciseID: exerciseID, title: title, lift: lift?.theirs, isEmpty: isMissing,
+            exerciseID: exerciseID, title: title, picture: picture, isEmpty: isMissing,
             period: $period,
-            // A friend's workouts go back 6 months.
-            periods: lift == nil ? [] : [.threeMonths, .sixMonths], selected: $selected
+            periods: rows.count > 1 ? ExerciseScreen.Period.friends : [], selected: $selected
         ) {
             if let lift {
-                if let history = lift.history {
-                    NextTimeCard(next: nil, last: LastTime(history, exerciseID: exerciseID))
-                } else if let last = lift.days.first {
-                    FriendLastTime(date: last.date)
-                }
+                if !rows.isEmpty { LatestWorkouts(rows: rows) { showsWorkouts = true } }
                 links(lift)
                 if lift.history == nil {
                     Text(verbatim: weightsNote)
@@ -71,8 +67,8 @@ struct FriendLiftPage: View {
         }
         .navigationDestination(isPresented: $showsWorkouts) {
             SessionsScreen(
-                exerciseID: exerciseID, name: title, rows: rows,
-                note: lift?.history == nil ? weightsNote : nil)
+                name: title, rows: rows, measure: lift?.theirs.measure, periods: ExerciseScreen.Period.friends,
+                period: $period, note: lift?.history == nil ? weightsNote : nil)
         }
         .task(id: Asked(friendID: friend.athleteID, period: period, readAt: stored.first?.updatedAt)) { await load() }
     }
@@ -85,8 +81,7 @@ struct FriendLiftPage: View {
     private func links(_ lift: FriendLift) -> some View {
         VStack(spacing: 0) {
             if let level = lift.level { FriendLevelRow(exerciseID: exerciseID, level: level) }
-            GuideRow(exerciseID: exerciseID, isLast: false)
-            LinkRow(title: SessionNoun.workout.all(rows.count)) { showsWorkouts = true }
+            GuideRow(exerciseID: exerciseID)
         }
         .cardSurface()
     }
@@ -94,10 +89,12 @@ struct FriendLiftPage: View {
     private func load() async {
         guard let record = stored.first?.lifts?.friends.first(where: { $0.athleteID == friend.athleteID }) else {
             lift = nil
+            picture = nil
             isMissing = true
             return
         }
         let fresh = await FriendLift.make(record, since: period.start())
+        let drawn = await SkyPicture.make(fresh.theirs, over: period, friend: friend.firstName)
         // Cancelled when the range changes, so a slow one never lands late.
         guard !Task.isCancelled else { return }
         selected = nil
@@ -105,5 +102,6 @@ struct FriendLiftPage: View {
         rows =
             fresh.history.map { SessionRows.rows($0, exerciseID: exerciseID) } ?? SessionRows.rows(fresh.days)
         lift = fresh
+        picture = drawn
     }
 }

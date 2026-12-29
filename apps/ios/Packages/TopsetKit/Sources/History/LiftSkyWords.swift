@@ -33,6 +33,34 @@ nonisolated struct LiftSkyWords: Equatable, Sendable {
         }
     }
 
+    /// A touched pin: its workout's own words, or the best of the several it stands for, "Best in April · 4 workouts".
+    init(_ lift: LiftDots, touched pin: LiftPins.Pin, of pins: LiftPins, now: Date = .now) {
+        if pins.each == .workout, let dot = pin.best {
+            self.init(lift, touched: dot, now: now)
+            return
+        }
+        let measure = lift.measure
+        let workouts = SessionNoun.workout.count(pin.dots.count)
+        let time = pins.time(pin, now: now)
+        guard let best = pin.best else {
+            self.init(
+                number: "\u{2013}", unit: nil, change: .note(String(localized: "\(workouts) in \(time)")),
+                goesDown: measure.lessIsBetter)
+            return
+        }
+        self.init(
+            number: measure == .gain ? lift.gainText(best) : measure.number(best.value),
+            unit: Self.unit(measure, best.value), change: .note(String(localized: "Best in \(time) · \(workouts)")),
+            goesDown: measure.lessIsBetter)
+    }
+
+    private init(number: String, unit: String?, change: LiftDots.Change, goesDown: Bool) {
+        self.number = number
+        self.unit = unit
+        self.change = change
+        self.goesDown = goesDown
+    }
+
     private static func unit(_ measure: LiftMeasure, _ value: Double) -> String? {
         let unit = measure.unit(value)
         return switch measure {

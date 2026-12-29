@@ -5,18 +5,11 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One month of History: its days on a sky with their count, every workout under it, and the day sheet each
-/// opens.
+/// One month of History: its days on a sky with their count, every workout under it, and the sheet each
+/// opens. A day with several workouts asks which.
 /// Its query is fixed to the month, so moving months makes a new view with a
 /// new query.
 struct MonthView: View {
-    /// A day that was tapped, for the sheet.
-    struct Day: Identifiable, Hashable {
-        let key: String
-        let date: Date
-        var id: String { key }
-    }
-
     let grid: MonthGrid
     /// No workout finished yet, ever: the month says what will show here.
     let isNew: Bool
@@ -36,8 +29,11 @@ struct MonthView: View {
     @Query private var programs: [Store.Program]
     @Environment(\.modelContext) private var context
     @Environment(\.skyTime) private var skyTime
-    @State private var day: Day?
-    /// The workout Do this again picked, started once the day sheet has closed.
+    /// The workout whose sheet is open.
+    @State private var opened: PastWorkoutSheet.Opened?
+    /// A tapped day's workouts, when it has more than one to pick from.
+    @State private var choosing: [Workout] = []
+    /// The workout Do this again picked, started once its sheet has closed.
     @State private var again: Workout?
     /// Workouts finished on each day of the month, rebuilt when they change.
     @State private var trained: [String: Int] = [:]
@@ -80,8 +76,20 @@ struct MonthView: View {
                     grid: grid, trained: trained, bests: Set(read.bests.keys).intersection(trained.keys),
                     rested: offDays.restKeys, planned: planned, light: light
                 ) { cell in
-                    if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
-                }, summary: summary, lift: read.rows.first?.exerciseID ?? "back-squat", place: place)
+                    if let key = cell.key { open(dayKey: key) }
+                }, summary: summary, lift: read.rows.first?.exerciseID ?? "back-squat", place: place
+            )
+            .confirmationDialog(
+                Text(choosing.first?.startedAt ?? .now, format: .dateTime.weekday(.wide).month(.wide).day()),
+                isPresented: Binding(get: { !choosing.isEmpty }, set: { if !$0 { choosing = [] } }),
+                titleVisibility: .visible
+            ) {
+                ForEach(choosing) { workout in
+                    Button(MonthEntry.choice(workout.name, at: workout.startedAt, among: choosing.map(\.name))) {
+                        open(workout)
+                    }
+                }
+            }
         } rest: {
             if !workouts.isEmpty, grid.interval.end <= .now {
                 RecapRow(period: .month(of: grid.interval.start))
@@ -96,11 +104,11 @@ struct MonthView: View {
             read = await TrainedMonthReader(modelContainer: context.container).month(grid.interval)
             entries = MonthEntry.list(read.rows, offDays.rows)
         }
-        .sheet(item: $day, onDismiss: startAgain) { day in
+        .sheet(item: $opened, onDismiss: startAgain) { workout in
             // The system's sheet, rising from the bottom. A zoom out of a
             // day's small disc into a part-height sheet warps the sheet on
             // the way in and leaves the disc floating on the way out.
-            DaySheet(key: day.key, date: day.date, links: links) { again = $0 }
+            PastWorkoutSheet(workout, links: links) { again = $0 }
         }
         .onChange(of: workouts.map(\.id), initial: true) {
             trained = workouts.reduce(into: [:]) { counts, workout in counts[workout.localDate, default: 0] += 1 }
@@ -125,7 +133,7 @@ struct MonthView: View {
                     if entry.id != entries.first?.id { Divider().padding(.leading, MonthRow.inset) }
                     if case .workout(let row) = entry {
                         Button {
-                            day = Day(key: row.key, date: row.date)
+                            opened = .init(id: row.id, key: row.key, date: row.date)
                         } label: {
                             MonthRow(entry)
                         }
@@ -142,6 +150,16 @@ struct MonthView: View {
 }
 
 extension MonthView {
+    /// A tapped day opens its workout, or asks which when it has several.
+    private func open(dayKey: String) {
+        let done = workouts.filter { $0.localDate == dayKey }.sorted { $0.startedAt < $1.startedAt }
+        if done.count == 1 { open(done[0]) } else { choosing = done }
+    }
+
+    private func open(_ workout: Workout) {
+        opened = .init(id: workout.id, key: workout.localDate, date: workout.startedAt)
+    }
+
     /// Changes whenever a program's dated changes do.
     private var overridesKey: [String] {
         programs.flatMap { program in program.overrides.filter(\.isActive).map(\.id) }.sorted()
@@ -221,11 +239,11 @@ extension MonthView {
         onAgain(workout)
     }
 
-    /// Debug builds launched with `-TopsetScreen history-day` open the latest day.
+    /// Debug builds launched with `-TopsetScreen history-day` open the latest workout.
     private func openTour() {
-        guard ScreenTour.page(in: "history") == "day", grid.interval.contains(.now), day == nil,
+        guard ScreenTour.page(in: "history") == "day", grid.interval.contains(.now), opened == nil,
             let latest = workouts.first
         else { return }
-        day = Day(key: latest.localDate, date: latest.startedAt)
+        open(latest)
     }
 }

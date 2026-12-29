@@ -6,11 +6,12 @@ import Training
 /// What stands around Today's card: its ⋯, its Start at the largest text sizes, what a
 /// new lifter can do next, and the quiet line while workouts come back.
 extension HomeScreen {
-    /// Today's ⋯. Short on time waits here, so the card ends at its one Start.
-    var headerButtons: some View {
-        MoreMenu {
-            if running.isEmpty, let shortTime { ShortTimeMenu(time: shortTime) }
-            Button("Cardio", systemImage: "figure.mixed.cardio") { onRoute(.trackRun) }
+    /// Today's ⋯, on a day with a workout to shorten. Short on time waits here, so the card ends at its one Start.
+    @ToolbarContentBuilder var headerButtons: some ToolbarContent {
+        if running.isEmpty, let shortTime {
+            ToolbarItem(placement: .topBarTrailing) {
+                MoreMenu { ShortTimeMenu(time: shortTime) }
+            }
         }
     }
 

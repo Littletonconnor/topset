@@ -250,6 +250,13 @@ custom_rules:
     regex: "\\bActivity(<\\w+Attributes>)?\\.(activities|request)\\b"
     message: "Go through LiveActivityLine, off the main thread. ActivityKit holds the screen until another process answers."
     severity: error
+  sky_slot_keeps_its_space:
+    name: "Padding on part of a sky that can be empty"
+    regex: "\\n +(words|chart|ground)\\n(?: +\\.[^\\n]*\\n)*? +\\.(padding\\(\\.(top|bottom|vertical)|frame\\([^\\n]*[hH]eight)"
+    included:
+      - "apps/ios/Packages/TopsetKit/Sources/DesignSystem/Sky"
+    message: "SwiftUI drops padding and height given to an empty builder, so the picture slides up under the clock. Put it in a stack first: VStack(spacing: 0) { words }.padding(.top, ...)."
+    severity: error
   more_menu:
     name: "More menu outside MoreMenu"
     regex: "\\b(Menu|Button)\\(\\s*\"(More|More options|Options)\"|(systemImage|systemName): \"ellipsis(\\.circle)?\""
