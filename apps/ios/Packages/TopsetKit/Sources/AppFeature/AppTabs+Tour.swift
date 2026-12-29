@@ -63,6 +63,7 @@ extension AppTabs {
             return (drafts?.first).map { .review($0.id) }
         default:
             if screen.hasPrefix("shared-program") { return .sharedProgram("DEM0MAYA01") }
+            if screen.hasPrefix("workout-sender") { return .workoutSender("DEM0R1LEY2") }
             return screen.hasPrefix("friend-invite") ? .friendInvite("DEM0R1LEY1") : nil
         }
     }

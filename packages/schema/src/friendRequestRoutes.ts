@@ -1,4 +1,5 @@
-// Asking a friend's friend to be friends, and answering someone who asked.
+// Asking a friend's friend, or whoever sent a workout link, to be friends, and
+// answering someone who asked.
 // Part of the ROUTES table in routes.ts. The app sends them with the lifter's
 // session; MCP never does.
 import { signedOut } from "./route.ts";
@@ -44,5 +45,30 @@ export const FRIEND_REQUEST_ROUTES: readonly Route[] = [
     summary: "Says no to someone who asked. They aren't told. Idempotent.",
     pathParams: { id: "AthleteID" },
     responses: { 204: { description: "Declined." }, ...lifterOnly },
+  },
+  {
+    operationId: "getWorkoutSender",
+    method: "get",
+    path: "/v1/friends/senders/{code}",
+    summary: "Who sent a workout link, for “Ask Sam to be friends?”.",
+    pathParams: { code: "FriendCode" },
+    responses: {
+      200: { description: "The sender's first name, and whether the lifter knows them.", body: "WorkoutSender" },
+      404: { description: "No such link, or its workout was deleted.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
+    operationId: "askWorkoutSender",
+    method: "put",
+    path: "/v1/friends/senders/{code}",
+    summary: "Asks whoever sent a workout link to be friends. Nothing is shared until they say yes. Idempotent.",
+    pathParams: { code: "FriendCode" },
+    responses: {
+      204: { description: "Asked, or friends already." },
+      404: { description: "No such link, or the lifter's profile isn't on the server yet.", body: "HttpError" },
+      409: { description: "Your own link, or asked too many people today.", body: "HttpError" },
+      ...lifterOnly,
+    },
   },
 ];

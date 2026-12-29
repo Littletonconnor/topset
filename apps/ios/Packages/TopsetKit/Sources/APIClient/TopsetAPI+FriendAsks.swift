@@ -1,3 +1,5 @@
+import Contracts
+
 /// Asking a friend's friend to be friends, and answering someone who asked. Only the lifter's own session reaches them.
 extension TopsetAPI {
     /// Asks. If they already asked the lifter, it makes the friendship.
@@ -13,5 +15,15 @@ extension TopsetAPI {
     /// Says no. They aren't told.
     public func declineFriendAsk(_ id: String) async throws {
         try await send(.declineFriendAsk(id: id))
+    }
+
+    /// Who sent a workout link, for "Ask Sam to be friends?".
+    public func workoutSender(code: String) async throws -> WorkoutSenderRecord {
+        try await fetch(.getWorkoutSender(code: code), as: WorkoutSenderRecord.self)
+    }
+
+    /// Asks whoever sent a workout link. If they already asked the lifter, it makes the friendship.
+    public func askWorkoutSender(code: String) async throws {
+        try await send(.askWorkoutSender(code: code))
     }
 }

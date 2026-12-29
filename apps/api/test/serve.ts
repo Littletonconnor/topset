@@ -41,6 +41,8 @@ export async function serveApp(
     readonly oauth?: OAuthOptions;
     /** Athletes whose connections see developer tools, as DEVELOPER_ATHLETE_IDS names them. */
     readonly developers?: readonly string[];
+    /** Where Get Topset goes, as INSTALL_URL sets it. */
+    readonly installUrl?: string;
     /** The request ceilings. Absent: room for whole suites from one address. */
     readonly limits?: RequestLimits;
   } = {},
@@ -52,6 +54,7 @@ export async function serveApp(
     ...(options.oauth === undefined ? {} : { oauth: options.oauth }),
     ...(options.removeSignIn === undefined ? {} : { removeSignIn: options.removeSignIn }),
     revokeApple: options.revokeApple,
+    installUrl: options.installUrl,
     appStore: testAppStore,
     logger,
     limits: options.limits ?? ROOMY_LIMITS,

@@ -5,20 +5,22 @@
 import { Hono } from "hono";
 import { FriendCode } from "@topset/schema/friends.ts";
 import type { WorkoutLinkLine } from "@topset/schema/sharedLinks.ts";
+import { firstName } from "../services/firstName.ts";
 import { pictureVersion } from "../services/linkPictures.ts";
 import { workoutLink } from "../services/openLink.ts";
 import { openWorkoutLink } from "../services/workoutLinks.ts";
 import type { WorkoutLink } from "../services/workoutLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
-import { firstName, previewTags } from "./friendLinkPage.ts";
 import { justSent } from "./justSent.ts";
 import { linkPicturePath, WORKOUT_LINK_IMAGE_PATH } from "./pageImages.ts";
-import { escaped, linkPage, page, TOP_PICTURE } from "./pageStyle.ts";
+import { escaped, linkPage, STACK } from "./pageStyle.ts";
+import { sendPage } from "./sentPage.ts";
+import type { SentPage } from "./sentPage.ts";
 
-const STYLE = `main{max-width:420px;margin:0 auto;padding:0 20px 48px}${TOP_PICTURE}
-section{background:var(--card);border-radius:24px;padding:6px 20px;margin-top:20px}.note{font-size:15px;margin:16px 0 0}
-ul{list-style:none;margin:0;padding:0}li{display:flex;align-items:center;gap:8px;padding:13px 0;font-weight:600}li+li{border-top:1px solid var(--line)}
-li span{margin-left:auto;color:var(--ink2);font-weight:400;white-space:nowrap}li i{font:700 12px/20px inherit;font-style:normal;font-size:12px;color:#6B4A00;background:#FFE9A8;border-radius:5px;padding:0 6px}`;
+const PR = "<i>PR</i>";
+
+/** What sent it, for someone who has never heard of Topset. */
+const FROM_TOPSET = `<div class="card from">${STACK}<div><b>Topset</b><p>The strength training log for iPhone</p></div></div>`;
 
 /** "a Back Squat PR", "an Overhead Press PR". */
 const withArticle = (name: string): string => `${/^[aeiou]/i.test(name) ? "an" : "a"} ${name}`;
@@ -30,17 +32,20 @@ const titleOf = ({ sender, kind, name }: WorkoutLink): string => {
 };
 
 const lineOf = ({ name, figure, best }: WorkoutLinkLine): string =>
-  `<li>${escaped(name)}${best ? "<i>PR</i>" : ""}<span>${escaped(figure)}</span></li>`;
+  `<li>${escaped(name)}${best ? PR : ""}<span>${escaped(figure)}</span></li>`;
 
-/** The workout as it was sent: its picture, how much was done, and each lift with its top set. */
-export function workoutLinkPage(link: WorkoutLink, image: string): string {
-  const title = titleOf(link);
-  const detail = link.detail === null ? "" : escaped(link.detail);
-  const head = previewTags({ title, description: detail, image, opens: workoutLink(link.code) });
-  const lifts = link.lines.length === 0 ? "" : `<section><ul>${link.lines.map(lineOf).join("")}</ul></section>`;
-  const under = detail === "" ? "" : `<p>${detail}</p>`;
-  const body = `<main><img class="top" src="${image}" width="1200" height="630" alt=""><h1>${title}</h1>${under}${lifts}<p class="note">Logged with Topset</p></main>`;
-  return page({ title, style: STYLE, head, body });
+/** The page for a workout as it was sent: how much was done, each lift with its top set, and where it was logged. */
+export function workoutLinkPage(link: WorkoutLink, image: string): SentPage {
+  const lifts = link.lines.length === 0 ? "" : `<ul class="card">${link.lines.map(lineOf).join("")}</ul>`;
+  return {
+    title: titleOf(link),
+    description: link.detail === null ? "" : escaped(link.detail),
+    image,
+    link: workoutLink(link.code),
+    opens: `topset://w/${link.code}`,
+    sender: firstName(link.sender),
+    more: `${lifts}${FROM_TOPSET}`,
+  };
 }
 
 /** For a workout its sender deleted, or a link that was cut short. */
@@ -49,8 +54,8 @@ const GONE = linkPage({
   text: "Ask your friend to send the workout again from Topset.",
 });
 
-export function workoutLinkRoutes(options: Pick<HttpOptions, "deps">) {
-  const { deps } = options;
+export function workoutLinkRoutes(options: Pick<HttpOptions, "deps" | "installUrl">) {
+  const { deps, installUrl } = options;
   return new Hono<HttpEnv>().get("/w/:code", async (c) => {
     const code = FriendCode.safeParse(c.req.param("code"));
     const link = code.success
@@ -63,6 +68,7 @@ export function workoutLinkRoutes(options: Pick<HttpOptions, "deps">) {
       return c.html(GONE, 404);
     }
     const version = await pictureVersion(deps, link.code);
-    return c.html(workoutLinkPage(link, linkPicturePath(link.code, version) ?? WORKOUT_LINK_IMAGE_PATH));
+    const image = linkPicturePath(link.code, version) ?? WORKOUT_LINK_IMAGE_PATH;
+    return sendPage(c, workoutLinkPage(link, image), installUrl);
   });
 }

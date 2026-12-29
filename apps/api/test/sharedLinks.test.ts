@@ -115,7 +115,7 @@ describe("a workout link", () => {
     await put(ana, "BEST000001/workout", lowerDay({ ...best, name: "Back Squat" }));
     await put(ana, "BEST000002/workout", lowerDay({ ...best, name: "Overhead Press", detail: "135 lb × 5" }));
     const hidden = await (await open("/w/BEST000001")).text();
-    expect(hidden).toContain('<h1>Ana hit a Back Squat PR</h1><p class="note">');
+    expect(hidden).toContain('<h1>Ana hit a Back Squat PR</h1><div class="scan">');
     expect(await (await open("/w/BEST000002")).text()).toContain(
       "<h1>Ana hit an Overhead Press PR</h1><p>135 lb × 5</p>",
     );

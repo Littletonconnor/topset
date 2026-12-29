@@ -1,6 +1,6 @@
 // The frame every page the API serves shares: the app's colours and shapes,
 // the Topset mark on top, and the way to the other pages below. Light and
-// dark follow the device. Plain HTML and CSS; no page here needs a script.
+// dark follow the device. Plain HTML and CSS; a page that needs a script brings its own (pageSecurity.ts).
 import { brandMarks } from "./brandMarks.ts";
 import type { BrandMark } from "./brandMarks.ts";
 import { ICON_PATH } from "./pageImages.ts";
@@ -52,9 +52,6 @@ export function page({ title, style, body, head = "" }: PageParts): string {
 <title>${title}</title><link rel="icon" href="${ICON_PATH}"><link rel="apple-touch-icon" href="${ICON_PATH}">${head}<style>${BASE}
 ${style}</style></head><body>${body}</body></html>`;
 }
-
-/** The picture across the top of a sent program's or workout's page, edge to edge on a phone. */
-export const TOP_PICTURE = ".top{display:block;width:calc(100% + 40px);height:auto;margin:0 -20px 24px}";
 
 const CARD_STYLE = `main{max-width:420px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .mark{margin:0 auto 24px}h1{font-size:28px}.go{margin-top:8px}.note{font-size:15px;margin:20px 0 0}`;

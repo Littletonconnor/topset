@@ -5,21 +5,18 @@
 import { Hono } from "hono";
 import { FriendCode } from "@topset/schema/friends.ts";
 import type { Prescription } from "@topset/schema/program.ts";
+import { firstName } from "../services/firstName.ts";
 import { exerciseById } from "../services/catalog.ts";
 import { openProgramLink } from "../services/friendProgramPlan.ts";
 import type { ProgramLink, SharedPlan } from "../services/friendProgramPlan.ts";
 import { pictureVersion } from "../services/linkPictures.ts";
 import { programLink } from "../services/openLink.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
-import { firstName, previewTags } from "./friendLinkPage.ts";
 import { justSent } from "./justSent.ts";
 import { linkPicturePath, PROGRAM_LINK_IMAGE_PATH } from "./pageImages.ts";
-import { escaped, linkPage, page, STACK, TOP_PICTURE } from "./pageStyle.ts";
-
-const STYLE = `main{max-width:420px;margin:0 auto;padding:0 20px 48px}${TOP_PICTURE}
-.mark{margin:0 0 24px}.go{margin:24px 0 0}.note{font-size:15px;margin:16px 0 0}
-section{background:var(--card);border-radius:24px;padding:16px 20px 6px;margin-top:16px}h2{font-size:20px;margin:0 0 4px}
-ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;gap:16px;padding:11px 0}li+li{border-top:1px solid var(--line)}li span{color:var(--ink2);white-space:nowrap}`;
+import { escaped, linkPage } from "./pageStyle.ts";
+import { sendPage } from "./sentPage.ts";
+import type { SentPage } from "./sentPage.ts";
 
 const span = (low: number, high: number): string => (low === high ? String(low) : `${low}–${high}`);
 
@@ -37,26 +34,27 @@ export function dose({ sets, reps, target }: Prescription): string {
 const lengthOf = ({ days, weeks }: SharedPlan): string =>
   `${days.length} ${days.length === 1 ? "day" : "days"} a week, ${weeks} ${weeks === 1 ? "week" : "weeks"}`;
 
-/** "Train Strength and Size with Connor": every day of it, a button into the app, and what to do without it. */
-export function programLinkPage({ name, code, plan }: ProgramLink, image: string): string {
-  const sender = escaped(firstName(name));
-  const title = `Train ${escaped(plan.name)} with ${sender}`;
+/** The page for a program: how long it runs and every day of it. */
+export function programLinkPage({ name, code, plan }: ProgramLink, image: string): SentPage {
+  const sender = firstName(name);
   const own = new Map<string, string>(plan.exercises.map((exercise) => [exercise.id, exercise.name]));
   const nameOf = (id: string): string => escaped(exerciseById(id)?.name ?? own.get(id) ?? "Your own lift");
   const days = plan.days
     .map((day) => {
       const lifts = day.prescriptions.map((slot) => `<li>${nameOf(slot.exercise_id)}<span>${dose(slot)}</span></li>`);
-      return `<section><h2>${escaped(day.name)}</h2><ul>${lifts.join("")}</ul></section>`;
+      return `<h2>${escaped(day.name)}</h2><ul class="card">${lifts.join("")}</ul>`;
     })
     .join("");
-  const head = previewTags({
-    title,
+  return {
+    title: `Train ${escaped(plan.name)} with ${escaped(sender)}`,
     description: lengthOf(plan),
+    line: `${lengthOf(plan)}. Topset finds your weights.`,
     image,
-    opens: programLink(code),
-  });
-  const body = `<main><img class="top" src="${image}" width="1200" height="630" alt="">${STACK}<h1>${title}</h1><p>${lengthOf(plan)}. You start at week 1, and Topset finds your weights.</p><a class="go" href="topset://p/${code}">Open in Topset</a><p class="note">New to Topset? Put it on your iPhone, then open this link again to start with ${sender}.</p>${days}</main>`;
-  return page({ title, style: STYLE, head, body });
+    link: programLink(code),
+    opens: `topset://p/${code}`,
+    sender,
+    more: days,
+  };
 }
 
 /** For a link its sender stopped, or one that was cut short. */
@@ -68,8 +66,8 @@ const GONE = linkPage({
 /** How long after a link is made its picture may still be on the way. */
 const JUST_SENT_MS = 20_000;
 
-export function programLinkRoutes(options: Pick<HttpOptions, "deps">) {
-  const { deps } = options;
+export function programLinkRoutes(options: Pick<HttpOptions, "deps" | "installUrl">) {
+  const { deps, installUrl } = options;
   return new Hono<HttpEnv>().get("/p/:code", async (c) => {
     const code = FriendCode.safeParse(c.req.param("code"));
     const link = code.success
@@ -87,6 +85,7 @@ export function programLinkRoutes(options: Pick<HttpOptions, "deps">) {
       async () => pictureVersion(deps, link.code),
       (found) => found !== null || !isNew,
     );
-    return c.html(programLinkPage(link, linkPicturePath(link.code, version) ?? PROGRAM_LINK_IMAGE_PATH));
+    const image = linkPicturePath(link.code, version) ?? PROGRAM_LINK_IMAGE_PATH;
+    return sendPage(c, programLinkPage(link, image), installUrl);
   });
 }

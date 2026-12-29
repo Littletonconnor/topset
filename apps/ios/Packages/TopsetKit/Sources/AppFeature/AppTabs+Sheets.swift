@@ -69,6 +69,7 @@ extension AppTabs {
         case .addFriends: AddFriendsSheet(sync: sync) { self.sheet = .signIn }
         case .friendInvite(let code): friendInvite(code)
         case .sharedProgram(let code): sharedProgram(code)
+        case .workoutSender(let code): workoutSender(code)
         case .challengeResult(let id): RaceResultScreen(resultID: id, sync: sync)
         case .exercise(let id): exerciseSheet(id)
         }
@@ -77,6 +78,12 @@ extension AppTabs {
     private func friendInvite(_ code: String) -> some View {
         FriendInviteSheet(
             code: code, sync: sync, onSignIn: { sheet = .signInFor(.friend(code)) }, onAdded: { selection = .home })
+    }
+
+    private func workoutSender(_ code: String) -> some View {
+        WorkoutSenderSheet(
+            code: code, sync: sync, onSignIn: { sheet = .signInFor(.sharedWorkout(code)) },
+            onFriends: { selection = .home })
     }
 
     private func sharedProgram(_ code: String) -> some View {
@@ -196,6 +203,8 @@ enum AppSheet: Identifiable, Hashable {
     case friendInvite(String)
     /// A friend's program, from its link's code.
     case sharedProgram(String)
+    /// "Ask Sam to be friends?", from the code in the link of a workout Sam sent.
+    case workoutSender(String)
     /// A race's result page, from its notification.
     case challengeResult(String)
 

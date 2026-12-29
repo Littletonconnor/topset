@@ -26,11 +26,9 @@ enum Tour {
     }
 
     /// Before anyone signs in, from an empty phone.
-    static let signedOut = [
-        Start(name: "welcome", screen: nil, seeded: false),
-        Start(name: "signin-email", screen: "signin-email", seeded: false),
-        Start(name: "signin-code", screen: "signin-code", seeded: false),
-    ]
+    static let signedOut =
+        [Start(name: "welcome", screen: nil, seeded: false)]
+        + ["signin-invite", "signin-email", "signin-code"].map { Start(name: $0, screen: $0, seeded: false) }
 
     /// What Topset asks once it helps, as signing up asks nothing.
     static let setup = ["about-you", "health", "gym", "import", "connect"].map { (page: String) in

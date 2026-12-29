@@ -65,7 +65,7 @@ describe("the routes", () => {
     const page = await fetch(`${served.url}/f/${code}`);
     expect(page.status).toBe(200);
     const html = await page.text();
-    expect(html).toContain("<h1>Train with &lt;b&gt;Ben&lt;/b&gt; on Topset</h1>");
+    expect(html).toContain("<h1>Train with &lt;b&gt;Ben&lt;/b&gt;</h1>");
     expect(html).toContain(`href="topset://friends/${code}"`);
     expect(html).not.toContain("Lee");
     const [, image = ""] = /og:image" content="https:\/\/mcp\.gettopset\.app([^"]+)"/.exec(html) ?? [];

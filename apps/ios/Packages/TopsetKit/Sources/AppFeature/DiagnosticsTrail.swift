@@ -132,6 +132,7 @@ extension AppSheet {
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"
         case .sharedProgram: "sharedProgram"
+        case .workoutSender: "workoutSender"
         case .challengeResult: "challengeResult"
         }
     }

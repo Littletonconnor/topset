@@ -93,12 +93,12 @@ public struct FriendInviteSheet: View {
         case nil:
             StackLoader()
         case .found(let invite) where invite.alreadyFriends:
-            message(
+            InviteMessage(
                 "person.2", title: "You and \(invite.displayName) are friends",
                 detail: "Their week and workouts show under Friends on Today.")
             PrimaryButton("Open Friends") { done() }
         case .found(let invite):
-            message(
+            InviteMessage(
                 nil, title: "Add \(invite.displayName) as a friend?",
                 detail:
                     Self.detail(sharesWeights: FriendsState.nextFriendSeesWeights(states.first)))
@@ -111,11 +111,11 @@ public struct FriendInviteSheet: View {
             PrimaryButton("Add \(FriendsText.firstName(invite.displayName))", detail: nil) { join() }
                 .working(adding)
         case .dead:
-            message(
+            InviteMessage(
                 "link", title: "This link no longer works",
                 detail: "Ask your friend to share their link again from Friends.")
         case .needsAccount:
-            message(
+            InviteMessage(
                 "person.crop.circle", title: "Sign in to add friends",
                 detail: "Friends see each other’s training through a Topset account. Everything you’ve logged stays.")
             PrimaryButton("Sign in") {
@@ -123,7 +123,7 @@ public struct FriendInviteSheet: View {
                 onSignIn()
             }
         case .offline:
-            message(
+            InviteMessage(
                 "wifi.slash", title: "Can’t reach Topset",
                 detail: "Adding a friend needs a connection. Try again once you’re online.")
             PrimaryButton("Try again") { Task { await look() } }
@@ -141,28 +141,6 @@ public struct FriendInviteSheet: View {
                     "They’ll see what you chose in What friends see, and you’ll see what they share."
             )
     }
-
-    private func message(_ symbol: String?, title: String, detail: String) -> some View {
-        VStack(spacing: Space.s2) {
-            if let symbol {
-                Image(systemName: symbol)
-                    .font(.topsetSymbolEmpty)
-                    .foregroundStyle(Palette.ink2)
-                    .accessibilityHidden(true)
-            }
-            Text(verbatim: title)
-                .font(.topsetTitle2)
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
-            Text(verbatim: detail)
-                .font(.topsetCallout)
-                .foregroundStyle(Palette.ink2)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
 }
 
 extension FriendInviteSheet {

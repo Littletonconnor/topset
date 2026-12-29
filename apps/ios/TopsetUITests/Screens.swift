@@ -4,7 +4,7 @@
 /// goes last, because a running workout reopens on the next launch.
 enum Screens {
     /// Before anyone signs in. Welcome is what an empty phone opens on.
-    static let signedOut = ["welcome", "signin-email", "signin-code"]
+    static let signedOut = ["welcome", "signin-invite", "signin-email", "signin-code"]
 
     /// With the week3 lifter on the phone.
     static let seeded = [

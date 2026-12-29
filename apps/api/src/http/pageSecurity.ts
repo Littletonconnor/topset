@@ -1,6 +1,6 @@
 // What a browser is told about every answer: load nothing a page didn't name,
 // never show it inside another site, stay on HTTPS, and don't pass its address
-// on. A route that needs more, the consent page, sends its own policy.
+// on. A route that runs a script sends its own policy.
 import { createHash } from "node:crypto";
 import { createMiddleware } from "hono/factory";
 import type { HttpEnv } from "./context.ts";
@@ -18,10 +18,11 @@ const PLAIN_PAGE = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-/** The policy of a page that runs one script of its own, and calls this API and one other address. */
-export function scriptedPage(script: string, reaches: string): string {
+/** The policy of a page that runs one script of its own. With `reaches` it also calls this API and that address. */
+export function scriptedPage(script: string, reaches?: string): string {
   const hash = createHash("sha256").update(script).digest("base64");
-  return `${PLAIN_PAGE}; script-src 'sha256-${hash}'; connect-src 'self' ${reaches}`;
+  const calls = reaches === undefined ? "" : `; connect-src 'self' ${reaches}`;
+  return `${PLAIN_PAGE}; script-src 'sha256-${hash}'${calls}`;
 }
 
 /** Set before the route runs, so a route's own policy replaces this one. */
