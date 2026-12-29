@@ -11,6 +11,9 @@ struct CardioChartRow: View {
     let chart: CardioChart
 
     @State private var touched: String?
+    @State private var width: CGFloat = 300
+    /// About one figure of the number over a bar.
+    @ScaledMetric(relativeTo: .footnote) private var figure: CGFloat = 8
 
     private static let height: CGFloat = 112
     /// Room over the tallest bar for its number.
@@ -19,24 +22,22 @@ struct CardioChartRow: View {
     var body: some View {
         let bar = chart.bars.first { $0.id == touched && !$0.isEmpty }
         VStack(alignment: .leading, spacing: Space.s1) {
-            SideBySide(alignment: .top) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: chart.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    if moved != nil || chart.isDrawn {
-                        // Its line is kept, so a touch never moves the bars.
-                        (bar.map { Text(verbatim: $0.name) } ?? moved ?? Text(verbatim: " "))
-                            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                            .maxLines(2)
-                    }
-                }
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(verbatim: chart.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
             } trailing: {
                 number
             }
+            if moved != nil || chart.isDrawn { line(touched: bar) }
             if chart.isDrawn {
-                bars(marked: bar?.id ?? chart.marked)
+                bars(marked: bar ?? chart.bars.first { $0.id == chart.marked })
                     .inFixedShape()
                     .frame(height: Self.height)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.width
+                    } action: {
+                        width = $0
+                    }
             }
         }
         .monospacedDigit()
@@ -48,6 +49,19 @@ struct CardioChartRow: View {
         .accessibilityLabel(Text(verbatim: chart.title))
         .accessibilityValue(Text(verbatim: spoken))
         .accessibilityChartDescriptor(audio)
+    }
+
+    /// How the number moved, or the touched bar's day in its place. The first keeps its room under
+    /// the second, so a touch never moves the bars.
+    private func line(touched bar: CardioChart.Bar?) -> some View {
+        (moved ?? Text(verbatim: " "))
+            .maxLines(2)
+            .opacity(bar == nil ? 1 : 0)
+            .overlay(alignment: .topLeading) {
+                if let bar { Text(verbatim: bar.name).maxLines(1) }
+            }
+            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var number: some View {
@@ -70,7 +84,7 @@ struct CardioChartRow: View {
 
     // MARK: The bars
 
-    private func bars(marked: String?) -> some View {
+    private func bars(marked: CardioChart.Bar?) -> some View {
         Chart {
             ForEach(chart.bars) { bar in
                 if bar.isEmpty {
@@ -80,27 +94,38 @@ struct CardioChartRow: View {
                 } else {
                     BarMark(x: .value("When", bar.id), y: .value(chart.title, bar.share), width: .ratio(0.7))
                         .cornerRadius(chart.bars.count > 12 ? 2 : 4)
-                        .foregroundStyle(bar.id == marked ? Palette.accent : Palette.accent.opacity(0.3))
-                        .annotation(
-                            position: .top, spacing: 3,
-                            overflowResolution: .init(x: .fit(to: .chart), y: .disabled)
-                        ) {
-                            if bar.id == marked {
-                                Text(verbatim: bar.number)
-                                    .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
-                                    .foregroundStyle(Palette.ink)
-                                    .fixedSize()
-                            }
-                        }
+                        .foregroundStyle(bar.id == marked?.id ? Palette.accent : Palette.accent.opacity(0.3))
                 }
             }
+            if let marked { value(over: marked) }
         }
         .chartXSelection(value: $touched)
         .chartYScale(domain: 0...Self.headroom)
         // Every day keeps its place, those with nothing in them too.
         .chartXScale(domain: chart.bars.map(\.id))
-        .chartXAxis { labels(marked: marked) }
+        .chartXAxis { labels(marked: marked?.id) }
         .chartYAxis(.hidden)
+    }
+
+    /// The bar's number, over any taller bar it would cover, with a line down to its own.
+    @ChartContentBuilder
+    private func value(over bar: CardioChart.Bar) -> some ChartContent {
+        let top = chart.top(over: bar, width: figure * CGFloat(bar.number.count) / max(width, 1))
+        if top > bar.share {
+            RuleMark(
+                x: .value("When", bar.id), yStart: .value(chart.title, bar.share), yEnd: .value(chart.title, top)
+            )
+            .lineStyle(StrokeStyle(lineWidth: 1.5))
+            .foregroundStyle(Palette.accent)
+        }
+        PointMark(x: .value("When", bar.id), y: .value(chart.title, top))
+            .symbolSize(0)
+            .annotation(position: .top, spacing: 3, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                Text(verbatim: bar.number)
+                    .font(.topsetFootnote.weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize()
+            }
     }
 
     private func labels(marked: String?) -> some AxisContent {
