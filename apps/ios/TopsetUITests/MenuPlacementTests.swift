@@ -10,8 +10,8 @@ final class MenuPlacementTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    /// History's day sheet: its ⋯ sits in the sheet's own bar.
-    @MainActor func testDaySheetMenu() {
+    /// A past workout's sheet: its ⋯ sits in the sheet's own bar.
+    @MainActor func testPastWorkoutMenu() {
         let app = Launch.app(Launch.Options(screen: "history-day"))
         let more = app.buttons["More"].firstMatch
         let item = app.buttons["Delete workout"].firstMatch
@@ -27,11 +27,11 @@ final class MenuPlacementTests: XCTestCase {
         checkMenu(app, button: more, item: app.buttons["Copy into a new program"].firstMatch, name: "program")
     }
 
-    /// Home's ⋯ beside the title.
+    /// Home's ⋯ beside the title, on a day with a workout to shorten.
     @MainActor func testHomeMenu() {
-        let app = Launch.app(Launch.Options(screen: "home"))
+        let app = Launch.app(Launch.Options(screen: "home-short"))
         checkMenu(
-            app, button: app.buttons["More"].firstMatch, item: app.buttons["Cardio"].firstMatch, name: "home")
+            app, button: app.buttons["More"].firstMatch, item: app.buttons["Short on time"].firstMatch, name: "home")
     }
 
     /// The live workout's ⋯ beside the lift's name, and Remove's question.

@@ -2,7 +2,7 @@ import Foundation
 import Store
 import Training
 
-/// What History's day sheet shows: every exercise done that day once, with
+/// What a past workout's sheet shows: every exercise once, with
 /// each workout's sets as one line per weight, and a quiet line naming the
 /// workouts.
 /// Plain values, so it is tested without a database.

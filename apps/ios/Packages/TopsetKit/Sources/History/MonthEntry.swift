@@ -23,4 +23,9 @@ enum MonthEntry: Identifiable, Equatable {
     static func list(_ workouts: [TrainedMonth.Row], _ changes: [OffDays.Row]) -> [MonthEntry] {
         (workouts.map(Self.workout) + changes.map(Self.change)).sorted { $0.date > $1.date }
     }
+
+    /// "Workout C", or "Workout C, 2:30 PM" when the day has two by that name.
+    static func choice(_ name: String, at start: Date, among names: [String]) -> String {
+        names.count { $0 == name } > 1 ? "\(name), \(start.formatted(date: .omitted, time: .shortened))" : name
+    }
 }

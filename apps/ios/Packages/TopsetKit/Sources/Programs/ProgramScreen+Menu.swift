@@ -18,7 +18,7 @@ extension ProgramScreen {
             }
         }
         if !isPhaseAhead { StopTogetherButton(program: program) { confirmingAlone = true } }
-        Button("Change log", systemImage: "clock.arrow.circlepath", action: onChangeLog)
+        Button("Change log", systemImage: "clock.arrow.circlepath") { onOpen(.changeLog) }
         Button("Copy into a new program", systemImage: "doc.on.doc") { onCopy(program) }
         Button(isPhaseAhead ? "Delete phase" : "Delete program", systemImage: "trash", role: .destructive) {
             confirmingDelete = true

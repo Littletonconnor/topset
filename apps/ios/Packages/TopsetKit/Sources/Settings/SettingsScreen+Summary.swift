@@ -61,9 +61,10 @@ extension SettingsScreen {
         return parts.isEmpty ? String(localized: "Add your goal and experience") : parts.joined(separator: " · ")
     }
 
-    /// "Building muscle, 4 days a week". Asks for the goal until the lifter has given it.
+    /// "Building muscle, 4 days a week". Asks for the goal until the lifter has given it. The days stay together, so a
+    /// line too long for the page breaks at the comma.
     static func goalLine(_ goal: Goal?, days: Int) -> String {
-        let week = days > 0 ? "\(days) day\(days == 1 ? "" : "s") a week" : nil
+        let week = days > 0 ? "\(days)\u{A0}day\(days == 1 ? "" : "s")\u{A0}a\u{A0}week" : nil
         guard let goal else { return week ?? String(localized: "Add your goal and experience") }
         return [goal.doing, week].compactMap(\.self).joined(separator: ", ")
     }

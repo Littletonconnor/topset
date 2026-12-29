@@ -25,6 +25,12 @@ struct TodayLineup: View {
 
     static let shown = 5
 
+    /// How wide a lift's drawing is at a text size.
+    private static func icon(_ drawing: CGFloat) -> CGFloat { min(drawing, 56) }
+
+    /// Where the lifts' names start from the card's edge, for all that lines up under them.
+    static func names(_ drawing: CGFloat) -> CGFloat { Space.s4 + icon(drawing) + Space.s3 }
+
     /// One fewer when a line over the lifts, or a set to beat with lifts left to count, takes its room:
     /// Start stays above the tab bar.
     static func shown(of day: ProgramDay, beat: Beat?, under detail: String?) -> Int {
@@ -32,10 +38,11 @@ struct TodayLineup: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(day.prescriptions.prefix(shown)) { prescription in
+                if prescription.id != day.prescriptions.first?.id { Divider().padding(.leading, Self.names(drawing)) }
                 HStack(spacing: Space.s3) {
-                    ExerciseIcon(prescription.exerciseID, size: min(drawing, 56))
+                    ExerciseIcon(prescription.exerciseID, size: Self.icon(drawing))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: Catalog.name(prescription.exerciseID)).font(.topsetHeadline)
                             .foregroundStyle(Palette.ink)
@@ -51,12 +58,16 @@ struct TodayLineup: View {
                     Spacer(minLength: Space.s2)
                     if !typeSize.isAccessibilitySize { start(prescription) }
                 }
+                .padding(.vertical, Space.s3)
+                .padding(.horizontal, Space.s4)
                 .accessibilityElement(children: .combine)
             }
             if day.prescriptions.count > shown {
                 let more = day.prescriptions.count - shown
                 Text(verbatim: more == 1 ? "1 more lift" : "\(more) more lifts").font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
+                    .padding(.leading, Self.names(drawing))
+                    .padding(.bottom, Space.s3)
             }
         }
     }
@@ -85,11 +96,13 @@ struct TodayLineup: View {
     }
 
     /// The set to beat, under the first shown lift whose last time has one.
-    /// Timed, distance and assisted lifts have none: more there isn't a beat.
+    /// Timed, distance and assisted lifts have none: more there isn't a beat. Nor has a lift that opens lighter than
+    /// that set, on a day of more reps: 110 lb is not there to beat 120 × 5.
     static func beat(_ day: ProgramDay, lastSets: [String: [SetInput]]) -> Beat? {
         for prescription in day.prescriptions.prefix(shown) {
             let id = prescription.exerciseID
             guard let tracking = Catalog.exercise(id)?.tracking, tracking == .weightReps || tracking == .reps,
+                VersusLastTime.isInReach(lastSets[id] ?? [], from: prescription.target.loadLb),
                 let text = VersusLastTime.toBeat(lastSets[id] ?? [])
             else { continue }
             return Beat(exerciseID: id, text: text)
