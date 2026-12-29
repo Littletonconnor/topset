@@ -41,22 +41,24 @@ public struct SkyHeader<Words: View, Ground: View>: View {
     public var body: some View {
         let beside = isBeside && !typeSize.isAccessibilitySize
         let room = beside ? StandRoom.beside : .header
+        let height = picture.height(width: place.width, in: room)
         SkyStage(
-            place: place, light: light, height: picture.height(width: place.width, in: room),
-            startsBesideBar: startsBesideBar
+            place: place, light: light, height: beside ? nil : height, startsBesideBar: startsBesideBar
         ) {
             if !beside { words }
         } chart: {
-            HeaderPictureView(picture: picture, light: light, room: room, onOpen: onOpen)
-                .overlay(alignment: .bottomLeading) {
-                    if beside {
-                        words
-                            .onSky(light)
-                            .frame(maxWidth: place.width * Self.share, alignment: .leading)
-                            .padding(.leading, Space.s5)
-                            .padding(.bottom, Space.s5)
-                    }
+            // Words taller than the lifter beside them make the sky taller, never run up under the clock.
+            ZStack(alignment: .bottomLeading) {
+                HeaderPictureView(picture: picture, light: light, room: room, onOpen: onOpen)
+                    .frame(height: height)
+                if beside {
+                    VStack(alignment: .leading, spacing: 0) { words }
+                        .onSky(light)
+                        .frame(maxWidth: place.width * Self.share, alignment: .leading)
+                        .padding(.leading, Space.s5)
+                        .padding(.vertical, Space.s4)
                 }
+            }
         } ground: {
             ground
                 .font(.topsetBody)
@@ -65,7 +67,7 @@ public struct SkyHeader<Words: View, Ground: View>: View {
         } sky: { chart in
             let plate = picture.plate(in: chart, room: room)
             OpenSky(
-                light: light, clear: chart.minY, floor: chart.maxY - picture.foot,
+                light: light, clear: chart.maxY - height, floor: chart.maxY - picture.foot,
                 plate: CGPoint(x: plate.middle.x + place.margin, y: plate.middle.y), radius: plate.radius)
         }
     }

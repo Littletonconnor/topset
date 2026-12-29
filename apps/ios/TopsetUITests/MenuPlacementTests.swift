@@ -27,11 +27,11 @@ final class MenuPlacementTests: XCTestCase {
         checkMenu(app, button: more, item: app.buttons["Copy into a new program"].firstMatch, name: "program")
     }
 
-    /// Home's ⋯ beside the title.
+    /// Home's ⋯ beside the title, on a day with a workout to shorten.
     @MainActor func testHomeMenu() {
-        let app = Launch.app(Launch.Options(screen: "home"))
+        let app = Launch.app(Launch.Options(screen: "home-short"))
         checkMenu(
-            app, button: app.buttons["More"].firstMatch, item: app.buttons["Cardio"].firstMatch, name: "home")
+            app, button: app.buttons["More"].firstMatch, item: app.buttons["Short on time"].firstMatch, name: "home")
     }
 
     /// The live workout's ⋯ beside the lift's name, and Remove's question.

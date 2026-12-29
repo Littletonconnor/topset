@@ -157,7 +157,7 @@ public struct HomeScreen: View {
             .safeAreaBar(edge: .bottom) { pinnedStart }
             .aboveGuideCard()
             .onDisappear { toast = nil }
-            .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
+            .toolbar { headerButtons }
             .task(id: rebuildKey) { await once(\.rebuild, for: rebuildKey) { await rebuild() } }
         }
         .sheet(item: $sheet) { content(for: $0) }

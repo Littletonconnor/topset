@@ -25,7 +25,7 @@ struct TodaySky: View {
                     Text("Today").font(.topsetLargeTitle).accessibilityAddTraits(.isHeader)
                     Text(now, format: .dateTime.weekday(.wide).month(.wide).day()).font(.topsetFootnote)
                 }
-                // Clear of the ⋯ beside it.
+                // Clear of the ⋯ beside it, on a day with one.
                 .padding(.trailing, HitTarget.min + Space.s4)
                 if let week {
                     WeekStrip(week: week, light: light, onOpen: onCalendar)
