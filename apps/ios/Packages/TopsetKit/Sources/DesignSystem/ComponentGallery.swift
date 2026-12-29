@@ -41,9 +41,6 @@ public enum ComponentGallery {
             Entry(id: "weight-bars", view: AnyView(weightBars)),
             Entry(id: "lift-scenes", view: AnyView(liftScenes)),
             Entry(id: "moving-lifts", view: AnyView(movingLifts)),
-            Entry(id: "sky-bars", view: AnyView(skyBars)),
-            Entry(id: "cardio-scenes", view: AnyView(cardioScenes)),
-            Entry(id: "cardio-cards", view: AnyView(cardioCards)),
             Entry(id: "scene-cards", view: AnyView(sceneCards)),
             Entry(id: "week-load-bars", view: AnyView(weekLoadBars)),
             Entry(id: "block-stacks", view: AnyView(blockStacks)),
@@ -58,7 +55,7 @@ public enum ComponentGallery {
             Entry(id: "setup-cards", view: AnyView(setupCards)),
             Entry(id: "waiting-cards", view: AnyView(waitingCards)),
             Entry(id: "loads-edge-on", view: AnyView(loadsEdgeOn)),
-        ] + gear
+        ] + cardio + gear
     }
 
     @MainActor private static var card: some View {

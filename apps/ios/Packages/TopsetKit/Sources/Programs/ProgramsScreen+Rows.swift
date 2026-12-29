@@ -53,7 +53,7 @@ extension ProgramsScreen {
         } content: {
             VStack(spacing: Space.s3) {
                 CardioTargetSection(mark: cardioMark) { path.append(ProgramsPath.cardioTarget) }
-                CardioTiles { onRoute(.startCardio($0)) }
+                CardioTiles(mark: cardioMark) { onRoute(.startCardio($0)) }
             }
         }
     }

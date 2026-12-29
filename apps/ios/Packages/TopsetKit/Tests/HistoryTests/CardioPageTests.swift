@@ -22,32 +22,27 @@ struct CardioPageTests {
         let page = page([.walk("2026-12-21", miles: 1.12), .walk("2026-12-23", miles: 2.42)])
         #expect(page.kind == .walks)
         let week = try #require(page.trends[.week])
-        #expect(week.headline?.number == "3.54" && week.headline?.unit == "mi")
+        #expect(page.rack?.number == "3.54" && page.rack?.unit == "mi this month")
         #expect(week.charts.map(\.title) == ["Mile time", "Distance"])
-        #expect(week.kinds.isEmpty)
-        #expect(page.listTitle == "This week")
+        #expect(page.others.isEmpty)
         #expect(page.days.map(\.value) == ["2.42 mi", "1.12 mi"])
         #expect(page.more == nil)
     }
 
-    @Test("several kinds add up in time, each leading to its own, most time first")
+    @Test("several kinds add up in time, and one with no shelf on the rack still leads to its page")
     func together() throws {
         let page = page([
             .run("2026-12-21", miles: 4, minutes: 37), .piece("spin-bike", "2026-12-22", minutes: 40),
-            .piece("stationary-bike", "2026-12-23", minutes: 40, miles: 9), .walk("2026-12-05", miles: 2),
+            .piece("stationary-bike", "2026-12-23", minutes: 40, miles: 9), .walk("2026-10-05", miles: 2),
             .run("2026-12-12", miles: 5),
         ])
         #expect(page.kind == nil)
         let week = try #require(page.trends[.week])
-        #expect(week.headline?.number == "117" && week.headline?.unit == "min")
-        #expect(week.charts.map(\.title) == ["Run mile time", "Time"])
-        #expect(week.kinds.map(\.kind) == [.rides, .runs, .walks])
-        #expect(week.kinds.map(\.value) == ["1 h 20 min", "37 min", nil])
-        #expect(week.kinds.map(\.detail) == ["2 this week", "1 this week", "Sat, Dec 5"])
-        // The same rows over a longer span.
-        let month = try #require(page.trends[.month])
-        #expect(month.kinds.map(\.detail) == ["2 rides", "2 runs", "1 walk"])
-        #expect(page.shown == 3)
+        #expect(page.rack?.number == "147" && page.rack?.unit == "min in 4 weeks")
+        #expect(week.charts.map(\.title) == ["Time", "Run mile time"])
+        #expect(page.rack?.shelves.map(\.kind) == [.rides, .runs])
+        #expect(page.kinds.map(\.kind) == [.rides, .runs, .walks])
+        #expect(page.others.map(\.kind) == [.walks] && page.others.map(\.detail) == ["Mon, Oct 5"])
         #expect(page.more == "All workouts")
         #expect(page.figures.isEmpty)
     }
@@ -58,8 +53,8 @@ struct CardioPageTests {
             .run("2026-12-21", miles: 4), .piece("rowing-machine", "2026-12-22", minutes: 9, miles: 1.24),
         ]
         #expect(page(all, kind: .runs).runs.map(\.exerciseID) == ["outdoor-run"])
-        #expect(page(all, kind: .of("rowing-machine")).trends[.week]?.headline?.unit == "m")
-        #expect(page(all, kind: .walks).trends[.week]?.headline == nil)
+        #expect(page(all, kind: .of("rowing-machine")).rack?.unit == "m on Dec 22")
+        #expect(page(all, kind: .walks).rack == nil)
     }
 
     @Test("steps have a chart with or without cardio, and none on a kind's own page")
@@ -69,21 +64,20 @@ struct CardioPageTests {
         #expect(page([.walk("2026-12-21", miles: 1)], steps: steps).trends[.week]?.charts.first?.title == "Steps")
         let walks: [RunSummary] = [.walk("2026-12-21", miles: 1), .walk("2026-12-22", miles: 1)]
         #expect(page(walks, steps: steps, kind: .walks).trends[.week]?.charts.first?.title == "Mile time")
-        #expect(page([]).trends.values.allSatisfy { $0.charts.isEmpty && $0.headline == nil })
+        #expect(page([]).trends.values.allSatisfy { $0.charts.isEmpty } && page([]).rack == nil)
     }
 
-    @Test("one workout has its headline and no charts, which would only repeat it")
+    @Test("one workout has its place on the rack and no charts, which would only repeat it")
     func first() {
-        let week = page([.walk("2026-12-21", miles: 1)]).trends[.week]
-        #expect(week?.headline != nil)
-        #expect(week?.charts.isEmpty == true)
+        let page = page([.walk("2026-12-21", miles: 1)])
+        #expect(page.rack?.shelves.map(\.workouts) == [[false]])
+        #expect(page.trends[.week]?.charts.isEmpty == true)
     }
 
     @Test("a long list shows the latest and leads to the rest")
     func latest() {
         let page = page((1...20).map { .run(String(format: "2026-12-%02d", $0), miles: 3) })
-        #expect(page.shown == CardioPage.latest)
-        #expect(page.listTitle == "Latest")
+        #expect(page.days.count == 20)
         #expect(page.more == "All 20 runs")
     }
 }

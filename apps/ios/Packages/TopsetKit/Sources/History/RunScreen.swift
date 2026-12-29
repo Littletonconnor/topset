@@ -6,16 +6,16 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One run, ride, class or other cardio: how far in the sky, over a bar for every
-/// mile that was timed, then how fast, the heart rate, the climb and how hard it was, which can
-/// still be said here. Under them a map of the way it went when there is a
-/// route, the records a run still holds, and who the lifter ran it with.
+/// One run, ride, class or other cardio: how far in the sky, with a flag for every
+/// mile that was timed or the lifter doing it, the records it still holds, then how fast, the
+/// heart rate, the climb and how hard it was, which can still be said here. Under them a map of the
+/// way it went when there is a route, and who the lifter ran it with.
 struct RunScreen: View {
     let run: RunSummary
-    /// Its number, bars and rows, worked out as the page is opened.
+    /// Its number, flags and rows, worked out as the page is opened.
     private let sky: CardioSky
     private let figures: [CardioFigure]
-    /// The records it still holds, for a run or walk; a ride's is on the ground.
+    /// The records it still holds.
     private let records: [CardioRecord]
 
     @Environment(\.modelContext) private var context
@@ -28,22 +28,25 @@ struct RunScreen: View {
     /// - Parameter all: every piece of cardio, newest first, for the records it still holds.
     init(run: RunSummary, among all: [RunSummary]) {
         let unit = RunUnit(.current)
-        let held = CardioRecord.held(by: run, among: all, unit: unit)
         self.run = run
-        sky = CardioSky(run, records: held, unit: unit, now: .now)
+        sky = CardioSky(run, unit: unit, now: .now)
         figures = CardioFigure.of(run, unit: unit)
-        records = run.isOnFoot ? held : []
+        records = CardioRecord.held(by: run, among: all, unit: unit)
     }
 
     var body: some View {
         let light = TrailLight(at: run.startedAt)
         SkyPage(title: sky.title, light: light) { place in
-            CardioSkyScene(exerciseID: run.exerciseID, sky: sky, place: place, light: light)
-        } rest: {
-            CardioFigures(figures: figures) { howHard }
-            if !records.isEmpty {
-                HighlightRows(records.map { .init(title: $0.title, detail: $0.value, isRecord: true) })
+            if sky.miles.isEmpty {
+                CardioScene(
+                    exerciseID: run.exerciseID, title: sky.title, number: sky.number, unit: sky.unit, note: sky.note,
+                    place: place, light: light)
+            } else {
+                CardioSkyScene(exerciseID: run.exerciseID, sky: sky, place: place, light: light)
             }
+        } rest: {
+            if !records.isEmpty { CardioRecordRows(records: records) }
+            CardioFigures(figures: figures) { howHard }
             if let route { RouteMapCard(lines: route.lines, region: route.region) }
             if run.isOnFoot, !run.isWalk { RanWithCard(run: run) }
         }

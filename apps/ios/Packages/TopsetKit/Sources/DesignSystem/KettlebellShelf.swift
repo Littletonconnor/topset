@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// One shelf of a `KettlebellRack`: a month's workouts, or a person's.
+/// One shelf of a `KettlebellRack`: a month's workouts, a person's, or a kind of cardio's.
 public struct KettlebellShelf: Identifiable, Equatable, Sendable {
     /// Whose shelf it is, when each has a face at its start.
     public struct Owner: Equatable, Sendable {
@@ -21,9 +21,11 @@ public struct KettlebellShelf: Identifiable, Equatable, Sendable {
     let detail: String?
     let color: PlateColor
     let owner: Owner?
+    let item: RackItem
 
     public init(
-        id: String, name: String, bells: [Bool], detail: String? = nil, color: PlateColor, owner: Owner? = nil
+        id: String, name: String, bells: [Bool], detail: String? = nil, color: PlateColor, owner: Owner? = nil,
+        item: RackItem = .kettlebell
     ) {
         self.id = id
         self.name = name
@@ -31,5 +33,6 @@ public struct KettlebellShelf: Identifiable, Equatable, Sendable {
         self.detail = detail
         self.color = color
         self.owner = owner
+        self.item = item
     }
 }

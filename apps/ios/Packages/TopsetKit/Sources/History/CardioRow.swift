@@ -1,9 +1,9 @@
 import DesignSystem
 import SwiftUI
 
-/// A piece or a day of cardio in a list: when and what it was, then how far or
-/// how long with a second figure under it, at the row's end, or under the day at the
-/// largest text.
+/// A piece or a day of cardio in a list: who does it, what it was over when, then how
+/// far or how long with a second figure under it, at the row's end, or under the words at the
+/// largest text. A new best has the gold star.
 struct CardioRow: View {
     let entry: CardioEntry
 
@@ -11,12 +11,16 @@ struct CardioRow: View {
 
     var body: some View {
         HStack(spacing: Space.s3) {
+            ExerciseIcon(entry.exerciseID, size: 44)
             SideBySide(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
-                    if !entry.when.isEmpty {
-                        Text(verbatim: entry.when).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    HStack(spacing: Space.s1) {
+                        Text(verbatim: entry.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                        if entry.isBest { NewBestMark(.star) }
                     }
-                    Text(verbatim: entry.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    if !entry.when.isEmpty {
+                        Text(verbatim: entry.when).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } trailing: {

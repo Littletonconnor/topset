@@ -16,17 +16,6 @@ nonisolated enum CardioSpan: String, CaseIterable, Hashable, Identifiable, Senda
         }
     }
 
-    /// Under the big number, what it covers. All of it says since when instead.
-    var name: String {
-        switch self {
-        case .week: String(localized: "This week")
-        case .month: String(localized: "Last 30 days")
-        case .sixMonths: String(localized: "Last 6 months")
-        case .year: String(localized: "Last 12 months")
-        case .all: String(localized: "So far")
-        }
-    }
-
     /// "148 last week": what the same length of time held before. Six months are
     /// set against the same ones a year ago, since summer and winter differ.
     func before(_ amount: String) -> String {

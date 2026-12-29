@@ -2,14 +2,9 @@ import Foundation
 import Store
 import Training
 
-/// What one span of a cardio page shows: its big number, a chart for each thing
-/// that can be charted, and what the time went into.
+/// What one span of a cardio page shows: a chart for each thing that can be charted.
 nonisolated struct CardioTrend: Hashable, Sendable {
-    /// Nil before the first.
-    let headline: CardioHeadline?
     let charts: [CardioChart]
-    /// Each kind on the page of all cardio; none on a kind's own.
-    let kinds: [CardioPage.Kind]
 }
 
 nonisolated extension CardioTrend {
@@ -31,21 +26,19 @@ nonisolated extension CardioTrend {
         let today = LocalDate.string(for: source.now)
         let first = [runs.last?.localDate, source.steps.keys.min()].compactMap { $0 }.min() ?? today
         let buckets = CardioBuckets(span, today: today, first: first)
-        headline = CardioHeadline(runs, measure: source.measure, in: buckets, now: source.now)
-        // One workout's chart is a single bar that says again what the page already does.
+        // All cardio has only the runs' own: a walk's mile among them would read as slowing down.
         let timed = source.kind == nil ? runs.filter { CardioGroup.of($0.exerciseID) == .runs } : runs
-        charts = [
-            CardioChart.steps(source.steps, in: buckets),
-            // All cardio has only the runs' own: a walk's mile among them would read as slowing down.
+        // One workout's chart is a single bar that says again what the page already does.
+        let rate =
             timed.count < Self.fewest
-                ? nil
-                : CardioChart.rate(
-                    timed, title: source.kind == nil ? Self.runTitle(unit) : nil, in: buckets, unit: unit),
-            runs.count < Self.fewest ? nil : CardioChart.amount(runs, measure: source.measure, in: buckets),
-        ].compactMap { $0 }
-        kinds =
-            source.kind == nil
-            ? CardioPage.Kind.all(runs, since: buckets.all.first?.id ?? "", span: span, now: source.now) : []
+            ? nil
+            : CardioChart.rate(timed, title: source.kind == nil ? Self.runTitle(unit) : nil, in: buckets, unit: unit)
+        let amount =
+            runs.count < Self.fewest
+            ? nil : CardioChart.amount(runs, measure: source.measure, in: buckets, now: source.now)
+        let steps = CardioChart.steps(source.steps, in: buckets)
+        // What is on every page comes first: the time on all of it, how fast on a kind's own.
+        charts = (source.kind == nil ? [steps, amount, rate] : [steps, rate, amount]).compactMap { $0 }
     }
 
     /// Workouts before there is anything over time to draw.

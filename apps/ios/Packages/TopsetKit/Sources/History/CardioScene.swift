@@ -1,16 +1,18 @@
 import DesignSystem
 import SwiftUI
 
-/// The top of a cardio page: the lifter large on a mountain trail in front of
-/// the plate, or in the gym or the pool for what is done there, with the span's number in the sky.
+/// The top of a cardio page with nothing to count yet, or of a ride or class: the
+/// lifter large on a mountain trail in front of the plate, or in the gym or the pool for
+/// what is done there, with its number in the sky.
 struct CardioScene: View {
-    /// Whose drawing it is: the last one done.
+    /// Whose drawing it is.
     let exerciseID: String
     let title: String
-    /// Nil while it is read, and before the first one.
-    let headline: CardioHeadline?
-    /// What stands in for the number before the first one.
-    var emptyNote: String?
+    /// "9" and "mi"; nil while a page is read, and before the first one.
+    let number: String?
+    var unit: String?
+    /// "40:15 · Wednesday, Dec 23", or what stands in for the number before the first one.
+    let note: String?
     let place: SkyPlace
     let light: TrailLight
 
@@ -44,26 +46,19 @@ struct CardioScene: View {
             Text(verbatim: title).font(.topsetTitle3)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            if headline == nil, let emptyNote {
-                Text(verbatim: emptyNote).font(.topsetBody).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: isLarge ? nil : place.width * Self.share, alignment: .leading)
-            } else {
+            if number != nil || note == nil {
                 // Held open while it is read, so nothing moves when it is.
                 HStack(alignment: .firstTextBaseline, spacing: Space.s1) {
-                    Text(verbatim: headline?.number ?? " ").numberStyle(.hero)
-                        .contentTransition(.numericText())
-                    if let unit = headline?.unit { Text(verbatim: unit).font(.topsetTitle2) }
+                    Text(verbatim: number ?? " ").numberStyle(.hero)
+                    if let unit { Text(verbatim: unit).font(.topsetTitle2) }
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: headline?.name ?? " ")
-                    if let before = headline?.before { Text(verbatim: before) }
-                }
+            }
+            Text(verbatim: note ?? " ")
                 .font(.topsetBody)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: isLarge ? nil : place.width * Self.share, alignment: .leading)
-            }
         }
         .accessibilityElement(children: .combine)
     }

@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// What the time went into on the page of all cardio: rides, runs, walks and
-/// each machine, class or swim, every one leading to its own page.
+/// Kinds of cardio as rows, each leading to its own page: those not done lately, which
+/// have no shelf on the rack, and at the largest text all of them.
 struct CardioGroupRows: View {
     let kinds: [CardioPage.Kind]
     let onOpen: (CardioGroup) -> Void
@@ -27,15 +27,11 @@ struct CardioGroupRows: View {
     private func label(_ row: CardioPage.Kind) -> some View {
         HStack(spacing: Space.s3) {
             ExerciseIcon(row.exerciseID, size: 44)
-            SideBySide {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: row.kind.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                    Text(verbatim: row.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } trailing: {
-                if let value = row.value { Text(verbatim: value).font(.topsetHeadline).foregroundStyle(Palette.ink) }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: row.kind.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                Text(verbatim: row.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             Chevron()
         }
         .monospacedDigit()

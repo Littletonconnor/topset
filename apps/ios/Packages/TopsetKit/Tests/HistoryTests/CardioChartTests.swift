@@ -49,7 +49,7 @@ struct CardioChartTests {
         let chart = try #require(
             steps(["2026-11-02": 6000, "2026-11-03": 8000, "2026-12-02": 9000, "2025-11-03": 5000], .year))
         #expect(chart.bars.suffix(2).map(\.number) == ["7,000", "9,000"])
-        #expect(chart.bars.last?.unit == "a day" && chart.bars.last?.name == "December 2026")
+        #expect(chart.unit == "a day" && chart.bars.last?.name == "December 2026")
         #expect(chart.detail == "than the year before")
     }
 
@@ -66,7 +66,7 @@ struct CardioChartTests {
         let full = chart.bars.filter { !$0.isEmpty }
         #expect(full.map(\.number) == ["10:00", "9:00"])
         #expect(full[0].share > 0 && full[0].share < full[1].share && full[1].share == 1)
-        #expect(chart.lines.first?.text == "9:00")
+        #expect(chart.isDrawn)
     }
 
     @Test("a ride goes by its speed, and slower only gives the number before")
@@ -82,16 +82,41 @@ struct CardioChartTests {
         #expect(rate([.piece("spin-bike", "2026-12-21", minutes: 40)], .week) == nil)
     }
 
-    @Test("time is averaged over the days so far, a day off counting")
+    private func amount(
+        _ runs: [RunSummary], _ span: CardioSpan = .week, now: Date = CardioSamples.now
+    ) -> CardioChart? {
+        let runs = runs.sorted { $0.startedAt > $1.startedAt }
+        let buckets = CardioBuckets(
+            span, today: LocalDate.string(for: now), first: runs.last?.localDate ?? today)
+        return CardioChart.amount(runs, measure: .time, in: buckets, now: now)
+    }
+
+    @Test("time adds up over the span, against last week up to the same day")
     func time() throws {
-        let runs = [RunSummary.piece("spin-bike", "2026-12-22", minutes: 40), .walk("2026-12-14", miles: 1)]
-        let week = try #require(
-            CardioChart.amount(runs, measure: .time, in: buckets(.week)))
-        #expect(week.title == "Time" && week.number == "10 min" && week.unit == "a day")
-        #expect(week.gained == nil && week.detail == nil)
-        #expect(week.lines.map(\.text) == ["40 min", "20 min"])
-        #expect(
-            CardioChart.amount([.walk("2025-01-01", miles: 1)], measure: .time, in: buckets(.week))
-                == nil)
+        let runs: [RunSummary] = [
+            .piece("spin-bike", "2026-12-22", minutes: 40), .piece("spin-bike", "2026-12-23", minutes: 50),
+            .walk("2026-12-14", miles: 1),
+        ]
+        let week = try #require(amount(runs))
+        #expect(week.title == "Time" && week.number == "1 h 30 min" && week.unit == nil)
+        #expect(week.gained == "1 h more" && week.detail == "than by Thursday last week")
+        #expect(week.isDrawn && week.bars.first { $0.id == week.marked }?.number == "50 min")
+        #expect(amount([.walk("2025-01-01", miles: 1)]) == nil)
+    }
+
+    @Test("a week just begun isn't a bad one, and on its Sunday all of last week counts")
+    func soFar() {
+        // Thursday: last week's Saturday is still to come in this one.
+        let late: [RunSummary] = [.run("2026-12-21", miles: 3), .run("2026-12-19", miles: 9, minutes: 90)]
+        #expect(amount(late)?.detail == nil)
+        #expect(amount(late, now: CardioSamples.now.addingTimeInterval(3 * 86_400))?.detail == "1 h 30 min last week")
+        let less: [RunSummary] = [.run("2026-12-21", miles: 3), .run("2026-12-15", miles: 3, minutes: 45)]
+        #expect(amount(less)?.gained == nil && amount(less)?.detail == "45 min by Thursday last week")
+    }
+
+    @Test("all of it says since when, and one day alone is a number with no bars")
+    func rest() {
+        #expect(amount([.run("2026-03-02", miles: 3)], .all)?.detail == "Since Mar 2026")
+        #expect(amount([.run("2026-12-21", miles: 3)])?.isDrawn == false)
     }
 }

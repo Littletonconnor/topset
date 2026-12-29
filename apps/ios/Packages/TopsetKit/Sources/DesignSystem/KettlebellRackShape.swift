@@ -14,8 +14,6 @@ struct KettlebellRackShape: Equatable {
     /// From the page's edge to a post.
     static let margin: CGFloat = 24
     static let face: CGFloat = 32
-    /// The widest gap between two kettlebells.
-    private static let apart: CGFloat = 25
 
     var height: CGFloat { CGFloat(shelves) * Self.step + Self.above }
     /// The posts stand a little over the top shelf's kettlebells.
@@ -25,10 +23,10 @@ struct KettlebellRackShape: Equatable {
     func top(_ shelf: Int) -> CGFloat { Self.above + CGFloat(shelf + 1) * Self.step - Self.front - 6 }
 
     /// Where on its shelf each kettlebell stands. They close up rather than run off the end.
-    func bells(_ count: Int) -> [CGFloat] {
+    func bells(_ count: Int, of item: RackItem = .kettlebell) -> [CGFloat] {
         guard count > 0 else { return [] }
         let start = Self.margin + 11 + (hasFaces ? Self.face + Space.s2 : 0)
-        let step = min(Self.apart, (width - Self.margin - 11 - start) / CGFloat(count))
+        let step = min(item.apart, (width - Self.margin - 11 - start) / CGFloat(count))
         return (0..<count).map { start + step * (CGFloat($0) + 0.5) }
     }
 }

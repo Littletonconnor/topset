@@ -66,10 +66,11 @@ struct WayMark {
     }
 }
 
-/// A flag on its pole, waving, in the red of a 25 kg plate.
+/// A flag on its pole, waving, in the red of a 25 kg plate unless it has a colour of its own.
 struct FlagPainter {
     let height: CGFloat
     let light: TrailLight
+    var cloth = PlateColor.red.fill
 
     /// - Parameter foot: where the pole stands.
     func paint(at foot: CGPoint, in context: GraphicsContext) {
@@ -80,18 +81,17 @@ struct FlagPainter {
         func place(_ across: CGFloat, _ down: CGFloat) -> CGPoint {
             CGPoint(x: foot.x + height * across, y: foot.y - height + height * down)
         }
-        let cloth = Path { path in
+        let sheet = Path { path in
             path.move(to: place(0, 0))
             path.addCurve(to: place(0.5, 0.02), control1: place(0.17, -0.07), control2: place(0.29, 0.08))
             path.addLine(to: place(0.5, 0.31))
             path.addCurve(to: place(0, 0.31), control1: place(0.29, 0.37), control2: place(0.17, 0.23))
             path.closeSubpath()
         }
-        let red = PlateColor.red.fill
         context.fill(
-            cloth,
+            sheet,
             with: .linearGradient(
-                Gradient(colors: [red, red.mix(with: light.shadow, by: 0.18), red]), startPoint: place(0, 0),
+                Gradient(colors: [cloth, cloth.mix(with: light.shadow, by: 0.18), cloth]), startPoint: place(0, 0),
                 endPoint: place(0.5, 0)))
     }
 }

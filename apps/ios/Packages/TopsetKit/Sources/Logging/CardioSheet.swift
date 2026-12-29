@@ -1,15 +1,18 @@
 import DesignSystem
 import Store
+import SwiftData
 import SwiftUI
 import Training
 
 /// Start any cardio: the lifter's own four kinds as pictures, then every other
 /// kind by group, and a search. Tapping one starts it after a 3-2-1. Nothing to
-/// type: Topset tracks what it can measure from there. The last kind has an
-/// outline. Cardio nothing recorded can still be typed in from Add past cardio.
+/// type: Topset tracks what it can measure from there, and each picture says how
+/// far or how long it went last time. Cardio nothing recorded can still be typed in from Add past cardio.
 public struct CardioSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @State private var search = ""
+    @State private var lastTimes = CardioLastTimes()
     private let choices: CardioChoices
     private let memory: CardioMemory
     private let onStart: (CardioActivity) -> Void
@@ -40,6 +43,7 @@ public struct CardioSheet: View {
                 .padding(.top, Space.s2)
                 .padding(.bottom, Space.s6)
             }
+            .task { lastTimes = await CardioLastTimes.load(from: context.container) }
             .scrollDismissesKeyboard(.immediately)
             .background(Palette.bg)
             .navigationTitle("Cardio")
@@ -60,10 +64,8 @@ public struct CardioSheet: View {
     }
 
     private func tile(_ kind: CardioActivity) -> some View {
-        SceneTile(kind.title, detail: kind.line, exerciseID: kind.exerciseID, isLast: kind == choices.last) {
-            start(kind)
-        }
-        .accessibilityHint("Starts after three seconds")
+        StartTile(kind.title, detail: lastTimes.text(for: kind), exerciseID: kind.exerciseID) { start(kind) }
+            .accessibilityHint("Starts after three seconds")
     }
 
     /// A row like the kinds below it; its chevron says it opens a form where they start.

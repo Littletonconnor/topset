@@ -18,25 +18,10 @@ nonisolated struct CardioBuckets: Hashable, Sendable {
         func holds(_ day: String) -> Bool { day >= id && day < end }
     }
 
-    nonisolated enum Length: Hashable, Sendable {
-        case day, week, month, year
-
-        /// "20 min" "a day".
-        var each: String {
-            switch self {
-            case .day: String(localized: "a day")
-            case .week: String(localized: "a week")
-            case .month: String(localized: "a month")
-            case .year: String(localized: "a year")
-            }
-        }
-    }
-
     let span: CardioSpan
     let today: String
     /// Oldest first.
     let all: [Bucket]
-    let length: Length
     /// The days the span is set against; nil for all of it.
     let before: Range<String>?
     /// As much of `before` as the span has had so far: on a Thursday, last week up to its Thursday. What adds up is
@@ -72,22 +57,18 @@ nonisolated struct CardioBuckets: Hashable, Sendable {
         switch span {
         case .week:
             all = Self.days(from: monday, count: 7) { _ in true }
-            length = .day
             before = LocalDay.adding(-7, to: monday)..<monday
         case .month:
             let start = LocalDay.adding(-29, to: today)
             all = Self.days(from: start, count: 30) { ($0 + 1) % 7 == 0 }
-            length = .day
             before = LocalDay.adding(-30, to: start)..<start
         case .sixMonths:
             let start = LocalDay.adding(-7 * 25, to: monday)
             all = Self.weeks(from: start, count: 26)
-            length = .week
             before = LocalDay.adding(-364, to: start)..<LocalDay.adding(7 - 364, to: monday)
         case .year:
             let start = Self.adding(months: -11, to: month)
             all = Self.months(from: start, count: 12)
-            length = .month
             before = Self.adding(months: -12, to: start)..<start
         case .all:
             before = nil
@@ -96,13 +77,10 @@ nonisolated struct CardioBuckets: Hashable, Sendable {
             if LocalDay.daysBetween(start, today) < Self.weeksUpTo {
                 let from = LocalDay.weekStart(start)
                 all = Self.weeks(from: from, count: LocalDay.daysBetween(from, monday) / 7 + 1)
-                length = .week
             } else if count <= Self.monthsUpTo {
                 all = Self.months(from: Self.monthStart(start), count: count)
-                length = .month
             } else {
                 all = Self.years(from: Self.year(start), to: Self.year(today))
-                length = .year
             }
         }
     }
