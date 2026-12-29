@@ -35,9 +35,13 @@ export function scriptWeight(html: string): number {
   return kilobytes([...files].reduce((sum, file) => sum + gzipSync(readFileSync(join(OUT, file))).length, 0));
 }
 
-/** Every picture a page shows, once each. */
+/** Every picture a page shows, once each, with both sizes of one drawn for a phone and for a wide window. */
 export const picturesIn = (html: string): string[] => [
-  ...new Set([...attributes(html, "img", "src"), ...attributes(html, "image", "href")]),
+  ...new Set([
+    ...attributes(html, "img", "src"),
+    ...attributes(html, "source", "srcSet"),
+    ...attributes(html, "image", "href"),
+  ]),
 ];
 
 /** What every picture on a page weighs, with the drawings compressed as they are sent. */

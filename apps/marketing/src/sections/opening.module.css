@@ -57,13 +57,13 @@
 
 @media (width >= 900px) {
   .words {
-    padding-top: 72px;
+    padding-top: 52px;
   }
 
   .title {
-    font-size: 92px;
-    letter-spacing: -4px;
-    line-height: 94px;
+    font-size: clamp(84px, 7.3vw, 104px);
+    letter-spacing: -0.045em;
+    line-height: 1;
   }
 
   .lead {
@@ -72,21 +72,21 @@
 
   .phones {
     display: flex;
-    gap: clamp(20px, 2.5vw, 36px);
-    height: min(740px, 51.4vw);
+    gap: clamp(14px, 2vw, 28px);
+    height: min(760px, 52.8vw);
     justify-content: center;
     margin-top: 64px;
   }
 
   .side {
-    --phone: clamp(240px, 23.5vw, 338px);
+    --phone: clamp(236px, 24.4vw, 352px);
 
     margin-top: min(108px, 7.5vw);
     position: static;
   }
 
   .middle {
-    --phone: clamp(270px, 26vw, 376px);
+    --phone: clamp(270px, 27.7vw, 400px);
 
     position: static;
     transform: none;

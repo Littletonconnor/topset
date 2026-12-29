@@ -1,30 +1,27 @@
 import Link from "next/link";
+import { PROGRAMS } from "./catalog.ts";
 import type { Program } from "./catalog.ts";
-import { sceneOf } from "./drawings.ts";
+import { posterOf } from "./drawings.ts";
 import { Picture } from "./picture.tsx";
 import styles from "./programShelf.module.css";
 import shelf from "./shelf.module.css";
-import text from "./text.module.css";
 import { daysText } from "./words.ts";
 
-interface ProgramShelfProps {
-  readonly programs: readonly Program[];
-  /** What the section behind it is, so the cards stand out from it. */
-  readonly on: "white" | "gray";
-}
+/** The time of day each program's poster is drawn at, in the order of programs.json. */
+const TIMES = ["night", "day", "dusk"] as const;
 
-/** Programs side by side, each a link to its page. */
-export function ProgramShelf({ programs, on }: ProgramShelfProps) {
+const timeOf = (program: Program): (typeof TIMES)[number] => TIMES[PROGRAMS.indexOf(program) % TIMES.length] ?? "day";
+
+/** Programs side by side, a poster each, that open their own pages. */
+export function ProgramShelf({ programs }: { readonly programs: readonly Program[] }) {
   return (
     <ul className={shelf.shelf}>
       {programs.map((program) => (
-        <li key={program.id} className={`${styles.program} ${on === "gray" ? styles.onGray : ""}`}>
+        <li key={program.id} className={`${styles.program} ${styles[timeOf(program)]}`}>
           <Link href={`/programs/${program.id}`} prefetch={false}>
-            <Picture src={sceneOf(program.picture)} alt="" className={styles.scene} />
-            <div className={styles.words}>
-              <h3>{program.name}</h3>
-              <p className={text.soft}>{daysText(program)}</p>
-            </div>
+            <Picture src={posterOf(program.id)} alt="" className={styles.poster} />
+            <h3>{program.name}</h3>
+            <p>{daysText(program)}</p>
           </Link>
         </li>
       ))}

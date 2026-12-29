@@ -66,24 +66,29 @@
 .log {
   aspect-ratio: 1;
   background: var(--color-accent);
+  border: 0;
   border-radius: 50%;
   color: var(--color-on-accent);
   display: grid;
   flex: none;
+  font: inherit;
+  padding: 0;
   place-items: center;
   width: 4.3em;
+}
+
+button.log {
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+button.log:active {
+  transform: scale(0.93);
 }
 
 .log .check {
   height: 2.2em;
   width: 2.2em;
-}
-
-.plates {
-  color: var(--ink-soft);
-  font-size: 0.9em;
-  margin-top: 0.8em;
-  padding: 0 0.35em;
 }
 
 .check {
@@ -92,46 +97,4 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 2.4;
-}
-
-.done li {
-  align-items: center;
-  color: var(--ink-soft);
-  display: flex;
-  font-size: 17px;
-  gap: 8px;
-  height: 40px;
-  letter-spacing: -0.35px;
-}
-
-.done b {
-  color: var(--color-ink);
-  font-weight: 500;
-}
-
-.done .check {
-  color: var(--color-accent-text);
-  height: 22px;
-  margin-left: auto;
-  width: 22px;
-}
-
-.mark,
-.warmUp {
-  background: #e4e4e9;
-  border-radius: 50%;
-  flex: none;
-  font-size: 13px;
-  font-weight: 600;
-  height: 28px;
-  letter-spacing: 0;
-  line-height: 28px;
-  margin-right: 4px;
-  text-align: center;
-  width: 28px;
-}
-
-.warmUp {
-  background: none;
-  box-shadow: inset 0 0 0 1.5px #d6d6db;
 }

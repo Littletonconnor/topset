@@ -32,7 +32,7 @@ export function Opening() {
         <Phone
           className={styles.middle}
           screen={workout}
-          alt="A bench press workout: two sets done, set 3 filled in at 190 lb for 6 reps, and a check to log it"
+          alt="A bench press workout: set 3 filled in at 190 lb for 6 reps, a check to log it, and the rest counting down"
           first
         />
         <Phone

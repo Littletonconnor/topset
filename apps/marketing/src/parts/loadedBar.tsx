@@ -1,4 +1,5 @@
 import type { WeightUnit } from "@topset/training/units.ts";
+import { inOrder } from "./inOrder.ts";
 import styles from "./loadedBar.module.css";
 
 /** Each plate's radius, thickness and the size of its picture, in the app's millimetres and pixels. */
@@ -63,7 +64,7 @@ function place(plates: readonly number[], unit: WeightUnit): Placed[] {
   return placed;
 }
 
-function Plate({ plate: { name, middle } }: { readonly plate: Placed }) {
+function Plate({ plate: { name, middle }, order }: { readonly plate: Placed; readonly order: number }) {
   const [width, height] = (PLATES[name] ?? FULL).picture.map((pixels) => (pixels / 0.8) * PER_PIXEL);
   const { x, y } = at(middle);
   return (
@@ -74,6 +75,7 @@ function Plate({ plate: { name, middle } }: { readonly plate: Placed }) {
       y={y - (height ?? 0) / 2}
       width={width}
       height={height}
+      style={inOrder(order)}
     />
   );
 }
@@ -126,10 +128,12 @@ interface LoadedBarProps {
   readonly plates: readonly number[];
   readonly unit: WeightUnit;
   readonly className: string | undefined;
+  /** False where the bar already stands in a scene. */
+  readonly land?: boolean;
 }
 
 /** A bar with these plates on, drawn the way the app draws one. The words beside it say the same. */
-export function LoadedBar({ plates, unit, className }: LoadedBarProps) {
+export function LoadedBar({ plates, unit, className, land = true }: LoadedBarProps) {
   const placed = place(plates, unit);
   const last = placed.at(-1);
   return (
@@ -139,10 +143,10 @@ export function LoadedBar({ plates, unit, className }: LoadedBarProps) {
       preserveAspectRatio="xMinYMax slice"
       aria-hidden
     >
-      <image href="/pictures/bar/day.webp" width={VIEW.width} height={VIEW.height} />
+      {land && <image href="/pictures/bar/day.webp" width={VIEW.width} height={VIEW.height} />}
       <Bar />
-      {placed.map((plate) => (
-        <Plate key={plate.key} plate={plate} />
+      {placed.map((plate, order) => (
+        <Plate key={plate.key} plate={plate} order={order} />
       ))}
       {last !== undefined && <Front {...last} />}
     </svg>

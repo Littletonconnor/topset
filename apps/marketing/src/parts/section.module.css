@@ -35,11 +35,11 @@
 }
 
 .title {
-  font-size: 34px;
+  font-size: 36px;
   font-weight: 700;
-  letter-spacing: -1.15px;
-  line-height: 38px;
-  max-width: 960px;
+  letter-spacing: -0.036em;
+  line-height: 1.06;
+  max-width: 1160px;
   text-wrap: balance;
 }
 
@@ -67,9 +67,8 @@
   }
 
   .title {
-    font-size: clamp(44px, 3.9vw, 56px);
-    letter-spacing: -2px;
-    line-height: 1.09;
+    font-size: clamp(46px, 4.4vw, 64px);
+    line-height: 1.05;
   }
 
   .body {

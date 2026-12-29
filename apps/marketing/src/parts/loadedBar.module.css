@@ -2,6 +2,14 @@
   animation: slide-on 0.35s ease-out;
 }
 
+/* In a scene that moves as it scrolls by, `--plate-when` names it and each plate waits for the one before. */
+@supports (animation-timeline: view()) {
+  .plate {
+    animation-range: cover calc(14% + var(--order) * 6%) cover calc(26% + var(--order) * 6%);
+    animation-timeline: var(--plate-when, auto);
+  }
+}
+
 @keyframes slide-on {
   from {
     opacity: 0;

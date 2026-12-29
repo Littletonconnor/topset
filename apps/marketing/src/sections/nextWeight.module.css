@@ -1,15 +1,130 @@
-.picture {
-  aspect-ratio: 387 / 264;
-  object-fit: cover;
+.scene {
+  aspect-ratio: 350 / 560;
+  container-type: inline-size;
   width: 100%;
 }
 
+/* The choice under the picture says which reason it shows. */
+.reason {
+  display: none;
+  inset: 0;
+  position: absolute;
+}
+
+.next:has(.choice:nth-child(1) input:checked) .reason:nth-of-type(1),
+.next:has(.choice:nth-child(2) input:checked) .reason:nth-of-type(2),
+.next:has(.choice:nth-child(3) input:checked) .reason:nth-of-type(3) {
+  display: block;
+}
+
+.lifter {
+  display: none;
+}
+
 .words {
-  padding: 20px 22px 26px;
+  left: 24px;
+  position: absolute;
+  top: 22px;
+}
+
+.words h3,
+.words p {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 24px;
+  max-width: 270px;
+  text-wrap: balance;
+}
+
+.words .weight {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 1.05;
+  margin-bottom: 6px;
+}
+
+.choices {
+  border: 0;
+  display: grid;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.choice {
+  border-radius: 20px;
+  cursor: pointer;
+  display: grid;
+  padding: 16px 18px;
+}
+
+.choice input {
+  appearance: none;
+  margin: 0;
+  position: absolute;
+}
+
+.choice b {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+
+.choice:has(input:checked) {
+  background: var(--color-surface1);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
 }
 
 @media (width >= 900px) {
+  .scene {
+    aspect-ratio: 2;
+  }
+
+  .lifter {
+    bottom: 10%;
+    display: block;
+    position: absolute;
+    right: 1.5%;
+    width: 25%;
+  }
+
   .words {
-    padding: 26px 28px 34px;
+    left: 4cqi;
+    top: 3.6cqi;
+  }
+
+  .words h3,
+  .words p {
+    font-size: max(16px, 1.75cqi);
+    line-height: 1.38;
+    max-width: 25cqi;
+  }
+
+  .words .weight {
+    font-size: 9.3cqi;
+    line-height: 1.05;
+    margin-bottom: 1cqi;
+    max-width: none;
+  }
+
+  .choices {
+    gap: 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 20px;
+  }
+
+  .choice {
+    align-content: start;
+    border-radius: 24px;
+    padding: 22px 24px 24px;
+  }
+
+  .choice b {
+    font-size: 22px;
+    line-height: 30px;
   }
 }

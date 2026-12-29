@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styles from "./setCard.module.css";
 
 function Check() {
@@ -13,12 +14,15 @@ interface SetCardProps {
   readonly target: string;
   readonly load: string;
   readonly reps: string;
-  readonly plates?: string;
   readonly className?: string | undefined;
+  /** Makes the check a button. */
+  readonly onLog?: () => void;
+  /** What the card says under the set. */
+  readonly children?: ReactNode;
 }
 
 /** The set the lifter is on, as the app draws it. It grows with the size of its text. */
-export function SetCard({ name, target, load, reps, plates, className = "" }: SetCardProps) {
+export function SetCard({ name, target, load, reps, className = "", onLog, children }: SetCardProps) {
   return (
     <div className={`${styles.card} ${className}`}>
       <div className={styles.inside}>
@@ -41,35 +45,18 @@ export function SetCard({ name, target, load, reps, plates, className = "" }: Se
               <dd>–</dd>
             </div>
           </dl>
-          <span className={styles.log}>
-            <Check />
-          </span>
+          {onLog === undefined ? (
+            <span className={styles.log}>
+              <Check />
+            </span>
+          ) : (
+            <button type="button" className={styles.log} aria-label="Log the set" onClick={onLog}>
+              <Check />
+            </button>
+          )}
         </div>
-        {plates !== undefined && <p className={styles.plates}>{plates}</p>}
+        {children}
       </div>
     </div>
-  );
-}
-
-interface DoneSet {
-  /** W for a warm-up, or the set's number. */
-  readonly mark: string;
-  readonly set: string;
-  readonly effort?: string;
-}
-
-/** Sets already logged, a line each. */
-export function DoneSets({ sets }: { readonly sets: readonly DoneSet[] }) {
-  return (
-    <ul className={styles.done}>
-      {sets.map(({ mark, set, effort }) => (
-        <li key={set}>
-          <span className={mark === "W" ? styles.warmUp : styles.mark}>{mark}</span>
-          <b>{set}</b>
-          {effort}
-          <Check />
-        </li>
-      ))}
-    </ul>
   );
 }

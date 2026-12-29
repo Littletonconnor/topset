@@ -1,19 +1,27 @@
 .program {
-  background: var(--color-bg);
-  border-radius: 24px;
+  border-radius: 28px;
   flex: none;
+  height: 415px;
   overflow: hidden;
   scroll-snap-align: start;
-  width: 248px;
+  width: 286px;
 }
 
-.onGray {
-  background: var(--color-surface1);
+.day {
+  color: var(--ink-sky);
+}
+
+.dusk,
+.night {
+  color: var(--color-on-accent);
 }
 
 .program a {
   display: block;
   height: 100%;
+  isolation: isolate;
+  padding: 24px;
+  position: relative;
 }
 
 .program a:hover {
@@ -25,44 +33,66 @@
 }
 
 .program a:focus-visible {
-  border-radius: 24px;
+  border-radius: 28px;
   outline-offset: -3px;
 }
 
-.scene {
-  aspect-ratio: 336 / 236;
+.poster {
+  height: 100%;
+  inset: 0;
   object-fit: cover;
+  object-position: bottom;
+  position: absolute;
+  transition: scale 0.4s ease-out;
   width: 100%;
+  z-index: -1;
 }
 
-.words {
-  padding: 16px 20px 20px;
+.program h3 {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 30px;
+  text-wrap: balance;
 }
 
-.words h3 {
-  font-size: 19px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  line-height: 26px;
-}
-
-.words p {
-  font-size: 16px;
-  line-height: 22px;
-  margin-top: 2px;
+.program p {
+  font-weight: 500;
+  margin-top: 4px;
 }
 
 @media (width >= 900px) {
   .program {
-    border-radius: 28px;
-    width: 336px;
+    border-radius: 32px;
+    height: 560px;
+    width: 386px;
+  }
+
+  .program a {
+    padding: 30px 32px;
   }
 
   .program a:focus-visible {
-    border-radius: 28px;
+    border-radius: 32px;
   }
 
-  .words h3 {
-    font-size: 21px;
+  .program a:hover .poster {
+    scale: 1.03;
+  }
+
+  .program h3 {
+    font-size: 35px;
+    line-height: 39px;
+  }
+
+  .program p {
+    font-size: 19px;
+    margin-top: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster {
+    transition: none;
   }
 }

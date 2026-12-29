@@ -1,22 +1,312 @@
-.part {
-  display: flex;
-  flex-direction: column;
+/* Two to a row where there is room for it. */
+.parts {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
 }
 
-.words {
-  flex: 1;
-  padding: 24px 22px 18px;
+.parts > .best {
+  grid-column: 1 / -1;
 }
 
-.picture {
-  aspect-ratio: 387 / 270;
-  object-fit: cover;
-  object-position: left top;
+.parts > .calendar {
+  grid-row: span 2;
+}
+
+.tile {
+  height: 330px;
+}
+
+.tile h3,
+.tile p {
+  padding: 0 24px;
+  position: relative;
+  text-wrap: balance;
+}
+
+.tile h3 {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 28px;
+  padding-top: 24px;
+}
+
+.tile p {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 23px;
+  margin-top: 4px;
+}
+
+.best {
+  color: var(--color-on-accent);
+}
+
+/* Taller than its picture on a phone, so the sky goes on above it. */
+.best .tile {
+  aspect-ratio: 790 / 590;
+  background: #3d2b6d;
+  color: inherit;
+  height: auto;
+}
+
+.best img {
+  object-fit: contain;
+}
+
+/* Each end of the bar bends down from its hook as its plates land. */
+.left,
+.right {
+  bottom: 0;
+  left: 0;
+  max-width: none;
+  position: absolute;
   width: 100%;
 }
 
+.left {
+  transform-origin: 37% 54%;
+}
+
+.right {
+  transform-origin: 63% 54%;
+}
+
+.calendar .tile {
+  height: 100%;
+  min-height: 580px;
+}
+
+.calendar p {
+  margin-bottom: 20px;
+}
+
+.road {
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.road path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.road .ahead {
+  stroke: var(--color-on-accent);
+  stroke-dasharray: 0.1 13;
+  stroke-opacity: 0.75;
+  stroke-width: 5;
+}
+
+.road .edge {
+  stroke: var(--color-on-accent);
+  stroke-width: 15;
+}
+
+.road .path {
+  stroke: var(--color-plate-blue);
+  stroke-width: 9;
+}
+
+.runner {
+  bottom: 12.5%;
+  left: 38%;
+  position: absolute;
+  width: 54%;
+}
+
+.podium {
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.before,
+.after {
+  bottom: 7%;
+  position: absolute;
+  width: 43%;
+}
+
+.before {
+  left: -1%;
+  opacity: 0.42;
+}
+
+.after {
+  right: 2%;
+}
+
+.arrow {
+  bottom: 24%;
+  fill: none;
+  left: 43%;
+  position: absolute;
+  stroke: var(--ink-sky);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 6;
+  width: 11%;
+}
+
+.scale {
+  background: var(--color-surface1);
+  border-radius: 28px;
+  overflow: hidden;
+  position: relative;
+  view-timeline: --scene block;
+}
+
+.dial {
+  bottom: 0;
+  left: 50%;
+  max-width: 540px;
+  position: absolute;
+  transform: translateX(-50%);
+  width: 100%;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .left,
+    .right,
+    .runner,
+    .behind,
+    .after {
+      animation: bend-left linear backwards;
+      animation-range: cover 20% cover 48%;
+      animation-timeline: --scene;
+    }
+
+    .right {
+      animation-name: bend-right;
+    }
+
+    .runner,
+    .behind {
+      animation-name: run;
+      animation-range: cover 10% cover 50%;
+      animation-timing-function: ease-out;
+    }
+
+    .after {
+      animation-name: swap-in;
+      animation-range: cover 20% cover 40%;
+    }
+  }
+}
+
+@keyframes bend-left {
+  from {
+    transform: rotate(5deg);
+  }
+
+  50% {
+    transform: rotate(-4deg);
+  }
+
+  75% {
+    transform: rotate(1.5deg);
+  }
+}
+
+@keyframes bend-right {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  50% {
+    transform: rotate(4deg);
+  }
+
+  75% {
+    transform: rotate(-1.5deg);
+  }
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-46%);
+  }
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateX(30%);
+  }
+}
+
 @media (width >= 900px) {
-  .words {
-    padding: 30px 28px 22px;
+  .parts {
+    gap: 20px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .parts > li {
+    grid-column: span 2;
+  }
+
+  .tile {
+    height: 400px;
+  }
+
+  .tile h3 {
+    font-size: 28px;
+    line-height: 33px;
+    padding: 30px 32px 0;
+  }
+
+  .tile p {
+    font-size: 18px;
+    line-height: 26px;
+    margin-top: 6px;
+    padding: 0 32px;
+  }
+
+  .parts > .best {
+    grid-column: span 4;
+  }
+
+  .best .tile {
+    aspect-ratio: 790 / 440;
+  }
+
+  .best h3 {
+    font-size: 44px;
+    line-height: 48px;
+  }
+
+  .calendar p {
+    margin-bottom: 64px;
+  }
+
+  .parts > .half {
+    grid-column: span 3;
+  }
+
+  .half .tile {
+    height: 380px;
+  }
+
+  .scale {
+    border-radius: 32px;
+  }
+
+  .before,
+  .after {
+    width: 34%;
+  }
+
+  .before {
+    left: 3%;
+  }
+
+  .after {
+    right: 7%;
   }
 }
