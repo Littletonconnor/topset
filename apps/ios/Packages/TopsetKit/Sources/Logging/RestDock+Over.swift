@@ -2,10 +2,30 @@ import DesignSystem
 import SwiftUI
 
 /// Rest's up: for three seconds the bar turns blue and says Go, so it is
-/// seen from across the rack; then it settles back to glass, Go in blue and
-/// the next set's Log the one blue button. No time over is counted. Same
-/// glass throughout, so it changes colour in place.
+/// seen from across the rack; then it leaves, because the set's own card has
+/// its check. While another lift is on screen it keeps the next set's Log
+/// instead: blue first, then glass with Log the one blue button. No time over
+/// is counted. Same glass throughout, so it changes colour in place.
 extension RestDock {
+    /// Go, across the whole bar; a tap sends it off early.
+    func go(label: String) -> some View {
+        Button(action: onDismiss) {
+            Text("Go")
+                .numberStyle(.xl)
+                .foregroundStyle(Palette.onAccent)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: Self.height)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.tint(Palette.accent).interactive(), in: AnyShape(Capsule()))
+        .glassEffectID(Self.glassID, in: glass)
+        .padding(.horizontal, Space.s3)
+        .gesture(swipeDown(onDismiss))
+        .accessibilityLabel(Text(verbatim: "\(label), \(String(localized: "Go"))"))
+        .accessibilityHint("Puts the bar away")
+    }
+
     func blue(label: String) -> some View {
         row {
             Button(action: onOpen) {

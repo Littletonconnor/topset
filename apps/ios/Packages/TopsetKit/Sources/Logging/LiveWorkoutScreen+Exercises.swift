@@ -28,7 +28,7 @@ extension LiveWorkoutScreen {
     /// One page of the pager: your AI's waiting change, then the lift or
     /// superset; with no lifts, the change alone. Its own function, with each
     /// type spelled out, so the body type-checks quickly.
-    func page(_ row: ExerciseRow?, count: Int) -> some View {
+    func page(_ row: ExerciseRow?) -> some View {
         VStack(alignment: .leading, spacing: Space.s4) {
             if plan != nil {
                 WaitingChangeCard(localDate: workout.localDate, dayKey: workout.dayKey) { id in
@@ -37,22 +37,22 @@ extension LiveWorkoutScreen {
                 .equatable()
             }
             if let row {
-                block(row, count: count)
+                block(row)
             }
         }
     }
 
     @ViewBuilder
-    func block(_ row: ExerciseRow, count: Int) -> some View {
+    func block(_ row: ExerciseRow) -> some View {
         if row.entries.count > 1 {
-            superset(row.entries, index: row.index, count: count)
+            superset(row.entries)
         } else if let entry = row.entries.first {
-            exercise(entry, index: row.index, count: count)
+            exercise(entry)
         }
     }
 
     @ViewBuilder
-    func exercise(_ entry: WorkoutProgress.Entry, index: Int, count: Int) -> some View {
+    func exercise(_ entry: WorkoutProgress.Entry) -> some View {
         let item = entry.exercise
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
@@ -96,25 +96,16 @@ extension LiveWorkoutScreen {
         return tracking == nil || tracking == .weightReps
     }
 
-    @ViewBuilder
-    func superset(_ entries: [WorkoutProgress.Entry], index: Int, count: Int) -> some View {
-        let lifts = entries.map(\.exercise)
-        let first = lifts[0]
-        let menu = SupersetMenu(
-            isFirst: index == 0,
-            isLast: index == count - 1,
-            canRemoveRound: WorkoutLog.canRemoveRound(first),
-            actions: supersetActions(first)
-        )
-        supersetRow(entries, menu: menu)
-    }
-
-    private func supersetRow(_ entries: [WorkoutProgress.Entry], menu: SupersetMenu) -> some View {
+    private func superset(_ entries: [WorkoutProgress.Entry]) -> some View {
         let lifts = entries.map(\.exercise)
         let first = lifts[0]
         return SupersetCard(
             lifts: lifts,
-            menu: menu,
+            menu: { lift in
+                SupersetMenu(
+                    lift: liftMenu(lift, in: entries), canRemoveRound: WorkoutLog.canRemoveRound(first),
+                    actions: supersetActions(first))
+            },
             liftMenu: { liftMenu($0, in: entries) },
             pinned: { pinnedLine(for: $0) },
             dialogs: .init(
@@ -123,7 +114,7 @@ extension LiveWorkoutScreen {
                         get: { removingSuperset?.id == first.id }, set: { if !$0 { removingSuperset = nil } }),
                     onRemove: { removeSuperset(first) }
                 ),
-                lift: { removeDialog(for: [$0]) }
+                lift: removeDialog(for: lifts)
             ),
             actions: cardActions(addSet: { log.addRound(first) })
         )
@@ -161,7 +152,7 @@ extension LiveWorkoutScreen {
             takesRPE: { set in !isAttempt(set) && RestPolicy.asksForRPE(after: set, athlete: athlete) },
             hold: hold,
             newBestBand: newBestBand,
-            plates: { set in plates(for: set) },
+            toLoad: { set in toLoad(for: set) },
             heavier: { set in heavierRow(for: set) },
             gym: gym,
             best: { exercise in

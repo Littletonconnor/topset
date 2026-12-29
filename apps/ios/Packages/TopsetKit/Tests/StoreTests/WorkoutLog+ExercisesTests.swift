@@ -33,17 +33,6 @@ struct WorkoutLogExercisesTests {
         log.log(set, via: .row, restSeconds: 0)
     }
 
-    @Test("move swaps an exercise with its neighbour and ignores the ends")
-    func move() {
-        let workout = log.start()
-        let first = log.add(bench, to: workout, for: nil)
-        let second = log.add(row, to: workout, for: nil)
-        log.move(second, by: -1)
-        #expect(order(workout) == ids(second, first))
-        log.move(second, by: -1)
-        #expect(order(workout) == ids(second, first))
-    }
-
     @Test("swap with nothing logged replaces the exercise in place")
     func swapFresh() throws {
         let workout = log.start()

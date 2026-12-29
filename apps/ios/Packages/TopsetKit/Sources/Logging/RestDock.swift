@@ -4,11 +4,12 @@ import SwiftUI
 
 /// The rest between sets: one glass bar under the thumb whose own background
 /// is the progress, a rounded blue fill that shrinks to the left inside it.
-/// Three things: the time, "Rest, then" the set that's next, Skip rest. Tap it for the big
-/// timer with ±15 and presets; swipe it down and it shrinks into a small
-/// pill in the corner, tap the pill to grow it back. In the last ten seconds
-/// the time turns blue and the fill deepens; at zero the bar turns blue in
-/// place, says Go, and Skip rest becomes the next set's Log. The bar, the pill
+/// Three things: the time, +15 s and Skip. The next set is in its card above,
+/// so the bar names it only when another lift is on screen, and then it also
+/// has that set's Log. Tap it for the big timer with ±15 and presets; swipe it
+/// down and it shrinks into a small pill in the corner, tap the pill to grow
+/// it back. In the last ten seconds the fill deepens; at zero the bar turns
+/// blue in place and says Go, then leaves. The bar, the pill
 /// and the blue bar are one piece of glass that changes shape. At the largest
 /// text sizes the button drops to a row of its own, so nothing is cut off.
 struct RestDock: View {
@@ -24,7 +25,10 @@ struct RestDock: View {
     let upNext: UpNext?
     /// "Log set 2", when rest is over and there's a set to log.
     let logTitle: String?
+    /// The next set's card is on the page, so nothing here repeats it.
+    let nextIsHere: Bool
     @Binding var tucked: Bool
+    let onAdd: () -> Void
     let onSkip: () -> Void
     let onOpen: () -> Void
     let onLogNext: () -> Void
@@ -63,7 +67,9 @@ struct RestDock: View {
                 case .over(let since):
                     let settled = context.date.timeIntervalSince(since) >= TimeInterval(Self.blueSeconds)
                     Group {
-                        if settled {
+                        if nextIsHere {
+                            go(label: String(localized: "Rest over"))
+                        } else if settled {
                             calm(lead: String(localized: "Go"), label: String(localized: "Rest over"))
                         } else {
                             blue(label: String(localized: "Rest over"))
@@ -71,7 +77,11 @@ struct RestDock: View {
                     }
                     .motion(.layout, value: settled)
                 case .superset:
-                    calm(lead: String(localized: "Go"), label: String(localized: "Superset · no rest"))
+                    if nextIsHere {
+                        go(label: String(localized: "Superset, no rest"))
+                    } else {
+                        calm(lead: String(localized: "Go"), label: String(localized: "Superset · no rest"))
+                    }
                 }
             }
         }
@@ -88,15 +98,16 @@ struct RestDock: View {
             Button(action: onOpen) {
                 HStack(spacing: Space.s3) {
                     Text(verbatim: Self.clock(seconds))
-                        .numberStyle(.lg)
-                        .fontWeight(.semibold)
+                        .numberStyle(.xl)
                         .foregroundStyle(Palette.ink)
                         .contentTransition(.numericText(countsDown: true))
                         .lineLimit(1)
                         .fixedSize()
                         .frame(minWidth: 64, alignment: .leading)
-                    next(label: Self.label(hasNext: upNext != nil), line: upNext?.set)
-                        .foregroundStyle(Palette.ink)
+                    if !nextIsHere, let upNext {
+                        next(label: String(localized: "Rest, then"), line: upNext.lift)
+                            .foregroundStyle(Palette.ink)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
@@ -105,16 +116,12 @@ struct RestDock: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityText(seconds))
             .accessibilityHint("Opens the rest timer. Swipe down to tuck it away.")
-            Button(action: onSkip) {
-                Text("Skip rest")
-                    .font(.system(.callout, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .padding(.horizontal, Space.s4)
-                    .barButton(stacked: stacked)
-                    .background(Palette.fillControlStrong, in: .capsule)
-                    .contentShape(.capsule)
+            HStack(spacing: Space.s2) {
+                if nextIsHere {
+                    button("+15 s", action: onAdd).accessibilityLabel("Rest 15 seconds more")
+                }
+                button("Skip", action: onSkip).accessibilityLabel("Skip rest")
             }
-            .buttonStyle(.plain)
         }
         .barSize(stacked: stacked)
         .background(alignment: .leading) {
@@ -130,12 +137,21 @@ struct RestDock: View {
         .motionTransition(.slide(.bottom))
     }
 
-    static let glassID = "rest"
-
-    /// "Rest, then" over the next set, so the bar says what the clock counts; "Rest" with nothing after it.
-    static func label(hasNext: Bool) -> String {
-        hasNext ? String(localized: "Rest, then") : String(localized: "Rest")
+    private func button(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(.callout, weight: .semibold)).monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .fixedSize()
+                .padding(.horizontal, Space.s4)
+                .barButton(stacked: stacked)
+                .background(Palette.fillControlStrong, in: .capsule)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
     }
+
+    static let glassID = "rest"
 
     static func seconds(_ remaining: TimeInterval) -> Int {
         max(0, Int(remaining.rounded(.up)))

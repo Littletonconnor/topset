@@ -23,10 +23,10 @@ struct SetKeypadTests {
     func plateLine() {
         let gym = GymInput.standard
         let typing = SetKeypad.Plates(straightBar: true, field: .weight, loadLb: 225, gym: gym)
-        #expect(typing?.line == PlateMath.hint(loadLb: 225, gym: gym))
-        #expect(typing?.line != nil)
+        #expect(typing?.load?.platesLb == [45, 45])
+        #expect(typing?.load?.title == "Each side")
         // The line keeps its place while reps are typed, so the keys don't move.
-        #expect(SetKeypad.Plates(straightBar: true, field: .reps, loadLb: 225, gym: gym)?.line == nil)
+        #expect(SetKeypad.Plates(straightBar: true, field: .reps, loadLb: 225, gym: gym)?.load == nil)
         #expect(SetKeypad.Plates(straightBar: true, field: .reps, loadLb: 225, gym: gym) != nil)
         #expect(SetKeypad.Plates(straightBar: false, field: .weight, loadLb: 50, gym: gym) == nil)
     }
