@@ -87,6 +87,23 @@ function PinPlate({ plate, width, height, top }: ReturnType<typeof stack>[number
   );
 }
 
+/** Plates lying on each other, the widest `full` across. Turned on its side, it is the end of a bar. */
+export function PlateStack({
+  plates,
+  full,
+  from,
+}: {
+  readonly plates: readonly Plate[];
+  readonly full: number;
+  readonly from: number;
+}) {
+  return stack(plates, full).map((placed, place) => (
+    <g key={placed.top} className={styles.plate} style={inOrder(from + place)}>
+      <PinPlate {...placed} />
+    </g>
+  ));
+}
+
 function Pin({ pin, size, order }: { readonly pin: PinWeight; readonly size: PinSize; readonly order: number }) {
   const { ground, plate: full, post, type, height } = size;
   const [weight, name, note] = type;
@@ -105,11 +122,7 @@ function Pin({ pin, size, order }: { readonly pin: PinWeight; readonly size: Pin
           height={full * 0.05}
           rx={full * 0.02}
         />
-        {stack(pin.plates, full).map((placed, place) => (
-          <g key={placed.top} className={styles.plate} style={inOrder(order * 2 + place)}>
-            <PinPlate {...placed} />
-          </g>
-        ))}
+        <PlateStack plates={pin.plates} full={full} from={order * 2} />
         {pin.weight !== undefined && (
           <text className={styles.weight} y={-post - weight * 0.42} fontSize={weightSize}>
             {pin.weight}

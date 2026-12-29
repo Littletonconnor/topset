@@ -1,57 +1,101 @@
-.add,
-.rest {
+/* The lift's name, and a mark for each of its sets that fills as it is logged. */
+.lift {
   align-items: center;
   display: flex;
-  font-weight: 600;
-  height: 2.9em;
-  margin-top: 0.7em;
+  justify-content: space-between;
+  padding: 0 0.4em 0.8em;
 }
 
-.add {
-  gap: 0.4em;
-  padding: 0 0.35em;
+.lift h3 {
+  font-size: 1.75em;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
 }
 
-.green,
-.white {
-  align-content: center;
-  border-radius: 50%;
-  font-size: 0.95em;
-  height: 2.5em;
-  text-align: center;
-  width: 2.5em;
+.sets {
+  display: flex;
+  gap: 0.35em;
 }
 
-.green {
-  background: var(--color-plate-green);
-  color: var(--color-on-plate);
-  margin-left: auto;
+.sets i {
+  background: var(--color-on-plate);
+  border-radius: 0.2em;
+  height: 0.36em;
+  opacity: 0.35;
+  transition: opacity 0.2s;
+  width: 1.7em;
 }
 
-.white {
-  box-shadow: inset 0 0 0 1.5px var(--line);
+.sets .logged {
+  opacity: 1;
+}
+
+/* What goes on the bar, then the rest after it, in one sunken tray. */
+.load,
+.rest {
+  align-items: center;
+  background: var(--well);
+  border-radius: 1.1em;
+  box-shadow: var(--sunk);
+  display: flex;
+  height: 4.6em;
+  margin-top: 0.6em;
+  overflow: hidden;
+  padding: 0 1em;
+}
+
+.load {
+  gap: 1em;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.load p {
+  color: var(--ink-soft);
+  font-size: 0.86em;
+}
+
+.load b {
+  color: var(--color-ink);
+  display: block;
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+.bar {
+  filter: drop-shadow(0 0.25em 0.25em rgb(24 14 60 / 28%));
+  flex: none;
+  height: 100%;
+}
+
+.shine {
+  fill: #ffffff;
+  opacity: 0.55;
+}
+
+.collar {
+  fill: #3c4654;
 }
 
 .rest {
-  background: var(--color-bg);
-  border-radius: 1.45em;
   color: var(--ink-soft);
+  font-weight: 600;
   gap: 0.6em;
   isolation: isolate;
-  overflow: hidden;
-  padding: 0 1em;
   position: relative;
 }
 
 .rest b {
   color: var(--color-ink);
-  font-size: 1.6em;
+  font-size: 1.9em;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
 }
 
 .gone {
-  background: #cfe3fc;
+  background: linear-gradient(#dcebff, #b4d5fb);
+  box-shadow: inset 0 0.08em 0 rgb(255 255 255 / 80%);
   inset: 0 auto 0 0;
   position: absolute;
   transition: width 1s linear;

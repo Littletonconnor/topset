@@ -1,4 +1,3 @@
-import { LoadedBar } from "../parts/loadedBar.tsx";
 import { Pins } from "../parts/pins.tsx";
 import type { PinWeight } from "../parts/pins.tsx";
 import { Scene } from "../parts/scene.tsx";
@@ -12,11 +11,17 @@ import warmScene from "../pictures/warmScene.webp";
 import styles from "./inTheGym.module.css";
 
 const WARM_UPS: readonly PinWeight[] = [
-  { name: "45 × 10", note: "Warm-up", plates: [] },
-  { name: "95 × 5", note: "Warm-up", plates: [25] },
-  { name: "135 × 3", note: "Warm-up", plates: [45] },
+  { name: "45 × 10", note: "Just the bar", plates: [] },
+  { name: "95 × 5", note: "25 a side", plates: [25] },
+  { name: "135 × 3", note: "45 a side", plates: [45] },
   { name: "190 × 6", note: "Set 1", plates: [45, 25, 2.5] },
 ];
+
+const POINTS = [
+  { point: "It’s already filled in", why: "The weight and reps are there before you lift." },
+  { point: "Rest starts by itself", why: "Tap the check and the timer is running." },
+  { point: "No signal, no problem", why: "Every set is saved on your phone first." },
+] as const;
 
 const WIDE = {
   width: 708,
@@ -44,19 +49,23 @@ export function InTheGym() {
   return (
     <Section topic="In the gym" title="One tap a set." rest="Then your phone goes back in your pocket.">
       <Scene wide={gymScene} narrow={gymSceneNarrow} className={styles.scene}>
-        <LoadedBar plates={[45, 25, 2.5]} unit="lb" className={styles.bar} land={false} />
+        <TapSet lift="Back Squat" className={styles.set} />
       </Scene>
-      <TapSet className={styles.set} />
-      <p className={`${text.lead} ${styles.lead}`}>
-        The weight and reps are already there. Tap the check and rest starts by itself, signal or not.
-      </p>
+      <ul className={styles.points}>
+        {POINTS.map(({ point, why }) => (
+          <li key={point}>
+            <h3 className={text.heading}>{point}</h3>
+            <p className={text.soft}>{why}</p>
+          </li>
+        ))}
+      </ul>
       <div className={styles.more}>
-        <Scene wide={warmScene} className={styles.tile}>
+        <Scene wide={warmScene} className={`${styles.tile} ${styles.warm}`}>
           <h3 className={styles.title}>Warm-ups, worked out</h3>
           <p className={styles.what}>The right steps up to your first real set.</p>
           <Pins pins={WARM_UPS} wide={WIDE} narrow={NARROW} />
         </Scene>
-        <Scene wide={pairScene} className={styles.tile}>
+        <Scene wide={pairScene} className={`${styles.tile} ${styles.two}`}>
           <h3 className={styles.title}>Two lifts, no waiting</h3>
           <dl className={styles.pair}>
             <div>

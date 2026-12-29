@@ -1,34 +1,24 @@
+.scene,
+.tile {
+  color: var(--color-on-plate);
+}
+
 .scene {
-  aspect-ratio: 350 / 560;
+  aspect-ratio: 350 / 620;
   width: 100%;
 }
 
-/* The bar's own drawing is wider than the scene: only its loaded end shows. */
-.bar {
-  --plate-when: --scene;
-
-  left: -13%;
-  overflow: visible;
-  position: absolute;
-  top: 4%;
-  width: 138%;
-}
-
-/* The set you are on, lifted out of the phone. */
 .set {
-  box-shadow:
-    0 24px 60px -12px rgb(20 30 50 / 38%),
-    0 0 0 1px rgb(0 0 0 / 4%);
-  font-size: 16px;
-  margin: -132px auto 0;
-  position: relative;
-  width: min(340px, 92%);
+  font-size: min(16px, 4.1vw);
+  padding: 20px 12px 0;
 }
 
-.lead {
-  margin: 24px auto 0;
-  max-width: 560px;
-  text-align: center;
+.points {
+  display: grid;
+  gap: 20px;
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
 }
 
 .more {
@@ -39,6 +29,16 @@
 
 .tile {
   height: 330px;
+}
+
+/* The sun stays behind the last pin. */
+.warm img {
+  object-position: 88% bottom;
+}
+
+.two {
+  aspect-ratio: 472 / 440;
+  height: auto;
 }
 
 .title,
@@ -62,44 +62,54 @@
   margin-top: 4px;
 }
 
+/* The words stand on the ground, each pair under its machine. */
 .pair {
+  bottom: 14px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin-top: 34px;
-  padding-left: 24px;
+  inset-inline: 0;
+  position: absolute;
+  text-align: center;
+}
+
+.pair div {
+  display: flex;
+  flex-direction: column-reverse;
 }
 
 .pair dt {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  opacity: 0.85;
 }
 
 .pair dd {
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.4px;
+  letter-spacing: -0.03em;
+  line-height: 20px;
 }
 
 @media (width >= 900px) {
   .scene {
-    aspect-ratio: 1200 / 680;
-  }
-
-  .bar {
-    left: 34.6%;
-    top: -5.3%;
-    width: 76.5%;
+    aspect-ratio: 1200 / 640;
   }
 
   .set {
-    font-size: 22px;
-    margin-top: -176px;
-    width: 540px;
+    font-size: clamp(16px, 1.65vw, 22px);
+    left: 4.6%;
+    padding: 0;
+    position: absolute;
+    top: 43.4%;
+    transform: translateY(-50%);
+    width: 45%;
   }
 
-  .lead {
-    margin-top: 32px;
+  .points {
+    gap: 40px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 36px;
   }
 
   .more {
@@ -109,7 +119,15 @@
   }
 
   .tile {
-    height: 400px;
+    height: auto;
+  }
+
+  .warm {
+    aspect-ratio: 708 / 400;
+  }
+
+  .two {
+    aspect-ratio: auto;
   }
 
   .title,
@@ -129,7 +147,16 @@
   }
 
   .pair {
-    margin-top: 40px;
-    padding-left: 32px;
+    bottom: min(13px, 1vw);
+  }
+
+  .pair dt {
+    font-size: min(16px, 1.28vw);
+    line-height: 1.5;
+  }
+
+  .pair dd {
+    font-size: min(24px, 1.92vw);
+    line-height: 1.17;
   }
 }
