@@ -34,6 +34,18 @@ struct TodayCardTests {
         #expect(TodayLineup.beat(day, lastSets: [:]) == nil)
     }
 
+    @Test("a lift that opens lighter than its last top set, for more reps, isn't there to beat it")
+    func lighterDay() {
+        func press(_ load: Double) -> ProgramDay {
+            var press = slot("overhead-press")
+            press.target = .load(lb: load)
+            return ProgramDay(dayKey: "e", name: "Workout E", weekday: nil, prescriptions: [press])
+        }
+        let lastSets = ["overhead-press": [set(120, 5)]]
+        #expect(TodayLineup.beat(press(110), lastSets: lastSets) == nil)
+        #expect(TodayLineup.beat(press(120), lastSets: lastSets)?.text == "Beat \(loadText(120)) × 5")
+    }
+
     @Test("a lift moved up by a harder one says where its weight comes from, in place of the set to beat")
     func fromHarder() {
         let day = ProgramDay(
