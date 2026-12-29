@@ -52,6 +52,8 @@ public enum ScreenTour {
             RunRouteFiles().removeAll()
             StepDaysFile().remove()
             KeptValues().forget()
+            // The Keychain outlives the database: left in, the last lifter's account would sync over the next one's.
+            KeychainVault().clear()
         #endif
     }
 

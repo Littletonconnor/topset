@@ -43,6 +43,7 @@ extension ProgramScreen {
             PrimaryButton("Start \(next.name)", systemImage: "play.fill", detail: nil) {
                 onRoute(.startDay(next))
             }
+            .short("Start")
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s2)
         } else if !program.isInUse, !isPhaseBehind {

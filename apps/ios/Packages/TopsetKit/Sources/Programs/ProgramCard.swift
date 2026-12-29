@@ -34,6 +34,7 @@ struct ProgramCard: View {
                 CardButton(verbatim: title, systemImage: "play.fill") {
                     onStart(next.planned)
                 }
+                .short(next.isDue ? "Start" : "Start now")
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s4)
             }

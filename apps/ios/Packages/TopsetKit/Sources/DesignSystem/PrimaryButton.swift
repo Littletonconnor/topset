@@ -12,6 +12,8 @@ public struct PrimaryButton: View {
     private let action: () -> Void
     private var isWorking = false
     private var leading: AnyView?
+    private var shortTitle: LocalizedStringKey?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.gymSized) private var gymSized
 
@@ -40,7 +42,7 @@ public struct PrimaryButton: View {
                 } else if let systemImage {
                     Image(systemName: systemImage).fontWeight(.bold)
                 }
-                title
+                label
                 if let detail {
                     Text(verbatim: "·")
                     Text(verbatim: detail).monospacedDigit()
@@ -59,11 +61,27 @@ public struct PrimaryButton: View {
         .allowsHitTesting(!isWorking)
     }
 
+    @ViewBuilder private var label: some View {
+        if let shortTitle, typeSize.isAccessibilitySize {
+            Text(shortTitle).accessibilityLabel(title)
+        } else {
+            title
+        }
+    }
+
     /// Puts a small view in place of the icon, such as an AI app's tile on
     /// "Ask ChatGPT".
     public func leading(_ view: some View) -> PrimaryButton {
         var copy = self
         copy.leading = AnyView(view)
+        return copy
+    }
+
+    /// Fewer words for the accessibility text sizes, where the page already names the workout and a button of four
+    /// lines would cover it. VoiceOver and Voice Control keep all of them.
+    public func short(_ title: LocalizedStringKey?) -> PrimaryButton {
+        var copy = self
+        copy.shortTitle = title
         return copy
     }
 

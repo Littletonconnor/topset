@@ -70,7 +70,7 @@ public struct BlockStacks: View {
                     .accessibilityHidden(selected == nil)
                 } else if !isSmall {
                     HStack(spacing: 0) {
-                        ForEach(1...done.count, id: \.self) { week in number(week) }
+                        ForEach(1...done.count, id: \.self) { week in number(week, in: shape) }
                     }
                     .padding(.horizontal, StackShape.margin)
                 }
@@ -90,32 +90,38 @@ public struct BlockStacks: View {
     }
 
     @ViewBuilder
-    private func number(_ week: Int) -> some View {
+    private func number(_ week: Int, in shape: StackShape) -> some View {
         if let selected {
             Button {
                 selected.wrappedValue = week
             } label: {
-                label(week, on: week == selected.wrappedValue)
+                label(week, shown: selected.wrappedValue, in: shape)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(Text(verbatim: spoken(week)))
             .accessibilityAddTraits(week == selected.wrappedValue ? .isSelected : [])
         } else {
-            label(week, on: week == current).accessibilityHidden(true)
+            label(week, shown: current, in: shape).accessibilityHidden(true)
         }
     }
 
-    /// The number at the foot of its week. The whole column takes the tap.
-    private func label(_ week: Int, on: Bool) -> some View {
-        Text(verbatim: "\(week)")
-            .font(.topsetFootnote.weight(on ? .bold : .medium))
-            .monospacedDigit()
-            .foregroundStyle(on ? Color.black : .white)
-            .frame(minWidth: 24, minHeight: 24)
-            .background(on ? Color.white : .clear, in: .capsule)
-            .inFixedShape()
-            .padding(.bottom, Space.s2)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    /// The number at the foot of its week, where the numbers beside it leave room. The whole column takes the tap, and
+    /// a number wider than its column never pushes the others along.
+    private func label(_ week: Int, shown: Int?, in shape: StackShape) -> some View {
+        let isOn = week == shown
+        return Color.clear
+            .overlay(alignment: .bottom) {
+                Text(verbatim: "\(week)")
+                    .font(.topsetFootnote.weight(isOn ? .bold : .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(isOn ? Color.black : .white)
+                    .fixedSize()
+                    .frame(minWidth: StackShape.number, minHeight: StackShape.number)
+                    .background(isOn ? Color.white : .clear, in: .capsule)
+                    .inFixedShape()
+                    .padding(.bottom, Space.s2)
+                    .opacity(shape.numbers(week, beside: shown) ? 1 : 0)
+            }
             .contentShape(.rect)
     }
 
