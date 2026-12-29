@@ -49,6 +49,8 @@ struct MonthView: View {
     @State private var summary: MonthSummary
     /// The month's list and its new bests, read off the main actor.
     @State private var read = TrainedMonth()
+    /// The list under the sky, put in order when the month is read or its changed days are.
+    @State private var entries: [MonthEntry] = []
     /// This is a December and its year has workouts in another month too, so the year has a recap of its own.
     @State private var hasYear = false
     /// The lifter's first four weeks ended in this month, so it keeps the page about them.
@@ -92,6 +94,7 @@ struct MonthView: View {
         }
         .task(id: workouts.map { "\($0.id):\($0.rev)" }) {
             read = await TrainedMonthReader(modelContainer: context.container).month(grid.interval)
+            entries = MonthEntry.list(read.rows, offDays.rows)
         }
         .sheet(item: $day, onDismiss: startAgain) { day in
             // The system's sheet, rising from the bottom. A zoom out of a
@@ -116,7 +119,6 @@ struct MonthView: View {
 
     /// Every workout of the month, newest first, with the planned days that were changed among them.
     @ViewBuilder private var list: some View {
-        let entries = MonthEntry.list(read.rows, offDays.rows)
         if !entries.isEmpty {
             VStack(spacing: 0) {
                 ForEach(entries) { entry in
@@ -208,6 +210,7 @@ extension MonthView {
             book.datedChanges(in: program, from: grid.interval.start, to: grid.interval.end)
         }
         offDays = OffDays(changes, in: grid.interval)
+        entries = MonthEntry.list(read.rows, offDays.rows)
     }
 
     /// Starts the workout Do this again picked. Only once the sheet has
