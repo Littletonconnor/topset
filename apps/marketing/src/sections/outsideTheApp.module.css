@@ -1,15 +1,15 @@
-.place,
-.low {
+.place {
+  align-items: center;
   display: flex;
   flex-direction: column;
-}
-
-.low {
-  flex-direction: column-reverse;
+  justify-content: space-between;
+  padding-bottom: 28px;
+  width: min(300px, 82vw);
 }
 
 .words {
-  padding: 28px 24px;
+  align-self: stretch;
+  padding: 26px 24px 24px;
 }
 
 .words p {
@@ -18,35 +18,26 @@
   text-wrap: balance;
 }
 
-.scene {
-  display: flex;
-  height: 430px;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.place .scene {
-  align-items: flex-start;
-}
-
-.low .scene {
-  align-items: flex-end;
-}
-
 .phone {
-  --phone: 290px;
+  --phone: 236px;
 }
 
 @media (width >= 900px) {
-  .words {
-    padding: 34px 32px;
+  .places {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .scene {
-    height: 470px;
+  .place {
+    padding-bottom: 40px;
+    width: auto;
+  }
+
+  .words {
+    padding: 34px 32px 30px;
   }
 
   .phone {
-    --phone: clamp(220px, 21.5vw, 310px);
+    --phone: clamp(220px, 20vw, 268px);
   }
 }

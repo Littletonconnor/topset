@@ -32,14 +32,13 @@
 
 .scene {
   display: flex;
-  height: 498px;
   justify-content: center;
   overflow: hidden;
-  padding-top: 28px;
+  padding: 28px 0 32px;
 }
 
 .phone {
-  --phone: 276px;
+  --phone: 264px;
 }
 
 @media (width >= 900px) {
@@ -66,9 +65,8 @@
   }
 
   .scene {
-    height: auto;
     justify-content: flex-start;
-    padding-top: 56px;
+    padding: 56px 0 0;
   }
 
   .phone {

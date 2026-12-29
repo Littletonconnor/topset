@@ -1,40 +1,31 @@
-.switching {
-  padding-bottom: 0;
-}
-
 .lead {
   margin-top: 18px;
 }
 
 .scene {
-  height: 470px;
+  height: 516px;
   margin: 36px calc(-1 * var(--edge)) 0;
-  overflow: hidden;
   position: relative;
 }
 
 .pick,
 .ready {
-  --phone: 236px;
+  --phone: 210px;
 
   position: absolute;
 }
 
 .pick {
-  right: calc(50% - 13px);
+  left: max(12px, calc(50% - 200px));
   top: 40px;
 }
 
 .ready {
-  left: calc(50% - 13px);
+  right: max(12px, calc(50% - 200px));
   top: 0;
 }
 
 @media (width >= 900px) {
-  .switching {
-    padding-bottom: 120px;
-  }
-
   .tile {
     background: var(--color-surface1);
     border-radius: 26px;
@@ -62,12 +53,12 @@
 
   .pick {
     left: 0;
-    right: auto;
     top: 120px;
   }
 
   .ready {
     left: 320px;
+    right: auto;
     top: 56px;
   }
 }

@@ -1,6 +1,7 @@
 import type { StaticImageData } from "next/image";
 import { Phone } from "../parts/phone.tsx";
 import { Section } from "../parts/section.tsx";
+import shelf from "../parts/shelf.module.css";
 import text from "../parts/text.module.css";
 import tile from "../parts/tile.module.css";
 import homeScreen from "../pictures/homeScreen.webp";
@@ -13,8 +14,6 @@ interface Place {
   readonly what: string;
   readonly screen: StaticImageData;
   readonly alt: string;
-  /** Shows the bottom of the phone, above the words, where the timer is. */
-  readonly low?: boolean;
 }
 
 const PLACES: readonly Place[] = [
@@ -29,7 +28,6 @@ const PLACES: readonly Place[] = [
     what: "Your rest and your next set. Tap the check from there.",
     screen: lockScreen,
     alt: "The Lock Screen between sets: 1:32 of rest left, then 190 by 6",
-    low: true,
   },
   {
     title: "While you’re in another app",
@@ -40,26 +38,26 @@ const PLACES: readonly Place[] = [
 ];
 
 export function OutsideTheApp() {
+  const places = (
+    <ul className={`${shelf.shelf} ${styles.places}`}>
+      {PLACES.map(({ title, what, screen, alt }) => (
+        <li key={title} className={`${tile.tile} ${tile.night} ${styles.place}`}>
+          <div className={styles.words}>
+            <h3 className={text.heading}>{title}</h3>
+            <p>{what}</p>
+          </div>
+          <Phone className={styles.phone} screen={screen} alt={alt} />
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <Section
       tone="night"
       topic="Outside the app"
       title="You don’t even have to open it."
       rest="Your next set is wherever you look."
-    >
-      <ul className={tile.row}>
-        {PLACES.map(({ title, what, screen, alt, low }) => (
-          <li key={title} className={`${tile.tile} ${tile.night} ${low === true ? styles.low : styles.place}`}>
-            <div className={styles.words}>
-              <h3 className={text.heading}>{title}</h3>
-              <p>{what}</p>
-            </div>
-            <div className={styles.scene}>
-              <Phone className={styles.phone} screen={screen} alt={alt} />
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Section>
+      wide={places}
+    />
   );
 }
