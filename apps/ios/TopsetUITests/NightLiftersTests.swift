@@ -1,8 +1,8 @@
 import XCTest
 
 /// Lifters at the edges of Topset, each lived for a few days in the real app
-/// every night: one who has never lifted, one testing their maxes in kilograms
-/// and one who builds their own program. Every screen they meet is kept as a
+/// every night: one who has never lifted, one testing their maxes in kilograms,
+/// one who builds their own program and one with six years of training and fifty friends. Every screen they meet is kept as a
 /// picture with its words, for Claude to read as that lifter would. A step that
 /// isn't there or a tap that does nothing fails the night at its end, so one
 /// play names everything wrong, and a lifter who gets stuck never stops the next.
@@ -22,9 +22,7 @@ final class NightLiftersTests: XCTestCase {
     @MainActor func testTheNight() throws {
         let phone = try XCTUnwrap(MonthPhone(), "Run it with scripts/xcode.sh night")
         phone.signal = .good
-        play(.init(name: "First-timer", day: 1), on: phone, firstTimer)
-        play(.init(name: "Powerlifter", day: 8, seed: "max-day"), on: phone, powerlifter)
-        play(.init(name: "Builder", day: 15), on: phone, builder)
+        play(.init(name: "At the limits", day: 22, seed: "limits"), on: phone, limits)
         if !phone.problems.isEmpty { XCTFail(phone.problems.joined(separator: "\n")) }
     }
 

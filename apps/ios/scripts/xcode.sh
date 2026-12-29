@@ -48,8 +48,9 @@
 #                                  heavy and run out of space, the same way
 #                                  (LifterChecksTests); into build/lifters
 #   scripts/xcode.sh night         a few days each of lifters at the edges: a
-#                                  first-timer, a max day in kilograms and a
-#                                  program built by hand, the same way
+#                                  first-timer, a max day in kilograms, a
+#                                  program built by hand and six years with
+#                                  fifty friends, the same way
 #                                  (NightLiftersTests, night.yml); into
 #                                  build/night
 #   scripts/xcode.sh flows [1-6]   photograph every screen the tour opens,
