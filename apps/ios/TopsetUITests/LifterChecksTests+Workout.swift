@@ -33,7 +33,13 @@ extension LifterChecksTests {
         Launch.settle(1)
     }
 
-    /// The first set logged ten times too heavy, asked about, and fixed.
+    /// `weight` with a digit too many: a 0 behind it where the keypad takes that much, else a 1 in front.
+    private func slipped(_ weight: String) -> String {
+        let longer = weight + "0"
+        return (Int(longer) ?? .max) <= 2000 ? longer : "1" + weight
+    }
+
+    /// The first set logged far too heavy, asked about, and fixed.
     @MainActor func tooHeavy(_ phone: MonthPhone) {
         guard phone.signOut(), phone.signIn(as: "riley@example.com") else { return }
         phone.waitForAll(of: "riley")
@@ -45,7 +51,7 @@ extension LifterChecksTests {
             return phone.problem("the workout shows no set with a weight", keeping: "no-set")
         }
         phone.log("\(first.set) is planned at \(first.weight)")
-        type(first.weight + "0", into: first, phone)
+        type(slipped(first.weight), into: first, phone)
         phone.answerSystem()
         guard phone.waitFor("It's right", within: 6) else { return }
         phone.keep("asks-about-weight")
@@ -109,7 +115,7 @@ extension LifterChecksTests {
         phone.answerSystem()
     }
 
-    /// The last set is ten times too heavy, and Riley finishes without fixing it. Only the summary's Fix lets it count.
+    /// The last set is far too heavy, and Riley finishes without fixing it. Only the summary's Fix lets it count.
     @MainActor func tooHeavyAtTheEnd(_ phone: MonthPhone) {
         guard inWorkout(phone) else { return }
         let before = phone.onPhone()?.lifts ?? []
@@ -117,7 +123,7 @@ extension LifterChecksTests {
         guard let last = lines(phone).last(where: { !$0.node.label.contains("logged") }) else {
             return phone.problem("no last set to type into", keeping: "no-last-set")
         }
-        type(last.weight + "0", into: last, phone)
+        type(slipped(last.weight), into: last, phone)
         _ = phone.waitFor("It's right", within: 6)
         phone.finishWorkout()
         guard phone.find({ $0.label == "Fix" }) != nil else {
@@ -127,7 +133,7 @@ extension LifterChecksTests {
         holdAgainst(before, phone)
         phone.tap("Fix")
         Launch.settle(1)
-        let heavy = "\(last.weight)0"
+        let heavy = slipped(last.weight)
         guard
             let box = phone.find({ node in
                 node.label.replacing(",", with: "").firstMatch(of: /\d+/)?.0 == heavy[...]

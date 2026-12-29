@@ -105,6 +105,13 @@ extension AppTabs {
         minimized = nil
     }
 
+    /// A workout still running on the account came back after the tabs opened: it takes the bar above them, or Today
+    /// has neither its Start nor a way into it.
+    func showRestored() {
+        guard workout == nil, minimized == nil else { return }
+        minimized = WorkoutLog(context: context).workoutToResume()
+    }
+
     /// Finished on the lifter's other phone while it was in the bar: it leaves the bar and the Lock Screen.
     func dropFinishedElsewhere() {
         guard let finished = minimized, finished.status == .completed else { return }
