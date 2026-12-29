@@ -68,11 +68,6 @@ public struct HistoryScreen: View {
                 .toast($toast)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        NavigationLink(value: LiftSearchScreen.Route()) {
-                            Label("Search your lifts", systemImage: "magnifyingglass")
-                        }
-                    }
-                    ToolbarItem(placement: .topBarTrailing) {
                         NavigationLink(value: HistoryCalendar.Route()) {
                             Label("Calendar", systemImage: "calendar")
                         }

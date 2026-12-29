@@ -59,6 +59,14 @@ struct LiftsList: View {
             } rest: {
                 content
             }
+            // Only with lifts to find.
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: LiftSearchScreen.Route()) {
+                        Label("Search your lifts", systemImage: "magnifyingglass")
+                    }
+                }
+            }
         }
     }
 
