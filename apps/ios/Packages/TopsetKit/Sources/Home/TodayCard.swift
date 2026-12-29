@@ -29,6 +29,7 @@ struct TodayCard: View {
     /// Where the page's room ends, and what hears that Start is below it.
     var foot = CGFloat.infinity
     var onStartBelow: (Bool) -> Void = { _ in }
+    @ScaledMetric(relativeTo: .body) private var drawing: CGFloat = 40
 
     /// There is something to list, or a way to the program.
     var hasBody: Bool { today.lineupDay != nil || showsProgramLink }
@@ -42,13 +43,17 @@ struct TodayCard: View {
                         if let line = short?.leftOutLine {
                             Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, Space.s3)
+                                .padding(.leading, linkInset)
+                                .padding(.trailing, Space.s4)
+                                .padding(.bottom, Space.s3)
                         }
                     }
-                    if showsProgramLink { programLink.padding(.top, lineup == nil ? 0 : Space.s2) }
+                    if showsProgramLink {
+                        if lineup != nil { Divider().padding(.leading, linkInset) }
+                        programLink
+                    }
                 }
-                .padding(.horizontal, Space.s4)
-                .padding(.vertical, lineup == nil ? Space.s1 : Space.s4)
+                .padding(.vertical, Space.s1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .cardSurface()
             }
@@ -57,6 +62,9 @@ struct TodayCard: View {
 
     /// The workout the card lists.
     var lineup: ProgramDay? { today.lineupDay.map { short?.day ?? opening?.day ?? $0 } }
+
+    /// See program starts under the lifts' names, or at the card's edge with no lifts over it.
+    private var linkInset: CGFloat { lineup == nil ? Space.s4 : TodayLineup.names(drawing) }
 
     private var programLink: some View {
         Button {
@@ -67,6 +75,8 @@ struct TodayCard: View {
                 Spacer(minLength: 0)
                 Chevron()
             }
+            .padding(.leading, linkInset)
+            .padding(.trailing, Space.s4)
             .frame(minHeight: HitTarget.min)
             .contentShape(.rect)
         }

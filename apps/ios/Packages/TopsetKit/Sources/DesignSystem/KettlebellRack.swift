@@ -6,21 +6,25 @@ public struct KettlebellRack: View {
     private let shelves: [KettlebellShelf]
     private let light: TrailLight
     private let step: CGFloat
-    private let onOpen: ((KettlebellShelf.ID) -> Void)?
+    private let opens: Opens?
 
-    public init(_ shelves: [KettlebellShelf], light: TrailLight, onOpen: ((KettlebellShelf.ID) -> Void)? = nil) {
-        self.init(shelves, light: light, step: KettlebellRackShape.usual, onOpen: onOpen)
+    /// What a tap on a shelf does.
+    public enum Opens {
+        case tap((KettlebellShelf.ID) -> Void)
+        /// Pushes a page by its value, for one whose own links go by value: a page opened from state would cover them.
+        case page((KettlebellShelf.ID) -> any Hashable)
+    }
+
+    public init(_ shelves: [KettlebellShelf], light: TrailLight, opens: Opens? = nil) {
+        self.init(shelves, light: light, step: KettlebellRackShape.usual, opens: opens)
     }
 
     /// - Parameter step: from one shelf to the next.
-    init(
-        _ shelves: [KettlebellShelf], light: TrailLight, step: CGFloat,
-        onOpen: ((KettlebellShelf.ID) -> Void)? = nil
-    ) {
+    init(_ shelves: [KettlebellShelf], light: TrailLight, step: CGFloat, opens: Opens? = nil) {
         self.shelves = shelves
         self.light = light
         self.step = step
-        self.onOpen = onOpen
+        self.opens = opens
     }
 
     /// How tall it stands.
@@ -59,16 +63,22 @@ public struct KettlebellRack: View {
 
     @ViewBuilder
     private func row(_ shelf: KettlebellShelf, shape: KettlebellRackShape) -> some View {
-        if let onOpen, shelf.owner?.isMe != true {
+        switch shelf.owner?.isMe == true ? nil : opens {
+        case .tap(let open):
             Button {
-                onOpen(shelf.id)
+                open(shelf.id)
             } label: {
                 words(shelf)
             }
             .buttonStyle(.plain)
-        } else {
-            words(shelf)
+        case .page(let value): link(value(shelf.id), shelf)
+        case nil: words(shelf)
         }
+    }
+
+    /// Erased, because the rack never learns the value's type.
+    private func link(_ value: some Hashable, _ shelf: KettlebellShelf) -> AnyView {
+        AnyView(NavigationLink(value: value) { words(shelf) }.buttonStyle(.plain))
     }
 
     private func words(_ shelf: KettlebellShelf) -> some View {
@@ -87,7 +97,7 @@ public struct KettlebellRack: View {
                 Spacer(minLength: 0)
                 Text(verbatim: shelf.detail ?? shelf.tally)
                 // A face already looks like something to tap.
-                if onOpen != nil, shelf.owner == nil { Chevron(on: light) }
+                if opens != nil, shelf.owner == nil { Chevron(on: light) }
             }
             .font(.topsetFootnote)
             .monospacedDigit()

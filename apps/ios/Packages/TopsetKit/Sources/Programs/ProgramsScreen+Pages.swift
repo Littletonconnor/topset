@@ -17,6 +17,8 @@ extension ProgramsScreen {
         case .together: togetherPage()
         case .cardioTarget:
             CardioTargetScreen(onStart: { onRoute(.trackRun) }, onRemove: offerTarget)
+        case .phase(let opened): programScreen(opened.program, startWeek: opened.week)
+        case .versions(let program): ProgramVersionsScreen(program: program)
         }
     }
 

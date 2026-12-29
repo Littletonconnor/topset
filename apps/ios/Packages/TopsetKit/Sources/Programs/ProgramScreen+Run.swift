@@ -61,7 +61,7 @@ extension ProgramScreen {
                 }
             }
             Button {
-                showingVersions = true
+                onOpen(.versions(program))
             } label: {
                 HStack(spacing: Space.s3) {
                     RowIcon("clock.arrow.circlepath")

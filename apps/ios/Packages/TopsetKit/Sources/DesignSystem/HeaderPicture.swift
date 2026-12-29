@@ -92,7 +92,7 @@ struct HeaderPictureView: View {
     let picture: HeaderPicture
     let light: TrailLight
     var room = StandRoom.header
-    var onOpen: ((String) -> Void)?
+    var opens: KettlebellRack.Opens?
 
     var body: some View {
         switch picture {
@@ -101,7 +101,7 @@ struct HeaderPictureView: View {
         case .pins(let pins):
             GoalPins(pins, light: light, height: room.pins).frame(maxHeight: .infinity, alignment: .bottom)
         case .rack(let shelves):
-            KettlebellRack(shelves, light: light, onOpen: onOpen).frame(maxHeight: .infinity, alignment: .bottom)
+            KettlebellRack(shelves, light: light, opens: opens).frame(maxHeight: .infinity, alignment: .bottom)
         case .plates(let shelves):
             if shelves.isEmpty {
                 Color.clear

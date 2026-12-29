@@ -41,7 +41,7 @@ struct SetLineView: View {
 
     /// "100 lb × 6, 6, 5", the unit small and quiet.
     private static func text(_ group: SetLine.Group) -> Text {
-        guard let load = group.load else { return Text(verbatim: group.figures) }
+        guard let load = group.load else { return Text(verbatim: group.alone) }
         var text = Text(verbatim: load)
         if group.hasUnit {
             let unit = Text(verbatim: " \(WeightUnit.current.symbol)").font(.topsetFootnote)

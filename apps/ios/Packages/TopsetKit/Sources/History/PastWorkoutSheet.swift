@@ -4,45 +4,50 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What you lifted on one day: each lift once with its sets as one line per
-/// weight and what moved since it last ran, and the workout names on one
-/// quiet line. Tap a lift for its page; ⋯,
-/// or a long press on an exercise, edits, repeats, notes, shares or deletes a workout. Do
-/// this again at the foot starts the day's workout fresh, with today's targets. Reads the phone's database only.
-struct DaySheet: View {
-    let key: String
-    let date: Date
+/// What you did in one workout: each lift with its sets as one line per
+/// weight and what moved since it last ran. Another workout on the same day
+/// has a sheet of its own. Tap a lift for its page; ⋯, or a long press on an
+/// exercise, edits, notes, shares or deletes the workout. Do this again at the
+/// foot starts it fresh, with today's targets. Reads the phone's database only.
+struct PastWorkoutSheet: View {
+    /// Which workout, and the day it was done, for the sheet's title before it is read.
+    struct Opened: Identifiable, Hashable {
+        /// The workout's id.
+        let id: String
+        /// "2026-12-22".
+        let key: String
+        let date: Date
+    }
+
+    private let opened: Opened
     /// Starts a workout like this one; the sheet closes first.
     let onAgain: (Workout) -> Void
-    /// The share card and Edit sets for one of the day's workouts, drawn by `AppFeature`.
+    /// The share card and Edit sets for the workout, drawn by `AppFeature`.
     let links: PastWorkoutLinks
 
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
-    @Query var workouts: [Workout]
+    /// The one workout, or none once it is deleted.
+    @Query private var workouts: [Workout]
     @State private var path: [ExerciseScreen.Route] = []
     @State private var detent: PresentationDetent = Self.firstDetent
-    @State var deleting: Workout?
+    @State var isDeleting = false
     /// The lift row whose long press asked to delete, or nil for the ⋯ menu.
     @State var deletingFrom: String?
-    /// The workout whose note is being typed.
-    @State var noting: Workout?
+    @State var isNoting = false
     @State var note = ""
     /// The workout whose sets are being edited.
     @State var editing: Workout?
     /// The workout whose share card is open.
     @State var sharing: ShareMoment?
-    /// Made when the day's workouts change, so drawing only reads.
+    /// Made when the workout changes, so drawing only reads.
     @State private var summary = DaySummary([])
     /// "6:12 PM · 9 sets".
     @State private var detail = ""
-    /// Exercises with a new best on this day.
+    /// Exercises with a new best on the day.
     @State var bests: Set<String> = []
     /// What moved in each lift since its session before this day.
     @State var changes: [String: SessionChange] = [:]
-    /// "Squat · 8:02 AM · 4 sets", each workout's menu group title, by id.
-    @State var labels: [String: String] = [:]
-
     /// A workout is running, so the button resumes it instead.
     @State private var running = false
 
@@ -55,19 +60,19 @@ struct DaySheet: View {
     static var firstDetent: PresentationDetent { .fraction(0.62) }
 
     init(
-        key: String, date: Date, links: PastWorkoutLinks, onAgain: @escaping (Workout) -> Void
+        _ opened: Opened, links: PastWorkoutLinks, onAgain: @escaping (Workout) -> Void
     ) {
         self.links = links
-        self.key = key
-        self.date = date
+        self.opened = opened
         self.onAgain = onAgain
         let calendar = Calendar.current
+        let date = opened.date
         title =
             calendar.isDateInToday(date)
             ? String(localized: "Today")
             : calendar.isDateInYesterday(date)
                 ? String(localized: "Yesterday") : date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
-        _workouts = Query(WorkoutQuery.completed(onDay: key))
+        _workouts = Query(WorkoutQuery.completed(id: opened.id))
     }
 
     var body: some View {
@@ -107,27 +112,27 @@ struct DaySheet: View {
             if isEmpty { dismiss() }
         }
         .onChange(of: workouts.map { "\($0.id):\($0.rev)" }, initial: true) {
-            readDay()
+            readWorkout()
         }
         // The sets too, so an edited weight compares again.
         .task(id: summary.lifts.map { Logged(id: $0.id, sets: $0.lines.flatMap(\.sets)) }) { await loadChanges() }
     }
 
-    /// The day in words, worked out when its workouts change so drawing only reads.
-    private func readDay() {
+    var workout: Workout? { workouts.first }
+
+    /// The workout in words, worked out when it changes so drawing only reads.
+    private func readWorkout() {
         summary = DaySummary(workouts.map(DaySummary.Entry.init))
         detail = [started?.formatted(date: .omitted, time: .shortened), summary.sets].compactMap(\.self)
             .joined(separator: " · ")
-        labels = Dictionary(
-            uniqueKeysWithValues: workouts.map { ($0.id, "\($0.name) · \(time($0)) · \(setsText($0))") })
     }
 
-    /// Do this again: the day's last workout, started fresh. While another
+    /// Do this again: the workout, started fresh. While another
     /// workout runs it reads Resume workout and opens that one.
     @ViewBuilder
     private var againButton: some View {
-        if let last = workouts.max(by: { $0.startedAt < $1.startedAt }) {
-            PrimaryButton(running ? "Resume workout" : "Do this again") { again(last) }
+        if let workout {
+            PrimaryButton(running ? "Resume workout" : "Do this again") { again(workout) }
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
                 .onAppear { running = WorkoutLog(context: context).activeWorkout() != nil }
@@ -143,16 +148,14 @@ struct DaySheet: View {
         VStack(spacing: 0) {
             ForEach(summary.lifts) { lift in
                 if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 72) }
-                NavigationLink(value: ExerciseScreen.Route(lift.id, day: key)) {
+                NavigationLink(value: ExerciseScreen.Route(lift.id, day: opened.key)) {
                     LiftRow(lift: lift, isBest: bests.contains(lift.id), change: changes[lift.id])
                 }
                 .buttonStyle(.plain)
                 // The row lifts as its own card, so the menu reads as the pressed row's.
                 .cardSurface()
                 .contentShape(.contextMenuPreview, .rect(cornerRadius: Radius.xl))
-                .contextMenu {
-                    workoutActions(for: workoutsWith(lift), from: lift.id)
-                }
+                .contextMenu { workoutActions(from: lift.id) }
                 .modifier(deleteDialog(from: lift.id))
             }
         }
@@ -165,12 +168,12 @@ struct DaySheet: View {
         let sets: [SetInput]
     }
 
-    /// Each lift's day against its last session before the day: the day's
-    /// first workout of it, so two workouts of one lift compare once.
+    /// Each lift against its last session before the day, so a second workout of it that day never
+    /// compares with the first.
     private func loadChanges() async {
         var found: [String: SessionChange] = [:]
-        let start = Calendar.current.startOfDay(for: date)
-        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? date
+        let start = Calendar.current.startOfDay(for: opened.date)
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start) ?? opened.date
         bests = await TrainedMonthReader(modelContainer: context.container)
             .bests(on: DateInterval(start: start, end: end))
         for lift in summary.lifts {
@@ -185,20 +188,15 @@ struct DaySheet: View {
         }
         changes = found
     }
-
-    /// The day's workouts that logged this lift.
-    private func workoutsWith(_ lift: DaySummary.Lift) -> [Workout] {
-        workouts.filter { workout in lift.lines.contains { $0.id == workout.id } }
-    }
 }
 
-extension DaySheet {
-    /// The light the day's first workout was done in.
-    fileprivate var light: TrailLight { TrailLight(at: started ?? date) }
+extension PastWorkoutSheet {
+    /// The light the workout was done in.
+    fileprivate var light: TrailLight { TrailLight(at: started ?? opened.date) }
 
-    private var started: Date? { workouts.map(\.startedAt).min() }
+    private var started: Date? { workout?.startedAt }
 
-    /// The day's lifts side by side, a plate a set, gold on a new best.
+    /// Its lifts side by side, a plate a set, gold on a new best.
     fileprivate var picture: HeaderPicture {
         .lifts(
             summary.lifts.map { lift in
@@ -210,12 +208,11 @@ extension DaySheet {
 
     @ViewBuilder
     fileprivate var notes: some View {
-        let written = workouts.compactMap(\.note)
-        if !written.isEmpty {
+        if let written = workout?.note {
             VStack(alignment: .leading, spacing: Space.s2) {
                 SectionLabel("Note")
                 Card {
-                    Text(verbatim: written.joined(separator: "\n\n"))
+                    Text(verbatim: written)
                         .font(.topsetBody)
                         .foregroundStyle(Palette.ink)
                         .frame(maxWidth: .infinity, alignment: .leading)
