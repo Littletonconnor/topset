@@ -17,6 +17,20 @@ struct StackShape: Equatable {
     /// The room between two phases.
     static let phaseGap: CGFloat = 16
 
+    /// The room a week's number takes.
+    static let number: CGFloat = 24
+
+    /// Whether a week shows its number: each one where they fit side by side, and every second or fifth in a long
+    /// program, always with the week shown and never against it.
+    func numbers(_ week: Int, beside shown: Int?) -> Bool {
+        if week == shown { return true }
+        // Two digits are a little narrower than the round behind the week shown.
+        guard column < Self.number - 3 else { return true }
+        let step = column * 2 >= Self.number ? 2 : 5
+        guard (week - 1).isMultiple(of: step) else { return false }
+        return shown.map { CGFloat(abs(week - $0)) * column >= Self.number } ?? true
+    }
+
     /// The line the pins stand on.
     var ground: CGFloat { size.height - foot }
 

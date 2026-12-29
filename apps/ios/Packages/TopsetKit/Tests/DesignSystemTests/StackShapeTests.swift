@@ -21,6 +21,18 @@ struct StackShapeTests {
         }
     }
 
+    @Test("every week shows its number until they no longer fit, then every second one clear of the week shown")
+    func numbers() {
+        func shown(_ weeks: Int, beside week: Int?) -> [Int] {
+            let shape = StackShape(size: CGSize(width: 370, height: 224), weeks: weeks, planned: 4)
+            return (1...weeks).filter { shape.numbers($0, beside: week) }
+        }
+        #expect(shown(12, beside: 3) == Array(1...12))
+        #expect(shown(26, beside: nil) == Array(stride(from: 1, through: 25, by: 2)))
+        #expect(shown(26, beside: 12) == [1, 3, 5, 7, 9, 12, 15, 17, 19, 21, 23, 25])
+        #expect(shown(52, beside: 52).last == 52)
+    }
+
     @Test("an easy week's plates are smaller, on the same pin")
     func easy() {
         let shape = StackShape(size: CGSize(width: 358, height: 224), weeks: 8, planned: 4)

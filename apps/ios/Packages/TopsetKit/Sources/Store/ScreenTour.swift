@@ -52,10 +52,18 @@ public enum ScreenTour {
             RunRouteFiles().removeAll()
             StepDaysFile().remove()
             KeptValues().forget()
-            // The Keychain outlives the files, and would sign the last lifter in again.
-            KeychainVault().clear()
+            forgetAccount()
         #endif
     }
+
+    #if DEBUG
+        /// The session outlives the database, wherever it is kept: left in, the last lifter's account would sync
+        /// over the next one's.
+        static func forgetAccount() {
+            KeychainVault().clear()
+            TestVault().clear()
+        }
+    #endif
 
     /// The part after `prefix-` when the tour opens a screen in that group:
     /// "training" for `settings-training` and the prefix "settings".

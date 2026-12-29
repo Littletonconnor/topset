@@ -126,6 +126,7 @@ struct DayScreen: View {
                 PrimaryButton("Start \(day.name)", systemImage: "play.fill", detail: nil) {
                     onRoute(.startDay(day))
                 }
+                .short("Start")
             }
         }
         .padding(.horizontal, Space.s4)
