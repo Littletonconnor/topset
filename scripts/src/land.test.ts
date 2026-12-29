@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 import {
   MAC_PATHS,
@@ -108,5 +108,12 @@ test("the workflows land.yml calls ask for no more than the read access it gives
   for (const name of ["ci", "ios"]) {
     const workflow = readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), "utf8");
     expect(workflow).not.toMatch(/^ +[\w-]+: write$/m);
+  }
+});
+
+test("no workflow starts on pull_request_target, which GitHub refuses in this repository", () => {
+  const folder = new URL("../../.github/workflows/", import.meta.url);
+  for (const name of readdirSync(folder)) {
+    expect(readFileSync(new URL(name, folder), "utf8"), name).not.toMatch(/^ +pull_request_target:/m);
   }
 });
