@@ -52,6 +52,11 @@ function block(code: string, start: number): string {
   return code.slice(start, end);
 }
 
+/** The names called in `text`: the views it draws and the functions it runs. */
+function named(text: string): string[] {
+  return text.match(/\b\w+(?=\()/g) ?? [];
+}
+
 /** The screens a file opens from state, named there or in a function of its folder. */
 function openedFromState(
   { file, code }: SwiftFile,
@@ -60,7 +65,6 @@ function openedFromState(
 ): string[] {
   const folder = file.slice(0, file.lastIndexOf("/"));
   const near = sources.filter((source) => source.file.startsWith(`${folder}/`));
-  const named = (text: string): string[] => text.match(/\b\w+(?=\()/g) ?? [];
   return [...code.matchAll(FROM_STATE)]
     .flatMap((match) => named(block(code, match.index + match[0].length)))
     .flatMap((name) =>
