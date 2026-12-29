@@ -41,6 +41,13 @@ struct TheirFriendsScreen: View {
                         rows(list.shared) { SharedFriendRow(person: $0, color: colors[$0.athleteID]) }
                     }
                 }
+                if let toCome = page.flatMap(TheirFriends.toCome) {
+                    Text(verbatim: toCome)
+                        .font(.topsetCallout)
+                        .foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, list.shared.isEmpty ? Space.s4 : 0)
+                }
             }
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s6)

@@ -9,7 +9,7 @@ import { blockFriend } from "../src/services/friendBlocking.ts";
 import { getFriendSharing, putFriendSharing } from "../src/services/friendships.ts";
 import { createTestDatabase } from "./database.ts";
 import type { TestDatabase } from "./database.ts";
-import { befriend, circle, codeOf, friendsOn, lifter, standings } from "./friendCircle.ts";
+import { befriend, circle, codeOf, countOn, friendsOn, lifter, standings } from "./friendCircle.ts";
 
 let database: TestDatabase;
 
@@ -44,6 +44,26 @@ describe("a friend's friends", () => {
     expect((await friendsOn(deps(), ana, mia))?.map((each) => each.display_name)).toEqual(["Cal", "Ana"]);
     expect(codeOf(await askFriend(deps(), ana, untold.athleteId))).toBe("not_found");
     expect(codeOf(await askFriend(deps(), ana, off.athleteId))).toBe("not_found");
+  });
+
+  it("counts someone not told yet without naming them, and never someone who turned it off", async () => {
+    const { ana, mia } = await circle(deps());
+    expect(await countOn(deps(), ana, mia)).toEqual({ count: 2, listed: 2 });
+    const [untold, off] = await Promise.all([lifter(deps(), "Uma", null), lifter(deps(), "Oli", false)]);
+    await Promise.all([befriend(deps(), untold, mia), befriend(deps(), off, mia)]);
+    expect(await countOn(deps(), ana, mia)).toEqual({ count: 3, listed: 2 });
+  });
+
+  it("gives only the number for a friend not told yet, and nothing once they turn it off", async () => {
+    const ana = await lifter(deps(), "Ana");
+    const [zia, bo] = await Promise.all([lifter(deps(), "Zia", null), lifter(deps(), "Bo")]);
+    await befriend(deps(), ana, zia);
+    await befriend(deps(), bo, zia);
+    expect(await countOn(deps(), ana, zia)).toEqual({ count: 2, listed: null });
+    await blockFriend(deps(), bo, ana.athleteId);
+    expect(await countOn(deps(), ana, zia)).toEqual({ count: 1, listed: null });
+    await putFriendSharing(deps(), zia, { ...DEFAULT_SHARING, friends_of_friends: false });
+    expect(await countOn(deps(), ana, zia)).toEqual({ count: null, listed: null });
   });
 
   it("shows nothing of a friend who turned it off, their friends included", async () => {

@@ -217,7 +217,7 @@ extension Tour {
 
     /// A friend's friends, from the count under their name.
     private static let theirFriends = [
-        friend("friends-their-friends", ["Friends", "Riley, Push", "5 friends"])
+        friend("friends-their-friends", ["Friends", "Riley, Push", "6 friends"])
     ]
 
     private static func friend(_ name: String, _ path: [String]) -> Start {

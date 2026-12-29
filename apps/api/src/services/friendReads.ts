@@ -111,7 +111,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
   if (!friendIds.includes(friendId)) {
     return notFriends();
   }
-  const [[me, friend], rivalry, friends] = await Promise.all([
+  const [[me, friend], rivalry, circle] = await Promise.all([
     peopleOf(deps, caller, { friendIds: [friendId], recentDays: 7 * DOT_WEEKS }),
     rivalryWith(deps, caller, friendId),
     friendsOfFriend(deps, caller, friendId),
@@ -139,7 +139,7 @@ export async function friendPage(deps: Deps, caller: Caller, friendId: AthleteID
     trained: trainedLifts(friend.lifter, friend.shares),
     workouts: workoutsOf({ people: [friend], limit: PAGE_WORKOUTS }),
     ...rivalry,
-    friends,
+    ...circle,
     runs_together: together,
   };
 }

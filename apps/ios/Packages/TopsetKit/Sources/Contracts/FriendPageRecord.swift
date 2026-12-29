@@ -94,11 +94,15 @@ public struct FriendPageRecord: Codable, Hashable, Sendable {
     public var runsTogether: RunsTogetherCount?
     /// This friend's friends, the reader last; nil while they keep them to themselves, and in a copy saved before it.
     public var friends: [FriendOfFriendRecord]?
+    /// How many friends they have, the reader and people not told about friends of friends yet included; nil once this
+    /// friend keeps them to themselves, and in a copy saved before it.
+    public var friendsCount: Int?
 
     enum CodingKeys: String, CodingKey {
         case friend, lifts, trained, workouts, record, trophies, friends
         case lastMonthDays = "last_month_days"
         case runsTogether = "runs_together"
+        case friendsCount = "friends_count"
     }
 }
 
@@ -121,6 +125,7 @@ extension FriendPageRecord {
             record: try values.decodeIfPresent(HeadToHeadRecord.self, forKey: .record),
             trophies: try values.decodeIfPresent(KnownList<TrophyCountRecord>.self, forKey: .trophies)?.elements,
             runsTogether: try values.decodeIfPresent(RunsTogetherCount.self, forKey: .runsTogether),
-            friends: try values.decodeIfPresent([FriendOfFriendRecord].self, forKey: .friends))
+            friends: try values.decodeIfPresent([FriendOfFriendRecord].self, forKey: .friends),
+            friendsCount: try values.decodeIfPresent(Int.self, forKey: .friendsCount))
     }
 }

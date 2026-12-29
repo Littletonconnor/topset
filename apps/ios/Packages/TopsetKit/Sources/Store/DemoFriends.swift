@@ -116,7 +116,7 @@ extension DemoFriends {
             "trained": rileyLifts, "workouts": [rileyWorkout] + rileyEarlier,
             "record": ["won": 3, "lost": 2, "tied": 1],
             "trophies": trophies,
-            "runs_together": ["runs": 2, "metres": 12_400], "friends": rileysFriends,
+            "runs_together": ["runs": 2, "metres": 12_400], "friends": rileysFriends, "friends_count": 6,
         ])
     }
 

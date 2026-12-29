@@ -45,6 +45,12 @@ export async function friendsOn(deps: Deps, reader: Caller, friend: Caller) {
   return FriendPage.parse(await friendPage(deps, reader, friend.athleteId)).friends;
 }
 
+/** How many friends the page says they have, and how many of them it lists. */
+export async function countOn(deps: Deps, reader: Caller, friend: Caller) {
+  const page = FriendPage.parse(await friendPage(deps, reader, friend.athleteId));
+  return { count: page.friends_count, listed: page.friends?.length ?? null };
+}
+
 export const standings = async (deps: Deps, reader: Caller, friend: Caller) =>
   (await friendsOn(deps, reader, friend))?.map((each) => [each.display_name, each.standing]) ?? null;
 

@@ -18,13 +18,14 @@ extension WholeAppTests {
             await app.reading.settle(limit: 20)
             // Friends comes before Your progress on Today, so the first See all is its own.
             try #require(app.reading.buttons.first { $0.words == "See all" }).tap()
-            for tap in ["Riley, Push", "5 friends"] {
+            for tap in ["Riley, Push", "6 friends"] {
                 let button = await app.button(saying: tap)
                 try #require(button, "no \(tap) among \(app.reading.buttons.map(\.words).prefix(60))").tap()
             }
             await app.reading.settle(limit: 20)
             let words = app.reading.words
             #expect(words.contains("Dana Ruiz") && words.contains { $0.contains("Also friends with Jo and Maya") })
+            #expect(words.contains("1 more shows here once they update Topset and tap OK on Today."))
             for problem in Set(await app.problems()) { Issue.record("\(problem)") }
             // Dana is the only one not asked yet, so theirs is the only Add.
             try #require(app.reading.buttons.last { $0.words == "Add" }).tap()
