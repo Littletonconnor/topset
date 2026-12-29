@@ -9,7 +9,7 @@ import { Phone } from "../../../parts/phone.tsx";
 import { ProgramShelf } from "../../../parts/programShelf.tsx";
 import { Section } from "../../../parts/section.tsx";
 import { inSentence } from "../../../parts/words.ts";
-import bench from "../../../pictures/bench.webp";
+import bench from "../../../pictures/bench.avif";
 import { Footer } from "../../../sections/footer.tsx";
 import { HowTo } from "../../../sections/howTo.tsx";
 import { InsteadOf } from "../../../sections/insteadOf.tsx";

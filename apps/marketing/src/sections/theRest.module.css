@@ -118,11 +118,17 @@
   width: 54%;
 }
 
-.podium {
-  bottom: 0;
-  left: 0;
+.tile .goals {
+  bottom: 4%;
+  color: var(--color-on-plate);
+  display: grid;
+  font-weight: 600;
+  grid-template-columns: repeat(3, 1fr);
+  inset-inline: 0;
+  margin: 0;
+  padding: 0 5%;
   position: absolute;
-  width: 100%;
+  text-align: center;
 }
 
 .before,

@@ -8,6 +8,7 @@ const LINKS = [
   { to: "#how", name: "How it works" },
   { to: "#programs", name: "Programs" },
   { to: "#friends", name: "Friends" },
+  { to: "#ai", name: "Your AI" },
   { to: "#price", name: "Price" },
 ] as const;
 

@@ -5,7 +5,7 @@
   "bareCounts": 102,
   "tests": {
     "@topset/api": 1302,
-    "@topset/marketing": 441,
+    "@topset/marketing": 447,
     "@topset/schema": 249,
     "@topset/scripts": 298,
     "@topset/tokens": 16,

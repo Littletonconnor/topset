@@ -1,6 +1,6 @@
-import faceAlex from "../pictures/faceAlex.webp";
-import faceMaya from "../pictures/faceMaya.webp";
-import faceYou from "../pictures/faceYou.webp";
+import faceAlex from "../pictures/faceAlex.avif";
+import faceMaya from "../pictures/faceMaya.avif";
+import faceYou from "../pictures/faceYou.avif";
 import { inOrder } from "./inOrder.ts";
 import styles from "./podium.module.css";
 

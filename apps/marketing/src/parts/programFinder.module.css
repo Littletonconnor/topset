@@ -1,0 +1,305 @@
+.wants {
+  border: 0;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+.wants legend {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 14px;
+  padding: 0;
+}
+
+.want {
+  aspect-ratio: 1.04;
+  border-radius: 20px;
+  color: var(--ink-sky);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 12px 14px;
+  position: relative;
+}
+
+.want img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: right bottom;
+  position: absolute;
+  width: 100%;
+  z-index: -1;
+}
+
+.want input {
+  appearance: none;
+  border-radius: inherit;
+  cursor: pointer;
+  inset: 0;
+  margin: 0;
+  position: absolute;
+}
+
+.want input:checked {
+  box-shadow:
+    inset 0 0 0 4px var(--color-accent),
+    inset 0 0 0 6px var(--color-surface1);
+}
+
+.want input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.want b {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 20px;
+  max-width: 5.6em;
+}
+
+.week {
+  background: var(--color-bg);
+  border-radius: 28px;
+  margin-top: 14px;
+  overflow: hidden;
+}
+
+.scene {
+  color: var(--ink-sky);
+  isolation: isolate;
+  position: relative;
+}
+
+.words {
+  padding: 22px 22px 0;
+}
+
+.words p {
+  font-weight: 500;
+}
+
+.words h3 {
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 36px;
+}
+
+.switch {
+  padding: 14px 16px 0;
+}
+
+.lifters {
+  color: var(--color-on-plate);
+  display: flex;
+  font-size: 15px;
+  font-weight: 600;
+  justify-content: space-around;
+  padding: 26px 8px 12px;
+  text-align: center;
+}
+
+.lifters li {
+  flex: 1 1 0;
+  max-width: 150px;
+  min-width: 0;
+}
+
+.lifters img {
+  margin: 0 auto 4px;
+  max-width: 116%;
+  position: relative;
+  right: 8%;
+  width: 116%;
+}
+
+.days > li {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  padding: 18px 20px;
+}
+
+.days > li + li {
+  border-top: 1px solid var(--line);
+}
+
+.day {
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.days h4 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+
+.days ul {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 22px;
+  margin-top: 4px;
+}
+
+.days ul li {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.days ul b {
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.rest {
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+/* Each lifter steps in after the one before. */
+@media (prefers-reduced-motion: no-preference) {
+  .lifters img {
+    animation: step-in 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) backwards;
+  }
+
+  .lifters li:nth-child(2) img {
+    animation-delay: 0.06s;
+  }
+
+  .lifters li:nth-child(3) img {
+    animation-delay: 0.12s;
+  }
+
+  .lifters li:nth-child(4) img {
+    animation-delay: 0.18s;
+  }
+
+  .lifters li:nth-child(5) img {
+    animation-delay: 0.24s;
+  }
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.94);
+  }
+}
+
+@media (width >= 900px) {
+  .wants {
+    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .wants legend {
+    font-size: 24px;
+    margin-bottom: 20px;
+  }
+
+  .want {
+    aspect-ratio: 290 / 172;
+    border-radius: 24px;
+    padding: clamp(11px, 1.3vw, 18px) clamp(13px, 1.5vw, 20px);
+  }
+
+  .want b {
+    font-size: clamp(15px, 1.55vw, 22px);
+    line-height: 1.2;
+  }
+
+  .week {
+    border-radius: 34px;
+    margin-top: 20px;
+  }
+
+  .words {
+    padding: 34px 40px 0;
+  }
+
+  .words p {
+    font-size: 19px;
+    line-height: 26px;
+  }
+
+  .words h3 {
+    font-size: clamp(40px, 4.4vw, 58px);
+    line-height: 1.08;
+  }
+
+  .switch {
+    padding: 0;
+    position: absolute;
+    right: 34px;
+    top: 38px;
+    width: 380px;
+  }
+
+  .lifters {
+    font-size: 19px;
+    padding: 20px 20px 18px;
+  }
+
+  .lifters li {
+    max-width: 220px;
+  }
+
+  .lifters img {
+    margin-bottom: 10px;
+    max-width: 200px;
+    right: auto;
+    width: 100%;
+  }
+
+  .days {
+    display: flex;
+    justify-content: space-around;
+    padding: 30px 20px 34px;
+  }
+
+  .days > li {
+    border-radius: 20px;
+    display: block;
+    flex: 1 1 0;
+    max-width: 280px;
+    min-width: 0;
+    padding: 0 16px;
+  }
+
+  .days > li + li {
+    border-top: 0;
+  }
+
+  .days .day {
+    display: none;
+  }
+
+  .days h4 {
+    font-size: 20px;
+  }
+
+  .days ul,
+  .rest {
+    font-size: clamp(14px, 1.3vw, 16px);
+    line-height: 1.5;
+  }
+
+  .days ul {
+    margin-top: 8px;
+  }
+}
