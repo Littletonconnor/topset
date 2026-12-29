@@ -44,3 +44,31 @@ struct CardioRecordTests {
         #expect(held(by: rows[1], among: rows.reversed()).map(\.title) == ["Fastest workout"])
     }
 }
+
+@Suite("Which workouts set a new best")
+struct CardioNewBestTests {
+    private func bests(_ runs: [RunSummary]) -> Set<String> {
+        let ids = CardioRecord.newBests(runs.sorted { $0.startedAt > $1.startedAt }, unit: .mi)
+        return Set(runs.filter { ids.contains($0.id) }.map(\.localDate))
+    }
+
+    @Test("one beaten since still set it, the first and a tie never did")
+    func since() {
+        #expect(
+            bests([
+                .run("2026-12-01", miles: 3), .run("2026-12-05", miles: 4, minutes: 60),
+                .run("2026-12-08", miles: 4, minutes: 60), .run("2026-12-12", miles: 5, minutes: 90),
+            ]) == ["2026-12-05", "2026-12-12"])
+    }
+
+    @Test("a ride goes by its speed, against the same machine")
+    func rides() {
+        #expect(
+            bests([
+                .piece("stationary-bike", "2026-12-01", minutes: 60, miles: 12),
+                .piece("outdoor-cycling", "2026-12-02", minutes: 60, miles: 15),
+                .piece("stationary-bike", "2026-12-03", minutes: 60, miles: 13),
+                .piece("stationary-bike", "2026-12-04", minutes: 60, miles: 11),
+            ]) == ["2026-12-03"])
+    }
+}

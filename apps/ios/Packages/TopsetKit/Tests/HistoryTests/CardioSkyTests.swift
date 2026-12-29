@@ -22,45 +22,42 @@ struct CardioSkyTests {
         return run
     }
 
-    private func sky(_ run: RunSummary, records: [CardioRecord] = []) -> CardioSky {
-        CardioSky(run, records: records, unit: .mi, now: now)
+    private func sky(_ run: RunSummary) -> CardioSky {
+        CardioSky(run, unit: .mi, now: now)
     }
 
-    @Test("a run is a bar a mile, taller the faster, with the fastest marked")
+    @Test("a run is a flag a mile, taller the faster, with the fastest gold")
     func miles() {
         let sky = sky(run([568, 564, 560, 559, 545], last: (0.7, 387)))
-        #expect(sky.number == "5.7" && sky.note == "53:00 · Sun, Dec 20")
-        #expect(sky.bars.map(\.top) == ["9:28", "9:24", "9:20", "9:19", "9:05", "9:13"])
-        #expect(sky.bars.map(\.label) == ["1", "2", "3", "4", "5", "5.7"])
-        #expect(sky.marked == "4")
-        #expect(sky.bars[0].share < sky.bars[1].share && sky.bars[4].share == 1)
-        #expect(sky.ground + sky.groundMore == "Mile 5 was your fastest")
+        #expect(sky.number == "5.7" && sky.note == "53:00 · Sunday, Dec 20")
+        #expect(sky.miles.map(\.top) == ["9:28", "9:24", "9:20", "9:19", "9:05", "9:13"])
+        #expect(sky.miles.map(\.label) == ["1", "2", "3", "4", "5", "5.7"])
+        #expect(sky.fastest == "4")
+        #expect(sky.miles[0].share < sky.miles[1].share && sky.miles[4].share == 1)
+        #expect(sky.caption == "A flag for each mile. Taller is faster.")
     }
 
     @Test("a quick last stretch never stands over the fastest mile, and a few steps are no split")
     func lastPiece() {
         let quick = sky(run([600, 590], last: (0.5, 200)))
-        #expect(quick.marked == "1")
-        #expect((quick.bars.last?.share ?? 1) < 1)
-        #expect(sky(run([600, 590], last: (0.05, 30))).bars.count == 2)
+        #expect(quick.fastest == "1")
+        #expect((quick.miles.last?.share ?? 1) < 1)
+        #expect(sky(run([600, 590], last: (0.05, 30))).miles.count == 2)
     }
 
-    @Test("one mile, a class or a ride has no bars, and the ground says what it can")
+    @Test("one mile, a class or a ride has no flags")
     func alone() {
-        #expect(sky(run([600])).bars.isEmpty)
+        #expect(sky(run([600])).miles.isEmpty)
         let spin = sky(.piece("spin-bike", "2026-12-22", minutes: 40))
-        #expect(spin.number == "40" && spin.unit == "min" && spin.note == "Tue, Dec 22")
-        #expect(!spin.ground.isEmpty)
-        let best = CardioRecord(title: "Fastest ride", value: "13.4 mph", amount: 13.4, localDate: "2026-12-23")
-        let ride = sky(.piece("stationary-bike", "2026-12-23", minutes: 40, miles: 9), records: [best])
-        #expect(ride.ground + ride.groundMore == "Your fastest ride so far")
+        #expect(spin.number == "40" && spin.unit == "min" && spin.note == "Tuesday, Dec 22")
+        #expect(spin.miles.isEmpty && spin.fastest == nil)
     }
 
-    @Test("a marathon has a bar a mile, a time on the fastest and a number here and there")
+    @Test("a marathon has a flag a mile, a time on the fastest and a number here and there")
     func marathon() {
         let sky = sky(run((0..<26).map { 600 - Double($0) }))
-        #expect(sky.bars.count == 26)
-        #expect(sky.bars.compactMap(\.top) == ["9:35"])
-        #expect(sky.bars.compactMap(\.label).count <= 8)
+        #expect(sky.miles.count == 26)
+        #expect(sky.miles.compactMap(\.top) == ["9:35"])
+        #expect(sky.miles.compactMap(\.label).count <= 8)
     }
 }

@@ -29,14 +29,6 @@ struct CardioActivityTests {
         #expect(CardioActivity.matching("bike").contains(.spinClass))
     }
 
-    @Test("each kind says what it tracks")
-    func lines() {
-        #expect(CardioActivity.outdoorRide.line == "Distance from GPS")
-        #expect(CardioActivity.treadmillRun.line == "Distance from steps")
-        #expect(CardioActivity.spinClass.line == "Time and heart rate")
-        #expect(CardioActivity.poolSwim.line == "Time")
-    }
-
     @Test("a class goes on with the app closed; a run needs its steps")
     func keptGoing() {
         #expect(CardioActivity.spinClass.keptGoing(away: 2700, steps: nil))

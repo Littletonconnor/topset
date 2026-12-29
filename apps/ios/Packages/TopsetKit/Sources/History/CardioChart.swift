@@ -2,29 +2,21 @@ import Foundation
 import Store
 import Training
 
-/// One card's chart on a cardio page: its average over the span, how that
-/// moved, and a bar for each day, week, month or year.
+/// One chart on a cardio page: its number for the span, how that moved, and a bar for each day, week, month or year.
 nonisolated struct CardioChart: Hashable, Sendable, Identifiable {
     nonisolated struct Bar: Hashable, Sendable, Identifiable {
         /// Its first day.
         let id: String
         /// 0 to 1, the best at the top; 0 has nothing in it.
         let share: Double
-        /// "8,910" and "steps", which take the big number's place while it is touched.
+        /// "8,910", over it while it is marked or touched.
         let number: String
-        let unit: String?
         /// "Wed, Dec 23".
         let name: String
         /// Under it, "Wed" or "D".
         let label: String?
 
         var isEmpty: Bool { share <= 0 }
-    }
-
-    /// A line across the chart, with its value beside it.
-    nonisolated struct Line: Hashable, Sendable {
-        let share: Double
-        let text: String
     }
 
     /// "Steps" or "Run mile time".
@@ -39,9 +31,11 @@ nonisolated struct CardioChart: Hashable, Sendable, Identifiable {
     let bars: [Bar]
     /// The latest bar with something in it.
     let marked: Bar.ID?
-    let lines: [Line]
 
     var id: String { title }
+
+    /// One bar alone has nothing to stand against.
+    var isDrawn: Bool { bars.count { !$0.isEmpty } > 1 }
 
     /// Closer than 1% is the same.
     static let level = 0.01
@@ -51,24 +45,22 @@ nonisolated extension CardioChart {
     /// How a chart's values read, and which way is better.
     private struct Scale {
         let lessIsBetter: Bool
-        /// The value at the top line and the one a bar would have no height at.
+        /// The value at the top and the one a bar would have no height at.
         let best: Double
         let base: Double
-        let axis: (Double) -> String
 
         /// From nothing up to the most.
-        init(upTo most: Double, axis: @escaping (Double) -> String) {
-            (lessIsBetter, best, base, self.axis) = (false, most, 0, axis)
+        init(upTo most: Double) {
+            (lessIsBetter, best, base) = (false, most, 0)
         }
 
         /// Between the slowest and the fastest: from zero, every mile time looks the same.
-        init(speeds: [Double], lessIsBetter: Bool, axis: @escaping (Double) -> String) {
+        init(speeds: [Double], lessIsBetter: Bool) {
             let (low, high) = (speeds.min() ?? 0, speeds.max() ?? 0)
             let room = max((high - low) * 1.35, (lessIsBetter ? low : high) * 0.1)
             self.lessIsBetter = lessIsBetter
             best = lessIsBetter ? low : high
             base = lessIsBetter ? low + room : high - room
-            self.axis = axis
         }
 
         /// Nothing for a gap; the least there was still stands.
@@ -76,8 +68,6 @@ nonisolated extension CardioChart {
             guard let value, best != base else { return 0 }
             return min(1, max(0.04, (value - base) / (best - base)))
         }
-
-        var lines: [Line] { [(1, best), (0.5, (best + base) / 2)].map { Line(share: $0.0, text: axis($0.1)) } }
     }
 
     /// How a number reads, how a gain of one does, and which way a gain is.
@@ -112,16 +102,11 @@ nonisolated extension CardioChart {
         let old = buckets.before.flatMap { before in average(steps.filter { before.contains($0.key) }) }
         let text = { (value: Double) in Int(value.rounded()).formatted() }
         let words = Words(text: text) { String(localized: "\(text($0)) more") }
-        let aDay = CardioBuckets.Length.day.each
-        let scale = Scale(upTo: most) {
-            $0.formatted(.number.notation(.compactName).precision(.significantDigits(1...2)))
-        }
+        let scale = Scale(upTo: most)
         return CardioChart(
-            title: String(localized: "Steps"), number: text(now), unit: aDay,
+            title: String(localized: "Steps"), number: text(now), unit: String(localized: "a day"),
             change: words.change(from: old, to: now, over: buckets.span),
-            bars: zip(buckets.all, values).map { bucket, value in
-                Bar(bucket, scale.share(of: value), text(value ?? 0), unit: buckets.length == .day ? nil : aDay)
-            }, lines: scale.lines)
+            bars: zip(buckets.all, values).map { Bar($0, scale.share(of: $1), text($1 ?? 0)) })
     }
 
     /// How fast, over everything with both a distance and a time.
@@ -144,34 +129,47 @@ nonisolated extension CardioChart {
         }
         let text = { (value: Double) in rate.text(value, unit: unit) }
         let words = Words(lessIsBetter: rate.lessIsBetter, text: text) { String(localized: "\(text($0)) faster") }
-        let scale = Scale(speeds: timed, lessIsBetter: rate.lessIsBetter) {
-            rate == .speed ? RunFigure.speedText($0) : timeText($0)
-        }
+        let scale = Scale(speeds: timed, lessIsBetter: rate.lessIsBetter)
         return CardioChart(
             title: title ?? rate.title(unit), number: text(now), unit: nil,
             change: words.change(from: old, to: now, over: buckets.span),
-            bars: zip(buckets.all, values).map { Bar($0, scale.share(of: $1), text($1 ?? 0)) }, lines: scale.lines)
+            bars: zip(buckets.all, values).map { Bar($0, scale.share(of: $1), text($1 ?? 0)) })
     }
 
-    /// How far or how long. The page's big number says how it moved, so this doesn't.
-    static func amount(_ runs: [RunSummary], measure: CardioMeasure, in buckets: CardioBuckets) -> CardioChart? {
+    /// How far or how long, all of the span together. What adds up is set against as much of the span
+    /// before as this one has had, so a week just begun isn't a bad one.
+    static func amount(
+        _ runs: [RunSummary], measure: CardioMeasure, in buckets: CardioBuckets, now: Date
+    ) -> CardioChart? {
         let values = byBucket(runs, buckets).map { $0.map(measure.amount).reduce(0, +) }
+        let total = values.reduce(0, +)
         guard let most = values.max(), most > 0 else { return nil }
-        // Only the days so far count, and none before the lifter's first.
-        let first = runs.last?.localDate ?? buckets.today
-        let count = buckets.all.count { $0.id <= buckets.today && $0.end > first }
-        let scale = Scale(upTo: most, axis: measure.axis)
+        let old = buckets.beforeSoFar.map { days in
+            runs.filter { days.contains($0.localDate) }.map(measure.amount).reduce(0, +)
+        }
+        let words = Words(text: measure.text) { String(localized: "\(measure.text($0)) more") }
+        var change = words.change(from: old, to: total, over: buckets.span)
+        if let old, change.detail != nil, buckets.span == .week, buckets.beforeSoFar != buckets.before {
+            // As much of last week as this one has had, until its Sunday, when that is all of it.
+            let day = now.formatted(.dateTime.weekday(.wide))
+            change.detail =
+                change.gained == nil
+                ? String(localized: "\(measure.text(old)) by \(day) last week")
+                : String(localized: "than by \(day) last week")
+        }
+        if buckets.span == .all, let oldest = runs.last {
+            change.detail = String(
+                localized: "Since \(oldest.startedAt.formatted(.dateTime.month(.abbreviated).year()))")
+        }
+        let scale = Scale(upTo: most)
         return CardioChart(
             title: measure == .time ? String(localized: "Time") : String(localized: "Distance"),
-            number: measure.text(values.reduce(0, +) / Double(max(count, 1))), unit: buckets.length.each,
-            change: (nil, nil),
-            bars: zip(buckets.all, values).map { Bar($0, scale.share(of: $1 > 0 ? $1 : nil), measure.text($1)) },
-            lines: scale.lines)
+            number: measure.text(total), unit: nil, change: change,
+            bars: zip(buckets.all, values).map { Bar($0, scale.share(of: $1 > 0 ? $1 : nil), measure.text($1)) })
     }
 
     private init(
-        title: String, number: String, unit: String?, change: (gained: String?, detail: String?), bars: [Bar],
-        lines: [Line]
+        title: String, number: String, unit: String?, change: (gained: String?, detail: String?), bars: [Bar]
     ) {
         self.title = title
         self.number = number
@@ -180,7 +178,6 @@ nonisolated extension CardioChart {
         detail = change.detail
         self.bars = bars
         marked = bars.last { !$0.isEmpty }?.id
-        self.lines = lines
     }
 
     private static func byBucket(_ runs: [RunSummary], _ buckets: CardioBuckets) -> [[RunSummary]] {
@@ -189,7 +186,7 @@ nonisolated extension CardioChart {
 }
 
 nonisolated extension CardioChart.Bar {
-    fileprivate init(_ bucket: CardioBuckets.Bucket, _ share: Double, _ number: String, unit: String? = nil) {
-        self.init(id: bucket.id, share: share, number: number, unit: unit, name: bucket.name, label: bucket.label)
+    fileprivate init(_ bucket: CardioBuckets.Bucket, _ share: Double, _ number: String) {
+        self.init(id: bucket.id, share: share, number: number, name: bucket.name, label: bucket.label)
     }
 }

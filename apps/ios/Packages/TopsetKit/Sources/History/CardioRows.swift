@@ -30,6 +30,6 @@ struct CardioRows: View {
     }
 
     private var divider: some View {
-        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+        Divider().overlay(Palette.separator).padding(.leading, Space.s4 + 44 + Space.s3)
     }
 }

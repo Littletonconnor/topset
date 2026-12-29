@@ -26,13 +26,15 @@ struct OwnTrail: Equatable {
         return isThere ? max(walked, flag * Self.past) : min(walked, flag * Self.before)
     }
 
-    func strip(at date: Date) -> some View {
-        TrailStrip(
-            walkers: [TrailWalker(id: Self.me, metres: along)], me: Self.me, light: light(at: date), faceSize: 40,
-            way: TrailWay(finish: Double(target))
-        ) { _ in
-            FriendFace(id: Self.me, name: "", me: true, size: 40)
-        }
+    /// How much of the way is done, from 0 to 1 at the flag.
+    var share: Double { isThere ? 1 : min(Double(minutes) / Double(max(target, 1)), 0.99) }
+
+    /// The lifter themselves on the way to the flag, for the card on Train.
+    /// - Parameter kind: the last kind done; someone who walks is drawn walking.
+    func run(at date: Date, kind: CardioActivity?) -> GoalRun {
+        GoalRun(
+            (kind?.isWalk == true ? CardioActivity.outdoorWalk : .outdoorRun).exerciseID, share: share,
+            light: light(at: date))
     }
 
     func valley(at date: Date, covered: CGFloat) -> some View {

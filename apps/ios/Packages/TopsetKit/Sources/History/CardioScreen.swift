@@ -5,9 +5,9 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Cardio: the lifter large on a trail with the span's number in the sky, then a
-/// card for each chart, all of them over the one span the switch picks, then
-/// what the time went into and the latest. Runs, walks, rides and every machine, class or
+/// Cardio: a rack with one thing on it for each workout lately, a shelf for each kind
+/// that opens its page, then a card of charts, all of them over the one span the switch
+/// picks, and the latest. Runs, walks, rides and every machine, class or
 /// swim have this same page of their own. It loads off the main thread, every span at once.
 struct CardioScreen: View {
     /// Where the History tab pushes it.
@@ -20,6 +20,7 @@ struct CardioScreen: View {
     static let spanKey = "cardioSpan"
 
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.stepsAccess) private var stepsAccess
     @AppStorage(spanKey) private var span = CardioSpan.week
     /// Nil until loaded.
@@ -36,10 +37,13 @@ struct CardioScreen: View {
         let light = TrailLight(at: .now)
         let isEmpty = page?.runs.isEmpty == true
         SkyPage(title: title, light: light) { place in
-            CardioScene(
-                exerciseID: page?.runs.first?.exerciseID ?? kind?.exerciseID ?? RunExercises.outdoor, title: title,
-                headline: page?.trends[span]?.headline, emptyNote: isEmpty ? emptyNote : nil, place: place,
-                light: light)
+            if let rack = page?.rack {
+                CardioRackScene(title: title, rack: rack, place: place, light: light) { openedKind = $0 }
+            } else {
+                CardioScene(
+                    exerciseID: kind?.exerciseID ?? RunExercises.outdoor, title: title, number: nil,
+                    note: isEmpty ? emptyNote : nil, place: place, light: light)
+            }
         } rest: {
             if let page {
                 trends(page)
@@ -69,8 +73,7 @@ struct CardioScreen: View {
             .pickerStyle(.segmented)
         }
         if asksForSteps { stepsCard }
-        ForEach(trend?.charts ?? []) { CardioChartCard(chart: $0) }
-        if let kinds = trend?.kinds, !kinds.isEmpty { CardioGroupRows(kinds: kinds) { openedKind = $0 } }
+        if let charts = trend?.charts, !charts.isEmpty { CardioCharts(charts: charts) }
     }
 
     private var stepsCard: some View {
@@ -90,12 +93,14 @@ struct CardioScreen: View {
     @ViewBuilder
     private func sections(_ page: CardioPage) -> some View {
         if !page.figures.isEmpty { CardioFigures(figures: page.figures) }
-        Text(verbatim: page.listTitle).font(.topsetTitle3).foregroundStyle(Palette.ink)
+        Text("Latest").font(.topsetTitle3).foregroundStyle(Palette.ink)
             .accessibilityAddTraits(.isHeader)
             .padding(.top, Space.s2)
         CardioRows(
-            days: Array(page.days.prefix(page.shown)), more: page.more, onMore: { showsAll = true },
+            days: Array(page.days.prefix(CardioPage.latest)), more: page.more, onMore: { showsAll = true },
             onOpen: { opened = $0 })
+        let kinds = typeSize.isAccessibilitySize ? page.kinds : page.others
+        if !kinds.isEmpty { CardioGroupRows(kinds: kinds) { openedKind = $0 } }
     }
 
     private var emptyNote: String {

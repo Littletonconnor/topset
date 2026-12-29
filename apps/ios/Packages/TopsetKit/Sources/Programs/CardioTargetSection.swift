@@ -3,6 +3,7 @@ import Foundation
 import Store
 import SwiftData
 import SwiftUI
+import Training
 
 /// A weekly cardio target on Train: a row that offers one, then the
 /// lifter's own trail to it, which opens the whole trail.
@@ -23,7 +24,10 @@ struct CardioTargetSection: View {
     @State private var isSetting = false
     @Environment(\.modelContext) private var context
     @Environment(\.skyTime) private var skyTime
-    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private static let height: CGFloat = 190
+    /// The picture's own room under the words.
+    private static let picture: CGFloat = 124
 
     var body: some View {
         Group {
@@ -53,20 +57,27 @@ struct CardioTargetSection: View {
 
     private var card: some View {
         let text = CardioTargetText(week, target: target)
+        let trail = OwnTrail(minutes: week.minutes, target: target)
+        let now = skyTime ?? .now
+        let light = trail.light(at: now)
         return Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 0) {
-                if !typeSize.isAccessibilitySize {
-                    OwnTrail(minutes: week.minutes, target: target).strip(at: skyTime ?? .now).frame(height: 170)
+            HStack(alignment: .top, spacing: Space.s3) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: text.title).font(.topsetTitle2)
+                    Text(verbatim: text.progress).font(.topsetCallout).monospacedDigit()
+                    // The lifter, the flag and the plate, under the words however large they are.
+                    Spacer(minLength: Self.picture)
                 }
-                HStack(spacing: Space.s3) {
-                    words(text.title, text.progress)
-                    Spacer(minLength: Space.s2)
-                    Chevron()
-                }
-                .padding(.horizontal, Space.s4)
-                .padding(.vertical, Space.s3)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: Space.s2)
+                Chevron(on: light).padding(.top, Space.s1)
             }
-            .cardSurface()
+            .onSky(light)
+            .padding(.horizontal, 18)
+            .padding(.top, 14)
+            .frame(minHeight: Self.height, alignment: .top)
+            .background { trail.run(at: now, kind: CardioMemory().choices.last) }
             .clipShape(.rect(cornerRadius: Radius.xl))
             .contentShape(.rect)
         }

@@ -75,6 +75,8 @@ public struct KettlebellRack: View {
                 if shelf.detail != nil { Text(verbatim: shelf.bells.count.formatted()) }
                 Spacer(minLength: 0)
                 Text(verbatim: shelf.detail ?? shelf.bells.count.formatted())
+                // A face already looks like something to tap.
+                if onOpen != nil, shelf.owner == nil { Chevron(on: light) }
             }
             .font(.topsetFootnote)
             .monospacedDigit()
@@ -119,7 +121,7 @@ private struct KettlebellPainter {
             let top = shape.top(index)
             self.shelf(at: top, in: context)
             let share = Turns.share(index, of: shelves.count, at: progress)
-            let places = shape.bells(shelf.bells.count)
+            let places = shape.bells(shelf.bells.count, of: shelf.item)
             for (place, isBest) in shelf.bells.enumerated() {
                 let on = Turns.share(place, of: places.count, at: share)
                 guard on > 0 else { continue }
@@ -127,7 +129,12 @@ private struct KettlebellPainter {
                 placed.opacity = on
                 placed.translateBy(x: places[place], y: top - CGFloat(1 - on) * 14)
                 let color = shelf.color == .black ? TrailLight.color(0x4A5660) : shelf.color.fill
-                bell(isBest ? .gold : .init(color), in: placed)
+                let inks = isBest ? PlateSlab.Inks.gold : .init(color)
+                if shelf.item == .kettlebell {
+                    bell(inks, in: placed)
+                } else {
+                    RackItemPainter(inks: inks, light: light).paint(shelf.item, in: placed)
+                }
             }
         }
     }

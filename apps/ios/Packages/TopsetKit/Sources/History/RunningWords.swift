@@ -23,6 +23,24 @@ nonisolated struct RunningWords {
         return date.formatted(thisYear ? style : style.year())
     }
 
+    /// "Today", "Yesterday", "Monday", then "Sat, Dec 19".
+    func day(_ day: String, now: Date) -> String {
+        let date = LocalDate.date(from: day) ?? now
+        return switch LocalDay.daysBetween(day, LocalDate.string(for: now)) {
+        case ...0: String(localized: "Today")
+        case 1: String(localized: "Yesterday")
+        case 2...6: date.formatted(.dateTime.weekday(.wide))
+        default: self.date(date, now: now)
+        }
+    }
+
+    /// "Dec 21", with its year before this one.
+    func dayOfYear(_ date: Date, now: Date) -> String {
+        let thisYear = Calendar.current.isDate(date, equalTo: now, toGranularity: .year)
+        let style = Date.FormatStyle.dateTime.month(.abbreviated).day()
+        return date.formatted(thisYear ? style : style.year())
+    }
+
     /// What a day was: "Outdoor run", "2 walks", or "Spin class and 3 mi run".
     func what(_ day: RunDay) -> String {
         if let run = day.only { return title(run.exerciseID) }

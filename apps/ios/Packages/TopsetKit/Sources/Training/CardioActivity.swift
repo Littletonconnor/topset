@@ -74,15 +74,6 @@ public enum CardioActivity: String, CaseIterable, Codable, Sendable, Identifiabl
     /// Only a watch reads a pulse in the water, so a swim shows time alone.
     public var isInWater: Bool { group == .water }
 
-    /// What it tracks, in a few words, under its name.
-    public var line: String {
-        switch measure {
-        case .gps: "Distance from GPS"
-        case .steps: "Distance from steps"
-        case .time: isInWater ? "Time" : "Time and heart rate"
-        }
-    }
-
     /// The scale of the distance its display shows, which the lifter can type once it
     /// ends; nil where the phone measures it or there is none worth keeping.
     public var typedDistance: DistanceUnit? {

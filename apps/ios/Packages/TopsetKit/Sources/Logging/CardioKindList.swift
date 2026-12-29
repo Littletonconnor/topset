@@ -20,7 +20,7 @@ struct CardioKindList: View {
         if search.isEmpty {
             ForEach(groups, id: \.group) { entry in
                 VStack(alignment: .leading, spacing: Space.s2) {
-                    Text(verbatim: entry.group.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    Text(verbatim: entry.group.title).font(.topsetTitle3).foregroundStyle(Palette.ink)
                         .padding(.horizontal, Space.s1)
                         .accessibilityAddTraits(.isHeader)
                     rows(entry.kinds)
@@ -47,10 +47,7 @@ struct CardioKindList: View {
                 } label: {
                     HStack(spacing: Space.s3) {
                         ExerciseIcon(kind.exerciseID, size: 38)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: kind.title).font(.topsetBody).foregroundStyle(Palette.ink)
-                            Text(verbatim: kind.line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                        }
+                        Text(verbatim: kind.title).font(.topsetBody).foregroundStyle(Palette.ink)
                         Spacer(minLength: Space.s2)
                         if kind == selected {
                             Image(systemName: "checkmark").font(.topsetHeadline).foregroundStyle(Palette.accentText)

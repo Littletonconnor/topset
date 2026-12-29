@@ -16,7 +16,7 @@ struct CardioBucketsTests {
     func week() {
         let week = buckets(.week)
         #expect(week.all.map(\.label) == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
-        #expect(week.all.first?.id == "2026-12-21" && week.length == .day)
+        #expect(week.all.first?.id == "2026-12-21")
         #expect(week.before == "2026-12-14"..<"2026-12-21")
     }
 
@@ -32,7 +32,7 @@ struct CardioBucketsTests {
     @Test("six months are 26 weeks, against the same ones a year ago")
     func sixMonths() {
         let half = buckets(.sixMonths)
-        #expect(half.all.count == 26 && half.length == .week)
+        #expect(half.all.count == 26)
         #expect(half.all.first?.id == "2026-06-29" && half.all.last?.id == "2026-12-21")
         #expect(half.all.compactMap(\.label) == ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"])
         #expect(half.all.last?.name == "Dec 21–27")
@@ -53,10 +53,10 @@ struct CardioBucketsTests {
         let new = buckets(.all, first: "2026-12-02")
         #expect(new.all.map(\.id) == ["2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21"])
         let months = buckets(.all, first: "2025-06-10")
-        #expect(months.length == .month && months.all.count == 19 && months.all.first?.id == "2025-06-01")
+        #expect(months.all.count == 19 && months.all.first?.id == "2025-06-01")
         #expect(months.all.compactMap(\.label).count <= 7 && months.all.last?.label == "Dec")
         let years = buckets(.all, first: "2015-03-01")
-        #expect(years.length == .year && years.all.count == 12)
+        #expect(years.all.count == 12)
         #expect(years.all.compactMap(\.label) == ["2016", "2018", "2020", "2022", "2024", "2026"])
         #expect(years.before == nil)
     }

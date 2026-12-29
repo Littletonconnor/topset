@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Something to start, half a page wide: the lifter doing it in the
+/// Something to open, half a page wide: the lifter doing it in the
 /// landscape, what it is, and one line on it. Two sit side by side.
 public struct SceneTile: View {
     private let exerciseID: String
@@ -24,7 +24,7 @@ public struct SceneTile: View {
     public var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                picture(TrailLight(at: skyTime ?? .now)).frame(height: CardioKit.drawn.height)
+                LiftScene(exerciseID, light: TrailLight(at: skyTime ?? .now), across: 0.6).frame(height: 104)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
                     Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -44,22 +44,12 @@ public struct SceneTile: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(isLast ? .isSelected : [])
     }
-
-    /// What it is done on, where that says more than the lifter doing it.
-    @ViewBuilder
-    private func picture(_ light: TrailLight) -> some View {
-        if let kind = CardioKit.Kind(exerciseID: exerciseID) {
-            CardioKit(kind: kind, light: light)
-        } else {
-            LiftScene(exerciseID, light: light, across: 0.6)
-        }
-    }
 }
 
 #Preview {
     HStack(alignment: .top, spacing: Space.s3) {
-        SceneTile("Outdoor walk", detail: "Distance from GPS", exerciseID: "walk", isLast: true) {}
-        SceneTile("Spin class", detail: "Time and heart rate", exerciseID: "spin-bike") {}
+        SceneTile("Full Body", detail: "3 days a week", exerciseID: "barbell-back-squat", isLast: true) {}
+        SceneTile("Upper Lower", detail: "4 days a week", exerciseID: "barbell-bench-press") {}
     }
     .padding()
     .background(Palette.bg)
