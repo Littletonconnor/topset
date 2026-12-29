@@ -197,16 +197,6 @@ extension MonthPhone {
         putAwayHealth()
     }
 
-    /// Save workouts to Health comes up once, after the first workout, and has no button but Continue: a swipe down
-    /// puts it away, as a lifter who isn't ready would.
-    func putAwayHealth() {
-        guard look().says("Topset saves") else { return }
-        keep("health")
-        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
-        top.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
-        Launch.settle(1)
-    }
-
     /// Finishes, answering what it asks, and stops on the summary.
     func finishWorkout(_ how: Training = Training(), keeping: Bool = true) {
         if !tap("Finish workout", within: 1.5, optional: true) { tap("Finish") }
