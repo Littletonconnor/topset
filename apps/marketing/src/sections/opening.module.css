@@ -21,29 +21,32 @@
   max-width: 620px;
 }
 
+/* On a phone the outer two stand behind the middle one, each showing its outside edge. */
 .phones {
-  height: 606px;
+  --middle: clamp(200px, 60vw, 276px);
+
+  height: calc(var(--middle) * 2.22 + 60px);
   margin-top: 44px;
   position: relative;
 }
 
 .side {
-  --phone: 250px;
+  --phone: calc(var(--middle) * 0.9);
 
   position: absolute;
-  top: 64px;
+  top: calc(var(--middle) * 0.16);
 }
 
 .left {
-  right: calc(50% + 65px);
+  left: max(10px, calc(50% - 330px));
 }
 
 .right {
-  left: calc(50% + 65px);
+  right: max(10px, calc(50% - 330px));
 }
 
 .middle {
-  --phone: 276px;
+  --phone: var(--middle);
 
   left: 50%;
   position: absolute;
