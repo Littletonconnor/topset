@@ -82,17 +82,43 @@ extension DoubleProgression {
         return turn(judged, reps, more, (.addLoad, "\(said) Set \(more.count) goes up too."))
     }
 
+    /// "at 20 lb", or "with 20 lb of help" on an assisted lift.
+    private static func atText(_ judged: Judged, _ up: Double) -> String {
+        judged.input.isAssisted ? "with \(loadLabel(up)) of help" : "at \(loadLabel(up))"
+    }
+
+    /// "Set 1 got 6 at 20 lb."
+    private static func gotText(_ judged: Judged, _ got: [Int], _ up: Double) -> String {
+        "\(firstText(got.count)) got \(repList(got)) \(atText(judged, up))."
+    }
+
+    /// The first sets fell far short: every set goes back to the load the others held.
+    private static func backDown(_ judged: Judged, _ load: Double, _ said: String) -> NextTargetResult {
+        judged.result(load, .drop, "\(said) Back to \(loadText(load)) on every set to build reps.")
+    }
+
+    /// After a workout that was to have its first sets heavier and stopped before the lighter ones: the same sets
+    /// again, never every set at the heavier load. Nil when it wasn't one. `asked` is what the workouts before it
+    /// asked for.
+    private static func stoppedInTurn(_ judged: Judged, asked: NextTargetResult?) -> NextTargetResult? {
+        guard let reps = judged.input.prescription.reps, let first = asked?.firstSets, let load = asked?.loadLb,
+            judged.sets.count <= first.sets, judged.load == first.loadLb
+        else { return nil }
+        let up = first.loadLb
+        let got = repsOf(judged.sets)
+        if tooFew(got, reps) { return backDown(judged, load, gotText(judged, got, up)) }
+        let sets = "\(firstText(first.sets).lowercased()) \(atText(judged, up))"
+        let because = "Same again: \(sets), the rest at \(loadText(load))."
+        return turn(judged, reps, Split(count: first.sets, load: load, up: up), (.hold, because))
+    }
+
     /// After a workout with its first sets heavier: the next set follows, they stay, or they come back down. Nil when
     /// it wasn't one: `planned`, the load the lift was set to, was the heavier load and the later sets were eased.
-    static func onSplit(_ judged: Judged, planned: Double?) -> NextTargetResult? {
+    private static func onSplit(_ judged: Judged, planned: Double?) -> NextTargetResult? {
         guard let reps = turnReps(judged), let split = splitOf(judged), split.up != planned else { return nil }
         let got = repsOf(judged.sets.prefix(split.count))
-        let at = judged.input.isAssisted ? "with \(loadLabel(split.up)) of help" : "at \(loadLabel(split.up))"
-        let said = "\(firstText(split.count)) got \(repList(got)) \(at)."
-        if tooFew(got, reps) {
-            return judged.result(
-                split.load, .drop, "\(said) Back to \(loadText(split.load)) on every set to build reps.")
-        }
+        let said = gotText(judged, got, split.up)
+        if tooFew(got, reps) { return backDown(judged, split.load, said) }
         if got.allSatisfy({ Double($0) >= reps.min }) { return nextFollows(judged, reps, split, said: said) }
         let who =
             switch split.count {
@@ -104,15 +130,26 @@ extension DoubleProgression {
         return turn(judged, reps, split, (.addReps, because))
     }
 
-    /// The load the lift was set to before `history[0]`: as recorded, else what the sessions before it asked for.
-    static func plannedBefore(_ input: NextTargetInput, _ sets: [SetInput]) -> Double? {
+    /// What the sessions before `history[0]` asked for, or nil with none to read.
+    private static func askedBefore(_ input: NextTargetInput) -> NextTargetResult? {
         let earlier = input.history.dropFirst().filter { !$0.deload }
-        let mixed = sets.contains { $0.loadLb != sets.first?.loadLb }
-        guard input.currentLoadLb == nil, mixed, let before = earlier.first else { return input.currentLoadLb }
-        guard !judgedSets(before, scheme: input.prescription.scheme).isEmpty else { return nil }
+        guard let before = earlier.first, !judgedSets(before, scheme: input.prescription.scheme).isEmpty else {
+            return nil
+        }
         var then = input
+        then.currentLoadLb = nil
         then.history = Array(earlier)
-        return next(then, last: before).loadLb
+        return next(then, last: before)
+    }
+
+    /// After a workout whose first sets were heavier, or were to be: the next step, or nil when it wasn't one.
+    static func oneSetAtATime(_ judged: Judged) -> NextTargetResult? {
+        let (input, sets) = (judged.input, judged.sets)
+        if sets.contains(where: { $0.loadLb != sets.first?.loadLb }) {
+            return onSplit(judged, planned: input.currentLoadLb ?? askedBefore(input)?.loadLb)
+        }
+        let cutShort = sets.count < input.prescription.sets && input.currentLoadLb != judged.load
+        return cutShort ? stoppedInTurn(judged, asked: askedBefore(input)) : nil
     }
 
     /// Top reps that stay harder than the target, workout after workout, on an assisted lift: set 1 takes less help and

@@ -10527,6 +10527,407 @@
         "decision": "drop",
         "because": "Set 1 got 2 at 25 lb, twice running. Back to 20."
       }
+    },
+    {
+      "name": "one set at a time: stopped after set 1, the same sets again",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "hold",
+        "because": "Same again: set 1 at 20 lb, the rest at 15.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: stopped after sets 1 and 2, the same sets again",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "hold",
+        "because": "Same again: sets 1 and 2 at 20 lb, the rest at 15.",
+        "first_sets": {
+          "sets": 2,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: stopped early twice in a row, the same sets again",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-22",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 7,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": null
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "hold",
+        "because": "Same again: set 1 at 20 lb, the rest at 15.",
+        "first_sets": {
+          "sets": 1,
+          "load_lb": 20,
+          "reps": {
+            "min": 5,
+            "max": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "one set at a time: stopped after a set 1 far short, every set goes back down",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 2,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 15
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 15,
+        "decision": "drop",
+        "because": "Set 1 got 2 at 20 lb. Back to 15 on every set to build reps."
+      }
+    },
+    {
+      "name": "one set at a time: stopped early in a workout planned at the heavier load, every set stays there",
+      "input": {
+        "rule": {
+          "kind": "double"
+        },
+        "prescription": {
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12
+          },
+          "rpe": {
+            "min": 7,
+            "max": 8
+          },
+          "target": {
+            "kind": "rpe"
+          },
+          "scheme": "straight",
+          "step_lb": null
+        },
+        "exercise": {
+          "loading_type": "dumbbell",
+          "tracking": "weight_reps"
+        },
+        "history": [
+          {
+            "local_date": "2026-12-20",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 20,
+                "reps": 8,
+                "rpe": 8
+              }
+            ]
+          },
+          {
+            "local_date": "2026-12-17",
+            "sets": [
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              },
+              {
+                "type": "working",
+                "load_lb": 15,
+                "reps": 15,
+                "rpe": 8
+              }
+            ]
+          }
+        ],
+        "current_load_lb": 20
+      },
+      "expected": {
+        "sets_delta": 0,
+        "rule_applied": "double",
+        "load_lb": 20,
+        "decision": "hold",
+        "because": "Same 20 next time, for every set."
+      }
     }
   ]
 }

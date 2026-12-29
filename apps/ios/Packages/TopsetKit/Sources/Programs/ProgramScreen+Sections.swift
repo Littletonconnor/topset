@@ -117,7 +117,7 @@ extension ProgramScreen {
             let thisWeek = DayWeek(
                 day: day, deload: deload,
                 changes: program.overrides(week: week, dayKey: day.dayKey).flatMap(\.changes),
-                opening: openings[day.dayKey]?.day, days: plan.days)
+                opening: openings[day.dayKey]?.day, days: plan.days, gym: gym)
             guard case .moved(let to) = thisWeek.whole else {
                 return WeekDay(day: day, date: planned, movedFrom: nil, thisWeek: thisWeek)
             }
@@ -145,6 +145,7 @@ extension ProgramScreen {
     /// This week's days and the ones ahead at the loads their workouts open
     /// with; a week gone by keeps the plan as written. Days done say their top set.
     func loadOpenings() {
+        gym = Profile(context: context).gym
         results = topSets()
         doneByWeek = stacks()
         bestByWeek = stacksWithBests()

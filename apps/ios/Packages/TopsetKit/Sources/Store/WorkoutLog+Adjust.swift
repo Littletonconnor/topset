@@ -20,19 +20,22 @@ extension WorkoutLog {
     func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
         let left = exercise.orderedSets.filter { !$0.isLogged && $0.type.isWork }
         let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
+        let gym = gymInput
         switch change {
         case .scaleLoad(_, let pct):
             for set in left {
                 guard let load = set.loadLb else { continue }
-                set.loadLb = Loads.snap(load * Double(100 + pct) / 100, loadingType: loading)
+                set.loadLb = Loads.snap(load * Double(100 + pct) / 100, loadingType: loading, gym: gym)
                 set.plannedLoadLb = set.loadLb
             }
             exercise.targetLoadLb = exercise.targetLoadLb.map {
-                Loads.snap($0 * Double(100 + pct) / 100, loadingType: loading)
+                Loads.snap($0 * Double(100 + pct) / 100, loadingType: loading, gym: gym)
             }
         case .setLoad(_, let loadLb):
             let own = left.filter { $0.ownReps != nil }
-            _ = exercise.shift(own, from: exercise.targetLoadLb, to: loadLb) { Loads.snap($0, loadingType: loading) }
+            _ = exercise.shift(own, from: exercise.targetLoadLb, to: loadLb) {
+                Loads.snap($0, loadingType: loading, gym: gym)
+            }
             for set in left {
                 if set.ownReps == nil { set.loadLb = loadLb }
                 set.plannedLoadLb = set.loadLb

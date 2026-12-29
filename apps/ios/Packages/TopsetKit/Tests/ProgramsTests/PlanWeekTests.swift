@@ -1,5 +1,6 @@
 import Contracts
 import Testing
+import Training
 
 @testable import Programs
 
@@ -16,17 +17,30 @@ struct PlanWeekTests {
 
     @Test("a deload week takes a set off and 10% of the weight")
     func deloaded() {
-        let lighter = PlanWeek.prescription(squat, deload: PlanDeload(weeks: [4]))
+        let lighter = PlanWeek.prescription(squat, deload: PlanDeload(weeks: [4]), gym: .standard)
         #expect(lighter.sets == 3)
         #expect(lighter.target == .load(lb: 225))
         var hard = squat
         hard.rpe = WireRange(min: 8, max: 9)
-        #expect(PlanWeek.prescription(hard, deload: PlanDeload(weeks: [4])).rpe == WireRange(min: 6, max: 6))
+        let easier = PlanWeek.prescription(hard, deload: PlanDeload(weeks: [4]), gym: .standard)
+        #expect(easier.rpe == WireRange(min: 6, max: 6))
+    }
+
+    @Test("a deload week's weight is one the lifter's own plates make")
+    func ownPlates() {
+        var gym = GymInput.standard
+        gym.barLb = 40
+        gym.platesLb = [45, 25, 10]
+        var bench = squat
+        bench.target = .load(lb: 195)
+        let deload = PlanDeload(weeks: [4])
+        #expect(PlanWeek.prescription(bench, deload: deload, gym: .standard).target == .load(lb: 175))
+        #expect(PlanWeek.prescription(bench, deload: deload, gym: gym).target == .load(lb: 180))
     }
 
     @Test("a normal week is unchanged")
     func normal() {
-        #expect(PlanWeek.prescription(squat, deload: nil) == squat)
+        #expect(PlanWeek.prescription(squat, deload: nil, gym: .standard) == squat)
         #expect(PlanWeek.deload(in: plan(deload: PlanDeload(weeks: [4, 8])), week: 3) == nil)
     }
 

@@ -12,14 +12,14 @@ enum PlanWeek {
     }
 
     /// The prescription for that week: in a deload, fewer sets, a lighter
-    /// weight snapped to what the gym can load, and RPE 6 at most.
-    static func prescription(_ prescription: Prescription, deload: PlanDeload?) -> Prescription {
+    /// weight snapped to what the lifter's gym can load, and RPE 6 at most.
+    static func prescription(_ prescription: Prescription, deload: PlanDeload?, gym: GymInput) -> Prescription {
         guard let deload else { return prescription }
         var lighter = prescription.eased
         lighter.sets = max(1, prescription.sets + deload.setsDelta)
         if case .load(let lb) = prescription.target, deload.loadPct != 0 {
             let type = Catalog.exercise(prescription.exerciseID)?.loadingType ?? .machine
-            lighter.target = .load(lb: Loads.snap(lb * Double(100 + deload.loadPct) / 100, loadingType: type))
+            lighter.target = .load(lb: Loads.snap(lb * Double(100 + deload.loadPct) / 100, loadingType: type, gym: gym))
         }
         return lighter
     }
