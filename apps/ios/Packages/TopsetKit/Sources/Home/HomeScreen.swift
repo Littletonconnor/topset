@@ -8,8 +8,8 @@ import Training
 
 /// Home (the Today tab), always in this order so a lifter learns where things
 /// are: this week's days, lifted against planned; Waiting on you, only while
-/// something needs an answer; the program's workout, or a way to start one;
-/// and Friends. Get set up stands above the way to start until there is a
+/// something needs an answer; Train, with the program's workout or a way to
+/// start one; and Friends. Get set up stands above the way to start until there is a
 /// program, and under Today's card after. A section with nothing to say isn't
 /// there, so Home is complete with no AI, no friends, no Health and no
 /// history. How training is going lives in History. While a workout runs, the
@@ -134,7 +134,7 @@ public struct HomeScreen: View {
             if starterLeads { starter }
             // While a workout runs, the bar above the tabs is the way back to it,
             // so Home leaves out Today's card rather than say the same thing twice.
-            if built, running.isEmpty { mainCard }
+            if built, running.isEmpty { TitledSection("Train") { mainCard } }
             if !starterLeads { starter }
             if built { friends() }
         }
