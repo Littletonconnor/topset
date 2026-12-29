@@ -1,12 +1,15 @@
-import DesignSystem
 import SwiftUI
 
 /// Rows in one card on a page that opens on a sky, a line between each, laid out as a form lays them out: a name, and
 /// what it is set to on the right.
-struct PageRows<Rows: View>: View {
-    @ViewBuilder let rows: Rows
+public struct PageRows<Rows: View>: View {
+    private let rows: Rows
 
-    var body: some View {
+    public init(@ViewBuilder rows: () -> Rows) {
+        self.rows = rows()
+    }
+
+    public var body: some View {
         VStack(spacing: 0) {
             Group(subviews: rows) { rows in
                 ForEach(rows) { row in
@@ -39,10 +42,14 @@ struct PageRowStyle: LabeledContentStyle {
 }
 
 /// A row that opens a page: its words and a chevron.
-struct PageLink<Label: View>: View {
-    @ViewBuilder let label: Label
+public struct PageLink<Label: View>: View {
+    private let label: Label
 
-    var body: some View {
+    public init(@ViewBuilder label: () -> Label) {
+        self.label = label()
+    }
+
+    public var body: some View {
         HStack(spacing: Space.s3) {
             label.frame(maxWidth: .infinity, alignment: .leading)
             Chevron()
@@ -53,17 +60,22 @@ struct PageLink<Label: View>: View {
 }
 
 extension PageLink where Label == PageWords {
-    init(_ title: LocalizedStringKey, detail: LocalizedStringKey? = nil) {
+    public init(_ title: LocalizedStringKey, detail: LocalizedStringKey? = nil) {
         self.init { PageWords(title: title, detail: detail) }
     }
 }
 
 /// A row's name over a quiet line of what it does.
-struct PageWords: View {
-    let title: LocalizedStringKey
-    let detail: LocalizedStringKey?
+public struct PageWords: View {
+    private let title: LocalizedStringKey
+    private let detail: LocalizedStringKey?
 
-    var body: some View {
+    public init(title: LocalizedStringKey, detail: LocalizedStringKey?) {
+        self.title = title
+        self.detail = detail
+    }
+
+    public var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
             if let detail { Text(detail).font(.topsetFootnote).foregroundStyle(Palette.ink2) }

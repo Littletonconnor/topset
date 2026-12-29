@@ -86,8 +86,8 @@ struct AskTopicTests {
         let topic = AskTopic.program(programID: "prg_1")
         #expect(topic.prompt(ask).contains("propose_program_change against the version you read"))
         #expect(topic.title == "Change your program")
-        #expect(topic.arrives.title == "The change shows up here")
-        #expect(AskTopic.newProgram.arrives.title == "A draft shows up here")
+        #expect(topic.arrives.detail.contains("from next week"))
+        #expect(AskTopic.newProgram.arrives.title == "Review it here")
     }
 
     @Test("a coach's program goes in as written, asks about gaps, and ends where the lifter pastes it")
@@ -99,7 +99,7 @@ struct AskTopicTests {
         #expect(prompt.contains("search_exercises call with names"))
         #expect(prompt.hasSuffix("The program: "))
         #expect(prompt.count < 2_000)
-        #expect(AskTopic.coachProgram.arrives.title == "The program shows up here")
+        #expect(AskTopic.coachProgram.arrives.title.hasPrefix("Check it here"))
     }
 
     @Test("a session without a program asks for lifts to log, proposes nothing, and ends where the lifter types")
