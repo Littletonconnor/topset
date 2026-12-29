@@ -15,4 +15,11 @@ export const FEATURE_ROUTES: readonly Route[] = [
       ...signedOut,
     },
   },
+  {
+    operationId: "listFeaturesForEveryone",
+    method: "get",
+    path: "/features",
+    summary: "The features on for everyone, for a phone with no account. Needs no sign-in.",
+    responses: { 200: { description: "As /v1/features answers, with nothing about a lifter.", body: "FeatureList" } },
+  },
 ];

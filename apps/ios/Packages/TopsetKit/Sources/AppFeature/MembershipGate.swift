@@ -53,6 +53,7 @@ struct MembershipGate<Tabs: View>: View {
         // Launch and coming back, the switch turning on, and the session arriving each ask again.
         .task(id: [scenePhase == .active, membership.isAsked, sync.configuration != nil]) {
             guard scenePhase == .active else { return }
+            if !athlete.hasAccount { await signIn.readSwitches() }
             await membership.refresh()
             guard !Task.isCancelled else { return }
             show(membership.isOffered)

@@ -170,6 +170,15 @@ struct SupabaseSignInTests {
         #expect(transport.sent.withLock { $0 }.contains("/v1/features"))
     }
 
+    @Test("with no account it asks what is on for everyone, naming nobody")
+    func withoutAccount() async throws {
+        let transport = Answer(body: #"{"features":[],"oldest_build":0}"#)
+        let signIn = try signIn(transport)
+        await signIn.readSwitches()
+        #expect(transport.sent.withLock { $0 } == ["/features"])
+        #expect(sync.configuration == nil)
+    }
+
     @Test("a new lifter gets no profile on the phone, so setup runs")
     func newLifter() async throws {
         let signIn = try signIn(Answer(body: Self.session))

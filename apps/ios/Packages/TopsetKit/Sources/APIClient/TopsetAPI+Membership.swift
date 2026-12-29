@@ -8,6 +8,11 @@ extension TopsetAPI {
         try await fetch(.listFeatures, as: FeatureListRecord.self)
     }
 
+    /// What is on for everyone, asked with no account.
+    public func featuresForEveryone() async throws -> FeatureListRecord {
+        try await fetch(.listFeaturesForEveryone, as: FeatureListRecord.self)
+    }
+
     /// Where the lifter stands, by what Apple has told the server.
     public func membership() async throws -> MembershipRecord {
         try await fetch(.getMembership, as: MembershipRecord.self)
