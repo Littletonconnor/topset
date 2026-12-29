@@ -43,19 +43,13 @@ struct WorkoutLogFirstLoadTests {
         #expect(bench.targetReason == "Light on purpose. It moves up as you log.")
     }
 
-    @Test("with no body weight to go by, a new lifter starts at the empty bar")
-    func noBodyweight() throws {
-        lifter(.new, bodyweightLb: nil)
-        let bench = try #require(log.start(Self.day, for: nil).orderedExercises.first)
-        #expect(bench.targetLoadLb == 45)
-    }
-
-    @Test("a trained lifter with nothing to guess from picks their own first weight")
-    func trained() throws {
-        lifter(.advanced, bodyweightLb: nil)
+    @Test("a lifter with nothing to guess from picks their own first weight", arguments: [Experience.new, .advanced])
+    func noBodyweight(experience: Experience) throws {
+        lifter(experience, bodyweightLb: nil)
         let bench = try #require(log.start(Self.day, for: nil).orderedExercises.first)
         #expect(bench.targetLoadLb == nil)
         #expect(bench.targetReason == nil)
+        #expect(bench.orderedSets.allSatisfy { $0.loadLb == nil })
     }
 
     @Test("lifts opened together, whose guesses share their reads, open at the weights each has alone")
