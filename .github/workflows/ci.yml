@@ -10,7 +10,8 @@ name: CI
 
 on:
   pull_request:
-  # Only for a push made by hand with main's ruleset switched off: land.yml's own pushes start nothing.
+  # Only for a push made by hand with main's ruleset switched off: land.yml's own pushes start nothing. Its
+  # next landing takes `server`, which Railway deploys, along with main.
   push:
     branches: [main]
   workflow_call:
@@ -25,7 +26,7 @@ on:
         required: true
 
 # A newer push to a pull request cancels the older run. On main every run
-# finishes, because a passing one releases the server (the release job).
+# finishes, so each commit gets an answer.
 concurrency:
   group: ci-${{ inputs.ref || github.ref }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
@@ -107,36 +108,13 @@ jobs:
           TURBO_CONCURRENCY: "1"
       - run: pnpm check:tests
 
-      # Tries the change on a copy of what lifters run now, before the release job hands it to Railway: the
+      # Tries the change on a copy of what lifters run now, before land.yml hands it to Railway: the
       # released version fills a database, this one migrates it, and both must still answer with nothing lost.
       - run: |
           git fetch --depth 1 origin server
           git worktree add --detach "$RUNNER_TEMP/released" FETCH_HEAD
           pnpm --dir "$RUNNER_TEMP/released" install --frozen-lockfile --ignore-scripts
           pnpm db:rehearse "$RUNNER_TEMP/released"
-
-  # land.yml moves `server` with main. This job does it for a push made by hand: to each commit of main whose server
-  # checks and rehearsal passed. It waits for nothing the server isn't built from, so a red iPhone build never holds back
-  # a server fix. The push carries every commit since the last release, so a server change that landed on a
-  # failing main ships with the fix. An older run that finishes late can't move the branch back: git refuses
-  # a push that isn't a fast-forward, and that is not a failure.
-  release:
-    needs: verify
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-      - run: |
-          if git fetch origin server && git merge-base --is-ancestor HEAD FETCH_HEAD; then
-            echo "The server branch already holds this commit."
-          else
-            git push origin HEAD:refs/heads/server
-          fi
 
   swift:
     runs-on: ubuntu-latest

@@ -103,3 +103,10 @@ test("a Mac checks what ios.yml says the app is built from", () => {
   expect(MAC_PATHS).toEqual(listed);
   expect(gitPaths(["a/**", "!b/*.md"])).toEqual([":(glob)a/**", ":(exclude,glob)b/*.md"]);
 });
+
+test("the workflows land.yml calls ask for no more than the read access it gives them", () => {
+  for (const name of ["ci", "ios"]) {
+    const workflow = readFileSync(new URL(`../../.github/workflows/${name}.yml`, import.meta.url), "utf8");
+    expect(workflow).not.toMatch(/^ +[\w-]+: write$/m);
+  }
+});
