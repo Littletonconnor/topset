@@ -72,8 +72,8 @@ export function TapSet({ lift, className }: { readonly lift: string; readonly cl
           <div className={styles.load}>
             <BarEnd />
             <p>
-              {done === 0 ? "Add to each side" : "On each side"}
-              <b>{done === 0 ? "25 + 2.5" : "45 + 25 + 2.5"}</b>
+              On each side
+              <b>45 + 25 + 2.5</b>
             </p>
           </div>
         )}
