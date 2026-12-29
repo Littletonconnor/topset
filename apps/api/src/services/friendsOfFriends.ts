@@ -4,6 +4,7 @@
 import { and, eq, exists, inArray, isNull, ne, notExists, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { FriendPage } from "@topset/schema/friendPage.ts";
 import type { FriendOfFriend } from "@topset/schema/friends.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
@@ -13,6 +14,9 @@ import type { Caller, Deps } from "./caller.ts";
 
 const known = alias(friendships, "known");
 const mine = alias(friendships, "mine");
+/** The switches of the friend being looked at, and of each of their friends. Null, or no row, is someone not told yet. */
+const owner = alias(friendSharing, "owner");
+const theirs = alias(friendSharing, "theirs");
 
 /** The lifter in this column lets friends of friends find them. */
 const isFindable = (deps: Deps, lifter: AnyPgColumn | AthleteID) =>
@@ -77,15 +81,14 @@ const byStanding = (a: FriendOfFriend, b: FriendOfFriend): number =>
   b.mutual.length - a.mutual.length ||
   a.display_name.localeCompare(b.display_name);
 
+/** A friend's friends as their page shows them: `friends` holds only people who have been told, `friends_count` everyone but those who said no. */
+type Circle = Pick<FriendPage, "friends" | "friends_count">;
+
 /**
- * The friends of the caller's friend, null while that friend's switch is off. Callers check the
- * friendship first.
+ * The friends of the caller's friend, and how many there are. Both are null once that friend turned it off; before
+ * they have been told, there is only the number, which names nobody. Callers check the friendship first.
  */
-export async function friendsOfFriend(
-  deps: Deps,
-  caller: Caller,
-  friendId: AthleteID,
-): Promise<FriendOfFriend[] | null> {
+export async function friendsOfFriend(deps: Deps, caller: Caller, friendId: AthleteID): Promise<Circle> {
   const me = caller.athleteId;
   const rows = await deps.db
     .select({
@@ -94,24 +97,35 @@ export async function friendsOfFriend(
       photo: profilePhotos.version,
       isFriend: mine.friendId,
       isAsked: friendRequests.askedId,
+      ownerTold: owner.friendsOfFriends,
+      isTold: theirs.friendsOfFriends,
     })
     .from(known)
     .innerJoin(athletes, and(eq(athletes.id, known.friendId), isNull(athletes.deletedAt)))
     .leftJoin(profilePhotos, eq(profilePhotos.athleteId, known.friendId))
     .leftJoin(mine, and(eq(mine.athleteId, me), eq(mine.friendId, known.friendId)))
     .leftJoin(friendRequests, and(eq(friendRequests.athleteId, me), eq(friendRequests.askedId, known.friendId)))
+    .leftJoin(owner, eq(owner.athleteId, known.athleteId))
+    .leftJoin(theirs, eq(theirs.athleteId, known.friendId))
     .where(
       and(
         eq(known.athleteId, friendId),
-        isFindable(deps, known.athleteId),
-        or(eq(known.friendId, me), and(isFindable(deps, known.friendId), isUnblocked(deps, caller, known.friendId))),
+        or(isNull(owner.friendsOfFriends), owner.friendsOfFriends),
+        or(
+          eq(known.friendId, me),
+          and(or(isNull(theirs.friendsOfFriends), theirs.friendsOfFriends), isUnblocked(deps, caller, known.friendId)),
+        ),
       ),
     );
-  // The caller is always one of them while the switch is on.
+  // The caller is always one of them until the friend turns it off.
   if (rows.length === 0) {
-    return null;
+    return { friends: null, friends_count: null };
   }
-  const strangers = rows.filter((row) => row.id !== me && row.isFriend === null).map((row) => row.id);
+  if (rows[0]?.ownerTold !== true) {
+    return { friends: null, friends_count: rows.length };
+  }
+  const listed = rows.filter((row) => row.id === me || row.isTold === true);
+  const strangers = listed.filter((row) => row.id !== me && row.isFriend === null).map((row) => row.id);
   const mutual = await mutualFriends(deps, caller, { of: strangers, except: friendId });
   const standingOf = (row: (typeof rows)[number]): FriendOfFriend["standing"] => {
     if (row.id === me) {
@@ -122,7 +136,7 @@ export async function friendsOfFriend(
     }
     return row.isAsked === null ? "stranger" : "asked";
   };
-  return rows
+  const friends = listed
     .map((row) => ({
       athlete_id: row.id,
       display_name: row.name,
@@ -131,6 +145,7 @@ export async function friendsOfFriend(
       mutual: mutual.get(row.id) ?? [],
     }))
     .toSorted(byStanding);
+  return { friends, friends_count: rows.length };
 }
 
 /** Whether the caller can find this lifter in some friend's list. */

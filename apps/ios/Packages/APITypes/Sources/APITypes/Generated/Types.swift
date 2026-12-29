@@ -43821,6 +43821,8 @@ extension Components {
             package var workouts: [Components.Schemas.FriendWorkout]
             /// - Remark: Generated from `#/components/schemas/FriendPage/friends`.
             package var friends: [Components.Schemas.FriendOfFriend]?
+            /// - Remark: Generated from `#/components/schemas/FriendPage/friends_count`.
+            package var friendsCount: Swift.Int?
             /// - Remark: Generated from `#/components/schemas/FriendPage/runs_together`.
             package struct RunsTogetherPayload: Codable, Hashable, Sendable {
                 /// - Remark: Generated from `#/components/schemas/FriendPage/runs_together/runs`.
@@ -43872,6 +43874,7 @@ extension Components {
             ///   - trained:
             ///   - workouts:
             ///   - friends:
+            ///   - friendsCount:
             ///   - runsTogether:
             package init(
                 friend: Components.Schemas.Friend,
@@ -43882,6 +43885,7 @@ extension Components {
                 trained: [Components.Schemas.TrainedLift],
                 workouts: [Components.Schemas.FriendWorkout],
                 friends: [Components.Schemas.FriendOfFriend]? = nil,
+                friendsCount: Swift.Int? = nil,
                 runsTogether: Components.Schemas.FriendPage.RunsTogetherPayload? = nil
             ) {
                 self.friend = friend
@@ -43892,6 +43896,7 @@ extension Components {
                 self.trained = trained
                 self.workouts = workouts
                 self.friends = friends
+                self.friendsCount = friendsCount
                 self.runsTogether = runsTogether
             }
             package enum CodingKeys: String, CodingKey {
@@ -43903,6 +43908,7 @@ extension Components {
                 case trained
                 case workouts
                 case friends
+                case friendsCount = "friends_count"
                 case runsTogether = "runs_together"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -43939,6 +43945,10 @@ extension Components {
                     [Components.Schemas.FriendOfFriend].self,
                     forKey: .friends
                 )
+                self.friendsCount = try container.decodeIfPresent(
+                    Swift.Int.self,
+                    forKey: .friendsCount
+                )
                 self.runsTogether = try container.decodeIfPresent(
                     Components.Schemas.FriendPage.RunsTogetherPayload.self,
                     forKey: .runsTogether
@@ -43952,6 +43962,7 @@ extension Components {
                     "trained",
                     "workouts",
                     "friends",
+                    "friends_count",
                     "runs_together"
                 ])
             }

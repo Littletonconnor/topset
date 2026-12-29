@@ -106,10 +106,10 @@ struct FriendPageScreen: View {
     private func header(_ friend: FriendRecord) -> some View {
         VStack(spacing: 0) {
             title(friend)
-            if let friends = page?.friends {
+            if let count = page.flatMap(TheirFriends.howMany) {
                 NavigationLink(value: TheirFriendsRoute(friendID: friendID)) {
                     HStack(spacing: Space.s1) {
-                        Text(verbatim: TheirFriends.count(friends))
+                        Text(verbatim: TheirFriends.count(count))
                         Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
                     }
                     .font(.topsetCallout.weight(.semibold))

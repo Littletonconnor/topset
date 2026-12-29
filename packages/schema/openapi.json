@@ -14516,6 +14516,15 @@
               "$ref": "#/components/schemas/FriendOfFriend"
             }
           },
+          "friends_count": {
+            "default": null,
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
           "runs_together": {
             "default": null,
             "type": [
@@ -14548,6 +14557,7 @@
           "trained",
           "workouts",
           "friends",
+          "friends_count",
           "runs_together"
         ],
         "additionalProperties": false
