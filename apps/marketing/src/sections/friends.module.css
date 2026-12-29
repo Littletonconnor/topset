@@ -1,3 +1,39 @@
+.board {
+  display: grid;
+  gap: 12px;
+}
+
+.trophies {
+  aspect-ratio: 1;
+  width: 100%;
+}
+
+.trophies h3,
+.trophies p {
+  font-size: clamp(14px, 4.2vw, 17px);
+  padding: 0 24px;
+  position: relative;
+}
+
+.trophies h3 {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 32px;
+  padding-top: 22px;
+}
+
+.trophies p {
+  font-weight: 500;
+}
+
+.podium {
+  bottom: 0;
+  left: 0;
+  position: absolute;
+  width: 100%;
+}
+
 .records {
   display: grid;
   gap: 12px;
@@ -5,9 +41,10 @@
 }
 
 .record {
-  aspect-ratio: 1.01;
+  aspect-ratio: 0.87;
+  background: #3e2a6b;
   border-radius: 22px;
-  color: var(--ink-sky);
+  color: var(--color-on-plate);
   display: flex;
   flex-direction: column;
   isolation: isolate;
@@ -18,7 +55,7 @@
 
 /* The shade that keeps a name readable on the ground. */
 .record::after {
-  background: linear-gradient(rgb(14 55 66 / 0%), rgb(14 55 66 / 72%));
+  background: linear-gradient(rgb(28 14 58 / 0%), rgb(28 14 58 / 60%));
   content: "";
   inset: 62% 0 0;
   position: absolute;
@@ -26,8 +63,9 @@
 }
 
 .picture {
-  height: 100%;
-  inset: 0;
+  aspect-ratio: 1;
+  inset: auto 0 0;
+  mask-image: linear-gradient(transparent, #000000 22%);
   object-fit: cover;
   position: absolute;
   width: 100%;
@@ -35,23 +73,17 @@
 }
 
 .record h3 {
-  font-size: 14px;
+  font-size: clamp(12px, 3.6vw, 14px);
   font-weight: 500;
   line-height: 18px;
 }
 
 .best {
-  font-size: clamp(19px, 5.9vw, 23px);
+  font-size: clamp(22px, 7vw, 28px);
   font-weight: 700;
   letter-spacing: -0.9px;
-  line-height: 27px;
+  line-height: 33px;
   white-space: nowrap;
-}
-
-.best small {
-  font-size: clamp(10px, 3.1vw, 12px);
-  font-weight: 500;
-  letter-spacing: -0.2px;
 }
 
 .who {
@@ -70,36 +102,45 @@
   width: 26px;
 }
 
-/* On a phone, six records say it. */
-.record:nth-child(n + 7) {
-  display: none;
-}
-
 @media (width >= 900px) {
-  .records {
+  .board {
     gap: 20px;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .record,
-  .record:nth-child(n + 7) {
-    border-radius: 28px;
-    display: flex;
-    padding: 18px 20px 16px;
+  .trophies h3 {
+    font-size: 36px;
+    line-height: 44px;
+    padding: 34px 38px 0;
+  }
+
+  .trophies p {
+    font-size: 17px;
+    padding: 0 38px;
+  }
+
+  .records {
+    gap: 20px;
+  }
+
+  .record {
+    aspect-ratio: 1;
+    border-radius: 32px;
+    padding: clamp(13px, 1.6vw, 22px) clamp(14px, 1.7vw, 24px);
+  }
+
+  .picture {
+    mask-image: none;
   }
 
   .record h3 {
-    font-size: 17px;
-    line-height: 22px;
+    font-size: clamp(14px, 1.3vw, 18px);
+    line-height: 1.35;
   }
 
   .best {
-    font-size: clamp(24px, 2.3vw, 32px);
-    line-height: 37px;
-  }
-
-  .best small {
-    font-size: 15px;
+    font-size: clamp(25px, 2.8vw, 40px);
+    line-height: 1.15;
   }
 
   .who {

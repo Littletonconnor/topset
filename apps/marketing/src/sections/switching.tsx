@@ -1,8 +1,8 @@
 import { Phone } from "../parts/phone.tsx";
 import section from "../parts/section.module.css";
 import text from "../parts/text.module.css";
-import importPick from "../pictures/importPick.webp";
-import importReady from "../pictures/importReady.webp";
+import importPick from "../pictures/importPick.avif";
+import importReady from "../pictures/importReady.avif";
 import styles from "./switching.module.css";
 
 export function Switching() {

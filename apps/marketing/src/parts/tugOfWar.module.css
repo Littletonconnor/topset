@@ -1,0 +1,217 @@
+.scene {
+  aspect-ratio: 350 / 640;
+  color: var(--color-on-plate);
+  width: 100%;
+}
+
+.words {
+  inset-inline: 16px;
+  position: absolute;
+  text-align: center;
+  top: 26px;
+}
+
+.words p {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.words h3 {
+  font-size: clamp(24px, 7.7vw, 31px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 38px;
+}
+
+/* The rope and both lifters move together, as far as one side has pulled. */
+.team {
+  --reach: 8.6%;
+
+  inset: 0;
+  position: absolute;
+  transform: translateX(calc(var(--pull) * var(--reach)));
+  transition: transform 1.1s cubic-bezier(0.3, 1.5, 0.45, 1);
+}
+
+.team img {
+  height: 100%;
+  width: 100%;
+}
+
+.card {
+  background: linear-gradient(#ffffff 40%, #f5f3f9);
+  border-radius: 24px;
+  bottom: 12px;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 2px 4px rgb(20 6 48 / 30%),
+    0 18px 40px -8px rgb(20 6 48 / 60%);
+  color: var(--color-ink);
+  display: grid;
+  gap: 12px 16px;
+  grid-template-columns: 1fr 1fr;
+  inset-inline: 12px;
+  padding: 16px;
+  position: absolute;
+}
+
+.side {
+  align-items: center;
+  display: grid;
+  gap: 10px 8px;
+  grid-template-columns: auto 1fr;
+}
+
+.side img {
+  --size: clamp(28px, 9vw, 36px);
+
+  border-radius: 50%;
+  height: var(--size);
+  max-width: none;
+  width: var(--size);
+}
+
+.side b,
+.side span {
+  display: block;
+  font-size: clamp(12px, 3.6vw, 14px);
+  line-height: 18px;
+}
+
+.side b {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.side span {
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.track {
+  background: #e6e4ec;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 2px rgb(24 14 60 / 18%);
+  grid-column: 1 / -1;
+  height: 10px;
+  overflow: hidden;
+}
+
+.track::after {
+  background: linear-gradient(#4aa3ff, var(--color-accent));
+  border-radius: 6px;
+  content: "";
+  display: block;
+  height: 100%;
+  transition: width 0.9s cubic-bezier(0.3, 1.2, 0.5, 1);
+  width: calc(var(--share) * 100%);
+}
+
+.side + .side .track::after {
+  background: linear-gradient(#39b06c, var(--color-plate-green));
+}
+
+.card button {
+  background: linear-gradient(#2f92f7, var(--color-accent) 60%, #0065cc);
+  border: 0;
+  border-radius: 15px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 45%),
+    0 6px 14px -4px rgb(0 98 214 / 60%);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  font: 600 18px/52px var(--font);
+  grid-column: 1 / -1;
+  letter-spacing: -0.3px;
+  padding: 0 22px;
+  transition: transform 0.2s;
+  white-space: nowrap;
+}
+
+.card button:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .team,
+  .track::after,
+  .card button {
+    transition: none;
+  }
+}
+
+@media (width >= 900px) {
+  .scene {
+    aspect-ratio: 520 / 330;
+    container-type: inline-size;
+  }
+
+  .words {
+    top: 2.6cqi;
+  }
+
+  .words p {
+    font-size: max(16px, 1.6cqi);
+    line-height: 1.4;
+  }
+
+  .words h3 {
+    font-size: 4.3cqi;
+    line-height: 1.15;
+  }
+
+  .team {
+    --reach: 6.65%;
+  }
+
+  .card {
+    align-items: center;
+    border-radius: 28px;
+    bottom: 2.7cqi;
+    gap: 36px;
+    grid-template-columns: 1fr 1fr auto;
+    inset-inline: 6cqi;
+    padding: 20px 20px 20px 26px;
+  }
+
+  .side {
+    gap: 0 14px;
+  }
+
+  .side img {
+    --size: 44px;
+
+    grid-row: span 2;
+  }
+
+  .side p {
+    align-items: baseline;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .side b {
+    font-size: clamp(16px, 1.7cqi, 20px);
+    line-height: 26px;
+  }
+
+  .side span {
+    font-size: clamp(14px, 1.45cqi, 17px);
+    line-height: 24px;
+  }
+
+  .track {
+    grid-column: 2;
+  }
+
+  .card button {
+    border-radius: 18px;
+    font-size: 19px;
+    grid-column: auto;
+    line-height: 62px;
+    min-width: 206px;
+  }
+}

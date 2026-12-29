@@ -30,3 +30,6 @@ export const stepOf = (id: string, step: number): Drawing => ({
 
 /** The lift outdoors, drawn to one side of the calculator's answer. */
 export const panelOf = (id: string): Drawing => ({ src: `/pictures/panel/${id}.webp`, width: 1440, height: 960 });
+
+/** A lift alone against the light by day, to stand on a picture's ground. */
+export const standingOf = (id: string): Drawing => ({ src: `/pictures/stand/${id}.avif`, width: 320, height: 320 });

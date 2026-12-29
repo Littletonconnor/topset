@@ -1,9 +1,9 @@
 import { EmailForm } from "../parts/emailForm.tsx";
 import { Phone } from "../parts/phone.tsx";
 import text from "../parts/text.module.css";
-import bench from "../pictures/bench.webp";
-import today from "../pictures/today.webp";
-import workout from "../pictures/workout.webp";
+import today from "../pictures/today.avif";
+import tug from "../pictures/tugPhone.avif";
+import workout from "../pictures/workout.avif";
 import { TopBar } from "./topBar.tsx";
 import styles from "./opening.module.css";
 
@@ -18,7 +18,8 @@ export function Opening() {
           Know what’s next.
         </h1>
         <p className={`${text.lead} ${styles.lead}`}>
-          The strength training log for iPhone. Log a set in one tap, and Topset works out the weight for your next one.
+          The strength training log for iPhone. Pick a program, tap to log each set, and Topset works out your next
+          weight.
         </p>
         <EmailForm />
       </div>
@@ -37,8 +38,8 @@ export function Opening() {
         />
         <Phone
           className={`${styles.side} ${styles.right}`}
-          screen={bench}
-          alt="A year of bench press: 155 to 215 lb, a dot for every workout, and the next weight"
+          screen={tug}
+          alt="A tug of war with Maya: you’re pulling ahead, 31 of 52 sets to 19 of 50"
           first
         />
       </div>

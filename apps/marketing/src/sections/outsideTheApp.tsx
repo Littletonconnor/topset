@@ -4,9 +4,9 @@ import { Section } from "../parts/section.tsx";
 import shelf from "../parts/shelf.module.css";
 import text from "../parts/text.module.css";
 import tile from "../parts/tile.module.css";
-import homeScreen from "../pictures/homeScreen.webp";
-import lockScreen from "../pictures/lockScreen.webp";
-import otherApp from "../pictures/otherApp.webp";
+import homeScreen from "../pictures/homeScreen.avif";
+import lockScreen from "../pictures/lockScreen.avif";
+import otherApp from "../pictures/otherApp.avif";
 import styles from "./outsideTheApp.module.css";
 
 interface Place {
@@ -55,8 +55,8 @@ export function OutsideTheApp() {
     <Section
       tone="night"
       topic="Outside the app"
-      title="You don’t even have to open it."
-      rest="Your next set is wherever you look."
+      title="Your next set is wherever you look."
+      rest="No need to open the app."
       wide={places}
     />
   );

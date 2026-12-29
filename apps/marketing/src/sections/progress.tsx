@@ -1,9 +1,10 @@
+import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
 import { Picture } from "../parts/picture.tsx";
 import text from "../parts/text.module.css";
 import tile from "../parts/tile.module.css";
-import strengthLevel from "../pictures/strengthLevel.webp";
-import year from "../pictures/year.webp";
+import strengthLevel from "../pictures/strengthLevel.avif";
+import year from "../pictures/year.avif";
 import yearNarrow from "../pictures/yearNarrow.webp";
 import styles from "./progress.module.css";
 
@@ -37,19 +38,22 @@ function Lifts() {
 
 export function Progress() {
   return (
-    <Section topic="Getting stronger" title="A dot for every workout." rest={"A\u00A0year of them looks like this."}>
-      <div className={tile.tile}>
-        <Picture
-          className={styles.year}
-          src={year}
-          alt="A year of bench press: a dot for every workout, climbing from 155 lb in January to 215 lb"
-        />
-        <Picture
-          className={styles.yearNarrow}
-          src={yearNarrow}
-          alt="A year of bench press: a dot for every workout, climbing from 155 lb to 215 lb"
-        />
-      </div>
+    <Section topic="Getting stronger" title="Watch every lift go up." rest="A year of bench press, in plates.">
+      <Scene wide={year} narrow={yearNarrow} className={styles.year}>
+        <div className={styles.words}>
+          <h3>Barbell Bench Press</h3>
+          <p className={styles.now}>
+            215 <small>lb</small>
+          </p>
+          <p>
+            Up 60 lb since January. <span>Gold is what you added.</span>
+          </p>
+        </div>
+        <p className={styles.months} aria-hidden>
+          <span>Jan</span>
+          <span>Dec</span>
+        </p>
+      </Scene>
       <div className={styles.halves}>
         <Lifts />
         <div className={`${tile.tile} ${tile.gray} ${styles.level}`}>

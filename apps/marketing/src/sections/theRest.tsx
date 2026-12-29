@@ -2,19 +2,18 @@ import type { StaticImageData } from "next/image";
 import type { ReactNode } from "react";
 import { Picture } from "../parts/picture.tsx";
 import { PlateCalendar } from "../parts/plateCalendar.tsx";
-import { Podium } from "../parts/podium.tsx";
 import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
 import { WeightDial } from "../parts/weightDial.tsx";
-import bestLeft from "../pictures/bestLeft.webp";
-import bestRight from "../pictures/bestRight.webp";
+import bestLeft from "../pictures/bestLeft.avif";
+import bestRight from "../pictures/bestRight.avif";
 import bestScene from "../pictures/bestScene.webp";
 import calendarScene from "../pictures/calendarScene.webp";
 import cardioScene from "../pictures/cardioScene.webp";
+import goalsScene from "../pictures/goalsScene.webp";
 import liftLegPress from "../pictures/liftLegPress.webp";
-import liftRun from "../pictures/liftRun.webp";
+import liftRun from "../pictures/liftRun.avif";
 import liftSquat from "../pictures/liftSquat.webp";
-import podiumScene from "../pictures/podiumScene.webp";
 import swapScene from "../pictures/swapScene.webp";
 import styles from "./theRest.module.css";
 
@@ -78,8 +77,10 @@ export function TheRest() {
         <Tile title="Cardio counts too" what="Runs, rides, classes and steps." scene={cardioScene}>
           <Runner />
         </Tile>
-        <Tile title="Settle it with a challenge" what="First to 100 push-ups wins." scene={podiumScene}>
-          <Podium className={styles.podium} />
+        <Tile title="Goals for the big lifts" what="Gold is what you just added." scene={goalsScene}>
+          <p className={styles.goals}>
+            <span>Squat</span> <span>Bench</span> <span>Deadlift</span>
+          </p>
         </Tile>
         <Tile
           title="Someone’s on the rack?"

@@ -5,7 +5,7 @@ import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
 import text from "../parts/text.module.css";
 import liftBench from "../pictures/liftBench.webp";
-import liftDeadlift from "../pictures/liftDeadlift.webp";
+import liftDeadlift from "../pictures/liftDeadlift.avif";
 import liftRow from "../pictures/liftRow.webp";
 import nextScene from "../pictures/nextScene.webp";
 import nextSceneNarrow from "../pictures/nextSceneNarrow.webp";
@@ -82,13 +82,7 @@ const NARROW = {
 
 export function NextWeight() {
   return (
-    <Section
-      id="how"
-      tone="gray"
-      topic="Your next weight"
-      title="Every weight has a reason."
-      rest="Tap the number and Topset shows you why."
-    >
+    <Section id="how" tone="gray" topic="Your next weight" title="It tells you what to lift next." rest="And why.">
       <div className={styles.next}>
         <Scene wide={nextScene} narrow={nextSceneNarrow} className={styles.scene}>
           {REASONS.map(({ lift, weight, why, lifter, pins }) => (
