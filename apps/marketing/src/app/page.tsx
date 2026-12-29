@@ -1,4 +1,5 @@
 import { Phone } from "../parts/phone.tsx";
+import { PinLight } from "../parts/pins.tsx";
 import finished from "../pictures/finished.webp";
 import { Facts } from "../sections/facts.tsx";
 import { Footer } from "../sections/footer.tsx";
@@ -19,6 +20,7 @@ import { YourAi } from "../sections/yourAi.tsx";
 export default function Page() {
   return (
     <>
+      <PinLight />
       <main>
         <Opening />
         <Facts />

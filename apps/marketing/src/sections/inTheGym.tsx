@@ -1,5 +1,5 @@
 import { LoadedBar } from "../parts/loadedBar.tsx";
-import { PinLight, Pins } from "../parts/pins.tsx";
+import { Pins } from "../parts/pins.tsx";
 import type { PinWeight } from "../parts/pins.tsx";
 import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
@@ -51,7 +51,6 @@ export function InTheGym() {
         The weight and reps are already there. Tap the check and rest starts by itself, signal or not.
       </p>
       <div className={styles.more}>
-        <PinLight />
         <Scene wide={warmScene} className={styles.tile}>
           <h3 className={styles.title}>Warm-ups, worked out</h3>
           <p className={styles.what}>The right steps up to your first real set.</p>
