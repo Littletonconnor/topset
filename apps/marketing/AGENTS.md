@@ -32,6 +32,6 @@ Railway serves from its CDN, so there is no server here and nothing to keep up.
 
 - `pnpm dev:site` from the root: the page on port 3100, reloading as you edit.
 - `pnpm verify`: types, Oxlint, Stylelint, the build, then the tests, which
-  read the built files in `out/`.
+  read the files it built.
 - Look at the page at 1440, 1024, 768 and 390 pixels wide before you call a
   change to it finished. No test sees how it looks.
