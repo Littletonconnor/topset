@@ -9,10 +9,10 @@ struct RackItemPainter {
     static let line = TrailLight.color(0x061A26).opacity(0.8)
     static let rubber = TrailLight.color(0x122B38)
 
-    /// A kettlebell is the rack's own.
+    /// A kettlebell and a plate are the rack's own.
     func paint(_ item: RackItem, in context: GraphicsContext) {
         switch item {
-        case .kettlebell: break
+        case .kettlebell, .plate: break
         case .shoe: shoe(in: context)
         case .boot: boot(in: context)
         case .wheel: wheel(in: context)

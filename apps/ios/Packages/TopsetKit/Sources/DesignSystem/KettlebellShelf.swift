@@ -22,10 +22,17 @@ public struct KettlebellShelf: Identifiable, Equatable, Sendable {
     let color: PlateColor
     let owner: Owner?
     let item: RackItem
+    /// How large each plate is, up to 1 for the heaviest; all of them full size without it.
+    let sizes: [Double]
+    /// Workouts and new bests, where one thing stands for more than one workout.
+    let count: Int
+    let bests: Int
+    /// "14", on the front of the shelf.
+    let tally: String
 
     public init(
         id: String, name: String, bells: [Bool], detail: String? = nil, color: PlateColor, owner: Owner? = nil,
-        item: RackItem = .kettlebell
+        item: RackItem = .kettlebell, sizes: [Double] = [], count: Int? = nil, bests: Int? = nil
     ) {
         self.id = id
         self.name = name
@@ -34,5 +41,9 @@ public struct KettlebellShelf: Identifiable, Equatable, Sendable {
         self.color = color
         self.owner = owner
         self.item = item
+        self.sizes = sizes
+        self.count = count ?? bells.count
+        tally = self.count.formatted()
+        self.bests = bests ?? bells.count(where: { $0 })
     }
 }

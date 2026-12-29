@@ -18,6 +18,8 @@ nonisolated struct LiftDots: Hashable, Sendable {
         let sets: String
         /// Far lighter than the workouts around it, such as warm-ups alone: a faint dot off the line.
         let isLight: Bool
+        /// Most reps in a set at `value`; nil where the value is the reps, or a time or distance.
+        var reps: Int?
     }
 
     /// How the weight moved over the range.
@@ -59,7 +61,8 @@ nonisolated struct LiftDots: Hashable, Sendable {
                 return Dot(
                     id: session.id, date: session.date, value: value,
                     sets: history.best == nil ? Self.reps(sets, at: value, measure) : sets.text,
-                    isLight: light.contains(session.id))
+                    isLight: light.contains(session.id),
+                    reps: history.best == nil && measure != .reps ? Self.most(session.sets, at: value) : nil)
             }
         }
         self.init(
@@ -92,6 +95,10 @@ nonisolated struct LiftDots: Hashable, Sendable {
         return figures == "1" ? String(localized: "1 rep") : String(localized: "\(figures) reps")
     }
 
+    private static func most(_ sets: [SetInput], at value: Double) -> Int? {
+        sets.filter { $0.type.isWork && (Double(loadText($0.loadLb ?? 0)) ?? 0) == value }.compactMap(\.reps).max()
+    }
+
     /// The workout `now` was read from, the latest at that weight, so the dot that
     /// stands out is the number the page shows.
     var mark: Dot? { line.last { $0.value == now } }
@@ -104,20 +111,6 @@ nonisolated struct LiftDots: Hashable, Sendable {
 }
 
 nonisolated extension LiftDots {
-    /// The workout closest to a date, by binary search over the sorted dots.
-    func nearest(_ date: Date) -> Dot? {
-        var low = 0
-        var high = dots.count
-        while low < high {
-            let mid = (low + high) / 2
-            if dots[mid].date < date { low = mid + 1 } else { high = mid }
-        }
-        guard low > 0 else { return dots.first }
-        guard low < dots.count else { return dots.last }
-        let before = dots[low - 1]
-        return date.timeIntervalSince(before.date) <= dots[low].date.timeIntervalSince(date) ? before : dots[low]
-    }
-
     /// Builds the chart off the main actor.
     @concurrent
     static func make(

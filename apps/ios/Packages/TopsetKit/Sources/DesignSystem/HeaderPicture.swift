@@ -20,6 +20,8 @@ public enum HeaderPicture: Equatable, Sendable {
     case weeks([WeekBars.Week], symbol: String)
     /// A kettlebell for each workout.
     case rack([KettlebellShelf])
+    /// A plate for each workout of a lift, on up to four shelves. One height, however many there are.
+    case plateRack([KettlebellShelf])
     /// A lift beside what goes on its bar: one side's plates.
     case loaded(String, [WeightPlate])
     /// One lifter, as large as the picture allows.
@@ -40,6 +42,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .nights: NightBars.height
         case .weeks: WeekBars.height
         case .rack(let shelves): KettlebellRack.height(shelves.count) + Space.s4
+        case .plateRack: KettlebellRack.height(4, step: Self.plateStep(4)) + Space.s4
         case .lifter: room.alone + Space.s2
         case .land: room.land
         }
@@ -52,7 +55,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .bar: BentBarShape.foot
         case .nights: NightBarsShape.ground
         case .weeks: WeekBarsShape.ground
-        case .pins, .plates, .sets, .rack, .loaded, .lifter, .land: 0
+        case .pins, .plates, .sets, .rack, .plateRack, .loaded, .lifter, .land: 0
         }
     }
 
@@ -82,7 +85,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .weeks(let weeks, _):
             let shape = WeekBarsShape(size: chart.size, amounts: weeks.map(\.amount))
             return (CGPoint(x: chart.minX + shape.runner.x, y: chart.minY + shape.runner.y + 8), 40)
-        case .pins, .plates, .rack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
+        case .pins, .plates, .rack, .plateRack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
         // Alone in a small sky it is low, as the sun or the moon is; on a page of its own it is what there is to see.
         case .land where room.land == StandRoom.header.land:
             return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 30), 60)
@@ -91,6 +94,15 @@ public enum HeaderPicture: Equatable, Sendable {
             return (
                 CGPoint(x: chart.minX + chart.width * room.across, y: chart.maxY - room.alone / 2), room.alone * 0.61
             )
+        }
+    }
+
+    /// From one shelf of plates to the next: a month's few stand large, a year's fit four shelves.
+    static func plateStep(_ shelves: Int) -> CGFloat {
+        switch shelves {
+        case ...1: 84
+        case 2, 3: KettlebellRackShape.usual
+        default: 45
         }
     }
 
@@ -137,6 +149,13 @@ struct HeaderPictureView: View {
         case .weeks(let weeks, let symbol): WeekBars(weeks, symbol: symbol, light: light)
         case .rack(let shelves):
             KettlebellRack(shelves, light: light, opens: opens).frame(maxHeight: .infinity, alignment: .bottom)
+        case .plateRack(let shelves):
+            if shelves.isEmpty {
+                Color.clear
+            } else {
+                KettlebellRack(shelves, light: light, step: HeaderPicture.plateStep(shelves.count))
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+            }
         case .loaded(let id, let plates):
             GeometryReader { proxy in
                 lifter(id, size: proxy.size, across: HeaderPicture.besideBar.lifter, tall: 104)

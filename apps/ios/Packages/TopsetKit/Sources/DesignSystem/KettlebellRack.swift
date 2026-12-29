@@ -5,6 +5,7 @@ import SwiftUI
 public struct KettlebellRack: View {
     private let shelves: [KettlebellShelf]
     private let light: TrailLight
+    private let step: CGFloat
     private let opens: Opens?
 
     /// What a tap on a shelf does.
@@ -20,20 +21,27 @@ public struct KettlebellRack: View {
     }
 
     public init(_ shelves: [KettlebellShelf], light: TrailLight, opens: Opens? = nil) {
+        self.init(shelves, light: light, step: KettlebellRackShape.usual, opens: opens)
+    }
+
+    /// - Parameter step: from one shelf to the next.
+    init(_ shelves: [KettlebellShelf], light: TrailLight, step: CGFloat, opens: Opens? = nil) {
         self.shelves = shelves
         self.light = light
+        self.step = step
         self.opens = opens
     }
 
     /// How tall it stands.
-    static func height(_ shelves: Int) -> CGFloat {
-        KettlebellRackShape(width: 0, shelves: shelves, hasFaces: false).height
+    static func height(_ shelves: Int, step: CGFloat = KettlebellRackShape.usual) -> CGFloat {
+        KettlebellRackShape(width: 0, shelves: shelves, hasFaces: false, step: step).height
     }
 
     public var body: some View {
         GeometryReader { proxy in
             let shape = KettlebellRackShape(
-                width: proxy.size.width, shelves: shelves.count, hasFaces: shelves.contains { $0.owner != nil })
+                width: proxy.size.width, shelves: shelves.count, hasFaces: shelves.contains { $0.owner != nil },
+                step: step)
             ZStack(alignment: .topLeading) {
                 Arriving { progress in
                     Canvas { context, _ in
@@ -46,16 +54,16 @@ public struct KettlebellRack: View {
                     row(shelf, shape: shape)
                         .frame(
                             width: max(shape.width - KettlebellRackShape.margin * 2, 0),
-                            height: KettlebellRackShape.step,
+                            height: step,
                             alignment: .bottom
                         )
                         .offset(
                             x: KettlebellRackShape.margin,
-                            y: shape.top(index) + KettlebellRackShape.front + 3 - KettlebellRackShape.step)
+                            y: shape.top(index) + KettlebellRackShape.front + 3 - step)
                 }
             }
         }
-        .frame(height: Self.height(shelves.count))
+        .frame(height: Self.height(shelves.count, step: step))
     }
 
     @ViewBuilder
@@ -90,9 +98,9 @@ public struct KettlebellRack: View {
             }
             HStack(spacing: Space.s2) {
                 Text(verbatim: shelf.name).fontWeight(.semibold)
-                if shelf.detail != nil { Text(verbatim: shelf.bells.count.formatted()) }
+                if shelf.detail != nil { Text(verbatim: shelf.tally) }
                 Spacer(minLength: 0)
-                Text(verbatim: shelf.detail ?? shelf.bells.count.formatted())
+                Text(verbatim: shelf.detail ?? shelf.tally)
                 // A face already looks like something to tap.
                 if opens != nil, shelf.owner == nil { Chevron(on: light) }
             }
@@ -114,8 +122,7 @@ public struct KettlebellRack: View {
 
     /// "14 workouts, 1 new best, Upper, today".
     private func spoken(_ shelf: KettlebellShelf) -> String {
-        let count = shelf.bells.count
-        let bests = shelf.bells.count(where: { $0 })
+        let (count, bests) = (shelf.count, shelf.bests)
         return [
             count == 1 ? String(localized: "1 workout") : String(localized: "\(count) workouts"),
             bests == 0
