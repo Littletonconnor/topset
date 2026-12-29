@@ -59,6 +59,14 @@ extension CoachText {
         }
     }
 
+    /// The fix as a week's one big line: "2 more sets for shoulders", or the answer's title where that says what to do.
+    public static func step(_ advice: CoachAdvice) -> String {
+        guard case .addSets(let count) = advice.fix.step else { return title(advice.answer) }
+        return count == 1
+            ? String(localized: "1 more set for \(muscle(advice.answer))")
+            : String(localized: "\(count) more sets for \(muscle(advice.answer))")
+    }
+
     /// The other answer.
     public static func decline(_ answer: CoachAnswer) -> String {
         switch answer.kind {
@@ -96,7 +104,10 @@ extension CoachText {
     public static func setsNow(_ answer: CoachAnswer) -> (now: String, aim: String)? {
         guard answer.kind == .moreSets, let group = answer.group, let from = answer.from else { return nil }
         let range = PlanVolume.range(for: group)
-        let now = String(localized: "\(HouseText.sets(from)) sets a week now.")
+        let now =
+            from == 1
+            ? String(localized: "1 set a week now.")
+            : String(localized: "\(HouseText.sets(from)) sets a week now.")
         return from < range.lowerBound
             ? (now, String(localized: "Most people grow best on \(HouseText.sets(range.lowerBound)) or more."))
             : (now, String(localized: "You have room up to \(HouseText.sets(range.upperBound))."))

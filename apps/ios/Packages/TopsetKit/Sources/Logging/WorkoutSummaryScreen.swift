@@ -4,13 +4,10 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// What the workout showed, right after Finish, light enough to read in a
-/// glance: the date with the workout count, time, sets and lifts under the
-/// title, the lifter's own bar taking this workout's plate, the one big moment
-/// (new bests, a milestone or the biggest gain on last time), the week this workout fed as Home draws it with the workout
-/// that comes next, the challenges it moved, what went well today in green,
-/// every lift's next weight, and what to work on in orange. Every lift's sets, why
-/// and what adds weight sit one tap away in its sheet.
+/// What the workout showed, right after Finish, light enough to read in a glance: the one big thing on a full-width
+/// sky, a new best on its own bent bar or the day's lifts, with the week and the workout that comes next on its
+/// ground. Then the challenges it moved, and every lift once: what it did today, next time's weight, and in orange
+/// how it fell short of the plan. Every lift's sets, why and what adds weight sit one tap away in its sheet.
 struct WorkoutSummaryScreen: View {
     let result: WorkoutResult
     let workout: Workout
@@ -23,12 +20,9 @@ struct WorkoutSummaryScreen: View {
     /// Opens how the week went, from its last workout.
     let onWeek: () -> Void
     let onDone: () -> Void
-    /// The moment, the lists and the lifts, worked out once from the result.
+    /// The big thing, the week and the lifts, worked out once from the result.
     private let summary: WorkoutSummaryText.Summary
     private let week: FinishWeek?
-
-    /// One of the first three workouts, when the summary shows every lift's next weight.
-    private var isNewHere: Bool { (week?.lifetime ?? .max) <= 3 }
 
     init(
         result: WorkoutResult, workout: Workout, week: FinishWeek? = nil, effort: EffortScale = .rpe,
@@ -49,6 +43,7 @@ struct WorkoutSummaryScreen: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.practice) private var practice
+    @Environment(\.skyTime) private var skyTime
     @State private var writingNote = false
     /// The early deload this workout found, until the lifter answers it.
     @State private var deload: EarlyDeload?
@@ -60,65 +55,42 @@ struct WorkoutSummaryScreen: View {
     /// The lift whose sheet is open.
     @State private var opened: WorkoutResult.NextTime?
 
-    /// Where the guide holds Next time: a third down, so its first lift shows at any text size.
+    /// Where the guide holds the lifts: a third down, so the first one shows at any text size.
     private static let practiceAnchor = UnitPoint(x: 0.5, y: 0.3)
 
     var body: some View {
         ScrollViewReader { proxy in
             page
-                // The guide is about Next time, which can sit under the fold.
+                // The guide is about next time's weights, which can sit under the fold.
                 .onChange(of: week, initial: true) {
-                    if practice != nil { proxy.scrollTo(NextTimeSection.practiceID, anchor: Self.practiceAnchor) }
+                    if practice != nil { proxy.scrollTo(SummaryLifts.practiceID, anchor: Self.practiceAnchor) }
                 }
         }
     }
 
     private var page: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
-                header
-                UnsavedNotice()
-                if let bar = ownBar {
-                    OwnBarAfterWorkout(week: bar, next: summary.week?.next)
-                }
-                if let back = summary.back { SummaryBack(back: back) }
-                if let moment = summary.moment { SummaryMoment(moment: moment) }
-                // The bar above already counts the week, so the seven discs would say it twice.
-                if ownBar == nil, let week = summary.week { SummaryWeek(week: week) }
-                if !doubted.isEmpty { WeightsToCheck(sets: doubted, fix: { editing = true }, confirm: confirm) }
-                if let deload {
-                    DeloadOfferCard(
-                        headline: deload.headline, detail: deload.detail,
-                        take: deload.week == nil ? nil : { answer(deload, take: true) },
-                        dismiss: { answer(deload, take: false) })
-                }
-                links.content(.countsFor(localDate: workout.localDate)) { _ in }
-                if !summary.wentWell.isEmpty {
-                    SummaryLinesSection(title: "Went well", lines: summary.wentWell, result: result) { opened = $0 }
-                }
-                if !summary.next.isEmpty {
-                    if practice != nil {
-                        Color.clear.frame(height: 0).id(NextTimeSection.practiceID).padding(.bottom, -Space.s6)
-                    }
-                    NextTimeSection(
-                        next: summary.next, isNewHere: isNewHere, missing: missing,
-                        whyRate: MissingRatings.why(for: athlete), rate: openRating,
-                        open: { opened = $0 }
-                    )
-                    // Starts over once the week is read, and when a rating leaves no weight moving.
-                    .id([isNewHere, summary.next.moving.isEmpty])
-                }
-                if !summary.workOn.isEmpty {
-                    SummaryLinesSection(title: "Work on", lines: summary.workOn, result: result) { opened = $0 }
-                }
+        let light = TrailLight(at: skyTime ?? .now)
+        return SkyPage(title: "Workout complete", light: light) { place in
+            SummaryHeader(summary: summary, place: place, light: light)
+        } rest: {
+            UnsavedNotice()
+            if let back = summary.back { SummaryBack(back: back) }
+            if !doubted.isEmpty { WeightsToCheck(sets: doubted, fix: { editing = true }, confirm: confirm) }
+            if let deload {
+                DeloadOfferCard(
+                    headline: deload.headline, detail: deload.detail,
+                    take: deload.week == nil ? nil : { answer(deload, take: true) },
+                    dismiss: { answer(deload, take: false) })
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+            links.content(.countsFor(localDate: workout.localDate)) { _ in }
+            if !summary.next.lifts.isEmpty {
+                SummaryLifts(
+                    summary: summary, missing: missing, whyRate: MissingRatings.why(for: athlete),
+                    rate: openRating, open: { opened = $0 }
+                )
+                .id(SummaryLifts.practiceID)
+            }
         }
-        .background(Palette.bg)
-        .navigationTitle("Workout complete")
-        .navigationBarTitleDisplayMode(.inline)
-        .scrollEdgeEffectStyle(.hard, for: .top)
         .navigationBarBackButtonHidden()
         .safeAreaBar(edge: .bottom) {
             // The guide's card has the way on, so Done would only repeat it.
@@ -148,31 +120,9 @@ struct WorkoutSummaryScreen: View {
         .onAppear { deload = result.earlyDeload }
     }
 
-    /// The week for the lifter's own bar, once this workout has a plate on it.
-    private var ownBar: FinishWeek? { week.flatMap { $0.plates.last?.isToday == true ? $0 : nil } }
-
     /// Sets logged with a weight that looks mistyped, still to be fixed or confirmed.
     private var doubted: [WorkoutSet] {
         workout.orderedExercises.flatMap(\.orderedSets).filter { $0.isLogged && $0.loadInDoubt }
-    }
-
-    /// The Stack bars fill from the bottom as the workout-done swell plays.
-    private var header: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                Text(verbatim: result.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                Text(workout.startedAt, format: .dateTime.weekday(.wide).day().month(.wide))
-                    .font(.topsetBody)
-                    .foregroundStyle(Palette.ink2)
-                Text(verbatim: summary.meta)
-                    .font(.topsetBody)
-                    .monospacedDigit()
-                    .foregroundStyle(Palette.ink2)
-            }
-            Spacer(minLength: 0)
-            StackBars(size: 40, order: .fromBottom)
-        }
-        .padding(.top, Space.s4)
     }
 
     private var dock: some View {

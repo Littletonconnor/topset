@@ -88,7 +88,8 @@ extension AppTabs {
     /// A link's sheet, at once or as soon as what covers the tabs has closed.
     private func openSheet(_ next: AppSheet) {
         guard workout != nil || runShown || practice != nil else {
-            sheet = next
+            // A sheet and a week can't trade places in one go.
+            if let sheet, sheet.isWeek != next.isWeek { follow(next) } else { sheet = next }
             return
         }
         sheetAfterCover = next

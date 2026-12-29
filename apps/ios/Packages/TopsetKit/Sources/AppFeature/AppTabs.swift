@@ -107,7 +107,8 @@ struct AppTabs: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         .modifier(accessoryBar)
         .background { ResultWatch(cameIn: cameIn, onResult: showResult) }
-        .sheet(item: $sheet, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
+        .sheet(item: sheetOnly, onDismiss: afterSheet) { content(for: $0).zoomFrom(zoomSource) }
+        .fullScreenCover(item: weekOnly, onDismiss: afterWeek) { content(for: $0).zoomFrom(zoomSource) }
         .modifier(LiveRunCover(runs: runs, shown: $runShown, onDismiss: openSheetAfterCover))
         .modifier(practiceCover)
         .fullScreenCover(item: $workout, onDismiss: afterWorkoutCover) { workout in

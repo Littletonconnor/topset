@@ -42412,6 +42412,8 @@ extension Components {
             package var lifts: [Swift.String]
             /// - Remark: Generated from `#/components/schemas/Friend/days`.
             package var days: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/Friend/best_days`.
+            package var bestDays: [Swift.String]
             /// - Remark: Generated from `#/components/schemas/Friend/usual_week_m`.
             package var usualWeekM: Swift.Double?
             /// Creates a new `Friend`.
@@ -42426,6 +42428,7 @@ extension Components {
             ///   - week:
             ///   - lifts:
             ///   - days:
+            ///   - bestDays:
             ///   - usualWeekM:
             package init(
                 athleteId: Components.Schemas.AthleteID,
@@ -42437,6 +42440,7 @@ extension Components {
                 week: Components.Schemas.FriendWeek? = nil,
                 lifts: [Swift.String],
                 days: [Swift.String],
+                bestDays: [Swift.String],
                 usualWeekM: Swift.Double? = nil
             ) {
                 self.athleteId = athleteId
@@ -42448,6 +42452,7 @@ extension Components {
                 self.week = week
                 self.lifts = lifts
                 self.days = days
+                self.bestDays = bestDays
                 self.usualWeekM = usualWeekM
             }
             package enum CodingKeys: String, CodingKey {
@@ -42460,6 +42465,7 @@ extension Components {
                 case week
                 case lifts
                 case days
+                case bestDays = "best_days"
                 case usualWeekM = "usual_week_m"
             }
             package init(from decoder: any Swift.Decoder) throws {
@@ -42500,6 +42506,10 @@ extension Components {
                     [Swift.String].self,
                     forKey: .days
                 )
+                self.bestDays = try container.decode(
+                    [Swift.String].self,
+                    forKey: .bestDays
+                )
                 self.usualWeekM = try container.decodeIfPresent(
                     Swift.Double.self,
                     forKey: .usualWeekM
@@ -42514,6 +42524,7 @@ extension Components {
                     "week",
                     "lifts",
                     "days",
+                    "best_days",
                     "usual_week_m"
                 ])
             }

@@ -3,18 +3,24 @@ import Foundation
 import Store
 import Training
 
-/// The one-line values under each row of You.
+/// What each row of You is set to, and the lines its pages open with.
 extension SettingsScreen {
-    /// "Reminders, your week", in the order the page lists them, or "Off".
-    static func notificationsSummary(drafts: Bool, reminders: Bool, weekly: Bool, challenges: Bool) -> String {
-        let on = [
-            reminders ? String(localized: "reminders") : nil,
-            weekly ? String(localized: "your week") : nil,
-            challenges ? String(localized: "challenge results") : nil,
-            drafts ? String(localized: "drafts") : nil,
-        ].compactMap { $0 }
-        guard let first = on.first else { return String(localized: "Off") }
-        return ([first.prefix(1).uppercased() + first.dropFirst()] + on.dropFirst()).joined(separator: ", ")
+    /// "Off" when nothing is ever sent; nil while anything is.
+    static func notificationsValue(_ preferences: Preferences?) -> String? {
+        guard let preferences else { return nil }
+        let isOn =
+            preferences.notifyAIDrafts || preferences.notifyWeeklySummary || preferences.notifyChallengeResults
+            || (preferences.notifyReminder && preferences.reminderMinutes != nil)
+        return isOn ? nil : String(localized: "Off")
+    }
+
+    /// What stops the lifter's data from reaching their account; nil while it does, or is only waiting to be online.
+    static func syncValue(_ status: SyncService.Status, trouble: OutboxEntry.Failure?) -> String? {
+        switch status {
+        case .needsSignIn: String(localized: "Sign in again")
+        case .pending where trouble == .refused: String(localized: "Not all saved")
+        case .pending, .upToDate, .waitingForAccount: nil
+        }
     }
 
     /// "Synced just now", "Synced 5 minutes ago", "Sending 2 changes".
@@ -55,68 +61,35 @@ extension SettingsScreen {
         return parts.isEmpty ? String(localized: "Add your goal and experience") : parts.joined(separator: " · ")
     }
 
-    /// The Body row's detail: the latest weight and waist, or what to log first.
-    static func bodySummary(_ rows: [BodyMetric], unit: WeightUnit = .current) -> String {
-        let parts = [MetricKind.bodyweightLb, .waistIn].compactMap { kind -> String? in
-            guard let day = BodyQuery.days(kind, in: rows).first else { return nil }
-            let text = BodyText.text(kind, day.value, unit: unit)
-            return kind == .bodyweightLb ? text : "\(BodyText.title(kind).lowercased()) \(text)"
+    /// "Building muscle, 4 days a week". Asks for the goal until the lifter has given it.
+    static func goalLine(_ goal: Goal?, days: Int) -> String {
+        let week = days > 0 ? "\(days) day\(days == 1 ? "" : "s") a week" : nil
+        guard let goal else { return week ?? String(localized: "Add your goal and experience") }
+        return [goal.doing, week].compactMap(\.self).joined(separator: ", ")
+    }
+
+    /// The latest weight, or the waist for a lifter who logs only that; nil before either.
+    static func bodyValue(_ rows: [BodyMetric], unit: WeightUnit = .current) -> String? {
+        [MetricKind.bodyweightLb, .waistIn].lazy.compactMap { kind in
+            BodyQuery.days(kind, in: rows).first.map { BodyText.text(kind, $0.value, unit: unit) }
+        }.first
+    }
+
+    /// "Claude", "Claude and ChatGPT", or "3" past two; nil with none.
+    static func connectionsValue(_ connections: [AIConnection]) -> String? {
+        switch connections.count {
+        case 0: nil
+        case 1, 2: connections.map(\.displayName).formatted(.list(type: .and))
+        default: connections.count.formatted()
         }
-        return parts.isEmpty ? "Weight, measurements" : parts.joined(separator: " · ")
     }
 
-    /// "1,688 exercises · Pounds".
-    static func gymSummary(_ athlete: Athlete) -> String {
-        let count = GymLifts(athlete.defaultGym).list().count
-        let lifts = count == 1 ? String(localized: "1 exercise") : String(localized: "\(count) exercises")
-        return "\(lifts) · \(GymScreen.title(athlete.preferences?.units ?? .pounds))"
-    }
-
-    /// "Add reps, then weight · RPE on working sets", or "reps left on working sets" in a lifter's first year.
-    static func trainingSummary(_ preferences: Preferences?, effort: EffortScale = .current) -> String {
-        let progression = (preferences?.progression ?? .double).title
-        let asked = effort == .rpe ? "RPE" : "reps left"
-        let rpe: String =
-            switch preferences?.rpePrompt ?? .working {
-            case .never: effort == .rpe ? "no RPE" : "effort not asked"
-            case .working: "\(asked) on working sets"
-            case .every: "\(asked) on every set"
-            }
-        return "\(progression) · \(rpe)"
-    }
-
-    /// "Full haptics · Sounds on", "Minimal haptics · Sounds off", "Haptics off · Sounds on".
-    static func soundsSummary(_ preferences: Preferences?) -> String {
-        let haptics: String =
-            switch preferences?.haptics ?? .full {
-            case .full: "Full haptics"
-            case .minimal: "Minimal haptics"
-            case .off: "Haptics off"
-            }
-        return "\(haptics) · \(preferences?.sounds ?? true ? "Sounds on" : "Sounds off")"
-    }
-
-    /// "Claude connected", "Claude and ChatGPT connected", or the ones that can be.
-    static func connectionsSummary(_ connections: [AIConnection]) -> String {
-        connections.isEmpty
-            ? String(localized: "Claude, ChatGPT and others")
-            : String(localized: "\(connections.map(\.displayName).formatted(.list(type: .and))) connected")
-    }
-
-    static func accountSummary(_ athlete: Athlete) -> String {
+    /// How the lifter signs in.
+    static func accountValue(_ athlete: Athlete) -> String {
         switch athlete.signIn {
-        case .apple: String(localized: "Signed in with Apple")
-        case .email: athlete.email ?? String(localized: "Signed in with email")
-        case .device: String(localized: "Only on this iPhone")
+        case .apple: "Apple"
+        case .email: String(localized: "Email")
+        case .device: String(localized: "On this iPhone")
         }
-    }
-
-    static func notificationsSummary(_ preferences: Preferences?) -> String {
-        guard let preferences else { return "" }
-        return notificationsSummary(
-            drafts: preferences.notifyAIDrafts,
-            reminders: preferences.notifyReminder && preferences.reminderMinutes != nil,
-            weekly: preferences.notifyWeeklySummary,
-            challenges: preferences.notifyChallengeResults)
     }
 }

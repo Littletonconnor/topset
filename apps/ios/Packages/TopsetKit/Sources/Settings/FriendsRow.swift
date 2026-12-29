@@ -13,23 +13,13 @@ struct FriendsRow: View {
 
     var body: some View {
         Button(action: onOpen) {
-            HStack {
-                SettingsLabel("Friends", verbatimDetail: Self.summary(states.first), symbol: "person.2")
-                Spacer(minLength: 0)
-                Chevron.likeLinks
-            }
-            .contentShape(.rect)
+            YouRow("Friends", value: Self.value(states.first), symbol: "person.2")
         }
-        .buttonStyle(.plain)
     }
 
-    /// "3 friends", or what adding one does.
-    static func summary(_ state: FriendsState?) -> String {
+    /// How many there are; nil with none.
+    static func value(_ state: FriendsState?) -> String? {
         let count = state?.tab.people.filter { !$0.me }.count ?? 0
-        switch count {
-        case 0: return "Add friends to challenge and compare"
-        case 1: return "1 friend"
-        default: return "\(count) friends"
-        }
+        return count > 0 ? count.formatted() : nil
     }
 }

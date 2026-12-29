@@ -14,18 +14,14 @@ extension HomeScreen {
         }
     }
 
-    var todayCard: some View {
+    var todayCard: TodayCard {
         TodayCard(
             today: today, note: todayNote, week: data.program.map { (now: $0.week, of: $0.weeks) },
             isEasyWeek: data.program?.isEasy == true, hasAI: !connections.isEmpty, opening: opening,
-            short: short.workout, easy: easySets, beat: beat, bar: bar, onRoute: onRoute, foot: pageBottom,
+            short: short.workout, easy: easySets, beat: beat, onRoute: onRoute, foot: pageBottom,
             onStartBelow: { startIsBelow = $0 }
         )
-        .zoomSource(HomeRoute.startWorkout.zoomID)
     }
-
-    /// With nothing to start yet, Get set up opens Today. After that Today's card does, so its Start stays in view.
-    var starterLeads: Bool { today == .noProgram }
 
     /// Practice for a beginner, a friend, what they train for, old workouts, the gym and an AI, until a new lifter has settled in.
     @ViewBuilder var starter: some View {

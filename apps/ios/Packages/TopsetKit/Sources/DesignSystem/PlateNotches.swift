@@ -37,7 +37,7 @@ struct PlateNotches: View, Animatable {
                 turned.fill(
                     shape,
                     with: LandPainter.down(
-                        [TrailLight.color(0x6DB9FF), Palette.accent], from: mark.minY, to: mark.maxY))
+                        [TrailLight.setBlue, Palette.accent], from: mark.minY, to: mark.maxY))
             }
         }
     }

@@ -23,10 +23,15 @@ struct FriendWorkoutRow: View {
         }
     }
 
+    private var hasBest: Bool { workout.lifts.contains(where: \.newBest) }
+
     private func row(opens: Bool) -> some View {
         HStack(spacing: Space.s2) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: FriendNews.title(workout)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                HStack(spacing: Space.s1) {
+                    Text(verbatim: FriendNews.title(workout)).font(.topsetHeadline).foregroundStyle(Palette.ink)
+                    if hasBest { NewBestMark(.star) }
+                }
                 Text(verbatim: FriendsText.when(workout.localDate, starting: true))
                     .font(.topsetFootnote)
                     .foregroundStyle(Palette.ink2)
@@ -48,6 +53,8 @@ struct FriendWorkoutRow: View {
         .contentShape(.rect)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            Text(verbatim: "\(FriendNews.title(workout)), \(FriendsText.when(workout.localDate))"))
+            Text(verbatim: "\(FriendNews.title(workout)), \(FriendsText.when(workout.localDate))")
+        )
+        .accessibilityValue(hasBest ? Text("New best") : Text(verbatim: ""))
     }
 }

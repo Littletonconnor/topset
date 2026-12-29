@@ -8,7 +8,7 @@ struct FriendWorkoutsSection: View {
     /// Newest first.
     let workouts: [FriendWorkoutRecord]
 
-    static let shown = 5
+    static let shown = 3
 
     var body: some View {
         if !workouts.isEmpty {
@@ -21,7 +21,8 @@ struct FriendWorkoutsSection: View {
                     }
                     if workouts.count > Self.shown {
                         Divider().padding(.leading, Space.s4)
-                        SeeAllRow(title: String(localized: "See all"), route: FriendWorkoutsRoute(friendID: friendID))
+                        SeeAllRow(
+                            title: String(localized: "All workouts"), route: FriendWorkoutsRoute(friendID: friendID))
                     }
                 }
                 .cardSurface()

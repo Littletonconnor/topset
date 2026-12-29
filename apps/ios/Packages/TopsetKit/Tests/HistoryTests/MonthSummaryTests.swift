@@ -5,28 +5,35 @@ import Testing
 
 @Suite("Month summary")
 struct MonthSummaryTests {
-    let november = DateComponents(calendar: .current, year: 2026, month: 11, day: 1).date ?? .now
-
-    @Test("this month reads its days and this week's")
+    @Test("this month counts its days and this week's")
     func thisMonth() {
-        let summary = MonthSummary(days: 9, week: 2, month: .now)
-        #expect(summary.count == "9")
-        #expect(summary.unit == "days")
-        #expect(summary.detail == "this month · 2 this week")
+        let summary = MonthSummary(trained: 9, when: .now(week: 2, isNew: false))
+        #expect([summary.count, summary.unit, summary.detail] == ["9", "days", "2 this week"])
+        #expect(MonthSummary(trained: 1, when: .now(week: 0, isNew: false)).unit == "day")
+        #expect(MonthSummary(trained: 1, when: .now(week: 0, isNew: false)).detail == nil)
     }
 
-    @Test("a week with no day yet isn't counted out loud")
-    func quietWeek() {
-        let summary = MonthSummary(days: 5, week: 0, month: .now)
-        #expect(summary.detail == "this month")
-        #expect(summary.spoken == "5 days this month")
+    @Test("a new lifter reads what will show here")
+    func new() {
+        let summary = MonthSummary(trained: 0, when: .now(week: 0, isNew: true))
+        #expect(summary.count == nil)
+        #expect(summary.unit == "No workouts yet")
+        #expect(summary.detail == "Workouts you finish show here.")
     }
 
-    @Test("a month gone by names itself; one day is singular")
-    func pastMonth() {
-        let summary = MonthSummary(days: 1, week: nil, month: november)
-        #expect(summary.unit == "day")
-        #expect(summary.detail == "in November")
-        #expect(summary.spoken == "1 day in November")
+    @Test("a month gone by says how many more days than the one before, and nothing about fewer")
+    func past() {
+        #expect(MonthSummary(trained: 13, when: .past(before: 10, month: "October")).detail == "3 more than October")
+        #expect(MonthSummary(trained: 10, when: .past(before: 10, month: "October")).detail == "Same as October")
+        #expect(MonthSummary(trained: 4, when: .past(before: 10, month: "October")).detail == nil)
+        #expect(MonthSummary(trained: 4, when: .past(before: 0, month: "October")).detail == nil)
+        #expect(MonthSummary(trained: 0, when: .past(before: 9, month: "October")).unit == "No workouts")
+    }
+
+    @Test("a month ahead counts what the program plans")
+    func ahead() {
+        let summary = MonthSummary(trained: 0, when: .ahead(planned: 13, weekly: 3))
+        #expect([summary.count, summary.unit, summary.detail] == ["13", "days", "Planned, 3 a week"])
+        #expect(MonthSummary(trained: 0, when: .ahead(planned: 0, weekly: 0)).unit == "Nothing planned yet")
     }
 }

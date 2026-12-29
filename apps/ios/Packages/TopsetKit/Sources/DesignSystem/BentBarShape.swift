@@ -16,6 +16,8 @@ struct BentBarShape: Equatable {
     /// How far the ends hang under the rack once every plate is on.
     let sag: CGFloat
 
+    /// The ground under the rack.
+    static let foot: CGFloat = 21
     /// The rack's half width, and where the collars are.
     static let hooks: CGFloat = 40
     static let collar: CGFloat = 108
@@ -46,7 +48,7 @@ struct BentBarShape: Equatable {
 
     /// Smaller where the picture is narrower than the bar.
     var scale: CGFloat { min(1, size.width / 366) }
-    var ground: CGFloat { size.height - 21 }
+    var ground: CGFloat { size.height - Self.foot }
     /// The bar at the rack.
     var bar: CGFloat { size.height - 63 }
     /// Where the clip goes.

@@ -13,19 +13,19 @@ struct FriendsRowTests {
         return try WireFormat.decoder().decode(FriendRecord.self, from: Data(json.utf8))
     }
 
-    @Test("with no friends it says what adding one does; then it counts them")
-    func summary() throws {
-        #expect(FriendsRow.summary(nil) == "Add friends to challenge and compare")
+    @Test("it counts friends, and says nothing with none")
+    func value() throws {
+        #expect(FriendsRow.value(nil) == nil)
         let state = FriendsState(at: .now)
         state.apply(
             FriendsTabRecord(people: [try person("ath_me", me: true), try person("ath_a")], latest: [], strength: []),
             at: .now)
-        #expect(FriendsRow.summary(state) == "1 friend")
+        #expect(FriendsRow.value(state) == "1")
         state.apply(
             FriendsTabRecord(
                 people: [try person("ath_me", me: true), try person("ath_a"), try person("ath_b")], latest: [],
                 strength: []),
             at: .now)
-        #expect(FriendsRow.summary(state) == "2 friends")
+        #expect(FriendsRow.value(state) == "2")
     }
 }

@@ -169,6 +169,7 @@ export async function befriend(
     said_yes: false,
     week: null,
     days: [],
+    best_days: [],
     lifts: [],
     usual_week_m: null,
   };

@@ -3,10 +3,10 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The buttons of Today's card for each kind of day: its one blue Start,
-/// and the quieter choices under it. In
-/// the card, or held above the tab bar at the accessibility text sizes. The
-/// card says when its Start is below the page, so Home can hold one.
+/// The buttons of Today's workout for each kind of day: its one blue Start,
+/// and the quieter choices under it. On the ground at the top of Today, or
+/// held above the tab bar at the accessibility text sizes. It says when its
+/// Start is below the page, so Home can hold one.
 struct TodayActions: View {
     let today: HomeToday
     let hasAI: Bool
@@ -14,6 +14,8 @@ struct TodayActions: View {
     var minutes: Int?
     /// Two sets of each lift or all of them, under Start after time away.
     var easy: EasySets?
+    /// The quieter choices are white on the picture's ground.
+    var isOnGround = false
     let onRoute: (HomeRoute) -> Void
     /// Where the page's room ends, and what hears that the main button is below it.
     var foot = CGFloat.infinity
@@ -39,7 +41,7 @@ struct TodayActions: View {
                     }
                 }
                 .font(.topsetCallout.weight(.semibold))
-                .foregroundStyle(Palette.accentText)
+                .foregroundStyle(quiet)
                 .buttonStyle(.plain)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
@@ -51,6 +53,8 @@ struct TodayActions: View {
         }
     }
 
+    private var quiet: Color { isOnGround ? .white : Palette.accentText }
+
     /// Whether some of a button that ends here is under the page's foot.
     nonisolated static func isBelow(_ end: CGFloat, foot: CGFloat) -> Bool { end > foot + 1 }
 
@@ -60,7 +64,7 @@ struct TodayActions: View {
                 if easy.allSets { Text("Do two sets of each lift") } else { Text("Do all the sets") }
             }
             .font(.topsetCallout.weight(.semibold))
-            .foregroundStyle(Palette.accentText)
+            .foregroundStyle(quiet)
             .frame(maxWidth: .infinity, minHeight: HitTarget.min)
             .contentShape(.rect)
         }

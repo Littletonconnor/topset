@@ -28,4 +28,12 @@ struct WhatsNextChoiceTests {
             WhatsNextChoice.unanswered(next())
                 == "Don’t choose, and Upper Lower starts again \(day) with no changes.")
     }
+
+    @Test("the big line follows the answer picked")
+    func words() {
+        let day = next().startsOn.formatted(.dateTime.weekday(.wide))
+        #expect(WhatsNextChoice.title(keepsGoing: true) == "Keep it going")
+        #expect(WhatsNextChoice.detail(next(), keepsGoing: true) == "Same plan from \(day), with new goals.")
+        #expect(WhatsNextChoice.detail(next(isTest: true), keepsGoing: true) == "Test your maxes from \(day).")
+    }
 }

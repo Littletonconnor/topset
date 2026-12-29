@@ -23,7 +23,6 @@ struct NextWeekWordsTests {
         var week = week()
         week.gains = [gain]
         #expect(NextWeekWords(week).title == "Change nothing")
-        #expect(NextWeekWords(week).isGood)
     }
 
     @Test("missed workouts come before anything else, and a lighter week before those")

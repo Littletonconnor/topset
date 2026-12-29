@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Store
 import Testing
 
@@ -20,7 +21,7 @@ extension TodayCardTests {
         #expect(short.eyebrowText.hasPrefix("Good to have you back\n~"))
         #expect(short.title == "Upper")
         #expect(short.detail == "Two sets of each lift today. The weights are where you left them.")
-        #expect(short.picture == .lift("pull-up"))
+        #expect(short.picture == .lifter("pull-up"))
         let long = Layoff(week: 3, of: 8, isLighter: true)
         #expect(card(long).detail == "Two sets of each lift this week, a little lighter.")
         #expect(card(long, isEasy: false).detail == "Every set, a little lighter.")

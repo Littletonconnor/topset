@@ -86,6 +86,8 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
     public var lifts: [String] = []
     /// Each day they lifted in the last 13 weeks, oldest first; empty unless they share days.
     public var days: [String] = []
+    /// The ones of `days` with a new best; empty unless they share days and strength, and in a copy saved before it.
+    public var bestDays: [String]?
     /// Metres they walk and run in a usual week; nil unless they share days, and in a copy saved before head starts.
     public var usualWeekM: Double?
 
@@ -96,6 +98,7 @@ public struct FriendRecord: Codable, Hashable, Sendable, Identifiable {
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case friendsSince = "friends_since"
+        case bestDays = "best_days"
         case joinedYou = "joined_you"
         case saidYes = "said_yes"
         case usualWeekM = "usual_week_m"

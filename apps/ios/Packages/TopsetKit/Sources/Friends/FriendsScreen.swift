@@ -4,9 +4,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// Friends, pushed from its card on Today once the lifter has a friend: what
-/// waits for an answer, the way into the leaderboard, then a titled section each for the challenges, the program
-/// they share, each friend's last three months with their newest workout, and the week's trail. It reads the phone's copy,
+/// Friends, pushed from its card on Today once the lifter has a friend: a rack with a shelf for each of them and a
+/// kettlebell for each workout in four weeks, then what waits for an answer, the way into the leaderboard, the
+/// challenges, the program they share and the week's trail. A shelf opens that friend. It reads the phone's copy,
 /// so it opens at once; sync keeps it fresh and pulling down reads it now.
 /// Its pushes are registered by `FriendsHomeSection`, which owns the stack.
 public struct FriendsScreen: View {
@@ -20,10 +20,13 @@ public struct FriendsScreen: View {
     @State private var together: TogetherWeek?
     /// The lifter's own training this week.
     @State private var own = OwnWeek()
-    /// Each friend's three months in dots.
-    @State private var dots: [String: DotWeeks] = [:]
+    @State private var home = FriendsHome.empty
+    @State private var rack: WorkoutRack?
+    /// The friend whose shelf was tapped.
+    @State private var opened: String?
     @State private var starting: RaceStart?
-    @State private var leaders: Leaders?
+    @Environment(\.skyTime) private var skyTime
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// - Parameters:
     ///   - sync: reads the tab when pulled down, and a friend's page when opened.
@@ -34,19 +37,9 @@ public struct FriendsScreen: View {
     }
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
-                if let state = states.first, state.hasFriends {
-                    content(state)
-                } else {
-                    NoFriendsYet { adding = true }
-                }
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+        Group {
+            if let state = states.first, state.hasFriends { page(state) } else { empty }
         }
-        .background(Palette.bg)
-        .navigationTitle("Friends")
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if states.first?.hasFriends == true {
@@ -62,41 +55,86 @@ public struct FriendsScreen: View {
         .refreshable { await sync.syncNow() }
         .onAppear { readOwn() }
         .onChange(of: states.first?.version) { readOwn() }
+        .navigationDestination(item: $opened) { FriendPageScreen(friendID: $0, sync: sync).timed(as: .friend) }
         .sheet(isPresented: $adding) { AddFriendsSheet(sync: sync, onSignIn: onSignIn) }
         .sheet(item: $starting) { start in RaceStartSheet(start: start, sync: sync, onSignIn: onSignIn) }
     }
 
     private func readOwn() {
-        own = OwnWeek.read(in: context, for: states.first?.challenges ?? .empty)
+        guard let state = states.first else { return }
+        own = OwnWeek.read(in: context, for: state.challenges)
         together = TogetherWeek.read(in: context)
-        leaders = Leaders(states.first)
-        dots = DotWeeks.all(states.first?.tab.people ?? [], monday: FriendsWeek.monday())
+        home = FriendsHome(
+            key: state.version, tab: state.tab, challenges: state.challenges, today: LocalDate.string(for: .now),
+            automatic: state.automatic, own: own, sharesDays: state.sharing.days, leaders: Leaders(state))
+        rack = WorkoutRack(state.tab, week: home.week, sharesDays: state.sharing.days)
+    }
+
+    private var empty: some View {
+        ScrollView {
+            NoFriendsYet { adding = true }
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s6)
+        }
+        .background(Palette.bg)
+        .navigationTitle("Friends")
+    }
+
+    private func page(_ state: FriendsState) -> some View {
+        let light = TrailLight(at: skyTime ?? .now)
+        let shelves = rack?.shelves ?? []
+        return SkyPage(title: String(localized: "Friends"), light: light, spacing: Space.s5) { place in
+            SkyHeader(shelves.isEmpty ? .land : .rack(shelves), place: place, light: light) {
+                opened = $0
+            } words: {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Friends").font(.topsetLargeTitle).accessibilityAddTraits(.isHeader)
+                    if let trained = FriendsText.trained(home.week.friends) {
+                        Text(verbatim: trained).font(.topsetBody)
+                    }
+                }
+            } ground: {
+                if !shelves.isEmpty { RackCaption("A kettlebell for each workout in 4 weeks. Gold had a new best.") }
+            }
+        } rest: {
+            content(state)
+        }
     }
 
     @ViewBuilder
     private func content(_ state: FriendsState) -> some View {
-        let tab = state.tab
         let challenges = state.challenges
-        let today = LocalDate.string(for: .now)
-        let week = FriendsWeek(
-            tab: tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
-        let races = (challenges.running + challenges.invites).compactMap { Race($0, week: week) }
+        let week = home.week
         // What waits for the lifter comes first, in the list Today has.
         FriendsWaiting(sync: sync) { AnyView(WaitingSection(items: $0)) }
-        if let leaders { LeaderboardCard(leaders: leaders) }
+        friends(week)
+        if let leaders = home.leaders { LeaderboardStrip(leaders: leaders) }
         ChallengesSection(
-            races: races.filter { $0.stage != .asked },
-            hasPast: challenges.hasPast, newest: challenges.past.first.map(ChallengeText.outcome),
-            automatic: Automatic.running(state.automatic, colors: week.colors).first,
-            automaticOn: AutomaticText.howMany(state.automatic), today: today
+            cards: home.cards, hasPast: challenges.hasPast,
+            newest: challenges.past.first.map(ChallengeText.outcome),
+            automaticOn: AutomaticText.howMany(state.automatic), today: home.today
         ) { starting = RaceStart() }
         if let together {
             TitledSection("Training together") { TogetherCard(week: together) }
         }
-        FriendsMonths(week: week, dots: dots)
         // With a walks and runs challenge on, two of these faces are on a trail already.
-        if week.showsTrail, !races.contains(where: { $0.kind == .distance && $0.stage == .on }) {
-            TitledSection("This week’s trail") { trail(week, people: tab.people) }
+        if week.showsTrail, !home.cards.contains(where: \.isOnTrail) {
+            TitledSection("This week’s trail") { trail(week, people: state.tab.people) }
+        }
+    }
+
+    /// Everyone the rack leaves out: whoever hides their workouts, or the way to all of them once it is full. Its
+    /// words don't grow, so at the largest text everyone is here.
+    @ViewBuilder
+    private func friends(_ week: FriendsWeek) -> some View {
+        let others = typeSize.isAccessibilitySize ? week.friends : rack?.without(week.friends) ?? []
+        if others.count > WorkoutRack.most || others.contains(where: { $0.friend.week != nil }),
+            !typeSize.isAccessibilitySize
+        {
+            SeeAllRow(title: String(localized: "All friends"), route: AllFriendsRoute())
+                .cardSurface()
+        } else if !others.isEmpty {
+            FriendRows(friends: others, colors: week.colors)
         }
     }
 

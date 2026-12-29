@@ -11,11 +11,12 @@ public struct LiftSky: View {
     private let plate: CGPoint
     private let lifter: CGFloat
     private let figure: CGFloat
+    private let radius: CGFloat
 
     /// Half the plate in the sky.
     public nonisolated static let plateRadius: CGFloat = 104
     /// How far above the top the sky goes on, for a page pulled down.
-    private static let above: CGFloat = 800
+    static let above: CGFloat = 800
 
     /// - Parameters:
     ///   - exerciseID: a catalog slug such as "barbell-bench-press".
@@ -23,8 +24,10 @@ public struct LiftSky: View {
     ///   - plate: the plate's middle.
     ///   - lifter: the lifter's middle, across.
     ///   - figure: how large the lifter is.
+    ///   - radius: half the plate.
     public init(
-        _ exerciseID: String, light: TrailLight, floor: CGFloat, plate: CGPoint, lifter: CGFloat, figure: CGFloat
+        _ exerciseID: String, light: TrailLight, floor: CGFloat, plate: CGPoint, lifter: CGFloat, figure: CGFloat,
+        radius: CGFloat = LiftSky.plateRadius
     ) {
         self.exerciseID = exerciseID
         self.light = light
@@ -32,12 +35,13 @@ public struct LiftSky: View {
         self.plate = plate
         self.lifter = lifter
         self.figure = figure
+        self.radius = radius
     }
 
     public var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
-                SkyLand(light: light, floor: floor, plate: plate)
+                SkyLand(light: light, floor: floor, plate: plate, radius: radius)
                     .motion(.layout, value: plate)
                 LitLifter(
                     drawing: ExerciseIconMap.drawing(for: exerciseID), light: light,
@@ -116,6 +120,11 @@ extension TrailLight {
         case .night: PlateInks(rim: Self.color(0x4C6CB4), face: Self.color(0x36549A), hub: Self.color(0x8FACE8))
         }
     }
+
+    /// What was gained, in words and plates on the ground.
+    public static let gold = color(0xFFC83A)
+    /// The plates of before, lit so they show there too.
+    static let setBlue = color(0x6DB9FF)
 
     /// Quieter words on the ground, such as the months under a chart.
     public var groundInk: Color {

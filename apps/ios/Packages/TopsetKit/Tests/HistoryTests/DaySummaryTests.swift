@@ -32,7 +32,8 @@ struct DaySummaryTests {
                     ("plank", []),
                 ])
         ])
-        #expect(summary.subtitle == "Upper · 3 sets")
+        #expect(summary.title == "Upper")
+        #expect(summary.sets == "3 sets")
         #expect(summary.lifts.map(\.id) == ["overhead-press"])
         let line = summary.lifts[0].lines[0]
         #expect(line.startedAt == nil)
@@ -46,7 +47,8 @@ struct DaySummaryTests {
             entry("late", "Squat", at: 12, [("back-squat", [set(240, 4), set(235, 4)])]),
             entry("early", "Squat", at: 0, [("back-squat", [set(240, 4), set(250, 4)])]),
         ])
-        #expect(summary.subtitle == "Squat, twice · 4 sets")
+        #expect(summary.title == "Squat, twice")
+        #expect(summary.sets == "4 sets")
         #expect(summary.lifts.count == 1)
         let lines = summary.lifts[0].lines
         #expect(lines.map(\.id) == ["early", "late"])

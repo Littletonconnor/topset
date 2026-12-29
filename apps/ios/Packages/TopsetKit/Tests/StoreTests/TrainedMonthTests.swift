@@ -1,0 +1,31 @@
+import Foundation
+import Testing
+import Training
+
+@testable import Store
+
+@Suite("A trained month")
+struct TrainedMonthTests {
+    private func day(_ date: String, _ load: Double, lift: String = "back-squat") -> TrainingRecap.Day {
+        .init(exerciseID: lift, localDate: date, sets: [SetInput(type: .working, loadLb: load, reps: 5, rpe: 8)])
+    }
+
+    @Test("each day names the lifts with a new best on it, and a lift's first day is none")
+    func bests() {
+        let days = [
+            day("2026-11-20", 200), day("2026-12-03", 210), day("2026-12-10", 205), day("2026-12-17", 215),
+            day("2026-12-03", 100, lift: "barbell-bench-press"), day("2026-12-17", 105, lift: "barbell-bench-press"),
+        ]
+        #expect(
+            TrainingRecap.bestsByDay(days, from: "2026-12-01") == [
+                "2026-12-03": ["back-squat"], "2026-12-17": ["back-squat", "barbell-bench-press"],
+            ])
+    }
+
+    @Test("a workout's line is its heaviest set with the most reps, or the time of a hold")
+    func top() {
+        let sets = [(225.0, 6), (230, 5), (230, 6)].map { SetInput(type: .working, loadLb: $0.0, reps: $0.1, rpe: 8) }
+        #expect(WorkoutShare.top("barbell-bench-press", of: sets) == "230 × 6")
+        #expect(WorkoutShare.top("barbell-bench-press", of: []) == nil)
+    }
+}

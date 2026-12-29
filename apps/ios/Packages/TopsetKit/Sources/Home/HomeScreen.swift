@@ -7,13 +7,12 @@ import SwiftUI
 import Training
 
 /// Home (the Today tab), always in this order so a lifter learns where things
-/// are: this week's days, lifted against planned; Waiting on you, only while
-/// something needs an answer; Train, with the program's workout or a way to
-/// start one; and Friends. Get set up stands above the way to start until there is a
-/// program, and under Today's card after. A section with nothing to say isn't
+/// are: a sky with this week's days and the program's workout, or a way to
+/// start one, with Start on its ground; Waiting on you, only while
+/// something needs an answer; the workout's lifts; and Friends. Get set up stands under the lifts. A section with nothing to say isn't
 /// there, so Home is complete with no AI, no friends, no Health and no
 /// history. How training is going lives in History. While a workout runs, the
-/// workout bar above the tabs takes the place of Today's card.
+/// workout bar above the tabs takes the place of the workout.
 public struct HomeScreen: View {
     let onRoute: (HomeRoute) -> Void
     let now: Date
@@ -66,8 +65,6 @@ public struct HomeScreen: View {
     @AppStorage(ShortState.Pick.key) var shortPick: Data?
     /// The workout the lifter asked to do in full after time away, "day/2026-12-28".
     @AppStorage(HomeScreen.wholeDayKey) var wholeDay = ""
-    /// This week's plates, for the bar on Today's card.
-    @State var bar: FinishWeek?
     /// The set to beat today, under its lift in Today's lineup.
     @State var beat: TodayLineup.Beat?
     /// A workout missed this week, and what to do about it.
@@ -102,6 +99,7 @@ public struct HomeScreen: View {
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.practice) var practice
     @Environment(\.openURL) var openURL
+    @Environment(\.skyTime) private var skyTime
     @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 
@@ -122,39 +120,34 @@ public struct HomeScreen: View {
         _recent = Query(WorkoutQuery.completed(in: twelveWeeks))
     }
 
-    /// Today's cards, top to bottom, exactly the phone's width.
+    /// What is under the sky, top to bottom.
     private var page: some View {
         VStack(alignment: .leading, spacing: Space.s5) {
-            if built {
-                WeekStrip(week: week) { onRoute(.calendar) }
-            }
             if connectivity.isOffline { offlineLine }
             if let restoredSoFar { restoringLine(restoredSoFar) }
             waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
-            if starterLeads { starter }
             // While a workout runs, the bar above the tabs is the way back to it,
-            // so Home leaves out Today's card rather than say the same thing twice.
-            if built, running.isEmpty { TitledSection("Train") { mainCard } }
-            if !starterLeads { starter }
+            // so Home leaves out the workout rather than say the same thing twice.
+            if built, running.isEmpty { mainCard }
+            starter
             if built { friends() }
         }
-        .padding(.horizontal, Space.s4)
-        .padding(.top, Space.s2)
-        .padding(.bottom, Space.s6)
-        // Exactly the phone's width, so no part can make the page slide sideways.
-        .containerRelativeFrame(.horizontal, alignment: .leading)
     }
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
+            let light = TrailLight(at: skyTime ?? now)
+            SkyPage(title: String(localized: "Today"), light: light) { place in
+                TodaySky(
+                    card: todayCard, week: built ? week : nil, now: now, place: place, light: light,
+                    isQuiet: isSkyQuiet
+                ) { onRoute(.calendar) }
+                .zoomSource(HomeRoute.startWorkout.zoomID)
+            } rest: {
                 page
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .swipeContainer()
-            .background(Palette.bg)
-            // Solid under the bar once scrolled, so cards never show through the title.
-            .scrollEdgeEffectStyle(.hard, for: .top)
             .onGeometryChange(for: CGFloat.self) {
                 $0.frame(in: .global).maxY
             } action: {
@@ -164,8 +157,6 @@ public struct HomeScreen: View {
             .safeAreaBar(edge: .bottom) { pinnedStart }
             .aboveGuideCard()
             .onDisappear { toast = nil }
-            .navigationTitle("Today")
-            .navigationSubtitle(Text(now, format: .dateTime.weekday(.wide).month(.wide).day()))
             .toolbar { ToolbarItemGroup(placement: .topBarTrailing) { headerButtons } }
             .task(id: rebuildKey) { await once(\.rebuild, for: rebuildKey) { await rebuild() } }
         }

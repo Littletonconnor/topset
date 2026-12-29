@@ -105,6 +105,8 @@ export const Friend = z.object({
   lifts: z.array(z.string()).default([]),
   /** Each day they lifted in the last 13 weeks, this one included, oldest first; empty unless they share days. */
   days: z.array(LocalDate).default([]),
+  /** The ones of `days` with a new best est. max; empty unless they share days and strength. */
+  best_days: z.array(LocalDate).default([]),
   /** Metres they walk and run in a usual week, the average of the last 4; 5 km with none, and null unless they share days. */
   usual_week_m: z.number().nullable().default(null),
 });

@@ -44,6 +44,19 @@ enum GoalText {
             : String(localized: "Add \(loadLabel(climb)) by then")
     }
 
+    /// "Squat" for Back Squat, so four stand side by side.
+    static func short(_ exerciseID: String) -> String {
+        switch exerciseID {
+        case "back-squat": return String(localized: "Squat")
+        case "barbell-bench-press": return String(localized: "Bench")
+        case "overhead-press": return String(localized: "Overhead")
+        default:
+            let name = Catalog.name(exerciseID)
+            return ["Barbell ", "Dumbbell ", "Machine ", "Cable "].first(where: name.hasPrefix)
+                .map { String(name.dropFirst($0.count)) } ?? name
+        }
+    }
+
     /// "January 3".
     static func day(_ date: Date) -> String { date.formatted(.dateTime.month(.wide).day()) }
 
