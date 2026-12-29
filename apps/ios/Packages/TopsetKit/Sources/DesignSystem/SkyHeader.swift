@@ -8,7 +8,7 @@ public struct SkyHeader<Words: View, Ground: View>: View {
     private let light: TrailLight
     private let startsBesideBar: Bool
     private let isBeside: Bool
-    private let onOpen: ((String) -> Void)?
+    private let opens: KettlebellRack.Opens?
     private let words: Words
     private let ground: Ground
 
@@ -20,12 +20,12 @@ public struct SkyHeader<Words: View, Ground: View>: View {
     /// - Parameters:
     ///   - startsBesideBar: the first words stand beside the bar's buttons, on a tab with none on the leading side.
     ///   - isBeside: a few short words stand to the left of a lone lifter; at the largest text they go over it.
-    ///   - onOpen: a tap on one of a rack's shelves.
+    ///   - opens: a tap on one of a rack's shelves.
     ///   - words: over the picture, in the sky's own ink.
     ///   - ground: under it, on the ground, in white.
     public init(
         _ picture: HeaderPicture, place: SkyPlace, light: TrailLight, startsBesideBar: Bool = false,
-        isBeside: Bool = false, onOpen: ((String) -> Void)? = nil,
+        isBeside: Bool = false, opens: KettlebellRack.Opens? = nil,
         @ViewBuilder words: () -> Words, @ViewBuilder ground: () -> Ground
     ) {
         self.picture = picture
@@ -33,7 +33,7 @@ public struct SkyHeader<Words: View, Ground: View>: View {
         self.light = light
         self.startsBesideBar = startsBesideBar
         self.isBeside = isBeside
-        self.onOpen = onOpen
+        self.opens = opens
         self.words = words()
         self.ground = ground()
     }
@@ -49,7 +49,7 @@ public struct SkyHeader<Words: View, Ground: View>: View {
         } chart: {
             // Words taller than the lifter beside them make the sky taller, never run up under the clock.
             ZStack(alignment: .bottomLeading) {
-                HeaderPictureView(picture: picture, light: light, room: room, onOpen: onOpen)
+                HeaderPictureView(picture: picture, light: light, room: room, opens: opens)
                     .frame(height: height)
                 if beside {
                     VStack(alignment: .leading, spacing: 0) { words }

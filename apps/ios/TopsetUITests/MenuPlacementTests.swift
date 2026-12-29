@@ -10,8 +10,8 @@ final class MenuPlacementTests: XCTestCase {
         continueAfterFailure = true
     }
 
-    /// History's day sheet: its ⋯ sits in the sheet's own bar.
-    @MainActor func testDaySheetMenu() {
+    /// A past workout's sheet: its ⋯ sits in the sheet's own bar.
+    @MainActor func testPastWorkoutMenu() {
         let app = Launch.app(Launch.Options(screen: "history-day"))
         let more = app.buttons["More"].firstMatch
         let item = app.buttons["Delete workout"].firstMatch
