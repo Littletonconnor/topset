@@ -72,7 +72,7 @@ The endpoint is `/v1`, over Streamable HTTP. In production that is `https://mcp.
 | Propose changes  | `propose_program`, `propose_program_change`, `propose_session_adjustment`, `withdraw_proposal`                                              |
 | Write to the log | `log_session`, `add_note`, `add_exercise`, `save_report`, `revert_change`                                                                   |
 
-Seven more tools exist only for connections of the developers named in `DEVELOPER_ATHLETE_IDS`: `list_feedback` reads what lifters sent, `list_people` and `save_people` name people and put them in groups, `list_features` and `set_feature` turn a feature on for a person, a group, a number of lifters in 100 or everyone, and `list_free_access` and `set_free_access` choose who trains without paying.
+Eight more tools exist only for connections of the developers named in `DEVELOPER_ATHLETE_IDS`: `list_feedback` reads what lifters sent, `list_early_access` reads the emails left on gettopset.app, `list_people` and `save_people` name people and put them in groups, `list_features` and `set_feature` turn a feature on for a person, a group, a number of lifters in 100 or everyone, and `list_free_access` and `set_free_access` choose who trains without paying.
 
 An AI's writes have limits by design:
 

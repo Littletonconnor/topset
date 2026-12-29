@@ -6,6 +6,7 @@ import { READ_TOOLS } from "./readTools.ts";
 import { WRITE_TOOLS } from "./writeTools.ts";
 import { DEVELOPER_PEOPLE_TOOLS } from "./developerTools.ts";
 import { listFeedbackTool } from "./listFeedback.ts";
+import { listEarlyAccessTool } from "./listEarlyAccess.ts";
 import { getBodyTool } from "./getBody.ts";
 import { addExerciseTool } from "./addExercise.ts";
 
@@ -18,6 +19,7 @@ export const TOOL_HANDLERS: Readonly<Record<string, BoundTool>> = {
   ...byName(WRITE_TOOLS),
   ...byName(DEVELOPER_PEOPLE_TOOLS),
   list_feedback: listFeedbackTool,
+  list_early_access: listEarlyAccessTool,
   get_body: getBodyTool,
   add_exercise: addExerciseTool,
   // pnpm new:tool adds each tool above this line.

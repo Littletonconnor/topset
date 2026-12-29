@@ -100,6 +100,8 @@ apps/
   api/
     src/{http,mcp,services,db,config}/
     db/migrations/
+  marketing/
+    src/{app,sections,parts}/
 packages/
   schema/  training/  catalog/  tokens/
 rfc/  scripts/  .github/

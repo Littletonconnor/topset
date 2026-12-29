@@ -1,6 +1,6 @@
 // The Railway project that hosts the API and MCP server: one always-on Node 24
 // service on one server, deployed from the server branch, in the same region as the
-// Supabase database. `railway config plan` shows any drift from the live project.
+// Supabase database. Beside it, the website: files on Railway's CDN, with no server. `railway config plan` shows any drift from the live project.
 import { defineRailway, github, preserve, service } from "railway/iac";
 
 /** The files whose change deploys the server. */
@@ -22,6 +22,26 @@ const WATCHED = {
     "!**/*.md",
   ],
 };
+
+// A Website in Railway: it runs nothing, so it costs nothing, and its files are served from the CDN. This file
+// can't say so yet, so the kind and the folder it serves, apps/marketing/out, are set by hand in Railway.
+const website = () =>
+  service("@topset/marketing", {
+    source: github("Littletonconnor/topset", { branch: "server", checkSuites: false }),
+    build: {
+      builder: "RAILPACK",
+      buildCommand: "pnpm --filter @topset/marketing build",
+      watchPatterns: [
+        "/apps/marketing/**",
+        "/package.json",
+        "/pnpm-lock.yaml",
+        "/pnpm-workspace.yaml",
+        "/.nvmrc",
+        "!**/test/**",
+        "!**/*.md",
+      ],
+    },
+  });
 
 export default defineRailway((_ctx, project) => {
   const api = service("@topset/api", {
@@ -73,5 +93,5 @@ export default defineRailway((_ctx, project) => {
     },
   });
 
-  return project("topset", { resources: [api] });
+  return project("topset", { resources: [api, website()] });
 });

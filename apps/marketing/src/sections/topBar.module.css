@@ -1,0 +1,50 @@
+.bar {
+  align-items: center;
+  display: flex;
+  height: 60px;
+  margin: 0 auto;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 0 var(--edge);
+}
+
+.name {
+  align-items: center;
+  display: flex;
+  flex: 1;
+  font-size: 20px;
+  font-weight: 700;
+  gap: 10px;
+  letter-spacing: -0.5px;
+}
+
+.icon {
+  border-radius: 8px;
+  height: 32px;
+  width: 32px;
+}
+
+.links {
+  display: none;
+}
+
+.bar .notify {
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 40px;
+  padding: 0 16px;
+}
+
+@media (width >= 900px) {
+  .bar {
+    height: 72px;
+  }
+
+  .links {
+    color: #333333;
+    display: flex;
+    font-size: 16px;
+    font-weight: 500;
+    gap: 36px;
+    margin-right: 36px;
+  }
+}

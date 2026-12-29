@@ -1,5 +1,6 @@
 // The tools only Topset's developer is shown, spread into TOOLS in tools.ts.
 import * as people from "./developerPeople.ts";
+import * as earlyAccess from "./earlyAccess.ts";
 import * as free from "./freeAccess.ts";
 import * as feedback from "./readFeedback.ts";
 import { developerRead, developerWrite } from "./toolContract.ts";
@@ -18,6 +19,15 @@ export const DEVELOPER_TOOLS: readonly ToolContract[] = [
       "Developer only. Feedback lifters sent from Settings › Send feedback, newest first, with app version, device and screen. Pass since to see only what arrived after your last look. Pages with next_cursor.",
     input: feedback.ListFeedbackInput,
     output: feedback.ListFeedbackOutput,
+  }),
+  developerRead({
+    name: "list_early_access",
+    title: "Who is waiting for Topset",
+    scope: "training:read",
+    description:
+      "Developer only. Emails left on gettopset.app for the day Topset is out, newest first, with how many people there are and which network each came from. Pass since to see only who joined after your last look. Pages with next_cursor.",
+    input: earlyAccess.ListEarlyAccessInput,
+    output: earlyAccess.ListEarlyAccessOutput,
   }),
   developerRead({
     name: "list_people",

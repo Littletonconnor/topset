@@ -1,0 +1,82 @@
+.join {
+  margin: 26px auto 0;
+  max-width: 480px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.input {
+  appearance: none;
+  background: var(--color-surface1);
+  border: 1px solid #8a8a91;
+  border-radius: 14px;
+  color: var(--color-ink);
+  font: 400 18px/1 var(--font);
+  height: 56px;
+  letter-spacing: -0.3px;
+  min-width: 0;
+  padding: 0 18px;
+}
+
+.input::placeholder {
+  color: #6b6b70;
+  opacity: 1;
+}
+
+.note {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 15px;
+  line-height: 22px;
+  margin-top: 16px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.joined {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 27px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.onBlue button {
+  background: #000000;
+}
+
+.onBlue button:hover {
+  background: #1c1c1e;
+}
+
+.onBlue .input {
+  border-color: #ffffff;
+}
+
+.onBlue .note {
+  color: #ffffff;
+}
+
+.onBlue :focus-visible {
+  outline-color: #ffffff;
+}
+
+@media (width >= 900px) {
+  .join {
+    margin-top: 36px;
+  }
+
+  .form {
+    flex-direction: row;
+  }
+
+  .input {
+    flex: 1;
+  }
+}

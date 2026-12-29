@@ -1,0 +1,67 @@
+.columns {
+  display: grid;
+  gap: 36px;
+}
+
+.plan {
+  padding: 28px 24px 30px;
+}
+
+.amount {
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -2.6px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.notify {
+  margin-top: 26px;
+}
+
+.terms {
+  font-size: 16px;
+  line-height: 23px;
+  margin-top: 16px;
+}
+
+.questions > div {
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+}
+
+.questions dt {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 26px;
+}
+
+.questions dd {
+  margin-top: 4px;
+}
+
+@media (width >= 900px) {
+  .columns {
+    align-items: start;
+    gap: clamp(40px, 5vw, 72px);
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .plan {
+    padding: clamp(32px, 3vw, 44px) clamp(32px, 3vw, 44px) 48px;
+  }
+
+  .amount {
+    font-size: clamp(70px, 6.7vw, 96px);
+    letter-spacing: -0.046em;
+  }
+
+  .notify {
+    margin-top: 36px;
+  }
+
+  .questions > div {
+    padding: 22px 0 26px;
+  }
+}

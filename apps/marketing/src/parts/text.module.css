@@ -1,0 +1,54 @@
+.soft {
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.55px;
+  line-height: 26px;
+}
+
+.heading + .soft {
+  margin-top: 6px;
+}
+
+.lead {
+  color: var(--ink-soft);
+  font-size: 18px;
+  letter-spacing: -0.35px;
+  line-height: 26px;
+  text-wrap: balance;
+}
+
+/* A short bold sentence that runs on in gray. */
+.runIn {
+  color: var(--ink-soft);
+  font-size: 19px;
+  letter-spacing: -0.45px;
+  line-height: 26px;
+  text-wrap: pretty;
+}
+
+.runIn b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+@media (width >= 900px) {
+  .heading {
+    font-size: 23px;
+    line-height: 29px;
+  }
+
+  .lead {
+    font-size: 22px;
+    line-height: 32px;
+  }
+
+  .runIn {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}

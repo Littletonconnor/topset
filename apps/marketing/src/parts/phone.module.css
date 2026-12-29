@@ -1,0 +1,17 @@
+/* A 402 pt iPhone scaled to `--phone`: its bezel is 9 pt and its corner 56 pt. */
+.phone {
+  --bezel: max(6px, calc(var(--phone) * 0.0224));
+  --corner: calc(var(--phone) * 0.1393);
+
+  background: #0b0b0d;
+  border-radius: calc(var(--corner) + var(--bezel));
+  flex: none;
+  height: max-content;
+  padding: var(--bezel);
+  width: calc(var(--phone) + 2 * var(--bezel));
+}
+
+.screen {
+  border-radius: var(--corner);
+  width: 100%;
+}

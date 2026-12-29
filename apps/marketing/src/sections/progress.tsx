@@ -1,0 +1,69 @@
+import { Section } from "../parts/section.tsx";
+import { Picture } from "../parts/picture.tsx";
+import text from "../parts/text.module.css";
+import tile from "../parts/tile.module.css";
+import strengthLevel from "../pictures/strengthLevel.webp";
+import year from "../pictures/year.webp";
+import yearNarrow from "../pictures/yearNarrow.webp";
+import styles from "./progress.module.css";
+
+const LIFTS = [
+  { name: "Back Squat", gained: "20 lb", now: "285 lb" },
+  { name: "Leg Press", gained: "20 lb", now: "370 lb" },
+  { name: "Romanian Deadlift", gained: "15 lb", now: "235 lb" },
+  { name: "Overhead Press", gained: "5 lb", now: "135 lb" },
+] as const;
+
+function Lifts() {
+  return (
+    <div className={`${tile.tile} ${tile.gray} ${styles.half}`}>
+      <h3 className={text.heading}>Every lift, not just the big ones.</h3>
+      <ul className={styles.lifts}>
+        {LIFTS.map(({ name, gained, now }) => (
+          <li key={name}>
+            <p>
+              <b>{name}</b>
+              <span>
+                <em>↑ {gained}</em> since October
+              </span>
+            </p>
+            <b>{now}</b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function Progress() {
+  return (
+    <Section topic="Getting stronger" title="A dot for every workout." rest={"A\u00A0year of them looks like this."}>
+      <div className={tile.tile}>
+        <Picture
+          className={styles.year}
+          src={year}
+          alt="A year of bench press: a dot for every workout, climbing from 155 lb in January to 215 lb"
+        />
+        <Picture
+          className={styles.yearNarrow}
+          src={yearNarrow}
+          alt="A year of bench press: a dot for every workout, climbing from 155 lb to 215 lb"
+        />
+      </div>
+      <div className={styles.halves}>
+        <Lifts />
+        <div className={`${tile.tile} ${tile.gray} ${styles.level}`}>
+          <div className={styles.half}>
+            <h3 className={text.heading}>Know what your numbers mean.</h3>
+            <p className={text.soft}>See your strength level on each lift, and how far the next one is.</p>
+          </div>
+          <Picture
+            className={styles.rack}
+            src={strengthLevel}
+            alt="Overhead press on a rack: Intermediate at 142 lb, 32 lb to Advanced"
+          />
+        </div>
+      </div>
+    </Section>
+  );
+}
