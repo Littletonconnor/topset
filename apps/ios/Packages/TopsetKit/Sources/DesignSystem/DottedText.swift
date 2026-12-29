@@ -1,10 +1,10 @@
+import Foundation
 import SwiftUI
 
 /// Facts with a dot between them, "4 × 6–8 @ 7–8 · 3:00 rest". Where they need
 /// a second line it breaks between two facts and drops the dot there, so a line
 /// never ends on a dot and "6 days left" never splits.
 /// Not in a row held to one line: use `Text` there, because the facts after a break would be dropped.
-/// Its body runs only when `line` changes, and setting out the ways takes about 0.02 ms.
 public struct DottedText: View {
     static let dot = " · "
 
@@ -16,8 +16,28 @@ public struct DottedText: View {
 
     public var body: some View {
         ViewThatFits(in: .horizontal) {
-            ForEach(Self.ways(line), id: \.self) { Text(verbatim: $0) }
+            ForEach(Self.prepared(line), id: \.self) { Text(verbatim: $0) }
         }
+    }
+
+    /// The ways worked out once for each line, so drawing a row again only reads them.
+    @MainActor static func prepared(_ line: String) -> [String] {
+        if let known = known.object(forKey: line as NSString) { return known.ways }
+        let ways = Ways(ways(line))
+        known.setObject(ways, forKey: line as NSString)
+        return ways.ways
+    }
+
+    @MainActor private static let known: NSCache<NSString, Ways> = {
+        let cache = NSCache<NSString, Ways>()
+        cache.countLimit = 500
+        return cache
+    }()
+
+    private final class Ways {
+        let ways: [String]
+
+        init(_ ways: [String]) { self.ways = ways }
     }
 
     /// Every way to set the line, best first: the fewest breaks, then the

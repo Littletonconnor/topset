@@ -25,4 +25,12 @@ struct DottedTextTests {
 
     @Test("a long list of facts still has a way that fits, without measuring hundreds")
     func many() { #expect(DottedText.ways("a · b · c · d · e · f · g").count == 2) }
+
+    @Test("a line drawn again reads the ways worked out the first time")
+    @MainActor
+    func prepared() {
+        for line in ["Claude · Dec 14 · version 1", "6 days left", "Claude · Dec 14 · version 1"] {
+            #expect(DottedText.prepared(line) == DottedText.ways(line))
+        }
+    }
 }
