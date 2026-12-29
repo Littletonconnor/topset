@@ -7,7 +7,7 @@ public struct WaitingItem: Identifiable {
     public let id: String
     public let title: String
     public let detail: String
-    /// The button's one word: "See", "Review", "Answer".
+    /// What a tap does or opens: "Join", "Review", "See challenge".
     public let button: String
     let picture: WaitingPicture
     /// The AI app it is from, whose mark stands before the detail.

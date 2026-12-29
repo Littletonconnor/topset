@@ -30,8 +30,8 @@ struct ProgramCard: View {
             Button(action: onOpen) { opening.contentShape(.rect) }
                 .buttonStyle(.plain)
                 .accessibilityHint(Text("Opens the program"))
-            if !isTraining, let next, let start = next.start {
-                CardButton(verbatim: start.title, start.isDue ? .filled : .tinted, systemImage: "play.fill") {
+            if !isTraining, let next, let title = next.startTitle {
+                CardButton(verbatim: title, systemImage: "play.fill") {
                     onStart(next.planned)
                 }
                 .padding(.horizontal, Space.s4)
@@ -142,11 +142,9 @@ struct ProgramCard: View {
 
         /// "Start Pull" when it is due, "Start Pull now" ahead of its day;
         /// nil when this week leaves nothing in it to lift.
-        var start: (title: String, isDue: Bool)? {
+        var startTitle: String? {
             guard !day.prescriptions.isEmpty else { return nil }
-            return (
-                isDue ? String(localized: "Start \(day.name)") : String(localized: "Start \(day.name) now"), isDue
-            )
+            return isDue ? String(localized: "Start \(day.name)") : String(localized: "Start \(day.name) now")
         }
     }
 

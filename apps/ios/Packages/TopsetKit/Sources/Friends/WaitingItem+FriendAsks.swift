@@ -9,7 +9,7 @@ extension WaitingItem {
         WaitingItem(
             id: "friend-ask-\(ask.athleteID)", title: FriendAskText.title(ask),
             detail: FriendAskText.know(ask) ?? String(localized: "You’ll see each other’s workouts"),
-            button: String(localized: "Answer"),
+            button: String(localized: "See request"),
             picture: .person { FriendFace(id: ask.athleteID, name: ask.displayName, size: $0, color: .blue) },
             open: open)
     }

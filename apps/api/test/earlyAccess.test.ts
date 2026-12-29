@@ -20,11 +20,14 @@ let database: TestDatabase;
 let served: Served;
 const developer = seededAthleteId(1);
 const ana = seededAthleteId(2);
+/** Deletes their account, so no other test may need them. */
+const leaver = seededAthleteId(3);
 
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, { id: developer, name: "Dev" });
   await seedWeek3(database.deps, { id: ana, name: "Ana" });
+  await seedWeek3(database.deps, { id: leaver, name: "Lee" });
   served = await serveApp(database.deps);
 });
 
@@ -160,8 +163,8 @@ describe("reading the list", () => {
 });
 
 it("forgets the email of someone who deletes their account", async () => {
-  await join({ email: "ana@example.com" });
+  await join({ email: "lee@example.com" });
   await join({ email: "sam@example.com" });
-  await deleteAccount(database.deps, { ...userCaller(ana), email: "ana@example.com" });
+  await deleteAccount(database.deps, { ...userCaller(leaver), email: "lee@example.com" });
   expect((await list()).people.map((person) => person.email)).toEqual(["sam@example.com"]);
 });

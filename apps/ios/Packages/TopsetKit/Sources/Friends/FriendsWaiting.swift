@@ -118,7 +118,7 @@ public struct FriendsWaiting: View {
     private func item(_ ask: RanWithAskRecord, color: PlateColor?) -> WaitingItem {
         WaitingItem(
             id: ask.id, title: RanWithText.ask(ask), detail: RanWithText.run(ask),
-            button: String(localized: "Answer"),
+            button: String(localized: "See run"),
             picture: .person { FriendFace(id: ask.fromID, name: ask.fromName, size: $0, color: color) }
         ) { asked = ask }
     }
@@ -154,7 +154,8 @@ extension WaitingItem {
     static func challenge(_ race: Race, open: @escaping () -> Void) -> WaitingItem {
         WaitingItem(
             id: race.id, title: RaceText.headline(race),
-            detail: RaceText.terms(race, today: LocalDate.string(for: .now)), button: String(localized: "Answer"),
+            detail: RaceText.terms(race, today: LocalDate.string(for: .now)),
+            button: String(localized: "See challenge"),
             picture: .person { RaceFace(side: race.friend, size: $0) }, open: open)
     }
 
