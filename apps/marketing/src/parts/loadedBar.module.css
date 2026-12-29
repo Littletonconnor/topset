@@ -1,0 +1,16 @@
+.plate {
+  animation: slide-on 0.35s ease-out;
+}
+
+@keyframes slide-on {
+  from {
+    opacity: 0;
+    transform: translate(-60px, 6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate {
+    animation: none;
+  }
+}

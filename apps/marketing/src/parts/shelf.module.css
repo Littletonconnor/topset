@@ -1,0 +1,18 @@
+/* Scrolls sideways, and starts in line with the title however wide the window is. */
+.shelf {
+  --start: max(var(--edge), calc((100vw - var(--page)) / 2));
+
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding: 0 var(--start);
+  scroll-padding: 0 var(--start);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+@media (width >= 900px) {
+  .shelf {
+    gap: 20px;
+  }
+}

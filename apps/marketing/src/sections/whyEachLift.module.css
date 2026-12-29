@@ -1,0 +1,50 @@
+.lift {
+  border-top: 1px solid var(--line);
+  display: flex;
+  font-size: 16px;
+  gap: 14px;
+  line-height: 22px;
+  padding: 18px 0;
+}
+
+.drawing {
+  flex: none;
+  height: 56px;
+  width: 56px;
+}
+
+.name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 25px;
+}
+
+.lift p {
+  margin-top: 4px;
+}
+
+@media (width >= 900px) {
+  .lifts {
+    display: grid;
+    gap: 0 64px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lift {
+    font-size: 17px;
+    gap: 20px;
+    height: 100%;
+    line-height: 24px;
+    padding: 22px 0;
+  }
+
+  .drawing {
+    height: 72px;
+    width: 72px;
+  }
+
+  .name {
+    font-size: 20px;
+  }
+}

@@ -1,0 +1,174 @@
+.calculator {
+  background: var(--color-surface1);
+  border-radius: 26px;
+  box-shadow: 0 24px 60px -34px rgb(20 30 50 / 35%);
+  margin: 30px auto 0;
+  max-width: var(--page);
+  overflow: hidden;
+  width: calc(100% - 2 * var(--edge));
+}
+
+.last {
+  padding: 24px 20px;
+}
+
+.row {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.fields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 18px;
+}
+
+.field {
+  background: var(--color-bg);
+  border-radius: 16px;
+  padding: 11px 16px 9px;
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.field span {
+  color: var(--ink-soft);
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.field input {
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  font: 700 26px/32px var(--font);
+  letter-spacing: -0.8px;
+  outline: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.whole {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 22px;
+  margin: 22px 0 10px;
+}
+
+.next {
+  background: #1a4a52;
+  display: flex;
+  flex-direction: column;
+}
+
+.picture {
+  flex: 1;
+  min-height: 270px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar,
+.scene {
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  width: 100%;
+}
+
+.scene {
+  object-fit: cover;
+  object-position: 60% 100%;
+}
+
+.answer {
+  color: #0b2b3a;
+  display: block;
+  left: 20px;
+  position: absolute;
+  top: 16px;
+}
+
+.weight {
+  display: block;
+  font-size: 68px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -3px;
+  line-height: 1;
+}
+
+.weight small {
+  font-size: 24px;
+  letter-spacing: -1px;
+}
+
+.why {
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+  line-height: 24px;
+  min-height: 72px;
+  padding: 4px 20px 20px;
+  text-wrap: balance;
+}
+
+@media (width >= 900px) {
+  .calculator {
+    border-radius: 32px;
+    margin-top: 52px;
+  }
+
+  .halves {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .last {
+    padding: 40px 40px 44px;
+  }
+
+  .fields {
+    margin-top: 22px;
+  }
+
+  .label {
+    margin-top: 28px;
+  }
+
+  .picture {
+    min-height: 420px;
+  }
+
+  .answer {
+    left: 40px;
+    top: 30px;
+  }
+
+  .weight {
+    font-size: 104px;
+    letter-spacing: -5px;
+  }
+
+  .weight small {
+    font-size: 40px;
+  }
+
+  .why {
+    font-size: 20px;
+    line-height: 28px;
+    min-height: 88px;
+    padding: 4px 40px 28px;
+  }
+}

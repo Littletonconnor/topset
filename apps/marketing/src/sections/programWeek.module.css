@@ -1,0 +1,131 @@
+.switch {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.week {
+  container-type: inline-size;
+  margin: 28px auto 0;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 0 var(--edge);
+}
+
+.days {
+  display: grid;
+  gap: 14px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.day {
+  background: var(--color-surface1);
+  border-radius: 26px;
+  overflow: hidden;
+}
+
+.scene {
+  width: 100%;
+}
+
+.words {
+  padding: 20px 20px 10px;
+}
+
+.lifts {
+  margin-top: 10px;
+}
+
+.lift {
+  align-items: center;
+  border-top: 1px solid #e6e6eb;
+  display: flex;
+  font-size: 17px;
+  gap: 14px;
+  letter-spacing: -0.35px;
+  line-height: 22px;
+  padding: 11px 0;
+}
+
+.lift:first-child {
+  border-top: 0;
+}
+
+.drawing {
+  flex: none;
+  height: 46px;
+  width: 46px;
+}
+
+.name {
+  flex: 1;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.sets {
+  color: var(--ink-soft);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.note {
+  margin: 22px auto 0;
+  max-width: 760px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (width >= 900px) {
+  .switch {
+    margin-top: 34px;
+  }
+
+  .week {
+    margin-top: 48px;
+  }
+
+  .days {
+    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .words {
+    padding: 24px 26px 14px;
+  }
+
+  /* Two workouts sit in the middle, each as wide as one of three. */
+  .days2 {
+    grid-template-columns: repeat(2, minmax(0, 460px));
+    justify-content: center;
+  }
+
+  .days4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .note {
+    margin-top: 32px;
+  }
+}
+
+@container (width >= 1160px) {
+  .days4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .days4 .words {
+    padding: 20px 20px 10px;
+  }
+
+  .days4 .lift {
+    font-size: 16px;
+    gap: 10px;
+    line-height: 20px;
+  }
+
+  .days4 .drawing {
+    height: 40px;
+    width: 40px;
+  }
+}
