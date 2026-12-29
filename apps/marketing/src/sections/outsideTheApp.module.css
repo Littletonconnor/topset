@@ -1,0 +1,52 @@
+.place,
+.low {
+  display: flex;
+  flex-direction: column;
+}
+
+.low {
+  flex-direction: column-reverse;
+}
+
+.words {
+  padding: 28px 24px;
+}
+
+.words p {
+  color: #b4baca;
+  margin-top: 6px;
+  text-wrap: balance;
+}
+
+.scene {
+  display: flex;
+  height: 430px;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.place .scene {
+  align-items: flex-start;
+}
+
+.low .scene {
+  align-items: flex-end;
+}
+
+.phone {
+  --phone: 290px;
+}
+
+@media (width >= 900px) {
+  .words {
+    padding: 34px 32px;
+  }
+
+  .scene {
+    height: 470px;
+  }
+
+  .phone {
+    --phone: clamp(220px, 21.5vw, 310px);
+  }
+}

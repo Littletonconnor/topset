@@ -1,0 +1,29 @@
+.tile {
+  border-radius: 26px;
+  overflow: hidden;
+  position: relative;
+}
+
+.white {
+  background: var(--color-surface1);
+}
+
+.gray {
+  background: var(--color-bg);
+}
+
+.night {
+  background: #171e33;
+}
+
+.row {
+  display: grid;
+  gap: 14px;
+}
+
+@media (width >= 900px) {
+  .row {
+    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,48 @@
+.last {
+  background: #006adb;
+  color: #ffffff;
+  padding: 72px var(--edge) 0;
+  text-align: center;
+}
+
+.title {
+  font-size: 41px;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  line-height: 44px;
+  margin: 0 auto;
+  max-width: 1040px;
+  text-wrap: balance;
+}
+
+.scene {
+  display: flex;
+  height: 400px;
+  justify-content: center;
+  margin-top: 44px;
+  overflow: hidden;
+}
+
+.phone {
+  --phone: 290px;
+}
+
+@media (width >= 900px) {
+  .last {
+    padding-top: 120px;
+  }
+
+  .title {
+    font-size: clamp(60px, 5.6vw, 80px);
+    line-height: 1.05;
+  }
+
+  .scene {
+    height: 480px;
+    margin-top: 64px;
+  }
+
+  .phone {
+    --phone: 372px;
+  }
+}

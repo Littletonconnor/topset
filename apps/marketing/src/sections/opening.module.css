@@ -1,0 +1,91 @@
+.opening {
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.words {
+  margin: 0 auto;
+  padding: 40px var(--edge) 0;
+  text-align: center;
+}
+
+.title {
+  font-size: clamp(36px, 10.5vw, 41px);
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  line-height: 1.07;
+}
+
+.lead {
+  margin: 14px auto 0;
+  max-width: 620px;
+}
+
+.phones {
+  height: 606px;
+  margin-top: 44px;
+  position: relative;
+}
+
+.side {
+  --phone: 250px;
+
+  position: absolute;
+  top: 64px;
+}
+
+.left {
+  right: calc(50% + 65px);
+}
+
+.right {
+  left: calc(50% + 65px);
+}
+
+.middle {
+  --phone: 276px;
+
+  left: 50%;
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+
+@media (width >= 900px) {
+  .words {
+    padding-top: 72px;
+  }
+
+  .title {
+    font-size: 92px;
+    letter-spacing: -4px;
+    line-height: 94px;
+  }
+
+  .lead {
+    margin-top: 20px;
+  }
+
+  .phones {
+    display: flex;
+    gap: clamp(20px, 2.5vw, 36px);
+    height: min(740px, 51.4vw);
+    justify-content: center;
+    margin-top: 64px;
+  }
+
+  .side {
+    --phone: clamp(240px, 23.5vw, 338px);
+
+    margin-top: min(108px, 7.5vw);
+    position: static;
+  }
+
+  .middle {
+    --phone: clamp(270px, 26vw, 376px);
+
+    position: static;
+    transform: none;
+  }
+}

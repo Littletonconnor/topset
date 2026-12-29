@@ -122,6 +122,7 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
     arguments: (_, note) => ({ change_id: field(note, "change_id"), ...once("revert_change") }),
   },
   list_feedback: { arguments: () => ({}) },
+  list_early_access: { arguments: () => ({}) },
   get_body: { arguments: () => ({ weeks: 12 }) },
   add_exercise: {
     arguments: () => ({

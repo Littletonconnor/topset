@@ -1,5 +1,6 @@
 // No check is switched off from inside the code (RFC 0004, part 1). An
-// exception is a named override in oxlint.config.ts or .swiftlint.yml, where
+// exception is a named override in oxlint.config.ts, .swiftlint.yml or the
+// site's Stylelint config, where
 // it is visible in one place. The words are assembled at runtime so this file
 // does not match itself.
 import type { Problem } from "./problem.ts";
@@ -8,12 +9,13 @@ const DIRECTIVES = [
   ["oxlint", "-disable"],
   ["eslint", "-disable"],
   ["swiftlint", ":disable"],
+  ["stylelint", "-disable"],
   ["@ts", "-ignore"],
   ["@ts", "-expect-error"],
   ["@ts", "-nocheck"],
 ].map(([head = "", tail = ""]) => head + tail);
 
-const SOURCE = /\.(ts|swift)$/;
+const SOURCE = /\.(tsx?|css|swift)$/;
 
 export function checkDisableComments(files: readonly string[], read: (file: string) => string): Problem[] {
   return files

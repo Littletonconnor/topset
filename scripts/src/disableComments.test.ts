@@ -15,8 +15,10 @@ test("rejects lint and type-check directives in TypeScript and Swift", () => {
   const sources: Record<string, string> = {
     "a.ts": `// ${directive("eslint", "-disable-next-line")}`,
     "b.ts": `// ${directive("@ts", "-expect-error")}`,
+    "b.tsx": `// ${directive("oxlint", "-disable-line")}`,
+    "c.css": `/* ${directive("stylelint", "-disable")} */`,
     "C.swift": `// ${directive("swiftlint", ":disable")} force_unwrapping`,
   };
   const problems = checkDisableComments(Object.keys(sources), (file) => sources[file] ?? "");
-  expect(problems.map((problem) => problem.file)).toEqual(["a.ts", "b.ts", "C.swift"]);
+  expect(problems.map((problem) => problem.file)).toEqual(["a.ts", "b.ts", "b.tsx", "c.css", "C.swift"]);
 });

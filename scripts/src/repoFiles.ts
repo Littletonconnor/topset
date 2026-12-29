@@ -9,8 +9,13 @@ export interface Repo {
   /** Paths relative to the root, with forward slashes. */
   readonly files: readonly string[];
   readonly read: (file: string) => string;
-  readonly exists: (file: string) => boolean;
+  /** Whether one of the files, or a folder holding one, has this path. Build output that happens to be here doesn't. */
+  readonly exists: (path: string) => boolean;
 }
+
+/** "a/b/c.ts" → "a", "a/b", "a/b/c.ts". */
+const withFolders = (file: string): string[] =>
+  file.split("/").map((_, index, parts) => parts.slice(0, index + 1).join("/"));
 
 export function openRepo(root: string): Repo {
   const listed = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "-z"], {
@@ -18,10 +23,11 @@ export function openRepo(root: string): Repo {
     encoding: "utf8",
   });
   const files = listed.split("\0").filter((file) => file !== "" && existsSync(join(root, file)));
+  const paths = new Set(files.flatMap(withFolders));
   return {
     root,
     files,
     read: (file) => readFileSync(join(root, file), "utf8"),
-    exists: (file) => existsSync(join(root, file)),
+    exists: (path) => path === "." || paths.has(path),
   };
 }

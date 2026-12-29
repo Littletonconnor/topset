@@ -19,6 +19,7 @@
     "new:feature": "node scripts/new.ts feature",
     "promote": "node scripts/new.ts promote",
     "dev": "pnpm --filter @topset/api dev",
+    "dev:site": "pnpm --filter @topset/marketing dev",
     "db:reset": "pnpm --filter @topset/api db:reset",
     "db:load": "pnpm --filter @topset/api db:load",
     "db:rehearse": "node apps/api/scripts/rehearseRelease.ts",
