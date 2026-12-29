@@ -96,8 +96,19 @@ export async function listFeatures(deps: Deps, caller: Caller): Promise<z.input<
   return { headline: features.map((state) => `${state.feature}: ${audienceOf(state)}`).join("; "), features };
 }
 
-/** A group nobody is in, or a person nobody named, is a slip: refused, so a feature is never on for no one unseen. */
-async function unknownAudience(deps: Deps, input: SetInput): Promise<Failure | null> {
+/**
+ * Refuses anyone but the developer. A group nobody is in, or a person nobody named, is a slip and refused
+ * too, so nothing is ever given to no one unseen.
+ */
+export async function refusedAudience(
+  deps: Deps,
+  caller: Caller,
+  input: Pick<SetInput, "groups" | "people">,
+): Promise<Failure | null> {
+  const refused = notDeveloper(caller);
+  if (refused !== null) {
+    return refused;
+  }
   const named = await deps.db.select({ id: namedPeople.id, groups: namedPeople.groups }).from(namedPeople);
   const groups = new Set(named.flatMap((row) => row.groups));
   const ids = new Set(named.map((row) => row.id));
@@ -116,7 +127,7 @@ export async function setFeature(
   caller: Caller,
   input: SetInput,
 ): Promise<z.input<typeof SetFeatureOutput> | Failure> {
-  const refused = notDeveloper(caller) ?? (await unknownAudience(deps, input));
+  const refused = await refusedAudience(deps, caller, input);
   if (refused !== null) {
     return refused;
   }

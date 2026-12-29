@@ -11,19 +11,21 @@ import Testing
 struct MembershipServiceTests {
     private let container: ModelContainer
     private let defaults: UserDefaults
+    private let switches: FeatureSwitches
 
     init() throws {
         container = try TopsetStore.makeContainer(inMemory: true)
         defaults = try #require(UserDefaults(suiteName: "membership-\(UUID().uuidString)"))
+        switches = FeatureSwitches(defaults)
+        switches.take(FeatureListRecord(features: ["paywall"]))
     }
 
     private func service(_ shop: FakeShop, signedIn: Bool = false) -> MembershipService {
         let account = Profile.Account(
             email: signedIn ? "sam@example.com" : nil, appleUserID: nil, athleteID: signedIn ? AthleteID() : nil)
         _ = Profile(context: container.mainContext).create(name: "Sam", account: account)
-        let service = MembershipService(sync: SyncService(container: container), shop: shop, defaults: defaults)
-        service.isAsked = true
-        return service
+        return MembershipService(
+            sync: SyncService(container: container), shop: shop, switches: switches, defaults: defaults)
     }
 
     private func owned(_ state: MembershipRecord.State, days: Double) -> OwnedMembership {
@@ -35,10 +37,11 @@ struct MembershipServiceTests {
     @Test("a new lifter is shown the page, and never while payment is off")
     func asked() async {
         let service = service(FakeShop())
+        #expect(service.isUndecided && !service.isOffered)
         await service.refresh()
         #expect(service.isOffered)
-        service.isAsked = false
-        #expect(!service.isOffered)
+        switches.take(FeatureListRecord(features: []))
+        #expect(!service.isAsked && !service.isUndecided && !service.isOffered)
         await service.refresh()
         #expect(!service.isOffered)
     }
@@ -65,8 +68,7 @@ struct MembershipServiceTests {
         #expect(running.standing.state == .free)
         let over = MembershipService(
             sync: SyncService(container: container), shop: FakeShop(has: owned(.ended, days: -1)),
-            defaults: defaults)
-        over.isAsked = true
+            switches: switches, defaults: defaults)
         await over.refresh()
         #expect(over.isOffered)
         #expect(over.standing.state == .ended)
@@ -78,8 +80,7 @@ struct MembershipServiceTests {
         #expect(await none.restore() == false)
         let found = MembershipService(
             sync: SyncService(container: container), shop: FakeShop(has: owned(.paying, days: 90)),
-            defaults: defaults)
-        found.isAsked = true
+            switches: switches, defaults: defaults)
         #expect(await found.restore())
     }
 

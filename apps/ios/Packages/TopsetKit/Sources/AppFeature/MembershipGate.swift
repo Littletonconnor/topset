@@ -23,6 +23,8 @@ struct MembershipGate<Tabs: View>: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var isShown = false
     @State private var signingIn = false
+    /// The first answer is in, or took too long. Until then a lifter who just signed in sees neither page.
+    @State private var isSettled = false
 
     var body: some View {
         Group {
@@ -32,11 +34,18 @@ struct MembershipGate<Tabs: View>: View {
                 )
                 .pageWidth()
                 .motionTransition(.fade)
+            } else if !isSettled && membership.isUndecided && !isUnderWay {
+                Palette.bg.ignoresSafeArea().task {
+                    // Longer than this and Today opens; the page comes when the answer does.
+                    try? await Task.sleep(for: .seconds(3))
+                    isSettled = true
+                }
             } else {
-                tabs()
+                tabs().onAppear { isSettled = true }
             }
         }
         .motion(.enter, value: isShown)
+        .motion(.enter, value: isSettled)
         .sheet(isPresented: $signingIn) {
             SignInSheet(signIn: signIn, reason: .init(for: athlete)) { signingIn = false }
         }
@@ -45,6 +54,9 @@ struct MembershipGate<Tabs: View>: View {
         .task(id: [scenePhase == .active, membership.isAsked, sync.configuration != nil]) {
             guard scenePhase == .active else { return }
             await membership.refresh()
+            guard !Task.isCancelled else { return }
+            show(membership.isOffered)
+            isSettled = true
         }
         .task { await membership.follow() }
         .onChange(of: membership.isOffered, initial: true) { _, offered in show(offered) }
@@ -55,8 +67,10 @@ struct MembershipGate<Tabs: View>: View {
     }
 
     private func show(_ offered: Bool) {
-        isShown = offered && !isBusy() && WorkoutLog(context: context).activeWorkout() == nil
+        isShown = offered && !isUnderWay
     }
+
+    private var isUnderWay: Bool { isBusy() || WorkoutLog(context: context).activeWorkout() != nil }
 
     private func open(_ route: SettingsRoute) {
         if route == .signIn {

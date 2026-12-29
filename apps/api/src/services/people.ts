@@ -5,6 +5,7 @@ import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { NamedPersonID } from "@topset/schema/ids.ts";
 import { EVERYONE, groupTarget, personTarget } from "@topset/schema/people.ts";
+import { freeAccess } from "../db/freeAccess.ts";
 import { featureTargets, namedPeople } from "../db/people.ts";
 import type { Caller, Deps } from "./caller.ts";
 
@@ -36,10 +37,12 @@ export async function targetsOf(deps: Deps, caller: Caller): Promise<string[]> {
 
 type Transaction = Pick<Deps["db"], "delete">;
 
-/** Turns off everything turned on for these people by name. */
+/** Turns off everything turned on for these people by name, and takes back what they were given free. */
 export async function dropPersonTargets(tx: Transaction, ids: readonly NamedPersonID[]): Promise<void> {
   if (ids.length > 0) {
-    await tx.delete(featureTargets).where(inArray(featureTargets.target, ids.map(personTarget)));
+    const targets = ids.map(personTarget);
+    await tx.delete(featureTargets).where(inArray(featureTargets.target, targets));
+    await tx.delete(freeAccess).where(inArray(freeAccess.target, targets));
   }
 }
 

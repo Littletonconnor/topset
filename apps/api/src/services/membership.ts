@@ -10,9 +10,10 @@ import type { AppStore, Notice, Purchase, Renewal } from "./appStore.ts";
 import { athleteIdForUser } from "./auth.ts";
 import { SYSTEM_ACTOR } from "./caller.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { freeAccessOf } from "./freeAccess.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
-import { writeMeta } from "./rows.ts";
+import { instantOrNull, writeMeta } from "./rows.ts";
 
 type Row = typeof subscriptions.$inferSelect;
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -40,7 +41,7 @@ function standing(row: Row, now: Date): Membership {
   return { state: "ended", plan, until: row.expiresAt.toISOString(), renews: false };
 }
 
-/** The caller's membership: one that still runs, else the last to end. */
+/** The caller's membership: a subscription that still runs, else free access, else the last to end. */
 export async function getMembership(deps: Deps, caller: Caller): Promise<Membership> {
   const rows = await deps.db
     .select()
@@ -48,7 +49,19 @@ export async function getMembership(deps: Deps, caller: Caller): Promise<Members
     .where(eq(subscriptions.athleteId, caller.athleteId))
     .orderBy(desc(subscriptions.expiresAt));
   const standings = rows.map((row) => standing(row, deps.now()));
-  return standings.find(({ state }) => state !== "ended") ?? standings[0] ?? NEVER;
+  const running = standings.find(({ state }) => state !== "ended");
+  if (running !== undefined) {
+    return running;
+  }
+  const free = await freeAccessOf(deps, caller);
+  if (free === null) {
+    return standings[0] ?? NEVER;
+  }
+  const { until } = free;
+  const ended = until !== null && until <= deps.now();
+  return ended && standings[0] !== undefined
+    ? standings[0]
+    : { state: ended ? "ended" : "free", plan: null, until: instantOrNull(until), renews: false };
 }
 
 /** Stores the purchase for the owner unless a newer one is there. */

@@ -71,6 +71,8 @@ describe("MCP tools", () => {
       "save_people",
       "list_features",
       "set_feature",
+      "list_free_access",
+      "set_free_access",
     ]);
   });
 

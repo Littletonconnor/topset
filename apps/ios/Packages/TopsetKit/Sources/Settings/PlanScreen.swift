@@ -61,9 +61,9 @@ struct PlanScreen: View {
                         standing.renews ? "Renews" : "Ends",
                         value: PlanText.longDay(until))
                 }
-                Button("Change or cancel") { managing = true }
+                if standing.plan != nil { Button("Change or cancel") { managing = true } }
             } footer: {
-                Text("Changes open in the App Store.")
+                if standing.plan != nil { Text("Changes open in the App Store.") }
             }
         }
     }

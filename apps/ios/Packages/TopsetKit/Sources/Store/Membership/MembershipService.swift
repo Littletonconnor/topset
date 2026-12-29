@@ -14,37 +14,37 @@ import SwiftData
 @MainActor
 @Observable
 public final class MembershipService {
-    /// Payment is on for this lifter. Off for everyone until launch.
-    public var isAsked = false {
-        didSet {
-            guard isAsked != oldValue, !isStaged else { return }
-            // The page was up when Topset closed, so it is there at once and not over a glimpse of Today.
-            isOffered = isAsked && stored?.offered == true
-        }
-    }
+    /// Payment is on for this lifter: the server's `paywall` switch, off for everyone until launch.
+    public var isAsked: Bool { isStaged || switches.isOn(.paywall) }
+    /// The page asking them to subscribe should show. It was up when Topset closed, it is there at once.
+    public var isOffered: Bool { isAsked && offered }
+    /// Payment is on, and nobody has asked yet whether this lifter pays: they just signed in.
+    public var isUndecided: Bool { isAsked && !isStaged && stored == nil }
     /// Where the lifter stands: whichever of Apple and the server lets them train, else what ended.
     public private(set) var standing = MembershipRecord(state: .none)
     public private(set) var prices: [PlanPrice] = []
-    /// The page asking them to subscribe should show.
-    public private(set) var isOffered = false
+    private var offered = false
 
     @ObservationIgnored private let sync: SyncService
     @ObservationIgnored private let shop: any MembershipShop
+    @ObservationIgnored private let switches: FeatureSwitches
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var owned: OwnedMembership?
 
     public convenience init(sync: SyncService) {
-        self.init(sync: sync, shop: AppStoreShop(), defaults: .standard)
+        self.init(sync: sync, shop: AppStoreShop(), switches: .shared, defaults: .standard)
     }
 
-    init(sync: SyncService, shop: any MembershipShop, defaults: UserDefaults) {
+    init(sync: SyncService, shop: any MembershipShop, switches: FeatureSwitches, defaults: UserDefaults) {
         self.sync = sync
         self.shop = shop
+        self.switches = switches
         self.defaults = defaults
         #if DEBUG
             if stage() { return }
         #endif
         standing = stored?.server ?? standing
+        offered = stored?.offered == true
     }
 
     /// Reads Apple and the server again, and decides whether the page shows.
@@ -57,10 +57,10 @@ public final class MembershipService {
         standing =
             known.first { $0.isOpen(at: now) } ?? known.first { $0.state == .ended } ?? MembershipRecord(state: .none)
         prices = await shop.prices()
-        isOffered =
+        offered =
             !standing.isOpen(at: now) && !prices.isEmpty && (answer != nil || !hasAccount)
         if var kept = stored {
-            kept.offered = isOffered
+            kept.offered = offered
             stored = kept
         }
     }
@@ -70,7 +70,7 @@ public final class MembershipService {
         stored = nil
         owned = nil
         standing = MembershipRecord(state: .none)
-        isOffered = false
+        offered = false
     }
 
     /// Training only on this iPhone, the server has nothing to say about them.
@@ -150,9 +150,8 @@ extension MembershipService {
     #if DEBUG
         private func stage() -> Bool {
             guard let staged = ScreenTour.membership else { return false }
-            isAsked = true
             standing = staged
-            isOffered = !staged.isOpen(at: .now)
+            offered = !staged.isOpen(at: .now)
             let freeDays = staged.state == .none ? 7 : nil
             prices = [
                 PlanPrice(plan: .yearly, price: "$24.99", perMonth: "$2.08", freeDays: freeDays),

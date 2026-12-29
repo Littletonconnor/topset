@@ -16,6 +16,7 @@ export const TABLES = [
   "data_sources",
   "feature_targets",
   "feedback",
+  "free_access",
   "friend_blocks",
   "friend_links",
   "friend_reports",

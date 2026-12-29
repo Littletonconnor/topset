@@ -351,6 +351,13 @@
       "when": 1798502450025,
       "tag": "0049_named_people",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1798503632881,
+      "tag": "0050_strange_captain_cross",
+      "breakpoints": true
     }
   ]
 }
