@@ -29,6 +29,7 @@ public struct CardButton: View {
     private let systemImage: String?
     private let action: () -> Void
     private var leading: AnyView?
+    private var shortTitle: LocalizedStringKey?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(
@@ -59,7 +60,7 @@ public struct CardButton: View {
                 } else if let systemImage, !typeSize.isAccessibilitySize {
                     Image(systemName: systemImage).fontWeight(.semibold).accessibilityHidden(true)
                 }
-                title
+                label
             }
             .font(.topsetHeadline)
             // Wraps at the largest text sizes rather than cutting the label short.
@@ -70,6 +71,22 @@ public struct CardButton: View {
             .frame(maxWidth: .infinity, minHeight: Self.height)
         }
         .buttonStyle(CardButtonStyle(weight: weight))
+    }
+
+    @ViewBuilder private var label: some View {
+        if let shortTitle, typeSize.isAccessibilitySize {
+            Text(shortTitle).accessibilityLabel(title)
+        } else {
+            title
+        }
+    }
+
+    /// Fewer words for the accessibility text sizes, where the page already names the workout and a button of four
+    /// lines would cover it. VoiceOver and Voice Control keep all of them.
+    public func short(_ title: LocalizedStringKey?) -> CardButton {
+        var copy = self
+        copy.shortTitle = title
+        return copy
     }
 
     /// Puts a small view in place of the icon, such as the AI's mark on

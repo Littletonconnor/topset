@@ -2,8 +2,8 @@ import XCTest
 
 /// Lifters at the edges of Topset, each lived for a few days in the real app
 /// every night: one who has never lifted, one testing their maxes in kilograms,
-/// one who builds their own program and one with six years of training and fifty friends. Every screen they meet is kept as a
-/// picture with its words, for Claude to read as that lifter would. A step that
+/// one who builds their own program and one with six years of training and
+/// fifty friends. Every screen they meet is kept as a picture with its words, for Claude to read as that lifter would. A step that
 /// isn't there or a tap that does nothing fails the night at its end, so one
 /// play names everything wrong, and a lifter who gets stuck never stops the next.
 /// `scripts/xcode.sh night` runs it on the month's phone, server and clock.
@@ -37,7 +37,7 @@ final class NightLiftersTests: XCTestCase {
         var seed: String?
     }
 
-    /// Opens Topset on an emptied phone, or with a demo lifter on it, and lives one lifter's days.
+    /// Opens Topset on an emptied phone, signed out, or with a demo lifter on it, and lives one lifter's days.
     @MainActor private func play(_ lifter: Lifter, on phone: MonthPhone, _ days: (MonthPhone) -> Void) {
         let before = phone.problems.count
         phone.log("LIFTER \(lifter.name)")

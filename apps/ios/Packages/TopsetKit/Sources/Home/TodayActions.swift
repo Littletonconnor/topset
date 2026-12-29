@@ -28,6 +28,7 @@ struct TodayActions: View {
             CardButton(verbatim: main.title, systemImage: main.systemImage) {
                 onRoute(main.route)
             }
+            .short(Self.short(today))
             .onGeometryChange(for: Bool.self) { [foot] in
                 Self.isBelow($0.frame(in: .global).maxY, foot: foot)
             } action: {
@@ -107,6 +108,14 @@ extension TodayActions {
             return next.map { now($0.day) } ?? empty
         case .rest(let next), .done(_, _, let next), .weekDone(_, let next):
             return next.map { now($0.day) } ?? empty
+        }
+    }
+
+    /// "Start" on a day whose workout Today already names over the button; nil keeps every word.
+    static func short(_ today: HomeToday) -> LocalizedStringKey? {
+        switch today {
+        case .today, .upNext, .back: "Start"
+        case .noProgram, .again, .ended, .startsLater, .off, .rest, .done, .weekDone: nil
         }
     }
 
