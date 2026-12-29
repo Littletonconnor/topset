@@ -13,18 +13,31 @@ extension LifterChecksTests {
         }
         note("practice", phone)
         start.tap()
-        let next = phone.app.buttons["guide-next"]
-        guard next.waitForExistence(timeout: 20) else {
+        guard next(phone, within: 20) != nil else {
             return phone.problem("the practice never opened", keeping: "no-practice-page")
         }
         Launch.settle(2)
         if let check = phone.look().check { phone.tap(at: check.point) }
-        for _ in 0..<8 where next.waitForExistence(timeout: 3) {
-            next.tap()
+        for _ in 0..<8 {
+            guard let point = next(phone, within: 3) else { break }
+            phone.tap(at: point)
             Launch.settle(2)
         }
         phone.keep("practice-end")
         phone.tap("Done", within: 4)
+    }
+
+    /// Where the guide's Next is, once a tap would reach it. A page with a sheet has a second one under the sheet.
+    @MainActor private func next(_ phone: MonthPhone, within seconds: Double) -> CGPoint? {
+        let buttons = phone.app.buttons.matching(identifier: "guide-next")
+        let end = Date().addingTimeInterval(seconds)
+        repeat {
+            if let top = buttons.allElementsBoundByIndex.first(where: \.isHittable) {
+                return CGPoint(x: top.frame.midX, y: top.frame.midY)
+            }
+            Launch.settle(0.4)
+        } while Date() < end
+        return nil
     }
 
     /// Train › All cardio, scrolled and closed.
