@@ -88,7 +88,9 @@ jobs:
             fi
             passed=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=success&per_page=1" \
               --jq '.total_count')
-            if [[ "$passed" == "0" ]]; then
+            gated=$(gh api "repos/$REPO/commits/$SHA/statuses" \
+              --jq '[.[] | select(.context == "main-gate" and .state == "success")] | length')
+            if [[ "$passed" == "0" && "$gated" == "0" ]]; then
               echo "::error::CI has not passed on $SHA; push the tag on a commit whose CI is green."
               exit 1
             fi

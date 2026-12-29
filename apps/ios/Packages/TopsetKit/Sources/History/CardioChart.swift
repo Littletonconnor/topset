@@ -37,6 +37,20 @@ nonisolated struct CardioChart: Hashable, Sendable, Identifiable {
     /// One bar alone has nothing to stand against.
     var isDrawn: Bool { bars.count { !$0.isEmpty } > 1 }
 
+    /// The share of the chart's height a bar's number stands on: its own bar's, or that of the tallest
+    /// bar the number would cover. The chart keeps the number inside its edges.
+    /// - Parameter width: the number's, as a share of the chart's.
+    func top(over bar: Bar, width: Double) -> Double {
+        guard let index = bars.firstIndex(of: bar) else { return bar.share }
+        let place = 1 / Double(bars.count)
+        let start = max(0, min((Double(index) + 0.5) * place - width / 2, 1 - width))
+        // A bar fills seven tenths of its place.
+        let covered = bars.enumerated().filter { other, _ in
+            (Double(other) + 0.85) * place > start && (Double(other) + 0.15) * place < start + width
+        }
+        return max(bar.share, covered.map(\.element.share).max() ?? 0)
+    }
+
     /// Closer than 1% is the same.
     static let level = 0.01
 }

@@ -23,6 +23,20 @@ struct ScreenReadingTests {
         }
     }
 
+    private struct Late: View {
+        var delay = Duration.milliseconds(150)
+        @State private var words = "Loading"
+        var body: some View {
+            Text(verbatim: words)
+                .task {
+                    try? await Task.sleep(for: delay)
+                    words = "Here"
+                }
+                // A watch that never ends holds nothing up.
+                .task { while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)) } }
+        }
+    }
+
     private struct Page: View {
         @State private var count = 0
         @State private var isOpen = false
@@ -76,6 +90,27 @@ struct ScreenReadingTests {
         await reading.settle()
         #expect(reading.twins.values.first == ["a"])
         #expect(reading.words == ["a", "b", "a"])
+    }
+
+    @Test("a page that loads late has loaded before the screen counts as settled")
+    func waitsForWork() async {
+        let reading = ScreenReading(Late())
+        #expect(await reading.settle())
+        #expect(reading.words == ["Here"])
+        await reading.close()
+    }
+
+    @Test("a page that once took too long is waited for again")
+    func forgivesSlowWork() async {
+        let slow = ScreenReading(Late(delay: .milliseconds(1300)))
+        #expect(await slow.settle())
+        #expect(slow.words == ["Loading"])
+        try? await Task.sleep(for: .milliseconds(600))
+        await slow.close()
+        let next = ScreenReading(Late())
+        #expect(await next.settle())
+        #expect(next.words == ["Here"])
+        await next.close()
     }
 
     @Test("a view that changes itself each time it draws never settles")

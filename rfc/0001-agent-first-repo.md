@@ -31,7 +31,7 @@ TypeScript builds and tests anywhere. The iPhone app ships only from a Mac with 
 ## Goals
 
 1. **Mistakes fail before review.** Every convention is enforced by a check at the lowest layer of the pyramid that can express it, in both languages. Only judgment calls are left to prose.
-2. **One command defines done.** A change is finished when `pnpm verify` passes with no errors and no warnings. On Linux it runs every TypeScript step and compiles and tests the whole app against stand-ins for Apple's frameworks; on a Mac or in macOS CI it also builds and tests the app. A pull request merges only when both are green.
+2. **One command defines done.** A change is finished when `pnpm verify` passes with no errors and no warnings. On Linux it runs every TypeScript step and compiles and tests the whole app against stand-ins for Apple's frameworks; on a Mac or in macOS CI it also builds and tests the app. A change joins `main` only when both are green on the commit `main` will become.
 3. **Feedback arrives during the edit.** Checks report on an edited file within seconds, so a mistake is fixed in the same step that made it.
 4. **Checks cannot be switched off from the code.** There are no disable comments in either language, no TypeScript `@ts-` directives or assertions other than `as const`, and no Swift force operators or unchecked concurrency escapes. Every exception is a named override in one config file.
 5. **Repeated mistakes stop repeating.** A mistake corrected twice gets a check that fails on it, so the prose layer shrinks over time.
@@ -102,6 +102,20 @@ Two further decisions cut across every layer and get their own RFCs. [RFC 0008: 
 
 `git push --no-verify` skips the hook and is not used. CI runs `verify` again as the check of record. A run on Linux compiles all the Swift but not against Apple's own frameworks, so macOS CI still proves how the app looks and behaves.
 
+### A main that never fails
+
+A verified push proves one branch on Linux. It does not prove what `main` becomes. In the last week of December 2026, 67 of the 99 iPhone builds of `main` that finished had failed. 30 never got a Mac before GitHub gave up waiting, 18 did not compile on one, 15 drew a component differently from its reviewed picture, and 4 failed another test. A handful of mistakes made most of those: each was merged before its Mac build ran, and every later merge then failed with it. A red `main` also hides the next mistake, because a build that already fails cannot say what else broke.
+
+So `main` is not checked after it changes; it changes only to a commit that was checked. This is the lowest layer that can express the rule: no agent has to remember it, and GitHub refuses everything else.
+
+- **One way in.** `main`'s ruleset requires the `main-gate` status, which only `land.yml` gives, and nobody may bypass it. A merge button, an API call and a direct push are all refused.
+- **The commit that is tested is the one that lands.** A pull request asks with the `land` label. The ready ones are merged on the `landing` branch, that commit runs every Linux check and the Mac build, and `main` moves to that same commit. Two changes that pass apart and fail together are caught, because they were tested together.
+- **A group shares a Mac.** Up to eight land in one run. When a group fails, half of it is tried, then half again, until one change is alone. If it fails twice, it is sent back with a comment, and the rest land. A failure that does not repeat is nobody's fault.
+- **No answer is not a failure.** When GitHub has no Mac free, the group is tried again and nobody is sent back. After ten tries in a row it says so on the pull requests and waits.
+- **Release follows.** `server`, the branch Railway deploys, moves in the same push, and TestFlight takes only commits that passed.
+
+The price is time: a change joins `main` when its group has passed, not when its author is done. GitHub's own merge queue does the same job but is offered only to repositories an organization owns [[17]](#sources). If `land.yml` itself breaks, the maintainer switches the ruleset off to merge the repair; the checks then run on `main` after the push, as they used to.
+
 ## Research
 
 ### Sources
@@ -122,6 +136,7 @@ Two further decisions cut across every layer and get their own RFCs. [RFC 0008: 
 14. [Rausch et al. 2017, An Empirical Analysis of Build Failures in the Continuous Integration Workflows of Java-Based Open-Source Software](https://flosshub.org/content/empirical-analysis-build-failures-continuous-integration-workflows-java-based-open-source-so). Peer-reviewed (MSR). 14 projects; failures follow failures. Read as abstract only.
 15. [Git, githooks: pre-push and core.hooksPath](https://git-scm.com/docs/githooks). Official docs. A non-zero exit aborts the push; `core.hooksPath` moves the hooks folder.
 16. [Turborepo, `turbo run` reference, `--continue`](https://turborepo.dev/docs/reference/run). Official docs. `always` runs every task and exits with the highest exit code.
+17. [GitHub, Managing a merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue). Official docs. How the queue tests grouped changes, and which repositories may use it.
 
 Source 11 was read through its abstract and project page; its benchmark is small and its comparison is to Python, not TypeScript, so it is used for direction only. Industry throughput figures in source 8 are self-reported and are not used.
 
@@ -137,6 +152,8 @@ Source 11 was read through its abstract and project page; its benchmark is small
 ## Alternatives considered
 
 - **Run `verify` inside the push hook, or before each commit.** Nothing to record. Not chosen because every push or commit would take as long as a full run, and a tree with unrelated edits would verify the wrong content.
+- **Require each pull request's own checks and let it merge.** A setting and no code. Not chosen because it tests each change against an older `main`, so two that don't fit still break it, and requiring an up-to-date branch would rebuild every open pull request on a Mac after each merge.
+- **Merge at once and revert what fails.** Nothing waits. Not chosen because `main` still fails for up to an hour, and work started from it inherits the failure.
 - **Prose-only conventions in a long `AGENTS.md`.** Cheapest to write. Rejected because nothing fails when an agent ignores it, and controlled studies found no success gain at higher cost.
 - **One rule set per language, each designed on its own.** Each side would follow its community's defaults. Rejected because a maintainer working across both would learn two philosophies, and agents moving between the two halves would carry habits across. The layers are shared; the tools differ.
 - **Rely on review for Swift and on checks only for TypeScript.** Matches how most teams split work by expertise. Rejected because the one reviewer cannot review Swift.

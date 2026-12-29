@@ -5,6 +5,11 @@ name: iOS
 # simulator, unsigned. Linux CI cannot build SwiftUI, so this is where a
 # Swift change is proven.
 #
+# land.yml calls it on each commit before that commit becomes main. A pull
+# request alone doesn't build here, because Macs are scarce: half of main's red
+# runs in December were builds that never got one. The `flows` label still
+# builds a pull request, for its photos.
+#
 # Screenshots never hold up the check: a run started by hand (Actions › iOS ›
 # Run workflow, on any branch) also takes light and dark screenshots of every
 # screen and uploads them as the run's `screenshots` artifact.
@@ -43,6 +48,12 @@ on:
       # The generated API types, which only Linux builds.
       - "!apps/ios/Packages/APITypes/**"
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to check, before main moves to it.
+        type: string
+        required: true
 
 # A newer push to a pull request cancels the older run, and so does merging or
 # closing it: that starts a run with nothing to do, which takes the older one's
@@ -50,7 +61,7 @@ on:
 # `flows` keeps its run, for the photos. On main the run going on finishes, so main gets an
 # answer. The server doesn't wait for it: ci.yml's release job goes by the server's own checks.
 concurrency:
-  group: ios-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'flows') && '-closed' || '' }}
+  group: ios-${{ inputs.ref || github.event.pull_request.number || github.ref }}${{ github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'flows') && '-closed' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
 
 permissions:
@@ -63,16 +74,17 @@ jobs:
   # one build compiles both (scripts/xcode.sh test). A run started by hand
   # also takes the screenshots.
   build-and-test:
-    if: github.event.action != 'closed'
+    if: github.event_name != 'pull_request' || (github.event.action != 'closed' && contains(github.event.pull_request.labels.*.name, 'flows'))
     runs-on: xcode-27
     timeout-minutes: 45
     env:
-      SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' }}
+      SCREENSHOTS: ${{ github.event_name == 'workflow_dispatch' && !inputs.ref }}
     steps:
       # Two commits deep, so a pull request's merge commit can be compared with
       # its base to pick the tests.
       - uses: actions/checkout@v6
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 2
 
       - name: Show the toolchain
@@ -163,7 +175,7 @@ jobs:
   flows:
     # The build a merge waits on gets the first free Mac.
     needs: build-and-test
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')
+    if: ${{ !inputs.ref && (github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'flows')) }}
     runs-on: xcode-27
     timeout-minutes: 120
     # A plain 6.3-inch iPhone, and for the duo set an iPhone Duo, whose open
