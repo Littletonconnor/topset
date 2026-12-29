@@ -3,6 +3,7 @@ import Foundation
 import Observation
 import StoreKit
 import SwiftData
+import SwiftUI
 
 /// Whether training is open to the lifter: the free week, a subscription, or
 /// free access Topset gave them. Reads this phone's Apple Account and the

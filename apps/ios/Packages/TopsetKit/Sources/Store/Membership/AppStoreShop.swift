@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import StoreKit
+import SwiftUI
 
 /// The real App Store, through StoreKit 2.
 struct AppStoreShop: MembershipShop {
@@ -31,9 +32,10 @@ struct AppStoreShop: MembershipShop {
 
     /// The newest subscription, running or over, that Apple signed for this phone.
     func owned() async -> OwnedMembership? {
-        var newest: (signed: String, transaction: Transaction)?
+        var newest: (signed: String, transaction: StoreKit.Transaction)?
         for id in Self.products.values {
-            guard let result = await Transaction.latest(for: id), case .verified(let transaction) = result else {
+            guard let result = await StoreKit.Transaction.latest(for: id), case .verified(let transaction) = result
+            else {
                 continue
             }
             let ends = transaction.expirationDate ?? .distantPast
@@ -93,7 +95,7 @@ struct AppStoreShop: MembershipShop {
     }
 
     func watch(_ changed: @Sendable () async -> Void) async {
-        for await result in Transaction.updates {
+        for await result in StoreKit.Transaction.updates {
             if case .verified(let transaction) = result { await transaction.finish() }
             await changed()
         }
