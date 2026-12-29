@@ -13,7 +13,7 @@ struct CardioRackScene: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        SkyHeader(.rack(rack.shelves.map(\.drawn)), place: place, light: light, onOpen: open) {
+        SkyHeader(.rack(rack.shelves.map(\.drawn)), place: place, light: light, opens: opens) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: title).font(.topsetTitle3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -42,9 +42,9 @@ struct CardioRackScene: View {
     }
 
     /// Only a kind has a page; a month's shelf is what it shows.
-    private var open: ((String) -> Void)? {
+    private var opens: KettlebellRack.Opens? {
         guard rack.shelves.contains(where: { $0.kind != nil }) else { return nil }
-        return { id in
+        return .tap { id in
             if let kind = rack.shelves.first(where: { $0.id == id })?.kind { onOpen(kind) }
         }
     }

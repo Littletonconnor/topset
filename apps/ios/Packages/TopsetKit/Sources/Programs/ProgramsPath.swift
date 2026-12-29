@@ -22,4 +22,8 @@ enum ProgramsPath: Hashable {
     case together
     /// The lifter's own trail to their weekly cardio target.
     case cardioTarget
+    /// A phase, from another's page, on one of its weeks.
+    case phase(OpenedWeek)
+    /// A program's versions.
+    case versions(Program)
 }

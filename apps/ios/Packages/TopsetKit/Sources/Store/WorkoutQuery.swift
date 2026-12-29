@@ -78,8 +78,13 @@ public enum WorkoutQuery {
         return grouped
     }
 
-    /// Finished workouts on one local day ("2026-12-12"), earliest first, for
-    /// History's day sheet.
+    /// One finished workout, for its sheet in History.
+    public static func completed(id: String) -> FetchDescriptor<Workout> {
+        let status = Workout.Status.completed.rawValue
+        return FetchDescriptor<Workout>(predicate: #Predicate { $0.statusRaw == status && $0.id == id })
+    }
+
+    /// Finished workouts on one local day ("2026-12-12"), earliest first.
     public static func completed(onDay localDate: String) -> FetchDescriptor<Workout> {
         let status = Workout.Status.completed.rawValue
         var descriptor = FetchDescriptor<Workout>(

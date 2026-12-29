@@ -6,8 +6,8 @@ extension LiveMonthTests {
     /// Adds a run nothing recorded. `time` is typed as digits: 13000 is 1:30:00.
     /// `pace` is the mile time they make, which shows whether every digit was taken.
     @MainActor func addRun(_ phone: MonthPhone, miles: String, time: String, pace: String = "10:00") {
-        phone.tap("More", within: 3)
-        phone.tap("Cardio", within: 3)
+        phone.goTo("Train")
+        phone.tap("All cardio", below: true)
         Launch.settle(1)
         phone.tap("Add past cardio", below: true)
         guard phone.waitFor("per mile", within: 8) else { return }
@@ -29,6 +29,7 @@ extension LiveMonthTests {
         phone.keepPage("run-saved", screens: 2)
         phone.tap("Done", within: 2, optional: true)
         phone.answerSystem()
+        phone.goTo("Today")
     }
 
     /// Moves a missed workout the way Today suggests, from its sheet.
