@@ -50,8 +50,8 @@ const website = () =>
 
 export default defineRailway((_ctx, project) => {
   const api = service("@topset/api", {
-    // CI's release job moves `server` to each commit of main whose server checks passed (ci.yml), so the
-    // gate is in the branch. checkSuites, Railway's "Wait for CI", would wait for the iPhone build too.
+    // land.yml moves `server` together with main, to commits that passed every check, so the gate is in the
+    // branch. checkSuites, Railway's "Wait for CI", would wait for runs that have nothing to do with it.
     source: github("Littletonconnor/topset", { branch: "server", checkSuites: false }),
     build: {
       // Railpack reads Node from .nvmrc and pnpm from packageManager, then installs with the lockfile.

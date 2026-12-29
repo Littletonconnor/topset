@@ -1,9 +1,8 @@
 # Topset
 
-An iPhone strength-training log (SwiftUI) with a TypeScript API and MCP
-server, so people's own AIs can read their training and propose programs, and
-the website that says so. One repo holds it all. The nearest `AGENTS.md` to the file you edit has
-the rules for that folder; this one has what every task needs.
+An iPhone strength-training log (SwiftUI) with a TypeScript API and MCP server, so people's own AIs can
+read their training and propose programs, and the website that says so. One repo holds it all. The nearest
+`AGENTS.md` to the file you edit has the rules for that folder; this one has what every task needs.
 
 ## Commands
 
@@ -52,10 +51,11 @@ A change is finished when `pnpm verify` passes from the repo root with no
 errors and no warnings. A push needs a passing `pnpm verify` on exactly the
 content pushed: the pre-push hook that `pnpm install` turns on refuses
 anything else, so edit nothing (not even `pnpm format`) between verify and
-the push. Never pass `--no-verify` to git. Linux compiles and tests all the Swift; how a screen looks
-and what Apple's frameworks do is proven only on a Mac or in macOS CI, so say so when a change rests on it. A pull request that the iOS workflow runs on merges only once
-its `build-and-test` job has passed on the pull request's latest commit; the other checks don't hold
-up a merge.
+the push. Never pass `--no-verify` to git. Linux compiles and tests all the Swift; how a screen looks and what
+Apple's frameworks do is proven only on a Mac or in macOS CI, so say so when a change rests on it. Main never
+fails: only `.github/workflows/land.yml` moves it, to a commit that passed every Linux check and the Mac build.
+Never merge by hand. Fix the Claude review's findings, then add the `land` label. A change that fails loses the
+label and gets a comment with the run: fix it and label it again (RFC 0001).
 
 ## Layout
 

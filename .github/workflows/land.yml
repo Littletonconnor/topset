@@ -1,0 +1,124 @@
+name: Land
+
+# The only way onto main. A pull request asks with the `land` label. Once its own checks have passed, this
+# merges it with the others that are ready on the `landing` branch, runs every Linux check and the Mac build
+# on that exact commit, and moves main (and `server`, which Railway deploys) there only when all of them
+# passed. Main's ruleset refuses a commit without the `main-gate` status that only this gives, so main can't
+# hold a commit that failed. The rules are in scripts/src/land.ts.
+#
+# A group that fails is tried again in halves until one pull request stands alone; if that one fails twice, it
+# loses the label and gets a comment. When GitHub has no Mac free, the same group is tried again, ten times.
+#
+# Every trigger runs main's copy of this file. The jobs that run a pull request's code hold a read-only
+# token, and pull requests from forks are never taken.
+
+on:
+  pull_request_target:
+    types: [labeled]
+  workflow_run:
+    workflows: [CI, Claude Code Review]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tries:
+        description: How many tries in a row got no answer. Leave it out.
+        type: string
+        default: "0"
+
+# One at a time. A waiting run looks for what is ready when it starts, so a newer one may replace it. For
+# the same reason no trigger is filtered out here: a run that did nothing could have replaced one that would.
+concurrency:
+  group: land
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  pick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    outputs:
+      sha: ${{ steps.pick.outputs.sha }}
+      base: ${{ steps.pick.outputs.base }}
+      mac: ${{ steps.pick.outputs.mac }}
+      pulls: ${{ steps.pick.outputs.pulls }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          node scripts/land.ts pick
+
+  linux:
+    needs: pick
+    if: needs.pick.outputs.sha != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ needs.pick.outputs.sha }}
+      base: ${{ needs.pick.outputs.base }}
+
+  mac:
+    needs: pick
+    if: needs.pick.outputs.mac == 'true'
+    uses: ./.github/workflows/ios.yml
+    with:
+      ref: ${{ needs.pick.outputs.sha }}
+
+  settle:
+    needs: [pick, linux, mac]
+    if: always() && needs.pick.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - id: settle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          SHA: ${{ needs.pick.outputs.sha }}
+          PULLS: ${{ needs.pick.outputs.pulls }}
+          LINUX: ${{ needs.linux.result }}
+          MAC: ${{ needs.mac.result }}
+          TRIES: ${{ inputs.tries || '0' }}
+        run: node scripts/land.ts settle
+
+      # Looks again for what became ready meanwhile, or tries the group again. Not after an error above, which
+      # would come back each time and keep a Mac busy for nothing.
+      - if: steps.settle.outputs.tries != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIES: ${{ steps.settle.outputs.tries }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/land.yml/dispatches" -f ref=main -f "inputs[tries]=$TRIES"
