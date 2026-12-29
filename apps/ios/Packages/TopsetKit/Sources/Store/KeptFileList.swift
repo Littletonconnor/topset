@@ -1,7 +1,7 @@
 import Contracts
 import Foundation
 
-/// Which of the lifter's photos and routes the account has, and which this
+/// Which of the lifter's files, the profile photo and routes, the account has, and which this
 /// phone does. A file missing here is never taken for a deleted one: a phone
 /// set up from a backup has the list and not the files. Only a delete the
 /// lifter made, noted as it happens, takes a file from the account.
@@ -90,7 +90,7 @@ struct KeptFileList {
         held[key] = nil
     }
 
-    /// A new photo in place of one deleted a moment ago.
+    /// A new profile photo in place of one deleted a moment ago.
     func keep(_ key: String) { deleted.removeAll { $0 == key } }
 
     func forget() {

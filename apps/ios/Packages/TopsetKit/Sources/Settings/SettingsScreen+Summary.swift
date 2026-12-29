@@ -62,7 +62,7 @@ extension SettingsScreen {
             let text = BodyText.text(kind, day.value, unit: unit)
             return kind == .bodyweightLb ? text : "\(BodyText.title(kind).lowercased()) \(text)"
         }
-        return parts.isEmpty ? "Weight, measurements, photos" : parts.joined(separator: " · ")
+        return parts.isEmpty ? "Weight, measurements" : parts.joined(separator: " · ")
     }
 
     /// "1,688 exercises · Pounds".

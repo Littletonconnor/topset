@@ -4,7 +4,7 @@ import SwiftUI
 
 /// You › Account › Sign out. Tapping sends whatever is still waiting first,
 /// then iOS's action sheet says what signing out leaves behind: nothing when
-/// all of it reached the account, otherwise how many changes, photos included.
+/// all of it reached the account, otherwise how many changes, files included.
 struct SignOutSection: View {
     /// Sends what is waiting and says what is still only on this phone.
     let check: () async -> SyncService.SignOutCheck

@@ -2821,7 +2821,7 @@
     "/v1/kept/file": {
       "get": {
         "operationId": "getKeptFile",
-        "summary": "One photo or route.",
+        "summary": "The profile photo, or one route.",
         "parameters": [
           {
             "name": "key",
@@ -2893,7 +2893,7 @@
       },
       "put": {
         "operationId": "putKeptFile",
-        "summary": "Stores one photo or route, or deletes it. Idempotent.",
+        "summary": "Stores the profile photo or a route, or deletes it. Idempotent.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2909,7 +2909,7 @@
             "description": "Stored, or deleted."
           },
           "400": {
-            "description": "Not a whole KeptFileSpec, or the lifter's space is full.",
+            "description": "Not a whole KeptFileSpec, a progress photo, or the lifter's space is full.",
             "content": {
               "application/json": {
                 "schema": {

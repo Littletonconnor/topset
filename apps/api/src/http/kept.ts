@@ -1,5 +1,5 @@
-// /v1/kept and /v1/kept/file: what the app keeps for the lifter, their photos
-// and their runs' routes, so signing out or a new phone loses nothing. Thin:
+// /v1/kept and /v1/kept/file: what the app keeps for the lifter, their
+// profile photo and their runs' routes, so signing out or a new phone loses nothing. Thin:
 // parse, call a service.
 import { Hono } from "hono";
 import { KeptFileQuery, KeptFileSpec, KeptItemsSpec, KeptQuery } from "@topset/schema/kept.ts";
