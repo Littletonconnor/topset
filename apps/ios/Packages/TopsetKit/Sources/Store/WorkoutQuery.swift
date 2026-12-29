@@ -13,6 +13,14 @@ public enum WorkoutQuery {
         )
     }
 
+    /// The first finished workout: at most one row.
+    public static func first() -> FetchDescriptor<Workout> {
+        var descriptor = completed()
+        descriptor.sortBy = [SortDescriptor(\.startedAt, order: .forward)]
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
+
     /// Finished workouts logged in Topset, leaving out those brought in from another app or Apple Health.
     public static func loggedHere() -> FetchDescriptor<Workout> {
         let status = Workout.Status.completed.rawValue

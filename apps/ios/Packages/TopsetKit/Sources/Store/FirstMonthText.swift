@@ -5,35 +5,34 @@ import Training
 public enum FirstMonthText {
     public static var title: String { String(localized: "Your first month") }
 
-    /// "Machine Chest Press is up 20 lb", or "8 workouts done" when nothing moved yet.
+    /// "Up 20 lb", or "8 workouts done" when nothing moved yet.
     public static func headline(_ month: FirstMonth) -> String {
         guard let best = month.best else { return done(month) }
-        let name = Catalog.name(best.id)
         switch best.change {
-        case .weight(let pounds) where best.isAssisted:
-            return String(localized: "\(name) needs \(loadLabel(pounds)) less help")
-        case .weight(let pounds): return String(localized: "\(name) is up \(loadLabel(pounds))")
-        case .reps(let reps): return String(localized: "\(name) is up \(count(reps))")
+        case .weight(let pounds) where best.isAssisted: return String(localized: "\(gapLabel(pounds)) less help")
+        case .weight(let pounds): return String(localized: "Up \(gapLabel(pounds))")
+        case .reps(let reps): return String(localized: "Up \(count(reps))")
         case .same, .down: return done(month)
         }
     }
 
-    private static func done(_ month: FirstMonth) -> String { String(localized: "\(workouts(month)) done") }
-
-    private static func workouts(_ month: FirstMonth) -> String {
-        month.workouts == 1 ? String(localized: "1 workout") : String(localized: "\(month.workouts) workouts")
+    private static func done(_ month: FirstMonth) -> String {
+        month.workouts == 1
+            ? String(localized: "1 workout done") : String(localized: "\(month.workouts) workouts done")
     }
 
-    /// "10 reps both times.", under the headline.
-    public static func subhead(_ lift: FirstMonth.Lift) -> String {
-        if case .reps = lift.change {
-            return lift.from.loadLb > 0
-                ? String(localized: "\(loadLabel(lift.from.loadLb)) both times.")
-                : String(localized: "At your own weight both times.")
+    /// "Machine Chest Press, 10 reps both times", or the days it covers when nothing moved yet.
+    public static func detail(_ month: FirstMonth, today: String) -> String {
+        guard let best = month.best else { return days(month, today: today) }
+        let name = Catalog.name(best.id)
+        if case .reps = best.change {
+            return best.from.loadLb > 0
+                ? String(localized: "\(name), \(loadLabel(best.from.loadLb)) both times")
+                : String(localized: "\(name), at your own weight")
         }
-        return lift.from.reps == lift.now.reps
-            ? String(localized: "\(count(lift.now.reps)) both times.")
-            : String(localized: "\(count(lift.from.reps)) then, \(lift.now.reps) now.")
+        return best.from.reps == best.now.reps
+            ? String(localized: "\(name), \(count(best.now.reps)) both times")
+            : String(localized: "\(name), \(count(best.from.reps)) then, \(best.now.reps) now")
     }
 
     /// "60 lb", or "8 reps" for a lift that went up in reps, over each stack.
@@ -42,29 +41,21 @@ public enum FirstMonthText {
         return count(mark.reps)
     }
 
-    /// "80 → 100 lb", "60 lb: 8 → 11 reps" or "55 × 12 both times", under a lift's name.
-    public static func detail(_ lift: FirstMonth.Lift) -> String {
+    /// "20 lb" up "from 80" to "100 lb", for a lift's row. One that didn't go up has no gain, and says its sets.
+    public static func row(_ lift: FirstMonth.Lift) -> (gained: String?, detail: String, now: String?) {
         let (from, now) = (lift.from, lift.now)
         switch lift.change {
-        case .weight where lift.isAssisted:
-            return String(localized: "\(loadText(from.loadLb)) → \(loadLabel(now.loadLb)) of help")
-        case .weight where from.reps == now.reps:
-            return String(localized: "\(loadText(from.loadLb)) → \(loadLabel(now.loadLb))")
-        case .weight, .down: return String(localized: "\(set(from)) → \(set(now))")
-        case .reps:
-            let reps = String(localized: "\(from.reps) → \(count(now.reps))")
-            return from.loadLb > 0 ? String(localized: "\(loadLabel(from.loadLb)): \(reps)") : reps
-        case .same: return String(localized: "\(set(now)) both times")
-        }
-    }
-
-    /// "+20 lb", "+3 reps" or "Same", at the end of its row; nil for a lift that slipped.
-    public static func gain(_ lift: FirstMonth.Lift) -> String? {
-        switch lift.change {
-        case .weight(let pounds): lift.isAssisted ? "\u{2212}\(gapLabel(pounds))" : "+\(gapLabel(pounds))"
-        case .reps(let reps): "+\(count(reps))"
-        case .same: String(localized: "Same")
-        case .down: nil
+        case .weight(let pounds):
+            let isSame = from.reps == now.reps
+            return (
+                lift.isAssisted ? String(localized: "\(gapLabel(pounds)) less help") : gapLabel(pounds),
+                String(localized: "from \(isSame ? loadText(from.loadLb) : set(from))"),
+                isSame ? loadLabel(now.loadLb) : set(now)
+            )
+        case .reps(let reps):
+            return (count(reps), String(localized: "from \(from.loadLb > 0 ? set(from) : "\(from.reps)")"), set(now))
+        case .same: return (nil, String(localized: "\(set(now)) both times"), nil)
+        case .down: return (nil, String(localized: "\(set(from)) → \(set(now))"), nil)
         }
     }
 
@@ -83,14 +74,13 @@ public enum FirstMonthText {
         month.span.isOffered(on: today) ? String(localized: "Now") : day(month.span.through)
     }
 
-    /// "12 workouts since November 30", and once it is history "12 workouts, Nov 30 to Dec 27".
-    public static func subtitle(_ month: FirstMonth, today: String) -> String {
+    /// "Since November 30", and once it is history "Nov 30 to Dec 27".
+    private static func days(_ month: FirstMonth, today: String) -> String {
         guard month.span.isOffered(on: today) else {
-            return String(
-                localized: "\(workouts(month)), \(day(month.span.from)) to \(day(month.span.through))")
+            return String(localized: "\(day(month.span.from)) to \(day(month.span.through))")
         }
         let since = LocalDate.date(from: month.span.from)?.formatted(.dateTime.month(.wide).day()) ?? ""
-        return String(localized: "\(workouts(month)) since \(since)")
+        return String(localized: "Since \(since)")
     }
 
     private static func count(_ reps: Int) -> String {

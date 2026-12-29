@@ -14,7 +14,7 @@ struct RecapTextTests {
         TrainingRecap(
             period: .month(november), days: days, daysBefore: before,
             parts: [.init(start: november, days: 1), .init(start: november.addingTimeInterval(86_400), days: 3)],
-            workouts: 14, sets: 212, newBests: bests, lifts: lifts)
+            workouts: 14, newBests: bests, lifts: lifts)
     }
 
     private func person(_ name: String, me: Bool = false, _ set: (inout FriendsMonthRecord.Person) -> Void)
@@ -27,13 +27,16 @@ struct RecapTextTests {
         return person
     }
 
-    @Test("the month's days read against the month before, and its figures in one line")
+    @Test("the month's days read against the month before, and its new bests in one line")
     func summary() {
         #expect(RecapText.versus(recap(days: 12, before: 9)) == "3 more than October")
         #expect(RecapText.versus(recap(days: 7, before: 9)) == "2 fewer than October")
         #expect(RecapText.versus(recap(days: 9, before: 9)) == "Same as October")
         #expect(RecapText.versus(recap(days: 9, before: 0)) == nil)
-        #expect(RecapText.figures(recap(days: 12, before: 9, bests: 3)) == "14 workouts · 212 sets · 3 new bests")
+        #expect(RecapText.title(recap(days: 12, before: 9)) == "12 days trained")
+        #expect(RecapText.detail(recap(days: 12, before: 9, bests: 3)) == "3 more than October, 3 new bests")
+        #expect(RecapText.detail(recap(days: 1, before: 0, bests: 1)) == "1 new best")
+        #expect(RecapText.detail(recap(days: 1, before: 0)) == nil)
     }
 
     @Test("a year names itself and the year before")
@@ -41,17 +44,20 @@ struct RecapTextTests {
         let start = DateComponents(calendar: .iso, year: 2026, month: 1, day: 1).date ?? .now
         let recap = TrainingRecap(
             period: .year(start), days: 137, daysBefore: 116, parts: [.init(start: start, days: 11)], workouts: 141,
-            sets: 2_204, newBests: 0, lifts: [])
+            newBests: 0, lifts: [])
         #expect(RecapText.name(recap.period) == "2026")
         #expect(RecapText.versus(recap) == "21 more than 2025")
-        #expect(RecapText.figures(recap) == "141 workouts · 2,204 sets")
-        #expect(RecapText.stacks(recap) == [RecapStacks.Stack(label: "J", days: 11)])
+        #expect(RecapText.detail(recap) == "21 more than 2025")
     }
 
-    @Test("a lift that moved shows both est. maxes in the lifter's unit")
+    @Test("a lift that moved says what is between the two est. maxes it shows")
     func moved() {
-        let lift = TrainingRecap.Lift(exerciseID: "back-squat", name: "Back Squat", fromLb: 225, toLb: 235, percent: 4)
-        #expect(RecapText.moved(lift, unit: .pounds) == "Est. max 225 → 235 lb")
+        let lift = TrainingRecap.Lift(
+            exerciseID: "back-squat", name: "Back Squat", fromLb: 224.6, toLb: 235.4, percent: 4)
+        let moved = RecapText.moved(lift, unit: .pounds)
+        #expect(moved.gained == "10 lb")
+        #expect(moved.from == "from 225")
+        #expect(moved.now == "235 lb")
     }
 
     @Test("awards name every winner, the reader as You, with the figure that won")

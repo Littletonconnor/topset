@@ -69,7 +69,9 @@ extension ProgramScreen {
                         Button {
                             onRoute(.exercise(id: row.id))
                         } label: {
-                            RecapLiftRow(row: row)
+                            LiftGainRow(
+                                row.id, name: row.name, gained: row.gain.up,
+                                detail: String(localized: "from \(row.gain.from)"), now: row.best)
                         }
                         .buttonStyle(.plain)
                     }

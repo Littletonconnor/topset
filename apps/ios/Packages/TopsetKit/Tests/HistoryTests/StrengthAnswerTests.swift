@@ -52,8 +52,8 @@ struct StrengthAnswerTests {
                 lift("deadlift", [(9, 1, 300), (10, 20, 340)]),
             ]))
         #expect(answer.verdict == .stronger)
-        #expect(answer.title == "Stronger than in October")
-        #expect(answer.detail(name: "Back Squat") == "2 of 3 lifts up, Back Squat most, +20 lb")
+        #expect(answer.title == "2 of 3 lifts up")
+        #expect(answer.detail(name: "Back Squat") == "Since October. Back Squat most, 20 lb")
         #expect(answer.exerciseID == "back-squat")
         // What the lift's own row in the list under it says.
         #expect(LiftGain(squat.number, now: now, calendar: calendar) == answer.gain)
@@ -66,7 +66,8 @@ struct StrengthAnswerTests {
                 lift("back-squat", [(11, 10, 135), (12, 15, 150)]),
                 lift("barbell-bench-press", [(11, 11, 95), (12, 16, 100)]),
             ]))
-        #expect(answer.title == "Stronger than in November")
+        #expect(answer.title == "2 of 2 lifts up")
+        #expect(answer.detail(name: "Back Squat") == "Since November. Back Squat most, 15 lb")
     }
 
     @Test("a lighter spell says how it comes back, and the same weights are level")
@@ -76,17 +77,15 @@ struct StrengthAnswerTests {
                 lift("back-squat", [(10, 28, 300), (12, 1, 270), (12, 8, 270), (12, 15, 270)]),
                 lift("barbell-bench-press", [(10, 20, 200), (12, 2, 195), (12, 9, 195), (12, 16, 195)]),
             ]))
-        #expect(lighter.title == "Lighter than in October")
-        #expect(
-            lighter.detail(name: "Back Squat")
-                == "2 of 2 lifts down, Back Squat most, −30 lb. Steady weeks bring it back.")
+        #expect(lighter.title == "2 of 2 lifts down")
+        #expect(lighter.detail(name: "Back Squat") == "Since October. Steady weeks bring it back.")
         let level = try #require(
             answer([
                 lift("back-squat", [(10, 28, 300), (12, 15, 300)]),
                 lift("barbell-bench-press", [(10, 20, 200), (12, 16, 200)]),
             ]))
-        #expect(level.title == "Level with October")
-        #expect(level.detail(name: "Back Squat") == "2 lifts holding steady")
+        #expect(level.title == "Holding steady")
+        #expect(level.detail(name: "Back Squat") == "Since October")
     }
 
     @Test("fewer pounds for more reps isn't going backwards")
@@ -99,7 +98,7 @@ struct StrengthAnswerTests {
                     reps: [5, 8, 8, 8]),
             ]))
         #expect(answer.verdict == .level)
-        #expect(answer.detail(name: "Back Squat") == "2 lifts holding steady")
+        #expect(answer.detail(name: "Back Squat") == "Since October")
     }
 
     @Test("less help on an assisted lift is progress, in those words")
@@ -109,7 +108,8 @@ struct StrengthAnswerTests {
                 lift("assisted-pull-up", [(10, 28, 60), (12, 15, 40)], assisted: true),
                 lift("barbell-row", [(10, 20, 150), (12, 16, 150)]),
             ]))
-        #expect(answer.detail(name: "Assisted Pull-Up") == "1 of 2 lifts up, Assisted Pull-Up most, 20 lb less help")
+        #expect(answer.title == "1 of 2 lifts up")
+        #expect(answer.detail(name: "Assisted Pull-Up") == "Since October. Assisted Pull-Up most, 20 lb less help")
     }
 
     @Test("one lift, or nothing before this month, says nothing")

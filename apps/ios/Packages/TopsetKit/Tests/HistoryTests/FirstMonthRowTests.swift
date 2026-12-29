@@ -1,3 +1,4 @@
+import Store
 import Testing
 import Training
 
@@ -20,10 +21,15 @@ struct FirstMonthRowTests {
 
     @Test("a lift that went up says how far, one that didn't says what to go for")
     func next() throws {
-        let up = try #require(lift((70, 12)))
-        #expect(FirstMonthRow.detail(up, next: "75 × 8") == "60 → 70 lb")
-        let same = try #require(lift((60, 12)))
-        #expect(FirstMonthRow.detail(same, next: "65 × 8") == "60 × 12 both times. Go for 65 × 8 next.")
-        #expect(FirstMonthRow.detail(same, next: nil) == "60 × 12 both times")
+        let up = FirstMonthText.row(try #require(lift((70, 12))))
+        #expect(up.gained == "10 lb")
+        #expect(up.detail == "from 60")
+        #expect(up.now == "70 lb")
+        let same = FirstMonthText.row(try #require(lift((60, 12))))
+        #expect(same.gained == nil)
+        #expect(same.detail == "60 × 12 both times")
+        // Its place is for what to go for.
+        #expect(same.now == nil)
+        #expect(FirstMonthRow.goal("65 × 8") == "Go for 65 × 8")
     }
 }

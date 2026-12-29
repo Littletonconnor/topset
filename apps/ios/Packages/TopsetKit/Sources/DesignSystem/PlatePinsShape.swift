@@ -17,18 +17,19 @@ struct PlatePinsShape: Equatable {
     /// A plate no thicker than this, on a pin with room for a few.
     private static let thickest: CGFloat = 26
     private static let tallest: CGFloat = 136
-    private static let fewest = 3
+    /// Pins stand at least this many plates tall.
+    static let fewest = 3
     /// The pin over a full stack.
     private static let tip: CGFloat = 14
     private static let foot: CGFloat = 4
 
-    init(width: CGFloat, height: CGFloat, pins: [PlatePins.Pin]) {
+    init(width: CGFloat, height: CGFloat, pins: [PlatePins.Pin], room: Int = fewest) {
         self.height = height
         let gaps = pins.dropFirst().count { $0.startsGroup }
-        let room = width - Self.margin * 2 - Self.gap * CGFloat(gaps)
-        let column = max(room, 0) / CGFloat(max(pins.count, 1))
+        let across = width - Self.margin * 2 - Self.gap * CGFloat(gaps)
+        let column = max(across, 0) / CGFloat(max(pins.count, 1))
         self.column = column
-        most = Self.most(pins)
+        most = Self.most(pins, room)
         step = Self.step(most)
         let cap: CGFloat =
             switch pins.count {
@@ -46,12 +47,15 @@ struct PlatePinsShape: Equatable {
         }
     }
 
-    private static func most(_ pins: [PlatePins.Pin]) -> Int { max(pins.map(\.plates.count).max() ?? 0, fewest) }
+    private static func most(_ pins: [PlatePins.Pin], _ room: Int) -> Int {
+        max(pins.map(\.plates.count).max() ?? 0, room)
+    }
+
     private static func step(_ most: Int) -> CGFloat { min(thickest, tallest / CGFloat(most)) }
 
-    /// How tall the pins stand: as the fullest one needs.
-    static func height(_ pins: [PlatePins.Pin]) -> CGFloat {
-        let most = most(pins)
+    /// How tall the pins stand: as the fullest one needs, with room for this many plates.
+    static func height(_ pins: [PlatePins.Pin], room: Int = fewest) -> CGFloat {
+        let most = most(pins, room)
         return step(most) * CGFloat(most) + foot + tip + Space.s2
     }
 

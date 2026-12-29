@@ -81,35 +81,29 @@ struct StrengthAnswer: Equatable {
         return (latest - trend.values[index]) / trend.values[index]
     }
 
-    /// "Stronger than in October".
+    private var hasMoved: Bool { count >= 1 }
+
+    /// "5 of 6 lifts up", or down for a lighter spell.
     var title: String {
-        let month = since.formatted(.dateTime.month(.wide))
-        return switch verdict {
-        case .stronger: String(localized: "Stronger than in \(month)")
-        case .level: String(localized: "Level with \(month)")
-        case .lighter: String(localized: "Lighter than in \(month)")
+        switch verdict {
+        case .lighter: String(localized: "\(count) of \(of) lifts down")
+        case .level where !hasMoved: String(localized: "Holding steady")
+        case .stronger, .level: String(localized: "\(count) of \(of) lifts up")
         }
     }
 
-    /// "5 of 6 lifts up, Back Squat most, +20 lb", with what brings a lighter spell back.
+    /// "Since October. Back Squat most, 20 lb", or what brings a lighter spell back.
     func detail(name: String) -> String {
-        let most = String(localized: "\(name) most, \(amount)")
+        let month = String(localized: "Since \(since.formatted(.dateTime.month(.wide)))")
         return switch verdict {
-        case .stronger: String(localized: "\(count) of \(of) lifts up, \(most)")
-        case .level:
-            count < 1
-                ? String(localized: "\(of) lifts holding steady")
-                : String(localized: "\(count) of \(of) lifts up, \(most)")
-        case .lighter: String(localized: "\(count) of \(of) lifts down, \(most). Steady weeks bring it back.")
+        case .lighter: String(localized: "\(month). Steady weeks bring it back.")
+        case .level where !hasMoved: month
+        case .stronger, .level: String(localized: "\(month). \(name) most, \(amount)")
         }
     }
 
-    /// "+20 lb", "−5 kg", "+2 reps", "10 lb less help".
+    /// "20 lb", "2 reps", "10 lb less help".
     private var amount: String {
-        guard gain.measure != .help else {
-            return gain.progress < 0
-                ? String(localized: "\(gain.size) more help") : String(localized: "\(gain.size) less help")
-        }
-        return (gain.progress < 0 ? "−" : "+") + gain.size
+        gain.measure == .help ? String(localized: "\(gain.size) less help") : gain.size
     }
 }

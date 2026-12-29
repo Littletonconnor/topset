@@ -5,13 +5,12 @@ import SwiftUI
 import Training
 
 /// One lift: its drawing and name over how far it has come, "↑ 22 lb since
-/// October", and its figure on the right, the number its own page leads with. At
-/// the largest sizes the figure moves under the name.
+/// October", and its figure on the right, the number its own page leads with.
 struct LiftListRow: View {
-    /// "225 lb" over "Weight".
+    /// "225 lb", and what it is where that isn't plain: "Est. max".
     struct Figure: Equatable {
         let value: String
-        let caption: String
+        let caption: String?
     }
 
     let stat: ExerciseStats
@@ -20,54 +19,24 @@ struct LiftListRow: View {
     /// The list's lifts have been read. Until then the line under the name only keeps its place.
     let isRead: Bool
 
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     var body: some View {
-        let large = typeSize.isAccessibilitySize
         let figure = isRead ? Self.figure(stat, number: standing?.number) : nil
-        HStack(spacing: Space.s3) {
-            ExerciseIcon(stat.exerciseID, size: 44)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: stat.name).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(large ? 3 : 2)
-                if large, let figure { figureText(figure, alignment: .leading) }
-                progress.font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
-            }
-            Spacer(minLength: Space.s2)
-            if !large, let figure { figureText(figure, alignment: .trailing).fixedSize() }
-            Chevron()
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.vertical, Space.s3)
-        .contentShape(.rect)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows this lift's history")
+        let gain = standing?.gain
+        LiftGainRow(
+            stat.exerciseID, name: stat.name, gained: gain?.gained,
+            // Until the lifts are read, the line only keeps its place.
+            detail: isRead ? gain?.words ?? Self.day(stat.lastPerformedAt, now: .now) : " ",
+            now: figure?.value, caption: figure?.caption)
     }
 
-    /// "↑ 22 lb since October" with the gain in green, "Same since October", or the day it was last done.
-    private var progress: Text {
-        guard isRead else { return Text(verbatim: " ") }
-        guard let gain = standing?.gain else { return Text(verbatim: Self.day(stat.lastPerformedAt, now: .now)) }
-        guard let gained = gain.gained else { return Text(verbatim: gain.words) }
-        let size = Text("\(Image(systemName: "arrow.up")) \(gained)")
-            .fontWeight(.semibold).foregroundStyle(Palette.statusUp)
-        return Text("\(size) \(Text(verbatim: gain.words))")
-    }
-
-    private func figureText(_ figure: Figure, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(verbatim: figure.value).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(verbatim: figure.caption).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        }
-    }
-
-    /// "225 lb" as "Weight", "12" as "Most reps", "1:05" as "Longest hold": what the lift's page leads with. A lift
-    /// left alone longer than the list looks back has its best, "225 × 8" as "Best set".
+    /// "225 lb", "12 reps" or "1:05": what the lift's page leads with. A lift left alone longer than the list looks
+    /// back has its best set, "225 × 8".
     static func figure(_ stat: ExerciseStats, number: LiftNumber?) -> Figure? {
         if let number, let now = number.now {
             let measure = number.measure
-            // The caption says reps already.
-            let value = measure == .reps ? measure.number(now) : measure.text(now)
-            return Figure(value: value, caption: measure.title)
+            // "20 lb" of help or on a belt isn't the lift's weight, so those say which.
+            return Figure(
+                value: measure.text(now), caption: [.help, .added].contains(measure) ? measure.title : nil)
         }
         if let set = stat.bestSet { return Figure(value: set, caption: String(localized: "Best set")) }
         return stat.bestE1RMLb.map {

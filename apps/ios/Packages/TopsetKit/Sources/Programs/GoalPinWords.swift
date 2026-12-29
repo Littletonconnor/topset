@@ -12,7 +12,7 @@ enum GoalPinWords {
             guard let progress = line.progress else { return nil }
             let gain = gains.first { $0.exerciseID == line.exerciseID }
             return GoalPins.Pin(
-                id: line.goalID, name: GoalText.short(line.exerciseID), weight: loadText(progress.now.loadLb),
+                id: line.goalID, name: Catalog.shortName(line.exerciseID), weight: loadText(progress.now.loadLb),
                 share: progress.share, added: gain.map { added($0, to: progress) } ?? 0, note: note(progress))
         }
     }
@@ -22,7 +22,7 @@ enum GoalPinWords {
         results.compactMap { result in
             guard let goal = result.goal else { return nil }
             return GoalPins.Pin(
-                id: result.id, name: GoalText.short(result.exerciseID), weight: loadText(result.now.loadLb),
+                id: result.id, name: Catalog.shortName(result.exerciseID), weight: loadText(result.now.loadLb),
                 share: goal.share, added: goal.share, note: outcome(goal))
         }
     }
@@ -31,7 +31,7 @@ enum GoalPinWords {
         goals.compactMap { goal in
             guard let progress = goal.progress else { return nil }
             return GoalPins.Pin(
-                id: goal.id, name: GoalText.short(goal.exerciseID), weight: loadText(progress.now.loadLb),
+                id: goal.id, name: Catalog.shortName(goal.exerciseID), weight: loadText(progress.now.loadLb),
                 share: progress.share, added: 0)
         }
     }

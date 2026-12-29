@@ -50,7 +50,6 @@ public enum ComponentGallery {
             Entry(id: "strength-racks", view: AnyView(strengthRacks)),
             Entry(id: "bar-glyphs", view: AnyView(barGlyphs)),
             Entry(id: "scene-choices", view: AnyView(sceneChoices)),
-            Entry(id: "picture-tiles", view: AnyView(pictureTiles)),
             Entry(id: "gold-cards", view: AnyView(goldCards)),
             Entry(id: "setup-cards", view: AnyView(setupCards)),
             Entry(id: "waiting-cards", view: AnyView(waitingCards)),

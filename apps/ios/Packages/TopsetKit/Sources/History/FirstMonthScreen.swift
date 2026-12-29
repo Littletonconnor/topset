@@ -4,9 +4,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// A new lifter's first month: one lift on day 1 beside now as two stacks of
-/// plates, and a line for every other lift. When nothing went up yet, the
-/// workouts done and what to go for next. Every row opens the lift's page.
+/// A new lifter's first month: one lift on day 1 beside now as two pins of plates, and a line for every other lift.
+/// When nothing went up yet, the workouts done and what to go for next. Every row opens the lift's page.
 public struct FirstMonthScreen: View {
     /// Where History pushes it.
     struct Route: Hashable {}
@@ -15,6 +14,7 @@ public struct FirstMonthScreen: View {
     private static let fewest = 3
 
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     /// Read once when the page opens, never in `body`.
     @State private var month: FirstMonth?
     /// "80 × 11", what each lift that didn't go up asks for next time.
@@ -27,20 +27,19 @@ public struct FirstMonthScreen: View {
     public init() {}
 
     public var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
-                if let month {
-                    if let best = month.best { comparison(best, in: month) } else { workouts(month) }
-                    if !month.others.isEmpty { others(month) }
-                }
+        let light = TrailLight(at: skyTime ?? .now)
+        let pins = month.map { FirstMonthPins.pins($0, today: today) } ?? []
+        SkyPage(title: FirstMonthText.title, light: light) { place in
+            SkyHeader(.plates(pins, room: PlatePins.tall), place: place, light: light, opens: open.map { .tap($0) }) {
+                SkyWords(
+                    eyebrow: FirstMonthText.title, title: month.map(FirstMonthText.headline) ?? " ",
+                    detail: month.map { FirstMonthText.detail($0, today: today) } ?? " ")
+            } ground: {
+                PlatePins.Names(pins, light: light, onSelect: open)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+        } rest: {
+            if let month, !month.others.isEmpty { others(month) }
         }
-        .background(Palette.bg)
-        .navigationTitle(FirstMonthText.title)
-        .navigationSubtitle(Text(verbatim: month.map { FirstMonthText.subtitle($0, today: today) } ?? ""))
         .navigationDestination(item: $opened) { ExerciseScreen(exerciseID: $0) }
         .task { await load() }
     }
@@ -65,58 +64,9 @@ public struct FirstMonthScreen: View {
         }
     }
 
-    /// Two stacks, and the one thing to remember under them.
-    private func comparison(_ lift: FirstMonth.Lift, in month: FirstMonth) -> some View {
-        Button {
-            opened = lift.id
-        } label: {
-            picture(title: FirstMonthText.headline(month), detail: FirstMonthText.subhead(lift)) {
-                ThenNowStacks(
-                    then: .init(
-                        value: Self.value(lift.from, of: lift), text: FirstMonthText.figure(lift.from, of: lift),
-                        day: FirstMonthText.start(lift, in: month)),
-                    now: .init(
-                        value: Self.value(lift.now, of: lift), text: FirstMonthText.figure(lift.now, of: lift),
-                        day: FirstMonthText.end(month, today: today)))
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint("Shows this lift's history")
-    }
-
-    /// A plate for each workout, week by week.
-    private func workouts(_ month: FirstMonth) -> some View {
-        picture(title: FirstMonthText.headline(month), detail: String(localized: "A plate for each one, week by week."))
-        {
-            BlockStacks(
-                done: month.weeks, planned: month.weeks.max() ?? 1, easy: [], current: nil,
-                light: TrailLight(at: .now)
-            )
-            .frame(height: ThenNowStacks.height)
-            .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func picture(title: String, detail: String, @ViewBuilder _ picture: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            picture()
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).font(.topsetTitle2).foregroundStyle(Palette.ink)
-                Text(verbatim: detail).font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(Space.s4)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardSurface()
-        .clipShape(.rect(cornerRadius: Radius.xl))
-    }
-
-    /// The weight in the lifter's unit, or the reps of a lift that went up in reps.
-    private static func value(_ mark: FirstMonth.Mark, of lift: FirstMonth.Lift) -> Double {
-        if case .weight = lift.change { return WeightUnit.current.fromPounds(mark.loadLb) }
-        return Double(mark.reps)
+    /// The lift on the pins; weeks open nothing.
+    private var open: ((String) -> Void)? {
+        month?.best.map { best in { _ in opened = best.id } }
     }
 
     @ViewBuilder

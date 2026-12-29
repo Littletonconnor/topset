@@ -32,10 +32,9 @@ public enum WeeklySummary {
         guard let preferences = Profile(context: context).current()?.preferences,
             !preferences.notifyWeeklySummary
         else { return false }
-        var first = WorkoutQuery.completed()
-        first.sortBy = [SortDescriptor(\.startedAt, order: .forward)]
-        first.fetchLimit = 1
-        guard let start = Diagnostics.attempt({ try context.fetch(first) })?.first?.startedAt else { return false }
+        guard let start = Diagnostics.attempt({ try context.fetch(WorkoutQuery.first()) })?.first?.startedAt else {
+            return false
+        }
         return pastTwoWeeks(first: start, now: now)
     }
 

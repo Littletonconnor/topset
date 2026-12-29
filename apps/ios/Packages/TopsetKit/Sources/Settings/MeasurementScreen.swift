@@ -5,7 +5,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// One measure over time, weight included: the latest, its trend, and every
+/// One measure over time, weight included: the latest on its tape or scale, its trend, and every
 /// entry under its month, with Apple Health's named. Swipe an entry the lifter typed to delete
 /// it at once, with Undo; touch and hold asks first. Apple Health's readings
 /// are changed in the Health app.
@@ -14,6 +14,7 @@ struct MeasurementScreen: View {
     let permissions: SystemPermissions
 
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     @Query(BodyQuery.entries()) private var rows: [BodyMetric]
     @State private var logging = false
     @State private var deleting: BodyQuery.Day?
@@ -21,34 +22,30 @@ struct MeasurementScreen: View {
 
     var body: some View {
         let days = BodyQuery.days(kind, in: rows)
-        Form {
-            SceneSection(
-                SceneCard(
-                    "bodyweight-squat", title: Text("Logged on ^[\(days.count) day](inflect: true)"),
-                    detail: days.last.map {
-                        Text("Since \($0.measuredAt, format: .dateTime.day().month(.wide).year())")
-                    }))
-            if let trend = BodyQuery.trend(days), let newest = days.first {
-                Section {
-                    VStack(alignment: .leading, spacing: Space.s4) {
-                        BodyHero(kind: kind, trend: trend, lastLogged: newest.measuredAt)
-                        if days.count > 1 { BodyChart(kind: kind, days: days) }
-                    }
-                    .padding(.vertical, Space.s2)
+        let light = TrailLight(at: skyTime ?? .now)
+        SkyPage(title: BodyText.title(kind), light: light, spacing: Space.s5) { place in
+            if let trend = BodyQuery.trend(days) {
+                BodyHeader(sky: .measurement(kind, trend: trend, days: days), place: place, light: light)
+            } else {
+                // The last entry was just deleted.
+                SkyHeader(.land, place: place, light: light) {
+                    SkyWords(eyebrow: BodyText.title(kind), title: String(localized: "Nothing logged"))
+                } ground: {
                 }
             }
-            ForEach(Self.months(days), id: \.title) { month in
-                Section {
-                    ForEach(month.days, id: \.externalID) { day in entry(day) }
-                } header: {
-                    SectionLabel(verbatim: month.title)
+        } rest: {
+            if days.count > 1 { BodyChart(kind: kind, days: days).padding(Space.s4).cardSurface() }
+            LazyVStack(alignment: .leading, spacing: Space.s5) {
+                ForEach(Self.months(days), id: \.title) { month in
+                    TitledSection("\(month.title)") {
+                        PageRows {
+                            ForEach(month.days, id: \.externalID) { day in entry(day) }
+                        }
+                    }
                 }
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Palette.bg)
-        .navigationTitle(BodyText.title(kind))
-        .navigationBarTitleDisplayMode(.inline)
+        .swipeContainer()
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button("Log \(BodyText.title(kind).lowercased())", systemImage: "plus") { logging = true }
@@ -61,6 +58,7 @@ struct MeasurementScreen: View {
     private func entry(_ day: BodyQuery.Day) -> some View {
         LabeledContent {
             Text(verbatim: BodyText.text(kind, day.value))
+                .fontWeight(.semibold)
                 .monospacedDigit()
                 .foregroundStyle(Palette.ink)
         } label: {
