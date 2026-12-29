@@ -47,6 +47,9 @@ public protocol SignInService: AnyObject {
     /// `nonce` is the raw nonce whose hash the Apple request carried.
     func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError)
 
+    /// Reads what is turned on for everyone, for a lifter with no account. Changes nothing when it can't.
+    func readSwitches() async
+
     /// Forgets the session on this phone, as deleting the account does.
     func signOut()
 }
@@ -67,6 +70,8 @@ public final class OnDeviceSignIn: SignInService {
     }
 
     public func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {}
+
+    public func readSwitches() async {}
 
     public func signOut() {}
 }

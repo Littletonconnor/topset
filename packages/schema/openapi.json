@@ -935,6 +935,29 @@
         ]
       }
     },
+    "/features": {
+      "get": {
+        "operationId": "listFeaturesForEveryone",
+        "summary": "The features on for everyone, for a phone with no account. Needs no sign-in.",
+        "responses": {
+          "200": {
+            "description": "As /v1/features answers, with nothing about a lifter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureList"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/programs": {
       "get": {
         "operationId": "listPrograms",

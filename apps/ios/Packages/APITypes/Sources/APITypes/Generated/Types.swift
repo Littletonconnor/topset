@@ -73,6 +73,11 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/features`.
     /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
     func listFeatures(_ input: Operations.ListFeatures.Input) async throws -> Operations.ListFeatures.Output
+    /// The features on for everyone, for a phone with no account. Needs no sign-in.
+    ///
+    /// - Remark: HTTP `GET /features`.
+    /// - Remark: Generated from `#/paths//features/get(listFeaturesForEveryone)`.
+    func listFeaturesForEveryone(_ input: Operations.ListFeaturesForEveryone.Input) async throws -> Operations.ListFeaturesForEveryone.Output
     /// Every program with its versions and overrides, drafts left out.
     ///
     /// - Remark: HTTP `GET /v1/programs`.
@@ -632,6 +637,13 @@ extension APIProtocol {
     /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
     package func listFeatures(headers: Operations.ListFeatures.Input.Headers = .init()) async throws -> Operations.ListFeatures.Output {
         try await listFeatures(Operations.ListFeatures.Input(headers: headers))
+    }
+    /// The features on for everyone, for a phone with no account. Needs no sign-in.
+    ///
+    /// - Remark: HTTP `GET /features`.
+    /// - Remark: Generated from `#/paths//features/get(listFeaturesForEveryone)`.
+    package func listFeaturesForEveryone(headers: Operations.ListFeaturesForEveryone.Input.Headers = .init()) async throws -> Operations.ListFeaturesForEveryone.Output {
+        try await listFeaturesForEveryone(Operations.ListFeaturesForEveryone.Input(headers: headers))
     }
     /// Every program with its versions and overrides, drafts left out.
     ///
@@ -5360,6 +5372,116 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The features on for everyone, for a phone with no account. Needs no sign-in.
+    ///
+    /// - Remark: HTTP `GET /features`.
+    /// - Remark: Generated from `#/paths//features/get(listFeaturesForEveryone)`.
+    package enum ListFeaturesForEveryone {
+        package static let id: Swift.String = "listFeaturesForEveryone"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/features/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFeaturesForEveryone.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFeaturesForEveryone.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListFeaturesForEveryone.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.ListFeaturesForEveryone.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/features/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/features/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FeatureList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FeatureList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeaturesForEveryone.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeaturesForEveryone.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// As /v1/features answers, with nothing about a lifter.
+            ///
+            /// - Remark: Generated from `#/paths//features/get(listFeaturesForEveryone)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListFeaturesForEveryone.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListFeaturesForEveryone.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
                             response: self
                         )
                     }

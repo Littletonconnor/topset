@@ -35,6 +35,8 @@ public struct OnboardingFlow: View {
             .navigationDestination(for: Route.self, destination: destination)
         }
         .onAppear(perform: openTour)
+        // Read while they look at Welcome, so someone starting without an account isn't shown Today first.
+        .task { await signIn.readSwitches() }
     }
 
     /// Debug builds launched with -TopsetScreen signin-<page> open that sign-in screen.

@@ -24,6 +24,8 @@ enum Route: Sendable {
     case getLatest
     /// The features turned on for the lifter, and the oldest app build that still works well.
     case listFeatures
+    /// The features on for everyone, for a phone with no account. Needs no sign-in.
+    case listFeaturesForEveryone
     /// Every program with its versions and overrides, drafts left out.
     case listPrograms
     /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
@@ -201,6 +203,7 @@ enum Route: Sendable {
         case .rejectProposal: "POST"
         case .getLatest: "GET"
         case .listFeatures: "GET"
+        case .listFeaturesForEveryone: "GET"
         case .listPrograms: "GET"
         case .putProgram: "PUT"
         case .deleteProgram: "DELETE"
@@ -299,6 +302,7 @@ enum Route: Sendable {
         case .rejectProposal(let id): "v1/proposals/\(id)/reject"
         case .getLatest: "v1/latest"
         case .listFeatures: "v1/features"
+        case .listFeaturesForEveryone: "features"
         case .listPrograms: "v1/programs"
         case .putProgram(let id): "v1/programs/\(id)"
         case .deleteProgram(let id): "v1/programs/\(id)"
@@ -397,6 +401,7 @@ enum Route: Sendable {
         case .rejectProposal: [200]
         case .getLatest: [200]
         case .listFeatures: [200]
+        case .listFeaturesForEveryone: [200]
         case .listPrograms: [200]
         case .putProgram: [204]
         case .deleteProgram: [204]

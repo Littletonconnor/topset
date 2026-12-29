@@ -25,6 +25,8 @@ struct CodeCheckTests {
 
         func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {}
 
+        func readSwitches() async {}
+
         func signOut() {}
     }
 
