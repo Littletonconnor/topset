@@ -22,6 +22,9 @@ final class NightLiftersTests: XCTestCase {
     @MainActor func testTheNight() throws {
         let phone = try XCTUnwrap(MonthPhone(), "Run it with scripts/xcode.sh night")
         phone.signal = .good
+        play(.init(name: "First-timer", day: 1), on: phone, firstTimer)
+        play(.init(name: "Powerlifter", day: 8, seed: "max-day"), on: phone, powerlifter)
+        play(.init(name: "Builder", day: 15), on: phone, builder)
         play(.init(name: "At the limits", day: 22, seed: "limits"), on: phone, limits)
         if !phone.problems.isEmpty { XCTFail(phone.problems.joined(separator: "\n")) }
     }
