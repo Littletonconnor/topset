@@ -47,6 +47,8 @@ extension NightLiftersTests {
             return phone.problem("You has no My gym row", keeping: "no-gym")
         }
         phone.press(gym)
+        for _ in 0..<2 { phone.scrollDown() }
+        Launch.settle(1)
         phone.tap("Units", below: true)
         phone.keep("units")
         phone.tap("Kilograms")

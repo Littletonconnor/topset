@@ -37,7 +37,7 @@ struct WeekPlanScreen: View {
             } header: {
                 if !draft.hasEmptyDays { header }
             } footer: {
-                Text(verbatim: "\(dayCount). Tap one to choose its exercises.")
+                Text(verbatim: draft.emptyDaysNote ?? "\(dayCount). Tap one to choose its exercises.")
             }
             let muscles = muscles
             if !muscles.isEmpty {

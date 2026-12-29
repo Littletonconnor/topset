@@ -80,6 +80,12 @@ final class NightLiftersTests: XCTestCase {
             return false
         }
         phone.log("starts \(start.label)")
+        // The first workout on a Mac just started once took minutes to open. The Mac notes what the app does (`note_work`
+        // in scripts/xcode.sh), which says why.
+        if phone.day == 1 {
+            try? Data("first-start".utf8).write(to: phone.folder.appending(path: "sampling"))
+            Launch.settle(1.5)
+        }
         phone.press(start)
         phone.waitForWorkout()
         phone.keep("workout")
