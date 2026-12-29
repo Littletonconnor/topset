@@ -46,10 +46,8 @@ enum FriendsText {
         }
     }
 
-    /// The first word of a display name, for tight rows: "Alex".
-    static func firstName(_ name: String) -> String {
-        name.split(separator: " ").first.map(String.init) ?? name
-    }
+    /// The first word of a display name, for tight rows: "Alex", or "Alex C." between two friends called Alex.
+    static func firstName(_ name: String) -> String { FriendNames.current.short(name) }
 
     /// The initial on a friend's face: "A".
     static func initial(_ name: String) -> String {

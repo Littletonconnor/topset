@@ -123,13 +123,15 @@ struct CardioScreen: View {
         // A kind's own page is about that kind alone.
         let steps = kind == nil ? await StepDaysFile().load() : [:]
         let fresh = await CardioPage.make(all, steps: steps, kind: kind, unit: RunUnit(.current))
-        let asks = kind == nil && steps.isEmpty ? await stepsAccess?.needsAsking() ?? false : false
         guard !Task.isCancelled else { return }
         pinned =
             fresh.kind == nil
             ? nil
             : fresh.runs.first.flatMap { Profile(context: context).current()?.pinnedNote(for: $0.exerciseID) }
         page = fresh
+        // Last, because Health can take seconds to answer from a cold start and the page needs nothing from it.
+        let asks = kind == nil && steps.isEmpty ? await stepsAccess?.needsAsking() ?? false : false
+        guard !Task.isCancelled else { return }
         asksForSteps = asks
     }
 }

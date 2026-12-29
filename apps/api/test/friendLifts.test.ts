@@ -39,7 +39,7 @@ async function pair() {
 }
 
 const liftOf = async (caller: ReturnType<typeof userCaller>) =>
-  (await friendLifts(database.deps, caller, BENCH)).friends;
+  (await friendLifts(database.deps, caller, { exerciseId: BENCH })).friends;
 
 it("shows a friend's lift with every set from the start, and in percent with no weight once they turn weights off", async () => {
   const { ana, ben } = await pair();
@@ -55,6 +55,19 @@ it("shows a friend's lift with every set from the start, and in percent with no 
   expect(friend?.days.every((day) => day.e1rm_lb === null && day.top_set === null)).toBe(true);
   expect(friend?.days.flatMap((day) => day.sets)).toEqual([]);
   expect(friend?.days.map((day) => day.local_date)).toEqual(friend?.days.map((day) => day.local_date).toSorted());
+});
+
+it("answers with one friend alone when asked for one, and with nobody for someone who isn't a friend", async () => {
+  const { ana, ben } = await pair();
+  const other = await pair();
+  const { code } = await getFriendLink(database.deps, other.ben);
+  await acceptFriendInvite(database.deps, ana, code);
+  expect(await liftOf(ana)).toHaveLength(2);
+  const one = await friendLifts(database.deps, ana, { exerciseId: BENCH, friendId: ben.athleteId });
+  expect(one.friends.map((friend) => friend.athlete_id)).toEqual([ben.athleteId]);
+  expect((await friendLifts(database.deps, ana, { exerciseId: BENCH, friendId: other.ana.athleteId })).friends).toEqual(
+    [],
+  );
 });
 
 it("counts the times in the last 4 weeks", async () => {
@@ -121,7 +134,7 @@ it("never shows a lift whose load is mostly body weight", async () => {
   const pullUp = CatalogExerciseID.parse("pull-up");
   expect(showsLoad(pullUp)).toBe(false);
   expect(showsLoad(BENCH)).toBe(true);
-  expect(await friendLifts(database.deps, ana, pullUp)).toEqual({ exercise_id: pullUp, friends: [] });
+  expect(await friendLifts(database.deps, ana, { exerciseId: pullUp })).toEqual({ exercise_id: pullUp, friends: [] });
 });
 
 it("marks a friend's days with a new best among the days they trained, and none once they hide either", async () => {

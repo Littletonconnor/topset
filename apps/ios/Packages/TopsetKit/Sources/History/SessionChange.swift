@@ -61,10 +61,9 @@ nonisolated enum SessionChange: Hashable, Sendable {
         if let top = DaySummary.top(now), let last = DaySummary.top(before), let load = top.loadLb,
             let lastLoad = last.loadLb
         {
-            let shown = WeightUnit.current
-            let change = shown.fromPounds(load) - shown.fromPounds(lastLoad)
+            let change = load - lastLoad
             if abs(change) >= 0.01 {
-                let size = "\(decimalText(abs(change))) \(shown.symbol)"
+                let size = gapLabel(abs(change))
                 return change > 0 ? .up("+\(size)") : .down("−\(size)")
             }
             return reps((top.reps ?? 0) - (last.reps ?? 0))
@@ -76,10 +75,9 @@ nonisolated enum SessionChange: Hashable, Sendable {
     /// The least help each day, then the reps done with it.
     private static func help(_ now: [SetInput], _ before: [SetInput]) -> SessionChange {
         guard let top = DaySummary.leastHelp(now), let last = DaySummary.leastHelp(before) else { return .same }
-        let shown = WeightUnit.current
-        let change = shown.fromPounds(top.loadLb ?? 0) - shown.fromPounds(last.loadLb ?? 0)
+        let change = (top.loadLb ?? 0) - (last.loadLb ?? 0)
         guard abs(change) >= 0.01 else { return reps((top.reps ?? 0) - (last.reps ?? 0)) }
-        let size = "\(decimalText(abs(change))) \(shown.symbol)"
+        let size = gapLabel(abs(change))
         return change < 0
             ? .up(String(localized: "\(size) less help")) : .down(String(localized: "\(size) more help"))
     }

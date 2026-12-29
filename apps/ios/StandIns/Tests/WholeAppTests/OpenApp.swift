@@ -14,17 +14,18 @@ import Training
 @MainActor
 final class OpenApp {
     let reading: ScreenReading
-    private let container: ModelContainer
+    let container: ModelContainer
     private let issues = Mutex<[String]>([])
 
-    init(_ seed: String, on screen: String? = nil) throws {
+    /// - Parameter lifter: a database already holding one, for a seed too large to load for each screen.
+    init(_ seed: String, on screen: String? = nil, lifter: ModelContainer? = nil) throws {
         // What one lifter chose must not reach the next one.
         WeightUnitSetting.shared.unit = .pounds
         for key in UserDefaults.standard.dictionaryRepresentation().keys {
             UserDefaults.standard.removeObject(forKey: key)
         }
         UserDefaults.standard.set(screen, forKey: ScreenTour.key)
-        container = try TopsetStore.makeContainer(inMemory: true)
+        container = try lifter ?? TopsetStore.makeContainer(inMemory: true)
         DemoSeed.apply(seed, to: container.mainContext)
         ScreenTour.prepare(container.mainContext)
         let sync = SyncService(container: container)

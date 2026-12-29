@@ -152,7 +152,7 @@ enum Route: Sendable {
     case getFriendSharing
     /// Sets what friends see of the lifter, for every friend at once.
     case putFriendSharing
-    /// Each friend's last 6 months on one lift. Weights only from friends who share them.
+    /// Each friend's last 6 months on one lift, or one friend's. Weights only from friends who share them.
     case getFriendLifts(exerciseId: String)
     /// A friend's page.
     case getFriend(id: String)

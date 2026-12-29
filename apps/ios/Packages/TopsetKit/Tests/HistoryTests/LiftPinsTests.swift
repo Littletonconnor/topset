@@ -86,6 +86,10 @@ struct LiftPinsTests {
         let year = pins(steady(340), over: .year).drawn()
         #expect(year.filter { $0.showsNumber }.map(\.id) == [0, 11])
         #expect(pins([(7, 190), (0, 200)]).drawn().allSatisfy { $0.showsNumber })
+        // Six long numbers would run together; five stand clear.
+        let long = [(35, 236.5), (28, 251.5), (21, 264.5), (14, 279.5), (7, 294.5), (0, 319.5)]
+        #expect(pins(long).drawn().filter { $0.showsNumber }.map(\.id) == [0, 5])
+        #expect(pins(Array(long.dropFirst())).drawn().allSatisfy { $0.showsNumber })
     }
 
     @Test("less help is a shorter stack with nothing on top of it")

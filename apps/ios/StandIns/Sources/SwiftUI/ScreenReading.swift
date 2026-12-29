@@ -76,7 +76,10 @@
             let now = due
             due = []
             if now.isEmpty, last == words {
-                guard await work.finishesSome() else { return true }
+                if await work.finishesSome() { continue }
+                // Work that never ends may still have changed the screen before it was given up on.
+                draw()
+                if due.isEmpty, last == words { return true }
                 continue
             }
             changes += 1

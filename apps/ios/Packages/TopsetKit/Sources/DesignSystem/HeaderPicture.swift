@@ -4,14 +4,24 @@ import SwiftUI
 public enum HeaderPicture: Equatable, Sendable {
     /// A workout's lifts side by side, a plate under each for every set.
     case lifts([WorkoutFloor.Lift])
+    /// A lifter for each day of a week.
+    case days([String])
     /// The bar a new best was lifted on: one side's plates.
     case bar([WeightPlate])
     /// Lifts on the way to their goals.
     case pins([GoalPins.Pin])
+    /// A plate for each thing done, on a pin a week, a month or a lift.
+    case plates([PlatePins.Pin])
+    /// The end of a bar with a plate for each set done, and a white one for each there is room for.
+    case sets(done: Int, toGo: Int)
+    /// A bar for each night's sleep, oldest first, and a line at the usual.
+    case nights([Double?], usual: Double?, first: String, last: String)
+    /// A bar for each week of cardio, and who runs along the last.
+    case weeks([WeekBars.Week], symbol: String)
     /// A kettlebell for each workout.
     case rack([KettlebellShelf])
     /// A plate for each workout of a lift, on up to four shelves. One height, however many there are.
-    case plates([KettlebellShelf])
+    case plateRack([KettlebellShelf])
     /// A lift beside what goes on its bar: one side's plates.
     case loaded(String, [WeightPlate])
     /// One lifter, as large as the picture allows.
@@ -23,11 +33,16 @@ public enum HeaderPicture: Equatable, Sendable {
     func height(width: CGFloat, in room: StandRoom = .header) -> CGFloat {
         switch self {
         case .lifts(let lifts): Self.floor(lifts, width: width, in: room).figure + WorkoutFloorShape.foot + Space.s4
+        case .days(let lifts): Self.floor(days: lifts, width: width).figure + WorkoutFloorShape.foot + Space.s4
         case .bar: 132
         case .loaded: Self.barHeight
         case .pins: room.pins + Space.s2
+        case .plates(let pins): PlatePinsShape.height(pins) + Space.s2
+        case .sets: SetBarShape.height
+        case .nights: NightBars.height
+        case .weeks: WeekBars.height
         case .rack(let shelves): KettlebellRack.height(shelves.count) + Space.s4
-        case .plates: KettlebellRack.height(4, step: Self.plateStep(4)) + Space.s4
+        case .plateRack: KettlebellRack.height(4, step: Self.plateStep(4)) + Space.s4
         case .lifter: room.alone + Space.s2
         case .land: room.land
         }
@@ -36,9 +51,11 @@ public enum HeaderPicture: Equatable, Sendable {
     /// What the ground takes of the picture's own height.
     var foot: CGFloat {
         switch self {
-        case .lifts: WorkoutFloorShape.foot
+        case .lifts, .days: WorkoutFloorShape.foot
         case .bar: BentBarShape.foot
-        case .pins, .rack, .plates, .loaded, .lifter, .land: 0
+        case .nights: NightBarsShape.ground
+        case .weeks: WeekBarsShape.ground
+        case .pins, .plates, .sets, .rack, .plateRack, .loaded, .lifter, .land: 0
         }
     }
 
@@ -52,9 +69,23 @@ public enum HeaderPicture: Equatable, Sendable {
                 CGPoint(x: chart.minX + first.x, y: chart.maxY - WorkoutFloorShape.foot - shape.figure * 0.5),
                 max(shape.figure * 0.62, 56)
             )
+        case .days(let lifts):
+            // Behind the middle of the week.
+            let shape = Self.floor(days: lifts, width: chart.width)
+            let middle = shape.column(max(lifts.count - 1, 0) / 2).midX
+            return (
+                CGPoint(x: chart.minX + middle, y: chart.maxY - WorkoutFloorShape.foot - shape.figure * 0.5),
+                max(shape.figure * 0.62, 70)
+            )
         case .bar: return (CGPoint(x: chart.midX, y: chart.maxY - 52), 74)
         case .loaded: return (CGPoint(x: chart.minX + chart.width * 0.74, y: chart.maxY - 72), 88)
-        case .pins, .rack, .plates: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
+        case .sets: return (CGPoint(x: chart.minX + chart.width * 0.75, y: chart.maxY - 78), 100)
+        // Beside the words, clear of the nights.
+        case .nights: return (CGPoint(x: chart.maxX - 48, y: chart.minY - Space.s6), 26)
+        case .weeks(let weeks, _):
+            let shape = WeekBarsShape(size: chart.size, amounts: weeks.map(\.amount))
+            return (CGPoint(x: chart.minX + shape.runner.x, y: chart.minY + shape.runner.y + 8), 40)
+        case .pins, .plates, .rack, .plateRack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
         // Alone in a small sky it is low, as the sun or the moon is; on a page of its own it is what there is to see.
         case .land where room.land == StandRoom.header.land:
             return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 30), 60)
@@ -80,6 +111,12 @@ public enum HeaderPicture: Equatable, Sendable {
     /// Where the lifter beside a bar stands across the page, and where the bar starts.
     static let besideBar: (lifter: CGFloat, bar: CGFloat) = (0.21, 0.38)
 
+    static func floor(days lifts: [String], width: CGFloat) -> WorkoutFloorShape {
+        WorkoutFloorShape(
+            size: CGSize(width: width, height: 132 + WorkoutFloorShape.foot + Space.s4), count: lifts.count,
+            tallest: 132)
+    }
+
     static func floor(_ lifts: [WorkoutFloor.Lift], width: CGFloat, in room: StandRoom = .header) -> WorkoutFloorShape {
         WorkoutFloorShape(
             size: CGSize(width: width, height: room.line + WorkoutFloorShape.foot + Space.s4),
@@ -97,12 +134,22 @@ struct HeaderPictureView: View {
     var body: some View {
         switch picture {
         case .lifts(let lifts): WorkoutFloor(lifts, light: light, tallest: room.line, hasLand: false)
+        case .days(let lifts):
+            WorkoutFloor(
+                lifts.map { .init($0, sets: 0) }, light: light, tallest: 132, hasLand: false, most: lifts.count)
         case .bar(let plates): BentBar(plates: plates, light: light, hasLand: false)
         case .pins(let pins):
             GoalPins(pins, light: light, height: room.pins).frame(maxHeight: .infinity, alignment: .bottom)
+        case .plates(let pins):
+            PlatePins(pins, light: light, onOpen: opens?.tap)
+                .frame(height: PlatePinsShape.height(pins))
+                .frame(maxHeight: .infinity, alignment: .bottom)
+        case .sets(let done, let toGo): SetBar(done: done, toGo: toGo, light: light)
+        case .nights(let nights, let usual, let first, let last): NightBars(nights, usual: usual, dates: (first, last))
+        case .weeks(let weeks, let symbol): WeekBars(weeks, symbol: symbol, light: light)
         case .rack(let shelves):
             KettlebellRack(shelves, light: light, opens: opens).frame(maxHeight: .infinity, alignment: .bottom)
-        case .plates(let shelves):
+        case .plateRack(let shelves):
             if shelves.isEmpty {
                 Color.clear
             } else {

@@ -23,7 +23,8 @@ extension WholeAppTests {
             for screen in Self.screens { try await check(seed, screen) }
         }
 
-        @Test("reads well for every demo lifter", arguments: DemoSeed.Scenario.allCases)
+        // The lifter at the limits has every screen read in `Limits`, on training loaded once.
+        @Test("reads well for every demo lifter", arguments: DemoSeed.Scenario.allCases.filter { $0 != .limits })
         func everyLifter(_ seed: DemoSeed.Scenario) async throws {
             for screen in ["home", "programs", "history", "workout"] { try await check(seed.rawValue, screen) }
         }

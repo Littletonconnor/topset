@@ -2,6 +2,7 @@ import Contracts
 import DesignSystem
 import Foundation
 import Store
+import SwiftData
 import SwiftUI
 
 extension ProgramScreen {
@@ -33,38 +34,16 @@ extension ProgramScreen {
         followedWeek = now
     }
 
-    /// The program's name as the large title. Who changed what lives in its change log.
-    var header: some View {
-        Text(verbatim: program.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, Space.s2)
-    }
-
     /// The calendar's week now, while this program is in use and has started.
     var currentWeek: Int? {
         guard isActive, let calendar = program.calendar, calendar.hasStarted() else { return nil }
         return calendar.currentWeek()
     }
 
-    /// The program as stacks of plates with week N of M and its dates over the sky, the selected week's
-    /// days under it on the same card, then what the week asks. A tap on a stack picks the week.
-    /// Before the first day, the start card above holds the stacks.
+    /// The selected week's days, then what the week asks. The pins above pick the week.
     func weekSection(_ plan: ProgramSpec, calendar: ProgramCalendar) -> some View {
-        VStack(alignment: .leading, spacing: Space.s3) {
-            VStack(spacing: 0) {
-                if isEasyWeek {
-                    easyWeek(plan, calendar: calendar)
-                } else if !startsLater || isPhaseAhead {
-                    ProgramStacks(
-                        plan: plan, done: doneByWeek, current: phases?.current ?? currentWeek,
-                        title: pictureTitle(calendar),
-                        detail: pictureDetail(weekDetail(plan, calendar: calendar), calendar: calendar),
-                        selected: pickedWeek, phases: phases)
-                }
-                weekDays(plan, calendar: calendar)
-            }
-            .cardSurface()
-            .clipShape(.rect(cornerRadius: Radius.xl))
+        VStack(alignment: .leading, spacing: Space.s2) {
+            weekDays(plan, calendar: calendar).cardSurface()
             if isEasyWeek, week < plan.weeks {
                 Button("See week \(week + 1)") { week += 1 }
                     .font(.topsetFootnote.weight(.semibold)).foregroundStyle(Palette.accentText)
@@ -85,7 +64,7 @@ extension ProgramScreen {
     }
 
     /// "Dec 21 – 27", and once the week is over what was done in it: "Dec 14 – 20 · 4 of 4 workouts".
-    private func weekDetail(_ plan: ProgramSpec, calendar: ProgramCalendar) -> String {
+    func weekDetail(_ plan: ProgramSpec, calendar: ProgramCalendar) -> String {
         let days = DateRangeText.days(from: calendar.firstDate(week: week), to: calendar.lastDate(week: week))
         guard isWeekOver, doneByWeek.indices.contains(week - 1) else { return days }
         return String(localized: "\(days) · \(doneByWeek[week - 1]) of \(plan.days.count) workouts")
@@ -99,6 +78,8 @@ extension ProgramScreen {
         // A stopped program's days after the stop were never due.
         let until = program.endedAt.map { min($0, today) } ?? today
         let days = week(plan, calendar: calendar, deload: deload)
+        // Where a stopped program goes on from.
+        let next = week == resumeAt ? days.first { done[$0.day.dayKey] == nil }?.day.dayKey : nil
         return VStack(spacing: 0) {
             ForEach(Array(days.enumerated()), id: \.element.day.id) { index, item in
                 if index > 0 { Divider().padding(.leading, Space.s4 + ProgramDayRow.drawing + Space.s3) }
@@ -108,9 +89,11 @@ extension ProgramScreen {
                     date: date,
                     movedFrom: item.movedFrom,
                     place: day.weekday == nil ? index + 1 : nil,
+                    order: next == nil || done[day.dayKey] != nil
+                        ? nil : day.dayKey == next ? String(localized: "Next up") : String(localized: "After that"),
                     done: done[day.dayKey] != nil,
                     result: results[day.dayKey],
-                    missed: (date ?? calendar.lastDate(week: week)) < until,
+                    missed: next == nil && (date ?? calendar.lastDate(week: week)) < until,
                     thisWeek: item.thisWeek
                 ) { openDay = day }
                 .contextMenu { if done[day.dayKey] == nil { dayMenu(day, whole: item.thisWeek.whole) } }
@@ -164,7 +147,8 @@ extension ProgramScreen {
     func loadOpenings() {
         results = topSets()
         doneByWeek = stacks()
-        phases = ProgramPhases.read(of: program, in: context)
+        bestByWeek = stacksWithBests()
+        phases = ProgramPhases.read(of: program, bests: bestDays, in: context)
         nextDay = dayUpNext()
         guard isActive, week >= (currentWeek ?? 1), let days = program.current?.plan.days else {
             openings = [:]
@@ -178,6 +162,25 @@ extension ProgramScreen {
     private func stacks() -> [Int] {
         guard let days = program.current?.plan.days, let calendar = program.calendar else { return [] }
         return calendar.doneByWeek(days: days, log: ProgramLog(programID: program.id, workouts: workouts))
+    }
+
+    /// The days with a new best, read off the main actor: each is measured against the six months before it.
+    func loadBests() async {
+        guard var span = program.calendar?.interval else { return }
+        if let parts = phases?.parts, let first = parts.first?.first, let last = parts.last?.last {
+            span = DateInterval(start: min(first, span.start), end: max(last, span.end))
+        }
+        let read = await TrainedMonthReader(modelContainer: context.container).bestDays(in: span)
+        guard read != bestDays else { return }
+        bestDays = read
+        bestByWeek = stacksWithBests()
+        phases = ProgramPhases.read(of: program, bests: read, in: context)
+    }
+
+    private func stacksWithBests() -> [Int] {
+        guard let days = program.current?.plan.days, let calendar = program.calendar else { return [] }
+        return calendar.bestByWeek(
+            days: days, log: ProgramLog(programID: program.id, workouts: workouts), bests: bestDays)
     }
 
     /// "Back Squat 255 × 6" for each of the selected week's days done, by day key.

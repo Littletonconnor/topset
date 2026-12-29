@@ -44,6 +44,6 @@ struct ReadyProgramReasonsTests {
     @Test("the line under the name")
     func line() throws {
         let ready = try #require(ReadyProgram.make(.muscle, for: input))
-        #expect(ReadyProgram.line(ready.plan) == "4 days a week · 6 weeks")
+        #expect(ready.plan.daysAndWeeks == "4 days a week, 6 weeks")
     }
 }

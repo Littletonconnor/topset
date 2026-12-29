@@ -85,9 +85,11 @@ extension SyncService {
     }
 
     /// Reads friends' last 6 months on a lift into the phone, when there is a friend to show.
-    public func refreshFriendLifts(_ exerciseID: String, now: Date = .now) async -> FriendLiftsRead {
+    public func refreshFriendLifts(
+        _ exerciseID: String, friendID: String, now: Date = .now
+    ) async -> FriendLiftsRead {
         let outcome = await friendsRequest(area: "friends.lifts") { api in
-            try await self.engine.pullFriendLifts(exerciseID, using: api, now: now)
+            try await self.engine.pullFriendLifts(exerciseID, friendID: friendID, using: api, now: now)
         }
         return switch outcome {
         case .done: .done

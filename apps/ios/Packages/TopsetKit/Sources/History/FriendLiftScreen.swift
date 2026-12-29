@@ -51,7 +51,7 @@ public struct FriendLiftScreen: View {
         .onChange(of: states.first?.version, initial: true) { read() }
         .task(id: attempt) {
             outcome = .reading
-            let answer = await sync?.refreshFriendLifts(exerciseID) ?? .needsAccount
+            let answer = await sync?.refreshFriendLifts(exerciseID, friendID: friendID) ?? .needsAccount
             guard !Task.isCancelled else { return }
             outcome = answer
             onAnswer(answer)

@@ -121,6 +121,7 @@ final class MonthPhone {
         } else {
             reopen()
         }
+        putAwayHealth()
         if look().button("Minimize") != nil {
             keep("workout-still-open")
             tap("Minimize")

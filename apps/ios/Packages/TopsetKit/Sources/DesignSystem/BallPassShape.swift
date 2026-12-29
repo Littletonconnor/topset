@@ -23,8 +23,9 @@ struct BallPassShape: Equatable {
     /// The ball's picture is a little larger than the ball.
     static let ball: CGFloat = 28
 
-    /// Narrow pictures shrink the people, so both stay in.
-    var unit: CGFloat { min(isOverButton ? 0.84 : size.height / 170, size.width / 290) }
+    /// Narrow pictures shrink the people, so both stay in. A card taller than the picture leaves the room to its
+    /// words, however wide it is.
+    var unit: CGFloat { min(isOverButton ? 0.84 : min(size.height / 170, 1), size.width / 290) }
     /// Where their feet are.
     var ground: CGFloat { isOverButton ? size.height - Self.buttonFoot + 10 : size.height * 0.935 }
     /// How deep the ground is under a button.

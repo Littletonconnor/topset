@@ -26,6 +26,17 @@ struct ProgramCalendarDoneTests {
         LoggedDay(date: date(day), programID: program, dayKey: key, name: name)
     }
 
+    @Test("each week counts its workouts on a day with a new best, and no other program's")
+    func bests() throws {
+        let program = try #require(ProgramCalendar(startedOn: "2026-12-14", weeks: 2, calendar: calendar))
+        let log = ProgramLog(
+            programID: "prg",
+            logged: [logged("a", on: 14), logged("b", on: 16), logged("a", on: 21), logged("b", on: 23, program: "x")])
+        #expect(
+            program.bestByWeek(days: days, log: log, bests: ["2026-12-14", "2026-12-21", "2026-12-23"]) == [1, 1])
+        #expect(program.bestByWeek(days: days, log: log, bests: []) == [0, 0])
+    }
+
     @Test("a day counts done anywhere in its program week, early or late")
     func earlyOrLate() throws {
         // Weeks run Monday 14 to Sunday 20 December.

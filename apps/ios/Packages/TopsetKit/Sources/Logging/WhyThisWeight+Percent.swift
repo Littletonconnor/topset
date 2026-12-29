@@ -78,7 +78,7 @@ extension WhyThisWeight {
         let load = loadLabel(percent.plannedLb)
         if let today, isRaised(percent, today) {
             return (
-                String(localized: "\(loadLabel(today - percent.plannedLb)) over your program"),
+                String(localized: "\(gapLabel(today - percent.plannedLb)) over your program"),
                 String(localized: "Your program has \(load) today. Every rep still counts toward a higher max.")
             )
         }

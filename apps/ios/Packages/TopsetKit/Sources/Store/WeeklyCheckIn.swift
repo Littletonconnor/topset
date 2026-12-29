@@ -50,6 +50,13 @@ public struct WeeklyCheckIn: Hashable, Sendable, Identifiable {
         public var band: Bounds
         public var answer: MuscleAnswer
         public var id: MuscleGroup { group }
+
+        public init(group: MuscleGroup, sets: Double, band: Bounds, answer: MuscleAnswer) {
+            self.group = group
+            self.sets = sets
+            self.band = band
+            self.answer = answer
+        }
     }
 
     /// A big muscle a week with no program left out, beside the one it worked most.
