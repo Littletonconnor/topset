@@ -2,6 +2,7 @@ import Contracts
 import Foundation
 import StoreKit
 import SwiftData
+import SwiftUI
 import Testing
 
 @testable import Store

@@ -100,6 +100,11 @@ describe("Apple's members used without their framework", () => {
       text: "import Testing\nlet a = link.host()",
       problem: "Import Foundation: the file uses .host(",
     },
+    {
+      file: "Sources/Store/Shop.swift",
+      text: "import StoreKit\nfunc buy(with purchase: PurchaseAction) {}",
+      problem: "Import SwiftUI: the file uses PurchaseAction",
+    },
   ])("$problem", ({ file, text, problem }) => {
     expect(check(file, text)).toEqual([`${file}: ${problem}`]);
   });

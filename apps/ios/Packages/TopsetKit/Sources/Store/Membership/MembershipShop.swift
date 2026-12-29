@@ -1,6 +1,7 @@
 import Contracts
 import Foundation
 import StoreKit
+import SwiftUI
 
 /// What a plan costs, in the lifter's own currency, as Apple writes it.
 public struct PlanPrice: Equatable, Sendable {

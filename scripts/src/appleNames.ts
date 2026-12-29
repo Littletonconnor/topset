@@ -129,6 +129,9 @@ export const APPLE_MEMBERS: readonly { readonly use: RegExp; readonly modules: r
   { use: /\.(?:min|mid|max)[XY]\b|\bCGRect\(/, modules: ["CoreGraphics", "ImageIO", ...SHOWS_VIEWS] },
   { use: /\.activityViewControllerLinkMetadata\(|\bLPLinkMetadata\b/, modules: ["LinkPresentation"] },
   { use: /\bMF(?:Message|Mail)Compose\w*/, modules: ["MessageUI"] },
+  // Apple keeps it in the overlay StoreKit and SwiftUI bring together, so a file needs both.
+  { use: /\bPurchaseAction\b/, modules: ["SwiftUI"] },
+  { use: /\bPurchaseAction\b/, modules: ["StoreKit"] },
   { use: /\)\.degrees\b/, modules: ["SwiftUI", "CoreMotion"] },
   { use: /\.boundingRect\b|\bPath\s*[({]/, modules: SHOWS_VIEWS },
 ];
