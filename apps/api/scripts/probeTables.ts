@@ -14,6 +14,7 @@ export const TABLES = [
   "cheers",
   "custom_exercises",
   "data_sources",
+  "early_access",
   "feature_targets",
   "feedback",
   "free_access",

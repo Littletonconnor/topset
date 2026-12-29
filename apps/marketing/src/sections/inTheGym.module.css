@@ -1,0 +1,133 @@
+.set {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.words {
+  padding: 4px 24px 28px;
+}
+
+.words p {
+  margin-top: 12px;
+}
+
+.claim {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  line-height: 31px;
+  text-wrap: balance;
+}
+
+.scene {
+  height: 520px;
+  overflow: hidden;
+  position: relative;
+}
+
+.phone {
+  --phone: 300px;
+
+  bottom: 36px;
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+}
+
+/* The set you are on, lifted out of the phone. */
+.card {
+  border-radius: 17px;
+  bottom: 74px;
+  box-shadow:
+    0 24px 60px -12px rgb(20 30 50 / 38%),
+    0 0 0 1px rgb(0 0 0 / 4%);
+  left: 50%;
+  position: absolute;
+  transform: translateX(-50%);
+  width: min(340px, 94%);
+}
+
+.extras {
+  margin-top: 14px;
+}
+
+.extra {
+  display: flex;
+  flex-direction: column;
+  height: 316px;
+}
+
+.extra p {
+  padding: 26px 24px 22px;
+}
+
+.inset {
+  margin: auto 24px 0;
+  width: calc(100% - 48px);
+}
+
+.filling {
+  flex: 1;
+  min-height: 0;
+  object-fit: cover;
+  object-position: right;
+  width: 100%;
+}
+
+@media (width >= 900px) {
+  .set {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+  }
+
+  .words {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 56px 0 56px 56px;
+  }
+
+  .words p {
+    max-width: 360px;
+  }
+
+  .claim {
+    font-size: 38px;
+    letter-spacing: -1.3px;
+    line-height: 44px;
+  }
+
+  .scene {
+    height: 640px;
+  }
+
+  .phone {
+    --phone: 400px;
+
+    bottom: 48px;
+  }
+
+  .card {
+    border-radius: 27px;
+    bottom: 62px;
+    width: min(540px, 92%);
+  }
+
+  .extras {
+    margin-top: 20px;
+  }
+
+  .extra {
+    height: 422px;
+  }
+
+  .extra p {
+    min-height: 172px;
+    padding: 34px 32px 20px;
+  }
+
+  .inset {
+    margin: 0 32px;
+    width: calc(100% - 64px);
+  }
+}

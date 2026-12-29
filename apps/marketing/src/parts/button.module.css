@@ -1,0 +1,22 @@
+.button {
+  background: var(--color-accent);
+  border: 0;
+  border-radius: 14px;
+  color: var(--color-on-accent);
+  cursor: pointer;
+  display: block;
+  font: 600 18px/56px var(--font);
+  letter-spacing: -0.3px;
+  padding: 0 24px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: #0065cc;
+  text-decoration: none;
+}
+
+.button:disabled {
+  opacity: 0.6;
+}

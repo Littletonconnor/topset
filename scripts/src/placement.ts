@@ -26,9 +26,11 @@ const TOP_FILES = new Set([
 ]);
 // Files a tool reads from a fixed path outside the folders above.
 const TOOL_FILES = new Set([".railway/railway.ts"]);
-const APPS = new Set(["api", "ios"]);
+const APPS = new Set(["api", "ios", "marketing"]);
 const PACKAGES = new Set(["catalog", "schema", "tokens", "training"]);
 const API_LAYERS = new Set(["config", "db", "http", "mcp", "services"]);
+/** The marketing site: pages in app/, what they are made of in sections/, and what those share in parts/. */
+const SITE_LAYERS = new Set(["app", "sections", "parts"]);
 const CATCH_ALL = /^(utils?|helpers?|common|misc|shared|core|extensions?)$/i;
 const SWIFT_HOMES = [
   "apps/ios/Topset/",
@@ -57,7 +59,7 @@ function topLevel(file: string): string | null {
   }
   const [second = ""] = rest;
   if (first === "apps" && !APPS.has(second)) {
-    return "apps/ holds ios/ and api/ only.";
+    return "apps/ holds ios/, api/ and marketing/ only.";
   }
   if (first === "packages" && !PACKAGES.has(second)) {
     return "packages/ holds schema, training, catalog and tokens.";
@@ -89,16 +91,39 @@ function apiHome(parts: readonly string[]): string | null {
   return `apps/api/src/ has the layers ${[...API_LAYERS].join(", ")}. Move it into one.`;
 }
 
+/** apps/marketing/: src/ by layer, plus test/ and Next's config. */
+function siteHome(parts: readonly string[]): string | null {
+  const [src, layer = ""] = parts;
+  if ((parts.length === 1 && src === "next.config.ts") || src === "test") {
+    return null;
+  }
+  if (src === "src" && parts.length > 2 && SITE_LAYERS.has(layer)) {
+    return null;
+  }
+  return `The site's code lives in apps/marketing/src/, in ${[...SITE_LAYERS].join("/, ")}/. Its tests live in test/.`;
+}
+
+/** The apps with TypeScript of their own, and where each keeps it. */
+const APP_HOMES = new Map([
+  ["api", apiHome],
+  ["marketing", siteHome],
+]);
+
+function scriptsHome(parts: readonly string[]): string | null {
+  return parts.length === 2 || parts[1] === "src" ? null : "Put it in scripts/src/.";
+}
+
 function typeScriptHome(file: string): string | null {
   const parts = file.split("/");
   if (parts.length === 1) {
     return null;
   }
   if (parts[0] === "scripts") {
-    return parts.length === 2 || parts[1] === "src" ? null : "Put it in scripts/src/.";
+    return scriptsHome(parts);
   }
-  if (parts[0] === "apps" && parts[1] === "api") {
-    return apiHome(parts.slice(2));
+  const appHome = parts[0] === "apps" ? APP_HOMES.get(parts[1] ?? "") : undefined;
+  if (appHome !== undefined) {
+    return appHome(parts.slice(2));
   }
   if (parts[0] === "packages" && ["src", "test", "scripts"].includes(parts[2] ?? "")) {
     return null;
@@ -110,7 +135,7 @@ function testHome(file: string, all: ReadonlySet<string>): string | null {
   if (!file.endsWith(".test.ts")) {
     return null;
   }
-  if (/^(packages\/[^/]+|apps\/api)\/test\//.test(file)) {
+  if (/^(packages\/[^/]+|apps\/(?:api|marketing))\/test\//.test(file)) {
     return null;
   }
   const subject = file.replace(/\.test\.ts$/, ".ts");
@@ -138,7 +163,7 @@ function homeFor(file: string, all: ReadonlySet<string>): string | null {
   if (top !== null) {
     return top;
   }
-  if (file.endsWith(".ts")) {
+  if (/\.tsx?$/.test(file)) {
     return typeScriptHome(file) ?? testHome(file, all);
   }
   if (file.endsWith(".swift")) {

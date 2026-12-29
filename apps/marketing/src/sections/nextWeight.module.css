@@ -1,0 +1,15 @@
+.picture {
+  aspect-ratio: 387 / 264;
+  object-fit: cover;
+  width: 100%;
+}
+
+.words {
+  padding: 20px 22px 26px;
+}
+
+@media (width >= 900px) {
+  .words {
+    padding: 26px 28px 34px;
+  }
+}

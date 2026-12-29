@@ -1,0 +1,25 @@
+.footer {
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 15px;
+  gap: 12px 24px;
+  line-height: 22px;
+  margin: 0 auto;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 28px var(--edge) 32px;
+}
+
+.footer p {
+  flex: 1 0 100%;
+}
+
+@media (width >= 900px) {
+  .footer {
+    gap: 32px;
+  }
+
+  .footer p {
+    flex: 1;
+  }
+}

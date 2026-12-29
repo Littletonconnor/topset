@@ -54,6 +54,7 @@ describe("checkTypeScriptImports", () => {
   test("rejects a relative import into another package, and a package importing an app", () => {
     expect(check("packages/schema/src/log.ts", 'import { e1rm } from "../../training/src/e1rm.ts";')).toHaveLength(1);
     expect(check("packages/schema/src/log.ts", 'export { app } from "@topset/api/src/http/app.ts";')).toHaveLength(1);
+    expect(check("apps/marketing/src/parts/a.tsx", 'import { b } from "../../../api/src/b.ts";')).toHaveLength(1);
   });
 });
 

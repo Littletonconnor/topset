@@ -123,7 +123,7 @@ function importProblem(file: string, specifier: string): string | null {
     } // the root configs the checks read
     return `"${specifier}" reaches outside ${owner}. Import the other package by name (@topset/...).`;
   }
-  if (owner.startsWith("packages/") && /^@topset\/(api|ios)\b/.test(specifier)) {
+  if (owner.startsWith("packages/") && /^@topset\/(api|ios|marketing)\b/.test(specifier)) {
     return `"${specifier}": packages never import an app.`;
   }
   return null;
@@ -133,7 +133,7 @@ const IMPORT = /(?:^|\n)\s*(?:import|export)\b[^"'`;]*?from\s*["']([^"']+)["']|\
 
 export function checkTypeScriptImports(files: readonly string[], read: (file: string) => string): Problem[] {
   return files
-    .filter((file) => file.endsWith(".ts") && ownerOf(file) !== "")
+    .filter((file) => /\.tsx?$/.test(file) && ownerOf(file) !== "")
     .flatMap((file) =>
       [...read(file).matchAll(IMPORT)].flatMap((match) => {
         const message = importProblem(file, match[1] ?? match[2] ?? "");

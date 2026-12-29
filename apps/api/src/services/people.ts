@@ -6,6 +6,7 @@ import type { SQL } from "drizzle-orm";
 import type { NamedPersonID } from "@topset/schema/ids.ts";
 import { EVERYONE, groupTarget, personTarget } from "@topset/schema/people.ts";
 import { freeAccess } from "../db/freeAccess.ts";
+import { earlyAccess } from "../db/earlyAccess.ts";
 import { featureTargets, namedPeople } from "../db/people.ts";
 import type { Caller, Deps } from "./caller.ts";
 
@@ -46,9 +47,12 @@ export async function dropPersonTargets(tx: Transaction, ids: readonly NamedPers
   }
 }
 
-/** Forgets the caller was ever named, for Delete account. The invited email goes too: it is theirs. */
+/** Forgets the caller was ever named, for Delete account. Their email goes too, invited or left on the website. */
 export async function forgetCaller(tx: Transaction, caller: Caller): Promise<void> {
   const gone = await tx.delete(namedPeople).where(namesCaller(caller)).returning({ id: namedPeople.id });
+  if (caller.email !== undefined) {
+    await tx.delete(earlyAccess).where(eq(earlyAccess.email, caller.email));
+  }
   await dropPersonTargets(
     tx,
     gone.map((row) => row.id),
