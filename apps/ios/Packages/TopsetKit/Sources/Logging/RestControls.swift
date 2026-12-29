@@ -16,7 +16,7 @@ struct RestControls: View {
                 Text("Skip")
                     .font(.system(.body, weight: .semibold))
                     .foregroundStyle(Palette.onAccent)
-                    .lineLimit(1)
+                    .maxLines(1)
                     .frame(maxWidth: .infinity, minHeight: HitTarget.primary)
                     .background(Palette.accent, in: .capsule)
                     .contentShape(.capsule)

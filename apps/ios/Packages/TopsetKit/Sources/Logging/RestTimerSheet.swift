@@ -83,7 +83,7 @@ struct RestTimerSheet: View {
             ) {
                 ForEach(Self.presets, id: \.self) { preset in
                     Text(verbatim: RestDock.clock(preset))
-                        .accessibilityLabel(Text("\(preset) seconds"))
+                        .accessibilityLabel(Self.spoken(preset))
                         .tag(preset)
                 }
             } label: {
@@ -104,6 +104,10 @@ struct RestTimerSheet: View {
         // It sits inside the ring, which stays one size.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityLabel(Text(keeps.title))
-        .accessibilityValue(Text("\(workout.restTotalSeconds) seconds"))
+        .accessibilityValue(Self.spoken(workout.restTotalSeconds))
+    }
+
+    private static func spoken(_ seconds: Int) -> Text {
+        seconds == 1 ? Text("1 second") : Text("\(seconds) seconds")
     }
 }

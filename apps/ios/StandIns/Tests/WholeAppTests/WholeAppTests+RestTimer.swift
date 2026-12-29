@@ -10,7 +10,10 @@ extension WholeAppTests {
         @Test("is the time, its length and three buttons")
         func opens() async throws {
             let app = try OpenApp(DemoSeed.Scenario.midWorkout.rawValue, on: "workout")
-            _ = try #require(await app.button(saying: "Log set W"))
+            // From the next lift's page, so the bar names the lift it leads to.
+            _ = try #require(await app.button(saying: "Barbell Row"))
+            app.reading.buttons.first { $0.words.contains("Barbell Row") }?.tap()
+            await app.reading.settle(limit: 20)
             app.reading.buttons.last { $0.words.contains("Log set W") }?.tap()
             await app.reading.settle(limit: 20)
             app.reading.buttons.first { $0.words.contains("Log set W") }?.tap()
