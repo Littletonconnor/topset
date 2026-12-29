@@ -2998,6 +2998,110 @@
         ]
       }
     },
+    "/v1/membership": {
+      "get": {
+        "operationId": "getMembership",
+        "summary": "Whether the lifter is on a free period, paying, or neither.",
+        "responses": {
+          "200": {
+            "description": "The membership.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "putMembership",
+        "summary": "Stores the subscription Apple signed for this lifter. Idempotent; older facts never replace newer ones.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MembershipProof"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The membership it gives.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Not signed by Apple for Topset.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/challenges": {
       "get": {
         "operationId": "getChallenges",
@@ -13229,6 +13333,73 @@
         },
         "required": [
           "metrics"
+        ],
+        "additionalProperties": false
+      },
+      "Membership": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/MembershipState"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/MembershipPlan"
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "renews": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "state",
+          "until",
+          "renews"
+        ],
+        "additionalProperties": false
+      },
+      "MembershipPlan": {
+        "type": "string",
+        "enum": [
+          "yearly",
+          "monthly"
+        ]
+      },
+      "MembershipState": {
+        "type": "string",
+        "enum": [
+          "none",
+          "free",
+          "paying",
+          "payment_failed",
+          "ended"
+        ]
+      },
+      "MembershipProof": {
+        "type": "object",
+        "properties": {
+          "transaction": {
+            "type": "string",
+            "maxLength": 40000,
+            "pattern": "^[\\w-]+\\.[\\w-]+\\.[\\w-]*$"
+          },
+          "renewal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40000,
+            "pattern": "^[\\w-]+\\.[\\w-]+\\.[\\w-]*$"
+          }
+        },
+        "required": [
+          "transaction",
+          "renewal"
         ],
         "additionalProperties": false
       },

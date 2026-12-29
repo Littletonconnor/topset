@@ -248,6 +248,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/kept/file`.
     /// - Remark: Generated from `#/paths//v1/kept/file/put(putKeptFile)`.
     func putKeptFile(_ input: Operations.PutKeptFile.Input) async throws -> Operations.PutKeptFile.Output
+    /// Whether the lifter is on a free period, paying, or neither.
+    ///
+    /// - Remark: HTTP `GET /v1/membership`.
+    /// - Remark: Generated from `#/paths//v1/membership/get(getMembership)`.
+    func getMembership(_ input: Operations.GetMembership.Input) async throws -> Operations.GetMembership.Output
+    /// Stores the subscription Apple signed for this lifter. Idempotent; older facts never replace newer ones.
+    ///
+    /// - Remark: HTTP `PUT /v1/membership`.
+    /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)`.
+    func putMembership(_ input: Operations.PutMembership.Input) async throws -> Operations.PutMembership.Output
     /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
     ///
     /// - Remark: HTTP `GET /v1/friends/challenges`.
@@ -1038,6 +1048,26 @@ extension APIProtocol {
         body: Operations.PutKeptFile.Input.Body
     ) async throws -> Operations.PutKeptFile.Output {
         try await putKeptFile(Operations.PutKeptFile.Input(
+            headers: headers,
+            body: body
+        ))
+    }
+    /// Whether the lifter is on a free period, paying, or neither.
+    ///
+    /// - Remark: HTTP `GET /v1/membership`.
+    /// - Remark: Generated from `#/paths//v1/membership/get(getMembership)`.
+    package func getMembership(headers: Operations.GetMembership.Input.Headers = .init()) async throws -> Operations.GetMembership.Output {
+        try await getMembership(Operations.GetMembership.Input(headers: headers))
+    }
+    /// Stores the subscription Apple signed for this lifter. Idempotent; older facts never replace newer ones.
+    ///
+    /// - Remark: HTTP `PUT /v1/membership`.
+    /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)`.
+    package func putMembership(
+        headers: Operations.PutMembership.Input.Headers = .init(),
+        body: Operations.PutMembership.Input.Body
+    ) async throws -> Operations.PutMembership.Output {
+        try await putMembership(Operations.PutMembership.Input(
             headers: headers,
             body: body
         ))
@@ -14729,6 +14759,492 @@ package enum Operations {
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
             package var forbidden: Operations.PutKeptFile.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Whether the lifter is on a free period, paying, or neither.
+    ///
+    /// - Remark: HTTP `GET /v1/membership`.
+    /// - Remark: Generated from `#/paths//v1/membership/get(getMembership)`.
+    package enum GetMembership {
+        package static let id: Swift.String = "getMembership"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/membership/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetMembership.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetMembership.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.GetMembership.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.GetMembership.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Membership)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Membership {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetMembership.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetMembership.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The membership.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/get(getMembership)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.GetMembership.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.GetMembership.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetMembership.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetMembership.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/get(getMembership)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.GetMembership.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.GetMembership.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.GetMembership.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.GetMembership.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/get(getMembership)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.GetMembership.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.GetMembership.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Stores the subscription Apple signed for this lifter. Idempotent; older facts never replace newer ones.
+    ///
+    /// - Remark: HTTP `PUT /v1/membership`.
+    /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)`.
+    package enum PutMembership {
+        package static let id: Swift.String = "putMembership"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/membership/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutMembership.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.PutMembership.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.PutMembership.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/membership/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.MembershipProof)
+            }
+            package var body: Operations.PutMembership.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            ///   - body:
+            package init(
+                headers: Operations.PutMembership.Input.Headers = .init(),
+                body: Operations.PutMembership.Input.Body
+            ) {
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/200/content/application\/json`.
+                    case json(Components.Schemas.Membership)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.Membership {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutMembership.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutMembership.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The membership it gives.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.PutMembership.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.PutMembership.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutMembership.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutMembership.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not signed by Apple for Topset.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.PutMembership.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.PutMembership.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutMembership.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutMembership.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.PutMembership.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.PutMembership.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/membership/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.PutMembership.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.PutMembership.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/membership/put(putMembership)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.PutMembership.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.PutMembership.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -40539,6 +41055,117 @@ extension Components {
                 )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "metrics"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/Membership`.
+        package struct Membership: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/Membership/state`.
+            package var state: Components.Schemas.MembershipState
+            /// - Remark: Generated from `#/components/schemas/Membership/plan`.
+            package var plan: Components.Schemas.MembershipPlan?
+            /// - Remark: Generated from `#/components/schemas/Membership/until`.
+            package var until: Foundation.Date?
+            /// - Remark: Generated from `#/components/schemas/Membership/renews`.
+            package var renews: Swift.Bool
+            /// Creates a new `Membership`.
+            ///
+            /// - Parameters:
+            ///   - state:
+            ///   - plan:
+            ///   - until:
+            ///   - renews:
+            package init(
+                state: Components.Schemas.MembershipState,
+                plan: Components.Schemas.MembershipPlan? = nil,
+                until: Foundation.Date? = nil,
+                renews: Swift.Bool
+            ) {
+                self.state = state
+                self.plan = plan
+                self.until = until
+                self.renews = renews
+            }
+            package enum CodingKeys: String, CodingKey {
+                case state
+                case plan
+                case until
+                case renews
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.state = try container.decode(
+                    Components.Schemas.MembershipState.self,
+                    forKey: .state
+                )
+                self.plan = try container.decodeIfPresent(
+                    Components.Schemas.MembershipPlan.self,
+                    forKey: .plan
+                )
+                self.until = try container.decodeIfPresent(
+                    Foundation.Date.self,
+                    forKey: .until
+                )
+                self.renews = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .renews
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "state",
+                    "plan",
+                    "until",
+                    "renews"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/MembershipPlan`.
+        @frozen package enum MembershipPlan: String, Codable, Hashable, Sendable, CaseIterable {
+            case yearly = "yearly"
+            case monthly = "monthly"
+        }
+        /// - Remark: Generated from `#/components/schemas/MembershipState`.
+        @frozen package enum MembershipState: String, Codable, Hashable, Sendable, CaseIterable {
+            case none = "none"
+            case free = "free"
+            case paying = "paying"
+            case paymentFailed = "payment_failed"
+            case ended = "ended"
+        }
+        /// - Remark: Generated from `#/components/schemas/MembershipProof`.
+        package struct MembershipProof: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/MembershipProof/transaction`.
+            package var transaction: Swift.String
+            /// - Remark: Generated from `#/components/schemas/MembershipProof/renewal`.
+            package var renewal: Swift.String?
+            /// Creates a new `MembershipProof`.
+            ///
+            /// - Parameters:
+            ///   - transaction:
+            ///   - renewal:
+            package init(
+                transaction: Swift.String,
+                renewal: Swift.String? = nil
+            ) {
+                self.transaction = transaction
+                self.renewal = renewal
+            }
+            package enum CodingKeys: String, CodingKey {
+                case transaction
+                case renewal
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.transaction = try container.decode(
+                    Swift.String.self,
+                    forKey: .transaction
+                )
+                self.renewal = try container.decodeIfPresent(
+                    Swift.String.self,
+                    forKey: .renewal
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "transaction",
+                    "renewal"
                 ])
             }
         }

@@ -14,11 +14,13 @@
     "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test scripts drizzle.config.ts",
     "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",
     "verify": "pnpm run typecheck && pnpm run lint && pnpm run gen:check && pnpm run test",
+    "db:load": "node --env-file=.env.development --env-file-if-exists=.env scripts/loadTest.ts",
     "db:migrate": "node scripts/migrate.ts",
     "probe": "node scripts/probe.ts",
     "db:demo": "node scripts/seedDemo.ts"
   },
   "dependencies": {
+    "@apple/app-store-server-library": "4.0.0",
     "@hono/node-server": "2.1.11",
     "@modelcontextprotocol/server": "2.6.0",
     "@sentry/node": "11.27.0",

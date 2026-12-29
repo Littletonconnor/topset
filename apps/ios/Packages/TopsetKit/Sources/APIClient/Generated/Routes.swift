@@ -100,6 +100,10 @@ enum Route: Sendable {
     case putKeptFile
     /// Every body metric the lifter has, for a phone they just signed in on.
     case listMetrics
+    /// Whether the lifter is on a free period, paying, or neither.
+    case getMembership
+    /// Stores the subscription Apple signed for this lifter. Idempotent; older facts never replace newer ones.
+    case putMembership
     /// Invites, running challenges, past results and the lifter's trophies. Finishes any result now due.
     case getChallenges
     /// Invites friends to a challenge. Idempotent by id.
@@ -235,6 +239,8 @@ enum Route: Sendable {
         case .getKeptFile: "GET"
         case .putKeptFile: "PUT"
         case .listMetrics: "GET"
+        case .getMembership: "GET"
+        case .putMembership: "PUT"
         case .getChallenges: "GET"
         case .startChallenge: "PUT"
         case .acceptChallenge: "POST"
@@ -331,6 +337,8 @@ enum Route: Sendable {
         case .getKeptFile: "v1/kept/file"
         case .putKeptFile: "v1/kept/file"
         case .listMetrics: "v1/metrics"
+        case .getMembership: "v1/membership"
+        case .putMembership: "v1/membership"
         case .getChallenges: "v1/friends/challenges"
         case .startChallenge(let challengeId): "v1/friends/challenges/\(challengeId)"
         case .acceptChallenge(let challengeId): "v1/friends/challenges/\(challengeId)/accept"
@@ -427,6 +435,8 @@ enum Route: Sendable {
         case .getKeptFile: [200]
         case .putKeptFile: [204]
         case .listMetrics: [200]
+        case .getMembership: [200]
+        case .putMembership: [200]
         case .getChallenges: [200]
         case .startChallenge: [200]
         case .acceptChallenge: [200]
