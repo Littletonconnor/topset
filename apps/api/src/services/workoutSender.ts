@@ -2,7 +2,7 @@
 // posted where anyone finds it, so its link never makes a friend: the sender
 // answers the request in the app. Only their first name shows before a yes, as
 // on the link's page.
-import type { WorkoutSender } from "@topset/schema/friends.ts";
+import type { WorkoutSender } from "@topset/schema/workoutSender.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";

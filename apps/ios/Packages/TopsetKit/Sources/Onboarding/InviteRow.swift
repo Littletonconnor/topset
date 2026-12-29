@@ -14,10 +14,12 @@ struct InviteRow: View {
 
     @Environment(\.scenePhase) private var scenePhase
     @State private var holdsLink = false
-    /// Whether what was pasted held an invite; nil before a paste.
-    @State private var pasted: Bool?
+    @State private var paste = Paste.waiting
 
-    private var isKept: Bool { isSaved || pasted == true }
+    /// What the last paste brought.
+    private enum Paste { case waiting, invite, somethingElse }
+
+    private var isKept: Bool { isSaved || paste == .invite }
 
     var body: some View {
         // A group, so the empty row still checks the clipboard.
@@ -37,7 +39,7 @@ struct InviteRow: View {
 
     private var offer: some View {
         HStack(spacing: Space.s3) {
-            Text(pasted == false ? "Copy your friend’s link, then paste it here" : "Invited by a friend?")
+            Text(paste == .somethingElse ? "Copy your friend’s link, then paste it here" : "Invited by a friend?")
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -67,7 +69,7 @@ struct InviteRow: View {
 
     private func keep(_ texts: [String]) {
         let found = texts.contains(where: onPaste)
-        pasted = found
+        paste = found ? .invite : .somethingElse
         if !found { Diagnostics.note("pasted without an invite", area: "friends") }
     }
 

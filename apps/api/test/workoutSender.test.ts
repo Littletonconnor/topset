@@ -1,6 +1,6 @@
 // A shared workout's reader asks its sender to be friends: the link names them
 // by first name only, never makes a friend by itself, and a block hides it.
-import { WorkoutSender } from "@topset/schema/friends.ts";
+import { WorkoutSender } from "@topset/schema/workoutSender.ts";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Caller } from "../src/services/caller.ts";
 import { deleteAccount } from "../src/services/deleteAccount.ts";

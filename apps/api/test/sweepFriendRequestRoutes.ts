@@ -1,6 +1,7 @@
 // The route sweep's cases for asking a friend's friend or a workout's sender to be
 // friends, and for answering someone who asked.
-import { DEFAULT_SHARING, WorkoutSender } from "@topset/schema/friends.ts";
+import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
+import { WorkoutSender } from "@topset/schema/workoutSender.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { acceptFriendInvite } from "../src/services/friendLinks.ts";
