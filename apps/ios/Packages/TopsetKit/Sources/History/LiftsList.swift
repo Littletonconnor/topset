@@ -7,9 +7,8 @@ import Training
 /// History's first page: how many lifts are up, over a pin for each done lately; names to check after an import; a row
 /// into Cardio for someone who has some; then Recent, what you did in the two weeks up to your last workout, newest
 /// first; then the other lifts, A to Z. Each row names the lift, how far it has come and the weight its page leads with
-/// (or its reps, time or distance), and opens that page. A search shows one list of what matches, cardio too.
+/// (or its reps, time or distance), and opens that page.
 struct LiftsList: View {
-    let search: String
     /// Starts a workout, for a lifter with nothing here yet.
     let onStart: () -> Void
     /// Brings workouts in from another app.
@@ -32,7 +31,7 @@ struct LiftsList: View {
     /// What the lifts' figures and the Cardio card were last worked out from.
     @State private var liftsMark: PhoneMark?
     @State private var cardioMark: PhoneMark?
-    /// The lists, worked out only when the search or the lifts change, never on each redraw.
+    /// The lists, worked out only when the lifts change, never on each redraw.
     @State private var lists = Lists(recent: [], all: [])
 
     /// How far back from the last workout Recent reaches.
@@ -44,8 +43,8 @@ struct LiftsList: View {
             .task(id: stats.filter { CardioExercises.isCardio($0.exerciseID) }.map(\.lastPerformedAt)) {
                 await readCardio()
             }
-            .onChange(of: Arrangement(search: search, ids: stats.map(\.exerciseID)), initial: true) {
-                lists = Self.lists(stats, search: search)
+            .onChange(of: stats.map(\.exerciseID), initial: true) {
+                lists = Self.lists(stats)
             }
     }
 
@@ -53,16 +52,6 @@ struct LiftsList: View {
     private var page: some View {
         if stats.isEmpty {
             plain { NoLiftsYet(onStart: onStart, onImport: onImport) }
-        } else if !search.isEmpty {
-            plain {
-                if lists.all.isEmpty {
-                    SceneCard(
-                        "front-rack-carry", title: Text("Try a shorter name"),
-                        detail: Text("Nothing you've logged matches “\(search)”."))
-                } else {
-                    rows(lists.all)
-                }
-            }
         } else {
             let light = TrailLight(at: skyTime ?? .now)
             SkyPage(title: String(localized: "History"), light: light, spacing: Space.s2) { place in
@@ -70,10 +59,18 @@ struct LiftsList: View {
             } rest: {
                 content
             }
+            // Only with lifts to find.
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink(value: LiftSearchScreen.Route()) {
+                        Label("Search your lifts", systemImage: "magnifyingglass")
+                    }
+                }
+            }
         }
     }
 
-    /// The page with nothing to picture: before the first lift, and while searching.
+    /// The page with nothing to picture, before the first lift.
     private func plain(@ViewBuilder _ content: () -> some View) -> some View {
         ScrollView {
             content()
@@ -82,7 +79,6 @@ struct LiftsList: View {
         }
         .background(Palette.bg)
         .navigationTitle("History")
-        // Large beside the calendar button: a title under the bar opens shrunk when search sits under it.
         .toolbarTitleDisplayMode(.inlineLarge)
     }
 
@@ -111,12 +107,12 @@ struct LiftsList: View {
         }
         if !lists.recent.isEmpty {
             header("Recent")
-            rows(lists.recent)
+            LiftRows(lifts: lists.recent, standings: standings)
                 .padding(.bottom, Space.s4)
         }
         if !lists.all.isEmpty {
             if let title = lists.restTitle { header(title) }
-            rows(lists.all)
+            LiftRows(lifts: lists.all, standings: standings)
         }
     }
 
@@ -124,8 +120,7 @@ struct LiftsList: View {
         // Coming back to History with nothing saved since keeps what it shows.
         let mark = PhoneMark(LocalDate.string(for: .now))
         guard mark != liftsMark, !stats.isEmpty else { return }
-        let start = Calendar.current.date(byAdding: .month, value: -LiftNumber.months, to: .now) ?? .distantPast
-        let trends = await LiftTrendQuery.load(since: start, from: context.container)
+        let trends = await LiftTrendQuery.load(since: Self.since(.now), from: context.container)
         let read = await LiftListRow.Standing.all(trends, now: .now)
         let answer = StrengthAnswer(
             trends.values.compactMap { trend in
@@ -150,24 +145,5 @@ struct LiftsList: View {
         Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink)
             .padding(.horizontal, Space.s1)
             .accessibilityAddTraits(.isHeader)
-    }
-
-    private func rows(_ lifts: [ExerciseStats]) -> some View {
-        LazyVStack(spacing: 0) {
-            ForEach(Array(lifts.enumerated()), id: \.element.exerciseID) { index, stat in
-                if index > 0 { Divider().overlay(Palette.separator).padding(.leading, 68) }
-                NavigationLink(value: ExerciseScreen.Route(stat.exerciseID)) {
-                    LiftListRow(stat: stat, standing: standings?[stat.exerciseID], isRead: standings != nil)
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .cardSurface()
-    }
-
-    /// What the lists depend on, so they are worked out again only when one changes.
-    private struct Arrangement: Equatable {
-        let search: String
-        let ids: [String]
     }
 }

@@ -30,8 +30,8 @@
 #                                  (FirstWeekJourneyTests), open every ⋯
 #                                  menu (MenuPlacementTests), check Today's
 #                                  Start is in view (TodayStartTests) and
-#                                  History's search trades places with the tab
-#                                  bar (HistorySearchTests), open a friend's
+#                                  History's search opens (HistorySearchTests),
+#                                  open a friend's
 #                                  lift (FriendPagesTests), log every kind of
 #                                  lift and end the app mid-set
 #                                  (LiveWorkoutJourneyTests), into build/journey;

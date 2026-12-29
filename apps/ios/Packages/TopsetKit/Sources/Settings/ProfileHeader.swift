@@ -4,43 +4,47 @@ import Store
 import SwiftUI
 import Training
 
-/// The top of You: the lifter's photo (or initial until they set one), name and goal on a full-width sky, beside
-/// the lifter their goal makes them. The words open the profile.
+/// The top of You: the lifter's photo (or initial until they set one) on a full-width sky, beside the lifter their
+/// goal makes them, with their name and goal in white on the ground, clear of the hills. All of it opens the profile.
 struct ProfileHeader: View {
     let athlete: Athlete
     let place: SkyPlace
     let light: TrailLight
 
-    private static let photo: CGFloat = 64
+    private static let photo: CGFloat = 84
 
     var body: some View {
         SkyHeader(.lifter(athlete.goal.liftID), place: place, light: light, startsBesideBar: true, isBeside: true) {
-            NavigationLink(value: SettingsPage.profile) { words }.buttonStyle(.plain)
+            // The words under it say the same.
+            NavigationLink(value: SettingsPage.profile) { photo }.buttonStyle(.plain).accessibilityHidden(true)
         } ground: {
+            NavigationLink(value: SettingsPage.profile) { words }.buttonStyle(.plain).padding(.horizontal, Space.s5)
         }
+    }
+
+    private var photo: some View {
+        ProfileAvatar(size: Self.photo) {
+            Image(systemName: "person.fill")
+                .font(.topsetTitle2)
+                .opacity(athlete.displayName.isEmpty ? 1 : 0)
+                .overlay {
+                    Text(verbatim: athlete.displayName.isEmpty ? "" : FriendFace.initial(athlete.displayName))
+                        .font(.topsetTitle2)
+                }
+                .inFixedShape()
+                .foregroundStyle(Palette.onAccent)
+                .frame(width: Self.photo, height: Self.photo)
+                .background(Palette.accent, in: .circle)
+        }
+        .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
+        .contentShape(.circle)
     }
 
     private var words: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ProfileAvatar(size: Self.photo) {
-                Image(systemName: "person.fill")
-                    .font(.topsetTitle2)
-                    .opacity(athlete.displayName.isEmpty ? 1 : 0)
-                    .overlay {
-                        Text(verbatim: athlete.displayName.isEmpty ? "" : FriendFace.initial(athlete.displayName))
-                            .font(.topsetTitle2)
-                    }
-                    .inFixedShape()
-                    .foregroundStyle(Palette.onAccent)
-                    .frame(width: Self.photo, height: Self.photo)
-                    .background(Palette.accent, in: .circle)
-            }
-            .overlay { Circle().strokeBorder(.white, lineWidth: 2) }
-            .accessibilityHidden(true)
-            .padding(.bottom, Space.s1)
             HStack(spacing: Space.s2) {
                 Text(verbatim: name).font(.topsetLargeTitle).maxLines(1).minimumScaleFactor(0.6)
-                Chevron(on: light)
+                Chevron.onGround
             }
             Text(
                 verbatim: SettingsScreen.goalLine(
@@ -49,7 +53,8 @@ struct ProfileHeader: View {
             .font(.topsetBody)
             .fixedSize(horizontal: false, vertical: true)
         }
-        .onSky(light)
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

@@ -37,12 +37,12 @@ struct LiftsListTests {
             ExerciseStats(exerciseID: "spin-bike", name: "Spin Bike", performedAt: daysAgo(3)),
             ExerciseStats(exerciseID: "barbell-row", name: "Barbell Row", performedAt: daysAgo(60)),
         ]
-        let lists = LiftsList.lists(stats, search: "")
+        let lists = LiftsList.lists(stats)
         #expect(lists.recent.map(\.exerciseID) == ["back-squat"])
         // In one list or the other, never both.
         #expect(lists.all.map(\.exerciseID) == ["barbell-row"])
         #expect(lists.restTitle == "Other lifts")
-        #expect(LiftsList.lists(stats, search: "run").all.map(\.exerciseID) == [RunExercises.outdoor])
+        #expect(LiftsList.matches(stats, search: "run").map(\.exerciseID) == [RunExercises.outdoor])
     }
 
     @Test("a search finds a lift by its words in any order and by its other names")
@@ -52,11 +52,13 @@ struct LiftsListTests {
             ExerciseStats(exerciseID: "barbell-bench-press", name: "Barbell Bench Press", performedAt: now),
             ExerciseStats(exerciseID: "cx_1", name: "Garage Sled", performedAt: now),
         ]
-        func found(_ search: String) -> [String] { LiftsList.lists(stats, search: search).all.map(\.exerciseID) }
+        func found(_ search: String) -> [String] { LiftsList.matches(stats, search: search).map(\.exerciseID) }
         #expect(found("rdl") == ["romanian-deadlift"])
         #expect(found("press bench") == ["barbell-bench-press"])
         #expect(found("sled") == ["cx_1"])
         #expect(found("curl").isEmpty)
+        // Before anything is typed, everything is there to scroll.
+        #expect(found("") == ["barbell-bench-press", "cx_1", "romanian-deadlift"])
     }
 
     @Test("when every lift is recent, one list says it once")
@@ -65,13 +67,13 @@ struct LiftsListTests {
             ExerciseStats(exerciseID: "barbell-row", name: "Barbell Row", performedAt: now),
             ExerciseStats(exerciseID: "back-squat", name: "Back Squat", performedAt: daysAgo(2)),
         ]
-        let lists = LiftsList.lists(stats, search: "")
+        let lists = LiftsList.lists(stats)
         #expect(lists.recent.isEmpty)
         #expect(lists.restTitle == nil)
         #expect(lists.all.map(\.exerciseID) == ["back-squat", "barbell-row"])
 
         let walk = ExerciseStats(exerciseID: RunExercises.walk, name: "Walk", performedAt: now)
-        let withWalk = LiftsList.lists(stats + [walk], search: "")
+        let withWalk = LiftsList.lists(stats + [walk])
         #expect(withWalk.recent.isEmpty)
         #expect(withWalk.restTitle == "All lifts")
     }

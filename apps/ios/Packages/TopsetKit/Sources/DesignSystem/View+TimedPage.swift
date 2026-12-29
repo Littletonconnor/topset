@@ -7,7 +7,7 @@ public enum TimedPage: String, Sendable {
     case friends, allFriends, friendWorkout, friendWorkouts, friendLifts, friendLift, theirFriends, trail, together
     case automaticChallenges, automaticChallenge, pastChallenges, trophies, record, latestBests, beside
     // Today and History.
-    case calendar, importedNames, recap, firstMonth
+    case calendar, importedNames, recap, firstMonth, liftSearch
     // Train and You.
     case plan, trainPage, settings
 }
