@@ -57,6 +57,11 @@ struct DaySummaryTests {
         #expect(lines.map(\.line.text) == ["240 lb × 4 · 250 lb × 4", "240 lb × 4 · 235 lb × 4"])
     }
 
+    @Test("a run alone has no sets to count")
+    func cardio() {
+        #expect(DaySummary([entry("a", "Outdoor run", at: 0, [("outdoor-run", [set(nil, nil)])])]).sets == nil)
+    }
+
     @Test("different workouts are named in order")
     func names() {
         #expect(DaySummary.names(["Squat", "Upper"]) == "Squat · Upper")

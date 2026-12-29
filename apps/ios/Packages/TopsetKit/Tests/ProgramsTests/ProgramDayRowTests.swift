@@ -43,4 +43,10 @@ struct ProgramDayRowTests {
         #expect(changed.brief == "Changed this week")
         #expect(changed.detail.hasPrefix("Changed this week · "))
     }
+
+    @Test("a long lift's set goes under it whole on a day done")
+    func setBelow() {
+        #expect(ProgramDayRow.setBelow("Barbell Bench Press 195 × 8 @ 7") == "Barbell Bench Press\n195 × 8 @ 7")
+        #expect(ProgramDayRow.setBelow("Plank 0:45") == "Plank 0:45")
+    }
 }

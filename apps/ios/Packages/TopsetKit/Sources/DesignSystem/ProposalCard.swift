@@ -77,7 +77,7 @@ public struct ProposalCard: View {
             Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink).lineLimit(stacked ? nil : 2)
                 .padding(.top, Space.s3)
             if let meta {
-                Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if let reason, !reason.isEmpty {
                 Text(verbatim: reason).font(.topsetCallout.weight(.regular)).foregroundStyle(Palette.ink2)

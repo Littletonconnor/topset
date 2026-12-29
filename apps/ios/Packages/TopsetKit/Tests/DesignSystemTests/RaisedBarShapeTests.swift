@@ -41,6 +41,12 @@ struct RaisedBarShapeTests {
         #expect(shape.sun.minY >= room.top + RaisedBarShape.gap - 0.001)
     }
 
+    @Test("the rack says percent, or how many when each hole is one new best")
+    func labels() {
+        #expect([0, 1, 2].map { RaisedBarShape.label($0, countsHoles: false) } == ["Start", "+1%", "+2%"])
+        #expect([0, 1, 2].map { RaisedBarShape.label($0, countsHoles: true) } == ["Start", "2", "4"])
+    }
+
     @Test("a hole for every half percent, and only a full screen has them numbered")
     func holes() {
         let card = RaisedBarShape(highest: 2, count: 2, room: rooms[1])

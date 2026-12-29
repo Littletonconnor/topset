@@ -77,7 +77,8 @@ struct LeaderRow<Trailing: View>: View {
                     Text(verbatim: person.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
                         .accessibilityLabel(Text(verbatim: place.map { "\($0), \(person.name)" } ?? person.name))
                     if let detail {
-                        Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                        Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(
+                            Palette.ink2)
                     }
                 }
                 .maxLines(1)

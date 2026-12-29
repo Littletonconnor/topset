@@ -64,6 +64,7 @@ struct Automatic: Identifiable, Equatable {
     var game: RaceGame {
         var game = RaceGame(aim: kind == .plan ? RaceAim(metres: Self.flag) : RaceAim())
         game.hasScores = true
+        game.countsHoles = kind == .newBests
         return game
     }
 

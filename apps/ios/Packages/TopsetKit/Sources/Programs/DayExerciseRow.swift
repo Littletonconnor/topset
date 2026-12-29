@@ -30,7 +30,7 @@ struct DayExerciseRow: View {
                     .foregroundStyle(struck ? Palette.ink2 : Palette.ink)
                     .strikethrough(struck, color: Palette.ink3)
                 if !struck {
-                    Text(verbatim: Self.line(row.shown)).font(.topsetFootnote).monospacedDigit()
+                    DottedText(verbatim: Self.line(row.shown)).font(.topsetFootnote).monospacedDigit()
                         .foregroundStyle(Palette.ink2)
                     // Beside the name there is no room for it at the largest sizes.
                     if typeSize.isAccessibilitySize { weight }

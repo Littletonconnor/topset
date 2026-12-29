@@ -88,7 +88,7 @@ struct CardioTargetSection: View {
     private func words(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-            Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+            DottedText(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
