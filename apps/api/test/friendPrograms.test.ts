@@ -65,7 +65,8 @@ describe("a program's link", () => {
       { target: { kind: "rpe" } },
     ]);
     expect(shared.exercises).toEqual([mine]);
-    expect(JSON.stringify(shared)).not.toMatch(/315|405|knee/);
+    // The weights as numbers of their own: a random id can hold the same digits.
+    expect(JSON.stringify(shared)).not.toMatch(/:(?:315|405)[,}]|knee/);
   });
 
   it("stops with the sender, or once the program is deleted", async () => {
