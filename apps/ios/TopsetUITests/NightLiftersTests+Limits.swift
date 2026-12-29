@@ -11,13 +11,19 @@ extension NightLiftersTests {
             let suffix = size == nil ? "" : "-largest"
             for screen in Self.fullScreens {
                 timed("\(screen)\(suffix)", phone) { open(screen, size, on: phone) }
+                if screen == "history-runs" { _ = phone.waitFor("Latest", within: 30) }
                 phone.keepPage("\(screen)\(suffix)", screens: size == nil ? 4 : 6, back: false)
             }
             friends(size, suffix, on: phone)
         }
+        // Last of all, since a workout stays open and every screen after it would start inside it.
+        for size in [nil, Launch.largestText] {
+            open("workout-keypad", size, on: phone)
+            phone.keepPage(size == nil ? "workout" : "workout-largest", screens: 3, back: false)
+        }
     }
 
-    /// Screens with something in them that grows, the workout last because it stays open.
+    /// Screens with something in them that grows.
     private static let fullScreens = [
         "home", "programs", "programs-program", "programs-week", "programs-library", "review", "history",
         "history-calendar", "history-runs", "exercise", "you", "settings-profile", "settings-body", "settings-gym",
@@ -38,8 +44,8 @@ extension NightLiftersTests {
     @MainActor private func friends(_ size: String?, _ suffix: String, on phone: MonthPhone) {
         let pages: [(name: String, taps: [String])] = [
             ("friends", []), ("all-friends", ["All friends"]), ("past-challenges", ["Past challenges"]),
-            ("race", ["You’re 1st of 10"]), ("friend", ["All friends", "Riley Fitz"]),
-            ("friend-friends", ["All friends", "Riley Fitz", "100 friends"]),
+            ("race", ["You’re 1st of 10"]), ("friend", ["All friends", "Riley F."]),
+            ("friend-friends", ["All friends", "Riley F.", "100 friends"]),
         ]
         for page in pages {
             open("home", size, on: phone)
@@ -57,17 +63,20 @@ extension NightLiftersTests {
             Launch.settle(1.5)
             phone.keepPage("leaderboard\(suffix)", screens: 5, back: false)
         }
-        open("workout-keypad", size, on: phone)
-        phone.keepPage("workout\(suffix)", screens: 3, back: false)
     }
 
     @MainActor private func press(_ words: String, _ phone: MonthPhone) -> Bool {
-        for _ in 0..<14 {
+        for _ in 0..<18 {
             if let node = phone.look().control(words) {
                 phone.press(phone.uncovered(node))
                 return true
             }
-            phone.scrollDown()
+            if words.hasPrefix("You’re "), let card = phone.look().control("You’re pulling ahead") {
+                // The race of ten comes after the ones of two on the same shelf.
+                phone.swipeShelf(at: phone.uncovered(card).point.y)
+            } else {
+                phone.scrollDown()
+            }
         }
         phone.problem("nothing on screen says “\(words)”", keeping: "missing-\(TourCamera.slug(words))")
         return false

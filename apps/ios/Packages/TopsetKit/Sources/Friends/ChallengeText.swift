@@ -89,6 +89,18 @@ enum ChallengeText {
         }
     }
 
+    /// "You 5 mi · Ben 3.1 mi": everyone's score, or the first three and the lifter's own in a bigger one, whose page
+    /// has the rest.
+    static func scores(_ result: ChallengeResultRecord) -> String {
+        let isBig = result.members.count > 4
+        return result.members.enumerated().filter { place, member in !isBig || place < 3 || member.me }
+            .map { _, member in
+                "\(member.me ? "You" : FriendsText.firstName(member.displayName)) "
+                    + resultScore(member, kind: result.kind)
+            }
+            .joined(separator: " · ")
+    }
+
     /// What a member did: days of their plan, points, pace, or distance.
     static func resultScore(_ member: ResultMemberRecord, kind: ChallengeResultRecord.Kind) -> String {
         switch kind {

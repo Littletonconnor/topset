@@ -141,15 +141,10 @@ struct PastRacesScreen: View {
             Text(verbatim: ChallengeText.outcome(result))
                 .font(.topsetHeadline)
                 .foregroundStyle(Palette.ink)
-            Text(
-                verbatim: result.members.map { member in
-                    "\(member.me ? "You" : FriendsText.firstName(member.displayName)) "
-                        + ChallengeText.resultScore(member, kind: result.kind)
-                }.joined(separator: " · ")
-            )
-            .font(.topsetFootnote)
-            .foregroundStyle(Palette.ink2)
-            .maxLines(3)
+            Text(verbatim: ChallengeText.scores(result))
+                .font(.topsetFootnote)
+                .foregroundStyle(Palette.ink2)
+                .maxLines(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

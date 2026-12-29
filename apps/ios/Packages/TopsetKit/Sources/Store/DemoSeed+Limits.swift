@@ -106,6 +106,13 @@ extension DemoSeed {
         return lines.joined(separator: "\n")
     }
 
+    /// A name for each day of the week, all of them long.
+    private static let longestDays = [
+        "Posterior chain and back", "Chest, shoulders and triceps", "Quads, calves and abdominals",
+        "Upper back and rear shoulders", "Paused squats and leg accessories", "Close-grip bench and upper arms",
+        "Overhead strength and carries",
+    ]
+
     /// 26 weeks of seven days, eight exercises each, every name and note as long as it can be.
     static var longestProgram: ProgramSpec {
         var spec = claudeProgram
@@ -122,7 +129,7 @@ extension DemoSeed {
                     "Brace before you unrack, sit between your hips, keep the bar over mid-foot and stand up fast. Stop two reps short of a grind today."
             }
             return ProgramDay(
-                dayKey: "day\(index)", name: "Posterior chain and back", weekday: weekday, prescriptions: slots)
+                dayKey: "day\(index)", name: longestDays[index], weekday: weekday, prescriptions: slots)
         }
         return spec
     }
