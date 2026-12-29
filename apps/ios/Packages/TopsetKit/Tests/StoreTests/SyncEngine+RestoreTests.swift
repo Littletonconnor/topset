@@ -133,6 +133,18 @@ struct SyncEngineRestoreTests {
         #expect(queued.isEmpty)
     }
 
+    @Test("an old workout an AI added with no start is from the day it was done, not the day it was added")
+    func datesAnAIsWorkout() async throws {
+        var record = try Self.fixture()
+        let done = try #require(record.exercises.flatMap(\.sets).map(\.completedAt).min())
+        record.startedAt = nil
+        record.endedAt = nil
+        record.meta.createdAt = done.addingTimeInterval(60 * 86_400)
+        let (api, _) = try api(earlier: nil, sessions: [record])
+        _ = try await engine.restorePage(through: "2026-12-17", using: api)
+        #expect(workouts.first?.startedAt == done)
+    }
+
     @Test("an old workout left running on the account comes back finished, and the account hears so")
     func finishesStale() async throws {
         let now = Date.now

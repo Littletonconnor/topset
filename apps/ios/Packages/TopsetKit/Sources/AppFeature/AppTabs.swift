@@ -188,6 +188,7 @@ struct AppTabs: View {
             bringInPending()
         }
         .onChange(of: minimized?.status) { dropFinishedElsewhere() }
+        .onChange(of: sync.restoredSoFar) { showRestored() }
         .onChange(of: sheet) { bringInPending() }
         .onChange(of: runs.cameBack, initial: true) { openReturnedRun() }
         .onChange(of: liveSessionKey, initial: true) { followLiveSession() }

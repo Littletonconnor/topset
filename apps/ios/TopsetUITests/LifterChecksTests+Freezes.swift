@@ -50,6 +50,8 @@ extension LifterChecksTests {
         phone.keep("cardio-sheet")
         phone.app.swipeUp()
         phone.app.swipeDown()
+        phone.tap("Close")
+        Launch.settle(1)
     }
 
     /// Today, opened from another tab and scrolled to its end and back.
@@ -83,6 +85,9 @@ extension LifterChecksTests {
         phone.leave()
         phone.app.terminate()
         phone.launch(fresh: true, seed: "friends")
+        // A finished challenge opens on its result.
+        phone.tap("Close", within: 8, optional: true)
+        Launch.settle(1)
         phone.goTo("You")
         note("past-challenges", phone)
         guard phone.tap("Friends", below: true), phone.tap("Past challenges", below: true) else { return }

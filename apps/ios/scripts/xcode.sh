@@ -482,7 +482,8 @@ note_work() {
     [[ -e "$1/sampling" ]] || continue
     name=$(cat "$1/sampling")
     rm -f "$1/sampling"
-    sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >/dev/null 2>&1 || true
+    sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >"$1/noting" 2>&1 \
+      || echo "no notes for $name: $(tail -1 "$1/noting")" >>"$1/month.log"
   done
 }
 

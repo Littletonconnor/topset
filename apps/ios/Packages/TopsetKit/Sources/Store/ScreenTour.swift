@@ -52,6 +52,8 @@ public enum ScreenTour {
             RunRouteFiles().removeAll()
             StepDaysFile().remove()
             KeptValues().forget()
+            // The Keychain outlives the files, and would sign the last lifter in again.
+            KeychainVault().clear()
         #endif
     }
 

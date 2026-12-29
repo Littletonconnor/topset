@@ -95,7 +95,10 @@ extension LifterChecksTests {
 
     /// Back from a page of You.
     @MainActor private func leavePage(_ phone: MonthPhone) {
-        phone.tap("Back", within: 2, optional: true)
+        // iOS names it after the page before, and that is also a tab's name.
+        let screen = phone.look()
+        let back = screen.nodes.first { $0.kind == .button && screen.isInTitleBar($0) && $0.frame.minX < 40 }
+        if let back { phone.tap(at: back.point) }
         Launch.settle(0.8)
     }
 
