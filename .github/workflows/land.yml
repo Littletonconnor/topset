@@ -6,8 +6,8 @@ name: Land
 # passed. Main's ruleset refuses a commit without the `main-gate` status that only this gives, so main can't
 # hold a commit that failed. The rules are in scripts/src/land.ts.
 #
-# A group that fails is tried again in halves until the pull request at fault stands alone; that one loses
-# the label and gets a comment. When GitHub has no Mac free, the same group is tried again.
+# A group that fails is tried again in halves until one pull request stands alone; if that one fails twice, it
+# loses the label and gets a comment. When GitHub has no Mac free, the same group is tried again, ten times.
 #
 # Every trigger runs main's copy of this file. The jobs that run a pull request's code hold a read-only
 # token, and pull requests from forks are never taken.
@@ -19,6 +19,11 @@ on:
     workflows: [CI, Claude Code Review]
     types: [completed]
   workflow_dispatch:
+    inputs:
+      tries:
+        description: How many tries in a row got no answer. Leave it out.
+        type: string
+        default: "0"
 
 # One at a time. A waiting run looks for what is ready when it starts, so a newer one may replace it. For
 # the same reason no trigger is filtered out here: a run that did nothing could have replaced one that would.
@@ -98,7 +103,8 @@ jobs:
         with:
           node-version-file: .nvmrc
 
-      - env:
+      - id: settle
+        env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN_ID: ${{ github.run_id }}
@@ -106,10 +112,13 @@ jobs:
           PULLS: ${{ needs.pick.outputs.pulls }}
           LINUX: ${{ needs.linux.result }}
           MAC: ${{ needs.mac.result }}
+          TRIES: ${{ inputs.tries || '0' }}
         run: node scripts/land.ts settle
 
       # Looks again for what became ready meanwhile, or tries the group again. Not after an error above, which
       # would come back each time and keep a Mac busy for nothing.
-      - env:
+      - if: steps.settle.outputs.tries != ''
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/land.yml/dispatches" -f ref=main
+          TRIES: ${{ steps.settle.outputs.tries }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/land.yml/dispatches" -f ref=main -f "inputs[tries]=$TRIES"

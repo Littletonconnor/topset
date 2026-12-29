@@ -6,15 +6,17 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import type { Pull } from "./src/land.ts";
 import {
+  ALONE_STATUS,
   GATE_STATUS,
   LAND_LABEL,
   MAC_PATHS,
   decideOutcome,
-  gateState,
   gitPaths,
   groupSize,
   hasOwnChecks,
+  nextTry,
   parsePulls,
+  statusOf,
   wasMacMissing,
 } from "./src/land.ts";
 
@@ -46,10 +48,16 @@ const git = (...args: string[]) => run("git", args);
 const api = (path: string, ...args: string[]) => run("gh", ["api", `repos/${repo}/${path}`, ...args]);
 const say = (text: string) => process.stdout.write(`${text}\n`);
 
+const comment = (number: number, body: string) => api(`issues/${number}/comments`, "-f", `body=${body}`);
+const stateOf = (sha: string, context: string) => statusOf(api(`commits/${sha}/statuses`), context);
+function output(lines: readonly string[]): void {
+  appendFileSync(need("GITHUB_OUTPUT"), `${lines.join("\n")}\n`);
+}
+
 /** Takes the label off and says why. The comment is what the pull request's author sees. */
 function sendBack(number: number, why: string): void {
   api(`issues/${number}/labels/${LAND_LABEL}`, "-X", "DELETE");
-  api(`issues/${number}/comments`, "-f", `body=${why} Add the \`${LAND_LABEL}\` label again once it is fixed.`);
+  comment(number, `${why} Add the \`${LAND_LABEL}\` label again once it is fixed.`);
   say(`#${number} sent back: ${why}`);
 }
 
@@ -58,7 +66,7 @@ function failedLast(): number {
   if (attempt("git", ["rev-parse", "--verify", "--quiet", "origin/landing"]).status !== 0) {
     return 0;
   }
-  const isFailed = gateState(api(`commits/${git("rev-parse", "origin/landing")}/statuses`)) === "failure";
+  const isFailed = stateOf(git("rev-parse", "origin/landing"), GATE_STATUS) === "failure";
   return isFailed ? Number(git("rev-list", "--first-parent", "--count", "origin/main..origin/landing")) : 0;
 }
 
@@ -120,15 +128,39 @@ function pick(): void {
     `mac=${needsMac}`,
     `pulls=${picked.map((pull) => pull.number).join(" ")}`,
   ];
-  appendFileSync(need("GITHUB_OUTPUT"), `${outputs.join("\n")}\n`);
+  output(outputs);
   say(outputs.join("\n"));
 }
 
-function mark(sha: string, state: "success" | "failure", description: string): void {
-  const fields = { state, context: GATE_STATUS, description, target_url: runUrl };
-  api(`statuses/${sha}`, ...Object.entries(fields).flatMap(([name, value]) => ["-f", `${name}=${value}`]));
+function mark(sha: string, given: Readonly<Record<"context" | "state" | "description", string>>): void {
+  const fields = Object.entries({ ...given, target_url: runUrl });
+  api(`statuses/${sha}`, ...fields.flatMap(([name, value]) => ["-f", `${name}=${value}`]));
 }
 
+/**
+ * A group that failed is halved by the next run. One that failed alone is tried
+ * alone once more, since a network or timing failure is nobody's fault, and is
+ * sent back when it fails again. `error` tells the next run nobody is suspected.
+ */
+function fail(sha: string, pulls: readonly number[]): void {
+  const [only] = pulls;
+  const head = pulls.length === 1 && only !== undefined ? git("rev-parse", `${sha}^2`) : null;
+  if (only === undefined || head === null || stateOf(head, ALONE_STATUS) === null) {
+    mark(sha, { context: GATE_STATUS, state: "failure", description: "A check failed on this commit" });
+    if (head !== null) {
+      mark(head, {
+        context: ALONE_STATUS,
+        state: "failure",
+        description: "Failed alone on top of main; trying once more",
+      });
+    }
+    return;
+  }
+  sendBack(only, `This failed twice on top of main, so main did not take it: ${runUrl}`);
+  mark(sha, { context: GATE_STATUS, state: "error", description: "A check failed on this commit twice" });
+}
+
+/** Acts on the checks' answer, then says when to look again: at once, or not after too many tries without one. */
 function settle(): void {
   const sha = need("SHA");
   const pulls = need("PULLS").split(" ").map(Number);
@@ -136,16 +168,23 @@ function settle(): void {
   const outcome = decideOutcome(need("LINUX"), need("MAC"), isMacMissing);
   say(`${outcome}: ${pulls.map((number) => `#${number}`).join(", ")}`);
   if (outcome === "passed") {
-    mark(sha, "success", "Every check passed on this commit");
+    mark(sha, { context: GATE_STATUS, state: "success", description: "Every check passed on this commit" });
     // Railway deploys `server`. Neither push is forced, so git refuses both if either branch moved.
     git("push", "--atomic", "origin", `${sha}:refs/heads/main`, `${sha}:refs/heads/server`);
   }
   if (outcome === "failed") {
-    mark(sha, "failure", "A check failed on this commit");
-    const [only] = pulls;
-    if (pulls.length === 1 && only !== undefined) {
-      sendBack(only, `This failed on top of main, so main did not take it: ${runUrl}`);
-    }
+    fail(sha, pulls);
+  }
+  const tries = outcome === "again" ? nextTry(Number(process.env.TRIES ?? 0)) : 0;
+  if (tries !== null) {
+    output([`tries=${tries}`]);
+    return;
+  }
+  for (const number of pulls) {
+    comment(
+      number,
+      `GitHub gave no answer ten times in a row, most likely for want of a Mac: ${runUrl} The \`${LAND_LABEL}\` label stays on, and the next check that finishes on any pull request tries again.`,
+    );
   }
 }
 

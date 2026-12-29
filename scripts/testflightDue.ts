@@ -3,7 +3,7 @@
 // main's history, GH_TOKEN and REPO (owner/name). A dry run only says what it
 // would do.
 import { spawnSync } from "node:child_process";
-import { gateState } from "./src/land.ts";
+import { GATE_STATUS, statusOf } from "./src/land.ts";
 import type { WorkflowRun } from "./src/testflightDue.ts";
 import { APP_PATHS, decideUpload, parseChanges, parseRuns, toUpload } from "./src/testflightDue.ts";
 
@@ -29,7 +29,7 @@ function runsOf(workflow: string, query: string): WorkflowRun[] {
 
 const newest = run("git", ["rev-parse", "origin/main"]).trim();
 // land.yml tests a commit before main takes it. One pushed by hand is tested by ios.yml afterwards.
-const isGated = gateState(run("gh", ["api", `repos/${repo}/commits/${newest}/statuses`])) === "success";
+const isGated = statusOf(run("gh", ["api", `repos/${repo}/commits/${newest}/statuses`]), GATE_STATUS) === "success";
 
 const decision = decideUpload({
   now: new Date(),

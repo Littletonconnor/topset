@@ -3,11 +3,12 @@ import { describe, expect, test } from "vitest";
 import {
   MAC_PATHS,
   decideOutcome,
-  gateState,
   gitPaths,
   groupSize,
   hasOwnChecks,
+  nextTry,
   parsePulls,
+  statusOf,
   wasMacMissing,
 } from "./land.ts";
 
@@ -55,13 +56,18 @@ describe("hasOwnChecks", () => {
   });
 });
 
-test("a failed group is halved until one is left, and then the next group is full", () => {
-  expect([0, 8, 5, 2, 1].map(groupSize)).toEqual([8, 4, 2, 1, 8]);
+test("a failed group is halved until one is left, which is tried alone again", () => {
+  expect([0, 8, 5, 2, 1].map(groupSize)).toEqual([8, 4, 2, 1, 1]);
 });
 
-test("reads the newest gate status and ignores the others", () => {
-  expect(gateState(JSON.stringify([status("x", "failure"), status("main-gate", "success")]))).toBe("success");
-  expect(gateState("[]")).toBeNull();
+test("stops after ten tries in a row without an answer", () => {
+  expect([0, 8, 9].map(nextTry)).toEqual([1, 9, null]);
+});
+
+test("reads the newest status of a name and ignores the others", () => {
+  const listed = JSON.stringify([status("x", "failure"), status("main-gate", "success"), status("main-gate", "error")]);
+  expect(statusOf(listed, "main-gate")).toBe("success");
+  expect(statusOf("[]", "main-gate")).toBeNull();
 });
 
 describe("decideOutcome", () => {

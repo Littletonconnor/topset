@@ -110,8 +110,8 @@ So `main` is not checked after it changes; it changes only to a commit that was 
 
 - **One way in.** `main`'s ruleset requires the `main-gate` status, which only `land.yml` gives, and nobody may bypass it. A merge button, an API call and a direct push are all refused.
 - **The commit that is tested is the one that lands.** A pull request asks with the `land` label. The ready ones are merged on the `landing` branch, that commit runs every Linux check and the Mac build, and `main` moves to that same commit. Two changes that pass apart and fail together are caught, because they were tested together.
-- **A group shares a Mac.** Up to eight land in one run. When a group fails, half of it is tried, then half again, until the change at fault is alone. It is sent back with a comment, and the rest land.
-- **No answer is not a failure.** When GitHub has no Mac free, the group is tried again and nobody is sent back.
+- **A group shares a Mac.** Up to eight land in one run. When a group fails, half of it is tried, then half again, until one change is alone. If it fails twice, it is sent back with a comment, and the rest land. A failure that does not repeat is nobody's fault.
+- **No answer is not a failure.** When GitHub has no Mac free, the group is tried again and nobody is sent back. After ten tries in a row it says so on the pull requests and waits.
 - **Release follows.** `server`, the branch Railway deploys, moves in the same push, and TestFlight takes only commits that passed.
 
 The price is time: a change joins `main` when its group has passed, not when its author is done. GitHub's own merge queue does the same job but is offered only to repositories an organization owns [[17]](#sources). If `land.yml` itself breaks, the maintainer switches the ruleset off to merge the repair; the checks then run on `main` after the push, as they used to.

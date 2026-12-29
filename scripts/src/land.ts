@@ -9,7 +9,11 @@ export const LAND_LABEL = "land";
 export const GATE_STATUS = "main-gate";
 /** The checks a pull request passes on its own before it may use a Mac. */
 export const OWN_CHECKS = ["verify", "swift", "review"];
+/** The commit status on a pull request's own head once it has failed alone, so a second time sends it back. */
+export const ALONE_STATUS = "land-alone";
 const MOST_TOGETHER = 8;
+/** Tries in a row without an answer before land.yml stops asking for a Mac. Each waits 15 minutes or more. */
+const MOST_TRIES = 10;
 
 /** What the iPhone app is built from: ios.yml's own list. Anything else needs no Mac. */
 export const MAC_PATHS = [
@@ -73,15 +77,20 @@ export function hasOwnChecks(json: string): boolean {
 
 /**
  * How many to test together. After a group fails, half of it is tried, and half
- * again, until the one at fault stands alone and is sent back.
+ * again, until one stands alone. That one is tried alone a second time.
  */
 export function groupSize(failedLast: number): number {
-  return failedLast > 1 ? Math.floor(failedLast / 2) : MOST_TOGETHER;
+  return failedLast === 0 ? MOST_TOGETHER : Math.max(1, Math.floor(failedLast / 2));
 }
 
-/** The newest state land.yml gave a commit, or null. */
-export function gateState(json: string): string | null {
-  const status = records(json).find((entry) => entry.context === GATE_STATUS);
+/** The number of the next try after one without an answer, or null when it is time to stop. */
+export function nextTry(tries: number): number | null {
+  return tries + 1 < MOST_TRIES ? tries + 1 : null;
+}
+
+/** The newest state a commit has under a status name, or null. */
+export function statusOf(json: string, context: string): string | null {
+  const status = records(json).find((entry) => entry.context === context);
   return typeof status?.state === "string" ? status.state : null;
 }
 
