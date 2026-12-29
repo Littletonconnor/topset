@@ -59,6 +59,7 @@ import { checkBareCounts, findBareCounts } from "./src/swiftCounts.ts";
 import { checkDrawingWork, findDrawingWork } from "./src/swiftDrawing.ts";
 import { checkSwiftExclusive } from "./src/swiftExclusive.ts";
 import { checkSwiftLinks } from "./src/swiftLinks.ts";
+import { checkSwiftChains } from "./src/swiftChains.ts";
 import { checkSwiftHidden } from "./src/swiftHidden.ts";
 import { checkStoredCodables } from "./src/swiftStored.ts";
 import { checkSwiftStyles } from "./src/swiftStyles.ts";
@@ -152,6 +153,7 @@ process.exitCode = report("check:repo", [
   ...checkSwiftCalls(swiftSources),
   ...checkSwiftStyles(swiftSources),
   ...checkSwiftHidden(swiftSources),
+  ...checkSwiftChains(swiftSources),
   ...checkSwiftExclusive(swiftSources),
   ...checkSwiftLinks(swiftSources),
   ...checkSwiftUnknown(swiftSources),

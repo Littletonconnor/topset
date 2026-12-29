@@ -79,7 +79,8 @@ struct AppTabs: View {
     @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-    var body: some View {
+    /// The tabs with everything that opens over them. Apart from `body`, whose chain would be too long to compile.
+    private var tabs: some View {
         TabView(selection: $selection) {
             Tab(value: AppTab.home) {
                 homeTab.equatable()
@@ -123,7 +124,10 @@ struct AppTabs: View {
         .environment(\.systemPermissions, permissions)
         .environment(\.friendLiftLink, Self.friendLiftLink)
         .readsHealth(through: health)
-        .onAppear {
+    }
+
+    var body: some View {
+        tabs.onAppear {
             PerfProbe.mark("home_ready")
             var watch = Stopwatch()
             // A workout left running when the app was closed opens again.
