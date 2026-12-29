@@ -150,6 +150,7 @@ public struct AppScene: Scene {
             .environment(sync)
             .environment(notifications)
             .environment(watch)
+            .task { await RetiredFiles.remove() }
         }
         .modelContainer(container)
     }

@@ -1,5 +1,5 @@
 // The routes behind "sign back in and find it all": what the app keeps for the
-// lifter, their photos and run routes, and the body metrics a new phone reads
+// lifter, their profile photo and run routes, and the body metrics a new phone reads
 // back. Part of the ROUTES table in routes.ts; the shapes are in kept.ts.
 import { KeptFileQuery, KeptQuery } from "./kept.ts";
 import { signedOut } from "./route.ts";
@@ -39,7 +39,7 @@ export const KEPT_ROUTES: readonly Route[] = [
     operationId: "getKeptFile",
     method: "get",
     path: "/v1/kept/file",
-    summary: "One photo or route.",
+    summary: "The profile photo, or one route.",
     query: KeptFileQuery,
     responses: {
       200: { description: "The file.", body: "KeptFile" },
@@ -52,11 +52,14 @@ export const KEPT_ROUTES: readonly Route[] = [
     operationId: "putKeptFile",
     method: "put",
     path: "/v1/kept/file",
-    summary: "Stores one photo or route, or deletes it. Idempotent.",
+    summary: "Stores the profile photo or a route, or deletes it. Idempotent.",
     body: "KeptFileSpec",
     responses: {
       204: { description: "Stored, or deleted." },
-      400: { description: "Not a whole KeptFileSpec, or the lifter's space is full.", body: "HttpError" },
+      400: {
+        description: "Not a whole KeptFileSpec, a progress photo, or the lifter's space is full.",
+        body: "HttpError",
+      },
       ...lifterOnly,
     },
   },

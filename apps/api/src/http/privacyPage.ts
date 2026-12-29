@@ -21,7 +21,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <ul>
 <li><b>Your account:</b> the email address you sign in with, or the private relay address Sign in with Apple gives Topset, your name if you give one, and an account number Topset makes for you.</li>
 <li><b>Your training:</b> workouts, sets, cardio with its distance, time and heart rate, programs, notes, goals, limits and injuries you enter, settings, gyms, the exercises you add, the routes of runs, walks and rides you track, and your answers to what Topset asks you.</li>
-<li><b>Your body:</b> body weight and measurements you log, and progress photos you add.</li>
+<li><b>Your body:</b> body weight and measurements you log.</li>
 <li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability, body weight, waist, body fat, and the cardio other apps and your watch recorded, with its distance, time and heart rate. Topset also saves your finished workouts, body weight and measurements to Health.</li>
 <li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and recaps they send to Topset.</li>
 <li><b>Your subscription, if you have one:</b> the plan, when it renews or ends, and Apple's number for it, all from Apple. Topset never sees your card or your Apple Account.</li>
@@ -32,8 +32,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <p>Your friends' friends can find you in a friend's list of friends, by name and photo, and ask to add you. They see your training only once you say yes. The app tells you before anyone can find you this way, and you can turn Friends of friends off in What friends see.</p>
 <p>A program you send to a friend opens for anyone who has its link. It shows the program and your first name, never your weights, notes or workouts. Stop training it together and the link stops working.</p>
 <p>A workout or PR you send as a link opens for anyone who has it. It shows your first name and what you chose to send: the lifts, and their weights unless you turned Show weights off. Delete the workout and the link stops working.</p>
-<p>Your profile photo is optional. A small copy is kept in your account, so it is there when you sign in again. Friends, and your friends' friends while Friends of friends is on, see it only while Profile photo is on in What friends see. Someone you ask to add sees it too. Remove the photo and the copy is deleted.</p>
-<p>Progress photos are kept in your account too, in a smaller size, and only you can see them. Delete one and its copy is deleted. Neither kind of photo goes in an export, and no AI can see them.</p>
+<p>Your profile photo is optional. A small copy is kept in your account, so it is there when you sign in again. Friends, and your friends' friends while Friends of friends is on, see it only while Profile photo is on in What friends see. Someone you ask to add sees it too. Remove the photo and the copy is deleted. It isn't in an export, and no AI can see it.</p>
 <p>Your steps from Apple Health stay on your iPhone: they draw the charts on Cardio and never sync.</p>
 <p>The route of a run, walk or ride is kept in your account, so its map is there when you sign in again. It isn't in an export, and neither your friends nor an AI can see it. Allow it in Apple Health and Topset also shows the routes your watch or other apps recorded.</p>
 

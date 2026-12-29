@@ -72,7 +72,7 @@ ${steps(
 <div class="card">${ALLOWED}</div>
 
 <h2>Privacy</h2>
-<p>Your AI app is a separate company, and its own privacy policy covers what you share with it. Topset sends it only what you allowed, and never your progress photos. Topset runs no AI model of its own. See the <a href="/privacy">privacy policy</a>.</p>`;
+<p>Your AI app is a separate company, and its own privacy policy covers what you share with it. Topset sends it only what you allowed. Topset runs no AI model of its own. See the <a href="/privacy">privacy policy</a>.</p>`;
 
 /** The whole guide. */
 export function aiGuidePage(): string {

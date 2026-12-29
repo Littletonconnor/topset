@@ -4,12 +4,12 @@ import Foundation
 import SwiftData
 
 /// Everything the lifter has that isn't a workout, a program or a setting:
-/// their goals, answers and choices go with each pass, and their photos and
-/// routes in the background after it. Signing out and back in, or a new phone,
+/// their goals, answers and choices go with each pass, and their profile photo
+/// and routes in the background after it. Signing out and back in, or a new phone,
 /// finds all of it.
 extension SyncService {
     /// One pass: the outbox and what the server has new, then the kept values
-    /// beside them, then photos and routes in their own time.
+    /// beside them, then the profile photo and routes in their own time.
     func exchange(using api: TopsetAPI, as athleteID: AthleteID) async -> SyncEngine.Outcome {
         let outcome = await engine.drain(using: api, athleteID: athleteID)
         guard outcome != .needsSignIn, !Task.isCancelled else { return outcome }
@@ -78,10 +78,10 @@ extension SyncService {
         await engine.takeKept(try await api.kept().items.filter { $0.key.hasPrefix(SyncEngine.importKey("")) })
     }
 
-    // MARK: Photos and routes
+    // MARK: Profile photo and routes
 
     /// Sends and fetches files in the background, one run at a time, so a
-    /// large photo never holds up a set.
+    /// slow one never holds up a set.
     func exchangeFiles() {
         guard filing == nil, let configuration else { return }
         filing = Task { [weak self] in

@@ -5,8 +5,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// You › Body: the weight trend first, then each measurement, then progress
-/// photos. The big number is the 7-day average, so one heavy morning doesn't
+/// You › Body: the weight trend first, then each measurement. The big number is the 7-day average, so one heavy morning doesn't
 /// swing it, and its change says the direction only: cutting and bulking are
 /// both progress. Everything here is the lifter's own and works without an AI.
 struct BodyScreen: View {
@@ -35,7 +34,6 @@ struct BodyScreen: View {
                 weightSections(weight)
             }
             measurements
-            photos
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
@@ -146,14 +144,6 @@ struct BodyScreen: View {
         }
         .contextMenu {
             Button("Log \(BodyText.title(kind).lowercased())", systemImage: "plus") { logging = kind }
-        }
-    }
-
-    private var photos: some View {
-        Section {
-            NavigationLink(value: SettingsPage.photos) {
-                SettingsLabel("Progress photos", detail: "Only you see them", symbol: "photo.on.rectangle")
-            }
         }
     }
 

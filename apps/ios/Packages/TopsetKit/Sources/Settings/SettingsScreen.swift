@@ -147,7 +147,7 @@ public struct SettingsScreen: View {
             ConnectionsScreen { onRoute(.connect($0)) }
         case .connection(let id):
             ConnectionLookup(id: id) { onRoute(.changeLog) }
-        case .body, .measurement, .photos: BodyPages(page: page, permissions: permissions)
+        case .body, .measurement: BodyPages(page: page, permissions: permissions)
         case .health: HealthScreen(permissions: permissions)
         case .notifications:
             NotificationsScreen(preferences: preferences(of: athlete), permissions: permissions)

@@ -26,7 +26,7 @@ extension SyncService {
             defer { isLeaving = false }
             await syncNow()
             exchangeFiles()
-            // A phone still fetching a year of photos doesn't hold the lifter here.
+            // A phone still fetching a year of routes doesn't hold the lifter here.
             let limit = Task {
                 guard (try? await Task.sleep(for: .seconds(15))) != nil else { return }
                 filing?.cancel()
