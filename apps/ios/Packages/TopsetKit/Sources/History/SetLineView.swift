@@ -7,6 +7,8 @@ import Training
 struct SetLineView: View {
     let line: SetLine
     var style: Font.TextStyle = .body
+    /// Off where the page says how hard the workout was as a whole.
+    var showsEffort = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -15,14 +17,15 @@ struct SetLineView: View {
                 .monospacedDigit()
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if let rpe = line.rpe {
+            if showsEffort, let rpe = line.rpe {
                 Text(verbatim: rpe)
                     .font(.topsetFootnote).monospacedDigit()
                     .foregroundStyle(Palette.ink2)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [line.text, line.rpe].compactMap { $0 }.joined(separator: ", ")))
+        .accessibilityLabel(
+            Text(verbatim: [line.text, showsEffort ? line.rpe : nil].compactMap { $0 }.joined(separator: ", ")))
     }
 
     private var sets: Text {
