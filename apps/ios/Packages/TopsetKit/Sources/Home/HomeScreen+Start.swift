@@ -80,6 +80,7 @@ extension HomeScreen {
     private var heldStart: some View {
         let main = TodayActions.main(today, minutes: short.workout?.minutes, easy: easySets)
         return PrimaryButton(main.title, systemImage: main.systemImage, detail: nil) { onRoute(main.route) }
+            .short(TodayActions.short(today))
             .padding(.horizontal, Space.s4)
             .padding(.bottom, Space.s3)
             .motionTransition(.slide(.bottom))
