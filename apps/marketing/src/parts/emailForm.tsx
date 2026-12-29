@@ -34,19 +34,25 @@ export function EmailForm({ onBlue = false }: { readonly onBlue?: boolean }) {
     <div className={onBlue ? `${styles.join} ${styles.onBlue}` : styles.join}>
       {result !== "joined" && (
         <form className={styles.form} onSubmit={send}>
-          <input
-            className={styles.input}
-            type="email"
-            name="email"
-            autoComplete="email"
-            aria-label="Your email"
-            aria-describedby={note}
-            aria-invalid={failed}
-            placeholder="Your email"
-            maxLength={254}
-            required
-          />
-          <button className={button.button} type="submit" disabled={sending}>
+          <label className={styles.field}>
+            <svg className={styles.envelope} viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="2.5" y="5" width="19" height="14" rx="3.2" />
+              <path d="m3.6 7 6.6 5.5a2.8 2.8 0 0 0 3.6 0L20.4 7" />
+            </svg>
+            <input
+              className={styles.input}
+              type="email"
+              name="email"
+              autoComplete="email"
+              aria-label="Your email"
+              aria-describedby={note}
+              aria-invalid={failed}
+              placeholder="Your email"
+              maxLength={254}
+              required
+            />
+          </label>
+          <button className={`${button.button} ${styles.send}`} type="submit" disabled={sending}>
             Tell me when it’s out
           </button>
         </form>
