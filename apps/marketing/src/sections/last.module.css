@@ -16,15 +16,13 @@
 }
 
 .scene {
+  --phone: 290px;
+
   display: flex;
   height: 400px;
   justify-content: center;
   margin-top: 44px;
   overflow: hidden;
-}
-
-.phone {
-  --phone: 290px;
 }
 
 @media (width >= 900px) {
@@ -38,11 +36,9 @@
   }
 
   .scene {
+    --phone: 372px;
+
     height: 480px;
     margin-top: 64px;
-  }
-
-  .phone {
-    --phone: 372px;
   }
 }

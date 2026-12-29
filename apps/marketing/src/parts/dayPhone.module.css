@@ -1,0 +1,145 @@
+/* Drawn to the app's own measurements: `--pt` is one point of a 402 pt iPhone. */
+.screen {
+  --pt: calc(var(--phone) / 402);
+
+  background: var(--color-bg);
+  border-radius: var(--corner);
+  color: var(--color-ink);
+  font-size: calc(15 * var(--pt));
+  height: calc(874 * var(--pt));
+  letter-spacing: -0.015em;
+  line-height: calc(20 * var(--pt));
+  overflow: hidden;
+  padding: 0 calc(16 * var(--pt));
+  text-align: left;
+}
+
+.status {
+  align-items: center;
+  display: flex;
+  font-size: calc(17 * var(--pt));
+  font-weight: 600;
+  height: calc(59 * var(--pt));
+  justify-content: space-between;
+  padding: 0 calc(16 * var(--pt)) 0 calc(34 * var(--pt));
+}
+
+.island {
+  background: #000000;
+  border-radius: calc(19 * var(--pt));
+  height: calc(37 * var(--pt));
+  width: calc(126 * var(--pt));
+}
+
+.signs {
+  fill: var(--color-ink);
+  width: calc(76 * var(--pt));
+}
+
+.waves {
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.case {
+  fill: none;
+  opacity: 0.4;
+  stroke: var(--color-ink);
+}
+
+.back {
+  background: var(--color-surface1);
+  border-radius: 50%;
+  height: calc(44 * var(--pt));
+  padding: calc(10 * var(--pt));
+  width: calc(44 * var(--pt));
+}
+
+.back svg {
+  display: block;
+  fill: none;
+  stroke: var(--color-accent-text);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.2;
+}
+
+.card {
+  border-radius: calc(26 * var(--pt));
+  color: #12303c;
+  height: calc(132 * var(--pt));
+  margin-top: calc(13 * var(--pt));
+  overflow: hidden;
+  padding: calc(14 * var(--pt)) calc(16 * var(--pt));
+  position: relative;
+}
+
+.scene {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
+}
+
+.card p {
+  max-width: calc(213 * var(--pt));
+  position: relative;
+}
+
+.title {
+  font-size: calc(22 * var(--pt));
+  font-weight: 700;
+  line-height: calc(27 * var(--pt));
+}
+
+.about {
+  font-size: calc(13 * var(--pt));
+  letter-spacing: 0;
+  line-height: calc(17 * var(--pt));
+  margin-top: calc(2 * var(--pt));
+}
+
+.lifts {
+  background: var(--color-surface1);
+  border-radius: calc(26 * var(--pt));
+  margin-top: calc(20 * var(--pt));
+  padding: 0 calc(16 * var(--pt));
+}
+
+.lifts li {
+  border-top: 1px solid var(--color-separator);
+  display: flex;
+  gap: calc(12 * var(--pt));
+  padding: calc(11 * var(--pt)) 0;
+}
+
+.lifts li:first-child {
+  border-top: 0;
+}
+
+.drawing {
+  flex: none;
+  height: calc(44 * var(--pt));
+  width: calc(44 * var(--pt));
+}
+
+.lifts b {
+  display: block;
+  font-size: calc(17 * var(--pt));
+  font-weight: 600;
+  line-height: calc(22 * var(--pt));
+}
+
+.lifts span,
+.lifts small {
+  display: block;
+  font-size: calc(14 * var(--pt));
+  line-height: calc(18 * var(--pt));
+}
+
+.lifts small {
+  color: var(--ink-soft);
+}

@@ -1,0 +1,10 @@
+.note {
+  margin-top: 18px;
+  text-wrap: balance;
+}
+
+@media (width >= 900px) {
+  .note {
+    margin-top: 24px;
+  }
+}

@@ -1,0 +1,16 @@
+.questions {
+  display: grid;
+  gap: 28px;
+}
+
+.question {
+  border-top: 2px solid var(--color-ink);
+  padding-top: 18px;
+}
+
+@media (width >= 900px) {
+  .questions {
+    gap: 40px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

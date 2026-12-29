@@ -373,21 +373,21 @@
     },
     {
       "id": "site_scripts",
-      "path": "Open gettopset.app: the scripts it loads",
-      "limit": 190,
+      "path": "Open any page of gettopset.app: the scripts it loads",
+      "limit": 160,
       "unit": "kB gzipped",
       "platform": "marketing",
-      "measuredBy": "every script the built page names, compressed as it is sent",
+      "measuredBy": "every script each built page names, compressed as it is sent; a script marked noModule is for browsers from before 2018",
       "test": "apps/marketing/test/page.test.ts",
-      "reason": "React and Next.js are nearly all of it; the page itself needs script only for the email form. The words and pictures are in the page and wait for none of it."
+      "reason": "React and Next.js are nearly all of it; the pages need script only for the email form, a program's days and a lift's calculator. The words and pictures are in the page and wait for none of it."
     },
     {
       "id": "site_pictures",
-      "path": "Read all of gettopset.app: its pictures",
+      "path": "Read all of any page of gettopset.app: its pictures",
       "limit": 1000,
       "unit": "kB",
       "platform": "marketing",
-      "measuredBy": "every picture in the built site; only the three phones at the top load before scrolling",
+      "measuredBy": "every picture each built page names; only the ones at the top load before scrolling",
       "test": "apps/marketing/test/page.test.ts",
       "reason": "A whole visit on a phone in a gym stays under a megabyte of pictures."
     },

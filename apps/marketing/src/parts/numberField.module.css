@@ -1,0 +1,31 @@
+.field {
+  background: var(--color-bg);
+  border-radius: 16px;
+  padding: 11px 16px 9px;
+}
+
+.field:focus-within {
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.field span {
+  color: var(--ink-soft);
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.field input {
+  background: none;
+  border: 0;
+  color: var(--color-ink);
+  font: 700 26px/32px var(--font);
+  letter-spacing: -0.8px;
+  outline: 0;
+  padding: 0;
+  width: 100%;
+}
+
+.whole {
+  grid-column: 1 / -1;
+}

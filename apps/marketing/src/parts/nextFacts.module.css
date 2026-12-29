@@ -1,0 +1,33 @@
+.facts > div {
+  border-top: 1px solid #e6e6eb;
+  padding: 16px 20px;
+}
+
+.facts dd {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 28px;
+  margin-top: 2px;
+}
+
+@media (width >= 900px) {
+  .facts {
+    border-top: 1px solid #e6e6eb;
+    display: flex;
+  }
+
+  .facts > div {
+    border-top: 0;
+    flex: 1 1 auto;
+    padding: 26px 40px 30px;
+  }
+
+  .facts > div + div {
+    border-left: 1px solid #e6e6eb;
+  }
+
+  .facts dd {
+    font-size: 21px;
+  }
+}

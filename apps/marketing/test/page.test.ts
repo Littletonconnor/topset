@@ -1,9 +1,17 @@
-// The built page, checked as it will be served: nothing missing, nothing broken, and light enough to open at once.
+// Every built page, checked as it will be served: nothing missing, nothing broken, and light enough to open at once.
 import { readFileSync } from "node:fs";
-import { expect, it } from "vitest";
-import { attributes, builtPage, isBuilt, pictureWeight, scriptWeight } from "./builtSite.ts";
+import { describe, expect, it } from "vitest";
+import {
+  addresses,
+  attributes,
+  builtPage,
+  isBuilt,
+  pageAt,
+  picturesIn,
+  pictureWeight,
+  scriptWeight,
+} from "./builtSite.ts";
 
-const page = builtPage("index.html");
 const { budgets } = JSON.parse(readFileSync(new URL("../../../perf-budgets.json", import.meta.url), "utf8")) as {
   budgets: { id: string; limit: number }[];
 };
@@ -16,46 +24,77 @@ function limitOf(id: "site_scripts" | "site_pictures"): number {
   return budget.limit;
 }
 
-it("has every picture, script and stylesheet it names", () => {
-  const files = [
-    ...attributes(page, "img", "src"),
-    ...attributes(page, "script", "src"),
-    ...attributes(page, "link", "href").filter((href) => href.startsWith("/_next/")),
-  ];
-  expect(files.length).toBeGreaterThan(30);
-  expect(files.filter((file) => !isBuilt(file))).toEqual([]);
+const idsIn = (page: string): Set<string> => new Set(attributes(page, "[a-z]+", "id"));
+const text = (page: string, tag: string): string => new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`).exec(page)?.[1] ?? "";
+const described = (page: string): string => /<meta name="description" content="([^"]*)"/.exec(page)?.[1] ?? "";
+
+it("has the home page, a page for each program and one for each big lift", () => {
+  expect(addresses.filter((address) => address.startsWith("/programs/"))).toHaveLength(34);
+  expect(addresses.filter((address) => address.startsWith("/lifts/"))).toHaveLength(8);
+  expect(addresses).toContain("/");
 });
 
-it("has a section for every link to one", () => {
-  const targets = attributes(page, "a", "href").filter((href) => href.startsWith("#"));
-  const ids = new Set(attributes(page, "[a-z]+", "id"));
-  expect(targets.length).toBeGreaterThan(4);
-  expect(targets.filter((target) => !ids.has(target.slice(1)))).toEqual([]);
+describe.each(addresses)("%s", (address) => {
+  const page = pageAt(address);
+
+  it("has every picture, script and stylesheet it names, all from this site", () => {
+    const files = [
+      ...picturesIn(page),
+      ...attributes(page, "script", "src"),
+      ...attributes(page, "link", "href").filter((href) => href.startsWith("/_next/")),
+    ];
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter((file) => !isBuilt(file))).toEqual([]);
+  });
+
+  it("has a place for every link on it", () => {
+    const links = attributes(page, "a", "href").filter((href) => !href.startsWith("https://"));
+    const broken = links.filter((link) => {
+      const [path = "", id] = link.split("#");
+      const target = path === "" ? page : pageAt(path);
+      return target === "" || (id !== undefined && !idsIn(target).has(id));
+    });
+    expect(links.length).toBeGreaterThan(4);
+    expect(broken).toEqual([]);
+  });
+
+  it("says what it is once, in one heading", () => {
+    expect(page.match(/<h1/g)).toHaveLength(1);
+  });
+
+  it("keeps room for every picture before it loads", () => {
+    const pictures = attributes(page, "img", "src").length;
+    expect(attributes(page, "img", "width")).toHaveLength(pictures);
+    expect(attributes(page, "img", "height")).toHaveLength(pictures);
+  });
+
+  it("gives search engines its own address and a result that isn't cut short", () => {
+    expect(page).toContain(`<link rel="canonical" href="https://gettopset.app${address}"`);
+    expect(text(page, "title").length).toBeLessThanOrEqual(70);
+    expect(described(page).length).toBeGreaterThan(40);
+    expect(described(page).length).toBeLessThanOrEqual(160);
+  });
+
+  it("holds its scripts and pictures to their budgets", () => {
+    expect(scriptWeight(page)).toBeLessThanOrEqual(limitOf("site_scripts"));
+    expect(pictureWeight(page)).toBeLessThanOrEqual(limitOf("site_pictures"));
+  });
 });
 
-it("says what it is once, in one heading", () => {
-  expect(page.match(/<h1/g)).toHaveLength(1);
+it("never says the same thing about two pages", () => {
+  const pages = addresses.map(pageAt);
+  expect(new Set(pages.map((page) => text(page, "title"))).size).toBe(pages.length);
+  expect(new Set(pages.map((page) => text(page, "h1"))).size).toBe(pages.length);
+  expect(new Set(pages.map(described)).size).toBe(pages.length);
 });
 
-it("keeps room for every picture before it loads", () => {
-  const pictures = attributes(page, "img", "src").length;
-  expect(attributes(page, "img", "width")).toHaveLength(pictures);
-  expect(attributes(page, "img", "height")).toHaveLength(pictures);
-});
-
-it("loads nothing from another site", () => {
-  const loaded = [...attributes(page, "script", "src"), ...attributes(page, "img", "src")];
-  expect(loaded.filter((src) => !src.startsWith("/_next/"))).toEqual([]);
+it("puts every page within two taps of the home page", () => {
+  const first = attributes(pageAt("/"), "a", "href");
+  const second = first.filter((href) => href.startsWith("/")).flatMap((href) => attributes(pageAt(href), "a", "href"));
+  const reached = new Set([...first, ...second]);
+  expect(addresses.filter((address) => address !== "/" && !reached.has(address))).toEqual([]);
 });
 
 it("has a page for an address that isn't there", () => {
   expect(builtPage("404.html")).toContain("Nothing here.");
-});
-
-it("holds its scripts to their budget", () => {
-  expect(scriptWeight(page)).toBeLessThanOrEqual(limitOf("site_scripts"));
-});
-
-it("holds its pictures to their budget", () => {
-  expect(pictureWeight()).toBeLessThanOrEqual(limitOf("site_pictures"));
 });

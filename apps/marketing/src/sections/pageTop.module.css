@@ -1,0 +1,58 @@
+.top {
+  background: var(--color-bg);
+  padding-bottom: 64px;
+}
+
+.words {
+  margin: 0 auto;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 36px var(--edge) 0;
+  text-align: center;
+}
+
+.topic {
+  color: var(--color-accent-text);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 22px;
+}
+
+.title {
+  font-size: clamp(36px, 10.5vw, 41px);
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  line-height: 1.07;
+  margin-top: 8px;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 14px auto 0;
+  max-width: 640px;
+}
+
+@media (width >= 900px) {
+  .top {
+    padding-bottom: 104px;
+  }
+
+  .words {
+    padding-top: 64px;
+  }
+
+  .topic {
+    font-size: 19px;
+    line-height: 26px;
+  }
+
+  .title {
+    font-size: clamp(56px, 5.6vw, 80px);
+    line-height: 1.05;
+    margin-top: 12px;
+  }
+
+  .lead {
+    margin-top: 20px;
+  }
+}

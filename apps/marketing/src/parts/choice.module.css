@@ -1,0 +1,80 @@
+.choice {
+  background: #e3e3e8;
+  border: 0;
+  border-radius: 12px;
+  display: inline-flex;
+  margin: 0;
+  min-width: 0;
+  padding: 3px;
+}
+
+.option {
+  cursor: pointer;
+  position: relative;
+}
+
+.option input {
+  appearance: none;
+  cursor: pointer;
+  inset: 0;
+  margin: 0;
+  position: absolute;
+}
+
+.option span {
+  border-radius: 9.5px;
+  color: #3c3c43;
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 42px;
+  padding: 0 18px;
+  pointer-events: none;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.option input:checked + span {
+  background: var(--color-surface1);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 14%);
+  color: var(--color-ink);
+  position: relative;
+}
+
+.option input:focus-visible {
+  outline: 0;
+}
+
+.option input:focus-visible + span {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.small {
+  border-radius: 10px;
+}
+
+.small .option span {
+  border-radius: 7.5px;
+  font-size: 15px;
+  line-height: 32px;
+  padding: 0 14px;
+}
+
+.full {
+  display: flex;
+}
+
+.full .option {
+  flex: 1;
+}
+
+.full .option span {
+  padding: 0;
+}
+
+@media (width >= 900px) {
+  .option span {
+    padding: 0 22px;
+  }
+}

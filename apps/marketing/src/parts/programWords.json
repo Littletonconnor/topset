@@ -1,0 +1,520 @@
+{
+  "first-full-body": {
+    "search": "3-day full body program",
+    "lead": "Six lifts, three days a week, for your first year of lifting.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Two days, or four?",
+        "answer": "Both work. Pick one at the top, and the lifts are spread to fit your week."
+      },
+      {
+        "ask": "What about abs?",
+        "answer": "Learn the big lifts first. Abs get their own lifts in the program after this one."
+      }
+    ]
+  },
+  "muscle-all-over": {
+    "search": "4-day upper lower split",
+    "lead": "Two upper-body days and two for legs, so every muscle gets trained twice a week.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Is twice a week enough?",
+        "answer": "Yes. Splitting the sets over two days means you do each one fresh."
+      },
+      {
+        "ask": "Want more days?",
+        "answer": "Pick five or six at the top. The same work gets spread out, so each workout is shorter."
+      }
+    ]
+  },
+  "strength-and-size": {
+    "search": "Strength and size program",
+    "lead": "Two heavy days for strength, then two lighter ones for size. Four days a week.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Why heavy days first?",
+        "answer": "Sets of 4 to 6 need you fresh. The lighter days come once your joints want a break."
+      },
+      {
+        "ask": "Is this for beginners?",
+        "answer": "Spend a few months on a full-body program first. This one asks more of you in every workout."
+      }
+    ]
+  },
+  "push-pull-legs": {
+    "search": "6-day push pull legs",
+    "lead": "Two rounds of push, pull and legs a week, for lifters who like being in the gym.",
+    "days": 6,
+    "questions": [
+      {
+        "ask": "Is six days too many?",
+        "answer": "Not once you’ve trained for a year or two. You get one full day off, and no muscle works two days in a row."
+      },
+      {
+        "ask": "What if you miss a day?",
+        "answer": "Do it the next day and carry on in order. Don’t squeeze two into one."
+      }
+    ]
+  },
+  "all-machines": {
+    "search": "Machine-only workout plan",
+    "lead": "Machines and cables only. Nothing to balance, and no spotter to find.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Do machines build muscle?",
+        "answer": "As much as free weights do. Studies that matched the work found the same growth."
+      },
+      {
+        "ask": "How hard should you push?",
+        "answer": "Harder than with a bar. The machine catches the weight, so the last rep can be a real fight."
+      }
+    ]
+  },
+  "after-a-long-break": {
+    "search": "Workout plan after a long break",
+    "lead": "Two workouts a week on lifts you already know, to get back what months away took.",
+    "days": 2,
+    "questions": [
+      {
+        "ask": "How fast does it come back?",
+        "answer": "After 10 weeks off, people in one study were back where they left off in about 5."
+      },
+      {
+        "ask": "What weight do you start with?",
+        "answer": "Less than you remember. Stop with three reps left, and let it climb each week."
+      }
+    ]
+  },
+  "easy-on-your-lower-back": {
+    "search": "Workout plan that’s easy on your lower back",
+    "lead": "Every muscle trained with your back supported, and no bar to hold up.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "No squats at all?",
+        "answer": "Split squats do the job. In one study they built as much leg strength as back squats."
+      },
+      {
+        "ask": "Is your back hurting now?",
+        "answer": "See a doctor or a physical therapist first. This plan is for training around a back that tires easily."
+      }
+    ]
+  },
+  "strong-after-sixty": {
+    "search": "Strength training after 60",
+    "lead": "Two steady workouts a week for the legs, back and grip you use every day.",
+    "days": 2,
+    "questions": [
+      {
+        "ask": "Never lifted before?",
+        "answer": "Start here. Check with your doctor, then use weights you could lift three more times."
+      },
+      {
+        "ask": "How fast should you lift?",
+        "answer": "Push up briskly, then take 2 to 3 seconds on the way down. Speed fades before strength does."
+      }
+    ]
+  },
+  "stronger-big-lifts": {
+    "search": "4-day strength program",
+    "lead": "Squat, bench, deadlift and press in heavy sets, with just enough extra work to keep growing.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Why sets of 4 to 6?",
+        "answer": "They’re heavy enough to build strength, with enough reps left to get better at the lift."
+      },
+      {
+        "ask": "How long do you rest?",
+        "answer": "Two and a half minutes or more on the big lifts. A minute and a half is plenty on the small ones."
+      }
+    ]
+  },
+  "strong-by-percent": {
+    "search": "Percentage-based strength program",
+    "lead": "The four big barbell lifts at a set percent of your max, so the next weight is never a guess.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Don’t know your max?",
+        "answer": "Take a hard set of 3 to 5 and work it out from that. The lift calculators on this site do it for you."
+      },
+      {
+        "ask": "And the smaller lifts?",
+        "answer": "Those go by reps. Get the top number on every set, then add weight."
+      }
+    ],
+    "example": "back-squat"
+  },
+  "first-barbell-lifts": {
+    "search": "Beginner barbell program",
+    "lead": "Learn to squat, bench, deadlift and press, three days a week.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "How heavy do you start?",
+        "answer": "The empty bar is fine. Add a little each workout for as long as every rep looks the same."
+      },
+      {
+        "ask": "Should you go to failure?",
+        "answer": "No. It hasn’t built more strength in studies, so stop a few reps early while you learn."
+      }
+    ]
+  },
+  "bigger-bench": {
+    "search": "Bench press program",
+    "lead": "Bench three times a week, plus the back and triceps work behind a big press.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Is benching three days too much?",
+        "answer": "Each one is different: heavy, then paused, then light. Only the first is all-out."
+      },
+      {
+        "ask": "Why pause at the bottom?",
+        "answer": "A pause takes away the bounce, so you get strong right off your chest. Close grip builds the lockout."
+      }
+    ]
+  },
+  "bigger-squat-and-deadlift": {
+    "search": "Squat and deadlift program",
+    "lead": "Two squat days and one heavy deadlift a week, with enough pressing to keep your chest and shoulders.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Why deadlift only once?",
+        "answer": "One heavy pull a week is plenty to drive it up. Squats get the second practice."
+      },
+      {
+        "ask": "What do front squats add?",
+        "answer": "Quads and an upper back that hold you up when it gets heavy. Both lifts need them."
+      }
+    ]
+  },
+  "first-pull-up": {
+    "search": "How to get your first pull-up",
+    "lead": "Three workouts a week that build up to one full pull-up.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "What if you can’t do any?",
+        "answer": "That’s who it’s for. Step up to the top and take 5 seconds on the way down."
+      },
+      {
+        "ask": "When should you test it?",
+        "answer": "On a fresh day, before anything else, once 5 slow lowers feel steady all the way down."
+      }
+    ],
+    "example": "lat-pulldown"
+  },
+  "first-push-up": {
+    "search": "How to get your first push-up",
+    "lead": "Three workouts a week that bring your hands from a bench down to the floor.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Why not from your knees?",
+        "answer": "Raising your hands keeps your body in one line, so you practice the real thing from day one."
+      },
+      {
+        "ask": "How low should your hands be?",
+        "answer": "Low enough that 5 reps is work. Hands at knee height carry about 40% of your weight. On the floor it’s about 64%."
+      }
+    ]
+  },
+  "chest-first": {
+    "search": "Chest workout program",
+    "lead": "Chest opens two of your four workouts with a press, an incline and a fly.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Why train chest first?",
+        "answer": "The muscle you train first gets your best sets. Everything else still gets its share."
+      },
+      {
+        "ask": "Do you need all three?",
+        "answer": "Yes. Presses, inclines and flys each work a different part of your chest."
+      }
+    ]
+  },
+  "back-first": {
+    "search": "Back workout program",
+    "lead": "Pulldowns and rows open two of your four workouts, for a wider and thicker back.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Pulldowns or rows?",
+        "answer": "Both. Pulldowns build the lats at your sides. Rows build the middle of your back."
+      },
+      {
+        "ask": "Can you do pull-ups instead?",
+        "answer": "Yes, if you can get 6 or more. Swap them in for the pulldown."
+      }
+    ]
+  },
+  "shoulders-first": {
+    "search": "Shoulder workout program",
+    "lead": "Raises come first three times a week, for shoulders that look wide from the front and the side.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Isn’t pressing enough?",
+        "answer": "Presses train the front. Raises build the side and the rear, which make you look wide."
+      },
+      {
+        "ask": "Is three times a week too often?",
+        "answer": "Not for side delts. They’re small and recover fast, so they can take more work."
+      }
+    ],
+    "example": "overhead-press"
+  },
+  "arms-first": {
+    "search": "Arm workout program",
+    "lead": "Curls and triceps work come first twice a week, while your arms are fresh.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Why put arms first?",
+        "answer": "After rows and presses they’re already tired. Here they get your best sets."
+      },
+      {
+        "ask": "Why incline curls?",
+        "answer": "They work your biceps at full stretch, where they grow well. Overhead extensions do the same for triceps."
+      }
+    ],
+    "example": "cable-curl"
+  },
+  "bigger-upper-body": {
+    "search": "Upper body workout program",
+    "lead": "Chest, shoulders and arms go first on most days, while your legs keep growing.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "Do you still train legs?",
+        "answer": "Yes, every week. They come later in the workout, or on a day of their own."
+      },
+      {
+        "ask": "Why so many raises?",
+        "answer": "Presses train the front of the shoulder. Raises build the width."
+      }
+    ]
+  },
+  "glutes-and-legs-first": {
+    "search": "Glute workout program",
+    "lead": "Hip thrusts, squats and hinges lead the week, while your upper body keeps growing.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Are hip thrusts enough?",
+        "answer": "They’re a third of it. A thrust, a deep squat and a hinge each load your glutes at a different length."
+      },
+      {
+        "ask": "How heavy should you go?",
+        "answer": "Heavy enough that the last rep is slow, with a full squeeze at the top. No squeeze means too heavy."
+      }
+    ]
+  },
+  "quads-first": {
+    "search": "Quad workout program",
+    "lead": "Deep squats and leg extensions lead two of your four workouts.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "How deep should you squat?",
+        "answer": "As deep as you can with your heels down. A deeper knee bend stretches the quads more and grows them better."
+      },
+      {
+        "ask": "Are leg extensions worth it?",
+        "answer": "Yes. Squats and presses load the whole thigh. Extensions reach the part they miss."
+      }
+    ]
+  },
+  "stronger-runner": {
+    "search": "Strength training for runners",
+    "lead": "Two short, heavy workouts a week that fit around your runs.",
+    "days": 2,
+    "questions": [
+      {
+        "ask": "Why heavy, not high reps?",
+        "answer": "In studies, heavy sets helped people use less energy at the same pace. Lighter ones did less."
+      },
+      {
+        "ask": "Run first, or lift first?",
+        "answer": "Run first, then leave half a day. Keep both away from the day before your long run."
+      }
+    ]
+  },
+  "stronger-for-sport": {
+    "search": "Strength training for athletes",
+    "lead": "Two or three workouts for legs, hips and hamstrings that hold up in a game.",
+    "days": 2,
+    "questions": [
+      {
+        "ask": "What about in season?",
+        "answer": "Once a week holds it. Soccer players kept their strength and speed on one workout a week, not one every two."
+      },
+      {
+        "ask": "Why Nordic curls?",
+        "answer": "In studies, teams that did them had about half as many hamstring injuries."
+      }
+    ]
+  },
+  "powerlifting": {
+    "search": "4-day powerlifting program",
+    "lead": "Squat, bench and deadlift at a percent of your max, for a bigger total.",
+    "days": 4,
+    "questions": [
+      {
+        "ask": "How often is each lift?",
+        "answer": "Squat twice, bench three times, deadlift once. Researchers suggest that week after studying powerlifters."
+      },
+      {
+        "ask": "Meet coming up?",
+        "answer": "Finish the lighter week a few days before it, and lift nothing heavy after that."
+      }
+    ],
+    "example": "back-squat"
+  },
+  "two-days-a-week": {
+    "search": "2-day full body workout",
+    "lead": "Two full-body workouts that train every muscle twice, for weeks that fill up fast.",
+    "days": 2,
+    "questions": [
+      {
+        "ask": "Is two days enough?",
+        "answer": "To get stronger and grow, yes. Each workout covers everything, so a busy week still counts."
+      },
+      {
+        "ask": "Which two days?",
+        "answer": "Any two with a couple of days between them. Monday and Thursday is easy to remember."
+      }
+    ]
+  },
+  "three-thirty-minute-workouts": {
+    "search": "30-minute full body workout",
+    "lead": "Three workouts a week of about 30 minutes, built from the lifts that train the most at once.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Does 30 minutes work?",
+        "answer": "Yes. Four or more hard sets a week for each muscle builds strength and size."
+      },
+      {
+        "ask": "How do you keep it to 30?",
+        "answer": "Rest 90 seconds on big lifts and a minute on small ones. Start the clock when you rack the weight."
+      }
+    ]
+  },
+  "five-thirty-minute-workouts": {
+    "search": "5-day workout split",
+    "lead": "One or two muscles a day, in and out in about 30 minutes.",
+    "days": 5,
+    "questions": [
+      {
+        "ask": "Five short, or three long?",
+        "answer": "They hold the same number of sets. Pick the one you’ll turn up for."
+      },
+      {
+        "ask": "Why pair two muscles?",
+        "answer": "They share nothing, so one rests while the other works and short rests cost you less."
+      }
+    ]
+  },
+  "weekend-lifter": {
+    "search": "Weekend workout plan",
+    "lead": "Upper body on Saturday, lower body on Sunday, and the week off.",
+    "days": 2,
+    "questions": [
+      {
+        "ask": "Is once a week enough?",
+        "answer": "It can be. With the same weekly sets, one day a week grew muscle about as well as two."
+      },
+      {
+        "ask": "Why this order?",
+        "answer": "Nothing you train on Saturday is needed on Sunday, so your legs start fresh."
+      }
+    ]
+  },
+  "dumbbells-and-a-bench": {
+    "search": "Dumbbell workout plan",
+    "lead": "Every muscle, three days a week, with two dumbbells and a bench.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Dumbbells too light?",
+        "answer": "Work one leg or one arm at a time. Sets of up to 30 reps still grow muscle when they’re hard."
+      },
+      {
+        "ask": "Only have fixed weights?",
+        "answer": "Stay on a pair until you’re past the top of the reps by two or three, then take the next pair."
+      }
+    ]
+  },
+  "barbell-and-a-rack": {
+    "search": "Home gym barbell program",
+    "lead": "A bar, a rack and a bench are enough to train every muscle.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Lifting alone?",
+        "answer": "Put the rack pins just under your lowest point. Then you can push hard on your own."
+      },
+      {
+        "ask": "Which plates do you need?",
+        "answer": "Two each of 45, 25, 10, 5 and 2.5 covers a long way. The small ones matter most."
+      }
+    ]
+  },
+  "just-kettlebells": {
+    "search": "Kettlebell workout program",
+    "lead": "Three full-body workouts a week with a kettlebell or two and some floor.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Only have one kettlebell?",
+        "answer": "Do one side at a time and count the reps on each. The rest works the same."
+      },
+      {
+        "ask": "When it feels light?",
+        "answer": "Take 3 seconds on the way down before you buy a heavier one."
+      }
+    ],
+    "harder": "Take 3 seconds on the way down. When that’s easy too, pick up a heavier one."
+  },
+  "just-bands": {
+    "search": "Resistance band workout program",
+    "lead": "Three full-body workouts a week with a set of bands and a door anchor, at home or in a hotel room.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Do bands build strength?",
+        "answer": "Yes. In studies they matched weights and machines."
+      },
+      {
+        "ask": "Why so many reps?",
+        "answer": "A band is easiest at the start, so sets run longer. Stop when two more is all you have."
+      }
+    ],
+    "harder": "Move to a thicker band, then build back up."
+  },
+  "no-weights": {
+    "search": "Bodyweight workout program",
+    "lead": "Push-ups, pull-ups and one-leg work, three days a week. All you need is a bar to hang from.",
+    "days": 3,
+    "questions": [
+      {
+        "ask": "Can’t do a pull-up yet?",
+        "answer": "Jump to the top and lower slowly for the same number of reps. The pull comes."
+      },
+      {
+        "ask": "What comes after 20 push-ups?",
+        "answer": "Raise your feet, or slow down. Harder beats more once you’re past 20."
+      }
+    ],
+    "harder": "Raise your feet, use one leg or slow down, then build back up."
+  }
+}

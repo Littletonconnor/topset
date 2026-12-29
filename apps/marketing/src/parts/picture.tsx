@@ -1,7 +1,7 @@
-import type { StaticImageData } from "next/image";
+import type { Drawing } from "./drawings.ts";
 
 interface PictureProps {
-  readonly src: StaticImageData;
+  readonly src: Drawing;
   /** What it shows, or "" when the words beside it say the same. */
   readonly alt: string;
   readonly className?: string | undefined;
