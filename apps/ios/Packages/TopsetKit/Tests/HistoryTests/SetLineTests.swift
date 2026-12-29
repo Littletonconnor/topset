@@ -29,7 +29,6 @@ struct SetLineTests {
         let line = SetLine([set(50, 12, rpe: 9), mini(4), mini(3)])
         #expect(line.text == "50 lb × 12+4+3")
         #expect(line.rpe == "RPE 9")
-        #expect(line.groups[0].done == 1)
         let drop = { (load: Double, reps: Int) in SetInput(type: .drop, loadLb: load, reps: reps, rpe: nil) }
         let drops = SetLine([set(60, 9, rpe: 10), drop(45, 6), drop(35, 4)])
         #expect(drops.text == "60 lb × 9 ↓ 45 lb × 6 ↓ 35 lb × 4")
@@ -44,19 +43,11 @@ struct SetLineTests {
         #expect(SetLine([set(45, 8, warmup: true)]).isEmpty)
     }
 
-    @Test("each weight counts its logged sets, writes every set's reps, and its RPE range")
-    func rows() {
-        let line = SetLine([set(265, 7, rpe: 8), set(225, 8, rpe: 8), set(225, 8, rpe: 9), set(225, 7), set(225, nil)])
-        let top = line.groups[0]
-        let back = line.groups[1]
-        #expect(top.done == 1)
-        #expect(top.figures == "7")
-        #expect(top.rpe == "RPE 8")
-        #expect(back.done == 3)
-        #expect(back.figures == "8, 8, 7, –")
-        #expect(back.rpe == "RPE 8–9")
-        let same = SetLine([set(225, 8), set(225, 8)]).groups[0]
-        #expect(same.figures == "8, 8")
-        #expect(same.rpe == nil)
+    @Test("a workout's effort is one figure, or from the easiest set to the hardest")
+    func effort() {
+        #expect(SetLine([set(265, 7, rpe: 8), set(225, 8, rpe: 9), set(225, 7)]).effort == "RPE 8–9")
+        #expect(SetLine([set(225, 8, rpe: 8), set(225, 8, rpe: 8)]).effort == "RPE 8")
+        #expect(SetLine([set(225, 8)]).effort == nil)
+        #expect(SetLine([set(225, 8), set(225, nil)]).groups[0].figures == "8, –")
     }
 }

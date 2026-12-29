@@ -23,4 +23,16 @@ struct KettlebellRackShapeTests {
         #expect(shape.top(3) + KettlebellRackShape.front < shape.height)
         #expect(shape.bells(0).isEmpty)
     }
+
+    @Test("plates close up on a full shelf and never reach the one above", arguments: [1, 3, 4])
+    func plates(shelves: Int) {
+        let step = HeaderPicture.plateStep(shelves)
+        let shape = KettlebellRackShape(width: 402, shelves: shelves, hasFaces: false, step: step)
+        for count in [1, 6, 18] {
+            #expect(shape.bells(count, of: .plate).count == count)
+            #expect(shape.apart(count, of: .plate) <= step - KettlebellRackShape.front)
+            #expect(shape.apart(count, of: .plate) > 14)
+        }
+        #expect(shape.height <= KettlebellRack.height(4, step: HeaderPicture.plateStep(4)))
+    }
 }

@@ -4,12 +4,11 @@ import Store
 import SwiftUI
 import Training
 
-/// A lift's sessions, newest first: the date, weekday and what moved since
-/// the session before on one line, then each weight on its own row with a
-/// square per set and the RPE at the end. Time off of three weeks or more sits between two rows.
+/// A lift's workouts, newest first: the sets, the day and how hard they were under them, and what moved since the
+/// workout before, over a new best. Time off of three weeks or more sits between two rows.
 struct SessionRows: View {
     /// One session as a row shows it, worked out once.
-    struct Row: Hashable, Identifiable {
+    nonisolated struct Row: Hashable, Identifiable, Sendable {
         let id: String
         let date: Date
         /// Nil for a friend whose weights are yet to show.
@@ -18,44 +17,53 @@ struct SessionRows: View {
         let change: SessionChange?
         /// Weeks off before this session, three or more; nil otherwise.
         let weeksOff: Int?
+        /// It beat the six months before it.
+        var isBest = false
+        /// The lift's own number that day, for the size of its plate; nil when the day logged none.
+        var value: Double?
     }
 
     let rows: [Row]
+    /// "All 56 workouts", as a last row; nil when these are all of them.
+    var more: String?
+    var onMore: () -> Void = {}
 
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
                 if index > 0 {
-                    if let weeks = rows[index - 1].weeksOff {
-                        offRow(weeks)
-                    } else {
-                        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
-                    }
+                    if let weeks = rows[index - 1].weeksOff { offRow(weeks) } else { divider }
                 }
                 rowView(row)
+            }
+            if let more {
+                divider
+                LinkRow(title: more, action: onMore)
             }
         }
         .cardSurface()
     }
 
-    /// The date and what moved on one line, then the sets under it: one row
-    /// per weight with a square per set (weight lifts), or the set line.
+    private var divider: some View {
+        Divider().overlay(Palette.separator).padding(.leading, Space.s4)
+    }
+
     private func rowView(_ row: Row) -> some View {
-        VStack(alignment: .leading, spacing: Space.s2) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                Text(row.date, format: .dateTime.month(.abbreviated).day())
-                    .font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(row.date, format: .dateTime.weekday(.abbreviated))
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                Spacer(minLength: Space.s2)
-                if let change = row.change { ChangeLabel(change: change) }
-            }
-            if let line = row.line {
-                if line.groups.allSatisfy({ $0.load != nil }) {
-                    SetRowsView(line: line)
+        SideBySide(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                if let line = row.line {
+                    SetLineView(line: line, showsEffort: false)
+                    Text(verbatim: Self.detail(row))
+                        .font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 } else {
-                    SetLineView(line: line)
+                    Text(verbatim: Self.detail(row)).font(.topsetBody).foregroundStyle(Palette.ink)
                 }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } trailing: {
+            VStack(alignment: .trailing, spacing: 2) {
+                if let change = row.change { ChangeLabel(change: change) }
+                if row.isBest { NewBestMark() }
             }
         }
         .padding(.horizontal, Space.s4)
@@ -72,12 +80,27 @@ struct SessionRows: View {
             .overlay(alignment: .bottom) { Divider().overlay(Palette.separator) }
     }
 
+    /// "Wed, Dec 23 · RPE 8", with "Today" for today and the year for another one.
+    static func detail(_ row: Row, now: Date = .now, calendar: Calendar = .current) -> String {
+        let style = Date.FormatStyle.dateTime.weekday(.abbreviated).month(.abbreviated).day()
+        let isThisYear = calendar.isDate(row.date, equalTo: now, toGranularity: .year)
+        let day =
+            calendar.isDate(row.date, inSameDayAs: now)
+            ? String(localized: "Today") : row.date.formatted(isThisYear ? style : style.year())
+        return [day, row.line?.effort].compactMap(\.self).joined(separator: " · ")
+    }
+}
+
+nonisolated extension SessionRows {
     /// Every session as a row, newest first, each compared with the one before it.
     static func rows(_ history: ExerciseHistory, exerciseID: String) -> [Row] {
         let sessions = history.sessions
         let exercise = Catalog.exercise(exerciseID)
         let tracking = exercise?.tracking ?? .weightReps
         let columns = DaySummary.measuredColumns(exerciseID, sets: sessions.flatMap(\.sets))
+        let measure = LiftMeasure(history, bodyweight: exercise?.loadingType == .bodyweight)
+        let value = { (session: ExerciseHistory.Session) in measure.value(session, best: history.best) }
+        let bests = history.newBests(value, lessIsBetter: measure.lessIsBetter)
         return sessions.enumerated().map { index, session in
             let before = index + 1 < sessions.count ? sessions[index + 1] : nil
             return Row(
@@ -85,7 +108,8 @@ struct SessionRows: View {
                 change: SessionChange.between(
                     session.sets, before?.sets, measure: SessionChange.measure(history, tracking: tracking),
                     assisted: history.isAssisted),
-                weeksOff: weeksOff(session.date, since: before?.date))
+                weeksOff: weeksOff(session.date, since: before?.date), isBest: bests.contains(session.id),
+                value: value(session))
         }
     }
 
@@ -103,35 +127,5 @@ struct SessionRows: View {
         guard let before else { return nil }
         let weeks = Int(date.timeIntervalSince(before) / (7 * 86_400))
         return weeks >= 3 ? weeks : nil
-    }
-}
-
-/// Every session of a lift, the lifter's own or a friend's, from "All 13 workouts".
-struct SessionsScreen: View {
-    let exerciseID: String
-    let name: String
-    let rows: [SessionRows.Row]
-    /// Why a friend's rows have no weights.
-    var note: String?
-
-    var body: some View {
-        ScrollView {
-            SceneCard(exerciseID, title: Text("^[\(rows.count) workout](inflect: true)"), size: .strip)
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s2)
-            SessionRows(rows: rows)
-                .padding(.horizontal, Space.s4)
-            if let note {
-                Text(verbatim: note)
-                    .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, Space.s4 * 2)
-                    .padding(.top, Space.s2)
-            }
-        }
-        .contentMargins(.bottom, Space.s6, for: .scrollContent)
-        .background(Palette.bg)
-        .navigationTitle(Text(verbatim: name))
-        .navigationBarTitleDisplayMode(.inline)
     }
 }

@@ -17,10 +17,6 @@ nonisolated struct SetLine: Hashable, Sendable {
         var weight: Double { load.flatMap(Double.init) ?? 0 }
         /// "6, 6, 5", "0:55, 1:05", "500 m in 1:58".
         let figures: String
-        /// Sets at this weight with reps logged.
-        var done = 0
-        /// "RPE 8" or "RPE 7–9"; nil when none was rated.
-        var rpe: String?
         /// The group is a drop set's lighter part: it joins the one before with "↓".
         var isDrop = false
     }
@@ -28,6 +24,8 @@ nonisolated struct SetLine: Hashable, Sendable {
     let groups: [Group]
     /// "RPE 8, 8, 9", "RPE 8, –, 9", or nil when no set was rated.
     let rpe: String?
+    /// "RPE 8" or "RPE 7–9" for all of them.
+    let effort: String?
 
     /// - Parameter columns: a hold's, carry's, cardio's or assisted lift's
     ///   columns (`DaySummary.measuredColumns`), nil for weight and reps.
@@ -46,12 +44,14 @@ nonisolated struct SetLine: Hashable, Sendable {
                     runs.append([set])
                 }
             }
-            groups = runs.map { Self.group($0, effort: effort) }
+            groups = runs.map(Self.group)
         }
         // One RPE a set: its mini sets and drops are part of it.
         let sets = work.filter { !$0.type.isPart }
         let rated = sets.contains { $0.rpe != nil }
         rpe = rated ? effort.list(sets.map(\.rpe)) : nil
+        let ratings = sets.compactMap(\.rpe)
+        self.effort = ratings.min().map { effort.range(Bounds(min: $0, max: ratings.max() ?? $0)) }
     }
 
     /// "100 lb × 6, 6, 5 · 95 lb × 8", for VoiceOver and plain text. A
@@ -79,18 +79,15 @@ nonisolated struct SetLine: Hashable, Sendable {
 
     /// Sets in a row at one weight as a group. A rest-pause or myo-reps
     /// mini set joins the set before with "+": "50 lb × 12+4+3".
-    private static func group(_ run: [SetInput], effort: EffortScale) -> Group {
+    private static func group(_ run: [SetInput]) -> Group {
         let load = run.first?.loadLb
         let figures = run.enumerated().map { index, set in
             let reps = set.reps.map(String.init) ?? "–"
             guard index > 0 else { return reps }
             return (set.type == .mini ? "+" : ", ") + reps
         }
-        let rated = run.compactMap(\.rpe)
-        let rpe = rated.min().map { low in effort.range(Bounds(min: low, max: rated.max() ?? low)) }
         return Group(
             load: load.map { loadText($0) } ?? "BW", hasUnit: load != nil, figures: figures.joined(),
-            done: run.count(where: { $0.reps != nil && !$0.type.isPart }), rpe: rpe,
             isDrop: run.first?.type == .drop)
     }
 }
