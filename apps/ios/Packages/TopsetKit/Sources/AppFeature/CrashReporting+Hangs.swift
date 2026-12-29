@@ -24,9 +24,29 @@ extension CrashReporting {
         _ event: Event, hangSeconds: TimeInterval, firstOpen: FirstOpen = firstOpen, sent: HangCount = hangsSent
     ) -> Bool {
         guard event.exceptions?.first?.mechanism?.type == "AppHang" else { return true }
-        guard wasSeen(event, hangSeconds: hangSeconds, firstOpen: firstOpen), sent.hasRoom() else { return false }
+        guard wasSeen(event, hangSeconds: hangSeconds, firstOpen: firstOpen), !wasLeft(event, firstOpen: firstOpen),
+            sent.hasRoom()
+        else { return false }
         Diagnostics.toldBySDK()
         return true
+    }
+
+    /// Whether the app stopped being in use after the hang was noticed. iOS draws no frames for it then, and the SDK
+    /// counts that as the hang going on: a glance at a notification for 11 s was an 11 s hang. The freeze before it, if
+    /// a lifter could feel one, is raised by `SlowWatch`, which times the main thread itself.
+    nonisolated private static func wasLeft(_ event: Event, firstOpen: FirstOpen) -> Bool {
+        guard let happened = event.timestamp, happened >= firstOpen.launchedAt, let leftAt = firstOpen.leftAt else {
+            return false
+        }
+        return leftAt > happened
+    }
+
+    /// Says which screen a hang held up, and keeps each screen's hangs apart: many have none of Topset's code in their
+    /// stack, and Sentry put those of every screen in one issue.
+    nonisolated static func nameScreen(_ screen: String?, on event: Event) {
+        guard let screen, event.exceptions?.first?.mechanism?.type == "AppHang" else { return }
+        event.tags = (event.tags ?? [:]).merging(["screen": screen]) { _, new in new }
+        event.fingerprint = ["{{ default }}", screen]
     }
 
     /// iOS also starts Topset with nobody looking, as when Health hands over a
@@ -74,27 +94,36 @@ nonisolated final class HangCount: Sendable {
     }
 }
 
-/// Remembers the first time the app comes on screen. The notification is
+/// Remembers the first time the app comes on screen, and the last time it stopped being in use. The notification is
 /// handled as it is posted: a task would wait for the main thread, behind the
 /// hang holding it.
 nonisolated final class FirstOpen: NSObject, Sendable {
     let launchedAt: Date
     private let opened: Mutex<Date?>
+    private let left: Mutex<Date?>
 
-    init(launchedAt: Date = .now, openedAt: Date? = nil) {
+    init(launchedAt: Date = .now, openedAt: Date? = nil, leftAt: Date? = nil) {
         self.launchedAt = launchedAt
         opened = Mutex(openedAt)
+        left = Mutex(leftAt)
         super.init()
     }
 
     /// When the app first came on screen; nil while it hasn't.
     var openedAt: Date? { opened.withLock { $0 } }
 
+    /// When the app last stopped being in use: closed, or under Control Center, a notification or a call.
+    var leftAt: Date? { left.withLock { $0 } }
+
     @MainActor
     func watch(_ center: NotificationCenter = .default) {
         center.addObserver(
             self, selector: #selector(open), name: UIApplication.willEnterForegroundNotification, object: nil)
+        center.addObserver(
+            self, selector: #selector(leave), name: UIApplication.willResignActiveNotification, object: nil)
     }
+
+    @objc private func leave() { left.withLock { $0 = .now } }
 
     @objc private func open() {
         let isFirst = opened.withLock { opened in

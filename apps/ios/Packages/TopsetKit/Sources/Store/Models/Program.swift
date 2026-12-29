@@ -116,12 +116,7 @@ public final class Program {
     /// within its weeks. None for a program on any days.
     public func plannedDates(_ dates: [Date]) -> Set<Date> {
         guard let plan = current?.plan, let schedule = calendar else { return [] }
-        return Set(
-            dates.filter { date in
-                let week = schedule.week(of: date)
-                return week >= 1 && week <= schedule.weeks
-                    && plan.days.contains { $0.weekday == schedule.weekday(of: date) }
-            })
+        return Set(dates.filter { schedule.plans($0, days: plan.days) })
     }
 }
 

@@ -81,7 +81,10 @@ function raiseIssues(logger: Logger, answered: Answered): void {
   // A route that checked something other than its body (a date in the address, an id that doesn't match) names no field.
   const { caller, refusal = "none", invalid_at: at = "unspecified", invalid_rule: rule = refusal } = addedToEvent();
   if (ms >= SLOW_MS) {
-    logger.log("warn", "request slow", { method, route, ms, err: new RequestIssue("Slow request", [method, route]) });
+    const err = new RequestIssue("Slow request", [method, route]);
+    // Everything known about it, so the issue itself says whether the database, a cold start or our own code took it.
+    const uptime = Math.round(process.uptime());
+    logger.log("warn", "request slow", { method, route, status, ms, uptime_s: uptime, ...addedToEvent(), err });
   }
   if (status === 400 && caller === "app") {
     const err = new RequestIssue("The app sent what the contract refuses", [method, route, `${at}`, `${rule}`]);

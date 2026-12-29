@@ -46,8 +46,15 @@ extension TrainingRecap {
 extension TrainingRecap {
     /// The working sets logged in finished workouts, in one read.
     static func workSets(_ context: ModelContext, in interval: DateInterval) -> [WorkoutSet] {
-        (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? [])
-            .filter { $0.isLogged && $0.type.isWork && $0.exercise?.workout?.status == .completed }
+        // Held in the context, so asking each set for its lift and workout below reads nothing more: one by one that
+        // was hundreds of reads for six months.
+        var finished = WorkoutQuery.completed(in: interval)
+        finished.relationshipKeyPathsForPrefetching = [\.exercises]
+        let workouts = Diagnostics.attempt { try context.fetch(finished) } ?? []
+        return withExtendedLifetime(workouts) {
+            (Diagnostics.attempt { try context.fetch(WorkoutQuery.sets(in: interval)) } ?? [])
+                .filter { $0.isLogged && $0.type.isWork && $0.exercise?.workout?.status == .completed }
+        }
     }
 
     /// Those sets as each lift's days.
