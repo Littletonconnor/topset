@@ -12,7 +12,7 @@ The app never ships with any of this. Xcode doesn't know the folder exists.
 
 ## Reading and tapping the app
 
-The SwiftUI stand-in keeps what each view holds, so a test can open the app without a screen. [`ScreenReading`](Sources/SwiftUI/ScreenReading.swift) asks every view for its `body`, keeps `@State` between draws, runs `onAppear`, `task` and `onChange`, and follows sheets and pushed pages. It then says which words, buttons and fields are on the screen, and which views read the database while drawing.
+The SwiftUI stand-in keeps what each view holds, so a test can open the app without a screen. [`ScreenReading`](Sources/SwiftUI/ScreenReading.swift) asks every view for its `body`, keeps `@State` between draws and an optional `Data` in `@AppStorage` between views, runs `onAppear`, `task` and `onChange`, and follows sheets and pushed pages. It then says which words, buttons and fields are on the screen, and which views read the database while drawing.
 
 The tests in [`Tests/WholeAppTests`](Tests/WholeAppTests) use it on the real app with the demo lifters, each group in a process of its own:
 

@@ -16,6 +16,7 @@ struct AutomaticWonScreenTests {
         #expect(AutomaticWonScreen.unseen(state, today: "2026-12-08") == win)
         #expect(AutomaticWonScreen.unseen(state, today: "2026-12-31") == win)
         #expect(AutomaticWonScreen.unseen(state, today: "2027-01-08") == nil)
+        #expect(AutomaticWonScreen.unseen(state, hidden: [win.id], today: "2026-12-08") == nil)
         state.markSeen([win.id])
         #expect(AutomaticWonScreen.unseen(state, today: "2026-12-08") == nil)
     }

@@ -2,11 +2,12 @@ import SwiftUI
 
 /// A `WaitingItem` as a card on the shelf: what it is over the sky, a picture of it, and its answer on the ground.
 /// Tapping anywhere on the card does what the button does, unless there is more to open; a yes or no question
-/// waits for one of its two buttons. It grows with its words, and at the accessibility text sizes the picture
+/// waits for one of its two buttons. ✕ takes any of them away unanswered. It grows with its words, and at the accessibility text sizes the picture
 /// stands above them.
 struct WaitingCard: View {
     let item: WaitingItem
     let light: TrailLight
+    let onHide: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -46,6 +47,7 @@ struct WaitingCard: View {
             .accessibilityActions {
                 if let more = item.more { Button("All choices", action: more) }
             }
+            .overlay(alignment: .topTrailing) { HideCardButton(title: item.title, action: onHide) }
     }
 
     private func tap() {
@@ -74,7 +76,7 @@ struct WaitingCard: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                title.onSky(light)
+                title.onSky(light).padding(.trailing, HideCardButton.room)
                 VStack(alignment: .leading, spacing: Space.s2) {
                     detail.onSky(light).padding(.top, 2).padding(.trailing, WaitingScene.aside)
                     Spacer(minLength: 0)

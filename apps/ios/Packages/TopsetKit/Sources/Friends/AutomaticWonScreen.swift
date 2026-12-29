@@ -16,8 +16,9 @@ struct AutomaticWonScreen: View {
     @State private var leaders: Leaders?
 
     /// The newest one not yet seen, until the next month has ended too; nil when there is none.
-    static func unseen(_ state: FriendsState, today: String) -> AutomaticChallengesRecord.Win? {
-        let seen = state.seenResults
+    static func unseen(_ state: FriendsState, hidden: Set<String> = [], today: String) -> AutomaticChallengesRecord.Win?
+    {
+        let seen = state.seenResults.union(hidden)
         return state.automatic.wins.first {
             !seen.contains($0.id) && ChallengeText.days(from: $0.month, to: today) <= freshDays
         }

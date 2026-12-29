@@ -65,6 +65,12 @@ extension DistanceUnit {
     public func text(_ metres: Double, unit: WeightUnit = .current) -> String {
         "\(groupedText(value(ofMetres: metres, unit: unit))) \(symbol(unit: unit).rawValue)"
     }
+
+    /// "40–60 yd", or "1 mi" with no more to aim for.
+    public func text(from low: Double, to high: Double?, unit: WeightUnit = .current) -> String {
+        guard let high, high > low else { return text(low, unit: unit) }
+        return "\(groupedText(value(ofMetres: low, unit: unit)))–\(text(high, unit: unit))"
+    }
 }
 
 /// A number with thousands grouped, the way en-US writes it: 2000 → "2,000", 1.6 → "1.6".

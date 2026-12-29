@@ -23,6 +23,8 @@ public struct FriendsScreen: View {
     @State private var home = FriendsHome.empty
     @State private var rack: WorkoutRack?
     @State private var starting: RaceStart?
+    @State private var toast: ToastMessage?
+    @AppStorage(WaitingHidden.key) private var hiddenWaiting: Data?
     @Environment(\.skyTime) private var skyTime
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -50,6 +52,8 @@ public struct FriendsScreen: View {
                 }
             }
         }
+        .toast($toast)
+        .onDisappear { toast = nil }
         .refreshable { await sync.syncNow() }
         .onAppear { readOwn() }
         .onChange(of: states.first?.version) { readOwn() }
@@ -104,7 +108,7 @@ public struct FriendsScreen: View {
         let challenges = state.challenges
         let week = home.week
         // What waits for the lifter comes first, in the list Today has.
-        FriendsWaiting(sync: sync) { AnyView(WaitingSection(items: $0)) }
+        FriendsWaiting(sync: sync) { AnyView(WaitingSection(items: $0) { hide($0) }) }
         friends(week)
         if let leaders = home.leaders { LeaderboardStrip(leaders: leaders) }
         ChallengesSection(
@@ -118,6 +122,14 @@ public struct FriendsScreen: View {
         // With a walks and runs challenge on, two of these faces are on a trail already.
         if week.showsTrail, !home.cards.contains(where: \.isOnTrail) {
             TitledSection("This week’s trail") { trail(week, people: state.tab.people) }
+        }
+    }
+
+    /// ✕ on a card: it goes without an answer, with an Undo.
+    private func hide(_ item: WaitingItem) {
+        Motion.animate(.layout) { hiddenWaiting = WaitingHidden(hiddenWaiting).adding(item.id).stored }
+        toast = .undo(String(localized: "Card hidden")) {
+            Motion.animate(.layout) { hiddenWaiting = WaitingHidden(hiddenWaiting).removing(item.id).stored }
         }
     }
 

@@ -96,6 +96,8 @@ public struct HomeScreen: View {
     @AppStorage(SoreLift.changedAtKey) var soreChangedAt = 0.0
     /// Which of Get set up's cards a new lifter has done or hidden.
     @AppStorage(StarterRow.doneKey) var starterDone = ""
+    /// What the lifter took off Waiting on you with ✕.
+    @AppStorage(WaitingHidden.key) var hiddenWaiting: Data?
     /// What was tried in a practice closed half way.
     @AppStorage(PracticeProgress.key) var practiceTried = ""
     @Environment(\.dynamicTypeSize) var typeSize
@@ -127,7 +129,7 @@ public struct HomeScreen: View {
         VStack(alignment: .leading, spacing: Space.s5) {
             if connectivity.isOffline { offlineLine }
             if let restoredSoFar { restoringLine(restoredSoFar) }
-            waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs)) }
+            waitingFriends { theirs in AnyView(WaitingSection(items: waiting + theirs) { hide($0) }) }
             // While a workout runs, the bar above the tabs is the way back to it,
             // so Home leaves out the workout rather than say the same thing twice.
             if built, running.isEmpty { mainCard }

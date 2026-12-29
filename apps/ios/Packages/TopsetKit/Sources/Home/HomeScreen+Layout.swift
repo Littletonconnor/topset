@@ -71,40 +71,60 @@ extension HomeScreen {
     }
 
     /// What needs the lifter's answer: signing in again, a version too old, the one thing Topset asks now, and any AI's drafts.
-    /// What friends ask comes after them.
+    /// What friends ask comes after them. Nothing hidden with ✕.
     var waiting: [WaitingItem] {
+        let hidden = WaitingHidden(hiddenWaiting)
         var items = [
             needsSignIn ? WaitingItem.signIn(name: athletes.first?.displayName ?? "") { onRoute(.signIn) } : nil,
             FeatureSwitches.shared.needsUpdate ? WaitingItem.update { AppUpdate.url().map { openURL($0) } } : nil,
-            asked,
+            asked(but: hidden),
         ].compactMap(\.self)
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
         }
-        return items
+        return items.filter { !hidden.has($0.id, for: $0.hiddenDays, at: now) }
     }
 
-    /// Topset asks one thing at a time; the next one shows once this is answered. What a day that is about to
+    /// ✕ on a card: it goes without an answer, with an Undo.
+    func hide(_ item: WaitingItem) {
+        Motion.animate(.layout) { hiddenWaiting = WaitingHidden(hiddenWaiting).adding(item.id).stored }
+        toast = .undo(String(localized: "Card hidden")) {
+            Motion.animate(.layout) { hiddenWaiting = WaitingHidden(hiddenWaiting).removing(item.id).stored }
+        }
+    }
+
+    /// Topset asks one thing at a time; the next one shows once this is answered or hidden. What a day that is about to
     /// pass turns on comes first, and every change to the program sits behind how the week went.
-    private var asked: WaitingItem? {
+    private func asked(but hidden: WaitingHidden) -> WaitingItem? {
         // Back from time off, Today's own card is asking.
         guard timeOff.ask == nil else { return nil }
-        if let maxDayItem { return maxDayItem }
-        if let missed, running.isEmpty {
-            return .missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) })
+        let questions = [maxDayItem, missedItem, legsItem, soreItem, weekItem, reminderItem]
+        return questions.lazy.compactMap(\.self).first { !hidden.has($0.id, for: $0.hiddenDays, at: now) }
+    }
+
+    private var missedItem: WaitingItem? {
+        guard let missed, running.isEmpty else { return nil }
+        return .missed(missed, fix: { fix(missed, missed.best) }, choices: { sheet = .missed(missed) })
+    }
+
+    private var legsItem: WaitingItem? {
+        guard let legs, running.isEmpty else { return nil }
+        return .legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) })
+    }
+
+    private var soreItem: WaitingItem? {
+        sore.map { sore in
+            .sore(sore, notYet: { SoreLift.notYet(sore.id) }, open: { onRoute(.wayBack(exerciseID: sore.id)) })
         }
-        if let legs, running.isEmpty {
-            return .legs(legs, fix: { fix(legs, legs.best) }, choices: { sheet = .legs(legs) })
-        }
-        if let sore {
-            let open = { onRoute(.wayBack(exerciseID: sore.id)) }
-            return .sore(sore, notYet: { SoreLift.notYet(sore.id) }, open: open)
-        }
-        if let checkIn { return .week(checkIn) { onRoute(.week(checkIn)) } }
-        if let reminderAsk, athletes.first?.preferences?.notifyReminder == false {
-            return .reminder(reminderAsk) { onRoute(.remindMe) }
-        }
-        return nil
+    }
+
+    private var weekItem: WaitingItem? {
+        checkIn.map { checkIn in .week(checkIn) { onRoute(.week(checkIn)) } }
+    }
+
+    private var reminderItem: WaitingItem? {
+        guard let reminderAsk, athletes.first?.preferences?.notifyReminder == false else { return nil }
+        return .reminder(reminderAsk) { onRoute(.remindMe) }
     }
 }
 

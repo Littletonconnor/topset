@@ -4,7 +4,10 @@ import SwiftUI
 /// draft, a race to answer. Each feature makes its own, and Home lists them
 /// together, so every one reads and works the same way on its `WaitingCard`.
 public struct WaitingItem: Identifiable {
+    /// This one question's own: ✕ hides it for good, so the next week's or the next friend's has another.
     public let id: String
+    /// Days until a card hidden with ✕ asks again, while it still waits; nil for never.
+    public let hiddenDays: Int?
     public let title: String
     public let detail: String
     /// What a tap does or opens: "Join", "Review", "See challenge".
@@ -34,11 +37,14 @@ public struct WaitingItem: Identifiable {
     /// - Parameters:
     ///   - picture: what or who it is about.
     ///   - client: the stored name of the AI app it is from.
+    ///   - hiddenDays: how long ✕ hides something that goes on needing the lifter.
     public init(
         id: String, title: String, detail: String, button: String, picture: WaitingPicture, client: String? = nil,
-        decline: Decline? = nil, more: (() -> Void)? = nil, onSeen: (() -> Void)? = nil, open: @escaping () -> Void
+        hiddenDays: Int? = nil, decline: Decline? = nil, more: (() -> Void)? = nil, onSeen: (() -> Void)? = nil,
+        open: @escaping () -> Void
     ) {
         self.id = id
+        self.hiddenDays = hiddenDays
         self.title = title
         self.detail = detail
         self.button = button

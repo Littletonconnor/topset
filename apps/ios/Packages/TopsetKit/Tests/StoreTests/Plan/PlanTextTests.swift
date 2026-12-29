@@ -22,6 +22,20 @@ struct PlanTextTests {
         #expect(PlanText.rest(60) == "1:00")
     }
 
+    @Test("a distance reads in the unit the exercise shows it in")
+    func distances() {
+        func text(_ exercise: String, _ meters: Double, _ max: Double? = nil) -> String {
+            PlanText.setsAndReps(
+                Prescription(
+                    slotKey: "a.1", exerciseID: exercise, sets: 1, reps: nil,
+                    target: .distance(meters: meters, maxMeters: max)))
+        }
+        #expect(text("spin-bike", 1609.344) == "1 × 1 mi")
+        #expect(text("spin-bike", 1609.344, 3218.688) == "1 × 1–2 mi")
+        #expect(text("farmer-s-carry", 36.576, 54.864) == "1 × 40–60 yd")
+        #expect(text("rowing-machine", 2000) == "1 × 2,000 m")
+    }
+
     @Test("a plan's effort reads as RPE, or as reps left in a lifter's first year")
     func effort() {
         let slot = Prescription(
