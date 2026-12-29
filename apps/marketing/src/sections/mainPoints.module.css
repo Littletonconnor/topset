@@ -1,0 +1,62 @@
+.strip {
+  border-bottom: 1px solid #e4e4e9;
+  padding: 20px 0;
+}
+
+.points {
+  color: var(--ink-soft);
+  display: grid;
+  margin: 0 auto;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 0 var(--edge);
+}
+
+.points li + li {
+  border-top: 1px solid var(--line);
+}
+
+.points a {
+  color: inherit;
+  display: block;
+  padding: 16px 0;
+  text-decoration: none;
+}
+
+.points b {
+  color: var(--color-ink);
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+@media (width >= 900px) {
+  .strip {
+    padding: 52px 0;
+  }
+
+  .points {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .points li + li {
+    border-left: 1px solid #dcdce1;
+    border-top: 0;
+    padding-left: clamp(16px, 2vw, 28px);
+  }
+
+  .points a {
+    padding: 4px 12px 4px 0;
+  }
+
+  .points a:hover b {
+    color: var(--color-accent);
+  }
+
+  .points b {
+    font-size: clamp(19px, 1.9vw, 27px);
+    margin-bottom: 6px;
+  }
+}

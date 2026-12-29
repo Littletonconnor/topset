@@ -10,21 +10,21 @@ const QUESTIONS = [
     answer: "It’s being tested now. Leave your email and you’ll get one message, the day it’s on the App Store.",
   },
   {
-    ask: "Do I need an AI?",
-    answer: "No. Your weights, programs, records and challenges all come from Topset.",
-  },
-  {
     ask: "Can I bring my old workouts?",
     answer: "Yes, from Strong, Hevy, Fitbod or MacroFactor. Share the file to Topset.",
+  },
+  {
+    ask: "Is my training private?",
+    answer: "Yes. It’s never sold and there are no ads. Export every set or delete it all, any time.",
   },
   { ask: "Pounds or kilograms?", answer: "Either, rounded to the plates your gym has." },
 ] as const;
 
 export function Price() {
   return (
-    <Section id="price" tone="gray" topic="Price" title="One plan, with everything in it." rest="First week free.">
+    <Section id="price" topic="Price" title="One plan, with everything in it." rest="First week free.">
       <div className={styles.columns}>
-        <div className={`${tile.tile} ${tile.white} ${styles.plan}`}>
+        <div className={`${tile.tile} ${tile.gray} ${styles.plan}`}>
           <p className={styles.amount}>$24.99</p>
           <p className={text.lead}>a year, or $3.99 a month</p>
           <a className={`${button.button} ${styles.notify}`} href="#join">
