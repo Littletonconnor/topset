@@ -13,8 +13,7 @@ extension LifterChecksTests {
         }
         note("practice", phone)
         start.tap()
-        // The page leaving still has its own while the next one slides in.
-        let next = phone.app.buttons.matching(identifier: "guide-next").firstMatch
+        let next = phone.app.buttons["guide-next"]
         guard next.waitForExistence(timeout: 20) else {
             return phone.problem("the practice never opened", keeping: "no-practice-page")
         }
