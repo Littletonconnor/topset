@@ -86,13 +86,13 @@ public struct SkyWords: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let eyebrow { Text(verbatim: eyebrow).font(.topsetHeadline) }
+            if let eyebrow { DottedText(verbatim: eyebrow).font(.topsetHeadline) }
             Text(verbatim: title)
                 .font(.system(size: min(size, 64), weight: .bold))
                 .tracking(-1)
                 .lineLimit(3)
                 .minimumScaleFactor(0.6)
-            if let detail { Text(verbatim: detail).font(.topsetBody).padding(.top, 2) }
+            if let detail { DottedText(verbatim: detail).font(.topsetBody).padding(.top, 2) }
         }
         .monospacedDigit()
         .fixedSize(horizontal: false, vertical: true)

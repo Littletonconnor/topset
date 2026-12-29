@@ -14,7 +14,7 @@ struct SlotRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Catalog.name(prescription.exerciseID))
                     .font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                DottedText(verbatim: detail).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
                 if let pairedWith {
                     Text(verbatim: "Superset with \(pairedWith)")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)

@@ -57,7 +57,9 @@ extension TodayCard {
         case .done(let name, _, _): return name
         case .weekDone: return String(localized: "Rest")
         case .rest(let next):
-            return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" } ?? "Rest"
+            return next.map {
+                "Next: \(Self.whole($0.day.name)), \($0.date.formatted(.dateTime.weekday(.wide)))"
+            } ?? "Rest"
         case .upNext(let day, _, _): return day.name
         case .off(let day, let change, _):
             if case .moved(let date) = change.kind {
@@ -104,6 +106,11 @@ extension TodayCard {
             guard next?.day.dayKey != day.dayKey else { return nil }
             return next.map { "Next: \($0.day.name), \($0.date.formatted(.dateTime.weekday(.wide)))" }
         }
+    }
+
+    /// A short day name kept on one line, so "Lower A" never ends a line on "Lower".
+    static func whole(_ name: String) -> String {
+        name.count <= 10 ? name.replacingOccurrences(of: " ", with: "\u{A0}") : name
     }
 
     /// "Last done Friday", "Last done Dec 4".

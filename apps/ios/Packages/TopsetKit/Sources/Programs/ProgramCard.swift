@@ -66,7 +66,7 @@ struct ProgramCard: View {
             } else {
                 VStack(alignment: .leading, spacing: Space.s1) {
                     Text(verbatim: program.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-                    Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    DottedText(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 .padding(Space.s5)
             }

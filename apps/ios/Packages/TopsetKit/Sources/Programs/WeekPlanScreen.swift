@@ -128,7 +128,7 @@ struct DayRow: View {
                 .frame(minWidth: dayWidth, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: day.name).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
             if chevron { Chevron() }

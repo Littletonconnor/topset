@@ -20,7 +20,7 @@ struct LibraryRow: View {
                 planned: program.current?.plan.days.count ?? 0)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: program.name).font(.topsetHeadline).foregroundStyle(Palette.ink).maxLines(2)
-                Text(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: line).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .maxLines(1)
             }
             Spacer(minLength: 0)

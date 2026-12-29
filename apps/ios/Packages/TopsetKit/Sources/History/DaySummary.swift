@@ -50,8 +50,8 @@ struct DaySummary {
     let lifts: [Lift]
     /// "Upper", or "Squat, twice".
     let title: String
-    /// "11 sets".
-    let sets: String
+    /// "11 sets"; nil for cardio alone, which is not counted in sets.
+    let sets: String?
 
     init(_ entries: [Entry]) {
         let entries = entries.sorted { $0.startedAt < $1.startedAt }
@@ -85,9 +85,12 @@ struct DaySummary {
                 id: id, name: names[id] ?? id, lines: lines, supersetWith: paired,
                 supersetText: paired.isEmpty ? nil : "Superset with \(paired.formatted(.list(type: .and)))")
         }
-        let working = entries.flatMap(\.exercises).flatMap(\.sets).filter { $0.type.isWork }.count
+        let exercises = entries.flatMap(\.exercises)
+        let isCardio = !exercises.isEmpty && exercises.allSatisfy { CardioExercises.isCardio($0.exerciseID) }
+        let working = exercises.flatMap(\.sets).filter { $0.type.isWork }.count
         title = Self.names(entries.map(\.name)) ?? ""
-        self.sets = working == 1 ? String(localized: "1 set") : String(localized: "\(working) sets")
+        self.sets =
+            isCardio ? nil : working == 1 ? String(localized: "1 set") : String(localized: "\(working) sets")
     }
 
     /// The other logged lifts in an exercise's superset in one workout.

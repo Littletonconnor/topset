@@ -21,6 +21,8 @@ struct RaceFigures: View {
                         Text(verbatim: RaceText.figure(side, kind: kind))
                             .numberStyle(.md)
                             .foregroundStyle(Palette.ink)
+                            .maxLines(1)
+                            .minimumScaleFactor(0.7)
                         Text(verbatim: RaceText.owner(side, kind: kind))
                             .font(.topsetFootnote)
                             .foregroundStyle(Palette.ink2)

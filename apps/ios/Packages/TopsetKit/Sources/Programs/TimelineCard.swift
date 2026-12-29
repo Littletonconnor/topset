@@ -18,7 +18,7 @@ struct TimelineCard: View {
                 } trailing: {
                     Badge(verbatim: status)
                 }
-                Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             .padding(Space.s4)
             ForEach(Array(rows.enumerated()), id: \.element.id) { index, row in
@@ -87,7 +87,7 @@ struct TimelineRow: View {
                     .strikethrough(row.tag == .undone, color: Palette.ink3)
                     .foregroundStyle(row.tag == .undone ? Palette.ink2 : Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(verbatim: row.meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: row.meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     .fixedSize(horizontal: false, vertical: true)
                 switch row.tag {
                 case .current: Badge(verbatim: "Current").padding(.top, 3)

@@ -52,13 +52,19 @@ struct ProgramDayRow: View {
         .accessibilityValue(Text(verbatim: done ? "Done" : ""))
     }
 
-    /// The whole line, or the main lift alone where the line would be cut short.
+    /// The whole line, or the main lift alone where the line would be cut short. A day done takes a second line
+    /// for a long lift's set.
     @ViewBuilder
     private var detailText: some View {
         if let brief, !typeSize.isAccessibilitySize {
             ViewThatFits(in: .horizontal) {
                 Text(verbatim: detail).maxLines(1)
                 Text(verbatim: brief).maxLines(1)
+            }
+        } else if done, result != nil {
+            ViewThatFits(in: .horizontal) {
+                Text(verbatim: detail)
+                Text(verbatim: Self.setBelow(detail))
             }
         } else {
             Text(verbatim: detail).maxLines(1)
@@ -103,6 +109,12 @@ struct ProgramDayRow: View {
         var lasting = day
         lasting.prescriptions = running.map(\.shown)
         return changed + "\(exercises) · ~\(PlanText.minutes(lasting)) min"
+    }
+
+    /// "Barbell Bench Press" with "195 × 8 @ 7" on a line under it.
+    static func setBelow(_ result: String) -> String {
+        guard let gap = result.range(of: #" (?=\S+ × )"#, options: .regularExpression) else { return result }
+        return result.replacingCharacters(in: gap, with: "\n")
     }
 
     /// "Back squat 235 × 6", for a day still to come whose first lift has a weight.

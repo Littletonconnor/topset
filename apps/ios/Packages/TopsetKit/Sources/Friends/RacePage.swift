@@ -170,7 +170,7 @@ struct RaceTitle: View {
     var body: some View {
         let today = LocalDate.string(for: .now)
         VStack(alignment: alignment, spacing: Space.s1) {
-            Text(verbatim: RaceText.detail(race, today: today)).font(.topsetFootnote)
+            DottedText(verbatim: RaceText.detail(race, today: today)).font(.topsetFootnote)
             Text(verbatim: RaceText.title(race, today: today)).font(.topsetTitle1)
         }
         .multilineTextAlignment(alignment == .center ? .center : .leading)

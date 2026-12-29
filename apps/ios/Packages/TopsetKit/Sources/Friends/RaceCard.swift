@@ -68,7 +68,7 @@ struct PictureCardWords<Picture: View>: View {
         return HStack(alignment: .top, spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.topsetTitle3)
-                Text(verbatim: detail).font(.topsetFootnote)
+                DottedText(verbatim: detail).font(.topsetFootnote)
             }
             .maxLines(2)
             .multilineTextAlignment(.leading)
@@ -89,7 +89,7 @@ struct PictureCardWords<Picture: View>: View {
         HStack(spacing: Space.s3) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             .maxLines(2)
             Spacer(minLength: Space.s2)
