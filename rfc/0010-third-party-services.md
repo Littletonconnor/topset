@@ -94,6 +94,8 @@ Supabase Auth handles Sign in with Apple and email for the app. Its OAuth 2.1 se
 
 The MCP server is the resource server. It serves Protected Resource Metadata at `/.well-known/oauth-protected-resource`, naming Supabase's issuer as its authorization server, and answers an unauthenticated request with 401 and a `WWW-Authenticate` header pointing to that metadata [[3]](#sources). It verifies each token's signature against Supabase's JWKS.
 
+Every token is checked, even from an address that has failed too often, because Claude's and ChatGPT's servers each call for many lifters from a few addresses. A bad token costs about a quarter of a millisecond and never reaches the database, the keys are fetched at most once a minute, and Cloudflare lets one address make 300 requests in 10 seconds, so a flood from one address takes under 1% of a server's time. Refusing before the check would save that and lock out everyone who shares the address.
+
 Two gaps between Supabase Auth and the MCP specification are closed in Topset's own code:
 
 - **Topset scopes.** Supabase's scopes are the OpenID ones (`openid`, `email`, `profile`, `phone`) [[4]](#sources). Topset's scopes (`training:read`, `health:read`, the write scopes) are granted on Topset's consent page and stored per user and client in the connections table. The MCP server checks the stored grant, not the token's scope claim, and returns 403 with `insufficient_scope` when a tool needs more [[3]](#sources).
@@ -115,9 +117,11 @@ The service runs in the same cloud region as the Supabase project, because every
 
 The service is connected to the GitHub repository and deploys its `server` branch, which only CI moves: when the TypeScript checks pass on a commit of `main`, the `release` job in `ci.yml` pushes that commit to `server`. A merge that breaks the server's checks never deploys, and its changes ship with the commit that fixes them. Railway's own "Wait for CI" setting [[14]](#sources) stays off, because it waits for every check on the commit: a failed or cancelled iPhone build held back server fixes for hours, and a skipped deploy was never tried again. Migrations run as the pre-deploy command, before the new version takes traffic.
 
+A deploy therefore runs two versions on one database for a minute, and a migration can't be taken back. So CI rehearses each change first (`pnpm db:rehearse`): the released version fills a database, the new version's migrations run on it, both servers must still answer, and no lifter's rows may be gone. A change that removes something the released version reads ships in two releases. When a deploy or a crash stops a server, it answers the requests it already holds, for up to 10 seconds, before it exits; Railway gives it 20 and starts a crashed one again.
+
 Most merges change only the iPhone app, tests or docs, and a deploy of an unchanged server costs a build, a migration run and a minute of two containers for nothing. Railway's watch paths skip a deploy when no changed file matches them; they are gitignore-style patterns, and a later `!` pattern excludes what an earlier one included [[14]](#sources). The service watches the API's folder, each workspace package the API imports at run time, and the install inputs (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.nvmrc`), and then excludes tests, fixtures, screenshots and Markdown. A package missing from the list would merge without ever reaching the server, so `pnpm check:repo` follows the API's `workspace:*` dependencies and fails when one has no pattern.
 
-The API serves `GET /healthz`, which returns 200 only when the process is up and a trivial database query succeeds. Railway polls it during each deploy, by default for up to five minutes, and promotes the new version only on success; the old version keeps serving until then [[9]](#sources). Because Railway does not check health after that, the scheduled probe that signs in as a test athlete and reads a program is the live monitor.
+The API serves `GET /healthz`, which returns 200 only when the process is up and a trivial database query succeeds. Railway polls it during each deploy, by default for up to five minutes, and promotes the new version only on success; the old version keeps serving until then [[9]](#sources). Because Railway does not check health after that, the scheduled probe that signs in as a test athlete and reads a program is the live monitor. Sentry also asks `/healthz` every minute and emails after three failures in a row, and its cron monitor emails when the probe fails or has not run for a day.
 
 ### 7. Settings and variable names in the repository
 
@@ -143,7 +147,7 @@ The server runs stateless: each request builds a server, registers the tools, an
 
 Drizzle ORM defines tables in TypeScript and writes queries in a builder that mirrors SQL clause by clause, so the query in the code is the query sent [[20]](#sources). Drizzle Kit compares the table definitions with the last migration and writes the next migration as a plain SQL file, which is committed and reviewed (part 1).
 
-The driver is postgres.js. It keeps its own pool, and uses prepared statements by default, which the Supabase session pooler supports and the transaction pooler does not [[20]](#sources) [[21]](#sources). The pool is small (five connections by default, set by `DATABASE_POOL_MAX`), because one long-running process serves every request (part 2). Its connections stay open until the next deploy and are touched every minute (`apps/api/src/keepConnections.ts`), so the first request after a quiet spell never waits for a new one. The version is postgres.js 3; version 4 was published on 8 December 2026 [[22]](#sources), and Drizzle's documentation is written against version 3.
+The driver is postgres.js. It keeps its own pool, and uses prepared statements by default, which the Supabase session pooler supports and the transaction pooler does not [[20]](#sources) [[21]](#sources). The pool is small (five connections, set by `DATABASE_POOL_MAX`), because Supabase's pooler gives out 15 and a deploy runs two servers for a minute, the old and the new. A second server needs it at three first, because a deploy would then run four. Its connections stay open until the next deploy and are touched every minute (`apps/api/src/keepConnections.ts`), so the first request after a quiet spell never waits for a new one. The version is postgres.js 3; version 4 was published on 8 December 2026 [[22]](#sources), and Drizzle's documentation is written against version 3.
 
 ### 10. Postgres 17 in Docker, locally and in CI
 
@@ -163,6 +167,14 @@ A dependency is added only when it passes every line of this test, and the pull 
 - **It carries nothing about the lifter** to anyone, unless holding that data is its purpose.
 
 A new hosted service is the maintainer's decision, because it brings an account, a bill, and often the lifter's data. A library is not: it needs this test and no RFC. When a choice named in this RFC changes, this RFC changes with it.
+
+### 12. Apple sells the subscription, and the API checks its signature
+
+Apple's rules make In-App Purchase the way to sell Topset in the app, so Apple takes the money, runs the free week and any codes, and holds the card. The API keeps one row for each subscription: its plan, when it ends, whether that period is free, and which offer it came from. No price, card or Apple Account is stored.
+
+Every fact arrives signed by Apple, from the lifter's phone at `PUT /v1/membership` or from Apple's servers at `POST /apple/notifications`. `src/services/appStore.ts` checks the signature with Apple's own library, `@apple/app-store-server-library`, against Apple's root certificate, which is in the repository. That needs no key or account secret. Messages come late and out of order, so a row changes only when the new fact was signed after the stored one. The library asks Apple whether a certificate was withdrawn; if Apple can't be reached the request fails and is sent again.
+
+A service that sits between the app and Apple, such as RevenueCat, would save this code but take a share of revenue and hold a record of every lifter. Topset sells one plan in one store and does not need it.
 
 ## Research
 
@@ -228,7 +240,7 @@ Source 6 names WorkOS Connect; that AuthKit uses the same server for MCP is from
 - **One vendor for data and identity.** An outage at Supabase stops both sign-in and the API. Accepted: the phone logs offline ([RFC 0008](0008-instant.md)), so a lifter mid-workout is not affected, and one vendor is one set of keys and one bill.
 - **Isolation in code, not in the database.** Row-level security policies keyed to the signed-in user would make the database enforce isolation itself. Not chosen as the main guard, because the API would then have to pass each user's identity into every connection, which a shared pool makes error-prone. The isolation test is the check; RLS with no policies guards only the data API.
 - **A young settings format.** The infrastructure file is recent and has open complaints [13]. Accepted because the old format stops working on 1 January 2027 [12], and settings outside the repository are the larger risk. If the file blocks a setting, that setting is changed in the dashboard and recorded in a comment in the file.
-- **One container, one region.** A single instance restarts on deploy and fails with its region. Accepted for one user; Railway can add replicas later without changing the code.
+- **One container, one region.** A crash stops the API until Railway starts it again. Accepted until real users arrive: the phone logs offline, and a second server is one setting away. Request limits are counted in each server's memory, so with two a client would get up to twice its limit; the reads an AI may make are counted in the database.
 - **The MCP SDK is heavy.** It brings its own copies of an HTTP framework, a JSON Schema validator and OAuth helpers. Accepted, because only the transport and server are imported at run time; revisit if install size or cold start matters.
 - **Docker is required for local work.** A Mac needs Docker Desktop, and a cloud agent needs a running Docker daemon. Accepted, because the alternative is tests against a different database.
 - **Pinned to older majors.** Hono 4 and postgres.js 3 will stop receiving fixes eventually. Revisit when the MCP SDK moves to Hono 5, or when Drizzle documents postgres.js 4.

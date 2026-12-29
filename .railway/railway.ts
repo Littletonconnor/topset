@@ -1,7 +1,27 @@
 // The Railway project that hosts the API and MCP server: one always-on Node 24
-// service, deployed from the server branch, in the same region as the
+// service on one server, deployed from the server branch, in the same region as the
 // Supabase database. `railway config plan` shows any drift from the live project.
 import { defineRailway, github, preserve, service } from "railway/iac";
+
+/** The files whose change deploys the server. */
+const WATCHED = {
+  watchPatterns: [
+    "/apps/api/**",
+    "/packages/catalog/**",
+    "/packages/schema/**",
+    "/packages/training/**",
+    "/package.json",
+    "/pnpm-lock.yaml",
+    "/pnpm-workspace.yaml",
+    "/.nvmrc",
+    "/.railway/**",
+    "!**/test/**",
+    "!**/fixtures/**",
+    "!**/screenshots/**",
+    "!**/*.test.ts",
+    "!**/*.md",
+  ],
+};
 
 export default defineRailway((_ctx, project) => {
   const api = service("@topset/api", {
@@ -15,22 +35,7 @@ export default defineRailway((_ctx, project) => {
       // A release deploys only when it changes what the server runs: the API, the packages it imports
       // (pnpm check:repo keeps this list in step with apps/api/package.json), and the install inputs.
       // Tests, fixtures and docs never deploy; later "!" patterns win over earlier ones.
-      watchPatterns: [
-        "/apps/api/**",
-        "/packages/catalog/**",
-        "/packages/schema/**",
-        "/packages/training/**",
-        "/package.json",
-        "/pnpm-lock.yaml",
-        "/pnpm-workspace.yaml",
-        "/.nvmrc",
-        "/.railway/**",
-        "!**/test/**",
-        "!**/fixtures/**",
-        "!**/screenshots/**",
-        "!**/*.test.ts",
-        "!**/*.md",
-      ],
+      ...WATCHED,
     },
     preDeploy: "node apps/api/scripts/migrate.ts",
     start: "node apps/api/src/main.ts",
@@ -40,11 +45,16 @@ export default defineRailway((_ctx, project) => {
     // 200 only when the process is up and the database answers.
     healthcheck: "/healthz",
     healthcheckTimeout: 300,
-    // US West (California), next to Supabase's us-west-1.
+    // US West (California), next to Supabase's us-west-1. One until real users arrive. A second keeps Topset up
+    // through a crash, and needs DATABASE_POOL_MAX at 3 first.
     replicas: { "us-west2": 1 },
+    // A server that crashes always starts again. When a deploy replaces one, it gets 20 seconds to answer
+    // what it already holds (src/finishRequests.ts takes 10) before Railway ends it.
+    deploy: { restartPolicyType: "ALWAYS", drainingSeconds: 20 },
     env: {
       NODE_ENV: "production",
       AUTH_MODE: "supabase",
+      // Supabase's pooler gives out 15 connections. A deploy runs two servers for a minute (10) and a migration (1).
       DATABASE_POOL_MAX: "5",
       // Supabase's session pooler on port 5432. Set by hand in Railway, never committed.
       DATABASE_URL: preserve(),

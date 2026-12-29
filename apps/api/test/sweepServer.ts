@@ -18,6 +18,7 @@ import { serveApp } from "./serve.ts";
 import type { Served } from "./serve.ts";
 import type { SweepContext } from "./sweepCases.ts";
 import { HOME_ROUTE_CASES } from "./sweepHomeRoutes.ts";
+import { MEMBERSHIP_ROUTE_CASES } from "./sweepMembershipRoutes.ts";
 import { KEPT_ROUTE_CASES } from "./sweepKeptRoutes.ts";
 import { PROFILE_ROUTE_CASES } from "./sweepProfileRoutes.ts";
 import { ROUTE_CASES } from "./sweepRoutes.ts";
@@ -28,6 +29,7 @@ export const ALL_ROUTE_CASES = {
   ...PROFILE_ROUTE_CASES,
   ...HOME_ROUTE_CASES,
   ...KEPT_ROUTE_CASES,
+  ...MEMBERSHIP_ROUTE_CASES,
 };
 
 export interface Sweep {

@@ -64,6 +64,18 @@ export const StoredMetric = MetricUpload.omit({ deleted: true }).extend({ provid
 /** GET /v1/metrics: every body metric still kept, oldest first, for a phone a lifter just signed in on. */
 export const MetricList = z.object({ metrics: z.array(StoredMetric) });
 
+/** The schemas above that openapi.json names, for contract.ts. */
+export const KEPT_SCHEMAS = {
+  Kept,
+  KeptItem,
+  KeptItemsSpec,
+  KeptFileStamp,
+  KeptFileSpec,
+  KeptFile,
+  StoredMetric,
+  MetricList,
+};
+
 export type KeptItemsSpec = z.infer<typeof KeptItemsSpec>;
 export type KeptFileSpec = z.infer<typeof KeptFileSpec>;
 export type KeptFile = z.infer<typeof KeptFile>;

@@ -10,11 +10,14 @@ import type { Served } from "./serve.ts";
 let database: TestDatabase;
 let served: Served;
 const athlete = { id: seededAthleteId(1), name: "Sam" };
+/** Someone whose AI calls from the same address as a broken connection. */
+const sharer = { id: seededAthleteId(2), name: "Kim" };
 const auth = { authorization: `Bearer ${devToken(athlete.id)}` };
 
 beforeAll(async () => {
   database = await createTestDatabase();
   await seedWeek3(database.deps, athlete);
+  await seedWeek3(database.deps, sharer);
   served = await serveApp(database.deps, undefined, {
     limits: { anonymousPerMinute: 3, lifterPerMinute: 5, maxBodyBytes: 2000 },
   });
@@ -46,10 +49,11 @@ describe("request limits", () => {
     expect((await get("/privacy", { "cf-connecting-ip": "203.0.113.2" })).status).toBe(200);
   });
 
-  it("refuses an address that keeps failing to sign in before checking its token", async () => {
+  it("slows an address that keeps failing to sign in, and still lets in the lifters who share it", async () => {
     const from = { "cf-connecting-ip": "203.0.113.3", authorization: "Bearer nope" };
     const statuses = await inTurn(4, async () => (await get("/v1/me", from)).status);
     expect(statuses).toEqual([401, 401, 401, 429]);
+    expect((await get("/v1/me", { ...from, authorization: `Bearer ${devToken(sharer.id)}` })).status).toBe(200);
   });
 
   it("counts a signed-in lifter's requests against the lifter, wherever they come from", async () => {

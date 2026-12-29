@@ -31,7 +31,8 @@ import { ToolError } from "./mcp/envelope.ts";
 import * as feedback from "./feedback.ts";
 import { FRIEND_SCHEMAS } from "./friendContract.ts";
 import { HOME_SCHEMAS } from "./homeContract.ts";
-import * as kept from "./kept.ts";
+import { KEPT_SCHEMAS } from "./kept.ts";
+import { MEMBERSHIP_SCHEMAS } from "./membership.ts";
 import { SessionChanges } from "./sessionChanges.ts";
 
 export const NAMED_SCHEMAS = {
@@ -175,14 +176,8 @@ export const NAMED_SCHEMAS = {
   ProtectedResourceMetadata: oauth.ProtectedResourceMetadata,
   Feedback: feedback.Feedback,
   FeedbackSpec: feedback.FeedbackSpec,
-  Kept: kept.Kept,
-  KeptItem: kept.KeptItem,
-  KeptItemsSpec: kept.KeptItemsSpec,
-  KeptFileStamp: kept.KeptFileStamp,
-  KeptFileSpec: kept.KeptFileSpec,
-  KeptFile: kept.KeptFile,
-  StoredMetric: kept.StoredMetric,
-  MetricList: kept.MetricList,
+  ...KEPT_SCHEMAS,
+  ...MEMBERSHIP_SCHEMAS,
   ...FRIEND_SCHEMAS,
   ...HOME_SCHEMAS,
 } satisfies Record<string, z.ZodType>;

@@ -2,7 +2,9 @@
 // one the answer is 401 with a WWW-Authenticate challenge. With Supabase sign-in
 // the challenge names Topset's Protected Resource Metadata, which is how an AI
 // app finds where to sign in (RFC 0010, part 4). An address that keeps failing
-// to sign in is refused before its token is checked; a signed-in lifter's
+// to sign in is told to wait, but a token that works always gets in: Claude's
+// and ChatGPT's servers each call for many lifters from a few addresses, and
+// one broken connection must not lock the others out. A signed-in lifter's
 // requests count against their own limit.
 import { createMiddleware } from "hono/factory";
 import { callerForToken } from "../services/auth.ts";
@@ -25,17 +27,16 @@ export function signIn(options: Pick<HttpOptions, "deps" | "signIn" | "oauth"> &
       ? 'Bearer realm="topset"'
       : `Bearer realm="topset", resource_metadata="${metadataUrl(options.oauth.publicUrl)}"`;
   return createMiddleware<HttpEnv>(async (c, next) => {
-    const blocked = limiter.signInWait(c);
-    if (blocked > 0) {
-      return limiter.refuse(c, blocked, "address");
-    }
     const token = bearerOf(c.req.header("authorization"));
     const caller = token === undefined ? null : await callerForToken(options.deps, options.signIn, token);
     if (token === undefined) {
       addToEvent({ sign_in_refusal: "missing" });
     }
     if (caller === null) {
-      limiter.failedSignIn(c);
+      const blocked = limiter.failedSignIn(c);
+      if (blocked > 0) {
+        return limiter.refuse(c, blocked, "address");
+      }
       c.header("WWW-Authenticate", challenge);
       return c.json({ error: "unauthorized", message: "Sign in to Topset to use this." }, 401);
     }
