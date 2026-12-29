@@ -42,6 +42,8 @@ struct MonthView: View {
     @State private var again: Workout?
     /// The month's list and its new bests, read off the main actor.
     @State private var read = TrainedMonth()
+    /// What its days show.
+    @State private var days = MonthDays()
 
     init(
         month: Date, isNew: Bool, plan: HistoryPlan, place: SkyPlace, bottom: CGFloat,
@@ -65,19 +67,15 @@ struct MonthView: View {
 
     var body: some View {
         let light = TrailLight(at: skyTime ?? .now)
-        let trained = workouts.reduce(into: [String: Int]()) { counts, workout in
-            counts[workout.localDate, default: 0] += 1
-        }
-        let offDays = OffDays(plan.changes, in: grid.interval)
-        let planned = plan.planned(in: grid, now: .now)
         SkyScroll(place: place, bottom: bottom, light: light, onScrolled: onScrolled) { place in
             MonthSky(
                 calendar: MonthCalendar(
-                    grid: grid, trained: trained, bests: Set(read.bests.keys).intersection(trained.keys),
-                    rested: offDays.restKeys, planned: planned, light: light
+                    grid: grid, trained: days.trained,
+                    bests: Set(read.bests.keys).intersection(days.trained.keys),
+                    rested: days.off.restKeys, planned: days.planned, light: light
                 ) { cell in
                     if let key = cell.key, let date = cell.date { day = Day(key: key, date: date) }
-                }, summary: MonthSummary(trained: trained.count, when: when(planned: planned.count)),
+                }, summary: MonthSummary(trained: days.trained.count, when: days.when),
                 lift: read.rows.first?.exerciseID ?? "back-squat", place: place)
         } rest: {
             if !workouts.isEmpty, grid.interval.end <= .now {
@@ -87,8 +85,9 @@ struct MonthView: View {
             if read.hasFirstMonth {
                 RecapRow(title: FirstMonthText.title, route: FirstMonthScreen.Route())
             }
-            list(MonthEntry.list(read.rows, offDays.rows))
+            list(MonthEntry.list(read.rows, days.off.rows))
         }
+        .onChange(of: daysKey, initial: true) { days = countDays() }
         .task(id: workouts.map { "\($0.id):\($0.rev)" }) {
             read = await TrainedMonthReader(modelContainer: context.container).month(grid.interval)
         }
@@ -127,6 +126,21 @@ struct MonthView: View {
 }
 
 extension MonthView {
+    /// Changes when a workout is finished, removed or moved to another day, when a program does, and at midnight.
+    private var daysKey: [String] {
+        (workouts + beside).map { "\($0.id):\($0.localDate)" } + plan.key + [LocalDate.string(for: .now), "\(isNew)"]
+    }
+
+    private func countDays() -> MonthDays {
+        let trained = workouts.reduce(into: [String: Int]()) { counts, workout in
+            counts[workout.localDate, default: 0] += 1
+        }
+        let planned = plan.planned(in: grid, now: .now)
+        return MonthDays(
+            trained: trained, off: OffDays(plan.changes, in: grid.interval), planned: planned,
+            when: when(planned: planned.count))
+    }
+
     /// What the month's days are measured against. It reads only what the month already holds.
     private func when(planned: Int) -> MonthSummary.When {
         let month = grid.interval

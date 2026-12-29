@@ -32,11 +32,13 @@ struct HistoryPlanTests {
     @Test("a month shows the program's days from today on, and none once it has gone by")
     func planned() throws {
         _ = start()
-        let plan = HistoryPlan(overrides: [], from: context)
+        let plan = HistoryPlan(overrides: [], key: [], from: context)
         let grid = MonthGrid(month: first)
         let wednesdays = Set(
-            grid.cells.filter { cell in cell.date.map { Calendar.iso.component(.weekday, from: $0) == 4 } ?? false }
-                .compactMap(\.key))
+            grid.cells.filter { cell in
+                cell.date.map { Calendar.iso.component(.weekday, from: $0) == 4 } ?? false
+            }
+            .compactMap(\.key))
         #expect(plan.days.count == 1)
         #expect(plan.planned(in: grid, now: first) == wednesdays)
         #expect(plan.planned(in: grid, now: grid.interval.end).isEmpty)
@@ -49,12 +51,12 @@ struct HistoryPlanTests {
         let day = try #require(program.current?.plan.days.first)
         let inWeekThree = first.addingTimeInterval(15 * 86_400)
         let override = try #require(book.changeThisWeek([.skipDay], day: day, in: program, at: inWeekThree))
-        let plan = HistoryPlan(overrides: try overrides(), from: context)
+        let plan = HistoryPlan(overrides: try overrides(), key: [], from: context)
         #expect(plan.changes.map(\.week) == [3])
         #expect(plan.changes.map(\.kind) == [.rest])
 
         override.deletedAt = .now
-        #expect(HistoryPlan(overrides: try overrides(), from: context).changes.isEmpty)
+        #expect(HistoryPlan(overrides: try overrides(), key: [], from: context).changes.isEmpty)
     }
 
     @Test("the month before a month")

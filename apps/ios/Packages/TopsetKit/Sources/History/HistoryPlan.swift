@@ -13,10 +13,16 @@ struct HistoryPlan {
     /// Every rest, moved and lighter day of every program, whichever month it falls in.
     var changes: [DatedChange] = []
 
+    /// What the plan was read for: the same key holds the same plan.
+    var key: [String] = []
+
     init() {}
 
-    /// - Parameter overrides: the changes made for one week only that still stand. A program without any is never read.
-    init(overrides: [SessionOverride], from context: ModelContext) {
+    /// - Parameters:
+    ///   - overrides: the changes made for one week only that still stand. A program without any is never read.
+    ///   - key: what the plan is read for.
+    init(overrides: [SessionOverride], key: [String], from context: ModelContext) {
+        self.key = key
         let active = Diagnostics.attempt { try context.fetch(ProgramQuery.active()) }?.first
         calendar = active?.calendar
         days = active?.current?.plan.days ?? []

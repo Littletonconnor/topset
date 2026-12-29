@@ -57,7 +57,9 @@ struct HistoryCalendar: View {
         .background(Palette.bg)
         .barTitle(name, isShown: scrolled.contains(shown))
         .onChange(of: shown, initial: true) { _, month in name = month.formatted(.dateTime.month(.wide).year()) }
-        .onChange(of: planKey, initial: true) { plan = HistoryPlan(overrides: overrides, from: context) }
+        .onChange(of: planKey, initial: true) { _, key in
+            plan = HistoryPlan(overrides: overrides, key: key, from: context)
+        }
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) { arrows }
         }
