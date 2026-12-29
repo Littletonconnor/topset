@@ -7,14 +7,26 @@ import Store
 enum InviteLink {
     static let key = "inviteLink"
 
-    /// Keeps a friend's link or a friend's program; anything else means nothing before there is a lifter.
-    static func keep(_ url: URL, in defaults: UserDefaults = .standard) {
+    /// Keeps a friend's link, program or workout; anything else means nothing before there is a lifter.
+    ///
+    /// - Returns: Whether it was one of those.
+    @discardableResult
+    static func keep(_ url: URL, in defaults: UserDefaults = .standard) -> Bool {
         switch DeepLink(url: url) {
-        case .friend, .sharedProgram:
+        case .friend, .sharedProgram, .sharedWorkout:
             defaults.set(url.absoluteString, forKey: key)
             Diagnostics.note("invite kept for sign-up", area: "friends")
-        default: break
+            return true
+        default: return false
         }
+    }
+
+    /// Keeps the first friend's link in what someone pasted on Welcome: the link alone, or the message it came in.
+    ///
+    /// - Returns: Whether there was one.
+    static func keep(pasted: String, in defaults: UserDefaults = .standard) -> Bool {
+        pasted.split(whereSeparator: \.isWhitespace)
+            .contains { word in URL(string: String(word)).map { keep($0, in: defaults) } ?? false }
     }
 
     /// The kept link, once.

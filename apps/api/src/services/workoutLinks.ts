@@ -2,6 +2,7 @@
 // page's words, with the weights already left out when the lifter hides them,
 // so the page shows what they saw when they sent it and nothing more.
 import { and, eq, isNull } from "drizzle-orm";
+import type { AthleteID } from "@topset/schema/ids.ts";
 import type { WorkoutLinkLine, WorkoutLinkSpec } from "@topset/schema/sharedLinks.ts";
 import { athletes } from "../db/athletes.ts";
 import { sessions } from "../db/sessions.ts";
@@ -18,6 +19,7 @@ import { writeMeta } from "./rows.ts";
 /** What a working link's page shows. */
 export interface WorkoutLink {
   readonly code: string;
+  readonly senderId: AthleteID;
   /** The sender's full name; the page shows the first. */
   readonly sender: string;
   readonly kind: WorkoutLinkSpec["kind"];
@@ -65,6 +67,7 @@ export async function openWorkoutLink(deps: Deps, code: string): Promise<Workout
   const [row] = await deps.db
     .select({
       code: workoutLinks.code,
+      senderId: workoutLinks.athleteId,
       sender: athletes.displayName,
       kind: workoutLinks.kind,
       name: workoutLinks.name,

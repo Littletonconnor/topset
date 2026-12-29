@@ -1,5 +1,5 @@
 // /v1/friends: the lifter's friend link, adding through someone
-// else's or by asking a friend's friend, the Friends tab, a friend's page, the sharing switches, and
+// else's or by asking a friend's friend or a workout's sender, the Friends tab, a friend's page, the sharing switches, and
 // remove, block and report, and challenges. Thin: parse, call a service. An AI's token is
 // refused on every route, and MCP has no friends tools.
 import { Hono } from "hono";
@@ -28,6 +28,7 @@ import { friendPhotoRoutes } from "./friendPhotos.ts";
 import { friendLeaderboardRoutes } from "./friendLeaderboard.ts";
 import { friendLiftRoutes } from "./friendLifts.ts";
 import { friendMonthRoutes } from "./friendMonth.ts";
+import { workoutSenderRoutes } from "./workoutSender.ts";
 import { ranWithRoutes } from "./ranWith.ts";
 import { lifterOnly } from "./lifterOnly.ts";
 import { readBody } from "./readBody.ts";
@@ -180,6 +181,7 @@ export function friendsRoutes(options: Pick<HttpOptions, "deps" | "logger">) {
     .route("/", ranWithRoutes(options))
     .route("/", linkRoutes(options))
     .route("/", requestRoutes(options))
+    .route("/", workoutSenderRoutes(options))
     .route("/", retiredRoutes)
     .route("/", friendRoutes(options));
 }

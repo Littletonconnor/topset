@@ -72,6 +72,7 @@ extension AppTabs {
         case .reports: openLatestWeek()
         case .friend(let code): openSheet(.friendInvite(code))
         case .sharedProgram(let code): openSheet(.sharedProgram(code))
+        case .sharedWorkout(let code): openSheet(.workoutSender(code))
         case .challengeResult(let id): openSheet(.challengeResult(id))
         }
     }

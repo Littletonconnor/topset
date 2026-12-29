@@ -5,6 +5,7 @@ import { Prescription } from "@topset/schema/program.ts";
 import { expect, it } from "vitest";
 import { newId } from "../services/ids.ts";
 import { dose, programLinkPage } from "./programLinkPage.ts";
+import { sentPage } from "./sentPage.ts";
 
 const slot = (fields: object): Prescription =>
   Prescription.parse({
@@ -25,7 +26,7 @@ it("writes each lift's sets with its reps, time or distance", () => {
 });
 
 it("lists every day, greets with the sender's first name and escapes what they typed", () => {
-  const html = programLinkPage(
+  const sent = programLinkPage(
     {
       code: "ABCDEF1234",
       id: newId("ath", AthleteID),
@@ -46,6 +47,7 @@ it("lists every day, greets with the sender's first name and escapes what they t
     },
     "/images/links/ABCDEF1234?v=1",
   );
+  const { html } = sentPage(sent, undefined);
   expect(html).toContain("<h1>Train Strength &amp; Size with Connor</h1>");
   expect(html).toContain("<h2>Upper</h2>");
   expect(html).toContain("<span>3 × 6–8</span>");

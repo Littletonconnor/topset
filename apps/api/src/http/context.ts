@@ -36,6 +36,8 @@ export interface HttpOptions {
   readonly mcp: (request: Request, caller: Caller) => Promise<Response>;
   /** ChatGPT's domain check token, served at /.well-known/openai-apps-challenge. */
   readonly openaiChallenge?: string | undefined;
+  /** Where Get Topset on a sent link goes: TestFlight, then the App Store. Absent: the page opens the app instead. */
+  readonly installUrl?: string | undefined;
   /** The ceilings on bodies and request rates. Absent: REQUEST_LIMITS in requestLimits.ts. */
   readonly limits?: RequestLimits;
 }

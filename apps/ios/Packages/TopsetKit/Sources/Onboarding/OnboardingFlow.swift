@@ -15,19 +15,27 @@ public struct OnboardingFlow: View {
     }
 
     private let signIn: any SignInService
+    private let hasInvite: Bool
+    private let onPaste: (String) -> Bool
 
     @Environment(\.modelContext) private var context
     @State private var path: [Route] = []
 
-    /// - Parameter signIn: the account service: `SupabaseSignIn`, or `OnDeviceSignIn` in previews.
-    public init(signIn: any SignInService) {
+    /// - Parameters:
+    ///   - signIn: the account service: `SupabaseSignIn`, or `OnDeviceSignIn` in previews.
+    ///   - hasInvite: a friend's link is kept, to open once there is a lifter.
+    ///   - onPaste: keeps the friend's link in what was pasted, and says whether there was one.
+    public init(signIn: any SignInService, hasInvite: Bool, onPaste: @escaping (String) -> Bool) {
         self.signIn = signIn
+        self.hasInvite = hasInvite
+        self.onPaste = onPaste
     }
 
     public var body: some View {
         NavigationStack(path: $path) {
             WelcomeScreen(
                 signIn: signIn,
+                invite: InviteRow(isSaved: hasInvite, onPaste: onPaste),
                 onSignedIn: { signedIn($0) },
                 onEmail: { path.append(.email) },
                 onWithout: { signedIn(SignInIdentity(name: "", email: nil)) }
@@ -75,6 +83,6 @@ public struct OnboardingFlow: View {
 }
 
 #Preview {
-    OnboardingFlow(signIn: OnDeviceSignIn())
+    OnboardingFlow(signIn: OnDeviceSignIn(), hasInvite: false, onPaste: { _ in false })
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)
 }

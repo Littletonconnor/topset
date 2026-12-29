@@ -184,6 +184,10 @@ enum Route: Sendable {
     case acceptFriendAsk(id: String)
     /// Says no to someone who asked. They aren't told. Idempotent.
     case declineFriendAsk(id: String)
+    /// Who sent a workout link, for “Ask Sam to be friends?”.
+    case getWorkoutSender(code: String)
+    /// Asks whoever sent a workout link to be friends. Nothing is shared until they say yes. Idempotent.
+    case askWorkoutSender(code: String)
     /// Sets the picture Messages shows for the lifter's friend link or one of their program links. Idempotent.
     case putLinkPicture(code: String)
     /// Makes a link to a finished workout or a PR, under a code the phone chose. Idempotent.
@@ -283,6 +287,8 @@ enum Route: Sendable {
         case .askFriend: "PUT"
         case .acceptFriendAsk: "POST"
         case .declineFriendAsk: "DELETE"
+        case .getWorkoutSender: "GET"
+        case .askWorkoutSender: "PUT"
         case .putLinkPicture: "PUT"
         case .putWorkoutLink: "PUT"
         }
@@ -382,6 +388,8 @@ enum Route: Sendable {
         case .askFriend(let id): "v1/friends/requests/\(id)"
         case .acceptFriendAsk(let id): "v1/friends/requests/\(id)/accept"
         case .declineFriendAsk(let id): "v1/friends/requests/\(id)"
+        case .getWorkoutSender(let code): "v1/friends/senders/\(code)"
+        case .askWorkoutSender(let code): "v1/friends/senders/\(code)"
         case .putLinkPicture(let code): "v1/links/\(code)/picture"
         case .putWorkoutLink(let code): "v1/links/\(code)/workout"
         }
@@ -481,6 +489,8 @@ enum Route: Sendable {
         case .askFriend: [204]
         case .acceptFriendAsk: [204]
         case .declineFriendAsk: [204]
+        case .getWorkoutSender: [200]
+        case .askWorkoutSender: [204]
         case .putLinkPicture: [204]
         case .putWorkoutLink: [204]
         }

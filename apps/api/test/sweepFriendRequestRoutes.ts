@@ -1,12 +1,14 @@
-// The route sweep's cases for asking a friend's friend to be friends, and for
-// answering someone who asked.
-import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
+// The route sweep's cases for asking a friend's friend or a workout's sender to be
+// friends, and for answering someone who asked.
+import { DEFAULT_SHARING, WorkoutSender } from "@topset/schema/friends.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { acceptFriendInvite } from "../src/services/friendLinks.ts";
 import { putFriendSharing } from "../src/services/friendships.ts";
 import { newId } from "../src/services/ids.ts";
+import { putWorkoutLink } from "../src/services/workoutLinks.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
+import { lowerDay } from "./sharedLinkSpecs.ts";
 import type { SweepContext } from "./sweepCases.ts";
 import { friendOf } from "./sweepFriendRoutes.ts";
 import type { RouteCase } from "./sweepRoutes.ts";
@@ -29,7 +31,28 @@ async function askableOf(ctx: SweepContext): Promise<AthleteID> {
   return friendOfPal;
 }
 
+/** A workout the friend's friend sent as a link. */
+const SENT = "SENDER0001";
+
+async function sentBy(ctx: SweepContext): Promise<string> {
+  await putWorkoutLink(ctx.deps, userCaller(await askableOf(ctx)), { code: SENT, spec: lowerDay() });
+  return `${ctx.url}/v1/friends/senders/${SENT}`;
+}
+
 export const FRIEND_REQUEST_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
+  "GET /v1/friends/senders/:code": {
+    budget: "mcp_read",
+    status: 200,
+    output: WorkoutSender,
+    signedIn: true,
+    make: async (ctx) => new Request(await sentBy(ctx), { headers: ctx.headers }),
+  },
+  "PUT /v1/friends/senders/:code": {
+    budget: "sync_push",
+    status: 204,
+    signedIn: true,
+    make: async (ctx) => new Request(await sentBy(ctx), { method: "PUT", headers: ctx.headers }),
+  },
   "PUT /v1/friends/requests/:id": {
     budget: "sync_push",
     status: 204,

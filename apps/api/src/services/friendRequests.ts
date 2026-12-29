@@ -1,4 +1,4 @@
-// Asking a friend's friend to be friends, and answering someone who asked.
+// Asking someone to be friends, and answering someone who asked.
 // Nothing about anyone's training is shared until the yes. A no is quiet: the
 // one who asked keeps reading that they asked.
 import { and, count, eq, gt, isNull } from "drizzle-orm";
@@ -53,13 +53,7 @@ async function askedBy(deps: Deps, caller: Caller, other: AthleteID): Promise<st
   return row?.name ?? null;
 }
 
-async function refusalToAsk(deps: Deps, caller: Caller, other: AthleteID): Promise<Failure | null> {
-  if (!(await isFriendOfFriend(deps, caller, other))) {
-    return failure("not_found", {
-      message: "This lifter isn't in your friends' lists any more.",
-      fix: "Send them your friend link instead.",
-    });
-  }
+async function tooManyToday(deps: Deps, caller: Caller): Promise<Failure | null> {
   const [row] = await deps.db
     .select({ n: count() })
     .from(friendRequests)
@@ -77,7 +71,7 @@ async function refusalToAsk(deps: Deps, caller: Caller, other: AthleteID): Promi
       });
 }
 
-async function alreadyAsked(deps: Deps, caller: Caller, other: AthleteID): Promise<boolean> {
+export async function alreadyAsked(deps: Deps, caller: Caller, other: AthleteID): Promise<boolean> {
   const [row] = await deps.db
     .select({ id: friendRequests.askedId })
     .from(friendRequests)
@@ -98,15 +92,22 @@ export async function acceptAsk(deps: Deps, caller: Caller, other: AthleteID): P
   return isFailure(friend) ? friend : null;
 }
 
-/** Asks a friend's friend to be friends. Someone who asked the caller first is simply told yes. */
-export async function askFriend(deps: Deps, caller: Caller, other: AthleteID): Promise<Failure | null> {
+/**
+ * Asks someone to be friends, unless `refusal`, read only when there is something to ask, says the caller may not.
+ * Someone who asked the caller first is simply told yes.
+ */
+export async function askLifter(
+  deps: Deps,
+  caller: Caller,
+  { other, refusal }: { readonly other: AthleteID; readonly refusal?: () => Promise<Failure | null> },
+): Promise<Failure | null> {
   if ((await askedBy(deps, caller, other)) !== null) {
     return acceptAsk(deps, caller, other);
   }
   if ((await areFriends(deps, caller, other)) || (await alreadyAsked(deps, caller, other))) {
     return null;
   }
-  const refused = await refusalToAsk(deps, caller, other);
+  const refused = (await refusal?.()) ?? (await tooManyToday(deps, caller));
   if (refused !== null) {
     return refused;
   }
@@ -116,6 +117,19 @@ export async function askFriend(deps: Deps, caller: Caller, other: AthleteID): P
     .onConflictDoNothing();
   return null;
 }
+
+/** Asks a friend's friend, found in a friend's list. */
+export const askFriend = async (deps: Deps, caller: Caller, other: AthleteID): Promise<Failure | null> =>
+  askLifter(deps, caller, {
+    other,
+    refusal: async () =>
+      (await isFriendOfFriend(deps, caller, other))
+        ? null
+        : failure("not_found", {
+            message: "This lifter isn't in your friends' lists any more.",
+            fix: "Send them your friend link instead.",
+          }),
+  });
 
 /** Says no, quietly. */
 export async function declineAsk(deps: Deps, caller: Caller, other: AthleteID): Promise<void> {

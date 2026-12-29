@@ -28,6 +28,7 @@ enum Tour {
     /// Before anyone signs in, from an empty phone.
     static let signedOut = [
         Start(name: "welcome", screen: nil, seeded: false),
+        Start(name: "signin-invite", screen: "signin-invite", seeded: false),
         Start(name: "signin-email", screen: "signin-email", seeded: false),
         Start(name: "signin-code", screen: "signin-code", seeded: false),
     ]

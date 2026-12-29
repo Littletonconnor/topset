@@ -10,7 +10,7 @@ import { Instant, Lb, LocalDate, Rpe } from "./primitives.ts";
 /** A lifter can have at most this many friends. */
 export const FRIENDS_MAX = 100;
 
-/** Friends of friends a lifter can ask in 24 hours: plenty for one gym's crowd, too few to spam with. */
+/** People a lifter can ask to be friends in 24 hours: plenty for one gym's crowd, too few to spam with. */
 export const FRIEND_ASKS_A_DAY = 20;
 
 /** The link a lifter sends: mcp.gettopset.app/f/<code>. */
@@ -135,6 +135,12 @@ export const FriendOfFriend = z.object({
   mutual: z.array(z.string()),
 });
 
+/** Who sent a workout link, for "Ask Sam to be friends?": as little as the link's page shows. */
+export const WorkoutSender = z.object({
+  first_name: z.string(),
+  standing: FriendOfFriend.shape.standing,
+});
+
 /** Someone who asked to be the reader's friend, waiting for an answer. */
 export const FriendAsk = z.object({
   athlete_id: AthleteID,
@@ -181,6 +187,7 @@ export const FriendReportSpec = z.object({
 
 export type FriendTopSet = z.infer<typeof FriendTopSet>;
 export type FriendLink = z.infer<typeof FriendLink>;
+export type WorkoutSender = z.infer<typeof WorkoutSender>;
 export type FriendInvite = z.infer<typeof FriendInvite>;
 export type FriendSharing = z.infer<typeof FriendSharing>;
 export type FriendWeek = z.infer<typeof FriendWeek>;
