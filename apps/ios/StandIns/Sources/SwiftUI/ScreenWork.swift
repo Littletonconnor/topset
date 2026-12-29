@@ -3,7 +3,8 @@
 @MainActor final class ScreenWork {
     /// Work still going after this, such as a watch on the clock, never ends: nothing waits for it.
     private static let patience = Duration.seconds(1)
-    /// Where on a screen such work starts, so only the first reading of it waits.
+    /// Where on a screen such work starts, so only the first reading of it waits. Work that does end, late on a
+    /// busy computer, takes its place off again.
     private static var endless: Set<String> = []
 
     private struct Running {
@@ -20,7 +21,8 @@
         let id = started
         let task = Task { [weak self] in
             await action()
-            self?.running[id] = nil
+            // Cancelled work is gone from here already, and its ending says nothing.
+            if self?.running.removeValue(forKey: id) != nil { Self.endless.remove(place) }
         }
         running[id] = Running(place: place, since: .now, task: task)
     }
