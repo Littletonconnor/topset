@@ -40,17 +40,17 @@ const get = async (path: string, headers: Record<string, string>) => fetch(`${se
 
 describe("request limits", () => {
   it("slows one address that keeps calling pages, and leaves other addresses alone", async () => {
-    const from = { "cf-connecting-ip": "203.0.113.1" };
+    const from = { "x-real-ip": "203.0.113.1" };
     const statuses = await inTurn(4, async () => (await get("/privacy", from)).status);
     expect(statuses).toEqual([200, 200, 200, 429]);
     const refused = await get("/privacy", from);
     expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
     expect(await refused.json()).toMatchObject({ error: "rate_limited" });
-    expect((await get("/privacy", { "cf-connecting-ip": "203.0.113.2" })).status).toBe(200);
+    expect((await get("/privacy", { "x-real-ip": "203.0.113.2" })).status).toBe(200);
   });
 
   it("slows an address that keeps failing to sign in, and still lets in the lifters who share it", async () => {
-    const from = { "cf-connecting-ip": "203.0.113.3", authorization: "Bearer nope" };
+    const from = { "x-real-ip": "203.0.113.3", authorization: "Bearer nope" };
     const statuses = await inTurn(4, async () => (await get("/v1/me", from)).status);
     expect(statuses).toEqual([401, 401, 401, 429]);
     expect((await get("/v1/me", { ...from, authorization: `Bearer ${devToken(sharer.id)}` })).status).toBe(200);
@@ -59,7 +59,7 @@ describe("request limits", () => {
   it("counts a signed-in lifter's requests against the lifter, wherever they come from", async () => {
     const statuses = await inTurn(
       6,
-      async (i) => (await get("/v1/me", { ...auth, "cf-connecting-ip": `198.51.100.${i}` })).status,
+      async (i) => (await get("/v1/me", { ...auth, "x-real-ip": `198.51.100.${i}` })).status,
     );
     expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
   });
@@ -67,7 +67,7 @@ describe("request limits", () => {
   it("refuses a body over the limit with 413", async () => {
     const response = await fetch(`${served.url}/v1/sessions/ses_01M9M8WRD0095EP8N987ANRJAA`, {
       method: "PUT",
-      headers: { ...auth, "content-type": "application/json", "cf-connecting-ip": "198.51.100.200" },
+      headers: { ...auth, "content-type": "application/json", "x-real-ip": "198.51.100.200" },
       body: JSON.stringify({ note: "x".repeat(5000) }),
     });
     expect(response.status).toBe(413);
