@@ -101,6 +101,7 @@ public struct HomeScreen: View {
     @AppStorage(PracticeProgress.key) var practiceTried = ""
     @Environment(\.dynamicTypeSize) var typeSize
     @Environment(\.practice) var practice
+    @Environment(\.openURL) var openURL
     @State var toast: ToastMessage?
     private let connectivity = Connectivity.shared
 

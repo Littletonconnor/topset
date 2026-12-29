@@ -5,6 +5,7 @@
     "apps/api/db/migrations/**",
     "apps/ios/Packages/TopsetKit/Sources/DesignSystem/LiftMotions/*.json",
     "packages/catalog/exercises.json",
+    "packages/schema/fixtures/releasedApi/*.json",
     "packages/schema/openapi.json",
     "packages/schema/mcp-tools.json",
     "packages/training/fixtures/*.json",

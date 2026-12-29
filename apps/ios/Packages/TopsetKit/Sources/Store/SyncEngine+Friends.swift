@@ -17,6 +17,8 @@ extension SyncEngine {
             try await api.removeFriend(entry.recordID)
         case .blockFriend:
             try await api.blockFriend(entry.recordID)
+        case .unblockFriend:
+            try await api.unblockFriend(entry.recordID)
         case .reportFriend:
             guard parts.count == 3, let reason = FriendReportRecord.Reason(rawValue: parts[2]) else { return }
             try await api.reportFriend(parts[0], report: FriendReportRecord(id: parts[1], reason: reason))
@@ -60,6 +62,7 @@ extension SyncEngine {
         // Stopping goes up after this read or fails for now: the week with friends stays gone meanwhile.
         if waiting(.leaveProgram) { tab.together = nil }
         tab.asks = unanswered(tab.asks)
+        tab.blocked = blocked(tab.blocked, kept: state.tab.blocked)
         state.apply(tab, at: now)
         for page in friendPages(isFriend: false, in: tab) { modelContext.delete(page) }
         pruneFriendLifts(to: tab, now: now)

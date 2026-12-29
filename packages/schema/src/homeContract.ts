@@ -2,12 +2,14 @@
 // goals, insights and each variant of their tagged unions, so Swift gets a
 // named type for each.
 import type { z } from "zod";
+import { FeatureList } from "./features.ts";
 import * as home from "./home.ts";
 import * as insight from "./insight.ts";
 import * as insightParts from "./insightParts.ts";
 import * as lifterGoal from "./lifterGoal.ts";
 
 export const HOME_SCHEMAS = {
+  FeatureList,
   WidgetSize: home.WidgetSize,
   WidgetType: home.WidgetType,
   BuiltInWidget: home.BuiltInWidget,

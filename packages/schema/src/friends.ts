@@ -144,6 +144,9 @@ export const FriendAsk = z.object({
   mutual: z.array(z.string()),
 });
 
+/** Someone the reader blocked, for Settings to take it back. */
+export const BlockedLifter = z.object({ athlete_id: AthleteID, display_name: z.string() });
+
 /** One finished lifting day on the week's shared bar. */
 export const WeekPlate = z.object({
   athlete_id: AthleteID,
@@ -187,6 +190,7 @@ export type FriendLift = z.infer<typeof FriendLift>;
 export type FriendWorkout = z.infer<typeof FriendWorkout>;
 export type Friend = z.infer<typeof Friend>;
 export type FriendOfFriend = z.infer<typeof FriendOfFriend>;
+export type BlockedLifter = z.infer<typeof BlockedLifter>;
 export type FriendAsk = z.infer<typeof FriendAsk>;
 export type StrengthRow = z.infer<typeof StrengthRow>;
 export type WeekTogether = z.infer<typeof WeekTogether>;

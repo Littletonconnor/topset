@@ -1,7 +1,7 @@
 // What a finished challenge reads as: each stored result
 // with every member's score, newest first for a year, and how each member is
 // named: friends by name, members of a group who aren't friends by
-// first name and initial, and anyone in a broken-up pair as a former friend.
+// first name and initial, and anyone in a broken-up pair or kept apart by a block as a former friend.
 import type { ChallengeResult } from "@topset/schema/challengeResults.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { trophiesOf } from "@topset/training/challengeTrophies.ts";
@@ -28,6 +28,8 @@ export interface View {
   readonly caller: Caller;
   readonly world: ChallengeWorld;
   readonly friends: ReadonlySet<AthleteID>;
+  /** Blocked by the reader, or who blocked them: neither sees the other. */
+  readonly apart: ReadonlySet<AthleteID>;
   readonly lifters: ReadonlyMap<AthleteID, Lifter>;
   readonly today: string;
   readonly now: Date;
@@ -38,7 +40,7 @@ export function nameOf(view: View, challenge: { pair: boolean }, id: AthleteID):
   if (id === view.caller.athleteId || (view.friends.has(id) && name !== undefined)) {
     return name ?? "";
   }
-  return challenge.pair || name === undefined ? FORMER_FRIEND : shortName(name);
+  return challenge.pair || name === undefined || view.apart.has(id) ? FORMER_FRIEND : shortName(name);
 }
 
 /** What a result is decided on: a duel's gain, or the score. */

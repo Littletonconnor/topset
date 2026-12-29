@@ -63,11 +63,16 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `POST /v1/proposals/{id}/reject`.
     /// - Remark: Generated from `#/paths//v1/proposals/{id}/reject/post(rejectProposal)`.
     func rejectProposal(_ input: Operations.RejectProposal.Input) async throws -> Operations.RejectProposal.Output
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     ///
     /// - Remark: HTTP `GET /v1/latest`.
     /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
     func getLatest(_ input: Operations.GetLatest.Input) async throws -> Operations.GetLatest.Output
+    /// The features turned on for the lifter, and the oldest app build that still works well.
+    ///
+    /// - Remark: HTTP `GET /v1/features`.
+    /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
+    func listFeatures(_ input: Operations.ListFeatures.Input) async throws -> Operations.ListFeatures.Output
     /// Every program with its versions and overrides, drafts left out.
     ///
     /// - Remark: HTTP `GET /v1/programs`.
@@ -383,16 +388,6 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `DELETE /v1/friends/{id}`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/delete(removeFriend)`.
     func removeFriend(_ input: Operations.RemoveFriend.Input) async throws -> Operations.RemoveFriend.Output
-    /// Removes the friend and stops them adding the lifter again. Never announced. Idempotent.
-    ///
-    /// - Remark: HTTP `POST /v1/friends/{id}/block`.
-    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)`.
-    func blockFriend(_ input: Operations.BlockFriend.Input) async throws -> Operations.BlockFriend.Output
-    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
-    ///
-    /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
-    /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
-    func reportFriend(_ input: Operations.ReportFriend.Input) async throws -> Operations.ReportFriend.Output
     /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
@@ -428,6 +423,21 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /v1/friends/{id}/photo`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/photo/get(getFriendPhoto)`.
     func getFriendPhoto(_ input: Operations.GetFriendPhoto.Input) async throws -> Operations.GetFriendPhoto.Output
+    /// Removes the friend and keeps the two apart, in group challenges too. Never announced. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/{id}/block`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)`.
+    func blockFriend(_ input: Operations.BlockFriend.Input) async throws -> Operations.BlockFriend.Output
+    /// Takes back the lifter's own block, so either can add the other again. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/{id}/block`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)`.
+    func unblockFriend(_ input: Operations.UnblockFriend.Input) async throws -> Operations.UnblockFriend.Output
+    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
+    func reportFriend(_ input: Operations.ReportFriend.Input) async throws -> Operations.ReportFriend.Output
     /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/friends/requests/{id}`.
@@ -603,7 +613,7 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     ///
     /// - Remark: HTTP `GET /v1/latest`.
     /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
@@ -615,6 +625,13 @@ extension APIProtocol {
             query: query,
             headers: headers
         ))
+    }
+    /// The features turned on for the lifter, and the oldest app build that still works well.
+    ///
+    /// - Remark: HTTP `GET /v1/features`.
+    /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
+    package func listFeatures(headers: Operations.ListFeatures.Input.Headers = .init()) async throws -> Operations.ListFeatures.Output {
+        try await listFeatures(Operations.ListFeatures.Input(headers: headers))
     }
     /// Every program with its versions and overrides, drafts left out.
     ///
@@ -1349,34 +1366,6 @@ extension APIProtocol {
             headers: headers
         ))
     }
-    /// Removes the friend and stops them adding the lifter again. Never announced. Idempotent.
-    ///
-    /// - Remark: HTTP `POST /v1/friends/{id}/block`.
-    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)`.
-    package func blockFriend(
-        path: Operations.BlockFriend.Input.Path,
-        headers: Operations.BlockFriend.Input.Headers = .init()
-    ) async throws -> Operations.BlockFriend.Output {
-        try await blockFriend(Operations.BlockFriend.Input(
-            path: path,
-            headers: headers
-        ))
-    }
-    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
-    ///
-    /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
-    /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
-    package func reportFriend(
-        path: Operations.ReportFriend.Input.Path,
-        headers: Operations.ReportFriend.Input.Headers = .init(),
-        body: Operations.ReportFriend.Input.Body
-    ) async throws -> Operations.ReportFriend.Output {
-        try await reportFriend(Operations.ReportFriend.Input(
-            path: path,
-            headers: headers,
-            body: body
-        ))
-    }
     /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
@@ -1448,6 +1437,47 @@ extension APIProtocol {
         try await getFriendPhoto(Operations.GetFriendPhoto.Input(
             path: path,
             headers: headers
+        ))
+    }
+    /// Removes the friend and keeps the two apart, in group challenges too. Never announced. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/{id}/block`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)`.
+    package func blockFriend(
+        path: Operations.BlockFriend.Input.Path,
+        headers: Operations.BlockFriend.Input.Headers = .init()
+    ) async throws -> Operations.BlockFriend.Output {
+        try await blockFriend(Operations.BlockFriend.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Takes back the lifter's own block, so either can add the other again. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/{id}/block`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)`.
+    package func unblockFriend(
+        path: Operations.UnblockFriend.Input.Path,
+        headers: Operations.UnblockFriend.Input.Headers = .init()
+    ) async throws -> Operations.UnblockFriend.Output {
+        try await unblockFriend(Operations.UnblockFriend.Input(
+            path: path,
+            headers: headers
+        ))
+    }
+    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
+    package func reportFriend(
+        path: Operations.ReportFriend.Input.Path,
+        headers: Operations.ReportFriend.Input.Headers = .init(),
+        body: Operations.ReportFriend.Input.Body
+    ) async throws -> Operations.ReportFriend.Output {
+        try await reportFriend(Operations.ReportFriend.Input(
+            path: path,
+            headers: headers,
+            body: body
         ))
     }
     /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
@@ -4831,7 +4861,7 @@ package enum Operations {
             }
         }
     }
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     ///
     /// - Remark: HTTP `GET /v1/latest`.
     /// - Remark: Generated from `#/paths//v1/latest/get(getLatest)`.
@@ -4854,6 +4884,8 @@ package enum Operations {
                 package var friends: Swift.String?
                 /// - Remark: Generated from `#/paths/v1/latest/GET/query/challenges`.
                 package var challenges: Swift.String?
+                /// - Remark: Generated from `#/paths/v1/latest/GET/query/features`.
+                package var features: Swift.String?
                 /// - Remark: Generated from `#/paths/v1/latest/GET/query/reports_since`.
                 package var reportsSince: Foundation.Date?
                 /// Creates a new `Query`.
@@ -4866,6 +4898,7 @@ package enum Operations {
                 ///   - insights:
                 ///   - friends:
                 ///   - challenges:
+                ///   - features:
                 ///   - reportsSince:
                 package init(
                     proposals: Swift.String? = nil,
@@ -4875,6 +4908,7 @@ package enum Operations {
                     insights: Swift.String? = nil,
                     friends: Swift.String? = nil,
                     challenges: Swift.String? = nil,
+                    features: Swift.String? = nil,
                     reportsSince: Foundation.Date? = nil
                 ) {
                     self.proposals = proposals
@@ -4884,6 +4918,7 @@ package enum Operations {
                     self.insights = insights
                     self.friends = friends
                     self.challenges = challenges
+                    self.features = features
                     self.reportsSince = reportsSince
                 }
             }
@@ -5106,6 +5141,218 @@ package enum Operations {
             /// - Throws: An error if `self` is not `.forbidden`.
             /// - SeeAlso: `.forbidden`.
             package var forbidden: Operations.GetLatest.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// The features turned on for the lifter, and the oldest app build that still works well.
+    ///
+    /// - Remark: HTTP `GET /v1/features`.
+    /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)`.
+    package enum ListFeatures {
+        package static let id: Swift.String = "listFeatures"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/features/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFeatures.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListFeatures.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ListFeatures.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.ListFeatures.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/features/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/features/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FeatureList)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FeatureList {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeatures.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeatures.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The features by name, one left out being off, and the build.
+            ///
+            /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListFeatures.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.ListFeatures.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/features/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/features/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeatures.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeatures.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ListFeatures.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ListFeatures.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/features/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/features/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ListFeatures.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ListFeatures.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/features/get(listFeatures)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ListFeatures.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ListFeatures.Output.Forbidden {
                 get throws {
                     switch self {
                     case let .forbidden(response):
@@ -22162,494 +22409,6 @@ package enum Operations {
             }
         }
     }
-    /// Removes the friend and stops them adding the lifter again. Never announced. Idempotent.
-    ///
-    /// - Remark: HTTP `POST /v1/friends/{id}/block`.
-    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)`.
-    package enum BlockFriend {
-        package static let id: Swift.String = "blockFriend"
-        package struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/path`.
-            package struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/path/id`.
-                package var id: Components.Schemas.AthleteID
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                package init(id: Components.Schemas.AthleteID) {
-                    self.id = id
-                }
-            }
-            package var path: Operations.BlockFriend.Input.Path
-            /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/header`.
-            package struct Headers: Sendable, Hashable {
-                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.BlockFriend.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.BlockFriend.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            package var headers: Operations.BlockFriend.Input.Headers
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            package init(
-                path: Operations.BlockFriend.Input.Path,
-                headers: Operations.BlockFriend.Input.Headers = .init()
-            ) {
-                self.path = path
-                self.headers = headers
-            }
-        }
-        @frozen package enum Output: Sendable, Hashable {
-            package struct NoContent: Sendable, Hashable {
-                /// Creates a new `NoContent`.
-                package init() {}
-            }
-            /// Blocked.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            case noContent(Operations.BlockFriend.Output.NoContent)
-            /// Blocked.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            package static var noContent: Self {
-                .noContent(.init())
-            }
-            /// The associated value of the enum case if `self` is `.noContent`.
-            ///
-            /// - Throws: An error if `self` is not `.noContent`.
-            /// - SeeAlso: `.noContent`.
-            package var noContent: Operations.BlockFriend.Output.NoContent {
-                get throws {
-                    switch self {
-                    case let .noContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "noContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            package struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/401/content`.
-                @frozen package enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/401/content/application\/json`.
-                    case json(Components.Schemas.HttpError)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    package var json: Components.Schemas.HttpError {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                package var body: Operations.BlockFriend.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                package init(body: Operations.BlockFriend.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// No valid bearer token. Sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.BlockFriend.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            package var unauthorized: Operations.BlockFriend.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            package struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/403/content`.
-                @frozen package enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/403/content/application\/json`.
-                    case json(Components.Schemas.HttpError)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    package var json: Components.Schemas.HttpError {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                package var body: Operations.BlockFriend.Output.Forbidden.Body
-                /// Creates a new `Forbidden`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                package init(body: Operations.BlockFriend.Output.Forbidden.Body) {
-                    self.body = body
-                }
-            }
-            /// Only the lifter can do this, in the app.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/403`.
-            ///
-            /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.BlockFriend.Output.Forbidden)
-            /// The associated value of the enum case if `self` is `.forbidden`.
-            ///
-            /// - Throws: An error if `self` is not `.forbidden`.
-            /// - SeeAlso: `.forbidden`.
-            package var forbidden: Operations.BlockFriend.Output.Forbidden {
-                get throws {
-                    switch self {
-                    case let .forbidden(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "forbidden",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen package enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            package init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            package var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            package static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
-    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
-    ///
-    /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
-    /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
-    package enum ReportFriend {
-        package static let id: Swift.String = "reportFriend"
-        package struct Input: Sendable, Hashable {
-            /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/path`.
-            package struct Path: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/path/id`.
-                package var id: Components.Schemas.AthleteID
-                /// Creates a new `Path`.
-                ///
-                /// - Parameters:
-                ///   - id:
-                package init(id: Components.Schemas.AthleteID) {
-                    self.id = id
-                }
-            }
-            package var path: Operations.ReportFriend.Input.Path
-            /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/header`.
-            package struct Headers: Sendable, Hashable {
-                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReportFriend.AcceptableContentType>]
-                /// Creates a new `Headers`.
-                ///
-                /// - Parameters:
-                ///   - accept:
-                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReportFriend.AcceptableContentType>] = .defaultValues()) {
-                    self.accept = accept
-                }
-            }
-            package var headers: Operations.ReportFriend.Input.Headers
-            /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/requestBody`.
-            @frozen package enum Body: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/requestBody/content/application\/json`.
-                case json(Components.Schemas.FriendReportSpec)
-            }
-            package var body: Operations.ReportFriend.Input.Body
-            /// Creates a new `Input`.
-            ///
-            /// - Parameters:
-            ///   - path:
-            ///   - headers:
-            ///   - body:
-            package init(
-                path: Operations.ReportFriend.Input.Path,
-                headers: Operations.ReportFriend.Input.Headers = .init(),
-                body: Operations.ReportFriend.Input.Body
-            ) {
-                self.path = path
-                self.headers = headers
-                self.body = body
-            }
-        }
-        @frozen package enum Output: Sendable, Hashable {
-            package struct NoContent: Sendable, Hashable {
-                /// Creates a new `NoContent`.
-                package init() {}
-            }
-            /// Reported and blocked.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            case noContent(Operations.ReportFriend.Output.NoContent)
-            /// Reported and blocked.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            package static var noContent: Self {
-                .noContent(.init())
-            }
-            /// The associated value of the enum case if `self` is `.noContent`.
-            ///
-            /// - Throws: An error if `self` is not `.noContent`.
-            /// - SeeAlso: `.noContent`.
-            package var noContent: Operations.ReportFriend.Output.NoContent {
-                get throws {
-                    switch self {
-                    case let .noContent(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "noContent",
-                            response: self
-                        )
-                    }
-                }
-            }
-            package struct BadRequest: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/400/content`.
-                @frozen package enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/400/content/application\/json`.
-                    case json(Components.Schemas.HttpError)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    package var json: Components.Schemas.HttpError {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                package var body: Operations.ReportFriend.Output.BadRequest.Body
-                /// Creates a new `BadRequest`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                package init(body: Operations.ReportFriend.Output.BadRequest.Body) {
-                    self.body = body
-                }
-            }
-            /// Not a FriendReportSpec.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/400`.
-            ///
-            /// HTTP response code: `400 badRequest`.
-            case badRequest(Operations.ReportFriend.Output.BadRequest)
-            /// The associated value of the enum case if `self` is `.badRequest`.
-            ///
-            /// - Throws: An error if `self` is not `.badRequest`.
-            /// - SeeAlso: `.badRequest`.
-            package var badRequest: Operations.ReportFriend.Output.BadRequest {
-                get throws {
-                    switch self {
-                    case let .badRequest(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "badRequest",
-                            response: self
-                        )
-                    }
-                }
-            }
-            package struct Unauthorized: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/401/content`.
-                @frozen package enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/401/content/application\/json`.
-                    case json(Components.Schemas.HttpError)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    package var json: Components.Schemas.HttpError {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                package var body: Operations.ReportFriend.Output.Unauthorized.Body
-                /// Creates a new `Unauthorized`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                package init(body: Operations.ReportFriend.Output.Unauthorized.Body) {
-                    self.body = body
-                }
-            }
-            /// No valid bearer token. Sign in again.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/401`.
-            ///
-            /// HTTP response code: `401 unauthorized`.
-            case unauthorized(Operations.ReportFriend.Output.Unauthorized)
-            /// The associated value of the enum case if `self` is `.unauthorized`.
-            ///
-            /// - Throws: An error if `self` is not `.unauthorized`.
-            /// - SeeAlso: `.unauthorized`.
-            package var unauthorized: Operations.ReportFriend.Output.Unauthorized {
-                get throws {
-                    switch self {
-                    case let .unauthorized(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "unauthorized",
-                            response: self
-                        )
-                    }
-                }
-            }
-            package struct Forbidden: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/403/content`.
-                @frozen package enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/403/content/application\/json`.
-                    case json(Components.Schemas.HttpError)
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    package var json: Components.Schemas.HttpError {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                package var body: Operations.ReportFriend.Output.Forbidden.Body
-                /// Creates a new `Forbidden`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                package init(body: Operations.ReportFriend.Output.Forbidden.Body) {
-                    self.body = body
-                }
-            }
-            /// Only the lifter can do this, in the app.
-            ///
-            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/403`.
-            ///
-            /// HTTP response code: `403 forbidden`.
-            case forbidden(Operations.ReportFriend.Output.Forbidden)
-            /// The associated value of the enum case if `self` is `.forbidden`.
-            ///
-            /// - Throws: An error if `self` is not `.forbidden`.
-            /// - SeeAlso: `.forbidden`.
-            package var forbidden: Operations.ReportFriend.Output.Forbidden {
-                get throws {
-                    switch self {
-                    case let .forbidden(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "forbidden",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Undocumented response.
-            ///
-            /// A response with a code that is not documented in the OpenAPI document.
-            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
-        }
-        @frozen package enum AcceptableContentType: AcceptableProtocol {
-            case json
-            case other(Swift.String)
-            package init?(rawValue: Swift.String) {
-                switch rawValue.lowercased() {
-                case "application/json":
-                    self = .json
-                default:
-                    self = .other(rawValue)
-                }
-            }
-            package var rawValue: Swift.String {
-                switch self {
-                case let .other(string):
-                    return string
-                case .json:
-                    return "application/json"
-                }
-            }
-            package static var allCases: [Self] {
-                [
-                    .json
-                ]
-            }
-        }
-    }
     /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     ///
     /// - Remark: HTTP `PUT /v1/friends/{id}/workouts/{sessionId}/cheer`.
@@ -24215,6 +23974,708 @@ package enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Removes the friend and keeps the two apart, in group challenges too. Never announced. Idempotent.
+    ///
+    /// - Remark: HTTP `POST /v1/friends/{id}/block`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)`.
+    package enum BlockFriend {
+        package static let id: Swift.String = "blockFriend"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/path/id`.
+                package var id: Components.Schemas.AthleteID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.AthleteID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.BlockFriend.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.BlockFriend.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.BlockFriend.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.BlockFriend.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.BlockFriend.Input.Path,
+                headers: Operations.BlockFriend.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Blocked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.BlockFriend.Output.NoContent)
+            /// Blocked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.BlockFriend.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.BlockFriend.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.BlockFriend.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.BlockFriend.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.BlockFriend.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/block/POST/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.BlockFriend.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.BlockFriend.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/post(blockFriend)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.BlockFriend.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.BlockFriend.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Takes back the lifter's own block, so either can add the other again. Idempotent.
+    ///
+    /// - Remark: HTTP `DELETE /v1/friends/{id}/block`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)`.
+    package enum UnblockFriend {
+        package static let id: Swift.String = "unblockFriend"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/path/id`.
+                package var id: Components.Schemas.AthleteID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.AthleteID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.UnblockFriend.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UnblockFriend.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.UnblockFriend.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.UnblockFriend.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            package init(
+                path: Operations.UnblockFriend.Input.Path,
+                headers: Operations.UnblockFriend.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Unblocked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.UnblockFriend.Output.NoContent)
+            /// Unblocked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.UnblockFriend.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UnblockFriend.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UnblockFriend.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.UnblockFriend.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.UnblockFriend.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/block/DELETE/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.UnblockFriend.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.UnblockFriend.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/block/delete(unblockFriend)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.UnblockFriend.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.UnblockFriend.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
+    ///
+    /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
+    /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
+    package enum ReportFriend {
+        package static let id: Swift.String = "reportFriend"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/path`.
+            package struct Path: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/path/id`.
+                package var id: Components.Schemas.AthleteID
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                package init(id: Components.Schemas.AthleteID) {
+                    self.id = id
+                }
+            }
+            package var path: Operations.ReportFriend.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReportFriend.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ReportFriend.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.ReportFriend.Input.Headers
+            /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/requestBody`.
+            @frozen package enum Body: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/requestBody/content/application\/json`.
+                case json(Components.Schemas.FriendReportSpec)
+            }
+            package var body: Operations.ReportFriend.Input.Body
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - headers:
+            ///   - body:
+            package init(
+                path: Operations.ReportFriend.Input.Path,
+                headers: Operations.ReportFriend.Input.Headers = .init(),
+                body: Operations.ReportFriend.Input.Body
+            ) {
+                self.path = path
+                self.headers = headers
+                self.body = body
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                package init() {}
+            }
+            /// Reported and blocked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.ReportFriend.Output.NoContent)
+            /// Reported and blocked.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            package static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            package var noContent: Operations.ReportFriend.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/400/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ReportFriend.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ReportFriend.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// Not a FriendReportSpec.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.ReportFriend.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            package var badRequest: Operations.ReportFriend.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ReportFriend.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ReportFriend.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.ReportFriend.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.ReportFriend.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/{id}/report/PUT/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.ReportFriend.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.ReportFriend.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.ReportFriend.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.ReportFriend.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -25846,6 +26307,8 @@ extension Components {
         package typealias LifterGoalID = Swift.String
         /// - Remark: Generated from `#/components/schemas/MetricID`.
         package typealias MetricID = Swift.String
+        /// - Remark: Generated from `#/components/schemas/NamedPersonID`.
+        package typealias NamedPersonID = Swift.String
         /// - Remark: Generated from `#/components/schemas/NoteID`.
         package typealias NoteID = Swift.String
         /// - Remark: Generated from `#/components/schemas/ProgramID`.
@@ -39334,6 +39797,46 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/Latest/challenges`.
             package var challenges: Components.Schemas.Latest.ChallengesPayload
+            /// - Remark: Generated from `#/components/schemas/Latest/features`.
+            package struct FeaturesPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/Latest/features/tag`.
+                package var tag: Swift.String
+                /// - Remark: Generated from `#/components/schemas/Latest/features/value`.
+                package var value: Components.Schemas.FeatureList?
+                /// Creates a new `FeaturesPayload`.
+                ///
+                /// - Parameters:
+                ///   - tag:
+                ///   - value:
+                package init(
+                    tag: Swift.String,
+                    value: Components.Schemas.FeatureList? = nil
+                ) {
+                    self.tag = tag
+                    self.value = value
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case tag
+                    case value
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.tag = try container.decode(
+                        Swift.String.self,
+                        forKey: .tag
+                    )
+                    self.value = try container.decodeIfPresent(
+                        Components.Schemas.FeatureList.self,
+                        forKey: .value
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "tag",
+                        "value"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/Latest/features`.
+            package var features: Components.Schemas.Latest.FeaturesPayload
             /// Creates a new `Latest`.
             ///
             /// - Parameters:
@@ -39344,6 +39847,7 @@ extension Components {
             ///   - insights:
             ///   - friends:
             ///   - challenges:
+            ///   - features:
             package init(
                 proposals: Components.Schemas.Latest.ProposalsPayload,
                 connections: Components.Schemas.Latest.ConnectionsPayload,
@@ -39351,7 +39855,8 @@ extension Components {
                 goals: Components.Schemas.Latest.GoalsPayload,
                 insights: Components.Schemas.Latest.InsightsPayload,
                 friends: Components.Schemas.Latest.FriendsPayload,
-                challenges: Components.Schemas.Latest.ChallengesPayload
+                challenges: Components.Schemas.Latest.ChallengesPayload,
+                features: Components.Schemas.Latest.FeaturesPayload
             ) {
                 self.proposals = proposals
                 self.connections = connections
@@ -39360,6 +39865,7 @@ extension Components {
                 self.insights = insights
                 self.friends = friends
                 self.challenges = challenges
+                self.features = features
             }
             package enum CodingKeys: String, CodingKey {
                 case proposals
@@ -39369,6 +39875,7 @@ extension Components {
                 case insights
                 case friends
                 case challenges
+                case features
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -39400,6 +39907,10 @@ extension Components {
                     Components.Schemas.Latest.ChallengesPayload.self,
                     forKey: .challenges
                 )
+                self.features = try container.decode(
+                    Components.Schemas.Latest.FeaturesPayload.self,
+                    forKey: .features
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "proposals",
                     "connections",
@@ -39407,7 +39918,8 @@ extension Components {
                     "goals",
                     "insights",
                     "friends",
-                    "challenges"
+                    "challenges",
+                    "features"
                 ])
             }
         }
@@ -41389,6 +41901,44 @@ extension Components {
                 ])
             }
         }
+        /// - Remark: Generated from `#/components/schemas/BlockedLifter`.
+        package struct BlockedLifter: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/BlockedLifter/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/BlockedLifter/display_name`.
+            package var displayName: Swift.String
+            /// Creates a new `BlockedLifter`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - displayName:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                displayName: Swift.String
+            ) {
+                self.athleteId = athleteId
+                self.displayName = displayName
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case displayName = "display_name"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.displayName = try container.decode(
+                    Swift.String.self,
+                    forKey: .displayName
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "display_name"
+                ])
+            }
+        }
         /// - Remark: Generated from `#/components/schemas/StrengthRow`.
         package struct StrengthRow: Codable, Hashable, Sendable {
             /// - Remark: Generated from `#/components/schemas/StrengthRow/athlete_id`.
@@ -42116,6 +42666,8 @@ extension Components {
             package var together: Components.Schemas.ProgramTogether?
             /// - Remark: Generated from `#/components/schemas/FriendsTab/asks`.
             package var asks: [Components.Schemas.FriendAsk]
+            /// - Remark: Generated from `#/components/schemas/FriendsTab/blocked`.
+            package var blocked: [Components.Schemas.BlockedLifter]
             /// Creates a new `FriendsTab`.
             ///
             /// - Parameters:
@@ -42127,6 +42679,7 @@ extension Components {
             ///   - gains:
             ///   - together:
             ///   - asks:
+            ///   - blocked:
             package init(
                 people: [Components.Schemas.Friend],
                 latest: [Components.Schemas.FriendWorkout],
@@ -42135,7 +42688,8 @@ extension Components {
                 strength: [Components.Schemas.StrengthBoard],
                 gains: [Components.Schemas.StrengthBoard],
                 together: Components.Schemas.ProgramTogether? = nil,
-                asks: [Components.Schemas.FriendAsk]
+                asks: [Components.Schemas.FriendAsk],
+                blocked: [Components.Schemas.BlockedLifter]
             ) {
                 self.people = people
                 self.latest = latest
@@ -42145,6 +42699,7 @@ extension Components {
                 self.gains = gains
                 self.together = together
                 self.asks = asks
+                self.blocked = blocked
             }
             package enum CodingKeys: String, CodingKey {
                 case people
@@ -42155,6 +42710,7 @@ extension Components {
                 case gains
                 case together
                 case asks
+                case blocked
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -42190,6 +42746,10 @@ extension Components {
                     [Components.Schemas.FriendAsk].self,
                     forKey: .asks
                 )
+                self.blocked = try container.decode(
+                    [Components.Schemas.BlockedLifter].self,
+                    forKey: .blocked
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "people",
                     "latest",
@@ -42198,7 +42758,8 @@ extension Components {
                     "strength",
                     "gains",
                     "together",
-                    "asks"
+                    "asks",
+                    "blocked"
                 ])
             }
         }
@@ -46575,6 +47136,44 @@ extension Components {
                     "detail",
                     "lines",
                     "jpeg_base64"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FeatureList`.
+        package struct FeatureList: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FeatureList/features`.
+            package var features: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/FeatureList/oldest_build`.
+            package var oldestBuild: Swift.Int
+            /// Creates a new `FeatureList`.
+            ///
+            /// - Parameters:
+            ///   - features:
+            ///   - oldestBuild:
+            package init(
+                features: [Swift.String],
+                oldestBuild: Swift.Int
+            ) {
+                self.features = features
+                self.oldestBuild = oldestBuild
+            }
+            package enum CodingKeys: String, CodingKey {
+                case features
+                case oldestBuild = "oldest_build"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.features = try container.decode(
+                    [Swift.String].self,
+                    forKey: .features
+                )
+                self.oldestBuild = try container.decode(
+                    Swift.Int.self,
+                    forKey: .oldestBuild
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "features",
+                    "oldest_build"
                 ])
             }
         }

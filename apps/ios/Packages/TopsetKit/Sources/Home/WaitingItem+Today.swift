@@ -17,6 +17,15 @@ extension WaitingItem {
             picture: .person { FriendFace(id: "me", name: name, me: true, size: $0, color: .blue) }, open: open)
     }
 
+    /// This build is older than the server still works well with. Everything on the phone goes on working.
+    static func update(open: @escaping () -> Void) -> WaitingItem {
+        WaitingItem(
+            id: "update", title: String(localized: "Update Topset"),
+            detail: String(localized: "Get the newest version to see everything from your friends"),
+            button: String(localized: "Update"),
+            picture: .person { StackMark(size: $0 * 0.7).frame(width: $0, height: $0) }, open: open)
+    }
+
     /// How the week went, once it is ready and until it is opened; in a
     /// program's last week, what's next.
     static func week(_ review: WeeklyCheckIn, open: @escaping () -> Void) -> WaitingItem {

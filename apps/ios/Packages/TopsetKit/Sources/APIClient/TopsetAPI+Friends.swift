@@ -54,6 +54,10 @@ extension TopsetAPI {
         try await send(.blockFriend(id: id))
     }
 
+    public func unblockFriend(_ id: String) async throws {
+        try await send(.unblockFriend(id: id))
+    }
+
     public func reportFriend(_ id: String, report: FriendReportRecord) async throws {
         try await send(.reportFriend(id: id), body: report)
     }

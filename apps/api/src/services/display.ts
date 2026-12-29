@@ -86,6 +86,9 @@ export function plural(count: number, word: string): string {
   return `${num(count)} ${word}${count === 1 ? "" : "s"}`;
 }
 
+/** "1 person", "4 people". */
+export const peopleText = (count: number): string => (count === 1 ? "1 person" : `${num(count)} people`);
+
 /** "today", "yesterday", "3 days ago". */
 export function daysAgo(days: number): string {
   if (days === 0) {

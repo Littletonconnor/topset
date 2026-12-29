@@ -52,7 +52,7 @@ struct FriendActionDialogs: ViewModifier {
         case .remove:
             "You stop seeing each other’s training. \(name) isn’t told, and either of you can add the other again."
         case .block:
-            "You stop seeing each other’s training, and neither of you can add the other again. \(name) isn’t told."
+            "You stop seeing each other’s training, and you leave any group challenge you’re both in. \(name) isn’t told. You can unblock them in You › Friends."
         case .report:
             "What’s wrong? Topset’s developer reads every report. \(name) is blocked and isn’t told."
         }

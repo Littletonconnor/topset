@@ -13,6 +13,7 @@ import { finishDue } from "./friendChallengeResults.ts";
 import { plansToFreeze } from "./friendChallengePlans.ts";
 import { membersOf } from "./friendChallengeStanding.ts";
 import { loadLifters } from "./friendLoad.ts";
+import { keptApartFrom } from "./friendBlocks.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { localDate } from "./periods.ts";
 import { writeMeta } from "./rows.ts";
@@ -49,14 +50,18 @@ async function freezePlans(deps: Deps, caller: Caller, view: Omit<View, "today" 
 }
 
 export async function challengeView(deps: Deps, caller: Caller): Promise<{ view: View; results: ResultRow[] }> {
-  const [found, friendIds] = await Promise.all([loadChallengeWorld(deps, caller), friendIdsOf(deps, caller)]);
+  const [found, friendIds, apart] = await Promise.all([
+    loadChallengeWorld(deps, caller),
+    friendIdsOf(deps, caller),
+    keptApartFrom(deps, caller),
+  ]);
   const loaded = (await beginDue(deps, caller, found)) ? await loadChallengeWorld(deps, caller) : found;
   const others = [...new Set(loaded.members.map((m) => m.athleteId))].filter((id) => id !== caller.athleteId);
   const scope = { friendIds: others, appOnly: true, recentDays: TIMES_DAYS };
   const lifters = new Map((await loadLifters(deps, caller, scope)).map((lifter) => [lifter.id, lifter]));
   const friends = new Set(friendIds);
-  const world = await freezePlans(deps, caller, { caller, world: loaded, friends, lifters });
+  const world = await freezePlans(deps, caller, { caller, world: loaded, friends, apart, lifters });
   const results = await finishDue(deps, caller, { world, lifters });
   const today = lifters.get(caller.athleteId)?.today ?? localDate(deps.now(), "UTC");
-  return { view: { caller, world, friends, lifters, today, now: deps.now() }, results };
+  return { view: { caller, world, friends, apart, lifters, today, now: deps.now() }, results };
 }

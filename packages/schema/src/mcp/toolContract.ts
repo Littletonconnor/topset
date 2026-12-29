@@ -78,3 +78,11 @@ export const developerRead = (tool: ToolFields & { readonly scope: Scope }): Too
   readOnly: true,
   destructive: false,
 });
+
+/** A write for Topset's developer that sets who gets what. The same call twice changes nothing more. */
+export const developerWrite = (tool: ToolFields & { readonly scope: Scope }): ToolContract => ({
+  ...tool,
+  audience: "developer",
+  readOnly: false,
+  destructive: true,
+});

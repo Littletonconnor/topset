@@ -32,7 +32,7 @@ extension Profile {
     /// belong to the account: deleting workouts keeps who your friends are.
     static let accountSends: Set<OutboxEntry.Kind> = [
         .putProfile, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection, .putFeedback, .putHomeLayout,
-        .putFriendSharing, .removeFriend, .blockFriend, .reportFriend,
+        .putFriendSharing, .removeFriend, .blockFriend, .unblockFriend, .reportFriend,
         .askFriend, .acceptFriendAsk, .declineFriendAsk,
         .declineChallenge, .pauseChallenge, .leaveChallenge, .playChallenge, .putAutomatic, .putPhoto, .deletePhoto,
     ]

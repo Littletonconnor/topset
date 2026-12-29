@@ -13,6 +13,7 @@ import { optionProblem, optionsOf } from "./friendChallengeOptions.ts";
 import { datesProblem } from "./friendChallengePicked.ts";
 import { rematchProblem } from "./friendChallengeRematch.ts";
 import { alreadyRunning, todayOf } from "./friendChallengeRunning.ts";
+import { keptOutOf } from "./friendBlocks.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { writeMeta } from "./rows.ts";
 
@@ -80,6 +81,7 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
   const today = await todayOf(deps, caller);
   const { from: startsOn, to: endsOn } = spanOf(spec, today);
   const meta = writeMeta(caller, deps.now());
+  const keptOut = await keptOutOf(deps, caller, spec.friend_ids);
   await deps.db.transaction(async (tx) => {
     await tx.insert(challenges).values({
       ...meta,
@@ -98,12 +100,15 @@ export async function startChallenge(deps: Deps, caller: Caller, spec: Challenge
       card: spec.kind === "bingo" ? bingoCard(spec.id) : null,
       several: spec.friend_ids.length > 1,
     });
-    await tx
-      .insert(challengeMembers)
-      .values([
-        { ...meta, challengeId: spec.id, state: "joined", joinedAt: deps.now() },
-        ...spec.friend_ids.map((id) => ({ ...meta, athleteId: id, challengeId: spec.id, state: "invited" as const })),
-      ]);
+    await tx.insert(challengeMembers).values([
+      { ...meta, challengeId: spec.id, state: "joined", joinedAt: deps.now() },
+      ...spec.friend_ids.map((id) => ({
+        ...meta,
+        athleteId: id,
+        challengeId: spec.id,
+        state: keptOut.has(id) ? ("declined" as const) : ("invited" as const),
+      })),
+    ]);
   });
   return null;
 }

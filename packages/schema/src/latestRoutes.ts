@@ -18,6 +18,7 @@ export const LATEST_PARTS = [
   "insights",
   "friends",
   "challenges",
+  "features",
 ] as const;
 
 /** The tag of each part the phone already holds. One left out is always sent whole. */
@@ -29,6 +30,7 @@ export const LatestQuery = z.object({
   insights: LatestTag.optional(),
   friends: LatestTag.optional(),
   challenges: LatestTag.optional(),
+  features: LatestTag.optional(),
   /** Only reports saved after this, as GET /v1/reports takes it. */
   reports_since: SavedReportQuery.shape.since,
 });
@@ -42,7 +44,7 @@ export const LATEST_ROUTES: readonly Route[] = [
     method: "get",
     path: "/v1/latest",
     summary:
-      "Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.",
+      "Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.",
     query: LatestQuery,
     responses: {
       200: { description: "Each part whole, or null where the tag sent still stands.", body: "Latest" },

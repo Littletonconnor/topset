@@ -29,6 +29,7 @@ public struct AddFriendsSheet: View {
         self.onSignIn = onSignIn
     }
 
+    private var hasBlocked: Bool { states.first?.tab.blocked?.isEmpty == false }
     private var link: FriendLinkRecord? { states.first?.link }
     private var friends: [FriendRecord] {
         (states.first?.tab.people ?? []).filter { !$0.me }
@@ -57,13 +58,7 @@ public struct AddFriendsSheet: View {
                     FriendLinkWaiting()
                 }
                 if !friends.isEmpty { friendsSection }
-                Section {
-                    NavigationLink {
-                        FriendSharingScreen(sync: sync)
-                    } label: {
-                        Label("What friends see", systemImage: "eye")
-                    }
-                }
+                FriendPrivacyRows(sync: sync, hasBlocked: hasBlocked)
             }
             .scrollContentBackground(.hidden)
             .background(Palette.bg)

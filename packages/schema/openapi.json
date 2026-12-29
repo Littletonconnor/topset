@@ -758,7 +758,7 @@
     "/v1/latest": {
       "get": {
         "operationId": "getLatest",
-        "summary": "Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.",
+        "summary": "Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.",
         "parameters": [
           {
             "name": "proposals",
@@ -824,6 +824,15 @@
             }
           },
           {
+            "name": "features",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            }
+          },
+          {
             "name": "reports_since",
             "in": "query",
             "required": false,
@@ -851,6 +860,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/features": {
+      "get": {
+        "operationId": "listFeatures",
+        "summary": "The features turned on for the lifter, and the oldest app build that still works well.",
+        "responses": {
+          "200": {
+            "description": "The features by name, one left out being off, and the build.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeatureList"
                 }
               }
             }
@@ -4601,118 +4653,6 @@
         ]
       }
     },
-    "/v1/friends/{id}/block": {
-      "post": {
-        "operationId": "blockFriend",
-        "summary": "Removes the friend and stops them adding the lifter again. Never announced. Idempotent.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/AthleteID"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Blocked."
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/v1/friends/{id}/report": {
-      "put": {
-        "operationId": "reportFriend",
-        "summary": "Reports a friend to Topset's developer, and blocks them. Idempotent by report id.",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/AthleteID"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FriendReportSpec"
-              }
-            }
-          }
-        },
-        "responses": {
-          "204": {
-            "description": "Reported and blocked."
-          },
-          "400": {
-            "description": "Not a FriendReportSpec.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "No valid bearer token. Sign in again.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only the lifter can do this, in the app.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HttpError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ]
-      }
-    },
     "/v1/friends/{id}/workouts/{sessionId}/cheer": {
       "put": {
         "operationId": "cheerWorkout",
@@ -5042,6 +4982,162 @@
           },
           "404": {
             "description": "Nobody the lifter can see, or they show no photo.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}/block": {
+      "post": {
+        "operationId": "blockFriend",
+        "summary": "Removes the friend and keeps the two apart, in group challenges too. Never announced. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Blocked."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "unblockFriend",
+        "summary": "Takes back the lifter's own block, so either can add the other again. Idempotent.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Unblocked."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/friends/{id}/report": {
+      "put": {
+        "operationId": "reportFriend",
+        "summary": "Reports a friend to Topset's developer, and blocks them. Idempotent by report id.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/AthleteID"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendReportSpec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Reported and blocked."
+          },
+          "400": {
+            "description": "Not a FriendReportSpec.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5454,6 +5550,10 @@
       "MetricID": {
         "type": "string",
         "pattern": "^met_[0-9A-HJKMNP-TV-Z]{26}$"
+      },
+      "NamedPersonID": {
+        "type": "string",
+        "pattern": "^per_[0-9A-HJKMNP-TV-Z]{26}$"
       },
       "NoteID": {
         "type": "string",
@@ -12617,6 +12717,22 @@
               "tag"
             ],
             "additionalProperties": false
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "tag": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{16}$"
+              },
+              "value": {
+                "$ref": "#/components/schemas/FeatureList"
+              }
+            },
+            "required": [
+              "tag"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -12626,7 +12742,8 @@
           "goals",
           "insights",
           "friends",
-          "challenges"
+          "challenges",
+          "features"
         ],
         "additionalProperties": false
       },
@@ -13637,6 +13754,22 @@
         ],
         "additionalProperties": false
       },
+      "BlockedLifter": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "display_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "athlete_id",
+          "display_name"
+        ],
+        "additionalProperties": false
+      },
       "StrengthRow": {
         "type": "object",
         "properties": {
@@ -14029,6 +14162,13 @@
             "items": {
               "$ref": "#/components/schemas/FriendAsk"
             }
+          },
+          "blocked": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BlockedLifter"
+            }
           }
         },
         "required": [
@@ -14038,7 +14178,8 @@
           "week",
           "strength",
           "gains",
-          "asks"
+          "asks",
+          "blocked"
         ],
         "additionalProperties": false
       },
@@ -16480,6 +16621,29 @@
           "detail",
           "lines",
           "jpeg_base64"
+        ],
+        "additionalProperties": false
+      },
+      "FeatureList": {
+        "type": "object",
+        "properties": {
+          "features": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "oldest_build": {
+            "default": 0,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "features",
+          "oldest_build"
         ],
         "additionalProperties": false
       },

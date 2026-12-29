@@ -37,6 +37,11 @@ export interface Caller {
    * across lifters; nothing else does.
    */
   readonly developer?: true;
+  /**
+   * The email they sign in with, lower case, read from their token. Supabase issues no token before an
+   * email is confirmed, so it can be matched to someone named by email. Never logged.
+   */
+  readonly email?: string;
   /** The lifter's weight unit, when sign-in read it along with the connection; lifterUnits reads it otherwise. */
   readonly units?: WeightUnit;
 }

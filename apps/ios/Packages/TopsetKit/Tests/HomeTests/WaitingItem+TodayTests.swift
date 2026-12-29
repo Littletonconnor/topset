@@ -30,6 +30,15 @@ struct WaitingItemTodayTests {
         return review
     }
 
+    @Test("a version too old says where to go, not what is wrong")
+    func update() {
+        var opened = false
+        let item = WaitingItem.update { opened = true }
+        #expect(item.title == "Update Topset" && item.button == "Update")
+        item.open()
+        #expect(opened)
+    }
+
     @Test("a finished week says how it went")
     func week() {
         let item = WaitingItem.week(review(week: 3)) {}

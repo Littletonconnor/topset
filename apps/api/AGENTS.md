@@ -19,8 +19,8 @@ the AI's tools, so the two can never disagree.
   only `caller.athleteId`'s rows. The owner of a written row comes from the
   caller, never from the payload. `test/isolation*.test.ts` prove it; extend
   it with every new service. The one exception is a developer tool
-  (`audience: "developer"` in the contract, today only `list_feedback`): it
-  reads across lifters, is listed and answered only for athletes named in
+  (`audience: "developer"` in the contract, `src/mcp/developerTools.ts`): it
+  works across lifters, is listed and answered only for athletes named in
   `DEVELOPER_ATHLETE_IDS`, and its service refuses any caller without
   `caller.developer`.
 - Every table lives in the `topset` schema, has `athlete_id` first in its
@@ -37,6 +37,10 @@ the AI's tools, so the two can never disagree.
 - Load related rows in one query per table (`inArray`), never one by one.
 - Changed a table? Run `pnpm gen` and commit the SQL it writes into
   `db/migrations/`. Never edit a migration that has been merged.
+- A feature that should reach chosen people first gets a name in
+  `packages/schema/src/features.ts` and a check with `featuresOf`. Anything
+  else given to chosen people stores a target and matches it with `targetsOf`
+  (`src/services/people.ts`), never a list of its own.
 - Log with the logger in `src/log.ts`, never `console`. Scripts may print.
   Every line reaches Sentry when `SENTRY_DSN` is set (`src/crashReporting.ts`,
   the only file that imports `@sentry/node`); an `error` line with `err`

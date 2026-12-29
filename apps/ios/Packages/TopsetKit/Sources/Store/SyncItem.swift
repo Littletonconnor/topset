@@ -82,6 +82,7 @@ public struct SyncItem: Identifiable, Equatable, Sendable {
         case .putPhoto, .deletePhoto: return (String(localized: "Profile photo"), nil)
         case .removeFriend: return (String(localized: "Removed friend"), nil)
         case .blockFriend, .reportFriend: return (String(localized: "Blocked friend"), nil)
+        case .unblockFriend: return (String(localized: "Unblocked"), nil)
         case .askFriend: return (String(localized: "Friend request"), nil)
         case .acceptFriendAsk, .declineFriendAsk: return (String(localized: "Friend request answered"), nil)
         case .declineChallenge: return (String(localized: "Challenge declined"), nil)

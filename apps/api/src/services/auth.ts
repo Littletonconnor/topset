@@ -100,5 +100,7 @@ export async function callerForToken(deps: Deps, signIn: SignIn, token: string):
     return null;
   }
   const { clientId } = claims;
-  return clientId === null ? userCaller(athleteIdForUser(claims.sub)) : connectionFor(deps, { ...claims, clientId });
+  const caller =
+    clientId === null ? userCaller(athleteIdForUser(claims.sub)) : await connectionFor(deps, { ...claims, clientId });
+  return caller === null || claims.email === null ? caller : { ...caller, email: claims.email.toLowerCase() };
 }

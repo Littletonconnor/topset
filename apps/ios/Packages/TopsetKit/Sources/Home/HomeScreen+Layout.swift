@@ -55,11 +55,13 @@ extension HomeScreen {
         return (nil, WorkoutLog(context: context).nextAgain(from: recent, for: athletes.first, at: now))
     }
 
-    /// What needs the lifter's answer: signing in again, the one thing Topset asks now, and any AI's drafts.
+    /// What needs the lifter's answer: signing in again, a version too old, the one thing Topset asks now, and any AI's drafts.
     /// What friends ask comes after them.
     var waiting: [WaitingItem] {
         var items = [
-            needsSignIn ? WaitingItem.signIn(name: athletes.first?.displayName ?? "") { onRoute(.signIn) } : nil, asked,
+            needsSignIn ? WaitingItem.signIn(name: athletes.first?.displayName ?? "") { onRoute(.signIn) } : nil,
+            FeatureSwitches.shared.needsUpdate ? WaitingItem.update { AppUpdate.url().map { openURL($0) } } : nil,
+            asked,
         ].compactMap(\.self)
         for draft in proposals where draft.isPending(now: now) {
             items.append(.draft(draft) { onRoute(.review(proposalID: draft.id)) })
