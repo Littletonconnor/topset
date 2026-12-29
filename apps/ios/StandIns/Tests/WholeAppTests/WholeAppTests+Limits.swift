@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Store
 import SwiftData
@@ -20,6 +21,8 @@ extension WholeAppTests {
                 for problem in Set(await app.problems()) { Issue.record("\(screen): \(problem)") }
                 await app.close()
             }
+            // Two of the five friends called Riley, told apart once Friends is read.
+            #expect(["Riley Chen", "Riley Park"].map(FriendNames.current.short) == ["Riley C.", "Riley P."])
         }
     }
 }

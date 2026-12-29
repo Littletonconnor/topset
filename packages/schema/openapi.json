@@ -4519,7 +4519,7 @@
     "/v1/friends/lifts/{exerciseId}": {
       "get": {
         "operationId": "getFriendLifts",
-        "summary": "Each friend's last 6 months on one lift. Weights only from friends who share them.",
+        "summary": "Each friend's last 6 months on one lift, or one friend's. Weights only from friends who share them.",
         "parameters": [
           {
             "name": "exerciseId",
@@ -4527,6 +4527,15 @@
             "required": true,
             "schema": {
               "$ref": "#/components/schemas/CatalogExerciseID"
+            }
+          },
+          {
+            "name": "friend_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^ath_[0-9A-HJKMNP-TV-Z]{26}$"
             }
           }
         ],

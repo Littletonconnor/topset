@@ -31,7 +31,7 @@ public struct SharedProgramRecord: Hashable, Sendable {
 
 extension SharedProgramRecord {
     /// "Connor", for a line that says who sent it.
-    public var firstName: String { displayName.split(separator: " ").first.map(String.init) ?? displayName }
+    public var firstName: String { FriendNames.current.short(displayName) }
 }
 
 extension SharedProgramRecord: Decodable {

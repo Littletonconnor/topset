@@ -24,6 +24,8 @@ const checkout = new URL("../../../", import.meta.url);
 const LIFTERS = 10_000;
 /** Lifters with six months of training, whose phones the run opens; the rest signed up and trained for two weeks. */
 const REGULARS = 2000;
+/** Friends with each other, all with six years of training: Topset at its limits. */
+const VETERANS = 51;
 const MINUTE_MS = 60_000;
 /** A set every two and a half minutes, and each one saves the workout. */
 const SETS_A_MINUTE = 0.4;
@@ -58,7 +60,7 @@ async function fill(): Promise<void> {
   await sql.end({ timeout: 5 });
   await migrateDatabase(url.toString());
   const { db, close } = openDatabase({ url: url.toString(), poolMax: 1 });
-  await fillLifters(db, { lifters: LIFTERS, regulars: REGULARS });
+  await fillLifters(db, { lifters: LIFTERS, regulars: REGULARS, veterans: VETERANS });
   await close();
 }
 

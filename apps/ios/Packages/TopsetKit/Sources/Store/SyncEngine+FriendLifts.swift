@@ -5,15 +5,16 @@ import SwiftData
 
 /// Friends on one lift, read when a friend's page of it opens.
 extension SyncEngine {
-    /// Reads friends' last 6 months on the lift into the phone, so the page draws from it.
-    func pullFriendLifts(_ exerciseID: String, using api: TopsetAPI, now: Date) async throws {
-        let lifts = try await api.friendLifts(exerciseID)
+    /// Reads a friend's last 6 months on the lift into the phone, so the page draws from it. The other friends' stay
+    /// as they were.
+    func pullFriendLifts(_ exerciseID: String, friendID: String, using api: TopsetAPI, now: Date) async throws {
+        let latest = try await api.friendLifts(exerciseID, friendID: friendID)
         var descriptor = FetchDescriptor<FriendLiftsState>(predicate: #Predicate { $0.id == exerciseID })
         descriptor.fetchLimit = 1
         if let stored = Diagnostics.attempt({ try modelContext.fetch(descriptor) })?.first {
-            stored.apply(lifts, at: now)
+            stored.apply(latest.replacing(friendID, in: stored.lifts), at: now)
         } else {
-            modelContext.insert(FriendLiftsState(lifts, at: now))
+            modelContext.insert(FriendLiftsState(latest, at: now))
         }
         save()
     }

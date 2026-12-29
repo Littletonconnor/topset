@@ -57,6 +57,17 @@ it("shows a friend's lift with every set from the start, and in percent with no 
   expect(friend?.days.map((day) => day.local_date)).toEqual(friend?.days.map((day) => day.local_date).toSorted());
 });
 
+it("answers with one friend alone when asked for one, and with nobody for someone who isn't a friend", async () => {
+  const { ana, ben } = await pair();
+  const other = await pair();
+  const { code } = await getFriendLink(database.deps, other.ben);
+  await acceptFriendInvite(database.deps, ana, code);
+  expect(await liftOf(ana)).toHaveLength(2);
+  const one = await friendLifts(database.deps, ana, BENCH, ben.athleteId);
+  expect(one.friends.map((friend) => friend.athlete_id)).toEqual([ben.athleteId]);
+  expect((await friendLifts(database.deps, ana, BENCH, other.ana.athleteId)).friends).toEqual([]);
+});
+
 it("counts the times in the last 4 weeks", async () => {
   const { ana } = await pair();
   const [friend] = await liftOf(ana);

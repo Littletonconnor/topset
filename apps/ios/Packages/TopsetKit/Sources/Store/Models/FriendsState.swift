@@ -67,7 +67,10 @@ public final class FriendsState {
     }
 
     public var tab: FriendsTabRecord {
-        RecordReader.read(FriendsTabRecord.self, from: tabData) ?? .empty
+        let tab = RecordReader.read(FriendsTabRecord.self, from: tabData) ?? .empty
+        // Two friends who share a first name are told apart on every screen from here.
+        FriendNames.know(tab.people)
+        return tab
     }
 
     public var sharing: FriendSharingRecord {

@@ -1,8 +1,8 @@
 import Foundation
 
 extension FriendRecord {
-    /// "Riley", for a line that says what they did.
-    public var firstName: String { displayName.split(separator: " ").first.map(String.init) ?? displayName }
+    /// "Riley", for a line that says what they did; "Riley C." between two.
+    public var firstName: String { FriendNames.current.short(displayName) }
 
     /// They haven't said their name yet, so there is none to call them by.
     public var isUnnamed: Bool { displayName == AthleteProfileRecord.placeholderName }
