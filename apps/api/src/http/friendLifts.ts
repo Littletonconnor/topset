@@ -13,7 +13,7 @@ export function friendLiftRoutes(options: Pick<HttpOptions, "deps">) {
     const id = CatalogExerciseID.safeParse(c.req.param("exerciseId"));
     const query = FriendLiftsQuery.safeParse(c.req.query());
     return id.success && query.success
-      ? c.json(await friendLifts(deps, c.get("caller"), id.data, query.data.friend_id))
+      ? c.json(await friendLifts(deps, c.get("caller"), { exerciseId: id.data, friendId: query.data.friend_id }))
       : c.json({ error: "not_found", message: "Topset has nothing at this path." }, 404);
   });
 }

@@ -75,14 +75,13 @@ function daysOf(exposures: readonly Exposure[], weights: boolean): FriendLiftHis
 export async function friendLifts(
   deps: Deps,
   caller: Caller,
-  exerciseId: CatalogExerciseID,
-  only?: AthleteID,
+  { exerciseId, friendId }: { readonly exerciseId: CatalogExerciseID; readonly friendId?: AthleteID | undefined },
 ): Promise<FriendLifts> {
   const none: FriendLifts = { exercise_id: exerciseId, friends: [] };
   if (!showsLoad(exerciseId)) {
     return none;
   }
-  const everyone = (await friendIdsOf(deps, caller)).filter((id) => only === undefined || id === only);
+  const everyone = (await friendIdsOf(deps, caller)).filter((id) => friendId === undefined || id === friendId);
   const sharing = await sharingOf(deps, caller, everyone);
   const friendIds = everyone.filter((id) => sharesLifts(sharing.get(id) ?? DEFAULT_SHARING));
   if (friendIds.length === 0) {
