@@ -528,7 +528,7 @@ export default defineConfig({
       "error",
       // None acts for a user: one checks the database is up, one opens the connections before the server
       // listens, one finds the caller from a token, one
-      // stores what Apple signed about a subscription, and the rest read what a sent link shows on the
+      // stores what Apple signed about a subscription, one says what is on for everyone, and the rest read what a sent link shows on the
       // page a signed-out visitor opens from it: its owner's name, the program or workout they sent, and its picture.
       {
         allow: [
@@ -536,6 +536,7 @@ export default defineConfig({
           "openConnections",
           "callerForToken",
           "applyAppleNotice",
+          "featuresForEveryone",
           "friendLinkOwner",
           "openProgramLink",
           "openWorkoutLink",

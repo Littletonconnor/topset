@@ -56,6 +56,13 @@ export async function featureList(deps: Deps, caller: Caller): Promise<FeatureLi
   return { features: await featuresOf(deps, caller), oldest_build: OLDEST_BUILD };
 }
 
+/** What an app with no account reads: what is on for everyone, and nothing about anyone. */
+export async function featuresForEveryone(deps: Deps): Promise<FeatureList> {
+  const rows = await deps.db.select().from(featureTargets).where(eq(featureTargets.target, EVERYONE));
+  const on = new Set(rows.map((row) => row.feature));
+  return { features: FeatureName.options.filter((name) => on.has(name)), oldest_build: OLDEST_BUILD };
+}
+
 const afterPrefix = (rows: readonly Row[], prefix: string): string[] =>
   rows.filter((row) => row.target.startsWith(prefix)).map((row) => row.target.slice(prefix.length));
 

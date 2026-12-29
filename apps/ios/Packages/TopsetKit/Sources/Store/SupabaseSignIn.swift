@@ -116,7 +116,7 @@ public final class SupabaseSignIn: SignInService {
         let api = TopsetAPI(
             baseURL: backend.api, token: session.accessToken, transport: transport, onAnswer: Diagnostics.request)
         // Read beside the account, so a new lifter who pays sees what it costs before Today, not after.
-        async let switches = Self.switches(api)
+        async let switches = Self.switches { try await api.features() }
         let restored: ReturningLifter?
         do {
             restored = try await Self.lookUp(api)
@@ -138,16 +138,6 @@ public final class SupabaseSignIn: SignInService {
         async let settings = api.settings()
         async let gyms = api.gyms()
         return try await ReturningLifter(profile: profile, settings: settings, gyms: gyms)
-    }
-
-    /// What is turned on for whoever signed in. Nil when it can't be read: sync asks again within a minute.
-    private nonisolated static func switches(_ api: TopsetAPI) async -> FeatureListRecord? {
-        do {
-            return try await api.features()
-        } catch {
-            Diagnostics.report(error, area: "auth.switches")
-            return nil
-        }
     }
 
     func connect(_ id: AthleteID) {

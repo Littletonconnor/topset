@@ -33,7 +33,7 @@ export const SetFreeAccessInput = z
       .nullable()
       .optional()
       .describe(
-        "Free months, counted from the day it was first given or the day they joined, whichever is later; raise it to give more. null has no end.",
+        "Free months, counted from the day it was given or the day they joined, whichever is later. Raise it to give more while it runs; given again once it has run out, it starts afresh. null has no end.",
       ),
     stop: z.boolean().default(false).describe("Takes free access back from them. Leave months out with it."),
   })

@@ -8331,7 +8331,7 @@
             "format": "date-time"
           },
           "months": {
-            "description": "Free months, counted from the day it was first given or the day they joined, whichever is later; raise it to give more. null has no end.",
+            "description": "Free months, counted from the day it was given or the day they joined, whichever is later. Raise it to give more while it runs; given again once it has run out, it starts afresh. null has no end.",
             "anyOf": [
               {
                 "type": "integer",

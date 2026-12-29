@@ -161,6 +161,16 @@ describe("a feature", () => {
   });
 });
 
+const onForEveryone = async () => FeatureList.parse(await (await fetch(`${served.url}/features`)).json()).features;
+
+it("a phone with no account hears only what is on for everyone", async () => {
+  await save({ people: [{ email: sam.email }], add_to: ["family"] });
+  await give({ groups: ["family"], percent: 100 });
+  expect(await onForEveryone()).toEqual([]);
+  await give({ everyone: true });
+  expect(await onForEveryone()).toEqual(["paywall"]);
+});
+
 it("nobody but the developer finds these tools", async () => {
   const tools = ["list_people", "save_people", "list_features", "set_feature"];
   const answers = await Promise.all(tools.map(async (tool) => call(tool, {}, sam.athleteId)));

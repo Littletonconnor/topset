@@ -10,7 +10,7 @@ import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { directoryChallengeRoutes } from "./directoryChallenge.ts";
-import { featureRoutes } from "./features.ts";
+import { featureRoutes, openFeatureRoutes } from "./features.ts";
 import { feedbackRoutes } from "./feedback.ts";
 import { friendLinkRoutes } from "./friendLinkPage.ts";
 import { friendsRoutes } from "./friends.ts";
@@ -60,7 +60,7 @@ function publicPages(app: Hono<HttpEnv>, options: HttpOptions): void {
   app.route("/", workoutLinkRoutes(options)).route("/", pageImageRoutes(options));
   app.route("/", privacyRoutes()).route("/", termsRoutes());
   app.route("/", supportRoutes()).route("/", appleNotificationRoutes(options));
-  app.route("/", aiGuideRoutes());
+  app.route("/", aiGuideRoutes()).route("/", openFeatureRoutes(options));
   app.route("/", directoryChallengeRoutes(options.openaiChallenge));
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));

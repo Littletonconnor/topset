@@ -84,11 +84,14 @@ export async function setFreeAccess(
         }),
       ),
     )
-    // The day it was first given stays, so six months in place of three adds three.
+    // The day it was given stays while it runs, so six months in place of three adds three. Once it has
+    // run out, giving it again starts it afresh.
     .onConflictDoUpdate({
       target: freeAccess.target,
       set: {
         months,
+        createdAt: sql`case when ${freeAccess.createdAt} + make_interval(months => ${freeAccess.months}) <= excluded.created_at
+          then excluded.created_at else ${freeAccess.createdAt} end`,
         joinedBefore: sql`excluded.joined_before`,
         updatedAt: now,
         updatedBy: caller.actor,
