@@ -61,7 +61,7 @@ public enum FirstMonthText {
     /// "+20 lb", "+3 reps" or "Same", at the end of its row; nil for a lift that slipped.
     public static func gain(_ lift: FirstMonth.Lift) -> String? {
         switch lift.change {
-        case .weight(let pounds): lift.isAssisted ? "\u{2212}\(loadLabel(pounds))" : "+\(loadLabel(pounds))"
+        case .weight(let pounds): lift.isAssisted ? "\u{2212}\(gapLabel(pounds))" : "+\(gapLabel(pounds))"
         case .reps(let reps): "+\(count(reps))"
         case .same: String(localized: "Same")
         case .down: nil

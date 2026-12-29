@@ -30,7 +30,7 @@ enum WeekGains {
     /// "+5 lb", or "+1 rep" at the same weight or a lighter one.
     static func gained(_ lift: Lift) -> String {
         let more = lift.now.loadLb - lift.start.loadLb
-        if more > 0 { return "+\(loadLabel(more))" }
+        if more > 0 { return "+\(gapLabel(more))" }
         let reps = max(lift.now.reps - lift.start.reps, 1)
         return reps == 1 ? String(localized: "+1 rep") : String(localized: "+\(reps) reps")
     }

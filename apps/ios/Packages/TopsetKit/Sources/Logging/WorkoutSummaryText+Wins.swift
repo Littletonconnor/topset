@@ -97,7 +97,7 @@ extension WorkoutSummaryText {
     /// "1 more rep on Back Squat", "10 lb more on Back Squat".
     private static func gainText(_ lead: VersusLastTime) -> String {
         switch lead.gain {
-        case .heavier(let byLb): "\(loadLabel(byLb)) more on \(lead.name)"
+        case .heavier(let byLb): "\(gapLabel(byLb)) more on \(lead.name)"
         case .moreReps(let reps): "\(reps == 1 ? "1 more rep" : "\(reps) more reps") on \(lead.name)"
         }
     }
