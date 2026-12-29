@@ -19,6 +19,8 @@ extension WholeAppTests {
                 let app = try OpenApp("limits", on: screen, lifter: lifter)
                 lifter = app.container
                 for problem in Set(await app.problems()) { Issue.record("\(screen): \(problem)") }
+                // No page left over from an old result covers Today.
+                if screen == "home" { #expect(app.reading.words.contains("Waiting on you")) }
                 await app.close()
             }
             // Two of the five friends called Riley, told apart once Friends is read.

@@ -46,7 +46,11 @@ extension DemoSeed {
         if let tab = demo.crowdTab { state.apply(tab, at: now) }
         state.apply(
             FriendSharingRecord(days: true, workouts: true, strength: true, weights: true, friendsOfFriends: .on))
-        if let challenges = demo.crowdChallenges { state.apply(challenges) }
+        if let challenges = demo.crowdChallenges {
+            state.apply(challenges)
+            // Or Today opens under the last result's page.
+            state.markSeen(Set(challenges.past.map(\.id)))
+        }
         state.apply(demo.automatic)
         state.apply(demo.crowdMonth)
         state.apply(demo.crowdLeaderboard)

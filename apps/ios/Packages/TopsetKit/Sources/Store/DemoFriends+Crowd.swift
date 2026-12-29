@@ -107,7 +107,7 @@ extension DemoFriends {
                     "past\(week)", "miles", (-7 * week, -7 * week + 6, week % 2 == 0 ? "won" : "lost"),
                     ten.enumerated().map { place, person in
                         line(
-                            person, (place == 0) == (week % 2 == 0) ? "won" : "lost",
+                            person, place == week % 2 ? "won" : "lost",
                             score: 160_934 - Double(place) * 9000, ["metres": 160_934 - Double(place) * 9000])
                     })
             },
