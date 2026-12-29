@@ -1,4 +1,3 @@
-import Contracts
 import Foundation
 import Store
 import SwiftData
@@ -21,10 +20,11 @@ extension WholeAppTests {
                 for problem in Set(await app.problems()) { Issue.record("\(screen): \(problem)") }
                 // No page left over from an old result covers Today.
                 if screen == "home" { #expect(app.reading.words.contains("Waiting on you")) }
+                // Five friends are called Riley, so "Riley" alone is nobody.
+                let unclear = app.reading.words.filter { $0.contains(/Riley(?! \p{Lu})/) }
+                #expect(unclear.isEmpty, "\(screen)")
                 await app.close()
             }
-            // Two of the five friends called Riley, told apart once Friends is read.
-            #expect(["Riley Chen", "Riley Park"].map(FriendNames.current.short) == ["Riley C.", "Riley P."])
         }
     }
 }
