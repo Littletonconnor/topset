@@ -5,7 +5,7 @@ import type { FriendLiftHistory, FriendLifts } from "@topset/schema/friendLifts.
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import type { TrainedLift } from "@topset/schema/friendPage.ts";
 import type { FriendSharing } from "@topset/schema/friends.ts";
-import type { CatalogExerciseID } from "@topset/schema/ids.ts";
+import type { AthleteID, CatalogExerciseID } from "@topset/schema/ids.ts";
 import type { Exposure } from "@topset/training/exposures.ts";
 import { GAIN_DAYS } from "@topset/training/liftStrength.ts";
 import { addDays } from "@topset/training/weeks.ts";
@@ -71,13 +71,17 @@ function daysOf(exposures: readonly Exposure[], weights: boolean): FriendLiftHis
   }));
 }
 
-/** Each friend's last 6 months on the lift, whoever trained it last first. */
-export async function friendLifts(deps: Deps, caller: Caller, exerciseId: CatalogExerciseID): Promise<FriendLifts> {
+/** Each friend's last 6 months on the lift, whoever trained it last first; one friend's when asked for one. */
+export async function friendLifts(
+  deps: Deps,
+  caller: Caller,
+  { exerciseId, friendId }: { readonly exerciseId: CatalogExerciseID; readonly friendId?: AthleteID | undefined },
+): Promise<FriendLifts> {
   const none: FriendLifts = { exercise_id: exerciseId, friends: [] };
   if (!showsLoad(exerciseId)) {
     return none;
   }
-  const everyone = await friendIdsOf(deps, caller);
+  const everyone = (await friendIdsOf(deps, caller)).filter((id) => friendId === undefined || id === friendId);
   const sharing = await sharingOf(deps, caller, everyone);
   const friendIds = everyone.filter((id) => sharesLifts(sharing.get(id) ?? DEFAULT_SHARING));
   if (friendIds.length === 0) {

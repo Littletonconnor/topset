@@ -30,6 +30,9 @@ export const FriendLiftHistory = z.object({
   days: z.array(FriendLiftDay),
 });
 
+/** One friend, for their page of it; everyone when left out, which an older app reads. */
+export const FriendLiftsQuery = z.object({ friend_id: AthleteID.optional() });
+
 /** Every friend who trains the lift and shares both days and strength, whoever trained it last first. */
 export const FriendLifts = z.object({ exercise_id: z.string(), friends: z.array(FriendLiftHistory) });
 

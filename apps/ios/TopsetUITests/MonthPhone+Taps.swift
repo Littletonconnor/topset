@@ -73,9 +73,7 @@ extension MonthPhone {
             guard let bar = screen.tabBar, !screen.isTab(node), !screen.isInTitleBar(node) else { return node }
             if node.frame.maxX > app.frame.width, node.frame.width < app.frame.width, node.frame.maxY < bar.minY {
                 // A card further along its row.
-                let from = app.coordinate(withNormalizedOffset: .zero)
-                    .withOffset(CGVector(dx: app.frame.width - 60, dy: node.point.y))
-                from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -260, dy: 0)))
+                swipeShelf(at: node.point.y)
             } else if node.frame.maxY > bar.minY {
                 app.swipeUp(velocity: .slow)
             } else if node.point.y < 118 {
@@ -90,6 +88,13 @@ extension MonthPhone {
             node = moved
         }
         return node
+    }
+
+    /// Brings the next card of a row that scrolls sideways into view.
+    func swipeShelf(at height: CGFloat) {
+        let from = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.frame.width - 60, dy: height))
+        from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -260, dy: 0)))
     }
 
     func tap(at point: CGPoint) {
