@@ -1,0 +1,19 @@
+name: Land request
+
+# Wakes land.yml when a pull request gets the `land` label, by finishing. land.yml can't listen for the
+# label itself: GitHub refuses to start a workflow on pull_request_target that calls ci.yml and ios.yml.
+# It runs main's copy of this file and checks out nothing.
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  wake:
+    if: github.event.label.name == 'land'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: echo "Land looks for what is ready next."
