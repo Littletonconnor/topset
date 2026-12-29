@@ -59,7 +59,7 @@ on:
 # closing it: that starts a run with nothing to do, which takes the older one's
 # place, so no Mac builds a pull request that main already holds. One labelled
 # `flows` keeps its run, for the photos. On main the run going on finishes, so main gets an
-# answer. The server doesn't wait for it: ci.yml's release job goes by the server's own checks.
+# answer. A push to main by hand is the only one it sees.
 concurrency:
   group: ios-${{ inputs.ref || github.event.pull_request.number || github.ref }}${{ github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'flows') && '-closed' || '' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.ref != 'refs/heads/main' }}
