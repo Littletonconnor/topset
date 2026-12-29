@@ -75,4 +75,10 @@ struct RaisedBarShape: Equatable {
         let every = max(1, Int((26 / step).rounded(.up)))
         return Array(stride(from: 0, through: most, by: every))
     }
+
+    /// "Start", "+2%", or "4" where the numbers count holes, two to a percent.
+    static func label(_ percent: Int, countsHoles: Bool) -> String {
+        if percent == 0 { return String(localized: "Start") }
+        return countsHoles ? "\(percent * 2)" : "+\(percent)%"
+    }
 }

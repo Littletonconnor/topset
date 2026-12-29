@@ -32,8 +32,8 @@ function missStreak(input: NextTargetInput, load: number, assisted: boolean): nu
 }
 
 function onShort(judged: Judged): NextTargetResult {
-  const { input, sets, load } = judged;
-  const because = clip(`Did ${sets.length} of ${input.prescription.sets} sets. Same ${loadText(load)} next time.`);
+  const { load } = judged;
+  const because = clip(`Same ${loadText(load)} next time, for every set.`);
   return result(judged, { load_lb: load, decision: "hold", because });
 }
 

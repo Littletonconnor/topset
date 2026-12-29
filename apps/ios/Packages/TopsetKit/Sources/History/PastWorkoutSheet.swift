@@ -84,6 +84,8 @@ struct PastWorkoutSheet: View {
             SkyPage(title: summary.title, light: light) { place in
                 SkyHeader(picture, place: place, light: light, startsBesideBar: true) {
                     SkyWords(eyebrow: title, title: summary.title, detail: detail)
+                        // Clear of ⋯ and ✕ beside it: a long name wraps before them.
+                        .padding(.trailing, 2 * HitTarget.min + Space.s2)
                 } ground: {
                 }
             } rest: {

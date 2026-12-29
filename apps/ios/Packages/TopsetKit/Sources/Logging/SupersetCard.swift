@@ -19,8 +19,9 @@ struct SupersetCard: View {
     let dialogs: Dialogs
     let actions: LiftPage.Actions
 
-    /// The lift tapped to do out of turn, until its set is logged.
-    @State private var chosen: WorkoutExercise.ID?
+    /// The lift tapped to do out of turn, until its set is logged. The screen
+    /// holds it, so VoiceOver's double tap logs the set in the card.
+    @Binding var chosen: WorkoutExercise.ID?
 
     /// The questions the ⋯ asks, drawn from it.
     struct Dialogs {

@@ -80,7 +80,7 @@ struct AutomaticScreen: View {
     private func title(_ automatic: Automatic, centred: Bool) -> some View {
         let today = LocalDate.string(for: .now)
         return VStack(alignment: centred ? .center : .leading, spacing: Space.s1) {
-            Text(verbatim: AutomaticText.detail(automatic, today: today)).font(.topsetFootnote)
+            DottedText(verbatim: AutomaticText.detail(automatic, today: today)).font(.topsetFootnote)
             Text(verbatim: AutomaticText.title(automatic, today: today)).font(.topsetTitle1)
         }
         .multilineTextAlignment(centred ? .center : .leading)

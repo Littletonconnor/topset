@@ -23,6 +23,8 @@ struct RaceGame: Equatable {
     var deck: [PlayingCardRecord] = []
     /// It has begun or is over, so everyone has a number to show.
     var hasScores = false
+    /// The rack of bars has a hole for each new best, not each half percent.
+    var countsHoles = false
 
     enum Outcome { case kept, lost }
 

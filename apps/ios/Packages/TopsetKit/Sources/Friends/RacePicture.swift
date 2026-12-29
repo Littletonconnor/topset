@@ -29,7 +29,8 @@ struct RacePicture: View {
         case .lift:
             RaisedBars(
                 bars: now.map { RaisedBar(id: $0.id, color: $0.color, gain: $0.gain) },
-                highest: sides.map(\.gain).max() ?? 0, me: me, light: light, place: place
+                highest: sides.map(\.gain).max() ?? 0, me: me, light: light, place: place,
+                countsHoles: game.countsHoles
             ) { face($0, $1) }
         case .distance: trail(now)
         case .minutes:

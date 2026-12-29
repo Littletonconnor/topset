@@ -94,11 +94,11 @@ extension WorkoutSummaryText {
         return "\(set), est. max \(loadLabel(max, whole: true))"
     }
 
-    /// "1 more rep on Back Squat", "10 lb more on Back Squat".
+    /// "1 more rep than last time on Back Squat", "10 lb more than last time on Back Squat".
     private static func gainText(_ lead: VersusLastTime) -> String {
         switch lead.gain {
-        case .heavier(let byLb): "\(gapLabel(byLb)) more on \(lead.name)"
-        case .moreReps(let reps): "\(reps == 1 ? "1 more rep" : "\(reps) more reps") on \(lead.name)"
+        case .heavier(let byLb): "\(gapLabel(byLb)) more than last time on \(lead.name)"
+        case .moreReps(let reps): "\(reps == 1 ? "1 more rep" : "\(reps) more reps") than last time on \(lead.name)"
         }
     }
 

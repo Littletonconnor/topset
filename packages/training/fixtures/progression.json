@@ -307,7 +307,7 @@
         "load_lb": 185,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Did 2 of 3 sets. Same 185 next time.",
+        "because": "Same 185 next time, for every set.",
         "rule_applied": "double"
       }
     },

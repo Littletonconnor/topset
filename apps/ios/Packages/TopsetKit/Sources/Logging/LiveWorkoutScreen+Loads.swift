@@ -51,19 +51,25 @@ extension LiveWorkoutScreen {
         return String(text[..<end.lowerBound]) + "."
     }
 
-    /// The lighter day on its lift's page, until it's taken or the next set is logged.
+    /// The lighter day on its lift's page or its superset's, until it's taken or the next set is logged.
     @ViewBuilder
-    func lighterDayNotice(for exercise: WorkoutExercise) -> some View {
-        if let day = lighterDay, day.isOpen, day.exercise.id == exercise.id {
+    func lighterDayNotice(for lifts: [WorkoutExercise]) -> some View {
+        if let day = lighterDay, day.isOpen, lifts.contains(where: { $0.id == day.exercise.id }) {
             Notice(
                 .attention, systemImage: "scalemass",
                 title: Text(verbatim: Self.firstSentence(of: day.because).trimmingCharacters(in: ["."])),
-                detail: Text("A lighter day: \(loadLabel(day.loadLb))")
+                detail: Text(verbatim: Self.lighterLine(day.loadLb, of: lifts.count > 1 ? day.exercise.name : nil))
             ) {
                 Button("Go lighter") { takeLighterDay(day) }.buttonStyle(.pillProminent)
             }
             .motionTransition(.fade)
         }
+    }
+
+    /// "A lighter day: 175 lb"; on a superset's page it names the lift.
+    static func lighterLine(_ loadLb: Double, of lift: String?) -> String {
+        lift.map { String(localized: "A lighter day for \($0): \(loadLabel(loadLb))") }
+            ?? String(localized: "A lighter day: \(loadLabel(loadLb))")
     }
 
     private func takeLighterDay(_ day: LighterDay) {

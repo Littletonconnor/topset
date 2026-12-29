@@ -39,7 +39,7 @@ struct TugAfterWorkout: View {
                 .frame(height: 170)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: step.title).font(.topsetHeadline).foregroundStyle(Palette.ink)
-                Text(verbatim: step.detail(today: today)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: step.detail(today: today)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             .padding(Space.s4)
             .accessibilityElement(children: .combine)
