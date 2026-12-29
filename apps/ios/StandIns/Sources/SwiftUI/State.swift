@@ -95,14 +95,20 @@ extension State: Sendable where Value: Sendable {}
 
 @propertyWrapper public struct AppStorage<Value>: DynamicProperty, KeepsState {
     private let place: Place<Value>
+    /// Set where two views share a key, so one sees what the other wrote.
+    private var defaults: Binding<Value>?
     var box: AnyObject { place.box }
     func keep(_ box: AnyObject) { place.keep(box) }
     private init(place: Place<Value>) { self.place = place }
     public var wrappedValue: Value {
-        get { place.value }
-        nonmutating set { place.value = newValue }
+        get { defaults?.wrappedValue ?? place.value }
+        nonmutating set {
+            if let defaults { defaults.wrappedValue = newValue } else { place.value = newValue }
+        }
     }
-    public var projectedValue: Binding<Value> { Binding(read: { place.value }, write: { place.value = $0 }) }
+    public var projectedValue: Binding<Value> {
+        defaults ?? Binding(read: { place.value }, write: { place.value = $0 })
+    }
 }
 extension AppStorage {
     public init(wrappedValue: Value, _ key: String, store: UserDefaults? = nil) where Value == Bool {
@@ -130,7 +136,11 @@ extension AppStorage where Value: ExpressibleByNilLiteral {
     public init(_ key: String, store: UserDefaults? = nil) where Value == Int? { self.init(place: Place(nil)) }
     public init(_ key: String, store: UserDefaults? = nil) where Value == Double? { self.init(place: Place(nil)) }
     public init(_ key: String, store: UserDefaults? = nil) where Value == String? { self.init(place: Place(nil)) }
-    public init(_ key: String, store: UserDefaults? = nil) where Value == Data? { self.init(place: Place(nil)) }
+    public init(_ key: String, store: UserDefaults? = nil) where Value == Data? {
+        self.init(place: Place(nil))
+        defaults = Binding(
+            read: { UserDefaults.standard.data(forKey: key) }, write: { UserDefaults.standard.set($0, forKey: key) })
+    }
 }
 
 @propertyWrapper public struct FocusState<Value: Hashable>: DynamicProperty {

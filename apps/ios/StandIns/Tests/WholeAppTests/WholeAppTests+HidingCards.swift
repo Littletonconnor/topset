@@ -10,13 +10,16 @@ extension WholeAppTests {
         @Test("every card can be put away, whoever asks", arguments: ["long-run", "sore", "friends"])
         func every(seed: String) async throws {
             let app = try OpenApp(seed, on: "home")
-            try #require(await app.button(saying: "Hide "))
+            _ = try #require(await app.button(saying: "Hide "))
             #expect(app.reading.words.contains("Waiting on you"))
+            var hidden: [String] = []
             for _ in 0..<20 where app.reading.words.contains("Waiting on you") {
-                try #require(await app.button(saying: "Hide ")).tap()
+                let hide = try #require(await app.button(saying: "Hide "))
+                hidden.append(hide.words)
+                hide.tap()
                 await app.reading.settle(limit: 20)
             }
-            #expect(!app.reading.words.contains("Waiting on you"))
+            #expect(!app.reading.words.contains("Waiting on you"), "still there after \(hidden)")
             for problem in Set(await app.problems()) { Issue.record("\(seed): \(problem)") }
             await app.close()
         }
