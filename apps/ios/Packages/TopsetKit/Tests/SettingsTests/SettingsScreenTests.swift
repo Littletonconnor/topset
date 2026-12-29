@@ -47,8 +47,8 @@ struct SettingsScreenTests {
 
     @Test("the line under the name says the goal in words, or asks for it")
     func goalLine() {
-        #expect(SettingsScreen.goalLine(.muscle, days: 4) == "Building muscle, 4 days a week")
-        #expect(SettingsScreen.goalLine(.strength, days: 1) == "Getting stronger, 1 day a week")
+        #expect(SettingsScreen.goalLine(.muscle, days: 4) == "Building muscle, 4\u{A0}days\u{A0}a\u{A0}week")
+        #expect(SettingsScreen.goalLine(.strength, days: 1) == "Getting stronger, 1\u{A0}day\u{A0}a\u{A0}week")
         #expect(SettingsScreen.goalLine(.general, days: 0) == "Getting fitter")
         #expect(SettingsScreen.goalLine(nil, days: 0) == "Add your goal and experience")
     }

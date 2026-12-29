@@ -39,6 +39,15 @@ struct WorkoutQueryTests {
         #expect(try container.mainContext.fetch(WorkoutQuery.completed(onDay: "1999-01-01")).isEmpty)
     }
 
+    @Test("a workout's own sheet reads that one alone, though another was done the same day")
+    func byID() throws {
+        let morning = Date(timeIntervalSince1970: 1_797_000_000)
+        let lifting = try finished("Workout C", at: morning)
+        _ = try finished("Treadmill Walk", at: morning.addingTimeInterval(600))
+        let found = try container.mainContext.fetch(WorkoutQuery.completed(id: lifting.id))
+        #expect(found.map(\.id) == [lifting.id])
+    }
+
     @Test("a window's sets come in one read, and nothing from outside it")
     func setsInWindow() throws {
         let morning = Date(timeIntervalSince1970: 1_797_000_000)

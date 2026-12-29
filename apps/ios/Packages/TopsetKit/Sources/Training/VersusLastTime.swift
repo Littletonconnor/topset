@@ -40,6 +40,12 @@ public struct VersusLastTime: Equatable, Sendable {
         return "Beat \(loadText(load, unit: unit)) × \(reps)"
     }
 
+    /// Whether today's weight can beat last time's top set: a lighter one, for more reps, isn't there to. No weight yet can.
+    public static func isInReach(_ last: [SetInput], from loadLb: Double?) -> Bool {
+        guard let loadLb, let best = top(of: last)?.loadLb else { return true }
+        return loadLb >= best
+    }
+
     /// The biggest gain across the workout's lifts: the most weight added
     /// for its size, a rep counting as about 3 % of the weight.
     public static func lead(_ gains: [VersusLastTime]) -> VersusLastTime? {
