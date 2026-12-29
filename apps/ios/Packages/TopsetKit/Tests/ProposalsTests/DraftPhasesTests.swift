@@ -31,7 +31,5 @@ struct DraftPhasesTests {
         #expect(phases[0].when.hasPrefix("4 weeks from "))
         #expect(phases[2].when.hasPrefix("1 week from "))
         #expect(phases[1].plan.days.map(\.dayKey) == ["a", "b"])
-        #expect(DraftReview.daysAWeek(spec.phases) == "1–2")
-        #expect(DraftReview.daysAWeek([]) == nil)
     }
 }

@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// Reviewing an AI's draft: who sent it and why, the change as the title,
+/// Reviewing an AI's draft: a new program on its own page, or who sent a change and why, the change as the title,
 /// three figures, every change by day, weekly sets against the range and
 /// anything worth a look, then Accept, Edit first or Reject. Nothing reaches
 /// the plan until you accept, and either choice can be undone from the change log.
@@ -63,59 +63,74 @@ public struct ProposalReviewScreen: View {
         let draft = DraftReview(
             proposal: proposal, record: record, before: preview.before, after: preview.after,
             running: running)
-        return ScrollView {
-            VStack(alignment: .leading, spacing: Space.s6) {
-                header(
-                    proposal, record: record, draft: draft, lead: (preview.after ?? preview.before)?.leadLift)
-                if draft.isStale {
-                    ReviewNotice(
-                        .error, title: String(localized: "This draft is out of date"),
-                        detail: String(
-                            localized:
-                                "Your program changed after \(proposal.authorName) wrote it, so it no longer fits. Ask for a fresh one, or reject it."
-                        ))
-                }
-                if preview.after != nil, !draft.isStale, !fitRows.isEmpty {
-                    FitCheckCard(
-                        rows: fitRows,
-                        asIs: preview.before == nil ? "You can still start it as is." : "You can still accept it as is."
-                    )
-                }
-                if let summary = draft.summary { ReviewSummary(summary) }
-                details(of: draft, record: record, proposal: proposal, keyed: preview.after)
-                    .opacity(draft.isStale ? 0.45 : 1)
-                if !proposal.isPending() {
-                    StatusNote(proposal: proposal)
+        return page(proposal, record: record, draft: draft, preview: preview)
+            .onChange(of: preview.after, initial: true) { _, plan in
+                let fit = plan.map { ProgramFit.check($0, in: context) }
+                fitRows =
+                    fit?.rows.map {
+                        FitCheckCard.Row($0.title, detail: $0.detail, status: $0.status.rawValue, fix: $0.fix)
+                    } ?? []
+            }
+            .safeAreaBar(edge: .bottom) {
+                if proposal.isPending() {
+                    actions(proposal, draft: draft)
                 }
             }
-            .padding(.horizontal, Space.s5)
-            .padding(.top, Space.s2)
-            .padding(.bottom, Space.s6)
-        }
-        .titleOnScroll(draft.title, after: 96)
-        // Hard edges: the close button and the dock sit on solid ground, so
-        // rows never show through them while you scroll.
-        .scrollEdgeEffectStyle(.hard, for: .all)
-        .onChange(of: preview.after, initial: true) { _, plan in
-            let fit = plan.map { ProgramFit.check($0, in: context) }
-            fitRows =
-                fit?.rows.map {
-                    FitCheckCard.Row($0.title, detail: $0.detail, status: $0.status.rawValue, fix: $0.fix)
-                } ?? []
-        }
-        .safeAreaBar(edge: .bottom) {
-            if proposal.isPending() {
-                actions(proposal, draft: draft)
+            .aboveGuideCard()
+            .sheet(isPresented: $rejecting) {
+                RejectSheet(authorName: proposal.authorName) { note in
+                    book.reject(proposal, note: note)
+                    rejecting = false
+                    decided += 1
+                    dismiss()
+                }
             }
-        }
-        .aboveGuideCard()
-        .sheet(isPresented: $rejecting) {
-            RejectSheet(authorName: proposal.authorName) { note in
-                book.reject(proposal, note: note)
-                rejecting = false
-                decided += 1
-                dismiss()
+    }
+
+    /// A new program opens on its week, and a change to one on the lift it changes.
+    @ViewBuilder
+    private func page(
+        _ proposal: Proposal, record: ProposalRecord, draft: DraftReview,
+        preview: (before: ProgramSpec?, after: ProgramSpec?)
+    ) -> some View {
+        if case .newProgram(let spec) = record.payload {
+            NewProgramPage(
+                spec: spec, plan: preview.after ?? spec, draft: draft, author: proposal.authorName,
+                reason: record.reason, fitRows: fitRows
+            ) {
+                if !proposal.isPending() { StatusNote(proposal: proposal) }
             }
+        } else {
+            ScrollView {
+                VStack(alignment: .leading, spacing: Space.s6) {
+                    header(
+                        proposal, record: record, draft: draft, lead: (preview.after ?? preview.before)?.leadLift)
+                    if draft.isStale {
+                        ReviewNotice(
+                            .error, title: String(localized: "This draft is out of date"),
+                            detail: String(
+                                localized:
+                                    "Your program changed after \(proposal.authorName) wrote it, so it no longer fits. Ask for a fresh one, or reject it."
+                            ))
+                    }
+                    if preview.after != nil, !draft.isStale, !fitRows.isEmpty {
+                        FitCheckCard(rows: fitRows, asIs: "You can still accept it as is.")
+                    }
+                    if let summary = draft.summary { ReviewSummary(summary) }
+                    details(of: draft, record: record)
+                        .opacity(draft.isStale ? 0.45 : 1)
+                    if !proposal.isPending() {
+                        StatusNote(proposal: proposal)
+                    }
+                }
+                .padding(.horizontal, Space.s5)
+                .padding(.top, Space.s2)
+                .padding(.bottom, Space.s6)
+            }
+            .titleOnScroll(draft.title, after: 96)
+            // Hard edges: the close button and the dock sit on solid ground, so
+            // rows never show through them while you scroll.
+            .scrollEdgeEffectStyle(.hard, for: .all)
         }
     }
 
@@ -127,43 +142,15 @@ public struct ProposalReviewScreen: View {
             SceneCard(
                 lead ?? "back-squat", title: Text(verbatim: draft.title),
                 detail: draft.subtitle.map { Text(verbatim: $0) })
-            if !record.reason.isEmpty {
-                if case .newProgram = record.payload {
-                    // A new program's reason is its overview, not a reply to anything.
-                    Text(verbatim: record.reason)
-                        .font(.topsetBody).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, Space.s1)
-                } else {
-                    ReviewQuote(record.reason).padding(.top, Space.s2)
-                }
-            }
+            if !record.reason.isEmpty { ReviewQuote(record.reason).padding(.top, Space.s2) }
         }
     }
 
     @ViewBuilder
-    private func details(
-        of draft: DraftReview, record: ProposalRecord, proposal: Proposal, keyed: ProgramSpec?
-    ) -> some View {
-        switch record.payload {
-        case .newProgram(let spec) where !spec.phases.isEmpty:
-            DraftPhases(spec: spec, author: proposal.authorName)
-        case .newProgram(let spec):
-            VStack(alignment: .leading, spacing: Space.s6) {
-                // The keyed plan: a spec as an AI sent it may leave every slot
-                // key empty, and rows that share an id draw the first one over and over.
-                NewProgramSummary(plan: keyed ?? spec, author: proposal.authorName)
-                if let review = draft.review {
-                    review.sections(newProgram: true)
-                }
-            }
-        case .programChange:
-            if let review = draft.review, !draft.isStale {
-                review.sections(clear: draft.clearNote)
-            } else {
-                ChangeList(diff: record.diff)
-            }
-        case .sessionAdjustment:
+    private func details(of draft: DraftReview, record: ProposalRecord) -> some View {
+        if case .programChange = record.payload, let review = draft.review, !draft.isStale {
+            review.sections(clear: draft.clearNote)
+        } else {
             ChangeList(diff: record.diff)
         }
     }

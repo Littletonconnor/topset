@@ -54,10 +54,4 @@ struct CoachTextFixTests {
         #expect(CoachText.cleared(chest).first?.detail == "1 rep left on most sets")
         #expect(CoachText.cleared(CoachAnswer(kind: .tired, key: "tired")).isEmpty)
     }
-
-    @Test("the picture says the sets now and what to aim for")
-    func sets() {
-        #expect(CoachText.setsNow(chest)?.now == "6 sets a week now.")
-        #expect(CoachText.setsNow(CoachAnswer(kind: .tired, key: "tired")) == nil)
-    }
 }

@@ -73,6 +73,14 @@ extension ProgramCalendar {
         }
     }
 
+    /// How many of its days each week had done with a new best, week 1 first.
+    /// - Parameter bests: "2026-12-22" for each day with one.
+    public func bestByWeek(days: [ProgramDay], log: ProgramLog, bests: Set<String>) -> [Int] {
+        guard weeks > 0 else { return [] }
+        let had = log.own.filter { bests.contains(LocalDate.string(for: $0.date)) }
+        return doneByWeek(days: days, log: ProgramLog(programID: log.programID, logged: had))
+    }
+
     /// The next planned day still to do, from a date on: that day's own day
     /// unless it is done in its week, else the next planned day not yet done
     /// in its week. Before the program starts, its first day. Nil once the

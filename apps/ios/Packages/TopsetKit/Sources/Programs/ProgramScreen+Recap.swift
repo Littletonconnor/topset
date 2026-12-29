@@ -54,42 +54,27 @@ extension ProgramScreen {
         return order.compactMap { lifts[$0] }
     }
 
-    /// "3 of 5 lifts went up on this program.", a row per lift, and in the deload
-    /// week why it's lighter. Nothing when no lift has two sessions yet.
-    @ViewBuilder
-    var recapSection: some View {
+    /// A row per lift that went up, and in the deload week why it's lighter. Nothing when none has yet. Once the
+    /// program is over the sky says how many.
+    @ViewBuilder var recapSection: some View {
         if let recap, let headline = recap.headline {
             VStack(alignment: .leading, spacing: Space.s2) {
                 if !isFinished {
                     Text(verbatim: headline).font(.topsetHeadline).foregroundStyle(Palette.ink)
                         .padding(.horizontal, Space.s1)
                 }
-                if isFinished || !recap.rows.isEmpty {
-                    VStack(spacing: 0) {
-                        // The end of the program gets its own picture: the lifter with the weeks behind them.
-                        if isFinished {
-                            LiftSceneHeader(
-                                recap.rows.first?.id ?? "overhead-press", eyebrow: headline,
-                                title: String(localized: "Program done"), light: .dusk)
+                VStack(spacing: 0) {
+                    ForEach(recap.rows) { row in
+                        if row.id != recap.rows.first?.id { Divider().padding(.leading, Space.s4 + 44 + Space.s3) }
+                        Button {
+                            onRoute(.exercise(id: row.id))
+                        } label: {
+                            RecapLiftRow(row: row)
                         }
-                        VStack(spacing: Space.s3) {
-                            ForEach(recap.rows) { row in
-                                if row.id != recap.rows.first?.id { Divider() }
-                                HStack(spacing: Space.s3) {
-                                    ExerciseIcon(row.id, size: 44)
-                                    Text(verbatim: row.name).font(.topsetBody).foregroundStyle(Palette.ink)
-                                    Spacer(minLength: Space.s3)
-                                    Text(verbatim: row.text).font(.topsetBody).monospacedDigit()
-                                        .foregroundStyle(Palette.ink2)
-                                }
-                                .accessibilityElement(children: .combine)
-                            }
-                        }
-                        .padding(recap.rows.isEmpty ? 0 : Space.s4)
+                        .buttonStyle(.plain)
                     }
-                    .cardSurface()
-                    .clipShape(.rect(cornerRadius: Radius.xl))
                 }
+                .cardSurface()
                 if isActive {
                     Text("Deload week: fewer sets and lighter weights clear fatigue, so you start fresh after it.")
                         .font(.topsetFootnote).foregroundStyle(Palette.ink2)

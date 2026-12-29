@@ -137,8 +137,7 @@ struct NewProgramSheet: View {
                 DayEditorScreen(draft: draft, dayKey: key, onRoute: nil)
             case .review:
                 BuildReviewScreen(
-                    draft: draft, label: String(localized: "Step 3 of 3 · Review"),
-                    choosesSchedule: start == .forMe || start == .readyMade, startOn: finder.picked,
+                    draft: draft, choosesSchedule: start == .forMe || start == .readyMade, startOn: finder.picked,
                     onSave: save)
             }
         }
@@ -150,7 +149,7 @@ struct NewProgramSheet: View {
 
     /// From your last 4 weeks: the program Topset made, to review, with Edit to change it first.
     private func builtForYou(_ draft: PlanDraft) -> some View {
-        BuildReviewScreen(draft: draft, label: String(localized: "Review"), choosesSchedule: true, onSave: save)
+        BuildReviewScreen(draft: draft, choosesSchedule: true, onSave: save)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Edit") { path.append(.week) }

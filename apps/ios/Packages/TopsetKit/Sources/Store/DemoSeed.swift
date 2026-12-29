@@ -83,6 +83,8 @@ public enum DemoSeed {
         case games
         /// no-program with one friend who just joined and nothing running.
         case firstFriend = "first-friend"
+        /// Six years, fifty friends, a program of 26 seven-day weeks and every name as long as it can be, in kilograms.
+        case limits
         /// 13 weeks of a four-day program with nothing missed: the lifter in
         /// the App Store screenshots.
         case store
@@ -141,6 +143,7 @@ public enum DemoSeed {
             importHistory(csv(now: now), into: context, at: now)
         case .year:
             importHistory(csv(now: now, weeks: 52, lighterEvery: 4), into: context, at: now)
+        case .limits: fillToLimits(athlete, in: context, at: now)
         case .store, .storeWorkout:
             logStoreBlocks(for: athlete, in: context, at: now)
         }

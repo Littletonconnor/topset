@@ -18,6 +18,7 @@ public struct CoachScreen: View {
     let onConnect: () -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     @Environment(\.systemPermissions) private var permissions
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }) private var connections: [AIConnection]
     @State private var asking: AskTopic?
@@ -42,25 +43,18 @@ public struct CoachScreen: View {
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: Space.s6) {
-                    CoachHeader(
-                        title: CoachText.title(advice.answer), lead: CoachText.lead(advice.answer, proof: review.proof))
-                    CoachPicture(advice.answer, proof: review.proof)
-                    TitledSection("The fix") { fix }
-                    let facts = CoachText.cleared(advice.answer, in: review)
-                    if !facts.isEmpty {
-                        TitledSection("Not the problem") { CoachFacts(facts) }
-                    }
-                    if let ai = connections.first {
-                        ask(ai.client.name)
-                    }
+            SkyPage(title: CoachText.subject(advice.answer), light: light, spacing: Space.s6) { place in
+                CoachHeader(advice, proof: review.proof, place: place, light: light)
+            } rest: {
+                TitledSection("The fix") { fix }
+                let facts = CoachText.cleared(advice.answer, in: review)
+                if !facts.isEmpty {
+                    TitledSection("Not the problem") { CoachFacts(facts) }
                 }
-                .padding(.horizontal, Space.s4)
-                .padding(.bottom, Space.s6)
+                if let ai = connections.first {
+                    ask(ai.client.name)
+                }
             }
-            .titleOnScroll(CoachText.subject(advice.answer))
-            .background(Palette.bg)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { onClose(false) }
@@ -77,6 +71,9 @@ public struct CoachScreen: View {
             }
         }
     }
+
+    /// Sleep is told at night, whatever the hour.
+    private var light: TrailLight { advice.answer.kind == .shortSleep ? .night : TrailLight(at: skyTime ?? .now) }
 
     private var fix: some View {
         let words = CoachText.fix(advice)
@@ -97,7 +94,7 @@ public struct CoachScreen: View {
 
     private func ask(_ name: String) -> some View {
         PageRow(
-            "Ask \(name) about this", systemImage: "sparkles", detail: String(localized: "It can look further back")
+            "Ask \(name) about this", detail: String(localized: "It can look further back")
         ) {
             asking = .checkIn(
                 programID: review.programID, week: review.week, from: review.firstDay, to: review.lastDay)

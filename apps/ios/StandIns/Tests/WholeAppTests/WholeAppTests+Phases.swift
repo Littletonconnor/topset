@@ -47,7 +47,7 @@ extension WholeAppTests {
             let app = try OpenApp("phases", on: "review")
             #expect(await app.button(saying: "4 weeks from") != nil)
             #expect(app.reading.words.contains { $0.contains("3 phases") })
-            #expect(app.reading.words.contains("11"))
+            #expect(app.reading.words.contains { $0.contains("11 weeks") })
             await app.close()
         }
     }

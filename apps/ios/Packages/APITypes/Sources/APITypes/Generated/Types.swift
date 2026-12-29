@@ -378,7 +378,7 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/friends/sharing`.
     /// - Remark: Generated from `#/paths//v1/friends/sharing/put(putFriendSharing)`.
     func putFriendSharing(_ input: Operations.PutFriendSharing.Input) async throws -> Operations.PutFriendSharing.Output
-    /// Each friend's last 6 months on one lift. Weights only from friends who share them.
+    /// Each friend's last 6 months on one lift, or one friend's. Weights only from friends who share them.
     ///
     /// - Remark: HTTP `GET /v1/friends/lifts/{exerciseId}`.
     /// - Remark: Generated from `#/paths//v1/friends/lifts/{exerciseId}/get(getFriendLifts)`.
@@ -1349,16 +1349,18 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Each friend's last 6 months on one lift. Weights only from friends who share them.
+    /// Each friend's last 6 months on one lift, or one friend's. Weights only from friends who share them.
     ///
     /// - Remark: HTTP `GET /v1/friends/lifts/{exerciseId}`.
     /// - Remark: Generated from `#/paths//v1/friends/lifts/{exerciseId}/get(getFriendLifts)`.
     package func getFriendLifts(
         path: Operations.GetFriendLifts.Input.Path,
+        query: Operations.GetFriendLifts.Input.Query = .init(),
         headers: Operations.GetFriendLifts.Input.Headers = .init()
     ) async throws -> Operations.GetFriendLifts.Output {
         try await getFriendLifts(Operations.GetFriendLifts.Input(
             path: path,
+            query: query,
             headers: headers
         ))
     }
@@ -21842,7 +21844,7 @@ package enum Operations {
             }
         }
     }
-    /// Each friend's last 6 months on one lift. Weights only from friends who share them.
+    /// Each friend's last 6 months on one lift, or one friend's. Weights only from friends who share them.
     ///
     /// - Remark: HTTP `GET /v1/friends/lifts/{exerciseId}`.
     /// - Remark: Generated from `#/paths//v1/friends/lifts/{exerciseId}/get(getFriendLifts)`.
@@ -21862,6 +21864,19 @@ package enum Operations {
                 }
             }
             package var path: Operations.GetFriendLifts.Input.Path
+            /// - Remark: Generated from `#/paths/v1/friends/lifts/{exerciseId}/GET/query`.
+            package struct Query: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/lifts/{exerciseId}/GET/query/friend_id`.
+                package var friendId: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - friendId:
+                package init(friendId: Swift.String? = nil) {
+                    self.friendId = friendId
+                }
+            }
+            package var query: Operations.GetFriendLifts.Input.Query
             /// - Remark: Generated from `#/paths/v1/friends/lifts/{exerciseId}/GET/header`.
             package struct Headers: Sendable, Hashable {
                 package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.GetFriendLifts.AcceptableContentType>]
@@ -21878,12 +21893,15 @@ package enum Operations {
             ///
             /// - Parameters:
             ///   - path:
+            ///   - query:
             ///   - headers:
             package init(
                 path: Operations.GetFriendLifts.Input.Path,
+                query: Operations.GetFriendLifts.Input.Query = .init(),
                 headers: Operations.GetFriendLifts.Input.Headers = .init()
             ) {
                 self.path = path
+                self.query = query
                 self.headers = headers
             }
         }

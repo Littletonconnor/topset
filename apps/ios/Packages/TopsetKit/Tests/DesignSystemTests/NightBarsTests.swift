@@ -7,7 +7,7 @@ import Testing
 @Suite("Two weeks of nights")
 struct NightBarsTests {
     private func shape(_ nights: [Double?], usual: Double?) -> NightBarsShape {
-        NightBarsShape(size: CGSize(width: 361, height: NightBars.height), nights: nights, usual: usual)
+        NightBarsShape(size: CGSize(width: 361, height: NightBars.height), nights: nights, usual: usual, sky: 48)
     }
 
     @Test("bars stand on the ground under a clear sky, side by side")

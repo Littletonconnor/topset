@@ -17,34 +17,39 @@ extension ProgramScreen {
         if isWeekOver, week != currentWeek || lastWeek == nil {
             WeekReview(program: program, week: week, onRoute: onRoute).id(week)
         }
+        followRows
+    }
+
+    /// What this program leads to: what's next, its goals, a muscle to bring up and a friend to train with.
+    @ViewBuilder private var followRows: some View {
         // A week done early is still this week, so its goals stay in reach.
-        if isWeekOver, week != currentWeek {
-            EmptyView()
-        } else if showsGoalsRow || lastWeek != nil || showsBringUp {
+        let isPast = isWeekOver && week != currentWeek
+        let next = isPast ? nil : lastWeek
+        let goals = !isPast && showsGoalsRow
+        let muscle = !isPast && showsBringUp
+        let friend = program.isInUse && !isPhaseAhead
+        if next?.nextBlock != nil || goals || muscle || friend {
             VStack(spacing: 0) {
-                if let lastWeek, let next = lastWeek.nextBlock {
+                if let next, let block = next.nextBlock {
                     PageRow(
-                        "What’s next?", systemImage: "arrow.forward.circle",
-                        detail: Self.nextLine(next, answered: ProgramBook(context: context).answer(to: next) != nil)
-                    ) { onRoute(.week(lastWeek)) }
+                        "What’s next?",
+                        detail: Self.nextLine(block, answered: ProgramBook(context: context).answer(to: block) != nil)
+                    ) { onRoute(.week(next)) }
                 }
-                if lastWeek != nil, showsGoalsRow { Divider().padding(.leading, PageRow.inset) }
-                if showsGoalsRow {
-                    PageRow("Goals", systemImage: "flag", detail: goalsText) { showingGoals = true }
+                if goals {
+                    if next?.nextBlock != nil { PageRow.divider }
+                    PageRow("Goals", detail: goalsText) { showingGoals = true }
                 }
-                if showsBringUp {
-                    if lastWeek != nil || showsGoalsRow { Divider().padding(.leading, PageRow.inset) }
-                    bringUpRow
+                if muscle {
+                    if next?.nextBlock != nil || goals { PageRow.divider }
+                    PageRow(bringUp.title, detail: bringUp.detail) { onRoute(.bringUp(programID: program.id)) }
+                }
+                if friend {
+                    if next?.nextBlock != nil || goals || muscle { PageRow.divider }
+                    TrainTogetherRow(program: program, onRoute: onRoute)
                 }
             }
             .cardSurface()
-        }
-    }
-
-    /// Six weeks on one muscle: the offer, or how far along it is.
-    private var bringUpRow: some View {
-        PageRow(bringUp.title, systemImage: "arrow.up.circle", detail: bringUp.detail) {
-            onRoute(.bringUp(programID: program.id))
         }
     }
 

@@ -34,8 +34,8 @@ public struct WorkoutFloor: View {
     }
 
     /// The lifters and their plates alone, for a page's own sky.
-    init(_ lifts: [Lift], light: TrailLight, tallest: CGFloat, hasLand: Bool) {
-        self.lifts = Array(lifts.prefix(Self.most))
+    init(_ lifts: [Lift], light: TrailLight, tallest: CGFloat, hasLand: Bool, most: Int = Self.most) {
+        self.lifts = Array(lifts.prefix(most))
         self.light = light
         self.tallest = tallest
         self.hasLand = hasLand
@@ -91,6 +91,29 @@ public struct WorkoutFloor: View {
         var star = context.resolve(Image(systemName: "star.fill"))
         star.shading = .color(TrailLight.gold)
         context.draw(star, in: CGRect(center: CGPoint(x: column.midX, y: shape.size.height - 10), radius: 7))
+    }
+}
+
+extension WorkoutFloor {
+    /// A name under each lifter, in the ground their sets would lie in: the day it opens.
+    public struct Names: View {
+        private let names: [String]
+
+        public init(_ names: [String]) { self.names = names }
+
+        public var body: some View {
+            HStack(spacing: 0) {
+                ForEach(Array(names.enumerated()), id: \.offset) { _, name in
+                    Text(verbatim: name).font(.topsetHeadline).foregroundStyle(.white)
+                        .lineLimit(1).minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, WorkoutFloorShape.margin)
+            .padding(.top, -WorkoutFloorShape.foot)
+            .inFixedShape()
+            .accessibilityHidden(true)
+        }
     }
 }
 

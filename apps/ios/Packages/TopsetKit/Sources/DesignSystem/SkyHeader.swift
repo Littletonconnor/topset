@@ -20,7 +20,7 @@ public struct SkyHeader<Words: View, Ground: View>: View {
     /// - Parameters:
     ///   - startsBesideBar: the first words stand beside the bar's buttons, on a tab with none on the leading side.
     ///   - isBeside: a few short words stand to the left of a lone lifter; at the largest text they go over it.
-    ///   - opens: a tap on one of a rack's shelves.
+    ///   - opens: a tap on one of a rack's shelves, or on a pin.
     ///   - words: over the picture, in the sky's own ink.
     ///   - ground: under it, on the ground, in white.
     public init(
