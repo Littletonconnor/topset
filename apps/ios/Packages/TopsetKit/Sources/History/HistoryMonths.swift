@@ -11,6 +11,11 @@ enum HistoryMonths {
         calendar.dateInterval(of: .month, for: date)?.start ?? calendar.startOfDay(for: date)
     }
 
+    /// The first day of the month before the one that starts on `month`.
+    static func before(_ month: Date, calendar: Calendar = .iso) -> Date {
+        start(of: month.addingTimeInterval(-86_400), calendar: calendar)
+    }
+
     /// Every month the calendar opens, oldest first: a year back, or to the
     /// first workout's month when that is longer ago, and a year ahead for the
     /// days a program plans. Never just one, so there is always a month either side.

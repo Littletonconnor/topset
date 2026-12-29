@@ -35,5 +35,6 @@ struct ReturnWatchTests {
         #expect(measured["system_ms"] != nil)
         #expect(measured["screens_ms"] != nil)
         #expect(measured["drawn_ms"] != nil)
+        #expect(measured["system_busy_ms"] != nil)
     }
 }

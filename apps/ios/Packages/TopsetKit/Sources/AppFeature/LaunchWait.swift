@@ -32,22 +32,28 @@ final class LaunchWait {
         if firstOpen.openedAt != nil { forget() }
     }
 
-    /// Today has its answers. Logs the wait, and raises one over its budget.
-    func finish(at date: Date = .now) {
+    /// Today's answers are drawn. Logs the wait, and raises one over its budget.
+    /// - Parameters:
+    ///   - ready: when Today had them.
+    ///   - took: how long Today worked on them, in milliseconds.
+    func finish(at date: Date = .now, ready: Date, took: Double) {
         guard let ms = wait(endingAt: date) else { return }
+        let steps = steps(endingAt: date, ready: ready, took: took)
         Diagnostics.timing(
-            "launch finished", area: "launch", Wait(ms: ms, budget: Budget.launch, steps: steps(endingAt: date)),
-            PhoneStrain.now)
+            "launch finished", area: "launch", Wait(ms: ms, budget: Budget.launch, steps: steps), PhoneStrain.now)
     }
 
-    /// Where the time went: the app's own start, iOS bringing it on screen, then building and drawing Today.
-    func steps(endingAt date: Date) -> KeyValuePairs<StaticString, Double> {
+    /// Where the time went: the app's own start, iOS bringing it on screen, the tabs up to Today, Today's own answers,
+    /// and drawing them.
+    func steps(endingAt date: Date, ready: Date, took: Double) -> KeyValuePairs<StaticString, Double> {
         guard let builtAt, let openedAt = firstOpen.openedAt else { return [:] }
         // iOS may bring it on screen while the app is still being built.
         let shown = max(builtAt, openedAt)
         return [
             "app": builtAt.timeIntervalSince(firstOpen.launchedAt) * 1000,
-            "system": shown.timeIntervalSince(builtAt) * 1000, "today": date.timeIntervalSince(shown) * 1000,
+            "system": shown.timeIntervalSince(builtAt) * 1000,
+            "tabs": max(0, ready.timeIntervalSince(shown) * 1000 - took), "today": took,
+            "drawn": date.timeIntervalSince(ready) * 1000,
         ]
     }
 

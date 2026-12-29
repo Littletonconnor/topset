@@ -22,9 +22,14 @@ public struct Wait: Sendable {
     public let budget: Double
     /// What the time went into, in milliseconds, by a name from the code.
     public let steps: KeyValuePairs<StaticString, Double>
+    /// The part iOS took with Topset idle, in milliseconds. The budget holds the rest: no code here makes it shorter.
+    public let system: Double
 
-    public init(ms: Double, budget: Double, steps: KeyValuePairs<StaticString, Double> = [:]) {
+    public init(
+        ms: Double, budget: Double, steps: KeyValuePairs<StaticString, Double> = [:], system: Double = 0
+    ) {
         self.ms = ms
+        self.system = system
         self.budget = budget
         self.steps = steps
     }

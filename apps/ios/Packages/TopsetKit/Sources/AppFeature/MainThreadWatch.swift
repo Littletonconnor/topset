@@ -28,6 +28,9 @@ final class MainThreadWatch {
         self.observer = observer
     }
 
+    /// How long the turn going on now has taken, in milliseconds; 0 between turns.
+    var soFar: Double { woke.map { (CACurrentMediaTime() - $0) * 1000 } ?? 0 }
+
     private func note(_ activity: CFRunLoopActivity) {
         let now = CACurrentMediaTime()
         if activity == .afterWaiting {

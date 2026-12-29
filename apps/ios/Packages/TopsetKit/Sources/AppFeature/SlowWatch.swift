@@ -1,5 +1,6 @@
 import Foundation
 import Store
+import Synchronization
 
 /// Watches the main thread on every screen while the app is in use, so a
 /// freeze or a choppy screen is known about wherever it happens, with nothing
@@ -11,6 +12,8 @@ import Store
 @MainActor
 final class SlowWatch {
     static let current = SlowWatch()
+    /// The screen in use, for a report made off the main thread; nil while the app is out of sight.
+    nonisolated static let onScreen = Mutex<String?>(nil)
 
     /// Where the lifter is, by names the code gives: a tab, and a sheet or cover over it.
     struct Place: Equatable {
@@ -24,11 +27,17 @@ final class SlowWatch {
     /// The page open inside the tab, under anything over it.
     private var page: String?
     private let clock: () -> ContinuousClock.Instant
-    private lazy var mainThread = MainThreadWatch { [weak self] in self?.took($0) }
+    private lazy var mainThread = MainThreadWatch { [weak self] in
+        ReturnWatch.current.wasBusy($0)
+        self?.took($0)
+    }
 
     init(clock: @escaping () -> ContinuousClock.Instant = { .now }) {
         self.clock = clock
     }
+
+    /// How long the main thread has worked without a break, up to now.
+    var busySoFar: Double { mainThread.soFar }
 
     /// The lifter is looking at `place`. Starts watching the first time.
     func look(at place: Place) {
@@ -63,6 +72,7 @@ final class SlowWatch {
         guard visit?.screen != screen else { return }
         endVisit()
         visit = ScreenVisit(screen: screen, began: clock())
+        Self.onScreen.withLock { $0 = screen }
     }
 
     private func endVisit() {
@@ -71,6 +81,7 @@ final class SlowWatch {
                 "screen left", area: "navigation", summary.merging(PhoneStrain.now) { mine, _ in mine }, isStep: false)
         }
         visit = nil
+        Self.onScreen.withLock { $0 = nil }
     }
 
     /// The main thread was busy for `ms` in one go, so the screen stood still and no tap was heard.
@@ -79,10 +90,8 @@ final class SlowWatch {
         visit.add(ms)
         self.visit = visit
         guard ms >= Budget.hang else { return }
-        let screen = visit.screen
-        Task {
-            await Diagnostics.froze(.init(on: screen, ms: ms), PhoneStrain.now)
-        }
+        let freeze = visit.freeze(of: ms, at: clock())
+        Task { await Diagnostics.froze(freeze, PhoneStrain.now) }
     }
 }
 
@@ -108,6 +117,12 @@ struct ScreenVisit: Equatable {
         lateMs += max(0, ms - Self.frame)
         if ms >= Self.noticeable { stutters += 1 }
         longestMs = max(longestMs, ms)
+    }
+
+    /// A freeze that ended at `end`: whether the screen was still opening when it began, and how far into the visit.
+    func freeze(of ms: Double, at end: ContinuousClock.Instant) -> Diagnostics.Freeze {
+        let since = max(0, (end - began) / .milliseconds(1) - ms)
+        return .init(on: screen, ms: ms, since: since)
     }
 
     /// What its log says, or nil for a screen only passed through.

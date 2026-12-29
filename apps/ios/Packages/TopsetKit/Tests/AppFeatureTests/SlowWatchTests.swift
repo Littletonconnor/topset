@@ -1,8 +1,8 @@
 import Foundation
-import Store
 import Testing
 
 @testable import AppFeature
+@testable import Store
 
 @MainActor
 @Suite("SlowWatch")
@@ -57,6 +57,15 @@ struct SlowWatchTests {
         #expect(summary?["stutters"] == .int(1))
         #expect(summary?["late_ms_per_second"] == .double(15))
         #expect(summary?["longest_ms"] == .double(ScreenVisit.frame + 50))
+    }
+
+    @Test("a freeze says how long the screen had been up when it began, and reports made elsewhere know the screen")
+    func freeze() {
+        let began = ContinuousClock.now
+        let freeze = ScreenVisit(screen: "calendar", began: began).freeze(of: 300, at: began + .milliseconds(2300))
+        #expect(freeze.screen == "calendar" && freeze.ms == 300 && freeze.since == 2000)
+        // One that began before the screen was named is that screen opening.
+        #expect(ScreenVisit(screen: "calendar", began: began).freeze(of: 300, at: began).since == 0)
     }
 
     @Test("a screen only passed through sends nothing")
