@@ -77,6 +77,16 @@ public enum ScreenTour {
         }
     }
 
+    /// Who a workout link names when the tour opens one: `workout-sender` someone to ask,
+    /// `workout-sender-asked` one asked already. Nil otherwise.
+    static var workoutSender: SyncService.SenderLookup? {
+        switch current {
+        case "workout-sender": .found(.init(firstName: "Riley", standing: .stranger))
+        case "workout-sender-asked": .found(.init(firstName: "Riley", standing: .asked))
+        default: nil
+        }
+    }
+
     /// What a program link finds when the tour opens one: `shared-program` a friend's to start,
     /// `shared-program-dead` one no longer shared. Nil otherwise.
     @MainActor

@@ -23,6 +23,20 @@ extension TopsetAPITests {
         #expect(request.url?.path() == "/v1/friends/invites/X24DFTPTWY")
     }
 
+    @Test("a workout's sender is read, then asked, by the link's code")
+    func sender() async throws {
+        let reads = StubTransport(status: 200, body: #"{"first_name":"Sam","standing":"stranger"}"#)
+        let sender = try await TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: reads)
+            .workoutSender(code: "X24DFTPTWY")
+        #expect(sender == WorkoutSenderRecord(firstName: "Sam", standing: .stranger))
+        let asks = StubTransport(status: 204)
+        try await TopsetAPI(baseURL: try #require(Self.base), token: "x", transport: asks)
+            .askWorkoutSender(code: "X24DFTPTWY")
+        let request = try #require(asks.sent.withLock { $0.first })
+        #expect(request.httpMethod == "PUT")
+        #expect(request.url?.path() == "/v1/friends/senders/X24DFTPTWY")
+    }
+
     @Test("the sharing switches PUT all four")
     func putSharing() async throws {
         let transport = StubTransport(status: 204)

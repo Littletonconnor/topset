@@ -19,11 +19,14 @@ public nonisolated enum DeepLink: Hashable, Sendable {
     case friend(String)
     /// A friend's program to read and start, by the code in its link.
     case sharedProgram(String)
+    /// "Ask Sam to be friends?", by the code in the link of a workout Sam sent.
+    case sharedWorkout(String)
     /// A challenge's result page, by the result's id.
     case challengeResult(String)
 
     public static let scheme = "topset"
-    /// The host whose /open/, /f/ and /p/ links the app claims.
+    /// The host whose /open/, /f/ and /p/ links the app claims. A /w/ link opens in Safari, and reaches the app
+    /// from its page or pasted on Welcome.
     public static let appLinkHost = "mcp.gettopset.app"
 
     /// The URL to hand WidgetKit; nil only for an id that is not a valid path.
@@ -46,6 +49,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case .sharedProgram(let code):
             components.host = "p"
             components.path = "/\(code)"
+        case .sharedWorkout(let code):
+            components.host = "w"
+            components.path = "/\(code)"
         case .challengeResult(let id):
             components.host = "results"
             components.path = "/\(id)"
@@ -57,19 +63,14 @@ public nonisolated enum DeepLink: Hashable, Sendable {
     public init?(url: URL) {
         let host: String?
         let id: String?
-        let isAppLink = url.scheme == "https" && url.host() == Self.appLinkHost
+        let parts = url.pathComponents.dropFirst()
         if url.scheme == Self.scheme {
             host = url.host()
-            id = url.pathComponents.dropFirst().first
-        } else if isAppLink, url.pathComponents.dropFirst().first == "open" {
-            host = url.pathComponents.dropFirst(2).first
-            id = url.pathComponents.dropFirst(3).first
-        } else if isAppLink, url.pathComponents.dropFirst().first == "f" {
-            host = "friends"
-            id = url.pathComponents.dropFirst(2).first
-        } else if isAppLink, url.pathComponents.dropFirst().first == "p" {
-            host = "p"
-            id = url.pathComponents.dropFirst(2).first
+            id = parts.first
+        } else if url.scheme == "https", url.host() == Self.appLinkHost, let page = parts.first {
+            // /open/proposals/<id> names its screen second; /f/, /p/ and /w/<code> name it first.
+            host = page == "open" ? parts.dropFirst().first : ["f": "friends", "p": "p", "w": "w"][page]
+            id = parts.dropFirst(page == "open" ? 2 : 1).first
         } else {
             return nil
         }
@@ -89,6 +90,9 @@ public nonisolated enum DeepLink: Hashable, Sendable {
         case "p":
             guard let id, !id.isEmpty else { return nil }
             self = .sharedProgram(id)
+        case "w":
+            guard let id, !id.isEmpty else { return nil }
+            self = .sharedWorkout(id)
         case "results":
             guard let id, !id.isEmpty else { return nil }
             self = .challengeResult(id)

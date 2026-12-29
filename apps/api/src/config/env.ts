@@ -68,6 +68,14 @@ export const Env = z
       .regex(/^[\w.-]{8,512}$/, "the token from ChatGPT's plugin directory")
       .optional(),
     /**
+     * Where a link a lifter sent takes someone without Topset: the public TestFlight link, then Topset's
+     * App Store page. Unset, those pages open the app and offer nothing to install.
+     */
+    INSTALL_URL: z
+      .url()
+      .regex(/^https:\/\/(testflight|apps)\.apple\.com\//, "a TestFlight or App Store link")
+      .optional(),
+    /**
      * "on" once Supabase's Apple provider has a Services ID and its secret, so
      * the consent page can offer Continue with Apple.
      */

@@ -12,11 +12,14 @@ const FILES = {
   "icon.png": readFileSync(new URL("topsetIcon.png", import.meta.url)),
   "program-link.png": readFileSync(new URL("programLinkPreview.png", import.meta.url)),
   "friend-link.png": readFileSync(new URL("friendLinkPreview.png", import.meta.url)),
+  "friend-cards.webp": readFileSync(new URL("friendCards.webp", import.meta.url)),
 } as const;
 
 export const ICON_PATH = "/images/icon.png";
 /** 1200 × 630, the shape link previews are drawn in. */
 export const FRIEND_LINK_IMAGE_PATH = "/images/friend-link.png";
+/** Two of the app's own cards, shown under a friend link at 370 × 302. */
+export const FRIEND_CARDS_IMAGE_PATH = "/images/friend-cards.webp";
 export const PROGRAM_LINK_IMAGE_PATH = "/images/program-link.png";
 /** The same loaded bar as a program's: a workout link always carries its own picture. */
 export const WORKOUT_LINK_IMAGE_PATH = PROGRAM_LINK_IMAGE_PATH;
@@ -47,6 +50,8 @@ export function pageImageRoutes(options: Pick<HttpOptions, "deps">) {
         return c.json(NOTHING, 404);
       }
       c.header("Cache-Control", "public, max-age=86400");
-      return c.body(new Uint8Array(FILES[name]), 200, { "Content-Type": "image/png" });
+      return c.body(new Uint8Array(FILES[name]), 200, {
+        "Content-Type": name.endsWith(".webp") ? "image/webp" : "image/png",
+      });
     });
 }

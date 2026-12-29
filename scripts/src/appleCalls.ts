@@ -110,6 +110,7 @@ export const APPLE_CALLS: ReadonlySet<string> = new Set([
   "Options",
   "Path",
   "PersonNameComponents",
+  "PasteButton",
   "PhotosPicker",
   "Picker",
   "PointMark",

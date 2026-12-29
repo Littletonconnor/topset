@@ -5353,6 +5353,133 @@
         ]
       }
     },
+    "/v1/friends/senders/{code}": {
+      "get": {
+        "operationId": "getWorkoutSender",
+        "summary": "Who sent a workout link, for “Ask Sam to be friends?”.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The sender's first name, and whether the lifter knows them.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutSender"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or its workout was deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "operationId": "askWorkoutSender",
+        "summary": "Asks whoever sent a workout link to be friends. Nothing is shared until they say yes. Idempotent.",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/FriendCode"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Asked, or friends already."
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such link, or the lifter's profile isn't on the server yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Your own link, or asked too many people today.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/links/{code}/picture": {
       "put": {
         "operationId": "putLinkPicture",
@@ -13746,6 +13873,28 @@
           "display_name",
           "standing",
           "mutual"
+        ],
+        "additionalProperties": false
+      },
+      "WorkoutSender": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "type": "string"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "me",
+              "friend",
+              "asked",
+              "stranger"
+            ]
+          }
+        },
+        "required": [
+          "first_name",
+          "standing"
         ],
         "additionalProperties": false
       },

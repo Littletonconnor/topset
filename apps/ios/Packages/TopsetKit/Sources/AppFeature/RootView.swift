@@ -24,6 +24,8 @@ struct RootView: View {
     private let signIn: any SignInService
 
     @Environment(\.modelContext) private var context
+    /// A friend's link kept until there is a lifter to open it for.
+    @AppStorage(InviteLink.key) private var invite: String?
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     /// Set while the account or all data is deleted, so no screen reads a deleted row.
     @State private var deleting = false
@@ -59,7 +61,7 @@ struct RootView: View {
                 ) { tabs(athlete) }
                 .motionTransition(.fade)
             } else {
-                OnboardingFlow(signIn: signIn)
+                OnboardingFlow(signIn: signIn, hasInvite: invite != nil, onPaste: { InviteLink.keep(pasted: $0) })
                     .pageWidth()
                     .motionTransition(.fade)
                     // A friend's link brought them here: it opens once they are in.

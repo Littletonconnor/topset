@@ -120,4 +120,14 @@ public final class UIPasteboard: NSObject, @unchecked Sendable {
     public var string: String?
     public var url: URL?
     public func setData(_ data: Data, forPasteboardType pasteboardType: String) {}
+    /// Only the parts Topset asks about.
+    public struct DetectedValues {
+        public var probableWebURL: String { "" }
+    }
+    public func detectedPatterns(
+        for keyPaths: Set<PartialKeyPath<DetectedValues>>
+    ) async throws -> Set<PartialKeyPath<DetectedValues>> {
+        let holdsLink = url != nil || string.flatMap(URL.init(string:))?.scheme?.hasPrefix("http") == true
+        return holdsLink ? keyPaths.intersection([\.probableWebURL]) : []
+    }
 }

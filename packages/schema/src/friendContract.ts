@@ -17,6 +17,7 @@ import * as friendPhotos from "./friendPhotos.ts";
 import * as friendsTab from "./friendsTab.ts";
 import * as ranWith from "./ranWith.ts";
 import * as sharedLinks from "./sharedLinks.ts";
+import { WorkoutSender } from "./workoutSender.ts";
 
 export const FRIEND_SCHEMAS = {
   FriendCode: friends.FriendCode,
@@ -31,6 +32,7 @@ export const FRIEND_SCHEMAS = {
   FriendWorkout: friends.FriendWorkout,
   Friend: friends.Friend,
   FriendOfFriend: friends.FriendOfFriend,
+  WorkoutSender,
   FriendAsk: friends.FriendAsk,
   BlockedLifter: friends.BlockedLifter,
   StrengthRow: friends.StrengthRow,

@@ -8,6 +8,7 @@ import SwiftUI
 /// this iPhone until the lifter signs in from You › Account.
 struct WelcomeScreen: View {
     let signIn: any SignInService
+    let invite: InviteRow
     let onSignedIn: (SignInIdentity) -> Void
     let onEmail: () -> Void
     let onWithout: () -> Void
@@ -30,6 +31,9 @@ struct WelcomeScreen: View {
             headline
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s6)
+            invite
+                .padding(.horizontal, Space.s4)
+                .padding(.bottom, Space.s4)
             SignInButtons(signIn: signIn, onSignedIn: onSignedIn, onEmail: onEmail, onWithout: onWithout)
                 .padding(.horizontal, Space.s4)
                 .padding(.bottom, Space.s2)
@@ -53,14 +57,18 @@ struct WelcomeScreen: View {
 
 #Preview("Dark") {
     NavigationStack {
-        WelcomeScreen(signIn: OnDeviceSignIn(), onSignedIn: { _ in }, onEmail: {}, onWithout: {})
+        WelcomeScreen(
+            signIn: OnDeviceSignIn(), invite: InviteRow(isSaved: false, onPaste: { _ in false }), onSignedIn: { _ in },
+            onEmail: {}, onWithout: {})
     }
     .preferredColorScheme(.dark)
 }
 
 #Preview("Light") {
     NavigationStack {
-        WelcomeScreen(signIn: OnDeviceSignIn(), onSignedIn: { _ in }, onEmail: {}, onWithout: {})
+        WelcomeScreen(
+            signIn: OnDeviceSignIn(), invite: InviteRow(isSaved: false, onPaste: { _ in false }), onSignedIn: { _ in },
+            onEmail: {}, onWithout: {})
     }
     .preferredColorScheme(.light)
 }

@@ -10,7 +10,7 @@ import { Instant, Lb, LocalDate, Rpe } from "./primitives.ts";
 /** A lifter can have at most this many friends. */
 export const FRIENDS_MAX = 100;
 
-/** Friends of friends a lifter can ask in 24 hours: plenty for one gym's crowd, too few to spam with. */
+/** People a lifter can ask to be friends in 24 hours: plenty for one gym's crowd, too few to spam with. */
 export const FRIEND_ASKS_A_DAY = 20;
 
 /** The link a lifter sends: mcp.gettopset.app/f/<code>. */

@@ -26,6 +26,7 @@ type ServerEnv = Pick<
   | "SUPABASE_SECRET_KEY"
   | "PUBLIC_URL"
   | "OPENAI_APPS_CHALLENGE"
+  | "INSTALL_URL"
   | "DEVELOPER_ATHLETE_IDS"
   | "APPLE_TEAM_ID"
   | "APPLE_KEY_ID"
@@ -87,6 +88,7 @@ export function createServer(env: ServerEnv, logger: Logger) {
     appStore: appStore(env.APPLE_CLIENT_ID),
     revokeApple: appleOf(env, deps.now),
     openaiChallenge: env.OPENAI_APPS_CHALLENGE,
+    installUrl: env.INSTALL_URL,
     logger,
     mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev", developers: env.DEVELOPER_ATHLETE_IDS, logger }),
   });

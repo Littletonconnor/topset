@@ -494,6 +494,16 @@ extension SharePreview where Image == Never, Icon == Never {
     public init(_ title: LocalizedStringKey) {}
     @_disfavoredOverload public init(_ title: some StringProtocol) {}
 }
+/// Hands over the clipboard's text, as Apple's does; other types come back empty.
+public struct PasteButton: PrimitiveView {
+    nonisolated(unsafe) private var paste: () -> Void = {}
+    public func read(by reader: ScreenReading, at place: String) {
+        reader.saw(button: [Text("Paste")], paste, at: place)
+    }
+    nonisolated public init<T: Transferable>(payloadType: T.Type, onPaste: @escaping ([T]) -> Void) {
+        paste = { onPaste([UIPasteboard.general.string as? T].compactMap(\.self)) }
+    }
+}
 extension ShareLink where PreviewImage == Never, PreviewIcon == Never, Data == [URL], Label == DefaultShareLinkLabel {
     nonisolated public init(item: URL, subject: Text? = nil, message: Text? = nil) {}
 }
