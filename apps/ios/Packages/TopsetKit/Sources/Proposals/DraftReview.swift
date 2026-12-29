@@ -10,6 +10,8 @@ import Training
 struct DraftReview {
     let title: String
     let subtitle: String?
+    /// The day a new program starts; nil for a change.
+    let start: Date?
     let when: String
     let review: PlanReview?
     let summary: [ReviewSummary.Cell]?
@@ -31,26 +33,20 @@ struct DraftReview {
         switch record.payload {
         case .newProgram(let spec):
             let start = spec.startOn.flatMap { ProgramBook.date(from: $0) } ?? ProgramCalendar.nextMonday(after: .now)
-            let day = start.formatted(.dateTime.month(.abbreviated).day())
             title = spec.name
-            when = "New program · \(time)"
-            // The three figures say the length, days and start, so no line repeats them.
-            let phases = spec.phases
-            subtitle = phases.isEmpty ? nil : String(localized: "\(phases.count) phases")
+            self.start = start
+            when = ""
+            subtitle = nil
             // A new program stands on its own: its weekly sets have no before.
             review = after.map { PlanReview(from: nil, to: $0, exercise: input) }
-            summary = [
-                ReviewSummary.Cell(
-                    "Weeks", value: "\(phases.isEmpty ? spec.weeks : phases.reduce(0) { $0 + $1.weeks })"),
-                ReviewSummary.Cell("Days a week", value: Self.daysAWeek(phases) ?? "\(spec.days.count)"),
-                ReviewSummary.Cell("Starts", value: day),
-            ]
+            summary = nil
             isStale = false
-            acceptTitle = "Accept · starts \(day)"
+            acceptTitle = "Accept"
             footer =
                 running == nil || Calendar.current.isDateInToday(start) || start < .now
                 ? "Undo it from the change log." : "Your current program keeps running until then."
         case .programChange(let change):
+            start = nil
             let review = after.map { PlanReview(from: before, to: $0, exercise: input) }
             title = record.title
             when = "Suggested \(time)"
@@ -76,6 +72,7 @@ struct DraftReview {
                 ? "Opens \(proposal.authorName) with a message about this draft."
                 : "Undo either choice from the change log."
         case .sessionAdjustment(let adjustment):
+            start = nil
             title = record.title
             when = "Changed today’s workout · \(time)"
             subtitle = "One workout only · \(Self.day(adjustment.date))"
@@ -86,13 +83,6 @@ struct DraftReview {
             footer = "Undo either choice from the change log."
         }
         clearNote = Self.clear(review)
-    }
-
-    /// "4", or "3–4" when the phases differ; nil for a program with one.
-    static func daysAWeek(_ phases: [PlanPhase]) -> String? {
-        let counts = phases.map(\.days.count)
-        guard let least = counts.min(), let most = counts.max() else { return nil }
-        return least == most ? "\(least)" : "\(least)–\(most)"
     }
 
     /// "Thu, Dec 11" for a local date, or the date as sent if it can't be read.

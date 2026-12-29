@@ -4,7 +4,7 @@ import Foundation
 import Store
 import SwiftUI
 
-/// A program's phases on its page: one picture of every week, and the list
+/// A program's phases on its page: the week picked on its pins, and the list
 /// that opens each phase.
 extension ProgramScreen {
     /// A phase that waits for the one before it to end: no start of its own to pick.

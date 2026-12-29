@@ -6,29 +6,17 @@ import SwiftUI
 
 /// The parts of a program's screen before it starts and after it ends.
 extension ProgramScreen {
-    /// "Week 1 starts in 2 days", the weeks to come, and the start date in
-    /// the native date picker. Picking a day moves the start at once; picking
-    /// today starts it.
+    /// The start date in the native date picker. Picking a day moves the start at once; picking today starts it.
     var startCard: some View {
         let start = Binding(
             get: { pickedStart ?? program.calendar?.firstDay ?? .now },
             set: { pickedStart = $0 })
         return VStack(alignment: .leading, spacing: Space.s2) {
-            VStack(alignment: .leading, spacing: 0) {
-                if let plan = program.current?.plan {
-                    ProgramStacks(
-                        plan: plan, current: nil, title: countdown,
-                        detail: String(localized: "\(weeksAhead(plan)) weeks ahead"), selected: pickedWeek,
-                        phases: phases)
-                }
-                StartDateRow(
-                    date: start,
-                    note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? [])
-                )
-                .padding(Space.s4)
-            }
+            StartDateRow(
+                date: start, note: StartDateRow.note(for: start.wrappedValue, days: program.current?.plan.days ?? [])
+            )
+            .padding(Space.s4)
             .cardSurface()
-            .clipShape(.rect(cornerRadius: Radius.xl))
             if program.status == .waiting, let runningProgram {
                 Text("\(runningProgram.name) keeps running until then.")
                     .font(.topsetFootnote).foregroundStyle(Palette.ink2)
@@ -37,46 +25,9 @@ extension ProgramScreen {
         }
     }
 
-    /// Every phase's weeks.
-    private func weeksAhead(_ plan: ProgramSpec) -> Int { phases?.parts.reduce(0) { $0 + $1.weeks } ?? plan.weeks }
-
-    /// "Week 1 starts in 2 days", or "tomorrow".
-    private var countdown: String {
-        guard let first = program.calendar?.firstDay else { return "Week 1" }
-        let days =
-            Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: .now), to: first).day ?? 0
-        return days == 1 ? "Week 1 starts tomorrow" : "Week 1 starts in \(days) days"
-    }
-
-    /// Workouts done out of planned, weeks run and sets a week, then every version.
-    var finishedSection: some View {
-        VStack(alignment: .leading, spacing: Space.s4) {
-            if let run {
-                Card {
-                    FigureRow {
-                        StatFigure("Workouts", value: "\(run.done)", unit: "of \(run.planned)")
-                        StatFigure("Weeks", value: "\(run.weeksRun)")
-                        StatFigure("Sets a week", value: "\(run.setsAWeek)")
-                    }
-                }
-            }
-            Button {
-                showingVersions = true
-            } label: {
-                HStack(spacing: Space.s3) {
-                    RowIcon("clock.arrow.circlepath")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Change log").font(.topsetHeadline).foregroundStyle(Palette.ink)
-                        Text(verbatim: versionsLine).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-                    }
-                    Spacer(minLength: 0)
-                    Chevron()
-                }
-                .padding(Space.s4)
-                .cardSurface()
-            }
-            .buttonStyle(.plain)
-        }
+    /// Every version of a program that is over.
+    var changeLogRow: some View {
+        PageRow("Change log", detail: versionsLine) { showingVersions = true }.cardSurface()
     }
 
     /// "3 versions".

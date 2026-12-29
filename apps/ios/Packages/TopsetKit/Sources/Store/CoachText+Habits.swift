@@ -35,13 +35,26 @@ extension CoachText {
             : String(localized: "\(stuck), and your runs went from \(from) a week to \(to).")
     }
 
-    /// The nights' caption: "5 h 50 m a night." and "Your usual is 7 hours."
-    public static func nights(_ sleep: CoachSleep) -> (now: String, usual: String) {
-        (
-            String(localized: "\(hours(sleep.recent)) a night."),
-            sleep.usual.map { String(localized: "Your usual is \(hours($0)).") }
-                ?? String(localized: "Most adults do best on 7 hours or more.")
-        )
+    /// Under the nights: "5 h 50 m a night" and "Your usual is 7 hours".
+    static func nights(_ sleep: CoachSleep) -> CoachSky.Ground {
+        .pair(
+            String(localized: "\(hours(sleep.recent)) a night"),
+            sleep.usual.map { String(localized: "Your usual is \(hours($0))") }
+                ?? String(localized: "Most adults need 7 hours"))
+    }
+
+    /// "You’ve slept an hour less for 2 weeks".
+    static func sleptLess(_ answer: CoachAnswer, _ proof: WeekProof?) -> String {
+        String(localized: "You’ve \(missing(answer.from ?? 0, usual: proof?.sleep?.usual)) for 2 weeks")
+    }
+
+    /// "Your runs went from 12 miles a week to 21".
+    static func moreMiles(_ answer: CoachAnswer, _ proof: WeekProof?) -> String {
+        let measure = proof?.measure ?? .metres
+        let (from, to) = (amount(answer.from ?? 0, measure), number(answer.to ?? 0, measure))
+        return proof?.isRunning == false
+            ? String(localized: "Your cardio went from \(from) a week to \(to)")
+            : String(localized: "Your runs went from \(from) a week to \(to)")
     }
 
     // MARK: Times and amounts

@@ -24,20 +24,24 @@ public enum OwnSetsText {
             : String(localized: "\(find.best.sets) a week did as much as \(now)")
     }
 
-    /// The page's title: the week's, with "a week" where it names a number.
+    /// The page's big line, under `owner`: "12 sets a week works best".
     public static func headline(_ find: OwnSetsFind) -> String {
-        find.verdict == .best ? String(localized: "\(title(find)) a week") : title(find)
+        find.verdict == .best
+            ? String(localized: "\(CoachText.sets(find.best.sets)) a week works best")
+            : String(localized: "\(CoachText.sets(find.best.sets)) a week is enough")
     }
+
+    /// "Your chest".
+    public static func owner(_ find: OwnSetsFind) -> String { String(localized: "Your \(muscle(find.group))") }
 
     /// "Chest", the page's small title once it scrolls.
     public static func subject(_ find: OwnSetsFind) -> String { PlanReview.name(find.group) }
 
-    /// Under the picture, after the lift's name: what the stacks count.
-    public static func proof(_ find: OwnSetsFind) -> (lift: String, rest: String) {
-        (
-            String(localized: "What \(Catalog.name(find.own.exerciseID)) gained a month"),
-            String(localized: "on each number of \(muscle(find.group)) sets.")
-        )
+    /// What the stacks count.
+    public static func proof(_ find: OwnSetsFind) -> String {
+        String(
+            localized:
+                "What \(Catalog.name(find.own.exerciseID)) gained on each number of \(muscle(find.group)) sets.")
     }
 
     /// Fewer minutes a week than this either way is the same time.
@@ -85,12 +89,13 @@ public enum OwnSetsText {
 
     /// After the change, on the program: "12 chest sets a week", and why.
     public static func done(_ taken: OwnSetsMemory.Taken) -> (title: String, detail: String) {
-        (
-            String(localized: "\(taken.sets) \(muscle(taken.group)) sets a week"),
-            taken.verdict == .best
-                ? String(localized: "Your best number, from next week")
-                : String(localized: "Enough for the same gain, from next week")
-        )
+        let why =
+            switch taken.verdict {
+            case .best: String(localized: "Your best number, from next week")
+            case .enough: String(localized: "Enough for the same gain, from next week")
+            case nil: String(localized: "From next week")
+            }
+        return (String(localized: "\(taken.sets) \(muscle(taken.group)) sets a week"), why)
     }
 
     /// On the sheet that changes a muscle's sets, what the log says about one number: the number

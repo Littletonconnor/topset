@@ -39,7 +39,7 @@ struct OwnSetsFindTests {
         #expect(find.shown.map(\.sets) == [8, 12, 16])
         #expect(find.best.sets == 12)
         #expect(find.planned == 16)
-        #expect(OwnSetsText.headline(find) == "Your chest grows best on 12 sets a week")
+        #expect(OwnSetsText.headline(find) == "12 sets a week works best")
         #expect(OwnSetsText.detail(find) == "You’re on 16 a week now")
         #expect(OwnSetsText.lead(find) == "Going back to 12 saves you about 13 minutes a week.")
         #expect(find.shown.map { OwnSetsText.gain($0, unit: .pounds) }[1] == "+7 lb")
@@ -63,6 +63,19 @@ struct OwnSetsFindTests {
         #expect(try OwnSetsFind.sets(.chest, in: #require(program.current).plan) == 16)
         #expect(book.ownSetsTaken(in: program, defaults: defaults, at: Self.now) == nil)
         // Undone is an answer: Today doesn't ask again the same day.
+        #expect(due(context, defaults) == nil)
+    }
+
+    @Test("a number of the lifter's own is the change made, without calling it their best")
+    func picked() throws {
+        let (context, defaults) = try seed()
+        let book = ProgramBook(context: context)
+        let program = try #require(book.activeProgram())
+        let find = try #require(due(context, defaults))
+        #expect(book.pick(-2, inPlaceOf: find, defaults: defaults, at: Self.now))
+        #expect(try OwnSetsFind.sets(.chest, in: #require(program.current).plan) == 14)
+        let taken = try #require(book.ownSetsTaken(in: program, defaults: defaults, at: Self.now))
+        #expect(OwnSetsText.done(taken) == ("14 chest sets a week", "From next week"))
         #expect(due(context, defaults) == nil)
     }
 

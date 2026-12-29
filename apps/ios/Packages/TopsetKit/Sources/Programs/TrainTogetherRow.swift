@@ -23,11 +23,10 @@ struct TrainTogetherRow: View {
                 NavigationLink(value: ProgramsPath.together) { TogetherRow(week: week) }.buttonStyle(.plain)
             } else {
                 PageRow(
-                    "Train with a friend", systemImage: "person.2",
+                    "Train with a friend",
                     detail: String(localized: "They get the same program"), action: send)
             }
         }
-        .cardSurface()
         .sheet(item: $sending) { link in
             LinkShareSheet(link) { picture in
                 LinkBook(context: context).keep(picture, for: link.url)
