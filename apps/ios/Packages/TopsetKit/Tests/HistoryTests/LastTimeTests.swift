@@ -32,11 +32,11 @@ struct LastTimeTests {
         #expect(last?.line.rpe == "RPE 8, 8, 8, 8")
     }
 
-    @Test("a set with no weight reads as body weight")
+    @Test("a set with no weight reads in reps")
     func bodyweight() {
         let history = ExerciseHistory(
             [(id: "a", date: day(0), sets: [set(nil, 8)])],
             traits: ExerciseTraits(tracking: .reps, loadingType: .bodyweight, laterality: .bilateral))
-        #expect(LastTime(history, exerciseID: "")?.line.groups.first?.load == "BW")
+        #expect(LastTime(history, exerciseID: "")?.line.text == "8 reps")
     }
 }

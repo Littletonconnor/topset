@@ -28,7 +28,8 @@ struct SetRowsView: View {
     private func weight(_ group: SetLine.Group) -> some View {
         let unit = Text(verbatim: group.hasUnit ? " \(WeightUnit.current.symbol)" : "")
             .font(.topsetFootnote).foregroundStyle(Palette.ink2)
-        return Text("\(Text(verbatim: group.load ?? ""))\(unit)\(Text(verbatim: " × \(group.figures)"))")
+        let sets = Text(verbatim: group.load == nil ? group.alone : " × \(group.figures)")
+        return Text("\(Text(verbatim: group.load ?? ""))\(unit)\(sets)")
             .font(.system(.body, design: .rounded, weight: .semibold)).monospacedDigit()
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -38,7 +39,8 @@ struct SetRowsView: View {
         line.groups.map { group in
             let unit = group.hasUnit ? " \(WeightUnit.current.symbol)" : ""
             let sets = group.done == 1 ? "1 set" : "\(group.done) sets"
-            return ["\(group.load ?? "")\(unit) × \(group.figures), \(sets)", group.rpe].compactMap { $0 }
+            let done = group.load.map { "\($0)\(unit) × \(group.figures)" } ?? group.alone
+            return ["\(done), \(sets)", group.rpe].compactMap { $0 }
                 .joined(separator: ", ")
         }
         .joined(separator: "; ")

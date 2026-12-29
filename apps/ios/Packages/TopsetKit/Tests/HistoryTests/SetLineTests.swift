@@ -36,10 +36,13 @@ struct SetLineTests {
         #expect(drops.groups.map { $0.isDrop } == [false, true, true])
     }
 
-    @Test("bodyweight reads BW, and no RPE line when nothing was rated")
+    @Test("a lift with nothing on it reads in reps, logged at 0 or not, and BW only beside weighted sets")
     func bodyweight() {
         let line = SetLine([set(nil, 12), set(nil, 10)])
-        #expect(line.text == "BW × 12, 10")
+        #expect(line.text == "12, 10 reps")
+        #expect(SetLine([set(0, 7), set(nil, 6)]).text == "7, 6 reps")
+        #expect(SetLine([set(0, 1)]).text == "1 rep")
+        #expect(SetLine([set(25, 5), set(0, 8)]).text == "25 lb × 5 · BW × 8")
         #expect(line.rpe == nil)
         #expect(SetLine([set(45, 8, warmup: true)]).isEmpty)
     }
