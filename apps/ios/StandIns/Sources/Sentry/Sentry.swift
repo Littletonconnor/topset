@@ -76,6 +76,7 @@ public final class Options: NSObject {
     public var enableAutoPerformanceTracing = true
     public var enableUIViewControllerTracing = true
     public var enableFileIOTracing = true
+    public var enableCoreDataTracing = true
     public var enableCrashHandler = true
     public var enableAppHangTracking = true
     public var appHangTimeoutInterval: TimeInterval = 2

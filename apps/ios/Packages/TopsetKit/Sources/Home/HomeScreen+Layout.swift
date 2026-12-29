@@ -10,13 +10,22 @@ import Training
 extension HomeScreen {
     /// Reads the week and today's workout off the main actor, then what to ask.
     func rebuild() async {
+        var watch = Stopwatch()
+        // The running program with all its versions, in one read: `activeProgram` below asks for each by itself.
+        let running = Diagnostics.attempt { try context.fetch(ProgramQuery.active()) }
+        let programMs = watch.lap()
+        defer { withExtendedLifetime(running) {} }
         // Read side by side, off the main actor: Today shows once both are in.
         let container = context.container
         let date = now
         async let loaded = HomeData.load(from: container, now: date)
         // How the week went reads every lift's sessions.
         async let due = CheckInBuilder.due(in: container, at: date)
+        // Reads every workout's start to find the usual one, so it goes on beside the others.
+        let asks = practice == nil && restoredSoFar == nil
+        let reminder = Task { asks ? await ReminderNotes.ask(in: context, now: date) : nil }
         data = await loaded
+        let readMs = watch.lap()
         week = WeekPlan(data: data)
         let interval = WeekDays(containing: now).interval
         let changes = activeProgram.map { program in
@@ -31,17 +40,24 @@ extension HomeScreen {
         readMaxDay()
         readTimeOff()
         await readChanges()
+        let decidedMs = watch.lap()
         checkIn = await due
         // Back from a break, an empty last week can wait.
         if case .back = today { checkIn = nil }
         if timeOff.ask != nil { checkIn = nil }
         sore = SoreLift.due(at: now)
-        reminderAsk = practice == nil && restoredSoFar == nil ? await ReminderNotes.ask(in: context, now: now) : nil
+        reminderAsk = await reminder.value
+        let askedMs = watch.lap()
         openToday()
         if !built {
             Diagnostics.note(
-                "today shown", area: "home", ["ms": .double(opened.total), "workouts": .int(recent.count)])
-            pageTimer?.todayReady()
+                "today shown", area: "home",
+                [
+                    "ms": .double(opened.total), "workouts": .int(recent.count), "plan_ms": .double(programMs),
+                    "read_ms": .double(readMs), "decided_ms": .double(decidedMs), "asked_ms": .double(askedMs),
+                    "opened_ms": .double(watch.lap()),
+                ])
+            pageTimer?.todayReady(opened.total)
         }
         built = true
     }

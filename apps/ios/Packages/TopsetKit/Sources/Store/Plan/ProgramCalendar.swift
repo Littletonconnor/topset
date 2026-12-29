@@ -151,6 +151,11 @@ public struct ProgramCalendar: Sendable {
         return Weekday.allCases[(value + 5) % 7]
     }
 
+    /// Whether a workout is planned on a date: one of the program's weekdays, within its weeks.
+    public func plans(_ date: Date, days: [ProgramDay]) -> Bool {
+        (1...max(1, weeks)).contains(week(of: date)) && days.contains { $0.weekday == weekday(of: date) }
+    }
+
     /// True for a program on any days: no day has a weekday, so the days run in
     /// order on whichever days the lifter trains.
     public static func runsOnAnyDays(_ days: [ProgramDay]) -> Bool {

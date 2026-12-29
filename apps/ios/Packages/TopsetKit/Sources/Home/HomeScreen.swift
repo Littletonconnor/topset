@@ -33,6 +33,8 @@ public struct HomeScreen: View {
     @Query var recent: [Workout]
     @Query var stats: [ExerciseStats]
     @Query(ProgramQuery.all()) var programs: [Store.Program]
+    /// The version made last, of any program: a new one changes Today.
+    @Query(ProgramQuery.newestVersion()) var newestVersion: [ProgramVersion]
     @Query(ProgramQuery.pendingProposals()) var proposals: [Proposal]
     /// The day of sleep, HRV or weight saved last: a new one may change how the week went.
     @Query(HomeData.latestHealth()) var latestHealth: [BodyMetric]

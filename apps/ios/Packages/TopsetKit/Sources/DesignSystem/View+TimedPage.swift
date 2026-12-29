@@ -17,12 +17,12 @@ public struct PageTimer {
     let shown: @MainActor (TimedPage, Duration) -> Void
     let opened: @MainActor (TimedPage) -> Void
     let closed: @MainActor (TimedPage) -> Void
-    /// Today has its answers for the first time since the app opened.
-    public let todayReady: @MainActor () -> Void
+    /// Today has its answers for the first time since the app opened, this many milliseconds after it was made.
+    public let todayReady: @MainActor (Double) -> Void
 
     public init(
         shown: @escaping @MainActor (TimedPage, Duration) -> Void, opened: @escaping @MainActor (TimedPage) -> Void,
-        closed: @escaping @MainActor (TimedPage) -> Void, todayReady: @escaping @MainActor () -> Void
+        closed: @escaping @MainActor (TimedPage) -> Void, todayReady: @escaping @MainActor (Double) -> Void
     ) {
         self.shown = shown
         self.opened = opened

@@ -132,7 +132,16 @@ public enum Diagnostics {
         var expected: Set<Note> = []
         /// When something last ran past its budget, already raised or not.
         var lastSlow: ContinuousClock.Instant?
+        var lastStep: Step?
     }
+
+    /// The last step in the trail, by its fixed phrase.
+    struct Step {
+        let message: String
+        let at: ContinuousClock.Instant
+    }
+
+    static var lastStep: Step? { state.withLock { $0.lastStep } }
 
     private static let state = Mutex(State())
 
@@ -192,7 +201,11 @@ public enum Diagnostics {
     }
 
     static func send(_ note: Note) {
-        state.withLock { $0.sink }?.note(note)
+        let sink = state.withLock { state in
+            if note.isStep { state.lastStep = Step(message: note.message, at: .now) }
+            return state.sink
+        }
+        sink?.note(note)
     }
 
 }

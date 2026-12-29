@@ -22,6 +22,19 @@ public enum ProgramQuery {
         return descriptor
     }
 
+    /// The version made last, of any program: one row that moves whenever a plan changes, so a screen can tell
+    /// without reading every version of every program.
+    public static func newestVersion() -> FetchDescriptor<ProgramVersion> {
+        var descriptor = FetchDescriptor<ProgramVersion>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
+
+    /// The changes made for one week only that still stand.
+    public static func standingOverrides() -> FetchDescriptor<SessionOverride> {
+        FetchDescriptor<SessionOverride>(predicate: #Predicate { $0.deletedAt == nil })
+    }
+
     /// Drafts waiting for the lifter, newest first. Ones past their date are
     /// filtered on screen with `isPending(now:)`.
     public static func pendingProposals() -> FetchDescriptor<Proposal> {
