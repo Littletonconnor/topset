@@ -16,22 +16,24 @@ public struct RaisedBar: Identifiable, Equatable, Sendable {
 
 /// Everyone's bar on one rack in front of the plate in the sky, each up a hole
 /// for every half percent they have gained, with its lifter's face standing on
-/// it. Percent only, so nobody's weight shows. It says nothing to VoiceOver: the words beside it do.
+/// it. Percent only, or new bests for a hole each, so nobody's weight shows. It says nothing to VoiceOver: the words beside it do.
 public struct RaisedBars<Face: View>: View {
     private let bars: [RaisedBar]
     private let highest: Double
     private let me: String?
     private let light: TrailLight
     private let place: PicturePlace
+    private let countsHoles: Bool
     private let face: (String, CGFloat) -> Face
 
     /// - Parameters:
     ///   - highest: the biggest gain the rack is drawn for, so it keeps its holes while bars go up.
     ///   - me: whose pin has the blue ring.
+    ///   - countsHoles: the numbers beside the rack count its holes, not percent.
     ///   - face: a person's round picture at the size it's given.
     public init(
         bars: [RaisedBar], highest: Double, me: String?, light: TrailLight, place: PicturePlace = .card,
-        @ViewBuilder face: @escaping (String, CGFloat) -> Face
+        countsHoles: Bool = false, @ViewBuilder face: @escaping (String, CGFloat) -> Face
     ) {
         // The lowest first, so its pin is on the left and higher bars are drawn over it.
         self.bars = bars.sorted { ($0.gain, $0.id == me ? 1 : 0, $0.id) < ($1.gain, $1.id == me ? 1 : 0, $1.id) }
@@ -39,6 +41,7 @@ public struct RaisedBars<Face: View>: View {
         self.me = me
         self.light = light
         self.place = place
+        self.countsHoles = countsHoles
         self.face = face
     }
 
@@ -75,7 +78,7 @@ public struct RaisedBars<Face: View>: View {
 
     private func labels(on shape: RaisedBarShape) -> some View {
         ForEach(shape.labels, id: \.self) { percent in
-            Text(verbatim: percent == 0 ? String(localized: "Start") : "+\(percent)%")
+            Text(verbatim: RaisedBarShape.label(percent, countsHoles: countsHoles))
                 .font(.topsetFootnote.weight(.semibold))
                 .inFixedShape()
                 .onGround(light)

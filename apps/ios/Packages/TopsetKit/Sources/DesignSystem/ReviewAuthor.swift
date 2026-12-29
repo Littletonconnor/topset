@@ -27,7 +27,7 @@ public struct ReviewAuthor: View {
             ReviewAvatar(who)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: name).font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                DottedText(verbatim: meta).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
         }
         .accessibilityElement(children: .combine)

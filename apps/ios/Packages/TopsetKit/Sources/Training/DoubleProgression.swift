@@ -106,8 +106,7 @@ enum DoubleProgression {
     }
 
     private static func onShort(_ judged: Judged) -> NextTargetResult {
-        let planned = judged.input.prescription.sets
-        let because = "Did \(judged.sets.count) of \(planned) sets. Same \(loadText(judged.load)) next time."
+        let because = "Same \(loadText(judged.load)) next time, for every set."
         return judged.result(judged.load, .hold, because)
     }
 

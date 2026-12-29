@@ -116,8 +116,10 @@ extension LiveWorkoutScreen {
         return PlatesToLoad(loadLb: loadLb, onBarLb: isAttempt(set) || shares ? nil : last?.loadLb, gym: gym)
     }
 
-    /// The whole bar in words, for the rest timer's sheet.
-    func plates(for set: WorkoutSet) -> String? {
+    /// The whole bar in words, for the rest timer's sheet and the warm-ups.
+    func plates(for set: WorkoutSet) -> String? { Self.plates(for: set, gym: gym) }
+
+    static func plates(for set: WorkoutSet, gym: GymInput) -> String? {
         guard let loadLb = set.loadLb, let id = set.exercise?.exerciseID,
             Catalog.exercise(id)?.usesStraightBar == true
         else { return nil }

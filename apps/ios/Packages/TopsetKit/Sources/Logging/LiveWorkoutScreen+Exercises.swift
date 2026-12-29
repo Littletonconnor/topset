@@ -68,7 +68,7 @@ extension LiveWorkoutScreen {
     private func exerciseRow(_ entry: WorkoutProgress.Entry, menu: ExerciseMenu) -> some View {
         let item = entry.exercise
         return VStack(alignment: .leading, spacing: Space.s3) {
-            lighterDayNotice(for: item)
+            lighterDayNotice(for: [item])
             takenLiftNotice(for: item)
             if entry.loggedCount == 0, item.id == firstBackFromBreak {
                 // Welcoming, and silent on the gap: the weeks and the new load are in Why this weight.
@@ -98,6 +98,13 @@ extension LiveWorkoutScreen {
 
     private func superset(_ entries: [WorkoutProgress.Entry]) -> some View {
         let lifts = entries.map(\.exercise)
+        return VStack(alignment: .leading, spacing: Space.s3) {
+            lighterDayNotice(for: lifts)
+            supersetCard(entries, lifts)
+        }
+    }
+
+    private func supersetCard(_ entries: [WorkoutProgress.Entry], _ lifts: [WorkoutExercise]) -> some View {
         let first = lifts[0]
         return SupersetCard(
             lifts: lifts,
@@ -116,7 +123,8 @@ extension LiveWorkoutScreen {
                 ),
                 lift: removeDialog(for: lifts)
             ),
-            actions: cardActions(addSet: { log.addRound(first) })
+            actions: cardActions(addSet: { log.addRound(first) }),
+            chosen: $chosenLift
         )
     }
 

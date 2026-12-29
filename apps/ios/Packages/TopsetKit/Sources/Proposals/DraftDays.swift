@@ -111,7 +111,8 @@ private struct DraftDayCard: View {
                             .font(.topsetCallout).foregroundStyle(Palette.ink)
                             .maxLines(2)
                         ForEach(Self.lines(prescription), id: \.self) { line in
-                            Text(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                            DottedText(verbatim: line).font(.topsetFootnote).monospacedDigit().foregroundStyle(
+                                Palette.ink2)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)

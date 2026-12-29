@@ -186,7 +186,7 @@ extension ProgramsScreen {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("All programs")
                     if let summary = Self.librarySummary(programs) {
-                        Text(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        DottedText(verbatim: summary).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                     }
                 }
             } icon: {

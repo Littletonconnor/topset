@@ -8,6 +8,8 @@ import Training
 /// this lift at all. Change a warm-up's numbers in the table, like any set.
 struct WarmUpSheet: View {
     let exercise: WorkoutExercise
+    /// What to load for a warm-up, from the lifter's own bar and plates.
+    let plates: (WorkoutSet) -> String?
     /// True when turning warm-ups on would add a set now. A working weight
     /// that is just the bar, for one, needs none.
     let canAdd: () -> Bool
@@ -22,7 +24,6 @@ struct WarmUpSheet: View {
         "Warm-ups are logged and show in History. Sets per muscle and progression count working sets only."
 
     private var warmUps: [WorkoutSet] { exercise.orderedSets.filter { $0.type == .warmup } }
-    private var isBarbell: Bool { Catalog.exercise(exercise.exerciseID)?.usesStraightBar == true }
 
     var body: some View {
         NavigationStack {
@@ -85,7 +86,7 @@ struct WarmUpSheet: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: WorkoutProgress.figure(of: set))
                     .font(.topsetHeadline).monospacedDigit()
-                if isBarbell, let load = set.loadLb, let hint = PlateMath.hint(loadLb: load) {
+                if let hint = plates(set) {
                     Text(verbatim: hint).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
             }

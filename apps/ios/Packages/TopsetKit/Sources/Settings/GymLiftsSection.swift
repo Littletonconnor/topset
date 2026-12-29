@@ -64,7 +64,7 @@ struct GymLiftsSection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: exercise.name)
                         .font(.topsetHeadline).foregroundStyle(isIn ? Palette.ink : Palette.ink2)
-                    Text(verbatim: exercise.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    DottedText(verbatim: exercise.detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")

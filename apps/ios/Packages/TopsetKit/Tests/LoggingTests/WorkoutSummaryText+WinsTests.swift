@@ -64,7 +64,7 @@ struct WorkoutSummaryTextWinsTests {
     func heroPlain() {
         let squat = lift("Back Squat", sets: [set(225, 5)], last: [set(225, 4)], load: 225)
         let gain = WorkoutSummaryText.Summary(result([squat]))
-        #expect(gain.hero == .init(title: "9 sets", detail: "1 more rep on Back Squat"))
+        #expect(gain.hero == .init(title: "9 sets", detail: "1 more rep than last time on Back Squat"))
         #expect(gain.eyebrow == "Upper A · 58 min")
         let kept = result([lift("Bench", .addLoad, sets: full), lift("Row", .addLoad, sets: full)])
         #expect(WorkoutSummaryText.plainHero(kept).detail == "Every planned set done")

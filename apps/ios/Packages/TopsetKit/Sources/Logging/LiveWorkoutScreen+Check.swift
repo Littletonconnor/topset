@@ -43,11 +43,13 @@ extension LiveWorkoutScreen {
     }
 
     /// VoiceOver's two-finger double tap, wherever its cursor is: Log on the
-    /// keypad, else the next set's check, else Finish. It says what was
+    /// keypad, else the check of the set in the card on screen, else Finish. It says what was
     /// logged and what comes next; a new best says that itself.
     func logByMagicTap() {
         if typing != nil { return logTyped() }
-        guard let set = WorkoutProgress(workout).current else { return askToFinish() }
+        let progress = WorkoutProgress(workout)
+        let row = shownRow(ExerciseRow.rows(progress.blocks), progress)
+        guard let set = progress.toCheck(on: row, chosen: chosenLift) else { return askToFinish() }
         let title = WorkoutProgress.title(ofLabel: label(of: set))
         toggle(set, via: .row)
         guard set.isLogged, logCue != .newBest else { return }

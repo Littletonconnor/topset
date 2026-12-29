@@ -163,6 +163,7 @@ extension LiveWorkoutScreen {
         case .warmUp(let exercise):
             WarmUpSheet(
                 exercise: exercise,
+                plates: { set in plates(for: set) },
                 canAdd: {
                     !log.warmUpsToAdd(for: exercise, calibrating: calibrating[exercise.exerciseID] != nil).isEmpty
                 },
