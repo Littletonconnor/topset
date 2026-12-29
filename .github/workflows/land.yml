@@ -13,10 +13,8 @@ name: Land
 # token, and pull requests from forks are never taken.
 
 on:
-  pull_request_target:
-    types: [labeled]
   workflow_run:
-    workflows: [CI, Claude Code Review]
+    workflows: [Land request, CI, Claude Code Review]
     types: [completed]
   workflow_dispatch:
     inputs:
