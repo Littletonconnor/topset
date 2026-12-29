@@ -24,6 +24,10 @@ On Linux, the Swift tools run in the Docker image for the version in [`.swift-ve
 
 `pnpm install` turns on a Git hook. When `pnpm verify` passes, it records the exact content it passed on, and the hook refuses a push of anything else. Run `verify` last, after formatting.
 
+### Joining main
+
+A pull request with the `land` label joins `main` through [`land.yml`](../.github/workflows/land.yml), which runs `land.ts`. It merges the ready ones together, checks that exact commit on Linux and on a Mac, and moves `main` there only when everything passed. A change that fails is sent back with a comment.
+
 ### What `check:repo` covers
 
 - **Structure:** each kind of file has one home, and each layer imports only what it may.
