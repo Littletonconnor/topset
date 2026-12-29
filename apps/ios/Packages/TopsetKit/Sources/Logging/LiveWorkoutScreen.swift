@@ -101,6 +101,8 @@ struct LiveWorkoutScreen: View {
     @State var oftenTaken: Set<String> = []
     /// The id of the lift on screen; nil shows the last lift.
     @State var open: String?
+    /// The superset's lift tapped to do out of turn; see `SupersetCard`.
+    @State var chosenLift: WorkoutExercise.ID?
     /// The row the pager rests on, following `open`; see `pager`.
     @State var pageID: WorkoutExercise.ID?
     /// The page the pager really shows; see `holdPage`.

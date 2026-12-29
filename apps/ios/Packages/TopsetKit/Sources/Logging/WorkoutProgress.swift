@@ -48,6 +48,14 @@ struct WorkoutProgress {
         totalCount = all.count { !$0.isPassed }
     }
 
+    /// The set a check that names none logs, as VoiceOver's two-finger double tap does: the one in the card on
+    /// screen, `chosen` the superset's lift tapped to do out of turn. The next set anywhere once `row` has none left.
+    func toCheck(on row: ExerciseRow?, chosen: WorkoutExercise.ID?) -> WorkoutSet? {
+        guard let row else { return current }
+        let sets = SupersetOrder.sets(of: row.entries.map(\.exercise))
+        return SupersetCard.openSet(sets, chosen: chosen, typing: nil) ?? current
+    }
+
     /// The exercise to open: the one with the next set, or nil once all are done.
     var opening: String? { current?.exercise?.id }
 
