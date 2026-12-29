@@ -16,6 +16,7 @@ import { FRIEND_ROUTES } from "./friendRoutes.ts";
 import { HOME_ROUTES } from "./homeRoutes.ts";
 import { KEPT_ROUTES } from "./keptRoutes.ts";
 import { LATEST_ROUTES } from "./latestRoutes.ts";
+import { MEMBERSHIP_ROUTES } from "./membershipRoutes.ts";
 import { PROFILE_ROUTES } from "./profileRoutes.ts";
 import { SESSION_CHANGE_ROUTES } from "./sessionChangeRoutes.ts";
 import { SyncMarker } from "./sessionChanges.ts";
@@ -185,6 +186,7 @@ export const ROUTES: readonly Route[] = [
   ...HOME_ROUTES,
   ...SESSION_CHANGE_ROUTES,
   ...KEPT_ROUTES,
+  ...MEMBERSHIP_ROUTES,
   ...CHALLENGE_ROUTES,
   ...RAN_WITH_ROUTES,
   ...FRIEND_ROUTES,

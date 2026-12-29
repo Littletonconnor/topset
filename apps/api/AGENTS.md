@@ -57,6 +57,8 @@ the AI's tools, so the two can never disagree.
   lifter's unit: `loadText` in `src/services/display.ts` or training's
   `formatLb`. MCP replies run inside the lifter's unit (`src/services/lifterUnits.ts`);
   every `_lb` field stays pounds.
+- Only `src/services/appStore.ts` reads what Apple signs about a subscription.
+  Tests make such facts with `test/appleSigned.ts`.
 
 ## Commands
 
