@@ -22,6 +22,10 @@ Swift types are generated from it. README.md explains how the pieces fit.
 - The vocabularies in `src/vocab.ts` and `src/equipment.ts` mirror `packages/catalog`; a test fails
   if they drift. Change the catalog first.
 - Never hand-edit `openapi.json` or `mcp-tools.json`. Run `pnpm gen`.
+- `fixtures/releasedApi/<version>.json` is the API as that app version knew it, never edited to pass
+  `test/stillWorks.test.ts`: add to the contract, keep what is there. When the app's version goes up, copy
+  `openapi.json` there under it. To drop a version nobody runs, raise `OLDEST_BUILD` in
+  `apps/api/src/services/features.ts`, then delete its file.
 - Every contract change adds a fixture: `fixtures/valid/<Name>/` must parse,
   `fixtures/invalid/<Name>/` holds `{why, input}` and must fail. `<Name>` is a
   key of `NAMED_SCHEMAS`, or `tools/<tool>.input` / `tools/<tool>.output`.
@@ -40,6 +44,6 @@ Swift types are generated from it. README.md explains how the pieces fit.
   `attribution`. No index file: import from the file that defines a name.
 - `src/mcp/` tool inputs and outputs, `envelope.ts` for the shapes every tool
   shares, `toolContract.ts` what one tool promises, `tools.ts` the list of
-  all 25 (one only for the developer), and `prompts.ts` and `resources.ts`,
+  every one (`developerTools.ts` the ones only the developer sees), and `prompts.ts` and `resources.ts`,
   the nine prompts and five resources.
 - `scripts/gen.ts` the generator. `test/` fixture runner and contract tests.

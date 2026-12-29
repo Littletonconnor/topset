@@ -44,6 +44,7 @@ public final class OutboxEntry {
         /// Record id: the friend's athlete id.
         case removeFriend = "remove_friend"
         case blockFriend = "block_friend"
+        case unblockFriend = "unblock_friend"
         /// Record id "<friend id>:<report id>:<reason>".
         case reportFriend = "report_friend"
         /// Asking a friend's friend to be friends, and the answer to someone who asked. Record id: their athlete id.
@@ -79,9 +80,9 @@ public final class OutboxEntry {
             case .putProfile: 0
             case .putExercise, .putSettings, .putGym, .deleteGym, .putConnection, .deleteConnection,
                 .putFeedback, .putHomeLayout, .putGoal, .postInsightEvent, .deleteSuppression, .putFriendSharing,
-                .removeFriend, .blockFriend, .reportFriend, .askFriend, .acceptFriendAsk, .declineFriendAsk,
-                .declineChallenge,
-                .pauseChallenge, .leaveChallenge, .playChallenge, .putAutomatic, .putPhoto, .deletePhoto:
+                .removeFriend, .blockFriend, .unblockFriend, .reportFriend, .askFriend, .acceptFriendAsk,
+                .declineFriendAsk, .declineChallenge, .pauseChallenge, .leaveChallenge, .playChallenge, .putAutomatic,
+                .putPhoto, .deletePhoto:
                 1
             case .putSession, .deleteSession, .acceptProposal, .rejectProposal, .undoChange, .putMetrics: 2
             case .putProgram, .deleteProgram, .deleteExercise: 3
@@ -154,6 +155,8 @@ extension OutboxEntry.Kind {
         case .deleteExercise: .putExercise
         case .putPhoto: .deletePhoto
         case .deletePhoto: .putPhoto
+        // The other way round both go up, in order: the friendship has ended either way.
+        case .blockFriend: .unblockFriend
         default: nil
         }
     }

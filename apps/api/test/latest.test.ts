@@ -25,6 +25,7 @@ const OWN_ROUTES: Readonly<Record<LatestPart, string>> = {
   insights: "/v1/insights",
   friends: "/v1/friends",
   challenges: "/v1/friends/challenges",
+  features: "/v1/features",
 };
 const GOAL = {
   id: LifterGoalID.parse("gol_01JQ0000000000000000000001"),

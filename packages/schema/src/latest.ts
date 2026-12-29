@@ -2,6 +2,7 @@
 // to send back next time. The value is null when the tag the phone sent still stands.
 import { z } from "zod";
 import { Challenges } from "./challenges.ts";
+import { FeatureList } from "./features.ts";
 import { FriendsTab } from "./friendsTab.ts";
 import { InsightList } from "./insight.ts";
 import { LatestTag } from "./latestRoutes.ts";
@@ -19,6 +20,7 @@ export const Latest = z.object({
   insights: part(InsightList),
   friends: part(FriendsTab),
   challenges: part(Challenges),
+  features: part(FeatureList),
 });
 
 export type Latest = z.infer<typeof Latest>;

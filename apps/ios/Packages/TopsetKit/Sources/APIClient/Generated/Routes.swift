@@ -20,8 +20,10 @@ enum Route: Sendable {
     case acceptProposal(id: String)
     /// Rejects a pending draft, with an optional note the AI reads.
     case rejectProposal(id: String)
-    /// Drafts of every status, connections, reports, goals, insights, friends and challenges, where they changed.
+    /// Drafts of every status, connections, reports, goals, insights, friends, challenges and features, where they changed.
     case getLatest
+    /// The features turned on for the lifter, and the oldest app build that still works well.
+    case listFeatures
     /// Every program with its versions and overrides, drafts left out.
     case listPrograms
     /// Creates or updates a program from the phone. Idempotent, so the outbox can resend.
@@ -154,10 +156,6 @@ enum Route: Sendable {
     case getFriend(id: String)
     /// Ends a friendship, both ways. Idempotent.
     case removeFriend(id: String)
-    /// Removes the friend and stops them adding the lifter again. Never announced. Idempotent.
-    case blockFriend(id: String)
-    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
-    case reportFriend(id: String)
     /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
     case cheerWorkout(id: String, sessionId: String)
     /// Retired: cheers are gone. Answers as done for older apps and changes nothing.
@@ -172,6 +170,12 @@ enum Route: Sendable {
     case deletePhoto
     /// The photo of a friend, of someone in a friend's list or who asked to add the lifter, or the lifter's own.
     case getFriendPhoto(id: String)
+    /// Removes the friend and keeps the two apart, in group challenges too. Never announced. Idempotent.
+    case blockFriend(id: String)
+    /// Takes back the lifter's own block, so either can add the other again. Idempotent.
+    case unblockFriend(id: String)
+    /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
+    case reportFriend(id: String)
     /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
     case askFriend(id: String)
     /// Says yes to someone who asked: friends, both ways. Idempotent.
@@ -196,6 +200,7 @@ enum Route: Sendable {
         case .acceptProposal: "POST"
         case .rejectProposal: "POST"
         case .getLatest: "GET"
+        case .listFeatures: "GET"
         case .listPrograms: "GET"
         case .putProgram: "PUT"
         case .deleteProgram: "DELETE"
@@ -262,8 +267,6 @@ enum Route: Sendable {
         case .getFriendLifts: "GET"
         case .getFriend: "GET"
         case .removeFriend: "DELETE"
-        case .blockFriend: "POST"
-        case .reportFriend: "PUT"
         case .cheerWorkout: "PUT"
         case .uncheerWorkout: "DELETE"
         case .getClubs: "GET"
@@ -271,6 +274,9 @@ enum Route: Sendable {
         case .putPhoto: "PUT"
         case .deletePhoto: "DELETE"
         case .getFriendPhoto: "GET"
+        case .blockFriend: "POST"
+        case .unblockFriend: "DELETE"
+        case .reportFriend: "PUT"
         case .askFriend: "PUT"
         case .acceptFriendAsk: "POST"
         case .declineFriendAsk: "DELETE"
@@ -292,6 +298,7 @@ enum Route: Sendable {
         case .acceptProposal(let id): "v1/proposals/\(id)/accept"
         case .rejectProposal(let id): "v1/proposals/\(id)/reject"
         case .getLatest: "v1/latest"
+        case .listFeatures: "v1/features"
         case .listPrograms: "v1/programs"
         case .putProgram(let id): "v1/programs/\(id)"
         case .deleteProgram(let id): "v1/programs/\(id)"
@@ -358,8 +365,6 @@ enum Route: Sendable {
         case .getFriendLifts(let exerciseId): "v1/friends/lifts/\(exerciseId)"
         case .getFriend(let id): "v1/friends/\(id)"
         case .removeFriend(let id): "v1/friends/\(id)"
-        case .blockFriend(let id): "v1/friends/\(id)/block"
-        case .reportFriend(let id): "v1/friends/\(id)/report"
         case .cheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
         case .uncheerWorkout(let id, let sessionId): "v1/friends/\(id)/workouts/\(sessionId)/cheer"
         case .getClubs: "v1/friends/clubs"
@@ -367,6 +372,9 @@ enum Route: Sendable {
         case .putPhoto: "v1/friends/photo"
         case .deletePhoto: "v1/friends/photo"
         case .getFriendPhoto(let id): "v1/friends/\(id)/photo"
+        case .blockFriend(let id): "v1/friends/\(id)/block"
+        case .unblockFriend(let id): "v1/friends/\(id)/block"
+        case .reportFriend(let id): "v1/friends/\(id)/report"
         case .askFriend(let id): "v1/friends/requests/\(id)"
         case .acceptFriendAsk(let id): "v1/friends/requests/\(id)/accept"
         case .declineFriendAsk(let id): "v1/friends/requests/\(id)"
@@ -388,6 +396,7 @@ enum Route: Sendable {
         case .acceptProposal: [200]
         case .rejectProposal: [200]
         case .getLatest: [200]
+        case .listFeatures: [200]
         case .listPrograms: [200]
         case .putProgram: [204]
         case .deleteProgram: [204]
@@ -454,8 +463,6 @@ enum Route: Sendable {
         case .getFriendLifts: [200]
         case .getFriend: [200]
         case .removeFriend: [204]
-        case .blockFriend: [204]
-        case .reportFriend: [204]
         case .cheerWorkout: [204]
         case .uncheerWorkout: [204]
         case .getClubs: [200]
@@ -463,6 +470,9 @@ enum Route: Sendable {
         case .putPhoto: [204]
         case .deletePhoto: [204]
         case .getFriendPhoto: [200]
+        case .blockFriend: [204]
+        case .unblockFriend: [204]
+        case .reportFriend: [204]
         case .askFriend: [204]
         case .acceptFriendAsk: [204]
         case .declineFriendAsk: [204]

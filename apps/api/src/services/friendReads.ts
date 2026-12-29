@@ -14,6 +14,7 @@ import { isRaceLift } from "./friendDuelStarts.ts";
 import { gainOf, levelOf, liftsLogged, weekOf } from "./friendFigures.ts";
 import { liftsToCompare, sharesLifts, trainedLifts } from "./friendLifts.ts";
 import { peopleOf } from "./friendPeople.ts";
+import { blockedBy } from "./friendBlocks.ts";
 import { friendIdsOf } from "./friendships.ts";
 import { friendAsks } from "./friendRequests.ts";
 import { friendsOfFriend } from "./friendsOfFriends.ts";
@@ -64,11 +65,24 @@ function friendOf(person: Person): Friend {
 const shareOfPlan = (friend: Friend): number =>
   friend.week === null ? -1 : friend.week.trained / Math.max(1, friend.week.planned ?? friend.week.trained);
 
-/** The Friends tab. With no friends it is empty but for anyone asking to be one, and the app shows no tab. */
+/** The Friends tab. With no friends it is empty but for anyone asking to be one or blocked, and the app shows no tab. */
 export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab> {
-  const [friendIds, asks] = await Promise.all([friendIdsOf(deps, caller), friendAsks(deps, caller)]);
+  const [friendIds, asks, blocked] = await Promise.all([
+    friendIdsOf(deps, caller),
+    friendAsks(deps, caller),
+    blockedBy(deps, caller),
+  ]);
   if (friendIds.length === 0) {
-    return { people: [], latest: [], mine: [], week: weekTogether([]), strength: [], gains: [], together: null, asks };
+    const nobody = {
+      people: [],
+      latest: [],
+      mine: [],
+      week: weekTogether([]),
+      strength: [],
+      gains: [],
+      together: null,
+    };
+    return { ...nobody, asks, blocked };
   }
   const people = await peopleOf(deps, caller, { friendIds });
   const [me, ...friends] = people.map(friendOf);
@@ -84,6 +98,7 @@ export async function friendsTab(deps: Deps, caller: Caller): Promise<FriendsTab
     gains: gainsOf(people),
     together: await programTogether(deps, caller, people),
     asks,
+    blocked,
   };
 }
 

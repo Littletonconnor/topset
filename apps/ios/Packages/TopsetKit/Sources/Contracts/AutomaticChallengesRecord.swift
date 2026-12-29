@@ -175,3 +175,15 @@ public struct AutomaticChallengesRecord: Codable, Hashable, Sendable {
         return kept
     }
 }
+
+extension AutomaticChallengesRecord {
+    enum CodingKeys: String, CodingKey { case challenges, wins }
+
+    /// Leaves out the kinds newer than this build, and the months won in them.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            challenges: try values.known(Challenge.self, forKey: .challenges),
+            wins: try values.known(Win.self, forKey: .wins))
+    }
+}

@@ -10,6 +10,7 @@ import { LATEST_PARTS, LatestQuery } from "@topset/schema/latestRoutes.ts";
 import type { LatestPart } from "@topset/schema/latestRoutes.ts";
 import { addToEvent } from "../requestEvent.ts";
 import { listConnections } from "../services/connectionPreferences.ts";
+import { featureList } from "../services/features.ts";
 import { getChallenges } from "../services/friendChallengeReads.ts";
 import { friendsTab } from "../services/friendReads.ts";
 import { listGoals } from "../services/homeLayout.ts";
@@ -31,7 +32,7 @@ function part<T>(value: T, held: string | undefined): { tag: string; value: T | 
 async function latestFor(c: Context<HttpEnv>, deps: HttpOptions["deps"], held: LatestQuery): Promise<Latest> {
   const caller = c.get("caller");
   const since = held.reports_since === undefined ? null : new Date(held.reports_since);
-  const [proposals, connections, reports, goals, insights, friends, challenges] = await Promise.all([
+  const [proposals, connections, reports, goals, insights, friends, challenges, features] = await Promise.all([
     listProposals(deps, caller, { status: "all" }),
     listConnections(deps, caller),
     savedReports(deps, caller, since),
@@ -39,6 +40,7 @@ async function latestFor(c: Context<HttpEnv>, deps: HttpOptions["deps"], held: L
     homeInsights(deps, caller),
     friendsTab(deps, caller),
     getChallenges(deps, caller),
+    featureList(deps, caller),
   ]);
   return {
     proposals: part({ proposals }, held.proposals),
@@ -48,6 +50,7 @@ async function latestFor(c: Context<HttpEnv>, deps: HttpOptions["deps"], held: L
     insights: part(insights, held.insights),
     friends: part(friends, held.friends),
     challenges: part(knownChallenges(c, challenges), held.challenges),
+    features: part(features, held.features),
   };
 }
 

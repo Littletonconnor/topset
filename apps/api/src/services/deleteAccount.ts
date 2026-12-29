@@ -15,6 +15,7 @@ import type { Database } from "../db/client.ts";
 import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
 import { feedback } from "../db/feedback.ts";
+import { featureTargets, namedPeople } from "../db/people.ts";
 import { profilePhotos } from "../db/profilePhotos.ts";
 import {
   cheers,
@@ -41,6 +42,7 @@ import { gyms, settings } from "../db/settings.ts";
 import { subscriptions } from "../db/subscriptions.ts";
 import { userIdForAthlete } from "./auth.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { forgetCaller } from "./people.ts";
 
 /** Removes a Supabase user and everything they are signed in to. Throws when Supabase refuses. */
 export type SignInRemover = (userId: string) => Promise<void>;
@@ -100,6 +102,8 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   friendReports,
   friendLinks,
   friendSharing,
+  featureTargets,
+  namedPeople,
   profilePhotos,
   keptFiles,
   homeLayouts,
@@ -159,6 +163,7 @@ export async function deleteTrainingData(deps: Deps, caller: Caller): Promise<vo
 export async function deleteAccount(deps: Deps, caller: Caller, removeSignIn?: SignInRemover): Promise<void> {
   await deps.db.transaction(async (tx) => {
     await deleteMentions(tx, caller.athleteId);
+    await forgetCaller(tx, caller);
     await deleteFrom(tx, [...TRAINING_TABLES, ...ACCOUNT_TABLES], caller.athleteId);
   });
   const userId = userIdForAthlete(caller.athleteId);

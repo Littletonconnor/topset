@@ -46,6 +46,12 @@ extension Diagnostics {
         raise(Issue(area: area, kind: "UnreadableRecords", code: nil))
     }
 
+    /// Things in an answer newer than this build, left out: how many, and of which request. Expected on an app
+    /// that hasn't been updated, so a note and never an issue.
+    static func skipped(endpoint: String, count: Int) {
+        note("newer than this build", area: "network", ["endpoint": .name(endpoint), "count": .int(count)])
+    }
+
     /// One answered or failed request, from the API client. Answers are logged
     /// alone, because the trail of steps would hold little else; a failure
     /// joins the trail, so the issue that follows arrives with its reference.

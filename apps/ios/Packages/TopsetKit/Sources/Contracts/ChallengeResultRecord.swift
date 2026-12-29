@@ -95,7 +95,7 @@ extension ChallengeResultRecord {
         from = try values.decode(String.self, forKey: .from)
         to = try values.decode(String.self, forKey: .to)
         outcome = try values.decode(ChallengeOutcome.self, forKey: .outcome)
-        trophies = try values.decode([TrophyKind].self, forKey: .trophies)
+        trophies = try values.known(TrophyKind.self, forKey: .trophies)
         members = try values.decode([ResultMemberRecord].self, forKey: .members)
         several = try values.decodeIfPresent(Bool.self, forKey: .several) ?? false
         playingFor = try values.decodeIfPresent(String.self, forKey: .playingFor)

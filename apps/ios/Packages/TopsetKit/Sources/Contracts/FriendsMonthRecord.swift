@@ -87,9 +87,22 @@ public struct FriendsMonthRecord: Codable, Hashable, Sendable {
     public var people: [Person]
     public var awards: [Award]
 
+    enum CodingKeys: String, CodingKey { case month, people, awards }
+
     public init(month: String, people: [Person], awards: [Award]) {
         self.month = month
         self.people = people
         self.awards = awards
+    }
+}
+
+extension FriendsMonthRecord {
+    /// Leaves out awards newer than this build.
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            month: try values.decode(String.self, forKey: .month),
+            people: try values.decode([Person].self, forKey: .people),
+            awards: try values.known(Award.self, forKey: .awards))
     }
 }

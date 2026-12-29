@@ -128,3 +128,30 @@ public struct FriendLeaderboardRecord: Codable, Hashable, Sendable {
         }.map(\.id)
     }
 }
+
+/// Trophies and records newer than this build are left out.
+extension FriendLeaderboardRecord.Leader {
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            athleteID: try values.decode(String.self, forKey: .athleteID),
+            displayName: try values.decode(String.self, forKey: .displayName),
+            me: try values.decode(Bool.self, forKey: .me),
+            trophies: try values.known(TrophyCountRecord.self, forKey: .trophies),
+            weeks: try values.decodeIfPresent([Bool].self, forKey: .weeks),
+            newBests: try values.decodeIfPresent(Int.self, forKey: .newBests))
+    }
+}
+
+extension FriendLeaderboardRecord {
+    enum CodingKeys: String, CodingKey { case from, people, records, bests }
+
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            from: try values.decode(String.self, forKey: .from),
+            people: try values.decode([Leader].self, forKey: .people),
+            records: try values.known(Record.self, forKey: .records),
+            bests: try values.decode([Best].self, forKey: .bests))
+    }
+}

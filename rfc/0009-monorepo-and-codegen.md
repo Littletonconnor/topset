@@ -31,7 +31,7 @@ The repository is built on a Mac, on Linux in CI, and by cloud agents on Linux. 
 1. **One definition per contract.** Every type that crosses the network is defined once, in Zod. Its OpenAPI, MCP and Swift forms are generated.
 2. **Generated files are never stale.** `pnpm gen:check` regenerates everything and fails, naming the file, if git sees a difference. It runs in `verify`.
 3. **Generated files are never edited.** Each starts with a header naming the command that writes it, and `gen:check` in `verify` fails on a hand edit.
-4. **Old app versions keep working.** Every contract fixture from every released app version still parses on the server and decodes in the app.
+4. **Old app versions keep working.** Every call a released app version makes still works on today's server, and every answer still decodes in that app.
 5. **One change, one pull request.** Any change that touches both languages lands in one pull request, checked as a whole by both CI jobs.
 6. **Every tool has one version everywhere.** Node, pnpm, TypeScript, Zod, Xcode, the Linux Swift toolchain, SwiftLint and swift-format are pinned in files in the repository.
 
@@ -74,8 +74,9 @@ Within the `/v1` API, every contract change must be one an installed app can sti
 
 - **Add, never rename, remove or retype.** A new response field is added; an old one is deprecated and kept until no installed app reads it.
 - **New request fields are optional** to the server, because older apps will not send them.
-- **A new value in an enum the server sends is a breaking change.** Generated Swift enums reject values they do not know, which is what makes them exact ([RFC 0003](0003-types.md)), so an older app would fail to decode the response. Such a change ships behind a minimum app version or in a new API version.
-- **Old payloads stay as fixtures.** When an app version ships, its contract fixtures are frozen in `packages/schema/fixtures/released/`. The server must still parse them, and the current app must still decode them, so a breaking change fails a test before it ships.
+- **A new value in an enum the server sends is a breaking change.** Generated Swift enums reject values they do not know, which is what makes them exact ([RFC 0003](0003-types.md)), so an older app would fail to decode the response. The app reads the lists most likely to grow (challenges, trophies, records, awards, findings, proposals, workouts) one item at a time and leaves out what it doesn't know, so a new kind is safe there. Anywhere else, such a change ships behind a minimum app version or in a new API version.
+- **Each version's API is kept.** `packages/schema/fixtures/releasedApi/<version>.json` is `openapi.json` as it stood when that version shipped. A test compares every one with today's, call by call, so a breaking change fails before it ships.
+- **An app too old is asked to update.** The server names the oldest build it still works well with, and the app shows one card with a button. Everything on the phone goes on working.
 
 ### 5. One repository, each language on its own tools
 

@@ -22,21 +22,25 @@ public struct LatestRecord: Decodable, Sendable {
     public var insights: Part<InsightList>
     public var friends: Part<FriendsTabRecord>
     public var challenges: Part<ChallengesRecord>
+    /// Nil from a server from before features.
+    public var features: Part<FeatureListRecord>?
 
     /// Every part's stamp, by its name in the answer.
     public var stamps: [String: String] {
-        [
+        var stamps = [
             "proposals": proposals.stamp, "connections": connections.stamp, "reports": reports.stamp,
             "goals": goals.stamp,
             "insights": insights.stamp, "friends": friends.stamp, "challenges": challenges.stamp,
         ]
+        stamps["features"] = features?.stamp
+        return stamps
     }
 
     /// How many parts came whole.
     public var changed: Int {
         let came = [
             proposals.value != nil, connections.value != nil, reports.value != nil, goals.value != nil,
-            insights.value != nil, friends.value != nil, challenges.value != nil,
+            insights.value != nil, friends.value != nil, challenges.value != nil, features?.value != nil,
         ]
         return came.count { $0 }
     }

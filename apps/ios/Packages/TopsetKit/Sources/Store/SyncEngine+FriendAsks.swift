@@ -37,7 +37,8 @@ extension SyncEngine {
         return page.asking(waitingIDs(.askFriend))
     }
 
-    private func waitingIDs(_ kind: OutboxEntry.Kind) -> Set<String> {
+    /// The records with a change of this kind still to go up.
+    func waitingIDs(_ kind: OutboxEntry.Kind) -> Set<String> {
         let raw = kind.rawValue
         let entries = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.kindRaw == raw })
         let fresh = ModelContext(modelContainer)

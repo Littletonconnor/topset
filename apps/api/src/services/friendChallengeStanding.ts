@@ -12,10 +12,11 @@ export const membersOf = (world: ChallengeWorld, challenge: ChallengeRow) =>
 
 /**
  * Everyone a challenge shows. With several friends, someone who said no reads
- * as not having answered while it waits, and once it begins only those in it are left.
+ * as not having answered while it waits, and once it begins only those in it are left. Two kept apart by
+ * a block never see each other in one.
  */
 export function shownIn(view: View, challenge: ChallengeRow): MemberRow[] {
-  const members = membersOf(view.world, challenge);
+  const members = membersOf(view.world, challenge).filter((m) => !view.apart.has(m.athleteId));
   if (!challenge.several) {
     return members.filter((m) => m.state !== "declined");
   }

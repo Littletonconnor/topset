@@ -31,6 +31,7 @@ extension SyncEngine {
         if let list = latest.goals.value { take(list.goals, now: now) }
         if let tab = latest.friends.value { take(tab, into: friends, now: now) }
         if let challenges = latest.challenges.value { takeChallenges(challenges, into: friends) }
+        if let list = latest.features?.value { await FeatureSwitches.shared.take(list) }
         heldParts = HeldParts(stamps: latest.stamps, wholeAt: held?.wholeAt ?? now, friendsVersion: friends.version)
     }
 

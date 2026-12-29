@@ -10,6 +10,7 @@ import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { directoryChallengeRoutes } from "./directoryChallenge.ts";
+import { featureRoutes } from "./features.ts";
 import { feedbackRoutes } from "./feedback.ts";
 import { friendLinkRoutes } from "./friendLinkPage.ts";
 import { friendsRoutes } from "./friends.ts";
@@ -102,7 +103,7 @@ export function createHttpApp(options: HttpOptions) {
   app.route("/v1/settings", settingsRoutes(options));
   app.route("/v1/gyms", gymRoutes(options));
   app.route("/v1/connections", connectionRoutes(options));
-  app.route("/v1/latest", latestRoutes(options));
+  app.route("/v1/latest", latestRoutes(options)).route("/v1/features", featureRoutes(options));
   app.route("/v1/reports", reportRoutes(options));
   app.route("/v1/sessions/changes", sessionChangeRoutes(options)).route("/v1/sessions", sessionRoutes(options));
   app.route("/v1/metrics", metricRoutes(options));

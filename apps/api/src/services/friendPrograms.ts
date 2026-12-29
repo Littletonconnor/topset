@@ -12,7 +12,7 @@ import type { Caller, Deps } from "./caller.ts";
 import { failure, isFailure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { befriend, needsProfile, normalCode } from "./friendLinks.ts";
-import { isBlockedBetween } from "./friendships.ts";
+import { isBlockedBetween } from "./friendBlocks.ts";
 import { openProgramLink } from "./friendProgramPlan.ts";
 import type { ProgramLink } from "./friendProgramPlan.ts";
 import { isTaken } from "./linkCodes.ts";

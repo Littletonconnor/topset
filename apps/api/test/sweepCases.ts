@@ -135,5 +135,9 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
       ...once("add_exercise"),
     }),
   },
+  list_people: { arguments: () => ({ find: "Sam" }) },
+  save_people: { arguments: () => ({ people: [{ email: "sweep@example.com" }], add_to: ["sweep"] }) },
+  list_features: { arguments: () => ({}) },
+  set_feature: { arguments: () => ({ feature: "paywall", percent: 10 }) },
   // pnpm new:tool adds a case above this line.
 };
