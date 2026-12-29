@@ -2,7 +2,7 @@
   "lintOverrides": 7,
   "swiftLintOverrides": 7,
   "drawingWork": 43,
-  "bareCounts": 102,
+  "bareCounts": 101,
   "tests": {
     "@topset/api": 1302,
     "@topset/marketing": 443,

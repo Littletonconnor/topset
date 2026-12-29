@@ -70,6 +70,7 @@ extension WorkoutLogRestTests {
         log.addSet(to: bench, warmup: true)
         log.keepRest(60, after: bench.orderedSets.first)
         #expect(bench.restSeconds == nil)
+        #expect(bench.orderedSets.allSatisfy { log.keepsRest(after: $0) == ($0.type != .warmup) })
         log.keepRest(180, after: bench.orderedSets.last)
         #expect(bench.restSeconds == 180)
         let press = log.add(try #require(Catalog.exercise("leg-press")), to: workout, for: nil)

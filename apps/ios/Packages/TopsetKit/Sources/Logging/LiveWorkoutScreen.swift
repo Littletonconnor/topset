@@ -113,8 +113,6 @@ struct LiveWorkoutScreen: View {
     @State var leaving: Leaving?
     /// True while the rest timer runs; the dock shows it.
     @State var resting = false
-    /// The exercise whose set started the rest, for the rest timer sheet.
-    @State var restExercise: String?
     /// The hold timer running on a plank's set, while it runs.
     @State var hold: HoldTimer?
     /// Light taps at 3, 2 and 1 of the hold's lead-in, then one at the planned time.

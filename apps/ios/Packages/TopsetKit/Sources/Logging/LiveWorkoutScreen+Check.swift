@@ -28,7 +28,6 @@ extension LiveWorkoutScreen {
             (typed ?? log).unlog(set)
             return
         }
-        restExercise = set.exercise?.name
         restOverAt = nil
         let roundContinues = SupersetOrder.roundContinues(after: set)
         (typed ?? log).asOne { log in
