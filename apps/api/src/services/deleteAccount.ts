@@ -142,7 +142,7 @@ async function deleteMentions(tx: Transaction, athleteId: AthleteID): Promise<vo
 /**
  * Deletes every workout, program, draft, change, note, report, metric and Home
  * card the caller has, with the routes of their runs. Their profile, settings,
- * gyms, progress photos and AI connections stay, so they log the next workout straight away and their AI stays connected.
+ * gyms, profile photo and AI connections stay, so they log the next workout straight away and their AI stays connected.
  */
 export async function deleteTrainingData(deps: Deps, caller: Caller): Promise<void> {
   await deps.db.transaction(async (tx) => {

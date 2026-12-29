@@ -106,7 +106,7 @@ struct RootView: View {
 
     /// Closes the tabs without animation, then deletes everything, scheduled
     /// reminders, rest alerts, the Live Activity, the widgets' data,
-    /// progress photos, the profile photo and routes included; Welcome opens.
+    /// the profile photo and routes included; Welcome opens.
     private func deleteAccount() {
         signIn.signOut()
         closeTabs { deleteThisPhonesCopy() }
@@ -126,7 +126,6 @@ struct RootView: View {
 
     private func deleteThisPhonesCopy() {
         Profile(context: context).deleteEverything()
-        ProgressPhotos().deleteAll()
         ProfilePhoto.shared.remove()
         RunRouteFiles().removeAll()
         StepDaysFile().remove()

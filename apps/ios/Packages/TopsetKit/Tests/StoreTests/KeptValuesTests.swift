@@ -96,7 +96,7 @@ struct KeptValuesTests {
         defaults.set(true, forKey: "health.asked")
         values.recordSent(values.changes())
         values.recordRead(through: "2026-12-28T00:00:00Z", at: .now)
-        KeptFileList(defaults).agree("photo/a.jpg", version: "1")
+        KeptFileList(defaults).agree("route/a", version: "1")
         values.forget()
         #expect(defaults.object(forKey: CardioTargetWeek.key) == nil)
         #expect(defaults.object(forKey: StarterRow.doneKey) == nil)

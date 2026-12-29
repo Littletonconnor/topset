@@ -95,7 +95,6 @@ struct SyncServiceKeptTests {
             defaults = try #require(UserDefaults(suiteName: name))
             container = try TopsetStore.makeContainer(inMemory: true)
             folder = KeptFolder(
-                photos: ProgressPhotos(folder: root.appending(path: "photos", directoryHint: .isDirectory)),
                 routes: RunRouteFiles(folder: root.appending(path: "routes", directoryHint: .isDirectory)))
             photo = ProfilePhoto(
                 folder: root.appending(path: "avatar", directoryHint: .isDirectory), defaults: defaults)
@@ -116,12 +115,11 @@ struct SyncServiceKeptTests {
         [.init(latitude: 40.7664, longitude: -73.9743), .init(latitude: 40.7674, longitude: -73.9743)]
     ])
 
-    @Test("goals, answers, the change log, imports, photos and routes are all there on a new phone")
+    @Test("goals, answers, the change log, imports and routes are all there on a new phone")
     func newPhone() async throws {
         let server = AccountServer()
         let old = try Phone(server)
         old.defaults.set(150, forKey: CardioTargetWeek.key)
-        old.folder.photos.add(Data("a photo".utf8), takenOn: "2026-12-14")
         old.folder.routes.save(try #require(Self.route), workoutID: "ses_1", exerciseID: "outdoor-run")
         let entry = ChangeEntry(action: .versionCreated, actorName: "You", title: "Version 2", detail: "Added a set")
         entry.revertedAt = Date(timeIntervalSince1970: 1_798_000_000)
@@ -142,7 +140,6 @@ struct SyncServiceKeptTests {
         try new.container.mainContext.save()
         await new.pass()
         #expect(new.defaults.integer(forKey: CardioTargetWeek.key) == 150)
-        #expect(new.folder.photos.all().map(\.localDate) == ["2026-12-14"])
         #expect(new.routes == ["outdoor-run"])
         let fresh = ModelContext(new.container)
         let changes = try fresh.fetch(FetchDescriptor<ChangeEntry>())
@@ -159,20 +156,20 @@ struct SyncServiceKeptTests {
         #expect(await new.sync.unsentFiles() == 0)
     }
 
-    @Test("a photo deleted on one phone goes from the account and the other phone")
+    @Test("a route deleted on one phone goes from the account and the other phone")
     func deleted() async throws {
         let server = AccountServer()
         let (one, two) = (try Phone(server), try Phone(server))
-        let photo = try #require(one.folder.photos.add(Data("a photo".utf8), takenOn: "2026-12-14"))
+        one.folder.routes.save(try #require(Self.route), workoutID: "ses_1", exerciseID: "outdoor-run")
         await one.pass()
         await two.pass()
-        #expect(two.folder.photos.all().count == 1)
-        one.folder.photos.delete(photo, defaults: one.defaults)
+        #expect(two.routes == ["outdoor-run"])
+        one.folder.routes.remove(workoutID: "ses_1", defaults: one.defaults)
         await one.pass()
         #expect(server.fileKeys.isEmpty)
         two.defaults.removeObject(forKey: KeptValues.readAtKey)
         await two.pass()
-        #expect(two.folder.photos.all().isEmpty)
+        #expect(two.routes.isEmpty)
     }
 
     @Test("signing out and back in brings body weight back, once")

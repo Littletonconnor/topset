@@ -12,34 +12,34 @@ struct KeptFileListTests {
         list = KeptFileList(try #require(UserDefaults(suiteName: "kept-files-\(UUID().uuidString)")))
     }
 
-    @Test("a photo goes up once")
+    @Test("a route goes up once")
     func sendsOnce() {
-        #expect(list.work(here: ["photo/a": nil]) == .init(delete: [], send: ["photo/a"], fetch: []))
-        list.agree("photo/a", version: "1")
-        #expect(list.work(here: ["photo/a": nil]) == .init(delete: [], send: [], fetch: []))
+        #expect(list.work(here: ["route/a": nil]) == .init(delete: [], send: ["route/a"], fetch: []))
+        list.agree("route/a", version: "1")
+        #expect(list.work(here: ["route/a": nil]) == .init(delete: [], send: [], fetch: []))
     }
 
     @Test("a phone without its files, as from a backup, fetches them and deletes nothing")
     func missing() {
-        list.agree("photo/a", version: "1")
-        #expect(list.work(here: [:]) == .init(delete: [], send: [], fetch: ["photo/a"]))
+        list.agree("route/a", version: "1")
+        #expect(list.work(here: [:]) == .init(delete: [], send: [], fetch: ["route/a"]))
     }
 
     @Test("only the lifter's own delete takes a file from the account")
     func deletes() {
-        list.agree("photo/a", version: "1")
-        list.delete("photo/a")
+        list.agree("route/a", version: "1")
+        list.delete("route/a")
         let work = list.work(here: [:])
-        #expect(work == .init(delete: ["photo/a"], send: [], fetch: []))
+        #expect(work == .init(delete: ["route/a"], send: [], fetch: []))
         #expect(work.unsent == 1)
-        list.recordDeleted("photo/a")
+        list.recordDeleted("route/a")
         #expect(list.work(here: [:]) == .init(delete: [], send: [], fetch: []))
     }
 
     @Test("a file deleted on another phone goes here too, and one never seen here says nothing")
     func deletedElsewhere() {
-        list.agree("photo/a", version: "1")
-        #expect(list.take([.init(key: "photo/a", version: nil), .init(key: "photo/b", version: nil)]) == ["photo/a"])
+        list.agree("route/a", version: "1")
+        #expect(list.take([.init(key: "route/a", version: nil), .init(key: "route/b", version: nil)]) == ["route/a"])
         #expect(list.work(here: [:]).fetch.isEmpty)
     }
 

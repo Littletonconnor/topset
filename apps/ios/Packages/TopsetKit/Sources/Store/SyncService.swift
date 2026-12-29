@@ -45,7 +45,7 @@ public final class SyncService {
     let container: ModelContainer
     let defaults: UserDefaults
     var restoring: Task<Void, Never>?
-    /// The run sending and fetching photos and routes.
+    /// The run sending and fetching the profile photo and routes.
     var filing: Task<Void, Never>?
     /// Files that didn't fit, left alone until the next launch.
     var refusedFiles: Set<String> = []

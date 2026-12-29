@@ -1,11 +1,11 @@
-// What the app keeps for the lifter: values it alone reads, progress photos
+// What the app keeps for the lifter: values it alone reads, the profile photo
 // and the routes of runs. The last one sent wins. Only the lifter's own phones
 // read any of it: no AI, no friend.
 import { createHash } from "node:crypto";
 import { and, asc, eq, gte, isNotNull, ne, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
-import { KEPT_FILE_MAX_BYTES } from "@topset/schema/kept.ts";
+import { KEPT_FILE_MAX_BYTES, PROGRESS_PHOTO_KEY_START } from "@topset/schema/kept.ts";
 import type { Kept, KeptFile, KeptFileSpec, KeptItemsSpec } from "@topset/schema/kept.ts";
 import { keptFiles, keptItems } from "../db/kept.ts";
 import type { Caller, Deps } from "./caller.ts";
@@ -13,7 +13,7 @@ import { failure } from "./failures.ts";
 import type { Failure } from "./failures.ts";
 import { writeMeta } from "./rows.ts";
 
-/** All of one lifter's photos and routes together: about 150 photos. */
+/** One lifter's profile photo and routes together: thousands of runs. */
 export const KEPT_SPACE_BYTES = 40_000_000;
 /** A write stamped just before the last read may have landed just after it, so each read looks back this far. */
 const OVERLAP_MS = 60_000;
@@ -79,14 +79,25 @@ async function spaceUsed(deps: Deps, caller: Caller, key: string): Promise<numbe
   return Number(row?.total ?? 0);
 }
 
-/** Stores a photo or a route, or empties it when the lifter deleted it. */
+/**
+ * Stores the profile photo or a route, or empties it when the lifter deleted it. A progress photo
+ * is refused: an older app then keeps it on the phone, says so at sign-out, and syncs the rest.
+ */
 export async function putKeptFile(deps: Deps, caller: Caller, spec: KeptFileSpec): Promise<Failure | null> {
+  if (spec.key.startsWith(PROGRESS_PHOTO_KEY_START)) {
+    return spec.bytes_base64 === null
+      ? null
+      : failure("invalid_input", {
+          message: "Topset no longer keeps progress photos.",
+          fix: "Keep it in your photo library.",
+        });
+  }
   const bytes = spec.bytes_base64 === null ? null : Buffer.from(spec.bytes_base64, "base64");
   const size = bytes?.length ?? 0;
   if (size > KEPT_FILE_MAX_BYTES || (size > 0 && (await spaceUsed(deps, caller, spec.key)) + size > KEPT_SPACE_BYTES)) {
     return failure("invalid_input", {
       message: "There is no room for that file.",
-      fix: "Keep it on the phone, or delete older photos first.",
+      fix: "Keep it on the phone, or delete older runs first.",
     });
   }
   const meta = writeMeta(caller, deps.now());
