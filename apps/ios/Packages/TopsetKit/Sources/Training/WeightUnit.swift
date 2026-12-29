@@ -84,6 +84,15 @@ public func loadLabel(_ pounds: Double, unit: WeightUnit = .current, whole: Bool
     "\(loadText(pounds, unit: unit, whole: whole)) \(unit.symbol)"
 }
 
+/// How far apart two loads are, with the unit. After a switch to kilograms one was typed in pounds and the other in
+/// kilograms, so 295 lb to 145 kg is 11.19 kg: it reads to the nearest half, like the loads do.
+public func gapLabel(_ pounds: Double, unit: WeightUnit = .current) -> String {
+    let value = unit.fromPounds(pounds)
+    guard unit == .kilograms, !onGrid(value, per: 100) else { return loadLabel(pounds, unit: unit) }
+    // Never "0 kg": a change that is there reads as the least there is.
+    return "\(decimalText(max(roundHalfUp(abs(value) * 2) / 2, 0.5))) \(unit.symbol)"
+}
+
 /// A number the lifter typed in their unit, in pounds. Nil for anything that
 /// isn't a number. Accepts a comma as the decimal mark.
 public func typedLoad(_ text: String, unit: WeightUnit = .current) -> Double? {

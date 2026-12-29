@@ -32,6 +32,15 @@ struct WeightUnitTests {
         #expect(loadText(215, unit: .pounds) == "215")
     }
 
+    @Test("a change from a load in pounds to one in kilograms reads to the half kilogram")
+    func gaps() {
+        let from = WeightUnit.kilograms.toPounds(145) - 295
+        #expect(gapLabel(from, unit: .kilograms) == "11 kg")
+        #expect(gapLabel(WeightUnit.kilograms.toPounds(1.25), unit: .kilograms) == "1.25 kg")
+        #expect(gapLabel(0.2, unit: .kilograms) == "0.5 kg")
+        #expect(gapLabel(15, unit: .pounds) == "15 lb")
+    }
+
     @Test("typing accepts a comma as the decimal mark and refuses words")
     func typing() {
         #expect(typedLoad("102,5", unit: .pounds) == 102.5)

@@ -159,10 +159,10 @@ public enum MaxDayText {
     public static func verdict(_ lift: MaxDayRun.Lift) -> String? {
         guard let best = lift.bestLb else { return String(localized: "No attempt made today") }
         let over = over(lift)
-        if over >= 1 { return String(localized: "\(loadLabel(over)) more than expected") }
+        if over >= 1 { return String(localized: "\(gapLabel(over)) more than expected") }
         if over > -1 { return String(localized: "As expected") }
         let up = best - lift.maxLb
-        return up >= 1 ? String(localized: "\(loadLabel(up)) up on six weeks ago") : nil
+        return up >= 1 ? String(localized: "\(gapLabel(up)) up on six weeks ago") : nil
     }
 
     /// "Next week is easy. Upper Lower picks up again on February 15."
