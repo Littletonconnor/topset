@@ -20,6 +20,7 @@ public struct AppScene: Scene {
     @State private var notifications: NotificationRouter
     @State private var runs: RunKeeper
     @State private var watch: WatchLink
+    @State private var membership: MembershipService
     private let signIn: any SignInService
 
     /// - Parameter bundle: where the version shown in Settings comes from.
@@ -43,7 +44,7 @@ public struct AppScene: Scene {
         // outbox keeps every change for later.
         let sync = SyncService(container: container)
         _sync = State(initialValue: sync)
-        signIn = Self.makeSignIn(sync: sync)
+        (signIn, _membership) = (Self.makeSignIn(sync: sync), State(initialValue: MembershipService(sync: sync)))
         let syncMs = watch.lap()
         let health = HealthService(container: container)
         _health = State(initialValue: health)
@@ -142,11 +143,13 @@ public struct AppScene: Scene {
 
     public var body: some Scene {
         WindowGroup {
-            RootView(version: version, sync: sync, health: health, runs: runs, signIn: signIn)
-                // Screens that wait on the server, such as Connect your AI, ask sync to look sooner.
-                .environment(sync)
-                .environment(notifications)
-                .environment(watch)
+            RootView(
+                version: version, sync: sync, health: health, runs: runs, membership: membership, signIn: signIn
+            )
+            // Screens that wait on the server, such as Connect your AI, ask sync to look sooner.
+            .environment(sync)
+            .environment(notifications)
+            .environment(watch)
         }
         .modelContainer(container)
     }

@@ -24,6 +24,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Your body:</b> body weight and measurements you log, and progress photos you add.</li>
 <li><b>Apple Health readings, only if you allow them:</b> sleep, resting heart rate, heart rate variability, body weight, waist, body fat, and the cardio other apps and your watch recorded, with its distance, time and heart rate. Topset also saves your finished workouts, body weight and measurements to Health.</li>
 <li><b>Your AI connections:</b> which AI apps you connected, when, and what each may do, plus the programs, notes and recaps they send to Topset.</li>
+<li><b>Your subscription, if you have one:</b> the plan, when it renews or ends, and Apple's number for it, all from Apple. Topset never sees your card or your Apple Account.</li>
 <li><b>Feedback you send</b> from the app, with the app version and iPhone model.</li>
 <li><b>Crash, error and usage reports:</b> what went wrong in the app or on the server, how long things took, which screens and features were used, the app version and iPhone model. Once you sign in they carry the account number Topset made for you, so we can find what went wrong when you write to us. They never include your email, your name, your training or your Health readings.</li>
 </ul>
@@ -57,7 +58,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Railway</b> runs Topset's server.</li>
 <li><b>Resend</b> sends the sign-in code emails.</li>
 <li><b>Sentry</b> receives crash, error and usage reports, with your account number once you sign in.</li>
-<li><b>Apple</b> provides Sign in with Apple, Apple Health, the App Store and TestFlight.</li>
+<li><b>Apple</b> provides Sign in with Apple, Apple Health, the App Store and TestFlight, and takes any payment. When you subscribe, Topset gives Apple your account number so the subscription finds you.</li>
 </ul>
 <p>Each handles your data only to provide its part of Topset, under its contract with us. We share data with others only if the law requires it.</p>
 

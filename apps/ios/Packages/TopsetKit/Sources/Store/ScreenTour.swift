@@ -88,6 +88,21 @@ public enum ScreenTour {
         }
     }
 
+    /// Where the lifter stands when the tour opens a page about paying: `membership-week`, `membership-over`, and
+    /// Your plan on `settings-plan`, `-plan-paying`, `-plan-failed` and `-plan-gift`. Nil otherwise.
+    static var membership: MembershipRecord? {
+        let days: (Double) -> Date = { .now.addingTimeInterval($0 * 86_400) }
+        return switch current {
+        case "membership-week": .init(state: .none)
+        case "membership-over": .init(state: .ended, plan: .yearly, until: days(-1))
+        case "settings-plan": .init(state: .free, plan: .yearly, until: days(4), renews: true)
+        case "settings-plan-paying": .init(state: .paying, plan: .yearly, until: days(200), renews: true)
+        case "settings-plan-failed": .init(state: .paymentFailed, plan: .yearly, until: days(12), renews: true)
+        case "settings-plan-gift": .init(state: .free)
+        default: nil
+        }
+    }
+
     /// The AI a `guide-draft` launch names, as the seeded lifters have none connected.
     public static var guideAI: String? { page(in: "guide") == "draft" ? "Claude" : nil }
 

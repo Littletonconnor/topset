@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import PhotosUI
 import Store
@@ -25,6 +26,7 @@ struct AccountScreen: View {
     /// Sends a change to who sees the photo.
     let onPhotoChange: () -> Void
     @Environment(\.modelContext) private var context
+    @Environment(MembershipService.self) private var membership: MembershipService?
     @Query private var friends: [FriendsState]
     @Query(AccountScreen.anyWorkout) private var workouts: [Workout]
     /// Every avatar of yours reads it.
@@ -93,7 +95,9 @@ struct AccountScreen: View {
             title: "Delete account",
             footer: "Removes your account, training data and AI connections, here and on Topset.",
             question: "Delete your account?",
-            message: "Everything is deleted for good and your AI loses access. Export first to keep a copy.",
+            message: membership?.standing.renews == true
+                ? "Everything is deleted for good. Apple keeps charging you until you cancel in You › Your plan."
+                : "Everything is deleted for good and your AI loses access. Export first to keep a copy.",
             delete: onDelete)
     }
 

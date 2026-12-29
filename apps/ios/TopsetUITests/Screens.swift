@@ -18,6 +18,8 @@ enum Screens {
         "you", "settings-profile", "settings-gym", "settings-training", "settings-connections",
         "settings-health", "settings-notifications", "settings-appearance", "settings-data",
         "settings-guide", "settings-guide-topic", "settings-account", "settings-feedback", "settings-about",
+        "settings-plan", "settings-plan-paying", "settings-plan-failed", "settings-plan-gift",
+        "membership-week", "membership-over",
         "guide-log", "guide-rate", "guide-weight", "guide-swap", "guide-race",
         "workout", "workout-keypad", "workout-taken",
     ]

@@ -131,6 +131,7 @@ public struct SettingsScreen: View {
                 SettingsLabel("Account", verbatimDetail: Self.accountSummary(athlete), symbol: "person.crop.circle")
                     .photoIcon()
             }
+            PlanRow()
             row(.feedback, "Send feedback", detail: "What works, what doesn't", symbol: "bubble.left")
             row(.about, "About Topset", detail: "Version \(version)", symbol: "info.circle")
         }
@@ -155,12 +156,16 @@ public struct SettingsScreen: View {
         case .data:
             DataScreen(
                 syncDetail: Self.text(for: syncStatus, syncedAt: syncedAt, trouble: trouble),
-                onImport: { onRoute(.importHistory) }, onDeleteAll: { await delete(.deleteAllData) })
+                onImport: { onRoute(.importHistory) }, onDeleteAll: { await deleteAllData() })
         case .sync:
             SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync) { onRoute(.signIn) }
         case .guide, .topic: guidePage(page, effort: athlete.effort)
         case .account:
-            accountScreen(athlete)
+            AccountPage(athlete: athlete, needsSignIn: syncStatus == .needsSignIn, sync: sync) { route in
+                if route != .signIn { path = [] }
+                onRoute(route)
+            }
+        case .plan: PlanScreen(athlete: athlete)
         case .feedback: FeedbackScreen(version: version)
         case .about: AboutScreen(version: version)
         }
@@ -173,7 +178,7 @@ public struct SettingsScreen: View {
     }
 }
 
-/// A plain row and the guide, then signing out and deleting, which leave You for another feature.
+/// A plain row and the guide, then deleting, which leaves You for another feature.
 extension SettingsScreen {
     private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
         NavigationLink(value: page) { SettingsLabel(title, verbatimDetail: detail, symbol: symbol) }
@@ -188,33 +193,12 @@ extension SettingsScreen {
         }
     }
 
-    private func accountScreen(_ athlete: Athlete) -> some View {
-        AccountScreen(
-            athlete: athlete, needsSignIn: syncStatus == .needsSignIn,
-            onSignIn: { onRoute(.signIn) },
-            onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
-            onSignOut: {
-                path = []
-                onRoute(.signOut)
-            },
-            onDelete: {
-                // Signed in with Apple: Apple's sheet gives the code that ends its grant.
-                let appleCode = athlete.signIn == .apple ? await AppleReauthorization.code() : nil
-                return await delete(.deleteAccount, appleCode: appleCode)
-            },
-            onPhotoChange: { sync?.schedule() })
-    }
-
     /// Deletes the server's copy first, then asks `AppFeature` to delete this
     /// phone's, so a failure leaves everything where it was. Nil when done.
-    private func delete(_ route: SettingsRoute, appleCode: String? = nil) async -> SyncService.DeleteFailure? {
-        if let sync {
-            let failure =
-                route == .deleteAccount ? await sync.deleteAccount(appleCode: appleCode) : await sync.deleteAllData()
-            if let failure { return failure }
-        }
+    private func deleteAllData() async -> SyncService.DeleteFailure? {
+        if let failure = await sync?.deleteAllData() { return failure }
         path = []
-        onRoute(route)
+        onRoute(.deleteAllData)
         return nil
     }
 }

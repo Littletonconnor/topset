@@ -30,7 +30,7 @@ final class OpenApp {
         let sync = SyncService(container: container)
         let root = RootView(
             version: "1", sync: sync, health: HealthService(container: container),
-            runs: RunKeeper(container: container), signIn: OnDeviceSignIn())
+            runs: RunKeeper(container: container), membership: MembershipService(sync: sync), signIn: OnDeviceSignIn())
         reading = ScreenReading(
             root.environment(sync).environment(NotificationRouter()).modelContainer(container))
         Diagnostics.install(
