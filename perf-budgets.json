@@ -384,12 +384,12 @@
     {
       "id": "site_pictures",
       "path": "Read all of any page of gettopset.app: its pictures",
-      "limit": 1200,
+      "limit": 1000,
       "unit": "kB",
       "platform": "marketing",
-      "measuredBy": "every picture each built page names, a phone's and a wide window's both counted, though a visitor loads one of the two; only the ones at the top load before scrolling",
+      "measuredBy": "every picture each built page names; only the ones at the top load before scrolling",
       "test": "apps/marketing/test/page.test.ts",
-      "reason": "The home page shows the program finder, the program builder, nine challenges and what an AI does, each with its own picture of the app. They are AVIF, load only as a visitor reaches them, and the count holds a phone's and a wide window's, of which a visitor loads one."
+      "reason": "A whole visit on a phone in a gym stays under a megabyte of pictures."
     },
     {
       "id": "sync_push",

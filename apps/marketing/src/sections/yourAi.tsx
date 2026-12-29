@@ -38,7 +38,13 @@ const ASKS = [
 
 export function YourAi() {
   return (
-    <Section id="ai" topic="Your own AI" title="Works with Claude and ChatGPT." rest="Ask there. Accept it in Topset.">
+    <Section
+      id="ai"
+      tone="gray"
+      topic="Your own AI"
+      title="Works with Claude and ChatGPT."
+      rest="Ask there. Accept it in Topset."
+    >
       <div className={styles.asks}>
         <Scene wide={aiLand} narrow={aiLandNarrow} className={styles.scene}>
           {ASKS.map(({ what, ask, answer, screen, alt }) => (

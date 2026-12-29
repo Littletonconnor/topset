@@ -40,58 +40,6 @@
   width: 51.5%;
 }
 
-.halves {
-  display: grid;
-  gap: 14px;
-  margin-top: 14px;
-}
-
-.half {
-  padding: 26px 22px 14px;
-}
-
-.lifts {
-  margin-top: 10px;
-}
-
-.lifts li {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  padding: 14px 0;
-}
-
-.lifts li + li {
-  border-top: 1px solid #e2e2e7;
-}
-
-.lifts b {
-  font-weight: 600;
-}
-
-.lifts span {
-  color: var(--ink-soft);
-  display: block;
-  font-size: 16px;
-  line-height: 22px;
-}
-
-.lifts em {
-  color: var(--color-status-up);
-  font-style: normal;
-  font-weight: 500;
-}
-
-.level {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.rack {
-  width: 100%;
-}
-
 @media (width >= 900px) {
   .year {
     aspect-ratio: 600 / 345;
@@ -118,19 +66,5 @@
     font-size: 1.7cqi;
     left: 4.2%;
     width: 60.7%;
-  }
-
-  .halves {
-    gap: 20px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 20px;
-  }
-
-  .half {
-    padding: 40px 44px 28px;
-  }
-
-  .lifts li {
-    padding: 17px 0;
   }
 }

@@ -32,7 +32,7 @@ const shown = SHOWN.flatMap((id) => PROGRAMS.filter((program) => program.id === 
 
 /** The days a week that every answer has a program for. */
 const DAYS = [2, 3, 4, 5] as const;
-const LIFTS_SHOWN = 4;
+const LIFTS_SHOWN = 3;
 
 function programOf(id: string): Program {
   const program = PROGRAMS.find((one) => one.id === id);
