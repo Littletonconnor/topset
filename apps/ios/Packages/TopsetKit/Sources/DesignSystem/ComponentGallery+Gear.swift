@@ -6,6 +6,7 @@ extension ComponentGallery {
         [
             Entry(id: "gym-weights", view: AnyView(gymWeights)),
             Entry(id: "weight-scenes", view: AnyView(weightScenes)),
+            Entry(id: "plate-discs", view: AnyView(plateDiscs)),
         ]
     }
 
@@ -22,6 +23,16 @@ extension ComponentGallery {
             }
         }
         .frame(height: 300)
+        .cardSurface()
+    }
+
+    @MainActor private static var plateDiscs: some View {
+        VStack(alignment: .trailing, spacing: Space.s3) {
+            PlateDiscs([45, 35, 25, 10, 5, 2.5].map { WeightPlate($0, metric: false) })
+            PlateDiscs([45, 45, 45, 2.5].map { WeightPlate($0, metric: false) })
+            PlateDiscs([25, 20, 15, 10, 5, 1.25].map { WeightPlate($0, metric: true) })
+        }
+        .padding(Space.s4)
         .cardSurface()
     }
 

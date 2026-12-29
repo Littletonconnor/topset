@@ -4,8 +4,8 @@ import SwiftUI
 import Training
 
 /// What floats under the thumb. It appears only when it has something to
-/// say: the rest bar between sets (then "Go" and the next set's Log
-/// button once rest is up), Add an exercise on an empty workout, Finish once
+/// say: the rest bar between sets (then "Go" for a moment once rest is up,
+/// with the next set's Log while another lift is on screen), Add an exercise on an empty workout, Finish once
 /// every set is logged. Sets themselves are logged in their rows.
 extension LiveWorkoutScreen {
     @ViewBuilder
@@ -21,6 +21,7 @@ extension LiveWorkoutScreen {
                 restTucked: $restTucked,
                 handlers: .init(
                     action: { perform(action) },
+                    addRest: { log.adjustRest(of: workout, by: 15) },
                     skipRest: {
                         restOverAt = nil
                         goNext = false
@@ -56,20 +57,42 @@ extension LiveWorkoutScreen {
 
     private func rest(_ progress: WorkoutProgress) -> WorkoutDock.Rest? {
         let next = progress.current
+        let isHere = nextIsHere(progress)
         if resting, let endsAt = workout.restEndsAt {
             return WorkoutDock.Rest(
                 phase: .resting(endsAt: endsAt, totalSeconds: workout.restTotalSeconds),
                 upNext: next.map(upNext),
-                logTitle: nil)
+                logTitle: nil, nextIsHere: isHere)
         }
         guard let next else { return nil }
         let logTitle = Self.logTitle(label(of: next))
+        // Go has been seen, and the set's own card has the check.
+        guard !(isHere && goSeen) else { return nil }
         if goNext {
-            return WorkoutDock.Rest(phase: .superset, upNext: upNext(next), logTitle: logTitle)
+            return WorkoutDock.Rest(
+                phase: .superset, upNext: upNext(next), logTitle: logTitle, nextIsHere: isHere)
         }
         guard let since = restOverAt else { return nil }
-        return WorkoutDock.Rest(phase: .over(since: since), upNext: upNext(next), logTitle: logTitle)
+        return WorkoutDock.Rest(
+            phase: .over(since: since), upNext: upNext(next), logTitle: logTitle, nextIsHere: isHere)
     }
+
+    /// True while the page on screen is the one with the next set's card.
+    private func nextIsHere(_ progress: WorkoutProgress) -> Bool {
+        guard let next = progress.current?.exercise?.id else { return true }
+        return progress.block(of: open ?? progress.opening)?.contains { $0.exercise.id == next } ?? false
+    }
+
+    /// Go shows for three seconds each time a rest ends or a superset moves on.
+    func followGo() async {
+        goSeen = false
+        guard restOverAt != nil || goNext else { return }
+        try? await Task.sleep(for: .seconds(RestDock.blueSeconds))
+        if !Task.isCancelled { goSeen = true }
+    }
+
+    /// Changes with each Go: a rest that ran out, or a superset's set logged with its partner next.
+    var goKey: [Double] { [restOverAt?.timeIntervalSinceReferenceDate ?? 0, goNext ? Double(logTick) : 0] }
 
     /// "Log set 2", "Log warm-up", "Log mini set", "Log drop".
     static func logTitle(_ label: String) -> String {

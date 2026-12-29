@@ -119,8 +119,8 @@ struct AttemptSets: View {
                         .motion(.number, value: shown)
                     Text(verbatim: WeightUnit.current.symbol).font(.topsetHeadline).foregroundStyle(Palette.ink2)
                 }
-                if let plates = actions.plates(set) {
-                    Text(verbatim: plates).font(.topsetFootnote).monospacedDigit().foregroundStyle(Palette.ink2)
+                if let plates = actions.toLoad(set) {
+                    PlatesLine(load: plates)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,7 @@ struct AttemptSets: View {
         }
         .buttonStyle(.plain)
         .cardSurface()
-        .id(set.id)
+        .id(SetCard.place)
         .accessibilityHint(Text("Type to change"))
     }
 }

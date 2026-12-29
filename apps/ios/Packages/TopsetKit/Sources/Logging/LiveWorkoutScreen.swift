@@ -62,6 +62,8 @@ struct LiveWorkoutScreen: View {
     /// A superset's lift was just logged and the next lift of the round
     /// follows with no rest: the dock says Go.
     @State var goNext = false
+    /// Go has had its three seconds; see `followGo`.
+    @State var goSeen = false
     @State var logTick = 0
     /// What the last log plays: a tap, a finished lift, or a new best.
     @State var logCue: Cue = .setLogged
@@ -173,6 +175,7 @@ struct LiveWorkoutScreen: View {
     private func lifecycle(_ content: some View, progress: WorkoutProgress) -> some View {
         content
             .task(id: workout.restEndsAt) { await waitForRestToEnd() }
+            .task(id: goKey) { await followGo() }
             .task(id: hold) { await followHold() }
             .task(id: newBestBand) { await followNewBest() }
             .task(id: leaving) { await followLeaving() }

@@ -27,12 +27,6 @@ struct RestDockTests {
         #expect(RestDock.clock(240) == "4:00")
     }
 
-    @Test("the bar says it is counting a rest, whatever follows it")
-    func label() {
-        #expect(RestDock.label(hasNext: true) == "Rest, then")
-        #expect(RestDock.label(hasNext: false) == "Rest")
-    }
-
     @Test("the big timer names the next lift only when it changes, then the plates")
     func nextDetails() {
         let next = UpNext(lift: "Back Squat", set: "Set 2 · 240 × 4 @ 8", figure: "240 × 4 @ 8")

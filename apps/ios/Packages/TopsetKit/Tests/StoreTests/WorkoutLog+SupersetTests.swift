@@ -104,17 +104,6 @@ struct WorkoutLogSupersetTests {
         #expect(curl.supersetPlace == "A")
     }
 
-    @Test("Move up and down carry the whole superset, and a lift jumps over one")
-    func moveBlock() {
-        log.arrangeSuperset([press, curl], restSeconds: nil)
-        log.move(curl, by: -1)
-        #expect(order == ids(press, curl, squat, plank))
-        log.move(plank, by: -1)
-        #expect(order == ids(press, curl, plank, squat))
-        log.move(plank, by: -1)
-        #expect(order == ids(plank, press, curl, squat))
-    }
-
     @Test("dragging places a superset before a lift, never inside another superset")
     func place() {
         log.arrangeSuperset([press, curl], restSeconds: nil)

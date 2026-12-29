@@ -26,8 +26,7 @@ struct SetKeypad: View {
     let typing: SetTyping
     /// The set's label, "2" or "W", for VoiceOver's "Log set 2".
     let label: String
-    /// Barbell lifts only: the plates for the weight typed, "Each side of a
-    /// 45 lb bar: 45 + 25", or nil while it is blank, can't be made or another
+    /// Barbell lifts only: the plates on each side for the weight typed, or nil while it is blank, can't be made or another
     /// number is being typed. The line keeps its place so the keys never jump.
     let plates: Plates?
     /// The running rest, shown over the bar while rating a set, so the pad

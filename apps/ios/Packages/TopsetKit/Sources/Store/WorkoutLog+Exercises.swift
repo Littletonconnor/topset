@@ -2,24 +2,10 @@ import Foundation
 import SwiftData
 import Training
 
-/// What the ⋯ menu on an exercise does mid-workout: move it, swap it for
+/// What the ⋯ menu on an exercise does mid-workout: swap it for
 /// another lift, note it, or skip the rest of its sets. Each change is one
 /// write, queued for sync like a logged set.
 extension WorkoutLog {
-    /// Moves an exercise one place up (`-1`) or down (`+1`) in the workout,
-    /// past the next lift or the whole next superset. A lift in a superset
-    /// moves the superset with it, so a superset never splits.
-    public func move(_ exercise: WorkoutExercise, by offset: Int) {
-        guard let workout = exercise.workout, offset != 0 else { return }
-        var blocks = workout.blocks
-        guard let from = blocks.firstIndex(where: { block in block.contains { $0.id == exercise.id } }) else { return }
-        let to = from + (offset < 0 ? -1 : 1)
-        guard blocks.indices.contains(to) else { return }
-        blocks.swapAt(from, to)
-        renumber(Array(blocks.joined()))
-        commit(workout)
-    }
-
     /// Swaps an exercise for another lift, today only. Sets already logged
     /// stay under the old lift, so the record shows what was really done;
     /// the sets left move to the new one, at the program's reps and effort
