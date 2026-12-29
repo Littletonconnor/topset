@@ -98,6 +98,27 @@ struct WorkoutProgressTests {
         #expect(!progress.isBlockDone(curl.id))
     }
 
+    @Test("VoiceOver's double tap logs the set on screen: the lift swiped to, or the superset's lift tapped")
+    func setOnScreen() throws {
+        let workout = log.start()
+        let bench = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: workout, for: nil)
+        let press = log.add(try #require(Catalog.exercise("leg-press")), to: workout, for: nil)
+        let curl = log.add(try #require(Catalog.exercise("lying-leg-curl")), to: workout, for: nil)
+        log.arrangeSuperset([press, curl], restSeconds: 90)
+        log.log(bench.orderedSets[0], via: .row, restSeconds: 0)
+
+        let progress = WorkoutProgress(workout)
+        let rows = ExerciseRow.rows(progress.blocks)
+        #expect(progress.toCheck(on: rows[0], chosen: nil)?.id == bench.orderedSets[1].id)
+        #expect(progress.toCheck(on: rows[1], chosen: nil)?.id == press.orderedSets[0].id)
+        #expect(progress.toCheck(on: rows[1], chosen: curl.id)?.id == curl.orderedSets[0].id)
+
+        // Nothing left on the page: the next set anywhere.
+        for set in press.orderedSets + curl.orderedSets { log.log(set, via: .row, restSeconds: 0) }
+        let done = WorkoutProgress(workout)
+        #expect(done.toCheck(on: ExerciseRow.rows(done.blocks)[1], chosen: nil)?.id == bench.orderedSets[1].id)
+    }
+
     @Test("a set's figure reads load × reps, or just reps before it has a weight")
     func figure() throws {
         let workout = log.start()
