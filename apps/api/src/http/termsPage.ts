@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "22 December 2026";
+const UPDATED = "28 December 2026";
 
 const BODY = `<h1>Terms of use</h1><p>Updated ${UPDATED}</p>
 <p>These terms cover the Topset app and its server. By using Topset you agree to them. The <a href="/privacy">privacy policy</a> says what Topset keeps and why.</p>
@@ -29,6 +29,14 @@ const BODY = `<h1>Terms of use</h1><p>Updated ${UPDATED}</p>
 
 <h2>Your AI</h2>
 <p>If you connect an AI app, it's a separate service under its own terms. Topset sends it only what you allowed when you connected it, and it never changes a set you logged. Programs an AI writes always wait until you accept them in Topset. One-off changes to a day do too, unless you turn on Accept small tweaks automatically. Topset isn't responsible for what an AI app says.</p>
+
+<h2>Paying</h2>
+<ul>
+<li>If you subscribe, Apple charges your Apple Account at the price the app showed you, after any free time it offered.</li>
+<li>The subscription renews by itself until you cancel it, at least 24 hours before the period ends, in iPhone Settings › your name › Subscriptions. You keep Topset until the time you paid for is over.</li>
+<li>Apple handles refunds, at reportaproblem.apple.com. Deleting your account doesn't cancel a subscription, so cancel it first.</li>
+<li>Exporting your training and deleting your account stay open without a subscription.</li>
+</ul>
 
 <h2>The service</h2>
 <ul>

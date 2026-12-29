@@ -49,8 +49,8 @@ Targets, bottom up. Imports only point down.
 - `DesignSystem`: tokens (`Palette`, `Space`, `Radius`, `HitTarget`, number styles), shared components (`Card`,
   `CardButton`, `PrimaryButton`) and the exercise drawings. Imports nothing in the package. For the largest text use
   `SideBySide` (stacks), `FigureRow`, `maxLines` (drops the limit) and `inFixedShape` (caps growth).
-- `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a screen makes), the outbox and sync. The
-  only target that may import `APIClient`. It is nonisolated by default so the sync actor can use the models; types
+- `Store`: SwiftData models, the bundled catalog, `WorkoutLog` (every write a screen makes), the outbox and sync, and
+  `MembershipService` (the free week and paying, off until `isAsked`). The only target that may import `APIClient`. It is nonisolated by default so the sync actor can use the models; types
   that screens call are marked `@MainActor`.
 - `Home`, `Logging`, `Onboarding`, `Programs`, `History`, `Settings`: one target per feature. Features never import
   each other. To open another feature's screen, a feature calls its route closure (see `HomeRoute`) and `AppFeature`

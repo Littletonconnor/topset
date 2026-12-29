@@ -1,5 +1,6 @@
 // The tools only Topset's developer is shown, spread into TOOLS in tools.ts.
 import * as people from "./developerPeople.ts";
+import * as free from "./freeAccess.ts";
 import * as feedback from "./readFeedback.ts";
 import { developerRead, developerWrite } from "./toolContract.ts";
 import type { ToolContract } from "./toolContract.ts";
@@ -50,5 +51,22 @@ export const DEVELOPER_TOOLS: readonly ToolContract[] = [
     description: `Developer only. Sets who has a feature: everyone, a number in 100, groups and people. Replaces who had it, so with only the feature named it is off for everyone. Open apps hear within a minute. ${ONLY_WHEN_ASKED}`,
     input: people.SetFeatureInput,
     output: people.SetFeatureOutput,
+  }),
+  developerRead({
+    name: "list_free_access",
+    title: "Who trains free",
+    scope: "training:read",
+    description:
+      "Developer only. Every group, person and joining date that trains without paying, and for how many months.",
+    input: free.ListFreeAccessInput,
+    output: free.ListFreeAccessOutput,
+  }),
+  developerWrite({
+    name: "set_free_access",
+    title: "Let someone train free",
+    scope: "notes:write",
+    description: `Developer only. Lets groups and people train without paying, for some months or with no end, or takes that back. Leaves everyone else as they are. Name someone with save_people first, by email if they haven't joined. ${ONLY_WHEN_ASKED}`,
+    input: free.SetFreeAccessInput,
+    output: free.SetFreeAccessOutput,
   }),
 ];

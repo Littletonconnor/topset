@@ -15,6 +15,7 @@ import type { Database } from "../db/client.ts";
 import { aiConnections } from "../db/connections.ts";
 import { customExercises } from "../db/customExercises.ts";
 import { feedback } from "../db/feedback.ts";
+import { freeAccess } from "../db/freeAccess.ts";
 import { featureTargets, namedPeople } from "../db/people.ts";
 import { profilePhotos } from "../db/profilePhotos.ts";
 import {
@@ -103,6 +104,7 @@ export const ACCOUNT_TABLES: readonly Owned[] = [
   friendLinks,
   friendSharing,
   featureTargets,
+  freeAccess,
   namedPeople,
   profilePhotos,
   keptFiles,

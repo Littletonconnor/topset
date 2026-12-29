@@ -139,5 +139,7 @@ export const TOOL_CASES: Readonly<Record<string, ToolCase>> = {
   save_people: { arguments: () => ({ people: [{ email: "sweep@example.com" }], add_to: ["sweep"] }) },
   list_features: { arguments: () => ({}) },
   set_feature: { arguments: () => ({ feature: "paywall", percent: 10 }) },
+  list_free_access: { arguments: () => ({}) },
+  set_free_access: { arguments: () => ({ joined_before: "2020-01-01T00:00:00Z", months: 3 }) },
   // pnpm new:tool adds a case above this line.
 };

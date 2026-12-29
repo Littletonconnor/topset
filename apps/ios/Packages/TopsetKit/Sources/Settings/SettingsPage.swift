@@ -26,6 +26,8 @@ enum SettingsPage: Hashable {
     /// One of the guide's topics, by id.
     case topic(String)
     case account
+    /// The free week, the subscription, or free access.
+    case plan
     case feedback
     case about
 
@@ -38,7 +40,8 @@ enum SettingsPage: Hashable {
             "appearance": .appearance,
             "data": .data,
             "guide": .guide, "guide-topic": .topic("missed-day"),
-            "sync": .sync, "account": .account, "feedback": .feedback, "about": .about,
+            "sync": .sync, "account": .account, "plan": .plan, "plan-paying": .plan, "plan-failed": .plan,
+            "plan-gift": .plan, "feedback": .feedback, "about": .about,
         ]
         if let page = pages[name] {
             self = page

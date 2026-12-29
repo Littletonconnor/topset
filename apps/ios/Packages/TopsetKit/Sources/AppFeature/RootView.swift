@@ -19,6 +19,7 @@ struct RootView: View {
     private let sync: SyncService
     private let health: HealthService
     private let runs: RunKeeper
+    private let membership: MembershipService
     private let permissions: SystemPermissions
     private let signIn: any SignInService
 
@@ -32,14 +33,17 @@ struct RootView: View {
     ///   - sync: started by `AppScene`; screens only read its status.
     ///   - health: Apple Health, made by `AppScene`.
     ///   - runs: the run or walk under way, made by `AppScene`.
+    ///   - membership: the free week and paying, made by `AppScene`.
     ///   - signIn: the account service, made by `AppScene`.
     init(
-        version: String, sync: SyncService, health: HealthService, runs: RunKeeper, signIn: any SignInService
+        version: String, sync: SyncService, health: HealthService, runs: RunKeeper, membership: MembershipService,
+        signIn: any SignInService
     ) {
         self.version = version
         self.sync = sync
         self.health = health
         self.runs = runs
+        self.membership = membership
         self.signIn = signIn
         permissions = .live(health: health)
     }
@@ -49,16 +53,10 @@ struct RootView: View {
             if deleting {
                 Palette.bg.ignoresSafeArea()
             } else if let athlete = athletes.first {
-                AppTabs(
-                    athlete: athlete,
-                    version: version,
-                    sync: sync,
-                    health: health,
-                    runs: runs,
-                    permissions: permissions,
-                    signIn: signIn,
-                    onLeave: { leave($0) }
-                )
+                MembershipGate(
+                    athlete: athlete, version: version, sync: sync, membership: membership, signIn: signIn,
+                    isBusy: { runs.current != nil }, onLeave: { leave($0) }
+                ) { tabs(athlete) }
                 .motionTransition(.fade)
             } else {
                 OnboardingFlow(signIn: signIn)
@@ -93,6 +91,19 @@ struct RootView: View {
         // System blue as text is under 4.5:1 in light mode, so tinted controls use
         // the accent-text token, which deepens there.
         .tint(Palette.accentText)
+    }
+
+    private func tabs(_ athlete: Athlete) -> some View {
+        AppTabs(
+            athlete: athlete,
+            version: version,
+            sync: sync,
+            health: health,
+            runs: runs,
+            permissions: permissions,
+            signIn: signIn,
+            onLeave: { leave($0) }
+        )
     }
 
     private func leave(_ route: SettingsRoute) {
@@ -130,6 +141,7 @@ struct RootView: View {
         RunRouteFiles().removeAll()
         StepDaysFile().remove()
         sync.forgetKept()
+        membership.forget()
     }
 
     /// Closes the tabs, deletes every workout, program and report on this
@@ -191,6 +203,7 @@ extension Preferences.Appearance {
         RootView(
             version: "1.0 (1)", sync: SyncService(container: container), health: HealthService(container: container),
             runs: RunKeeper(container: container),
+            membership: MembershipService(sync: SyncService(container: container)),
             signIn: OnDeviceSignIn()
         )
         .modelContainer(container)

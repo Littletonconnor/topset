@@ -57,10 +57,10 @@ describe("bodies that replace a stored row", () => {
 });
 
 describe("MCP tools", () => {
-  test("there are 25 tools with unique names", () => {
+  test("there are 27 tools with unique names", () => {
     const names = TOOLS.map((tool) => tool.name);
-    expect(names).toHaveLength(25);
-    expect(new Set(names).size).toBe(25);
+    expect(names).toHaveLength(27);
+    expect(new Set(names).size).toBe(27);
   });
 
   test("the tools that work across lifters are only the developer's", () => {
@@ -71,6 +71,8 @@ describe("MCP tools", () => {
       "save_people",
       "list_features",
       "set_feature",
+      "list_free_access",
+      "set_free_access",
     ]);
   });
 
