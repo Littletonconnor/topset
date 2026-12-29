@@ -372,6 +372,26 @@
       "test": "apps/ios/TopsetUITests/PerfTests.swift"
     },
     {
+      "id": "site_scripts",
+      "path": "Open gettopset.app: the scripts it loads",
+      "limit": 190,
+      "unit": "kB gzipped",
+      "platform": "marketing",
+      "measuredBy": "every script the built page names, compressed as it is sent",
+      "test": "apps/marketing/test/page.test.ts",
+      "reason": "React and Next.js are nearly all of it; the page itself needs script only for the email form. The words and pictures are in the page and wait for none of it."
+    },
+    {
+      "id": "site_pictures",
+      "path": "Read all of gettopset.app: its pictures",
+      "limit": 1000,
+      "unit": "kB",
+      "platform": "marketing",
+      "measuredBy": "every picture in the built site; only the three phones at the top load before scrolling",
+      "test": "apps/marketing/test/page.test.ts",
+      "reason": "A whole visit on a phone in a gym stays under a megabyte of pictures."
+    },
+    {
       "id": "sync_push",
       "path": "Sync push: the app's writes, p95 on the server",
       "limit": 150,

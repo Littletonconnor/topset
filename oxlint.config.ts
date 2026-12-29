@@ -429,6 +429,130 @@ const oneWay = [
   "yoda",
 ];
 
+// The marketing site: React used wrongly, and one way to write each thing.
+const reactRules = [
+  "react/button-has-type",
+  "react/capitalized-calls",
+  "react/error-boundaries",
+  "react/exhaustive-deps",
+  "react/exhaustive-effect-dependencies",
+  "react/forward-ref-uses-ref",
+  "react/function-component-definition",
+  "react/globals",
+  "react/hook-use-state",
+  "react/hooks",
+  "react/iframe-missing-sandbox",
+  "react/immutability",
+  "react/incompatible-library",
+  "react/jsx-boolean-value",
+  "react/jsx-curly-brace-presence",
+  "react/jsx-fragments",
+  "react/jsx-key",
+  "react/jsx-no-comment-textnodes",
+  "react/jsx-no-constructed-context-values",
+  "react/jsx-no-duplicate-props",
+  "react/jsx-no-script-url",
+  "react/jsx-no-target-blank",
+  "react/jsx-no-undef",
+  "react/jsx-no-useless-fragment",
+  "react/jsx-props-no-spread-multi",
+  "react/memo-dependencies",
+  "react/no-array-index-key",
+  "react/no-children-prop",
+  "react/no-danger",
+  "react/no-danger-with-children",
+  "react/no-did-mount-set-state",
+  "react/no-did-update-set-state",
+  "react/no-direct-mutation-state",
+  "react/no-find-dom-node",
+  "react/no-is-mounted",
+  "react/no-namespace",
+  "react/no-object-type-as-default-prop",
+  "react/no-render-return-value",
+  "react/no-string-refs",
+  "react/no-this-in-sfc",
+  "react/no-unknown-property",
+  "react/no-unsafe",
+  "react/no-unstable-nested-components",
+  "react/no-will-update-set-state",
+  "react/prefer-function-component",
+  "react/preserve-manual-memoization",
+  "react/purity",
+  "react/refs",
+  "react/rules-of-hooks",
+  "react/self-closing-comp",
+  "react/set-state-in-effect",
+  "react/set-state-in-render",
+  "react/static-components",
+  "react/style-prop-object",
+  "react/use-memo",
+  "react/void-dom-elements-no-children",
+  "react/void-use-memo",
+];
+
+// The marketing site works with a keyboard and a screen reader.
+const accessibility = [
+  "jsx-a11y/alt-text",
+  "jsx-a11y/anchor-has-content",
+  "jsx-a11y/anchor-is-valid",
+  "jsx-a11y/aria-activedescendant-has-tabindex",
+  "jsx-a11y/aria-props",
+  "jsx-a11y/aria-proptypes",
+  "jsx-a11y/aria-role",
+  "jsx-a11y/aria-unsupported-elements",
+  "jsx-a11y/autocomplete-valid",
+  "jsx-a11y/click-events-have-key-events",
+  "jsx-a11y/control-has-associated-label",
+  "jsx-a11y/heading-has-content",
+  "jsx-a11y/html-has-lang",
+  "jsx-a11y/iframe-has-title",
+  "jsx-a11y/img-redundant-alt",
+  "jsx-a11y/interactive-supports-focus",
+  "jsx-a11y/label-has-associated-control",
+  "jsx-a11y/lang",
+  "jsx-a11y/media-has-caption",
+  "jsx-a11y/mouse-events-have-key-events",
+  "jsx-a11y/no-access-key",
+  "jsx-a11y/no-aria-hidden-on-focusable",
+  "jsx-a11y/no-autofocus",
+  "jsx-a11y/no-distracting-elements",
+  "jsx-a11y/no-interactive-element-to-noninteractive-role",
+  "jsx-a11y/no-noninteractive-element-interactions",
+  "jsx-a11y/no-noninteractive-element-to-interactive-role",
+  "jsx-a11y/no-noninteractive-tabindex",
+  "jsx-a11y/no-redundant-roles",
+  "jsx-a11y/no-static-element-interactions",
+  "jsx-a11y/prefer-tag-over-role",
+  "jsx-a11y/role-has-required-aria-props",
+  "jsx-a11y/role-supports-aria-props",
+  "jsx-a11y/scope",
+  "jsx-a11y/tabindex-no-positive",
+];
+
+// Next.js used wrongly. Its image rule is left out: the site is static files, with no server to resize a picture.
+const nextRules = [
+  "nextjs/google-font-display",
+  "nextjs/google-font-preconnect",
+  "nextjs/inline-script-id",
+  "nextjs/next-script-for-ga",
+  "nextjs/no-assign-module-variable",
+  "nextjs/no-async-client-component",
+  "nextjs/no-before-interactive-script-outside-document",
+  "nextjs/no-css-tags",
+  "nextjs/no-document-import-in-page",
+  "nextjs/no-duplicate-head",
+  "nextjs/no-head-element",
+  "nextjs/no-head-import-in-document",
+  "nextjs/no-html-link-for-pages",
+  "nextjs/no-page-custom-font",
+  "nextjs/no-script-component-in-head",
+  "nextjs/no-styled-jsx-in-document",
+  "nextjs/no-sync-scripts",
+  "nextjs/no-title-in-document-head",
+  "nextjs/no-typos",
+  "nextjs/no-unwanted-polyfillio",
+];
+
 // Topset's own rules, in scripts/src/lint/. Each enforces a decision the generic rules cannot see.
 const topsetRules = [
   "topset/caught-errors",
@@ -478,6 +602,13 @@ const NO_FRIENDS = [
 /** Imports a folder bans beyond the layers and libraries. */
 const EXTRA_BANS: Readonly<Record<string, readonly (readonly [string, string])[]>> = { mcp: [NO_FRIENDS] };
 
+/** One override per folder of the marketing site: app/ is made of sections/, and sections/ of parts/. */
+function siteLayer(layer: string, banned: readonly string[]) {
+  const message = `apps/marketing/src/${layer}/ may not import ${banned.join(" or ")}. Pages use sections, sections use parts.`;
+  const rule = restrictImports([`^(\\.\\.?/)+(${banned.join("|")})/`, message], NO_TESTS);
+  return [{ files: [`apps/marketing/src/${layer}/**/*.{ts,tsx}`], rules: { "no-restricted-imports": rule } }];
+}
+
 /** One override per API folder that bans the layers above or beside it, and the libraries other folders own. */
 function apiLayer(layer: string, banned: readonly string[], libraries: readonly (keyof typeof LIBRARIES)[]) {
   const layers = `apps/api/src/${layer}/ may not import ${banned.join(", ")}. Routes and tools call services/; only services/ touches db/.`;
@@ -494,7 +625,19 @@ function apiLayer(layer: string, banned: readonly string[], libraries: readonly 
 }
 
 export default defineConfig({
-  plugins: ["eslint", "typescript", "unicorn", "oxc", "import", "vitest", "promise", "node"],
+  plugins: [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "vitest",
+    "promise",
+    "node",
+    "react",
+    "jsx-a11y",
+    "nextjs",
+  ],
   jsPlugins: ["./scripts/src/lint/plugin.ts"],
   categories: {
     correctness: "off",
@@ -507,7 +650,7 @@ export default defineConfig({
   },
   options: { typeAware: true, reportUnusedDisableDirectives: "error" },
   env: { builtin: true, es2024: true, node: true },
-  ignorePatterns: ["**/node_modules/**", "packages/catalog/**", "apps/ios/**"],
+  ignorePatterns: ["**/node_modules/**", "packages/catalog/**", "apps/ios/**", "apps/marketing/{.next,out}/**"],
   rules: {
     ...errors(definiteBugs),
     ...errors(suspicious),
@@ -528,7 +671,8 @@ export default defineConfig({
       "error",
       // None acts for a user: one checks the database is up, one opens the connections before the server
       // listens, one finds the caller from a token, one
-      // stores what Apple signed about a subscription, one says what is on for everyone, and the rest read what a sent link shows on the
+      // stores what Apple signed about a subscription, one says what is on for everyone, one takes an email
+      // left on the website, and the rest read what a sent link shows on the
       // page a signed-out visitor opens from it: its owner's name, the program or workout they sent, and its picture.
       {
         allow: [
@@ -537,6 +681,7 @@ export default defineConfig({
           "callerForToken",
           "applyAppleNotice",
           "featuresForEveryone",
+          "joinEarlyAccess",
           "friendLinkOwner",
           "openProgramLink",
           "openWorkoutLink",
@@ -572,6 +717,20 @@ export default defineConfig({
     ...apiLayer("services", ["http", "mcp"], ["hono", "mcp", "sentry"]),
     ...apiLayer("db", ["http", "mcp", "services"], ["hono", "mcp", "sentry", "apple"]),
     ...apiLayer("config", ["http", "mcp", "services", "db"], ["hono", "mcp", "database", "sentry", "apple"]),
+    ...siteLayer("sections", ["app"]),
+    ...siteLayer("parts", ["app", "sections"]),
+    {
+      files: ["apps/marketing/**/*.{ts,tsx}"],
+      rules: {
+        ...errors(reactRules),
+        ...errors(accessibility),
+        ...errors(nextRules),
+        // Next names some files itself, and a stylesheet for the whole page is imported for its effect alone.
+        "unicorn/filename-case": ["error", { case: "camelCase", ignore: ["^not-found\\.tsx$"] }],
+        "import/no-unassigned-import": ["error", { allow: ["**/*.css"] }],
+        "react/function-component-definition": ["error", { namedComponents: "function-declaration" }],
+      },
+    },
     {
       // The training math is pure and portable: the Swift port runs the same fixtures, so it uses no package and
       // no Node API, only its own files.
@@ -594,7 +753,12 @@ export default defineConfig({
     {
       // Product code reads its environment once, through config/, and reaches the network only through a
       // client module per external service (RFC 0004, part 2). Tests, scripts and config/ are not product code.
-      files: ["apps/api/src/*.ts", "apps/api/src/{http,mcp,services,db}/**/*.ts", "packages/*/src/**/*.ts"],
+      files: [
+        "apps/api/src/*.ts",
+        "apps/api/src/{http,mcp,services,db}/**/*.ts",
+        "apps/marketing/src/**/*.{ts,tsx}",
+        "packages/*/src/**/*.ts",
+      ],
       rules: {
         "node/no-process-env": "error",
         "no-restricted-globals": [
@@ -609,7 +773,12 @@ export default defineConfig({
     {
       // The sign-in client modules: Supabase Auth's signing keys and consent endpoints (RFC 0010, part 4),
       // and Apple's token and revoke endpoints, which end a Sign in with Apple grant on Delete account.
-      files: ["apps/api/src/services/supabaseAuth.ts", "apps/api/src/services/appleSignIn.ts"],
+      // The marketing site's one call to Topset's own API, which keeps the email list.
+      files: [
+        "apps/api/src/services/supabaseAuth.ts",
+        "apps/api/src/services/appleSignIn.ts",
+        "apps/marketing/src/parts/joinList.ts",
+      ],
       rules: { "no-restricted-globals": "off" },
     },
     {
@@ -624,8 +793,14 @@ export default defineConfig({
       rules: { "unicorn/prefer-add-event-listener": "off" },
     },
     {
-      // Drizzle Kit, Oxlint and the Railway CLI load these files by their default export.
-      files: ["apps/api/drizzle.config.ts", "scripts/src/lint/plugin.ts", ".railway/railway.ts"],
+      // Drizzle Kit, Oxlint, the Railway CLI and Next.js load these files by their default export.
+      files: [
+        "apps/api/drizzle.config.ts",
+        "scripts/src/lint/plugin.ts",
+        ".railway/railway.ts",
+        "apps/marketing/next.config.ts",
+        "apps/marketing/src/app/*.tsx",
+      ],
       rules: { "import/no-default-export": "off" },
     },
     {

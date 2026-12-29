@@ -7,3 +7,6 @@ __pycache__/
 .env
 .test-results.json
 .build/
+.next/
+next-env.d.ts
+/apps/marketing/out/

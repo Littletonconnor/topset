@@ -6,7 +6,7 @@ import type { Problem } from "./problem.ts";
 const RFC_IN_COMMENT = /^\s*(\/\/|\*|\/\*).*\bRFC \d{4}/;
 
 function isTestFile(file: string): boolean {
-  return file.endsWith(".test.ts") || /(^|\/)test\/[^/]+\.ts$/.test(file) || /Tests\/.+\.swift$/.test(file);
+  return file.endsWith(".test.ts") || /(^|\/)test\/[^/]+\.tsx?$/.test(file) || /Tests\/.+\.swift$/.test(file);
 }
 
 export function checkTestRfcLinks(files: readonly string[], read: (file: string) => string): Problem[] {

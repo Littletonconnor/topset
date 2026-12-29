@@ -1,0 +1,29 @@
+{
+  "name": "@topset/marketing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "gettopset.app, the page that says what Topset is: Next.js, built to plain files and served from a CDN. It holds no data and no secrets; the email form posts to the API.",
+  "type": "module",
+  "scripts": {
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --port 3100",
+    "build": "NEXT_TELEMETRY_DISABLED=1 next build",
+    "typecheck": "NEXT_TELEMETRY_DISABLED=1 next typegen && tsc --noEmit",
+    "lint": "oxlint -c ../../oxlint.config.ts --deny-warnings src test next.config.ts && stylelint \"src/**/*.css\" --max-warnings 0",
+    "test": "vitest run --sequence.shuffle --retry=0 --reporter=default --reporter=json --outputFile.json=.test-results.json",
+    "verify": "pnpm run typecheck && pnpm run lint && pnpm run build && pnpm run test"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "oxlint": "1.96.0",
+    "stylelint": "18.3.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

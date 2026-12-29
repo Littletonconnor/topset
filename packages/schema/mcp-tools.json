@@ -7818,6 +7818,140 @@
       }
     },
     {
+      "name": "list_early_access",
+      "title": "Who is waiting for Topset",
+      "description": "Developer only. Emails left on gettopset.app for the day Topset is out, newest first, with how many people there are and which network each came from. Pass since to see only who joined after your last look. Pages with next_cursor.",
+      "scope": "training:read",
+      "audience": "developer",
+      "annotations": {
+        "title": "Who is waiting for Topset",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "limit": {
+            "default": 100,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "cursor": {
+            "description": "next_cursor from the previous page. Leave out for the first page.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "tz": {
+            "type": "string"
+          },
+          "headline": {
+            "type": "string"
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "total": {
+            "type": "integer"
+          },
+          "by_source": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "instagram",
+                        "tiktok",
+                        "youtube",
+                        "x",
+                        "reddit"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "people": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "email": {
+                  "type": "string"
+                },
+                "from": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "instagram",
+                        "tiktok",
+                        "youtube",
+                        "x",
+                        "reddit"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "joined_at": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "as_of",
+          "tz",
+          "headline",
+          "caveats",
+          "next_cursor",
+          "total",
+          "by_source",
+          "people"
+        ]
+      }
+    },
+    {
       "name": "list_people",
       "title": "People and groups",
       "description": "Developer only. The people named so far, their groups, and whether each has joined. Pass find to look up a lifter by name.",

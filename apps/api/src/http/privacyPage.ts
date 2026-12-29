@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "28 December 2026";
+const UPDATED = "29 December 2026";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -16,6 +16,9 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 
 <h2>Without an account</h2>
 <p>You can use Topset without signing in. Then everything you log stays on your iPhone, and only crash, error and usage reports (below) leave it, marked with a random number for that install. Signing in later syncs what you logged so far.</p>
+
+<h2>On the website</h2>
+<p>Leave your email on gettopset.app and Topset keeps it, with the date and the social network whose link brought you, to send you one email the day the app is out. It is used for nothing else, and deleted once that email is sent. To be taken off sooner, write to ${MAIL}. The website sets no cookies and has no analytics or tracking.</p>
 
 <h2>What Topset keeps</h2>
 <ul>

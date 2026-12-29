@@ -84,7 +84,7 @@ Every connection to the hosted database is encrypted. The driver sends queries a
 
 ### 3. Isolation lives in the service layer, and the data API is shut
 
-Every table has an `athlete_id` column, and every service function takes the signed-in athlete as its first argument and filters by it ([RFC 0002](0002-architecture.md): only `services/` touches `db/`). Because one service layer serves both the app's routes and the MCP tools, one rule covers both.
+Every table but `early_access`, the emails left on the website, has an `athlete_id` column, and every service function takes the signed-in athlete as its first argument and filters by it ([RFC 0002](0002-architecture.md): only `services/` touches `db/`). Because one service layer serves both the app's routes and the MCP tools, one rule covers both.
 
 Supabase also generates a REST API over every table in the schemas it exposes, reachable with the project's public key. Topset's tables live in a schema named `topset`, which is not exposed, and row-level security is turned on for each table with no policies, so that API returns nothing even if the schema is exposed by mistake. The API connects as a role that owns the tables, so its own queries are unaffected.
 
@@ -125,7 +125,7 @@ The API serves `GET /healthz`, which returns 200 only when the process is up and
 
 ### 7. Settings and variable names in the repository
 
-The service is described in `.railway/railway.ts`, Railway's infrastructure file, which is generally available for TypeScript [[11]](#sources). It names the service, its build and start commands, the health route, the region and the environment variable names. `railway config plan` shows the difference between the file and the live project, and `railway config apply` makes them match, refusing a plan that is out of date [[15]](#sources); Railway's GitHub action runs `plan` on pull requests that touch `.railway/` and `apply` when they merge [[11]](#sources). The file does not trigger deploys; the GitHub connection in part 6 does [[11]](#sources).
+The service, and the website's beside it, is described in `.railway/railway.ts`, Railway's infrastructure file, which is generally available for TypeScript [[11]](#sources). It names the service, its build and start commands, the health route, the region and the environment variable names. `railway config plan` shows the difference between the file and the live project, and `railway config apply` makes them match, refusing a plan that is out of date [[15]](#sources); Railway's GitHub action runs `plan` on pull requests that touch `.railway/` and `apply` when they merge [[11]](#sources). The file does not trigger deploys; the GitHub connection in part 6 does [[11]](#sources).
 
 This adds a top-level folder, `.railway/`, and the `railway` package as a development dependency of the repository root, where the file resolves its imports.
 

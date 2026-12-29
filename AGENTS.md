@@ -1,8 +1,8 @@
 # Topset
 
 An iPhone strength-training log (SwiftUI) with a TypeScript API and MCP
-server, so people's own AIs can read their training and propose programs.
-One repo holds both halves. The nearest `AGENTS.md` to the file you edit has
+server, so people's own AIs can read their training and propose programs, and
+the website that says so. One repo holds it all. The nearest `AGENTS.md` to the file you edit has
 the rules for that folder; this one has what every task needs.
 
 ## Commands
@@ -67,10 +67,10 @@ up a merge.
   `apps/ios/Packages/TopsetKit/`, one Swift target per layer and feature.
 - `apps/api/`: the Hono API and MCP server, with http and mcp folders over
   services over db. Oxlint enforces that order. Needs Docker for Postgres.
+- `apps/marketing/`: gettopset.app, in Next.js, built to plain files. `pnpm dev:site` serves it on port 3100.
 - `scripts/`: the repo checks behind `pnpm check`, `check:repo` and
   `check:agents`.
-- `.railway/railway.ts`: the Railway service that hosts the API (build,
-  start, health check, region, variable names).
+- `.railway/railway.ts`: the Railway services that host the API and the website.
 - `rfc/`: how this repo is built and how the app should feel.
 - The roadmap is a board, [Topset roadmap](https://claude.ai/artifact/ChVCc2cdRVYKwta3T8hLPG), never a file here: one card
   for each piece of work, built once Connor says Build. Tick its checks and move the card as you go.

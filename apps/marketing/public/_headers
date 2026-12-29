@@ -1,0 +1,10 @@
+# What Railway's CDN sends with every file. Next.js puts the page's data in inline scripts, so scripts may be inline;
+# nothing on the page comes from a visitor.
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self' https://mcp.gettopset.app; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

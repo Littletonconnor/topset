@@ -10,6 +10,7 @@ import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
 import { directoryChallengeRoutes } from "./directoryChallenge.ts";
+import { EARLY_ACCESS_PATH, earlyAccessRoutes, fromTheWebsite } from "./earlyAccess.ts";
 import { featureRoutes, openFeatureRoutes } from "./features.ts";
 import { feedbackRoutes } from "./feedback.ts";
 import { friendLinkRoutes } from "./friendLinkPage.ts";
@@ -60,7 +61,7 @@ function publicPages(app: Hono<HttpEnv>, options: HttpOptions): void {
   app.route("/", workoutLinkRoutes(options)).route("/", pageImageRoutes(options));
   app.route("/", privacyRoutes()).route("/", termsRoutes());
   app.route("/", supportRoutes()).route("/", appleNotificationRoutes(options));
-  app.route("/", aiGuideRoutes()).route("/", openFeatureRoutes(options));
+  app.route("/", aiGuideRoutes()).route("/", openFeatureRoutes(options)).route("/", earlyAccessRoutes(options));
   app.route("/", directoryChallengeRoutes(options.openaiChallenge));
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
@@ -82,6 +83,9 @@ export function createHttpApp(options: HttpOptions) {
     logger.log("error", "unhandled", { method: c.req.method, route: routeOf(c), err });
     return c.json({ error: "internal", message: "Something went wrong on Topset's side." }, 500);
   });
+
+  // First, so the website can read a limit's answer too.
+  app.use(EARLY_ACCESS_PATH, fromTheWebsite);
 
   // Every request meets the body ceiling; anything outside /v1 counts against
   // its address, and /v1 counts in sign-in, against the address or the lifter.

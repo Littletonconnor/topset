@@ -192,8 +192,9 @@ describe("the database itself", () => {
         order by k.ordinal_position limit 1
       ) as first
       from information_schema.tables t where t.table_schema = 'topset' order by t.table_name`);
-    const keyed = [...rows].map((row) => [row.table_name, row.first === "athlete_id" || row.table_name === "athletes"]);
+    const byItself = new Set(["athletes", "early_access"]); // early_access: emails of people with no account
+    const keyed = [...rows].map((row) => [row.table_name, row.first === "athlete_id" || byItself.has(row.table_name)]);
     expect(keyed.filter(([, ok]) => ok !== true)).toEqual([]);
-    expect(keyed).toHaveLength(49);
+    expect(keyed).toHaveLength(50);
   });
 });

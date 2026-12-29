@@ -58,6 +58,25 @@ describe("checkPlacement", () => {
   });
 });
 
+describe("the marketing site", () => {
+  test("accepts its pages, sections, parts, tests and Next's config", () => {
+    expect(
+      messages([
+        "apps/marketing/next.config.ts",
+        "apps/marketing/src/app/page.tsx",
+        "apps/marketing/src/sections/price.tsx",
+        "apps/marketing/src/parts/joinList.ts",
+        "apps/marketing/test/page.test.ts",
+      ]),
+    ).toEqual([]);
+  });
+
+  test("rejects any other folder", () => {
+    const strays = ["apps/marketing/src/hooks/a.tsx", "apps/marketing/src/a.ts", "apps/marketing/a.ts"];
+    expect(messages(strays)).toHaveLength(3);
+  });
+});
+
 describe("custom symbols", () => {
   test("rejects a custom symbol, because interface icons are SF Symbols", () => {
     expect(

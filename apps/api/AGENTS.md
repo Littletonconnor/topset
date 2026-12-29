@@ -24,7 +24,8 @@ the AI's tools, so the two can never disagree.
   `DEVELOPER_ATHLETE_IDS`, and its service refuses any caller without
   `caller.developer`.
 - Every table lives in the `topset` schema, has `athlete_id` first in its
-  primary key, and calls `.enableRLS()` with no policies. Children point at
+  primary key, and calls `.enableRLS()` with no policies. Only `early_access`,
+  emails left on the website before anyone has an account, has no owner. Children point at
   their parent through `(athlete_id, id)`.
 - Parse every input with `@topset/schema` before it reaches a service.
 - Start an MCP tool with `pnpm new:tool <name>` and a stored entity with

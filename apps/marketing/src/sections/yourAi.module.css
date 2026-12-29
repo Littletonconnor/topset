@@ -1,0 +1,77 @@
+.words {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 18px 0;
+}
+
+.asked,
+.answered {
+  border-radius: 24px;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+  line-height: 24px;
+  max-width: 290px;
+  padding: 14px 20px;
+}
+
+.asked {
+  align-self: flex-end;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.answered {
+  align-self: flex-start;
+  background: var(--color-surface1);
+}
+
+.note {
+  margin-top: 10px;
+}
+
+.scene {
+  display: flex;
+  height: 498px;
+  justify-content: center;
+  overflow: hidden;
+  padding-top: 28px;
+}
+
+.phone {
+  --phone: 276px;
+}
+
+@media (width >= 900px) {
+  .tile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+    height: 640px;
+  }
+
+  .words {
+    align-self: center;
+    padding: 0 40px 0 56px;
+  }
+
+  .asked,
+  .answered {
+    font-size: 20px;
+    line-height: 28px;
+    max-width: 420px;
+  }
+
+  .note {
+    margin-top: 16px;
+  }
+
+  .scene {
+    height: auto;
+    justify-content: flex-start;
+    padding-top: 56px;
+  }
+
+  .phone {
+    --phone: 372px;
+  }
+}
