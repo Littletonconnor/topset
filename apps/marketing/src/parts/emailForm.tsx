@@ -8,7 +8,7 @@ import button from "./button.module.css";
 import styles from "./emailForm.module.css";
 
 const NOTES: Readonly<Record<JoinResult | "idle", string>> = {
-  idle: "Coming soon to iPhone. One email, on the day it’s out.",
+  idle: `Coming soon to iPhone. ${"One email, on the day it’s out.".replaceAll(" ", "\u00A0")}`,
   joined: "You’re on the list. You’ll get one email, on the day it’s out.",
   invalid: "Check the address, then try again.",
   busy: "That’s a lot of tries. Wait a minute, then try again.",

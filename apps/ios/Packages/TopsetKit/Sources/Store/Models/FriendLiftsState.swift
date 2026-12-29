@@ -20,7 +20,7 @@ public final class FriendLiftsState {
     }
 
     public var lifts: FriendLiftsRecord? {
-        Diagnostics.attempt { try WireFormat.decoder().decode(FriendLiftsRecord.self, from: liftsData) }
+        RecordReader.read(FriendLiftsRecord.self, from: liftsData)
     }
 
     func apply(_ lifts: FriendLiftsRecord, at date: Date) {

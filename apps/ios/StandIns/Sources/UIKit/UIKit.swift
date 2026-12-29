@@ -98,6 +98,7 @@ public struct UIBackgroundTaskIdentifier: RawRepresentable, Hashable, Sendable {
     public enum State: Int, Sendable { case active, inactive, background }
     public static let shared = UIApplication()
     public nonisolated static let willEnterForegroundNotification = Notification.Name("willEnterForeground")
+    public nonisolated static let didBecomeActiveNotification = Notification.Name("didBecomeActive")
     public nonisolated static let didEnterBackgroundNotification = Notification.Name("didEnterBackground")
     public nonisolated static let openNotificationSettingsURLString = "app-settings:notifications"
     public nonisolated static let openSettingsURLString = "app-settings:"

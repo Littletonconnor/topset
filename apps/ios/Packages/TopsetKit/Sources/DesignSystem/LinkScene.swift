@@ -15,25 +15,27 @@ public nonisolated enum LinkScene: Equatable, Sendable {
     /// Any other PR, or one with its weight kept private: the lifter doing it.
     case lift(exerciseID: String, title: String, detail: String)
 
-    /// A JPEG of it, 1200 × 630, the size link previews are drawn at; nil if it couldn't be drawn. It takes the main
-    /// actor for a moment, so it is drawn once the tap has already shown.
+    /// A JPEG of it, 1200 × 630, the size link previews are drawn at; nil if it couldn't be drawn. Drawing takes the
+    /// main actor for a moment, so it waits until the tap has shown; packing it as a JPEG happens off it.
     @MainActor
-    public func jpeg() -> Data? {
-        if let last = Self.last, last.scene == self { return last.jpeg }
+    public func jpeg() async -> Data? {
+        if let last = Self.last, last.scene == self { return await last.jpeg.value }
         let renderer = ImageRenderer(content: LinkPicture(scene: self).environment(\.isSettled, true))
         renderer.scale = 3
         renderer.isOpaque = true
         guard let image = renderer.uiImage else { return nil }
-        let drawn = [0.85, 0.6, 0.4].lazy.compactMap { image.jpegData(compressionQuality: $0) }
-        guard let jpeg = drawn.first(where: { $0.count <= Self.most }) else { return nil }
-        Self.last = (self, jpeg)
-        return jpeg
+        let packing = Task.detached(priority: .userInitiated) {
+            [0.85, 0.6, 0.4].lazy.compactMap { image.jpegData(compressionQuality: $0) }
+                .first { $0.count <= Self.most }
+        }
+        Self.last = (self, packing)
+        return await packing.value
     }
 
     /// The server keeps no larger picture.
     private static let most = 200_000
     /// The share sheet and the upload want the same picture, one after the other.
-    @MainActor private static var last: (scene: Self, jpeg: Data)?
+    @MainActor private static var last: (scene: Self, jpeg: Task<Data?, Never>)?
 }
 
 /// A link's scene with its words, 400 × 210 points. Messages shows it about 300 points wide, so nothing in it is smaller

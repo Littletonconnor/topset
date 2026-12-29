@@ -23,6 +23,7 @@ struct ReturnWatchTests {
 
         watch.handled(tabs: 1, alert: 2, run: 3)
         watch.cameOnScreen()
+        watch.becameActive()
         watch.handled(tabs: 1, alert: 2, run: 3)
         watch.handled(tabs: 1, alert: 2, run: 3)
         let deadline = ContinuousClock.now + .seconds(5)
@@ -31,7 +32,8 @@ struct ReturnWatchTests {
         #expect(notes.cameBack.count == 1)
         let measured = try #require(notes.cameBack.first?.attributes)
         #expect(measured["alert_ms"] == .double(2))
-        #expect(measured["before_ms"] != nil)
+        #expect(measured["system_ms"] != nil)
+        #expect(measured["screens_ms"] != nil)
         #expect(measured["drawn_ms"] != nil)
     }
 }

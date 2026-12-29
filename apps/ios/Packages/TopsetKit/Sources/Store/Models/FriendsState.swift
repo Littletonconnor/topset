@@ -67,12 +67,12 @@ public final class FriendsState {
     }
 
     public var tab: FriendsTabRecord {
-        Diagnostics.attempt { try WireFormat.decoder().decode(FriendsTabRecord.self, from: tabData) } ?? .empty
+        RecordReader.read(FriendsTabRecord.self, from: tabData) ?? .empty
     }
 
     public var sharing: FriendSharingRecord {
         sharingData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(FriendSharingRecord.self, from: data) }
+            RecordReader.read(FriendSharingRecord.self, from: data)
         } ?? .defaults
     }
 
@@ -119,21 +119,21 @@ public final class FriendsState {
 
     public var challenges: ChallengesRecord {
         challengesData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(ChallengesRecord.self, from: data) }
+            RecordReader.read(ChallengesRecord.self, from: data)
         } ?? .empty
     }
 
     /// Ran with asks waiting on the lifter, and who they ran with.
     public var runsTogether: RunsTogetherRecord {
         runsData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(RunsTogetherRecord.self, from: data) }
+            RecordReader.read(RunsTogetherRecord.self, from: data)
         } ?? .empty
     }
 
     /// Friends in last month, for the month recap.
     public var month: FriendsMonthRecord? {
         monthData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(FriendsMonthRecord.self, from: data) }
+            RecordReader.read(FriendsMonthRecord.self, from: data)
         }
     }
 
@@ -145,7 +145,7 @@ public final class FriendsState {
     /// Everyone's trophies, records, weeks and new bests, best first where they rank.
     public var leaderboard: FriendLeaderboardRecord? {
         leaderboardData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(FriendLeaderboardRecord.self, from: data) }
+            RecordReader.read(FriendLeaderboardRecord.self, from: data)
         }
     }
 
@@ -181,7 +181,7 @@ public final class FriendsState {
     /// Result ids already shown at the top of the tab.
     public var seenResults: Set<String> {
         seenResultsData.flatMap { data in
-            Diagnostics.attempt { try WireFormat.decoder().decode(Set<String>.self, from: data) }
+            RecordReader.read(Set<String>.self, from: data)
         } ?? []
     }
 
@@ -238,7 +238,7 @@ public final class FriendPageState {
     }
 
     public var page: FriendPageRecord? {
-        Diagnostics.attempt { try WireFormat.decoder().decode(FriendPageRecord.self, from: pageData) }
+        RecordReader.read(FriendPageRecord.self, from: pageData)
     }
 
     func apply(_ page: FriendPageRecord, at date: Date) {
