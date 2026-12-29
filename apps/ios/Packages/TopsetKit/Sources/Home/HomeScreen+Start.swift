@@ -79,16 +79,13 @@ extension HomeScreen {
         .motion(.layout, value: startIsBelow)
     }
 
+    /// Always solid: the lifts scroll under it, and a tint would let them read through.
     private var heldStart: some View {
         let main = TodayActions.main(today, minutes: short.workout?.minutes, easy: easySets)
-        return CardButton(
-            verbatim: main.title, main.isPlanned ? .filled : .tinted, systemImage: main.systemImage
-        ) {
-            onRoute(main.route)
-        }
-        .padding(.horizontal, Space.s4)
-        .padding(.bottom, Space.s2)
-        .motionTransition(.slide(.bottom))
+        return PrimaryButton(main.title, systemImage: main.systemImage, detail: nil) { onRoute(main.route) }
+            .padding(.horizontal, Space.s4)
+            .padding(.bottom, Space.s3)
+            .motionTransition(.slide(.bottom))
     }
 
     /// While a returning lifter's workouts come back from their account.

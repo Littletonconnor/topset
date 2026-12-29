@@ -25,7 +25,6 @@ struct TodayActionsTests {
             let main = TodayActions.main(today)
             #expect(main.title == "Start Upper now")
             #expect(main.route == .startDay(upper))
-            #expect(!main.isPlanned)
             #expect(TodayActions.links(today, hasAI: true).map(\.route) == [.startWorkout, .trackRun])
         }
     }
