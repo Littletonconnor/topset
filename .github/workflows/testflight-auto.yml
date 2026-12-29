@@ -9,7 +9,7 @@ name: TestFlight auto
 
 on:
   workflow_run:
-    workflows: [iOS, CI, TestFlight]
+    workflows: [Land, iOS, CI, TestFlight]
     types: [completed]
     branches: [main]
   schedule:
