@@ -9,6 +9,7 @@
 import type { Context, MiddlewareHandler, Next } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { Logger } from "../log.ts";
+import { clientAddress } from "./callerAddress.ts";
 import type { HttpEnv } from "./context.ts";
 
 export interface RequestLimits {
@@ -97,14 +98,6 @@ export class Buckets {
       this.buckets.delete(key);
     }
   }
-}
-
-/**
- * The address a request came from. Cloudflare, in front of mcp.gettopset.app,
- * names the client in CF-Connecting-IP; Railway's edge in X-Real-IP.
- */
-export function clientAddress(c: Context): string {
-  return c.req.header("cf-connecting-ip") ?? c.req.header("x-real-ip") ?? "unknown";
 }
 
 /** The 429 a client over its limit gets, with when to come back. */

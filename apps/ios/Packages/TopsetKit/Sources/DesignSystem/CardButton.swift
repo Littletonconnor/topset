@@ -7,8 +7,8 @@ import SwiftUI
 /// this, a row gets a pill (36).
 ///
 /// - `.filled`: the screen's one blue action.
-/// - `.tinted`: the action when the day has no plan (Start Upper now), so solid
-///   blue stays the planned workout.
+/// - `.tinted`: a quieter action on an opaque card (See the weeks). Its fill is
+///   see-through, so it never floats over what scrolls, and a Start is always solid.
 /// - `.gray`: the alternative.
 ///
 /// Two short labels may sit side by side in an `HStack`. Leave out an icon
@@ -117,7 +117,8 @@ struct CardButtonStyle: ButtonStyle {
 #Preview {
     VStack(spacing: Space.s3) {
         CardButton("Start Squat day", systemImage: "play.fill") {}
-        CardButton("Start Upper now", .tinted) {}
+        CardButton("Start Upper now", systemImage: "play.fill") {}
+        CardButton("See the weeks", .tinted) {}
         CardButton("Ask Claude", .gray) {}.leading(AIMark(client: "claude", size: 24))
         HStack(spacing: Space.s3) {
             CardButton("Accept") {}
