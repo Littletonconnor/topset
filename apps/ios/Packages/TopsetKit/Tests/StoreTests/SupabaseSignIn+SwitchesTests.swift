@@ -1,6 +1,7 @@
 import APIClient
 import Foundation
 import SwiftData
+import Synchronization
 import Testing
 
 @testable import Store
