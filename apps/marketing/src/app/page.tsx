@@ -1,3 +1,5 @@
+import { Phone } from "../parts/phone.tsx";
+import finished from "../pictures/finished.webp";
 import { Facts } from "../sections/facts.tsx";
 import { Footer } from "../sections/footer.tsx";
 import { Friends } from "../sections/friends.tsx";
@@ -31,7 +33,9 @@ export default function Page() {
         <TheRest />
         <Privacy />
         <Price />
-        <Last />
+        <Last title="Know your next set before you get there.">
+          <Phone screen={finished} alt="Workout complete: four of four this week, and a new best squat" />
+        </Last>
       </main>
       <Footer />
     </>

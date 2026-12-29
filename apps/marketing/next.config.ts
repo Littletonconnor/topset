@@ -6,6 +6,8 @@ const config: NextConfig = {
   output: "export",
   reactStrictMode: true,
   typedRoutes: true,
+  // Each page is a folder with an index.html, which any file host serves at its address.
+  trailingSlash: true,
 };
 
 export default config;

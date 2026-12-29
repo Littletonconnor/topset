@@ -1,0 +1,43 @@
+.pegs {
+  border-radius: 26px;
+  font-family: var(--font);
+  height: auto;
+  width: 100%;
+}
+
+.wide {
+  display: none;
+}
+
+.narrow {
+  display: block;
+}
+
+.ground {
+  fill: #1a4a52;
+}
+
+.top {
+  fill: #0b2b3a;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.under {
+  fill: #ffffff;
+  font-weight: 600;
+}
+
+.week {
+  fill: #ffffff;
+}
+
+@media (width >= 900px) {
+  .wide {
+    display: block;
+  }
+
+  .narrow {
+    display: none;
+  }
+}

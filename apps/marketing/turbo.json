@@ -3,7 +3,13 @@
   "extends": ["//"],
   "tasks": {
     "verify": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/catalog/programs.json", "$TURBO_ROOT$/perf-budgets.json"]
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/catalog/*.json",
+        "$TURBO_ROOT$/packages/schema/src/**",
+        "$TURBO_ROOT$/packages/training/src/**",
+        "$TURBO_ROOT$/perf-budgets.json"
+      ]
     }
   }
 }
