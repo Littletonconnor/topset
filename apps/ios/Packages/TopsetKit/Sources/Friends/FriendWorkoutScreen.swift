@@ -4,43 +4,46 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// One of a friend's workouts: every lift they did, with its top set while they share weights.
+/// One of a friend's workouts: its lifts side by side at the top, then every lift they did, with its top set while they share weights.
 struct FriendWorkoutScreen: View {
     let workout: FriendWorkoutRecord
 
     @Query private var states: [FriendsState]
 
+    @Environment(\.skyTime) private var skyTime
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
-                header
-                VStack(spacing: 0) {
-                    ForEach(workout.lifts, id: \.exerciseID) { lift in
-                        if lift.exerciseID != workout.lifts.first?.exerciseID { Divider().padding(.leading, 76) }
-                        row(lift)
+        let light = TrailLight(at: skyTime ?? .now)
+        SkyPage(title: workout.name, light: light) { place in
+            SkyHeader(picture, place: place, light: light) {
+                VStack(alignment: .leading, spacing: Space.s2) {
+                    HStack(spacing: Space.s2) {
+                        FriendFace(
+                            id: workout.athleteID, name: workout.displayName, size: 32,
+                            color: FriendsWeek.colors(states.first?.tab.people ?? [])[workout.athleteID])
+                        Text(verbatim: FriendsText.firstName(workout.displayName)).font(.topsetHeadline)
                     }
+                    .accessibilityElement(children: .combine)
+                    SkyWords(title: workout.name, detail: FriendsText.details(workout))
                 }
-                .cardSurface()
+            } ground: {
             }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+        } rest: {
+            VStack(spacing: 0) {
+                ForEach(workout.lifts, id: \.exerciseID) { lift in
+                    if lift.exerciseID != workout.lifts.first?.exerciseID { Divider().padding(.leading, 76) }
+                    row(lift)
+                }
+            }
+            .cardSurface()
         }
-        .background(Palette.bg)
-        .titleOnScroll(workout.name)
     }
 
-    private var header: some View {
-        HStack(spacing: Space.s3) {
-            FriendFace(
-                id: workout.athleteID, name: workout.displayName, size: 52,
-                color: FriendsWeek.colors(states.first?.tab.people ?? [])[workout.athleteID])
-            VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: workout.name).font(.topsetTitle1).foregroundStyle(Palette.ink)
-                Text(verbatim: FriendsText.details(workout)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
+    /// The lifts on one floor, a star under each new best. How many sets they did isn't shared.
+    private var picture: HeaderPicture {
+        workout.lifts.count == 1
+            ? .lifter(workout.lifts[0].exerciseID)
+            : .lifts(workout.lifts.map { WorkoutFloor.Lift($0.exerciseID, sets: 0, isBest: $0.newBest) })
     }
 
     private func row(_ lift: FriendLiftRecord) -> some View {

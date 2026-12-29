@@ -55,13 +55,18 @@ public enum WorkoutShare {
                 figureWithoutWeights: count(working(lift.sets).count, "set"),
                 isBest: lift.isBest, sets: working(lift.sets).count)
         }
-        let time = seconds > 0 ? "\(max(1, Int((Double(seconds) / 60).rounded()))) min" : nil
+        let time = seconds > 0 ? minutes(seconds) : nil
         let sets = count(trained.reduce(0) { $0 + working($1.sets).count }, "set")
         let newBests = lines.count(where: \.isBest)
         let done = [sets, newBests == 0 ? nil : count(newBests, "PR")].compactMap { $0 }
         let detail = ((time.map { [$0] } ?? []) + done).joined(separator: " · ")
         return SharedWorkout(
             name: name, detail: detail, lines: lines, tally: done.joined(separator: ", "))
+    }
+
+    /// "52 min", and never 0.
+    public static func minutes(_ seconds: Int) -> String {
+        "\(max(1, Int((Double(seconds) / 60).rounded()))) min"
     }
 
     /// A lift done twice in the workout reads once, where it first came.
@@ -95,8 +100,16 @@ public enum WorkoutShare {
 
     /// A lift's top set and how its sets are written; one the catalog lacks reads as weight and reps.
     private static func top(_ lift: Lift) -> (SetInput, SetColumns)? {
-        let sets = working(lift.sets)
-        let exercise = Catalog.exercise(lift.exerciseID)
+        top(lift.exerciseID, working(lift.sets))
+    }
+
+    /// "230 × 6", "0:45" or "500 m in 1:58" for a lift's best working set; nil with none.
+    static func top(_ exerciseID: String, of sets: [SetInput]) -> String? {
+        top(exerciseID, sets).map { $1.figure(of: $0) }
+    }
+
+    private static func top(_ exerciseID: String, _ sets: [SetInput]) -> (SetInput, SetColumns)? {
+        let exercise = Catalog.exercise(exerciseID)
         let columns = exercise?.columns(of: sets) ?? SetColumns(tracking: .weightReps, loadMode: .weight)
         return top(sets, assisted: exercise?.tracking == .assistedReps).map { ($0, columns) }
     }

@@ -29,7 +29,7 @@ struct SkyPictureTests {
     func words() throws {
         let lift = lift(5)
         let picture = SkyPicture(lift, width: 402)
-        #expect(picture.words(touching: nil) == SkyWords(lift))
+        #expect(picture.words(touching: nil) == LiftSkyWords(lift))
         #expect(picture.mark == lift.mark)
         let first = try #require(lift.dots.first)
         #expect(picture.words(touching: first).number == "135")

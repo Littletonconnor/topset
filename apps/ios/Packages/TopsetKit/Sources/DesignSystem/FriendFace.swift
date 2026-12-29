@@ -32,7 +32,7 @@ public struct FriendFace: View {
     }
 
     /// The initial on a face: "A".
-    static func initial(_ name: String) -> String {
+    public static func initial(_ name: String) -> String {
         name.first.map { String($0).uppercased() } ?? "?"
     }
 

@@ -11,6 +11,9 @@ import SwiftUI
 /// rest day, is struck through. The Day screen adds tap (history) and press
 /// and hold.
 struct DayExerciseRow: View {
+    static let drawing: CGFloat = 48
+    static let inset = Space.s4 + drawing + Space.s3
+
     let row: DayWeek.Row
     /// The whole day is a rest day this week.
     let rest: Bool
@@ -18,8 +21,8 @@ struct DayExerciseRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: Space.s3) {
-            ExerciseIcon(row.shown.exerciseID, size: 48)
+        HStack(spacing: Space.s3) {
+            ExerciseIcon(row.shown.exerciseID, size: Self.drawing)
                 .opacity(struck ? 0.45 : 1)
             VStack(alignment: .leading, spacing: Space.s1) {
                 Text(verbatim: Catalog.name(row.shown.exerciseID))
@@ -46,7 +49,8 @@ struct DayExerciseRow: View {
             Spacer(minLength: Space.s2)
             if !struck, !typeSize.isAccessibilitySize { weight.fixedSize() }
         }
-        .padding(Space.s4)
+        .padding(.horizontal, Space.s4)
+        .padding(.vertical, Space.s3)
         .accessibilityElement(children: .combine)
     }
 

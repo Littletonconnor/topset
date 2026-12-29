@@ -2,16 +2,18 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// On a friend's page: your two faces, and under each what they have
-/// done this week and how many challenges they have won against the other.
+/// On a friend's page: the two of you in a table, a column each: the week, the last three months and the challenges
+/// won against each other.
 struct YouAndFriend: View {
     let me: Race.Side
     let friend: Race.Side
     /// Whether this friend shows their week.
     let sharesDays: Bool
     let record: HeadToHeadRecord?
-    /// "Friends since September".
-    let lines: [String]
+    /// Workouts in the last three months, once they are counted.
+    var months: Months?
+    /// "2 runs together this month", which is the same for both.
+    var together: String?
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -22,13 +24,25 @@ struct YouAndFriend: View {
         let theirs: String
     }
 
-    static func rows(me: Race.Side, friend: Race.Side, sharesDays: Bool, record: HeadToHeadRecord?) -> [Row] {
+    /// How many workouts each has done.
+    struct Months: Equatable {
+        let mine: Int
+        let theirs: Int
+    }
+
+    var rows: [Row] {
         var rows: [Row] = []
         if sharesDays {
             rows.append(
                 Row(
-                    id: String(localized: "Workouts this week"), mine: "\(me.done) of \(me.planned)",
+                    id: String(localized: "This week"), mine: "\(me.done) of \(me.planned)",
                     theirs: "\(friend.done) of \(friend.planned)"))
+            if let months {
+                rows.append(
+                    Row(
+                        id: String(localized: "Last 3 months"), mine: "\(months.mine)",
+                        theirs: "\(months.theirs)"))
+            }
             if me.metres + friend.metres > 0 {
                 rows.append(
                     Row(
@@ -43,75 +57,77 @@ struct YouAndFriend: View {
         return rows
     }
 
+    /// Wide enough for "12.4 mi" at the reader's text size.
+    @ScaledMetric(relativeTo: .headline) private var column: CGFloat = 78
+
     var body: some View {
-        let rows = Self.rows(me: me, friend: friend, sharesDays: sharesDays, record: record)
-        VStack(spacing: Space.s4) {
-            HStack(alignment: .top) {
-                face(me, name: String(localized: "You"))
-                face(friend, name: friend.firstName)
-            }
-            if !rows.isEmpty {
+        let rows = self.rows
+        if !rows.isEmpty {
+            VStack(alignment: .leading, spacing: Space.s2) {
                 VStack(spacing: 0) {
+                    if !typeSize.isAccessibilitySize { names }
                     ForEach(rows) { row in
                         if row.id != rows.first?.id { Divider().padding(.leading, Space.s4) }
                         line(row)
                     }
                 }
+                .padding(.vertical, Space.s1)
                 .cardSurface()
-            }
-            if !lines.isEmpty {
-                Text(verbatim: lines.joined(separator: " · "))
-                    .font(.topsetFootnote)
-                    .foregroundStyle(Palette.ink2)
-                    .multilineTextAlignment(.center)
+                if let together {
+                    Text(verbatim: together)
+                        .font(.topsetFootnote)
+                        .foregroundStyle(Palette.ink2)
+                        .padding(.horizontal, Space.s4)
+                }
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Space.s2)
     }
 
-    private func face(_ side: Race.Side, name: String) -> some View {
-        VStack(spacing: Space.s2) {
-            RaceFace(side: side, size: 48)
-            Text(verbatim: name).font(.topsetHeadline).foregroundStyle(Palette.ink)
+    private var names: some View {
+        HStack(spacing: 0) {
+            Spacer(minLength: 0)
+            name(String(localized: "You"), me)
+            name(friend.firstName, friend)
         }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, Space.s4)
+        .padding(.top, Space.s2)
+        .accessibilityHidden(true)
+    }
+
+    private func name(_ name: String, _ side: Race.Side) -> some View {
+        Text(verbatim: name)
+            .font(.topsetCallout.weight(.semibold))
+            .foregroundStyle(side.color == .black ? Palette.ink2 : side.color.line)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .frame(width: column)
     }
 
     @ViewBuilder
     private func line(_ row: Row) -> some View {
         Group {
             if typeSize.isAccessibilitySize {
-                VStack(spacing: Space.s1) {
-                    label(row)
-                    HStack { figures(row.mine, row.theirs) }
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    Text(verbatim: row.id).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    Text("You: \(row.mine)")
+                    Text(verbatim: "\(friend.firstName): \(row.theirs)")
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HStack(spacing: Space.s2) {
-                    figure(row.mine)
-                    label(row).fixedSize()
-                    figure(row.theirs)
+                HStack(spacing: 0) {
+                    Text(verbatim: row.id).font(.topsetBody)
+                    Spacer(minLength: Space.s2)
+                    Text(verbatim: row.mine).frame(width: column)
+                    Text(verbatim: row.theirs).frame(width: column)
                 }
             }
         }
+        .font(.topsetHeadline)
+        .monospacedDigit()
+        .foregroundStyle(Palette.ink)
         .padding(.horizontal, Space.s4)
         .padding(.vertical, Space.s3)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(row.id): you \(row.mine), \(friend.firstName) \(row.theirs)"))
-    }
-
-    @ViewBuilder
-    private func figures(_ mine: String, _ theirs: String) -> some View {
-        figure(mine)
-        figure(theirs)
-    }
-
-    private func figure(_ text: String) -> some View {
-        Text(verbatim: text).numberStyle(.md).foregroundStyle(Palette.ink).frame(maxWidth: .infinity)
-    }
-
-    private func label(_ row: Row) -> some View {
-        Text(verbatim: row.id).font(.topsetFootnote).foregroundStyle(Palette.ink2)
     }
 }

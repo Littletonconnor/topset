@@ -41,6 +41,13 @@ function dotDays(lifter: Person["lifter"]): string[] {
   return lifter.liftDays.filter((day) => day >= from).toSorted();
 }
 
+/** The days of `dotDays` with a new best est. max, for the gold ones. */
+function bestDays(lifter: Person["lifter"]): string[] {
+  const bests = [...lifter.history.values()].flat().filter((day) => day.prs.some((hit) => hit.kind === "e1rm"));
+  const dates = new Set(bests.map((day) => day.local_date));
+  return dotDays(lifter).filter((day) => dates.has(day));
+}
+
 /** Metres they cover in a usual week, as a head start counts it. */
 function usualWeekOf(lifter: Person["lifter"]): number {
   const before = { from: addDays(lifter.today, -USUAL_WEEKS * 7), to: addDays(lifter.today, -1) };
@@ -58,6 +65,7 @@ function friendOf(person: Person): Friend {
     week: person.shares.days ? weekOf(person.lifter) : null,
     lifts: sharesLifts(person.shares) ? liftsToCompare(person.lifter) : [],
     days: person.shares.days ? dotDays(person.lifter) : [],
+    best_days: person.shares.days && person.shares.strength ? bestDays(person.lifter) : [],
     usual_week_m: person.shares.days ? usualWeekOf(person.lifter) : null,
   };
 }

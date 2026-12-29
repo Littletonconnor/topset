@@ -5,23 +5,13 @@ import SwiftUI
 
 /// The words on Today's card for each kind of day.
 extension TodayCard {
-    /// Get started and Block done explain themselves in a sentence; the rest give figures.
-    var isSentence: Bool {
-        switch today {
-        case .noProgram, .back, .ended: return true
-        default: return easyLine != nil
-        }
-    }
-
-    /// See program sits on the eyebrow line when the day has no planned workout to start.
+    /// See program follows the lifts when the day has no planned workout to start.
     var showsProgramLink: Bool {
         switch today {
         case .rest, .off, .done, .startsLater, .weekDone: return true
         default: return false
         }
     }
-
-    var eyebrow: Text { Text(eyebrowText) }
 
     var eyebrowText: String {
         let ofWeeks =
@@ -30,7 +20,6 @@ extension TodayCard {
         case .noProgram: return String(localized: "Get started")
         case .again(let next) where next.isBack: return "\(Self.welcome)\n\(length(next.day))"
         case .again(let next): return "\(Self.lastDone(next.last)) · \(length(next.day))"
-        // On two lines: the sky beside the lifter has no room for both on one.
         case .back(let layoff, let day):
             guard layoff.isFirst else { return "\(Self.welcome)\n\(length(day))" }
             return "Week \(layoff.week) of \(layoff.weeks) · \(length(day))"
@@ -38,7 +27,7 @@ extension TodayCard {
         case .startsLater(let day, let date):
             return "Program starts \(date.formatted(.dateTime.weekday(.wide))) · \(length(day))"
         case .today(let day, _):
-            // The page is already titled Today, so the card leads with the week and how long it takes.
+            // The page is already titled Today, so the workout leads with the week and how long it takes.
             if isEasyWeek { return String(localized: "Easy week · \(length(day))") }
             return (week.map { "Week \($0.now) of \($0.of) · " } ?? "") + length(day)
         case .done(_, _, let next?), .weekDone(_, let next?):

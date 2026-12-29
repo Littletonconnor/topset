@@ -5,8 +5,8 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The You tab, grouped as in iOS Settings: the profile, training, AI and
-/// Health connections, the app's own behaviour, your data and the account.
+/// The You tab: the lifter and their goal on a full-width sky, then what can be set, grouped as in iOS Settings:
+/// body and friends, training, AI and Health connections, the app's own behaviour, and the account.
 /// Every change saves as it is made.
 public struct SettingsScreen: View {
     private let version: String
@@ -19,6 +19,7 @@ public struct SettingsScreen: View {
     private let onRoute: (SettingsRoute) -> Void
 
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     @Query(sort: \Athlete.createdAt) private var athletes: [Athlete]
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
@@ -66,16 +67,12 @@ public struct SettingsScreen: View {
 
     public var body: some View {
         NavigationStack(path: $path) {
-            Form {
-                if let athlete = athletes.first {
-                    rows(athlete)
-                }
+            let light = TrailLight(at: skyTime ?? .now)
+            SkyPage(title: String(localized: "You"), light: light) { place in
+                if let athlete = athletes.first { ProfileHeader(athlete: athlete, place: place, light: light) }
+            } rest: {
+                if let athlete = athletes.first { rows(athlete) }
             }
-            .scrollContentBackground(.hidden)
-            .background(Palette.bg)
-            .navigationTitle("You")
-            // This tab has no buttons in the bar, so a title under it leaves the bar an empty gap.
-            .toolbarTitleDisplayMode(.inlineLarge)
             .navigationDestination(for: SettingsPage.self) { page in
                 if let athlete = athletes.first { destination(page, athlete: athlete).timed(as: .settings) }
             }
@@ -90,50 +87,37 @@ public struct SettingsScreen: View {
 
     @ViewBuilder
     private func rows(_ athlete: Athlete) -> some View {
-        Section {
-            ProfileHeaderRow(athlete: athlete)
-            NavigationLink(value: SettingsPage.body) {
-                SettingsLabel(
-                    "Body", verbatimDetail: Self.bodySummary(weight + waist), symbol: "scalemass")
-            }
+        YouRows {
+            row(.body, "Body", value: Self.bodyValue(weight + waist), symbol: "scalemass")
             FriendsRow { onRoute(.friends) }
         }
-        Section(label: "Training") {
-            row(.gym, "My gym", detail: Self.gymSummary(athlete), symbol: "ruler")
-            row(
-                .training, "Weights, rest and effort", detail: Self.trainingSummary(athlete.preferences),
-                symbol: "dumbbell")
+        YouRows {
+            row(.gym, "My gym", symbol: "ruler")
+            row(.training, "Weights, rest and effort", symbol: "dumbbell")
         }
-        Section(label: "Connections") {
-            row(.connections, "AI connections", detail: Self.connectionsSummary(connections), symbol: "sparkles")
-            row(.health, "Health and wearables", detail: "Cardio, heart rate, sleep and weight", symbol: "applewatch")
+        YouRows {
+            row(.connections, "AI connections", value: Self.connectionsValue(connections), symbol: "sparkles")
+            row(.health, "Health and wearables", symbol: "applewatch")
         }
-        Section(label: "App") {
-            row(.notifications, "Notifications", detail: Self.notificationsSummary(athlete.preferences), symbol: "bell")
+        YouRows {
             row(
-                .sounds, "Sounds and haptics", detail: Self.soundsSummary(athlete.preferences),
-                symbol: "speaker.wave.2")
+                .notifications, "Notifications", value: Self.notificationsValue(athlete.preferences), symbol: "bell")
+            row(.sounds, "Sounds and haptics", symbol: "speaker.wave.2")
             row(
-                .appearance, "Appearance",
-                detail: (athlete.preferences?.appearance ?? .system).title,
+                .appearance, "Appearance", value: (athlete.preferences?.appearance ?? .system).title,
                 symbol: "circle.lefthalf.filled")
         }
-        Section(label: "Data") {
-            row(
-                .data, "Your data", detail: Self.text(for: syncStatus, syncedAt: syncedAt, trouble: trouble),
-                symbol: "externaldrive")
-        }
-        Section {
-            row(.guide, "Guide", detail: "How to use Topset", symbol: "book")
-        }
-        Section {
-            NavigationLink(value: SettingsPage.account) {
-                SettingsLabel("Account", verbatimDetail: Self.accountSummary(athlete), symbol: "person.crop.circle")
-                    .photoIcon()
-            }
+        YouRows {
+            row(.account, "Account", value: Self.accountValue(athlete), symbol: "person.crop.circle")
             PlanRow()
-            row(.feedback, "Send feedback", detail: "What works, what doesn't", symbol: "bubble.left")
-            row(.about, "About Topset", detail: "Version \(version)", symbol: "info.circle")
+            NavigationLink(value: SettingsPage.data) {
+                YouRow(
+                    "Your data", value: Self.syncValue(syncStatus, trouble: trouble), symbol: "externaldrive",
+                    needsYou: true)
+            }
+            row(.guide, "Guide", symbol: "book")
+            row(.feedback, "Send feedback", symbol: "bubble.left")
+            row(.about, "About Topset", symbol: "info.circle")
         }
     }
 
@@ -180,8 +164,10 @@ public struct SettingsScreen: View {
 
 /// A plain row and the guide, then deleting, which leaves You for another feature.
 extension SettingsScreen {
-    private func row(_ page: SettingsPage, _ title: LocalizedStringKey, detail: String, symbol: String) -> some View {
-        NavigationLink(value: page) { SettingsLabel(title, verbatimDetail: detail, symbol: symbol) }
+    private func row(_ page: SettingsPage, _ title: LocalizedStringKey, value: String? = nil, symbol: String)
+        -> some View
+    {
+        NavigationLink(value: page) { YouRow(title, value: value, symbol: symbol) }
     }
 
     @ViewBuilder
@@ -203,7 +189,6 @@ extension SettingsScreen {
     }
 }
 
-/// The first row: an initial, the name, and the goal with training days.
 #Preview {
     SettingsScreen(version: "1.0 (1)", syncStatus: .waitingForAccount, permissions: .none) { _ in }
         .modelContainer(for: TopsetSchemaV1.models, inMemory: true)

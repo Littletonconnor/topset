@@ -15,6 +15,11 @@ enum ChallengeCard: Identifiable, Equatable {
         }
     }
 
+    /// Everyone in it is on a trail, under way now.
+    var isOnTrail: Bool {
+        if case .race(let race) = self { race.kind == .distance && race.stage == .on } else { false }
+    }
+
     /// Every challenge the lifter has said yes to: the ones under way, the soonest to end first and the
     /// closest first among those; then the ones still to start, and last the ones waiting for a friend's answer.
     static func all(

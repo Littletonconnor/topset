@@ -1,0 +1,102 @@
+import SwiftUI
+
+/// The top of a page about something done: a few words on a sky as wide as the screen, the picture of it standing on
+/// the ground, and more words on the ground. It goes in a `SkyPage`.
+public struct SkyHeader<Words: View, Ground: View>: View {
+    private let picture: HeaderPicture
+    private let place: SkyPlace
+    private let light: TrailLight
+    private let startsBesideBar: Bool
+    private let isBeside: Bool
+    private let onOpen: ((String) -> Void)?
+    private let words: Words
+    private let ground: Ground
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// How much of the width words beside the picture take.
+    private static var share: CGFloat { 0.6 }
+
+    /// - Parameters:
+    ///   - startsBesideBar: the first words stand beside the bar's buttons, on a tab with none on the leading side.
+    ///   - isBeside: a few short words stand to the left of a lone lifter; at the largest text they go over it.
+    ///   - onOpen: a tap on one of a rack's shelves.
+    ///   - words: over the picture, in the sky's own ink.
+    ///   - ground: under it, on the ground, in white.
+    public init(
+        _ picture: HeaderPicture, place: SkyPlace, light: TrailLight, startsBesideBar: Bool = false,
+        isBeside: Bool = false, onOpen: ((String) -> Void)? = nil,
+        @ViewBuilder words: () -> Words, @ViewBuilder ground: () -> Ground
+    ) {
+        self.picture = picture
+        self.place = place
+        self.light = light
+        self.startsBesideBar = startsBesideBar
+        self.isBeside = isBeside
+        self.onOpen = onOpen
+        self.words = words()
+        self.ground = ground()
+    }
+
+    public var body: some View {
+        let beside = isBeside && !typeSize.isAccessibilitySize
+        let room = beside ? StandRoom.beside : .header
+        SkyStage(
+            place: place, light: light, height: picture.height(width: place.width, in: room),
+            startsBesideBar: startsBesideBar
+        ) {
+            if !beside { words }
+        } chart: {
+            HeaderPictureView(picture: picture, light: light, room: room, onOpen: onOpen)
+                .overlay(alignment: .bottomLeading) {
+                    if beside {
+                        words
+                            .onSky(light)
+                            .frame(maxWidth: place.width * Self.share, alignment: .leading)
+                            .padding(.leading, Space.s5)
+                            .padding(.bottom, Space.s5)
+                    }
+                }
+        } ground: {
+            ground
+                .font(.topsetBody)
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        } sky: { chart in
+            let plate = picture.plate(in: chart, room: room)
+            OpenSky(
+                light: light, clear: chart.minY, floor: chart.maxY - picture.foot,
+                plate: CGPoint(x: plate.middle.x + place.margin, y: plate.middle.y), radius: plate.radius)
+        }
+    }
+}
+
+/// The words of a `SkyHeader`: a quiet line, the one big thing, and what stands behind it.
+public struct SkyWords: View {
+    private let eyebrow: String?
+    private let title: String
+    private let detail: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 44
+
+    public init(eyebrow: String? = nil, title: String, detail: String? = nil) {
+        self.eyebrow = eyebrow
+        self.title = title
+        self.detail = detail
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let eyebrow { Text(verbatim: eyebrow).font(.topsetHeadline) }
+            Text(verbatim: title)
+                .font(.system(size: min(size, 64), weight: .bold))
+                .tracking(-1)
+                .lineLimit(3)
+                .minimumScaleFactor(0.6)
+            if let detail { Text(verbatim: detail).font(.topsetBody).padding(.top, 2) }
+        }
+        .monospacedDigit()
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}

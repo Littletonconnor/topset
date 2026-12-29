@@ -5,20 +5,29 @@ import SwiftUI
 public struct BentBar: View {
     private let plates: [WeightPlate]
     private let light: TrailLight
+    private let hasLand: Bool
 
     /// How much of the picture's foot the bar takes; the words end above it.
     public nonisolated static let room: CGFloat = 100
 
     /// - Parameter plates: one side's, in the lifter's unit.
     public init(plates: [WeightPlate], light: TrailLight = .init(at: .now)) {
+        self.init(plates: plates, light: light, hasLand: true)
+    }
+
+    /// The bar and its rack alone, for a page's own sky.
+    init(plates: [WeightPlate], light: TrailLight, hasLand: Bool) {
         self.plates = plates.sorted { $0.weight > $1.weight }
         self.light = light
+        self.hasLand = hasLand
     }
 
     public var body: some View {
         ZStack {
-            Landscape(
-                light: light, stage: .init(foot: 21, up: 30, radius: 48))
+            if hasLand {
+                Landscape(
+                    light: light, stage: .init(foot: BentBarShape.foot, up: 30, radius: 48))
+            }
             Arriving { progress in
                 Canvas { context, size in
                     let sizes = plates.map { WeightPlate.sizes[$0.size] }

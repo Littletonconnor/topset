@@ -87,6 +87,7 @@ struct FriendsDestinations: ViewModifier {
             .navigationDestination(for: FriendsScreenRoute.self) { _ in
                 FriendsScreen(sync: sync, onSignIn: onSignIn).timed(as: .friends)
             }
+            .navigationDestination(for: AllFriendsRoute.self) { _ in AllFriendsScreen().timed(as: .allFriends) }
             .navigationDestination(for: TrailRoute.self) { _ in
                 TrailScreen(sync: sync, onStart: onTrackRun).timed(as: .trail)
             }

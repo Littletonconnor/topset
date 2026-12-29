@@ -58,6 +58,28 @@ struct WeekTextTests {
         #expect(WeekText.lift(week) == "barbell-row")
     }
 
+    @Test("the week's first page says what went up, and leaves the fix to its own page")
+    func opening() {
+        var week = week()
+        week.advice = stuck()
+        #expect(WeekText.opening(week) == "Back Squat is stuck")
+        week.gains = [result("barbell-row")]
+        #expect(WeekText.opening(week) == "1 lift went up")
+        week.gains = []
+        week.advice?.answer.set = nil
+        #expect(WeekText.opening(week) == "Every workout done")
+        #expect(WeekText.done(week) == "4 of 4 workouts done")
+    }
+
+    @Test("a program is done once every workout is")
+    func ending() {
+        var week = week()
+        week.total = .init(done: 23, planned: 24)
+        #expect(WeekText.ending(week) == "Week 3 of 6")
+        week.total?.done = 24
+        #expect(WeekText.ending(week) == "Upper Lower is done")
+    }
+
     @Test("the last week says how many goals were hit, else what went up since the start")
     func lastWeek() {
         var week = week()

@@ -51,14 +51,6 @@ enum FriendsText {
         name.split(separator: " ").first.map(String.init) ?? name
     }
 
-    /// "Friends since September", or with the year once it isn't this one.
-    static func since(_ date: Date?, now: Date = .now, calendar: Calendar = .current) -> String? {
-        guard let date else { return nil }
-        let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
-        let month = sameYear ? date.formatted(.dateTime.month(.wide)) : date.formatted(.dateTime.month(.wide).year())
-        return "Friends since \(month)"
-    }
-
     /// The initial on a friend's face: "A".
     static func initial(_ name: String) -> String {
         name.first.map { String($0).uppercased() } ?? "?"

@@ -6,15 +6,22 @@ public struct WorkoutFloor: View {
     public nonisolated struct Lift: Equatable, Sendable {
         let exerciseID: String
         let sets: Int
+        let isBest: Bool
 
-        public init(_ exerciseID: String, sets: Int) {
+        /// - Parameters:
+        ///   - sets: a plate each; none for a friend's lift, whose sets aren't shared.
+        ///   - isBest: a new best: its plates are gold, or a star stands under it with no plates.
+        public init(_ exerciseID: String, sets: Int, isBest: Bool = false) {
             self.exerciseID = exerciseID
             self.sets = sets
+            self.isBest = isBest
         }
     }
 
     private let lifts: [Lift]
     private let light: TrailLight
+    private let tallest: CGFloat
+    private let hasLand: Bool
 
     /// More than this are too small to tell apart.
     public nonisolated static let most = 5
@@ -23,15 +30,22 @@ public struct WorkoutFloor: View {
 
     /// - Parameter lifts: in order; the first is the one that's next.
     public init(_ lifts: [Lift], light: TrailLight) {
+        self.init(lifts, light: light, tallest: WorkoutFloorShape.tallest, hasLand: true)
+    }
+
+    /// The lifters and their plates alone, for a page's own sky.
+    init(_ lifts: [Lift], light: TrailLight, tallest: CGFloat, hasLand: Bool) {
         self.lifts = Array(lifts.prefix(Self.most))
         self.light = light
+        self.tallest = tallest
+        self.hasLand = hasLand
     }
 
     public var body: some View {
         GeometryReader { proxy in
-            let shape = WorkoutFloorShape(size: proxy.size, count: lifts.count)
+            let shape = WorkoutFloorShape(size: proxy.size, count: lifts.count, tallest: tallest)
             ZStack(alignment: .topLeading) {
-                Landscape(light: light, stage: shape.stage)
+                if hasLand { Landscape(light: light, stage: shape.stage) }
                 ForEach(Array(lifts.enumerated()), id: \.offset) { index, lift in
                     let column = shape.column(index)
                     LitLifter(
@@ -53,7 +67,9 @@ public struct WorkoutFloor: View {
 
     /// A lift's sets as plates on a sleeve in the ground, slid on as the picture opens.
     private func sets(_ index: Int, _ shape: WorkoutFloorShape, _ progress: Double, in context: GraphicsContext) {
-        let plates = shape.sets(lifts[index].sets, on: index)
+        let lift = lifts[index]
+        if lift.isBest, lift.sets == 0 { star(under: index, shape, in: context) }
+        let plates = shape.sets(lift.sets, on: index)
         guard let first = plates.first, let last = plates.last else { return }
         let sleeve = CGRect(x: first.minX - 4, y: first.midY - 1, width: last.maxX - first.minX + 8, height: 2)
         context.fill(Path(roundedRect: sleeve, cornerRadius: 1), with: .color(light.steel.bright))
@@ -64,9 +80,17 @@ public struct WorkoutFloor: View {
             var placed = context
             placed.translateBy(x: plate.midX + CGFloat(1 - on) * (last.maxX - plate.maxX), y: plate.midY)
             // Lit, so they show on the dark ground.
-            PlateSlab(width: plate.width, height: plate.height, inks: .init(TrailLight.color(0x6DB9FF)))
+            let color = lift.isBest ? TrailLight.gold : TrailLight.setBlue
+            PlateSlab(width: plate.width, height: plate.height, inks: .init(color))
                 .paint(in: placed)
         }
+    }
+
+    private func star(under index: Int, _ shape: WorkoutFloorShape, in context: GraphicsContext) {
+        let column = shape.column(index)
+        var star = context.resolve(Image(systemName: "star.fill"))
+        star.shading = .color(TrailLight.gold)
+        context.draw(star, in: CGRect(center: CGPoint(x: column.midX, y: shape.size.height - 10), radius: 7))
     }
 }
 
@@ -74,12 +98,16 @@ public struct WorkoutFloor: View {
 struct WorkoutFloorShape: Equatable {
     let size: CGSize
     let count: Int
+    var tallest = Self.tallest
 
-    private static let foot: CGFloat = 23
-    private static let margin: CGFloat = 10
+    /// The ground the plates lie in.
+    static let foot: CGFloat = 23
+    /// As tall as a lifter is on a card.
+    static let tallest = WorkoutFloor.room - foot - 2
+    static let margin: CGFloat = 10
 
     private var step: CGFloat { (size.width - Self.margin * 2) / CGFloat(max(count, 1)) }
-    private var figure: CGFloat { min(step * 1.04, WorkoutFloor.room - Self.foot - 2, size.height - Self.foot) }
+    var figure: CGFloat { min(step * 1.04, tallest, size.height - Self.foot) }
 
     /// The plate behind the first lifter.
     var stage: Landscape.Stage {
@@ -87,6 +115,9 @@ struct WorkoutFloorShape: Equatable {
             foot: Self.foot, up: Self.foot + figure * 0.5,
             trailing: size.width - Self.margin - step / 2, radius: figure * 0.56)
     }
+
+    /// The middle of the first lifter.
+    var first: CGPoint { CGPoint(x: Self.margin + step / 2, y: size.height - Self.foot - figure * 0.5) }
 
     /// A lifter's part of the floor, wide enough for a bar held out to the sides.
     func column(_ index: Int) -> CGRect {

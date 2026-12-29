@@ -44,8 +44,7 @@ extension AppTabs {
                 onNew: { start in
                     programAfterSheet = start
                     self.sheet = nil
-                }, onClose: { self.sheet = nil }, onConnect: { self.sheet = .connectAI },
-                onWeight: { self.sheet = .weight })
+                }, onClose: { self.sheet = nil }, onConnect: { follow(.connectAI) }, onWeight: { follow(.weight) })
         case .bringUp(let id): BringUpFlow(programID: id) { self.sheet = nil }
         case .maxDay: MaxDayFlow { self.sheet = nil }
         case .ownSets(let find):
@@ -113,6 +112,30 @@ extension AppTabs {
         }
     }
 
+    /// The sheet on screen, unless it is a week, which fills the screen.
+    var sheetOnly: Binding<AppSheet?> { only { !$0.isWeek } }
+    var weekOnly: Binding<AppSheet?> { only(\.isWeek) }
+
+    private func only(_ fits: @escaping (AppSheet) -> Bool) -> Binding<AppSheet?> {
+        Binding(
+            get: { sheet.flatMap { fits($0) ? $0 : nil } },
+            set: { next in
+                // Closing one never closes the other, which has just opened in its place.
+                if next != nil || sheet.map(fits) == true { sheet = next }
+            })
+    }
+
+    /// Opens a sheet after the week has gone: a sheet can't open while a full screen closes.
+    func follow(_ next: AppSheet) {
+        sheetAfterCover = next
+        sheet = nil
+    }
+
+    func afterWeek() {
+        zoomSource = nil
+        if sheetAfterCover == nil { afterSheet() } else { openSheetAfterCover() }
+    }
+
     /// The Cardio sheet asked for the live screen, or for Add past cardio:
     /// either opens once the start sheet has gone.
     func afterSheet() {
@@ -157,6 +180,12 @@ extension AppTabs {
 
 /// Screens AppFeature opens over the tabs for any feature that asks.
 enum AppSheet: Identifiable, Hashable {
+    /// A week is read on pages that fill the screen; every other one is a sheet.
+    var isWeek: Bool {
+        if case .week = self { return true }
+        return false
+    }
+
     case review(String)
     case editProposal(String)
     case exercise(String)

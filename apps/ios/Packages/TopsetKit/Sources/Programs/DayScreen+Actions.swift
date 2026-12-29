@@ -43,11 +43,23 @@ extension DayScreen {
         isEasy ? nil : program.current.flatMap { PlanWeek.deload(in: $0.plan, week: week) }
     }
 
-    /// "Wednesday · Week 4 · deload".
     var eyebrow: String {
-        let weekday = day.weekday.map { "\($0.name) · " } ?? ""
-        if isEasy { return "\(weekday)Easy week" }
-        return "\(weekday)Week \(week)\(deload == nil ? "" : " · deload")"
+        let isToday = day.weekday != nil && isActive && Calendar.current.isDateInToday(date)
+        let when = isToday ? String(localized: "Today") : day.weekday?.name
+        let weeks = program.calendar?.weeks ?? program.current?.plan.weeks ?? week
+        return Self.eyebrow(when, week: week, of: weeks, isEasy ? .easy : deload != nil ? .deload : .usual)
+    }
+
+    enum WeekKind { case usual, easy, deload }
+
+    /// "Today · week 4 of 6", "Wednesday · easy week", "Week 4 of 6 · deload" on any days.
+    static func eyebrow(_ when: String?, week: Int, of weeks: Int, _ kind: WeekKind) -> String {
+        let place =
+            kind == .easy
+            ? String(localized: "easy week")
+            : String(localized: "week \(week) of \(max(weeks, week))")
+                + (kind == .deload ? String(localized: " · deload") : "")
+        return when.map { "\($0) · \(place)" } ?? place.prefix(1).uppercased() + place.dropFirst()
     }
 
     var overrides: [SessionOverride] {
@@ -82,7 +94,16 @@ extension DayScreen {
                 summary: Self.summary(of: override.changes, in: day, days: program.current?.plan.days ?? []),
                 reason: proposal?.reason)
         }
-        resolved = Resolved(week: week, lines: lines)
+        resolved = Resolved(week: week, lines: lines, plates: plates(for: week.running.first?.shown))
+    }
+
+    /// Each side's plates for a lift on a straight bar at a weight known now.
+    private func plates(for lift: Prescription?) -> [WeightPlate]? {
+        guard let lift, case .load(let pounds) = lift.target,
+            case .bar(let plates) = LiftLoad(
+                Catalog.exercise(lift.exerciseID), loadLb: pounds, gym: WorkoutLog(context: context).gym)
+        else { return nil }
+        return plates.map { WeightPlate($0, metric: WeightUnit.current == .kilograms) }
     }
 
     /// "Lighter day" for a whole-day change, "Rest day", "Moved to Fri, Dec

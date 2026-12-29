@@ -8,7 +8,7 @@ struct FriendLiftsSection: View {
     /// The last trained first.
     let lifts: [TrainedLiftRecord]
 
-    static let shown = 4
+    static let shown = 3
 
     var body: some View {
         if !lifts.isEmpty {
@@ -22,7 +22,7 @@ struct FriendLiftsSection: View {
                     if lifts.count > Self.shown {
                         Divider().padding(.leading, Space.s4)
                         SeeAllRow(
-                            title: String(localized: "All \(lifts.count) lifts"),
+                            title: String(localized: "All lifts"),
                             route: FriendLiftsRoute(friendID: friend.athleteID))
                     }
                 }

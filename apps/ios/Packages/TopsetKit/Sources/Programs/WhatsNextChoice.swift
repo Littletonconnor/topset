@@ -6,7 +6,7 @@ import Training
 
 /// The one choice in a program's last week. Keep going runs the program again
 /// from the day after it ends, with a switch for each change Topset suggests;
-/// or pick a new program. Says what happens when the lifter doesn't choose.
+/// or pick a new program. Says what happens when the lifter doesn't choose. It stands on a night's ground.
 struct WhatsNextChoice: View {
     let next: BlockCheckIn
     @Binding var keepsGoing: Bool
@@ -15,10 +15,10 @@ struct WhatsNextChoice: View {
 
     var body: some View {
         let changes = next.changes.filter(\.isReady)
-        VStack(alignment: .leading, spacing: Space.s2) {
-            VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: Space.s3) {
+            card(isPicked: keepsGoing) {
                 NextChoiceRow(
-                    title: String(localized: "Keep going with \(next.programName)"),
+                    title: String(localized: "\(next.programName) again"),
                     detail: Self.length(next, changes: changes.count), isSelected: keepsGoing
                 ) { keepsGoing = true }
                 if keepsGoing {
@@ -27,16 +27,27 @@ struct WhatsNextChoice: View {
                         row(change)
                     }
                 }
-                Divider().padding(.leading, Space.s4)
+            }
+            card(isPicked: !keepsGoing) {
                 NextChoiceRow(
-                    title: String(localized: "Pick a new program"),
+                    title: String(localized: "A new program"),
                     detail: String(localized: "Two questions, or build your own"), isSelected: !keepsGoing
                 ) { keepsGoing = false }
             }
-            .cardSurface()
-            Text(verbatim: Self.unanswered(next)).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+            Text(verbatim: Self.unanswered(next)).font(.topsetFootnote).foregroundStyle(TrailLight.night.groundInk)
                 .padding(.horizontal, Space.s1)
         }
+        .motion(.layout, value: keepsGoing)
+    }
+
+    /// An answer on its own card, ringed once it is the one picked.
+    private func card(isPicked: Bool, @ViewBuilder _ rows: () -> some View) -> some View {
+        VStack(spacing: 0) { rows() }
+            .cardSurface()
+            .overlay {
+                RoundedRectangle(cornerRadius: Radius.xl).strokeBorder(Palette.accentText, lineWidth: 2)
+                    .opacity(isPicked ? 1 : 0)
+            }
     }
 
     /// The change and its reason, with a switch.
@@ -79,9 +90,16 @@ extension WhatsNextChoice {
                 "Don’t choose, and \(next.programName) starts again \(weekday(next.startsOn)) with no changes.")
     }
 
-    /// "Keep going from Monday".
-    static func button(_ next: BlockCheckIn) -> String {
-        String(localized: "Keep going from \(weekday(next.startsOn))")
+    static func title(keepsGoing: Bool) -> String {
+        keepsGoing ? String(localized: "Keep it going") : String(localized: "Start a new one")
+    }
+
+    /// "Same plan from Monday, with new goals."
+    static func detail(_ next: BlockCheckIn, keepsGoing: Bool) -> String {
+        guard keepsGoing else { return String(localized: "Pick what you want to get better at.") }
+        return next.isTest
+            ? String(localized: "Test your maxes from \(weekday(next.startsOn)).")
+            : String(localized: "Same plan from \(weekday(next.startsOn)), with new goals.")
     }
 
     private static func weekday(_ date: Date) -> String { date.formatted(.dateTime.weekday(.wide)) }

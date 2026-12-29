@@ -4,9 +4,9 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: how many friends they have, their last three months over yours, the lifts and workouts they did,
-/// then you and them side by side. Opens from the last copy on the phone and reads a fresh one behind it. The ⋯ menu holds Remove friend,
-/// Block and Report; Challenge starts one with them.
+/// A friend's page: a rack with a kettlebell for each workout in three months, how many friends they have, the workouts
+/// and lifts they did, then the two of you side by side. Opens from the last copy on the phone and reads a fresh one
+/// behind it. The ⋯ menu holds Remove friend, Block and Report; Challenge starts one with them.
 struct FriendPageScreen: View {
     let friendID: String
     let sync: SyncService
@@ -18,9 +18,15 @@ struct FriendPageScreen: View {
     @State private var asking: FriendAction?
     @State private var racing = false
     @State private var week = FriendsWeek.empty
-    /// The stored page and what its dots draw, read when it changes: it holds three months of workouts.
+    /// The stored page and its rack, read when it changes: it holds three months of workouts.
     @State private var page: FriendPageRecord?
-    @State private var months: FriendMonthsCard.Weeks?
+    @State private var rack: WorkoutRack?
+    /// The lifter's own workouts in the same months.
+    @State private var mine = 0
+    /// The leaderboard has their trophies on shelves.
+    @State private var hasShelf = false
+    @State private var showsTrophies = false
+    @Environment(\.skyTime) private var skyTime
 
     init(friendID: String, sync: SyncService) {
         self.friendID = friendID
@@ -33,33 +39,15 @@ struct FriendPageScreen: View {
     private var me: FriendRecord? { tab.people.first { $0.me } }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Space.s5) {
-                if let friend {
-                    header(friend)
-                    if friend.week != nil {
-                        if let months {
-                            FriendMonthsCard(
-                                name: friend.firstName, color: week.colors[friendID] ?? .red, weeks: months)
-                        }
-                    }
-                    FriendLiftsSection(friend: friend, lifts: page?.trained ?? [])
-                    if friend.week != nil {
-                        FriendWorkoutsSection(friendID: friendID, workouts: page?.workouts ?? [])
-                    }
-                    YouAndFriend(
-                        me: side(me ?? friend, me: true), friend: side(friend, me: false),
-                        sharesDays: friend.week != nil, record: page?.record,
-                        lines: [FriendsText.since(friend.friendsSince), RanWithText.together(page?.runsTogether)]
-                            .compactMap { $0 })
-                    TrophyCase(trophies: page?.trophies ?? [])
-                }
-            }
-            .padding(.horizontal, Space.s4)
-            .padding(.bottom, Space.s6)
+        let light = TrailLight(at: skyTime ?? .now)
+        SkyPage(title: friend?.displayName ?? "", light: light, spacing: Space.s5) { place in
+            sky(place, light: light)
+        } rest: {
+            if let friend { content(friend) }
         }
-        .background(Palette.bg)
-        .titleOnScroll(friend?.displayName ?? "", after: 96)
+        .navigationDestination(isPresented: $showsTrophies) {
+            TrophyShelfScreen(personID: friendID, sync: sync).timed(as: .trophies)
+        }
         .safeAreaBar(edge: .bottom) {
             if let friend, friend.athleteID != me?.athleteID {
                 PrimaryButton(
@@ -87,55 +75,93 @@ struct FriendPageScreen: View {
             RaceStartSheet(start: RaceStart(friendID: friendID), sync: sync)
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
+            hasShelf = Leaders(states.first)?.person(friendID) != nil
             week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
-            countWeeks()
+            fillRack()
         }
         .onChange(of: pages.first?.updatedAt, initial: true) { _, _ in
             page = pages.first?.page
-            countWeeks()
+            fillRack()
         }
         .task { await sync.refreshFriend(friendID) }
         .refreshable { await sync.refreshFriend(friendID) }
     }
 
-    private func countWeeks() {
-        months = FriendMonthsCard.Weeks(
-            theirs: friend?.days ?? [], mine: (me?.days ?? []) + week.own.days, monday: FriendsWeek.monday())
+    private func fillRack() {
+        let rack = { (days: [String], bests: [String]?) in
+            WorkoutRack(days: days, bests: bests ?? [], color: week.colors[friendID] ?? .red)
+        }
+        self.rack = friend.map { rack($0.days, $0.bestDays) }
+        mine = rack((me?.days ?? []) + week.own.days, nil).total
     }
 
-    private func header(_ friend: FriendRecord) -> some View {
-        VStack(spacing: 0) {
-            title(friend)
-            if let count = page.flatMap(TheirFriends.howMany) {
-                NavigationLink(value: TheirFriendsRoute(friendID: friendID)) {
-                    HStack(spacing: Space.s1) {
-                        Text(verbatim: TheirFriends.count(count))
-                        Image(systemName: "chevron.right").imageScale(.small).accessibilityHidden(true)
+    private func sky(_ place: SkyPlace, light: TrailLight) -> some View {
+        let shelves = friend?.week == nil ? [] : rack?.shelves ?? []
+        return SkyHeader(shelves.isEmpty ? .land : .rack(shelves), place: place, light: light) {
+            VStack(alignment: .leading, spacing: Space.s2) {
+                if let friend { header(friend, light: light) }
+                if let rack, !shelves.isEmpty {
+                    HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                        Text(rack.total, format: .number).numberStyle(.lg)
+                        Text(rack.total == 1 ? "workout in 3 months" : "workouts in 3 months").font(.topsetTitle3)
                     }
-                    .font(.topsetCallout.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.tint)
-                    .frame(minHeight: HitTarget.min)
-                    .contentShape(.rect)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityElement(children: .combine)
+                } else if friend != nil {
+                    Text("Keeps workouts private").font(.topsetBody)
                 }
-                .buttonStyle(.plain)
-                .padding(.top, -Space.s2)
-                .padding(.bottom, -Space.s3)
+            }
+        } ground: {
+            if !shelves.isEmpty { RackCaption("A kettlebell for each workout. Gold had a new best.") }
+        }
+    }
+
+    @ViewBuilder
+    private func content(_ friend: FriendRecord) -> some View {
+        if friend.week != nil {
+            FriendWorkoutsSection(friendID: friendID, workouts: page?.workouts ?? [])
+        }
+        FriendLiftsSection(friend: friend, lifts: page?.trained ?? [])
+        TitledSection("You and \(friend.firstName)") {
+            YouAndFriend(
+                me: side(me ?? friend, me: true), friend: side(friend, me: false), sharesDays: friend.week != nil,
+                record: page?.record, months: rack.map { .init(mine: mine, theirs: $0.total) },
+                together: RanWithText.together(page?.runsTogether))
+        }
+        if let trophies = page?.trophies, !trophies.isEmpty {
+            TitledSection("Trophies") {
+                if hasShelf { Button("See all") { showsTrophies = true }.accessibilityLabel("See all trophies") }
+            } content: {
+                TrophyStrip(trophies: trophies)
             }
         }
-        .frame(maxWidth: .infinity)
     }
 
-    private func title(_ friend: FriendRecord) -> some View {
-        VStack(spacing: Space.s1) {
-            FriendFace(id: friend.athleteID, name: friend.displayName, size: 72, color: week.colors[friend.athleteID])
-            Text(verbatim: friend.displayName)
-                .font(.topsetTitle1)
-                .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.center)
+}
+
+extension FriendPageScreen {
+    private func header(_ friend: FriendRecord, light: TrailLight) -> some View {
+        HStack(spacing: Space.s3) {
+            FriendFace(id: friend.athleteID, name: friend.displayName, size: 56, color: week.colors[friend.athleteID])
+                .overlay { Circle().stroke(.white, lineWidth: 2.5) }
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: friend.displayName).font(.topsetTitle1).accessibilityAddTraits(.isHeader)
+                if let count = page.flatMap(TheirFriends.howMany) {
+                    NavigationLink(value: TheirFriendsRoute(friendID: friendID)) {
+                        HStack(spacing: Space.s1) {
+                            Text(verbatim: TheirFriends.count(count))
+                            Chevron(on: light)
+                        }
+                        .font(.topsetCallout.weight(.semibold))
+                        .monospacedDigit()
+                        .frame(minHeight: HitTarget.min)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -Space.s3)
+                }
+            }
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 
     private func side(_ person: FriendRecord, me: Bool) -> Race.Side {

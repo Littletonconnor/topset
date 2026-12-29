@@ -4,16 +4,22 @@ import SwiftUI
 
 /// A max day on Today: its card on the day and the two before, and whether to move it.
 extension HomeScreen {
-    /// Today's card, or the max day's in its place.
+    /// The workout's lifts, or the card that has the day in its place.
     @ViewBuilder var mainCard: some View {
         if let maxDay, let day = maxDay.today(at: now) {
-            MaxDayCard(run: maxDay, today: day, now: now, onRoute: onRoute).zoomSource(HomeRoute.startMaxDay.zoomID)
+            TitledSection("Train") {
+                MaxDayCard(run: maxDay, today: day, now: now, onRoute: onRoute)
+                    .zoomSource(HomeRoute.startMaxDay.zoomID)
+            }
         } else if let ask = timeOff.ask {
-            timeOffCard(ask)
+            TitledSection("Train") { timeOffCard(ask) }
         } else {
             todayCard
         }
     }
+
+    /// The sky keeps to the week: there is a workout running, or a card of its own has the day.
+    var isSkyQuiet: Bool { !built || !running.isEmpty || maxDay?.today(at: now) != nil || timeOff.ask != nil }
 
     func readMaxDay() {
         maxDay = MaxDayRun.current(at: now)

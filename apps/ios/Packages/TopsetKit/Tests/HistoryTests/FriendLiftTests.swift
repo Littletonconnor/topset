@@ -46,9 +46,9 @@ struct FriendLiftTests {
         #expect(lift.theirs.measure == .gain)
         #expect(lift.theirs.dots.map(\.value) == [0, 5, 10])
         #expect(lift.history == nil)
-        #expect(SkyWords(lift.theirs).number == "Stronger")
-        #expect(SkyWords(lift.theirs).change == .note(LiftGain.sinceText(date(21))))
-        #expect(SkyWords(lift.theirs).unit == nil)
+        #expect(LiftSkyWords(lift.theirs).number == "Stronger")
+        #expect(LiftSkyWords(lift.theirs).change == .note(LiftGain.sinceText(date(21))))
+        #expect(LiftSkyWords(lift.theirs).unit == nil)
     }
 
     @Test("hidden weights list as the lifter's own workouts do, each against the one before, without the sets")
@@ -71,14 +71,14 @@ struct FriendLiftTests {
     @Test("strength level with the first workout reads as the same")
     func level() {
         let lift = FriendLift(riley([(50, 0), (39, 2.5), (35, -1.6), (0, 0)]), since: .distantPast, now: now)
-        #expect(SkyWords(lift.theirs).number == "Same")
-        #expect(lift.theirs.dots.first.map { SkyWords(lift.theirs, touched: $0).number } == "First")
+        #expect(LiftSkyWords(lift.theirs).number == "Same")
+        #expect(lift.theirs.dots.first.map { LiftSkyWords(lift.theirs, touched: $0).number } == "First")
     }
 
     @Test("one workout reads as the first")
     func one() {
         let lift = FriendLift(riley([(7, 0)]), since: .distantPast, now: now)
-        #expect(SkyWords(lift.theirs).number == "First")
+        #expect(LiftSkyWords(lift.theirs).number == "First")
     }
 
     @Test("a shorter range counts from its own first workout")

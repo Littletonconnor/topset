@@ -51,10 +51,31 @@ struct FriendsTextWorkoutsTests {
         #expect(newest(FriendNews(friend: friend(), workout: nil)) == nil)
     }
 
+    @Test("the header says who trained last, everyone from that day, and is quiet when nobody has")
+    func trained() {
+        let maya = FriendRecord(
+            athleteID: "m", displayName: "Maya", me: false, friendsSince: nil, week: nil, days: [])
+        func trained(_ day: String) -> String? {
+            FriendsText.trained(
+                [FriendNews(friend: friend(), workout: workout(day)), FriendNews(friend: maya, workout: workout(day))],
+                now: now, calendar: calendar)
+        }
+        #expect(trained("2026-12-25") == "Riley and Maya trained today")
+        #expect(trained("2026-12-22")?.hasPrefix("Riley and Maya trained on ") == true)
+        #expect(
+            FriendsText.trained(
+                [
+                    FriendNews(friend: friend(days: ["2026-12-24"]), workout: nil),
+                    FriendNews(friend: maya, workout: nil),
+                ],
+                now: now, calendar: calendar) == "Riley trained yesterday")
+        #expect(FriendsText.trained([FriendNews(friend: maya, workout: nil)], now: now, calendar: calendar) == nil)
+    }
+
     @Test("a workout's line and its top set")
     func details() {
         #expect(
-            FriendsText.details(workout("2026-12-24"), now: now, calendar: calendar) == "Riley · yesterday · 52 min")
+            FriendsText.details(workout("2026-12-24"), now: now, calendar: calendar) == "Yesterday, 52 min")
         let set = FriendLiftRecord.TopSet(loadLb: 205, reps: 5, rpe: 8)
         #expect(FriendsText.topSet(set, unit: .pounds, effort: .rpe) == "205 lb × 5 @ 8")
     }

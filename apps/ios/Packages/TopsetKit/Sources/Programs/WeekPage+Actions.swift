@@ -59,14 +59,21 @@ extension WeekPage {
         if case .weight = change { onWeight() } else { finish(taken) }
     }
 
-    /// The question's second button: not now, or the page behind it.
-    func other(_ change: WeekChange) {
-        switch change {
-        case .lighter, .weight: putAway(change)
-        case .maxes, .evenSets, .ownSets:
-            look = ChangeLook(change: change, version: program?.current?.number)
-            looked = look
+    /// The page behind a question: its proof, and every choice.
+    func open(_ change: WeekChange) {
+        look = ChangeLook(change: change, version: program?.current?.number)
+        looked = look
+    }
+
+    /// Not now, to whatever the page asks: it is answered, and there is nothing left to read.
+    func turnDown(_ ask: Ask) {
+        switch ask {
+        case .advice(let advice): ProgramBook(context: context).turnDown(advice, from: review)
+        case .change(let change): putAway(change)
+        case .suggestion: answer(true)
+        case .taken, .trouble, .done, .nothing: break
         }
+        onClose()
     }
 
     /// The page behind a question closed: the week says what was done there, and is left alone after a no.
@@ -145,6 +152,7 @@ extension WeekPage {
             in: context.container, programID: review.programID, week: review.week, at: .now)
         {
             review = fresh
+            moreSets = fresh.advice.map { NextStep.days($0, in: program?.current?.plan) } ?? []
         }
         await loadGoals()
     }
