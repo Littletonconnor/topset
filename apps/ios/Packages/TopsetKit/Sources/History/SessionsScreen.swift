@@ -30,7 +30,7 @@ struct SessionsScreen: View {
     var body: some View {
         let light = TrailLight(at: .now)
         SkyPage(title: name, light: light) { place in
-            SkyHeader(.plates(shelves), place: place, light: light) {
+            SkyHeader(.plateRack(shelves), place: place, light: light) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: name).font(.topsetTitle3)
                         .fixedSize(horizontal: false, vertical: true)

@@ -9,7 +9,8 @@ public struct OwnSetsMemory: Codable, Hashable, Sendable {
         public var programID: String
         public var group: MuscleGroup
         public var sets: Int
-        public var verdict: OwnSets.Verdict
+        /// Nil for a number the lifter picked over the one their log found.
+        public var verdict: OwnSets.Verdict?
         public var at: Date
         var entryID: String
     }

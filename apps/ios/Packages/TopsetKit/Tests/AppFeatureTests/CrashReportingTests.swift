@@ -59,6 +59,7 @@ struct CrashReportingTests {
         #expect(options.enableAutoPerformanceTracing)
         #expect(!options.enableUIViewControllerTracing)
         #expect(!options.enableFileIOTracing)
+        #expect(!options.enableCoreDataTracing)
         #expect(options.appHangTimeoutInterval == 0.25)
         #expect(CrashReporting.options(dsn: dsn, environment: "production")?.appHangTimeoutInterval == 1)
     }

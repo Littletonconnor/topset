@@ -11,8 +11,8 @@ extension ChallengeText {
         return "\(distance(metres, unit: unit)) · \(Int(percent.rounded()))% of usual"
     }
 
-    /// "3.1 mi", or "5 km" for a lifter on kilograms.
+    /// "3.1 mi", or "5 km" for a lifter on kilograms, to the tenth.
     static func distance(_ metres: Double, unit: WeightUnit = .current) -> String {
-        DistanceUnit.long.text(metres, unit: unit)
+        FriendsText.distance(metres, tenths: true, unit: unit)
     }
 }

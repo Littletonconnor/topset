@@ -52,27 +52,27 @@ struct WeekReview: View {
 
     private func rows(_ review: WeeklyCheckIn) -> some View {
         VStack(spacing: 0) {
-            PageRow("How week \(week) went", systemImage: "calendar", detail: WeekText.headline(review)) {
+            PageRow("How week \(week) went", detail: WeekText.headline(review)) {
                 onRoute(.week(review))
             }
             if !review.muscles.isEmpty {
-                Divider().padding(.leading, PageRow.inset)
-                PageRow("Sets per muscle", systemImage: "chart.bar", detail: MuscleSetsRow.summary(review.muscles)) {
+                PageRow.divider
+                PageRow("Sets per muscle", detail: MuscleSetsRow.summary(review.muscles)) {
                     showingMuscles = true
                 }
             }
             if let id = review.reportID, let headline = review.reportHeadline {
-                Divider().padding(.leading, PageRow.inset)
+                PageRow.divider
                 NavigationLink {
                     ReportLookupScreen(id: id)
                 } label: {
-                    PageRowLabel(String(localized: "Your AI's take"), systemImage: "sparkles", detail: headline)
+                    PageRowLabel(String(localized: "Your AI's take"), detail: headline)
                 }
                 .buttonStyle(.plain)
             } else if program.isInUse, let ai = connections.first {
-                Divider().padding(.leading, PageRow.inset)
+                PageRow.divider
                 PageRow(
-                    "Ask \(ai.client.name) about week \(week)", systemImage: "sparkles",
+                    "Ask \(ai.client.name) about week \(week)",
                     detail: String(localized: "It reads the week and says what stood out")
                 ) {
                     asking = .checkIn(

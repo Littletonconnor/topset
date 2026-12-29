@@ -31,13 +31,13 @@ struct FriendRow: View {
     }
 }
 
-/// Friends in one card, a row each.
+/// Friends in one card, a row each, drawn as they scroll into view: a lifter can have a hundred.
 struct FriendRows: View {
     let friends: [FriendNews]
     let colors: [String: PlateColor]
 
     var body: some View {
-        VStack(spacing: 0) {
+        LazyVStack(spacing: 0) {
             ForEach(friends) { news in
                 if news.id != friends.first?.id { Divider().padding(.leading, 72) }
                 FriendRow(news: news, color: colors[news.id])

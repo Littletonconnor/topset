@@ -25,27 +25,27 @@ struct ReadyWhenSection: View {
     let onStart: (Date) -> Void
 
     var body: some View {
-        if picksDays {
-            Section {
-                SchedulePicker(schedule: plan.schedule, onChange: onSchedule)
-                    .listRowInsets(EdgeInsets())
-                    .listRowBackground(Color.clear)
-            } header: {
-                SectionLabel("When you train")
+        VStack(alignment: .leading, spacing: Space.s3) {
+            VStack(alignment: .leading, spacing: Space.s4) {
+                if picksDays {
+                    SchedulePicker(schedule: plan.schedule, onChange: onSchedule)
+                    if plan.schedule == .setDays { strip } else if dayCounts.count > 1 { count }
+                }
+                StartDateRow(date: Binding(get: { startOn }, set: { onStart($0) }))
+            }
+            .padding(Space.s4)
+            .cardSurface()
+            if let words {
+                Text(verbatim: words).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                    .padding(.horizontal, Space.s1)
             }
         }
-        Section {
-            if picksDays {
-                if plan.schedule == .setDays { strip } else if dayCounts.count > 1 { count }
-            }
-            StartDateRow(date: Binding(get: { startOn }, set: { onStart($0) })).listRowBackground(Palette.surface1)
-        } footer: {
-            if let note {
-                Text(verbatim: note)
-            } else if plan.schedule == .anyDays {
-                Text("Do them in order, on whichever days you train.")
-            }
-        }
+    }
+
+    private var words: String? {
+        note
+            ?? (plan.schedule == .anyDays
+                ? String(localized: "Do them in order, on whichever days you train.") : nil)
     }
 
     private var strip: some View {
@@ -54,14 +54,17 @@ struct ReadyWhenSection: View {
             letter: { String($0.short.prefix(1)) }, name: { $0.name }, onChange: onWeekdays
         )
         .inFixedShape()
-        .listRowBackground(Palette.surface1)
     }
 
     private var count: some View {
-        Picker("Days a week", selection: Binding(get: { plan.days.count }, set: { onCount($0) })) {
-            ForEach(dayCounts, id: \.self) { Text(verbatim: "\($0)").tag($0) }
+        HStack {
+            Text("Days a week").font(.topsetBody).foregroundStyle(Palette.ink)
+            Spacer(minLength: Space.s3)
+            Picker("Days a week", selection: Binding(get: { plan.days.count }, set: { onCount($0) })) {
+                ForEach(dayCounts, id: \.self) { Text(verbatim: "\($0)").tag($0) }
+            }
+            .pickerStyle(.menu)
+            .labelsHidden()
         }
-        .pickerStyle(.menu)
-        .listRowBackground(Palette.surface1)
     }
 }

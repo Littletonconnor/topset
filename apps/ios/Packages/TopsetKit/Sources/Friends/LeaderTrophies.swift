@@ -28,7 +28,8 @@ struct LeaderTrophies: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        // Only the rows on screen, since a lifter can have a hundred friends.
+        LazyVStack(spacing: 0) {
             ForEach(ranked) { entry in
                 if entry.id != ranked.first?.id { Divider().padding(.leading, LeaderRowInset.divider) }
                 NavigationLink(value: TrophyShelfRoute(personID: entry.id)) { row(entry) }.buttonStyle(.plain)
@@ -44,6 +45,7 @@ struct LeaderTrophies: View {
                 TrophyPlates(trophies: entry.person.trophies)
                 Text(verbatim: "\(entry.count)").font(.topsetTitle3).monospacedDigit()
                     .foregroundStyle(entry.hasNone ? Palette.ink2 : Palette.ink)
+                    .fixedSize()
                     .frame(minWidth: 26, alignment: .trailing)
                 Chevron()
             }
@@ -93,12 +95,14 @@ struct LeaderRow<Trailing: View>: View {
 
 /// The plates off someone's cups, one over the next.
 struct TrophyPlates: View {
-    /// As many as fit beside a name.
+    /// As many as fit beside a name, and fewer once the count is wide too.
     private static let most = 9
-    private let kinds: [TrophyKind]
+    private static let mostOfMany = 4
+    let kinds: [TrophyKind]
 
     init(trophies: [TrophyCountRecord]) {
-        kinds = Array(trophies.flatMap { Array(repeating: $0.kind, count: $0.count) }.prefix(Self.most))
+        let all = trophies.flatMap { Array(repeating: $0.kind, count: $0.count) }
+        kinds = Array(all.prefix(all.count > Self.most ? Self.mostOfMany : Self.most))
     }
 
     var body: some View {

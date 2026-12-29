@@ -6,7 +6,7 @@ import SwiftData
 import SwiftUI
 import Training
 
-/// The one program the answers lead to: its block as stacks of plates, when it runs, the week, why it fits, and one
+/// The one program the answers lead to: a lifter for each of its days, when it runs, the week, why it fits, and one
 /// button that starts it. A day opens its lifts, each with its reason.
 struct ReadyProgramScreen: View {
     let ready: ReadyProgram
@@ -22,6 +22,7 @@ struct ReadyProgramScreen: View {
 
     @Query(ProgramQuery.all()) private var programs: [Program]
     @Environment(\.modelContext) private var context
+    @Environment(\.skyTime) private var skyTime
     /// Worked out when the plan changes, never in `body`.
     @State private var reasons: [ReadyPrograms.Reason] = []
     @State private var toFix: [ProgramFit.Finding] = []
@@ -29,36 +30,27 @@ struct ReadyProgramScreen: View {
     @State private var weeks: [ProgramSpec.PercentWeek] = []
 
     var body: some View {
-        List {
-            picture
+        SkyPage(title: draft.plan.name, light: light, spacing: Space.s5) { place in
+            PlanSky(plan: draft.plan, title: draft.plan.name, place: place, light: light, weeks: weeks)
+        } rest: {
             if !draft.plan.percentLifts.isEmpty { maxesSection }
             when
             weekSection
             whySection
             if !toFix.isEmpty {
-                Section(label: "Worth a look") {
-                    ForEach(Array(toFix.enumerated()), id: \.offset) { _, finding in
-                        FitCheckRow(finding.row.card, onFix: draft.fixing(finding))
-                            .listRowBackground(Palette.surface1)
+                TitledSection("Worth a look") {
+                    rows(Array(toFix.enumerated()), id: \.offset) { _, finding in
+                        FitCheckRow(finding.row.card, onFix: draft.fixing(finding)).padding(.horizontal, Space.s4)
                     }
                 }
             }
-            Section {
-                Button(action: onAdjust) {
-                    Label("Focus and length", systemImage: "slider.horizontal.3")
-                }
-                .listRowBackground(Palette.surface1)
-                Button(action: onOthers) {
-                    Label("See other programs", systemImage: "list.bullet.rectangle")
-                }
-                .listRowBackground(Palette.surface1)
+            VStack(spacing: 0) {
+                PageRow("Focus and length", action: onAdjust)
+                PageRow.divider
+                PageRow("See other programs", action: onOthers)
             }
+            .cardSurface()
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-        .background(Palette.bg)
-        .titleOnScroll(draft.plan.name, after: 48)
-        .scrollEdgeEffectStyle(.hard, for: .bottom)
         .onChange(of: draft.plan, initial: true) { check() }
         .safeAreaBar(edge: .bottom) {
             PrimaryButton(startTitle, detail: nil) { onStart(when.startOn) }
@@ -68,76 +60,70 @@ struct ReadyProgramScreen: View {
         }
     }
 
-    /// The block as plates; for one by percent, its first lift's next four weights once its max is known.
-    private var picture: some View {
-        Section {
-            VStack(alignment: .leading, spacing: Space.s2) {
-                if let lift = draft.plan.percentLifts.first, !weeks.isEmpty {
-                    Text(verbatim: draft.plan.name).font(.topsetLargeTitle).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(verbatim: ReadyProgram.line(draft.plan)).font(.topsetBody).foregroundStyle(Palette.ink2)
-                    PercentWeeks(lift, weeks: weeks).clipShape(.rect(cornerRadius: Radius.xl))
-                } else {
-                    ProgramStacks(
-                        plan: draft.plan, current: nil, title: draft.plan.name, detail: ReadyProgram.line(draft.plan)
-                    )
-                    .clipShape(.rect(cornerRadius: Radius.xl))
-                }
+    private var light: TrailLight { TrailLight(at: skyTime ?? .now) }
+
+    /// A card of rows with a line between them.
+    private func rows<Item, ID: Hashable>(
+        _ items: [Item], id: KeyPath<Item, ID>, @ViewBuilder row: @escaping (Item) -> some View
+    ) -> some View {
+        VStack(spacing: 0) {
+            ForEach(items, id: id) { item in
+                if item[keyPath: id] != items.first?[keyPath: id] { PageRow.divider }
+                row(item)
             }
-            .listRowInsets(EdgeInsets())
-            .listRowBackground(Color.clear)
         }
+        .cardSurface()
+    }
+
+    private func footer(_ text: String) -> some View {
+        Text(verbatim: text).font(.topsetFootnote).foregroundStyle(Palette.ink2).padding(.horizontal, Space.s1)
     }
 
     private var maxesSection: some View {
-        Section {
-            ForEach(draft.plan.percentLifts, id: \.self) { lift in
+        TitledSection("Your maxes") {
+            rows(draft.plan.percentLifts, id: \.self) { lift in
                 MaxRow(plan: draft.plan, exerciseID: lift, week: 1) {
                     draft.plan = draft.plan.settingMax($0, of: lift)
                 }
-                .listRowBackground(Palette.surface1)
+                .padding(.horizontal, Space.s4)
+                .padding(.vertical, Space.s2)
             }
-        } header: {
-            SectionLabel("Your maxes")
-        } footer: {
-            Text("The most you could lift once on a normal day. Tap one to change it.")
+            footer(String(localized: "The most you could lift once on a normal day. Tap one to change it."))
         }
     }
 
     private var whySection: some View {
-        Section {
-            ForEach(reasons, id: \.self) { reason in
-                Label {
-                    AnswerText(title: reason.title, detail: reason.text)
-                } icon: {
+        TitledSection("Why it fits you") {
+            rows(reasons, id: \.self) { reason in
+                HStack(spacing: Space.s3) {
                     Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Palette.statusUp)
+                        .frame(width: 24).inFixedShape()
+                        .accessibilityHidden(true)
+                    AnswerText(title: reason.title, detail: reason.text)
+                    Spacer(minLength: 0)
                 }
-                .padding(.vertical, Space.s1)
+                .padding(.horizontal, Space.s4)
+                .padding(.vertical, Space.s3)
                 .accessibilityElement(children: .combine)
-                .listRowBackground(Palette.surface1)
             }
-        } header: {
-            SectionLabel("Why it fits you")
-        } footer: {
-            if let after { Text("After this program, \(after) is a good next step.") }
+            if let after { footer(String(localized: "After this program, \(after) is a good next step.")) }
         }
     }
 
     private var weekSection: some View {
-        Section {
-            ForEach(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
+        TitledSection("Your week") {
+            rows(Array(draft.plan.days.enumerated()), id: \.element.id) { index, day in
                 Button {
                     onDay(day.dayKey)
                 } label: {
-                    DayRow(day: day, chevron: true, place: index + 1).contentShape(.rect)
+                    DayRow(day: day, chevron: true, place: index + 1)
+                        .padding(.horizontal, Space.s4)
+                        .padding(.vertical, Space.s2)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .listRowBackground(Palette.surface1)
             }
-        } header: {
-            SectionLabel("Your week")
-        } footer: {
-            if let current { Text(verbatim: StartDateRow.replaced(current, by: when.startOn)) }
+            if let current { footer(StartDateRow.replaced(current, by: when.startOn)) }
         }
     }
 

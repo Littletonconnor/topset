@@ -18,12 +18,11 @@ nonisolated extension HomeData {
         var recent = WorkoutQuery.completed(in: window)
         recent.relationshipKeyPathsForPrefetching = [\.exercises]
         let workouts = read { try context.fetch(recent) } ?? []
-        let programs = read { try context.fetch(ProgramQuery.all()) } ?? []
         let inputs = Inputs(
             workouts: workouts,
             totalWorkouts: read { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count,
             loggedHere: read { try context.fetchCount(WorkoutQuery.loggedHere()) } ?? workouts.count,
-            program: programs.first { $0.status == .active })
+            program: read { try context.fetch(ProgramQuery.active()) }?.first)
         return HomeData(inputs, now: now)
     }
 

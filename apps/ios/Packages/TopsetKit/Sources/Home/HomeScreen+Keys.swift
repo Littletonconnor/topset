@@ -39,11 +39,13 @@ extension HomeScreen {
         for lift in stats { Self.add(lift, to: &key) }
         for program in programs {
             key.combine(program.id)
-            key.combine(program.current?.number)
+            key.combine(program.updatedAt)
             key.combine(program.status)
             key.combine(program.startedOn)
             key.combine(program.resumes.count)
         }
+        // Rather than each program's current version, which reads every version it ever had, one at a time.
+        key.combine(newestVersion.first?.id)
         // A rest day, moved day or lighter day, made or undone, changes today's card.
         key.combine(activeProgram?.overrides.filter(\.isActive).map(\.id).sorted())
         for metric in latestHealth {

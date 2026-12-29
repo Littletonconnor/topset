@@ -2,6 +2,7 @@
 // someone else's, the Friends tab and a friend's page, the sharing
 // switches, and remove. Part of the ROUTES table in
 // routes.ts. The app reads them with the lifter's session; MCP never does.
+import { FriendLiftsQuery } from "./friendLifts.ts";
 import { signedOut } from "./route.ts";
 import type { Route, RouteResponse } from "./route.ts";
 
@@ -131,8 +132,9 @@ export const FRIEND_ROUTES: readonly Route[] = [
     operationId: "getFriendLifts",
     method: "get",
     path: "/v1/friends/lifts/{exerciseId}",
-    summary: "Each friend's last 6 months on one lift. Weights only from friends who share them.",
+    summary: "Each friend's last 6 months on one lift, or one friend's. Weights only from friends who share them.",
     pathParams: { exerciseId: "CatalogExerciseID" },
+    query: FriendLiftsQuery,
     responses: { 200: { description: "Friends who train it, or an empty list.", body: "FriendLifts" }, ...lifterOnly },
   },
   {

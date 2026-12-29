@@ -61,6 +61,41 @@ struct CrashReportingHangsTests {
         #expect(isSent(after: 0.8, ["crash reporting started", "app brought on screen", "app backgrounded"]))
     }
 
+    @Test("a hang the app was left during is not sent, and one from before or after is")
+    func leftDuring() {
+        let now = Date.now
+        func isSent(leftAfter seconds: TimeInterval) -> Bool {
+            let firstOpen = FirstOpen(
+                launchedAt: now.addingTimeInterval(-60), openedAt: now.addingTimeInterval(-59),
+                leftAt: now.addingTimeInterval(seconds))
+            return CrashReporting.isSent(
+                Self.hang(at: now), hangSeconds: 0.25, firstOpen: firstOpen, sent: HangCount())
+        }
+        #expect(!isSent(leftAfter: 1))
+        #expect(isSent(leftAfter: -5))
+    }
+
+    @Test("the last time the app stopped being in use is remembered")
+    func left() {
+        let center = NotificationCenter()
+        let firstOpen = FirstOpen()
+        firstOpen.watch(center)
+        #expect(firstOpen.leftAt == nil)
+        center.post(name: UIApplication.willResignActiveNotification, object: nil)
+        #expect(firstOpen.leftAt != nil)
+    }
+
+    @Test("a hang names its screen and is grouped by it; anything else is left as it was")
+    func screens() {
+        let hang = Self.hang(at: .now)
+        CrashReporting.nameScreen("calendar", on: hang)
+        #expect(hang.tags?["screen"] == "calendar")
+        #expect(hang.fingerprint == ["{{ default }}", "calendar"])
+        let crash = Event(level: .fatal)
+        CrashReporting.nameScreen("calendar", on: crash)
+        #expect(crash.tags == nil && crash.fingerprint == nil)
+    }
+
     @Test("a phone that keeps freezing sends its first few hangs, and every crash")
     func fewPerLaunch() {
         let firstOpen = FirstOpen(openedAt: .now)

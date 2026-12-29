@@ -45,7 +45,9 @@ public struct AddFriendsSheet: View {
     }
 
     private var linkPage: some View {
-        NavigationStack {
+        // Sorted once: the page asks for them three times.
+        let friends = self.friends
+        return NavigationStack {
             Form {
                 Section {
                     TrainingTogether().frame(height: 170).listRowInsets(EdgeInsets())
@@ -57,7 +59,7 @@ public struct AddFriendsSheet: View {
                 } else {
                     FriendLinkWaiting()
                 }
-                if !friends.isEmpty { friendsSection }
+                if !friends.isEmpty { section(of: friends) }
                 FriendPrivacyRows(sync: sync, hasBlocked: hasBlocked)
             }
             .scrollContentBackground(.hidden)
@@ -78,7 +80,7 @@ public struct AddFriendsSheet: View {
                 await sync.loadFriendLink()
             }
             .cue(.success, trigger: copied)
-            .task(id: link?.url) { drawCode() }
+            .task(id: link?.url) { await drawCode() }
             .modifier(FriendLinkPicture(sync: sync, link: link))
         }
     }
@@ -97,7 +99,7 @@ public struct AddFriendsSheet: View {
         }
     }
 
-    private var friendsSection: some View {
+    private func section(of friends: [FriendRecord]) -> some View {
         let colors = FriendsWeek.colors(states.first?.tab.people ?? [])
         return Section("Your friends") {
             ForEach(friends) { person in
@@ -112,16 +114,7 @@ public struct AddFriendsSheet: View {
     private func linkSection(_ link: FriendLinkRecord) -> some View {
         Section {
             VStack(spacing: Space.s4) {
-                if let code, code.url == link.url {
-                    Image(uiImage: code.image)
-                        .interpolation(.none)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 200, height: 200)
-                        .padding(Space.s3)
-                        .background(.white, in: .rect(cornerRadius: Radius.md))
-                        .accessibilityLabel("QR code of your friend link")
-                }
+                picture(of: link)
                 Text("Friends scan this with their iPhone camera, or tap your link in Messages.")
                     .font(.topsetCallout)
                     .foregroundStyle(Palette.ink2)
@@ -145,6 +138,21 @@ public struct AddFriendsSheet: View {
         }
     }
 
+    /// The code on its white card, which is there from the first frame so nothing moves when the code is drawn.
+    private func picture(of link: FriendLinkRecord) -> some View {
+        Group {
+            if let code, code.url == link.url {
+                Image(uiImage: code.image).interpolation(.none).resizable().scaledToFit()
+            } else {
+                Color.clear
+            }
+        }
+        .frame(width: 200, height: 200)
+        .padding(Space.s3)
+        .background(.white, in: .rect(cornerRadius: Radius.md))
+        .accessibilityLabel("QR code of your friend link")
+    }
+
     /// What whoever adds you will see, said before the link goes out.
     static func linkNote(_ sharing: FriendSharingRecord?) -> String {
         sharing?.strength ?? true
@@ -155,8 +163,11 @@ public struct AddFriendsSheet: View {
             : String(localized: "Anyone with your link can add you. Friends see only what you choose below.")
     }
 
-    private func drawCode() {
-        guard let url = link?.url, code?.url != url, let image = QRCode.image(for: url) else { return }
+    private func drawCode() async {
+        guard let url = link?.url, code?.url != url, let image = await QRCode.shared.image(for: url), !Task.isCancelled
+        else {
+            return
+        }
         code = (url, image)
     }
 }

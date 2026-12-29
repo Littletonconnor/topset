@@ -77,6 +77,7 @@ struct RootView: View {
         // Every avatar, the lifter's and their friends', reads its photo from here.
         .profilePhoto()
         .friendPhotos()
+        .friendNames()
         .onAppear { PerfProbe.mark("first_frame") }
         // Every load on screen reads the lifter's unit from here.
         .onChange(of: athletes.first?.preferences?.units, initial: true) { _, unit in

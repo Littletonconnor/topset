@@ -26,6 +26,12 @@ struct LeaderTrophiesTests {
         #expect(LeaderPodium.blocks(two).map(\.label) == ["3", ""])
     }
 
+    @Test("a long line of plates gives way to the name and the count beside it")
+    func plates() {
+        let two = Sample.leaders([Sample.leader("Sam", won: 9), Sample.leader("Jo", won: 171)]).trophies
+        #expect(two.map { TrophyPlates(trophies: $0.person.trophies).kinds.count } == [4, 9])
+    }
+
     @Test("before anyone has won, everyone stands by the first trophy with the lifter first")
     func first() {
         let none = Sample.leaders([Sample.leader("Jo"), Sample.leader("Maya"), Sample.leader("Sam")])
