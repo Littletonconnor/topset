@@ -7,7 +7,7 @@ import styles from "./switching.module.css";
 
 export function Switching() {
   return (
-    <section className={`${section.section} ${section.gray} ${styles.switching}`}>
+    <section className={`${section.section} ${section.gray}`}>
       <div className={section.inner}>
         <div className={styles.tile}>
           <div className={styles.words}>

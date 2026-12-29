@@ -11,6 +11,11 @@
   scrollbar-width: none;
 }
 
+.shelf > * {
+  flex: none;
+  scroll-snap-align: start;
+}
+
 @media (width >= 900px) {
   .shelf {
     gap: 20px;
