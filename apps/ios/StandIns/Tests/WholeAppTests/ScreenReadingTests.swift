@@ -23,6 +23,19 @@ struct ScreenReadingTests {
         }
     }
 
+    private struct Late: View {
+        @State private var words = "Loading"
+        var body: some View {
+            Text(verbatim: words)
+                .task {
+                    try? await Task.sleep(for: .milliseconds(150))
+                    words = "Here"
+                }
+                // A watch that never ends holds nothing up.
+                .task { while !Task.isCancelled { try? await Task.sleep(for: .seconds(60)) } }
+        }
+    }
+
     private struct Page: View {
         @State private var count = 0
         @State private var isOpen = false
@@ -76,6 +89,14 @@ struct ScreenReadingTests {
         await reading.settle()
         #expect(reading.twins.values.first == ["a"])
         #expect(reading.words == ["a", "b", "a"])
+    }
+
+    @Test("a page that loads late has loaded before the screen counts as settled")
+    func waitsForWork() async {
+        let reading = ScreenReading(Late())
+        #expect(await reading.settle())
+        #expect(reading.words == ["Here"])
+        await reading.close()
     }
 
     @Test("a view that changes itself each time it draws never settles")
