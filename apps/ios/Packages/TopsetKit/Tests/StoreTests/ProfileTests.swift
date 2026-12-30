@@ -48,8 +48,8 @@ struct ProfileTests {
     }
 
     @Test("limits are added, replaced by id and removed")
-    func limits() throws {
-        var shoulder = try #require(TrainingLimit.parse("Left shoulder, no overhead pressing"))
+    func limits() {
+        var shoulder = TrainingLimit(area: "Left shoulder", note: "No overhead pressing")
         profile.save(shoulder, for: athlete)
         shoulder.note = "No pressing above the head"
         profile.save(shoulder, for: athlete)

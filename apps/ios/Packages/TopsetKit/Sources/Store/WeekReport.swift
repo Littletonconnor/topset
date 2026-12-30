@@ -28,15 +28,6 @@ public struct WeekReport: Identifiable, Hashable, Sendable {
         self.checkInHeadline = checkInHeadline
     }
 
-    /// "Dec 7–13".
-    public var label: String {
-        let last = end.addingTimeInterval(-1)
-        let from = start.formatted(.dateTime.month(.abbreviated).day())
-        let sameMonth = Calendar.iso.component(.month, from: start) == Calendar.iso.component(.month, from: last)
-        let to = sameMonth ? last.formatted(.dateTime.day()) : last.formatted(.dateTime.month(.abbreviated).day())
-        return "\(from)–\(to)"
-    }
-
     /// The finished weeks from the first workout to last week, newest first.
     /// A week with no workouts still shows, so a gap reads as a gap.
     public static func weeks(

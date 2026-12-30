@@ -41,8 +41,6 @@ public struct RunSummary: Hashable, Sendable, Identifiable {
     /// True for a walk or a hike.
     public var isWalk: Bool { RunExercises.isWalk(exerciseID) }
 
-    public var family: CardioFamily { CardioExercises.family(exerciseID) ?? .other }
-
     /// A run, walk or hike, which has a mile time and records.
     public var isOnFoot: Bool { CardioExercises.isOnFoot(exerciseID) }
 
@@ -59,19 +57,10 @@ public struct RunSummary: Hashable, Sendable, Identifiable {
     public var splits: [(split: RunSplit, bpm: Int?)] {
         (detail?.splits ?? []).map { (RunSplit(metres: $0.meters, seconds: Double($0.seconds)), $0.avgBpm) }
     }
-
-    /// Seconds per mile or km over the whole run.
-    public func pace(_ unit: RunUnit) -> Double? { RunRecords.pace(metres: metres, seconds: seconds, unit: unit) }
 }
 
 /// Reads every finished run, every finished walk, or all cardio, newest first.
 public enum RunQuery {
-    /// On a context of its own, off the main actor, so the running page draws at once and fills in.
-    @concurrent
-    public static func load(from container: ModelContainer, walks: Bool = false) async -> [RunSummary] {
-        runs(in: ModelContext(container), walks: walks)
-    }
-
     /// `since` leaves out the ones that started before it.
     public static func runs(
         in context: ModelContext, walks: Bool = false, since: Date = .distantPast

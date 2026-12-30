@@ -38,7 +38,7 @@ export const ConsentDecision = z
   })
   .strict()
   .refine((decision) => !decision.approve || decision.scopes.includes("training:read"), {
-    message: "An approval includes training:read.",
+    error: "An approval includes training:read.",
     path: ["scopes"],
   });
 

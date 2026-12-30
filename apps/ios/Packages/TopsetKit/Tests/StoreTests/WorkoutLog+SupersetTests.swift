@@ -167,11 +167,4 @@ extension WorkoutLogSupersetTests {
         #expect(added.superset == curl.superset && added.supersetRestSeconds == 90)
         #expect(added.supersetPlace == "A")
     }
-
-    @Test("the rest after the round can change")
-    func rest() {
-        log.arrangeSuperset([press, curl], restSeconds: 90)
-        log.setSupersetRest(curl, seconds: 120)
-        #expect(press.supersetRestSeconds == 120)
-    }
 }

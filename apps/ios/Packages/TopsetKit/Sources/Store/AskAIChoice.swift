@@ -37,11 +37,4 @@ public struct AskAIChoice: Equatable {
         names = clientNames.isEmpty ? nil : clientNames.formatted(.list(type: .or))
         allNames = clientNames.isEmpty ? nil : clientNames.formatted(.list(type: .and))
     }
-
-    /// Programs' Ask your AI row: "ChatGPT builds it", "Claude or ChatGPT
-    /// builds it", or "Connect an AI first".
-    public var buildsDetail: String {
-        guard let names else { return String(localized: "Connect an AI first") }
-        return String(localized: "\(names) builds it")
-    }
 }

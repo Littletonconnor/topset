@@ -19,7 +19,6 @@ struct LighterWeightsTests {
     @Test("a lift with no weight yet has none to name")
     func none() {
         let unknown = LighterWeights(topLb: nil, exerciseID: "barbell-bench-press")
-        #expect(!unknown.isKnown)
         #expect(unknown.backOff(10) == nil)
         #expect(unknown.drops(20, count: 2) == nil)
         #expect(LighterWeights.share(10) == "10% lighter")

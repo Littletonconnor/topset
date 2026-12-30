@@ -92,9 +92,6 @@ public struct ExerciseHistory: Hashable, Sendable {
     /// The latest session with an estimate: the big number.
     public var latest: Session? { sessions.first { $0.e1rmLb != nil } }
 
-    /// The best estimate ever, to mark a PR.
-    public var bestE1RMLb: Double? { sessions.compactMap(\.e1rmLb).max() }
-
     /// Oldest first, from a date on.
     public func points(_ metric: Metric, since start: Date) -> [Point] {
         sessions.reversed().filter { $0.date >= start }.compactMap { session in
@@ -106,13 +103,6 @@ public struct ExerciseHistory: Hashable, Sendable {
                 }
             return value.map { Point(date: session.date, value: $0) }
         }
-    }
-
-    /// Last minus first over the window; nil with fewer than two points.
-    public func change(_ metric: Metric, since start: Date) -> Double? {
-        let points = points(metric, since: start)
-        guard points.count > 1, let first = points.first, let last = points.last else { return nil }
-        return last.value - first.value
     }
 
     /// Records 1 to 10 reps: the heaviest working set for at least each
@@ -128,10 +118,5 @@ public struct ExerciseHistory: Hashable, Sendable {
             )
         }
         return RepRecords.rows(worked, e1rmLb: latest?.e1rmLb)
-    }
-
-    /// The first point in the window, for "since Oct 3".
-    public func firstPoint(_ metric: Metric, since start: Date) -> Point? {
-        points(metric, since: start).first
     }
 }

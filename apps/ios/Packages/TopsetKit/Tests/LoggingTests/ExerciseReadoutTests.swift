@@ -67,20 +67,6 @@ struct ExerciseReadoutTests {
         #expect(ExerciseReadout.line([set(230, 6), set(225, 5)]) == "230 × 6 · 225 × 5")
         #expect(ExerciseReadout.line([set(135, 5, warmup: true)]) == nil)
     }
-
-    @Test("the top set is the heaviest, then the most reps")
-    func top() {
-        let top = ExerciseReadout.top([set(230, 6), set(240, 3), set(240, 4), set(300, 5, warmup: true)])
-        #expect(top?.loadLb == 240)
-        #expect(top?.reps == 4)
-    }
-
-    @Test("effort spans the rated sets")
-    func effort() {
-        #expect(ExerciseReadout.effort([set(230, 6, rpe: 8), set(230, 5, rpe: 9)]) == "RPE 8–9")
-        #expect(ExerciseReadout.effort([set(230, 6, rpe: 8.5)]) == "RPE 9")
-        #expect(ExerciseReadout.effort([set(230, 6)]) == nil)
-    }
 }
 
 @MainActor

@@ -31,20 +31,6 @@ public final class HomeInsight {
         answer = record.question?.answer
     }
 
-    public var record: InsightRecord? {
-        Diagnostics.attempt { try WireFormat.decoder().decode(InsightRecord.self, from: recordData) }
-    }
-
-    public var status: InsightRecord.Status {
-        get { InsightRecord.Status(rawValue: statusRaw) ?? .active }
-        set { statusRaw = newValue.rawValue }
-    }
-
-    /// In the AI stack now: active, not pinned, not put away for today.
-    public func isStacked(at date: Date) -> Bool {
-        status == .active && !pinned && (hiddenUntil.map { $0 <= date } ?? true)
-    }
-
     /// Takes the server's copy, keeping the lifter's own changes that have not reached it yet.
     func update(from record: InsightRecord, keepingLocal: Bool) {
         take(Diagnostics.attempt { try WireFormat.encoder().encode(record) } ?? recordData, at: \.recordData)

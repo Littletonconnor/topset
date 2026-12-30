@@ -18,20 +18,4 @@ public struct TrainingLimit: Codable, Hashable, Sendable, Identifiable {
         self.note = String(note.prefix(280))
         self.since = since
     }
-
-    /// Reads one line as typed in onboarding: "Left shoulder, no overhead
-    /// pressing" becomes the area and what to avoid. Without a comma, colon or
-    /// dash the whole line is both. Nil when the line is blank.
-    public static func parse(_ line: String) -> TrainingLimit? {
-        let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return nil }
-        let separators: Set<Character> = [",", ":", "–", "—", "-"]
-        guard let split = text.firstIndex(where: separators.contains) else {
-            return TrainingLimit(area: text, note: text)
-        }
-        let area = text[..<split].trimmingCharacters(in: .whitespaces)
-        let rest = text[text.index(after: split)...].trimmingCharacters(in: .whitespaces)
-        guard !area.isEmpty, !rest.isEmpty else { return TrainingLimit(area: text, note: text) }
-        return TrainingLimit(area: area, note: rest.prefix(1).uppercased() + rest.dropFirst())
-    }
 }

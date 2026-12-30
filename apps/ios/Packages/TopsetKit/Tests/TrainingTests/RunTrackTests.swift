@@ -162,14 +162,6 @@ struct RunTrackTests {
         for index in 0...2 { track.add(fix(210 + Double(index) * 30, index)) }
         #expect(track.route.map(\.count) == [4, 3])
     }
-
-    @Test("the mile you're on fills as you go")
-    func splitProgress() {
-        var track = RunTrack(startedAt: start, unitMetres: 1000)
-        for index in 0...12 { track.add(fix(Double(index) * 30, index)) }
-        #expect(track.wholeSplits == 1)
-        #expect((track.splitProgress * 10).rounded() == 3)
-    }
 }
 
 extension RunTrackTests {

@@ -52,5 +52,4 @@ struct LiveRunReading {
 
     var distanceText: String { String(format: "%.2f", DistanceUnit.long.value(ofMetres: metres)) }
     var unitText: String { unit == .mi ? "mi" : "km" }
-    var paceUnitText: String { unit == .mi ? "/mi" : "/km" }
 }

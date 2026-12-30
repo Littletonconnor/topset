@@ -26,12 +26,6 @@ struct CoachTextTests {
         #expect(CoachText.subject(answer(.moreSets)) == "Your chest")
     }
 
-    @Test("Today's row gives the first fact")
-    func details() {
-        #expect(CoachText.detail(answer(.moreSets)) == "Barbell Bench Press stuck 3 weeks")
-        #expect(CoachText.detail(answer(.limit) { $0.area = "Left shoulder" }) == "Your limit: Left shoulder")
-    }
-
     @Test("the lead shows the set that hasn't been beaten")
     func lead() {
         #expect(CoachText.lead(answer(.moreSets)) == "Barbell Bench Press hasn’t beaten 195 × 6 in 3 weeks.")

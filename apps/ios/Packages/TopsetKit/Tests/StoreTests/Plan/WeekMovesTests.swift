@@ -134,7 +134,7 @@ struct WeekMovesTests {
             day: Self.split[1], date: week.today, today: week.today, choices: choices, week: week.pegs)
         #expect(MissedText.reason(missed) == "Today is free, so it still fits this week.")
         #expect(MissedText.change(choices[0], of: missed) == "Upper A moves to today")
-        #expect(MissedText.effect(choices[0], of: missed) == "At least a full day before Upper B")
+        #expect(MissedText.effect(choices[0]) == "At least a full day before Upper B")
         #expect(MissedText.why(choices[1], of: missed) == "If today doesn’t work for you")
         // Both Lowers, one done and one to come. The missed Upper A stands on no day.
         #expect(week.pegs.compactMap(\.name) == ["Lower", "Lower", "Upper B"])

@@ -14,14 +14,6 @@ extension WorkoutLog {
         calibration(of: exercise, nearFailure: nearFailure, own: own, offset: offset)?.state ?? .calibrated
     }
 
-    /// The lifts in this workout Topset isn't sure of yet, by exercise id,
-    /// with how far along each is. Their working sets move their loads and
-    /// their page says "Finding its weight". Reads each lift's history, so screens
-    /// call it when the workout opens or its lifts change, never on a tap.
-    public func calibratingLifts(in workout: Workout) -> [String: CalibrationState] {
-        unsureLifts(in: workout).mapValues(\.state)
-    }
-
     /// The same lifts with their whole calibration: how far along, and where
     /// the first guess came from, for Why this weight. Remembers every lift's,
     /// so logging its sets reads no history (`knownCalibration`).

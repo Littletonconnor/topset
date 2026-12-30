@@ -120,8 +120,6 @@ public struct PlanReview: Sendable {
         program.count + days.reduce(0) { $0 + ($1.isNew || $1.isRemoved ? 1 : $1.changes.count) }
     }
 
-    public var isEmpty: Bool { changeCount == 0 }
-
     /// Muscles over their range before and after, which no warning names.
     public func alreadyOver() -> [Volume] {
         volume.filter {

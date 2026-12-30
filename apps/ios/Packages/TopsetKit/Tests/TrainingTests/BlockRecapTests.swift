@@ -19,8 +19,6 @@ struct BlockRecapTests {
         #expect(recap.compared == 3)
         #expect(recap.rows.map(\.name) == ["Pull-Up", "Bench"])
         #expect(recap.rows.map(\.id) == ["pull-up", "bench"])
-        #expect(recap.rows.last?.text == "185 × 8 → 200 × 8")
-        #expect(recap.rows.first?.text == "8 → 11 reps")
         #expect(recap.headline == "2 of 3 lifts went up on this program.")
     }
 

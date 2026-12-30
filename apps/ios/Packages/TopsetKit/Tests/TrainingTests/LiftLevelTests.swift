@@ -7,7 +7,7 @@ struct LiftLevelTests {
     struct Thresholds: Decodable, Sendable {
         let name: String
         let liftId: String
-        let scale: Wilks.Scale
+        let scale: LiftLevel.Scale
         let bodyweightLb: Double
         let age: Int?
         let expected: [Double]?
@@ -17,7 +17,7 @@ struct LiftLevelTests {
         let name: String
         let liftId: String
         let e1rmLb: Double
-        let scale: Wilks.Scale
+        let scale: LiftLevel.Scale
         let bodyweightLb: Double
         let age: Int?
         let previous: LiftLevel.Level?
@@ -49,6 +49,14 @@ struct LiftLevelTests {
         let reading = LiftLevel.reading(
             testCase.liftId, e1rmLb: testCase.e1rmLb, lifter: lifter, previous: testCase.previous)
         #expect(reading == testCase.expected, "\(testCase.name)")
+    }
+
+    @Test("male and female pick a scale; anything else has none")
+    func scales() {
+        #expect(LiftLevel.Scale(sex: "male") == .men)
+        #expect(LiftLevel.Scale(sex: "female") == .women)
+        #expect(LiftLevel.Scale(sex: "other") == nil)
+        #expect(LiftLevel.Scale(sex: nil) == nil)
     }
 
     @Test("no age adjustment under 40")

@@ -30,8 +30,6 @@ public final class RunTracker {
     public private(set) var track: RunTrack
     /// The lifter turned location off for Topset: an outdoor run or ride can't measure distance.
     public private(set) var locationDenied = false
-    /// Heart rate arrives from something the lifter wears.
-    public var hasHeartRate: Bool { !track.beats.isEmpty }
 
     @ObservationIgnored private var started = false
     @ObservationIgnored private var updates: Task<Void, Never>?
@@ -67,9 +65,6 @@ public final class RunTracker {
         self.journal = journal
         journal.goOn()
     }
-
-    /// The treadmill's distance comes from a stride learned outdoors, not yet the phone's own estimate.
-    public var strideLearned: Bool { track.stride?.isLearned ?? false }
 
     /// Starts tracking once; a second call does nothing.
     public func start() { start(reopening: false) }

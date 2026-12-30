@@ -110,33 +110,6 @@ struct SetEntry: Equatable {
         replaces = true
     }
 
-    /// Sets the weight and the measure at once, as "Same as set 1" does.
-    mutating func fill(_ set: SetInput) {
-        weight = set.loadLb.map { loadText($0) } ?? weight
-        reps = set.reps.map(String.init) ?? reps
-        timeDigits = set.durationS.map(TimeDigits.digits) ?? timeDigits
-        if set.distanceM != nil { distance = Self.distanceText(set.distanceM, columns: columns) }
-        replaces = true
-    }
-
-    /// Empties the focused field, so the next key starts it afresh.
-    mutating func clear() {
-        write("")
-        replaces = true
-    }
-
-    /// Sets the focused field to a shortcut's value, as the chips under the fields do.
-    mutating func set(_ value: Double) {
-        switch field {
-        case .weight: weight = loadText(value)
-        case .reps: reps = String(Int(value))
-        case .time: timeDigits = TimeDigits.digits(value)
-        case .distance: distance = decimalText(value)
-        case .rpe: rpeText = RPE.isValid(value) ? String(Int(value)) : rpeText
-        }
-        replaces = true
-    }
-
     /// The field Next moves to: along the set's columns, then RPE.
     func next(asksRPE: Bool) -> Field? {
         let order = columns.columns.map(Field.init) + (asksRPE ? [.rpe] : [])

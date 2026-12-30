@@ -41,14 +41,6 @@ public enum PlanVolume {
         return bounds.min...bounds.max
     }
 
-    /// Every group's band at once, "0 to 52": the lowest floor to the highest ceiling.
-    public static var span: String {
-        let bands = PeriodVolume.groupTargets.values
-        let low = bands.map(\.min).min() ?? fallback.lowerBound
-        let high = bands.map(\.max).max() ?? fallback.upperBound
-        return "\(Int(low)) to \(Int(high))"
-    }
-
     /// For a group with no band of its own, which the summary never has.
     private static let fallback: ClosedRange<Double> = 10...14
 }

@@ -75,12 +75,3 @@ export async function connectionCaller(deps: Deps, caller: Caller, id: Connectio
   }
   return aiCaller(caller.athleteId, connectionOf(row));
 }
-
-/** Display names of the caller's connections, for attributing old rows. */
-export async function connectionNames(deps: Deps, caller: Caller): Promise<Map<ConnectionID, string>> {
-  const rows = await deps.db
-    .select({ id: aiConnections.id, name: aiConnections.displayName })
-    .from(aiConnections)
-    .where(eq(aiConnections.athleteId, caller.athleteId));
-  return new Map(rows.map((row) => [row.id, row.name]));
-}

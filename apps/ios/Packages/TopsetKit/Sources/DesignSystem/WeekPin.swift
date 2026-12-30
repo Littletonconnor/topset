@@ -41,6 +41,4 @@ public struct WeekPin: Identifiable, Equatable, Sendable {
         self.color = color
         self.places = places
     }
-
-    var done: Int { places.count(where: \.isDone) }
 }

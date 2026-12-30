@@ -48,11 +48,6 @@ extension FriendsText {
         }
     }
 
-    /// "42 workouts".
-    static func workouts(_ count: Int) -> String {
-        count == 1 ? String(localized: "1 workout") : String(localized: "\(count) workouts")
-    }
-
     /// "Yesterday, 52 min".
     static func details(_ workout: FriendWorkoutRecord, now: Date = .now, calendar: Calendar = .current) -> String {
         [

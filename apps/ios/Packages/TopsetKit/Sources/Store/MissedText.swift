@@ -83,7 +83,7 @@ public enum MissedText {
     }
 
     /// Under it: what that does to the rest of the week.
-    public static func effect(_ choice: MissedDay.Choice, of missed: MissedDay) -> String {
+    public static func effect(_ choice: MissedDay.Choice) -> String {
         switch choice.fix {
         case .move:
             guard choice.near == nil, let next = choice.next else {

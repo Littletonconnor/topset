@@ -49,7 +49,7 @@ export const Goal = z.enum(["strength", "muscle", "general"]);
 /** An inclusive range, such as reps 6–8 or RPE 7–8. */
 export const Range = z
   .object({ min: z.number(), max: z.number() })
-  .refine((range) => range.min <= range.max, { message: "min must not exceed max" });
+  .refine((range) => range.min <= range.max, { error: "min must not exceed max" });
 
 /** Stable across program versions: "push-a". Diffs and AI edits use it. */
 export const DayKey = z.string().regex(/^[a-z0-9-]{1,24}$/);

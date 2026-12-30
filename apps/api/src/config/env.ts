@@ -90,7 +90,7 @@ export const Env = z
     RAILWAY_ENVIRONMENT_NAME: z.string().min(1).optional(),
   })
   .refine((env) => env.NODE_ENV !== "production" || env.AUTH_MODE !== "dev", {
-    message: "AUTH_MODE=dev is refused when NODE_ENV=production",
+    error: "AUTH_MODE=dev is refused when NODE_ENV=production",
     path: ["AUTH_MODE"],
   })
   .refine(
@@ -98,7 +98,7 @@ export const Env = z
       env.AUTH_MODE !== "supabase" ||
       (env.SUPABASE_URL !== undefined && env.SUPABASE_PUBLISHABLE_KEY !== undefined && env.PUBLIC_URL !== undefined),
     {
-      message: "AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and PUBLIC_URL",
+      error: "AUTH_MODE=supabase needs SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and PUBLIC_URL",
       path: ["AUTH_MODE"],
     },
   )
@@ -106,7 +106,7 @@ export const Env = z
     (env) =>
       [env.APPLE_TEAM_ID, env.APPLE_KEY_ID, env.APPLE_SIGN_IN_KEY].every((value) => value === undefined) ||
       [env.APPLE_TEAM_ID, env.APPLE_KEY_ID, env.APPLE_SIGN_IN_KEY].every((value) => value !== undefined),
-    { message: "APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_SIGN_IN_KEY go together", path: ["APPLE_SIGN_IN_KEY"] },
+    { error: "APPLE_TEAM_ID, APPLE_KEY_ID and APPLE_SIGN_IN_KEY go together", path: ["APPLE_SIGN_IN_KEY"] },
   );
 
 export type AuthMode = z.infer<typeof AuthMode>;

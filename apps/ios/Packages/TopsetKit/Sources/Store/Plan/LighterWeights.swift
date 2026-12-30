@@ -17,9 +17,6 @@ public struct LighterWeights {
         self.gym = gym.forLift(exercise)
     }
 
-    /// Whether there is a weight to work from.
-    public var isKnown: Bool { topLb != nil }
-
     /// "225 lb", what back-offs `pct` percent under the top set come to; nil with no weight yet.
     public func backOff(_ pct: Int) -> String? {
         topLb.map { loadLabel(Loads.snap($0 * Double(100 - pct) / 100, loadingType: loadingType, gym: gym)) }

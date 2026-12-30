@@ -46,7 +46,7 @@ function after(position: Position<NoteID> | null): SQL | undefined {
 }
 
 async function statuses(deps: Deps, caller: Caller, rows: readonly NoteRow[]) {
-  const ids = rows.flatMap((row) => (row.report?.proposal_id ? [row.report.proposal_id] : []));
+  const ids = rows.flatMap((row) => row.report?.proposal_id ?? []);
   if (ids.length === 0) {
     return new Map<ProposalID, (typeof proposals.$inferSelect)["status"]>();
   }

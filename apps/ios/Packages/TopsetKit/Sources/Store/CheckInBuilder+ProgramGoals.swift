@@ -28,7 +28,7 @@ extension CheckInBuilder {
             weeksDone: finished == 0 ? 0 : (1...finished).count { !isLighter($0) })
         let by = schedule.lastDate(week: plan.lastFullWeek)
         return ProgramGoals(
-            goals: lifts.map { lift in goal(lift, set: set.first { $0.exerciseID == lift.id }, read, at: date) },
+            goals: lifts.map { lift in goal(lift, set: set.first { $0.exerciseID == lift.id }, read) },
             by: by, weeksDone: read.weeksDone, isPast: LocalDate.string(for: date) > LocalDate.string(for: by))
     }
 
@@ -50,7 +50,7 @@ extension CheckInBuilder {
         let weeksDone: Int
     }
 
-    private func goal(_ lift: MainLift, set: LifterGoal?, _ read: GoalsRead, at date: Date) -> ProgramGoal {
+    private func goal(_ lift: MainLift, set: LifterGoal?, _ read: GoalsRead) -> ProgramGoal {
         let sessions = LiftRead(lift.exercise, history: read.histories[lift.id] ?? [], blockStart: read.blockStart)
         let current = set.flatMap { goal in goal.reps.map { GoalSet(loadLb: goal.loadLb, reps: $0) } }
         var result = ProgramGoal(exerciseID: lift.id, name: lift.exercise.name, reps: lift.reps, current: current)
