@@ -31,13 +31,9 @@ extension WidgetSnapshotBuilder {
         let figures = WorkoutQuery.figures(of: workout)
         let minutes = figures.durationSeconds / 60
         let sets = figures.workingSets == 1 ? "1 set" : "\(figures.workingSets) sets"
-        let logged = workout.exercises.flatMap(\.sets).filter { $0.isLogged && $0.type.isWork }
-        let top = logged.filter { ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
-            lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
-        }
         return WidgetSnapshot.Done(
             name: workout.name, detail: minutes > 0 ? "\(sets) · \(minutes) min" : sets,
-            topSet: top.map { figure(loadLb: $0.loadLb, reps: $0.reps) }, localDate: workout.localDate)
+            localDate: workout.localDate)
     }
 
     /// The program's days a week; nil in a week it was over before.
@@ -46,23 +42,10 @@ extension WidgetSnapshotBuilder {
         return program.current?.plan.days.count
     }
 
-    /// One flag per day: the program has a workout that weekday, within its weeks.
+    /// One flag per day: the program has a workout that day, a day moved this week on its new date.
     static func planned(_ program: Program, on days: [Date]) -> [Bool] {
-        guard let plan = program.current?.plan, let schedule = program.calendar else { return [] }
-        return days.map { date in
-            let week = schedule.week(of: date)
-            return week >= 1 && week <= schedule.weeks
-                && plan.days.contains { $0.weekday == schedule.weekday(of: date) }
-        }
-    }
-
-    /// "Deadlift today", "Upper on Friday".
-    static func nextText(_ session: WidgetSnapshot.Session, today: String, calendar: Calendar) -> String {
-        let parts = session.localDate.split(separator: "-").compactMap { Int($0) }
-        guard session.localDate != today, parts.count == 3,
-            let date = calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
-        else { return "\(session.name) today" }
-        return "\(session.name) on \(date.formatted(.dateTime.weekday(.wide)))"
+        let planned = program.plannedDates(days)
+        return days.map { planned.contains($0) }
     }
 
     /// The program's name and the first day after its last week, when that is

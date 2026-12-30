@@ -44,7 +44,6 @@ public enum WidgetSnapshotBuilder {
                 trained: week.days.map { trained.contains(WeekDays.key($0.date, calendar: calendar)) },
                 planned: program.map { planned($0, on: week.days.map(\.date)) } ?? [],
                 start: week.interval.start,
-                next: sessions.first.map { nextText($0, today: today, calendar: calendar) },
                 plates: plates
             ),
             lifts: lifts,

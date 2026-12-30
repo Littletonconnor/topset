@@ -79,7 +79,7 @@ public struct PracticeHero: View {
     VStack(spacing: Space.s4) {
         ForEach(TrailLight.allCases, id: \.self) { light in
             PracticeHero(
-                "Practice the basics", detail: Text("Try each one on a made-up workout"), button: "Start", light: light
+                "Practice the basics", detail: Text("Try each one on a made‑up workout"), button: "Start", light: light
             ) {}
         }
     }

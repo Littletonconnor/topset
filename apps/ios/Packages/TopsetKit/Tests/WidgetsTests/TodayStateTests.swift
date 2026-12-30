@@ -33,7 +33,7 @@ struct TodayStateTests {
         let state = TodayState(snapshot { $0.next = session(on: "2026-12-09") }, now: now, calendar: calendar)
         #expect(state.eyebrow(now: now, calendar: calendar) == "Today")
         #expect(state.detail == "1 exercise · 45 min")
-        #expect(state.inline(now: now, calendar: calendar) == "Deadlift today")
+        #expect(state.inline(now: now, calendar: calendar) == "\(session(on: "2026-12-09").name) today")
         #expect(state.session?.exercises.first.map(TodayState.lift) == "Deadlift 315 lb")
         #expect(state.short(now: now, calendar: calendar) == "1 exercise")
     }
@@ -50,7 +50,7 @@ struct TodayStateTests {
         let running = WidgetSnapshot.Running(
             name: "Deadlift", startedAt: now.addingTimeInterval(-18 * 60), setsDone: 4, setsTotal: 13,
             exerciseID: "deadlift", exercise: "Deadlift", setText: "Set 2 of 3", figure: "315 × 5")
-        let done = WidgetSnapshot.Done(name: "Upper", detail: "13 sets · 44 min", topSet: nil)
+        let done = WidgetSnapshot.Done(name: "Upper", detail: "13 sets · 44 min")
         let written = snapshot {
             $0.next = session(on: "2026-12-09")
             $0.running = running
@@ -60,11 +60,11 @@ struct TodayStateTests {
         #expect(state.eyebrow(now: now, calendar: calendar) == "In progress")
         #expect(state.detail == "4 of 13 sets")
         #expect(state.nextSet == "Set 2 of 3 · 315 × 5")
-        #expect(state.inline(now: now, calendar: calendar) == "Deadlift today")
+        #expect(state.inline(now: now, calendar: calendar) == "\(running.name) today")
     }
 
     @Test func aWorkoutDoneTodayMakesWayForTheNextOne() {
-        let done = WidgetSnapshot.Done(name: "Deadlift", detail: "13 sets · 44 min", topSet: "315 × 5")
+        let done = WidgetSnapshot.Done(name: "Deadlift", detail: "13 sets · 44 min")
         let next = session(on: "2026-12-11")
         let planned = snapshot {
             $0.next = next
@@ -92,7 +92,7 @@ struct TodayStateTests {
 
     @Test("a finished workout says so for its own day only, and a program is over from its day on")
     func dated() throws {
-        let done = WidgetSnapshot.Done(name: "Pull", detail: "", topSet: nil, localDate: "2026-12-09")
+        let done = WidgetSnapshot.Done(name: "Pull", detail: "", localDate: "2026-12-09")
         let written = snapshot {
             $0.doneToday = done
             $0.finishedProgram = "Strength starter"

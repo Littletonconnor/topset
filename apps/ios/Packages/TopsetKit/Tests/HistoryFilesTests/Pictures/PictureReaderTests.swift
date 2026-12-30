@@ -175,3 +175,27 @@ extension PictureReaderTests {
         #expect(first("Leg day\nMy own squat\n185 x 8")?.lifts.map(\.name) == ["My own squat"])
     }
 }
+
+extension PictureReaderTests {
+    @Test("sets at the top of a picture, under no name, go on from the lift the last one ended in")
+    func midLift() {
+        let workouts = read("Dec 21\nSquat\n245 x 8\n245 x 7", "245 x 7\n245 x 6\nLat Pulldown\n140 x 9")
+        #expect(workouts.count == 1)
+        #expect(
+            workouts.first?.lifts.map { words($0) } == ["Squat: 245.0x8, 245.0x7, 245.0x6", "Lat Pulldown: 140.0x9"])
+        // One set twice, or two alike? The lifter is asked.
+        #expect(workouts.first?.lifts.first?.sets.map(\.isUnsure) == [false, true, true])
+        // Only sets in the second picture.
+        let only = read("Squat\n245 x 8", "245 x 6")
+        #expect(only.first?.lifts.map { words($0) } == ["Squat: 245.0x8, 245.0x6"])
+    }
+
+    @Test("sets under no name with no lift before them are left out")
+    func noLiftBefore() {
+        #expect(read("245 x 7").isEmpty)
+        #expect(read("245 x 7\nSquat\n240 x 7").first?.lifts.map { words($0) } == ["Squat: 240.0x7"])
+        let otherDay = read("Dec 21\nSquat\n245 x 8", "Dec 19\n240 x 7")
+        #expect(otherDay.first?.lifts.map { words($0) } == ["Squat: 245.0x8"])
+        #expect(otherDay.count == 1)
+    }
+}

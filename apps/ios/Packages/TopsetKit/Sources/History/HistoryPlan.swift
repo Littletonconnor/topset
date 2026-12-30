@@ -10,6 +10,8 @@ struct HistoryPlan {
     var calendar: ProgramCalendar?
     /// The running program's days.
     var days: [ProgramDay] = []
+    /// What the running program's weeks changed, by its days.
+    var weekChanges: [ProgramCalendar.WeekDay: DatedChange.Kind] = [:]
     /// Every rest, moved and lighter day of every program, whichever month it falls in.
     var changes: [DatedChange] = []
 
@@ -26,6 +28,7 @@ struct HistoryPlan {
         let active = Diagnostics.attempt { try context.fetch(ProgramQuery.active()) }?.first
         calendar = active?.calendar
         days = active?.current?.plan.days ?? []
+        weekChanges = active?.weekChanges ?? [:]
         let book = ProgramBook(context: context)
         let changed = Dictionary(overrides.compactMap(\.program).map { ($0.id, $0) }) { first, _ in first }
         changes = changed.values.flatMap { program -> [DatedChange] in
@@ -41,7 +44,9 @@ struct HistoryPlan {
         guard let calendar, grid.interval.end > today else { return [] }
         return Set(
             grid.cells.compactMap { cell in
-                guard let date = cell.date, date >= today, calendar.plans(date, days: days) else { return nil }
+                guard let date = cell.date, date >= today,
+                    calendar.plans(date, days: days, changes: weekChanges)
+                else { return nil }
                 return cell.key
             })
     }
