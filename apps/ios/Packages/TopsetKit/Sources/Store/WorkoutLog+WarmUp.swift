@@ -80,7 +80,7 @@ extension WorkoutLog {
         return warmUpSteps(for: exercise, calibrating: calibrating).filter { $0.loadLb > done }
     }
 
-    private func removeOpenWarmUps(_ exercise: WorkoutExercise) {
+    func removeOpenWarmUps(_ exercise: WorkoutExercise) {
         for set in exercise.orderedSets where set.type == .warmup && !set.isLogged {
             exercise.sets.removeAll { $0.id == set.id }
             context.delete(set)

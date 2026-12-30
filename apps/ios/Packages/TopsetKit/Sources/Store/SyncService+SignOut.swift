@@ -35,6 +35,7 @@ extension SyncService {
             limit.cancel()
         }
         var unsent = await engine.waitingCount()
+        waitingWhenAsked = unsent
         if hasAccount {
             unsent += await keptChanges(rows: true).count
             unsent += await unsentFiles()
@@ -42,4 +43,7 @@ extension SyncService {
         Diagnostics.note("checked before sign-out", area: "sync", ["unsent": .int(unsent)])
         return SignOutCheck(unsent: unsent, hasAccount: hasAccount || needsSignIn, needsSignIn: needsSignIn)
     }
+
+    /// Something was logged since the check, from the Lock Screen, Siri or the Watch, and still waits.
+    public func hasMoreToSend() async -> Bool { await engine.waitingCount() > waitingWhenAsked }
 }

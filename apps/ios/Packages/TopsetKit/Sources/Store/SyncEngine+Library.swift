@@ -13,6 +13,22 @@ extension SyncEngine {
     /// so the server rarely has news.
     static let libraryInterval: TimeInterval = 15 * 60
 
+    /// One day's change an AI made and the server accepted, new to this phone.
+    struct PulledChange: Sendable, Equatable {
+        var programID: String
+        var week: Int
+        var dayKey: String
+        var changes: [AdjustOp]
+        /// A workout started after this opened with it.
+        var arrivedAt: Date
+    }
+
+    /// The changes to a day that arrived since the last call.
+    func takePulledChanges() -> [PulledChange] {
+        defer { pulledChanges = [] }
+        return pulledChanges
+    }
+
     func pullLibrary(using api: TopsetAPI, now: Date) async throws {
         if let pulledLibraryAt, now.timeIntervalSince(pulledLibraryAt) < Self.libraryInterval { return }
         let exercises = try await api.customExercises()
@@ -56,9 +72,12 @@ extension SyncEngine {
         let byID = Dictionary(local.map { ($0.id, $0) }) { first, _ in first }
         var hasActive = local.contains { $0.status == .active }
         for record in records where !deleting.contains(record.program.id.rawValue) {
-            let program = byID[record.program.id.rawValue] ?? insertProgram(record.program, canBeActive: !hasActive)
+            let held = byID[record.program.id.rawValue]
+            let program = held ?? insertProgram(record.program, canBeActive: !hasActive)
             hasActive = hasActive || program.status == .active
-            merge(record, into: program, at: date)
+            let arrived = merge(record, into: program, at: date)
+            // A phone getting the whole program back hears nothing new.
+            if held != nil { pulledChanges += arrived }
         }
         save()
     }
@@ -99,7 +118,9 @@ extension SyncEngine {
         return actor.name
     }
 
-    private func merge(_ record: ProgramRecord, into program: Program, at date: Date) {
+    /// Returns the AI's changes to one day that are new here.
+    private func merge(_ record: ProgramRecord, into program: Program, at date: Date) -> [PulledChange] {
+        var arrived: [PulledChange] = []
         let versionIDs = Set(program.versions.map(\.id))
         for version in record.versions where !versionIDs.contains(version.id.rawValue) {
             let plan = version.plan(name: record.program.name, goal: record.program.goal, startOn: program.startedOn)
@@ -128,6 +149,12 @@ extension SyncEngine {
             copy.sentAt = date
             copy.program = program
             modelContext.insert(copy)
+            guard stored.proposalID != nil, stored.deletedAt == nil else { continue }
+            arrived.append(
+                PulledChange(
+                    programID: program.id, week: stored.week, dayKey: stored.dayKey, changes: stored.changes,
+                    arrivedAt: .now))
         }
+        return arrived
     }
 }

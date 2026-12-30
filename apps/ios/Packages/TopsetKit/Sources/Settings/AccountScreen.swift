@@ -19,6 +19,8 @@ struct AccountScreen: View {
     let onSignIn: () -> Void
     /// Sends what is waiting and says what is still only on this phone.
     let onCheckSignOut: () async -> SyncService.SignOutCheck
+    /// True when a set was logged elsewhere while the sign-out question was open.
+    let onCheckAgain: () async -> Bool
     /// Signs out and deletes this phone's copy; sign-in opens.
     let onSignOut: () -> Void
     /// Deletes the account on the server, then everything on this phone. Nil when done.
@@ -90,7 +92,7 @@ struct AccountScreen: View {
             // Another way in makes another account, so someone back on an empty Topset learns where theirs is.
             if workouts.isEmpty, !needsSignIn { Text(verbatim: Self.otherWayIn(athlete.signIn)) }
         }
-        SignOutSection(check: onCheckSignOut, signOut: onSignOut)
+        SignOutSection(check: onCheckSignOut, hasMore: onCheckAgain, signOut: onSignOut)
         DeleteSection(
             title: "Delete account",
             footer: "Removes your account, training data and AI connections, here and on Topset.",

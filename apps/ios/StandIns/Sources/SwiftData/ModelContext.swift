@@ -97,7 +97,6 @@ public final class ModelContext {
         for link in type(of: model)._$inverses { for child in link.children(of: model) { delete(child) } }
         container.store.delete(model)
         _ModelNotes.set(model, context: nil, deleted: true)
-        type(of: model)._$leave(model)
         _ = deleted.add(model)
     }
 
@@ -127,11 +126,15 @@ public final class ModelContext {
     }
 
     public func save() throws {
+        // As on the phone: a deleted row stays in its parent's list until the save.
+        for model in deleted.all { leave(model) }
         inserted = ModelList()
         changed = ModelList()
         deleted = ModelList()
         NotificationCenter.default.post(name: Self.didSave, object: self)
     }
+
+    private func leave<Model: PersistentModel>(_ model: Model) { Model._$leave(model) }
 
     public func rollback() {
         for model in inserted.all { container.store.delete(model) }

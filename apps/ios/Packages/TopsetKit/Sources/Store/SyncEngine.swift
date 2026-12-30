@@ -30,6 +30,10 @@ public actor SyncEngine {
     var heldParts: HeldParts?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
+    /// The server accepted a change for the lifter, so programs are read again before this pass ends.
+    var libraryIsBehind = false
+    /// Changes to one day that arrived from the server, for the workout running that day.
+    var pulledChanges: [PulledChange] = []
     /// Workouts this pass sent, which it needn't read back.
     var sentWorkouts: Set<String> = []
     /// Workouts missing their program day were looked for this launch.
@@ -133,6 +137,9 @@ public actor SyncEngine {
             ?? true
         for record in records {
             guard let existing = byID[record.id.rawValue] else {
+                if record.status == .accepted, record.createdAt > Date.now.addingTimeInterval(-86_400) {
+                    libraryIsBehind = true
+                }
                 modelContext.insert(Proposal(record))
                 // A phone restoring gets every old draft at once; only a fresh, pending one is news.
                 if record.status == .pending, record.createdAt > Date.now.addingTimeInterval(-86_400) {
@@ -143,6 +150,7 @@ public actor SyncEngine {
                 continue
             }
             guard existing.decidedAt == nil || record.status != .pending else { continue }
+            if existing.decidedAt == nil, record.status == .accepted { libraryIsBehind = true }
             existing.update(from: record)
         }
     }

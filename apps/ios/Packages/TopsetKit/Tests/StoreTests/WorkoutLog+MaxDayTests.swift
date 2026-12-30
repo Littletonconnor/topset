@@ -109,4 +109,15 @@ struct WorkoutLogMaxDayTests {
         #expect(run.lifts.map(\.bestLb) == [285, nil])
         #expect(MaxDayRun.current(defaults, at: ProgramBookMaxDayTests.day(40)) == nil)
     }
+
+    @Test("a max day finished days later still keeps its maxes")
+    func finishedLate() throws {
+        let (workout, squat) = try testing()
+        log.log(
+            try #require(work(squat).first), via: .row, restSeconds: 300, at: ProgramBookMaxDayTests.day(40))
+        _ = log.finish(workout, at: ProgramBookMaxDayTests.day(43))
+        let run = try #require(MaxDayRun.read(defaults))
+        #expect(run.isDone)
+        #expect(run.lifts.first?.bestLb == 285)
+    }
 }

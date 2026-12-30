@@ -51,6 +51,8 @@ public final class SyncService {
     var refusedFiles: Set<String> = []
     /// Signing out is being checked, so a pass sends everything the account lacks.
     var isLeaving = false
+    /// How many changes waited when signing out was last checked.
+    var waitingWhenAsked = 0
     let folder: KeptFolder
     let photo: ProfilePhoto
     private var pass: Task<Void, Never>?
@@ -107,6 +109,7 @@ public final class SyncService {
             // Workouts from another phone or the lifter's AI count toward each lift's next target.
             let arrived = await engine.takePulledLifts()
             if !arrived.isEmpty { await self.rebuildStats(for: arrived) }
+            self.applyToRunningWorkout(await engine.takePulledChanges())
             let waiting = await engine.waiting()
             self.isSyncing = false
             self.record(outcome, waiting: waiting, stopped: Task.isCancelled, tookMs: watch.total)
