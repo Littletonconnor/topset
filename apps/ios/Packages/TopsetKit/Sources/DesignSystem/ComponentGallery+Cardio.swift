@@ -68,7 +68,7 @@ extension ComponentGallery {
                             id: "\(week)",
                             front: .dates(
                                 (0..<7).map { week * 7 + $0 }.map { (1...31).contains($0) ? $0 : nil }),
-                            trained: [week], color: .blue, spoken: "")
+                            trained: [4 - week], color: .blue, spoken: "")
                     }, item: .boot, now: .date(24)), light: .day)
         }
         .background(TrailLight.day.sky[0])

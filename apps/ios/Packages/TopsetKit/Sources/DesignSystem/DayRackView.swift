@@ -42,6 +42,8 @@ struct DayRackView: View {
             }
         }
         .padding(.leading, shape.across(0) - shape.column / 2)
+        // Held to the leading edge, so no frame around the row centres its words off their columns.
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func word(_ words: String, isNow: Bool, isStrong: Bool) -> some View {
@@ -51,9 +53,11 @@ struct DayRackView: View {
             .foregroundStyle(isNow ? Color.black : .white.opacity(isStrong ? 1 : 0.72))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .padding(.horizontal, isNow ? 5 : 0)
+            .padding(.horizontal, isNow ? 3 : 0)
             .frame(minWidth: isNow ? 26 : 0, minHeight: 15)
             .background(isNow ? Color.white : .clear, in: .capsule)
+            // A little of the next column's room, which "Today" needs in whole letters.
+            .padding(.horizontal, isNow ? -2 : 0)
     }
 
     @ViewBuilder
