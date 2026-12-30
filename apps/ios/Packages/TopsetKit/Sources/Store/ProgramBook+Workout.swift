@@ -85,14 +85,40 @@ extension ProgramBook {
     /// Changes for one week of one day reach the workout running that day, if
     /// there is one: its sets left change the same way the session would have.
     func applyToRunningWorkout(_ changes: [AdjustOp], program: Program, week: Int, dayKey: String) {
-        let log = WorkoutLog(context: context)
+        guard let (log, workout, session) = running(program, week: week, dayKey: dayKey) else { return }
+        log.apply(changes, to: workout, planned: session?.exercises ?? [:])
+    }
+
+    /// The same for changes just undone: its sets left go back to what the day plans without them.
+    func takeBackFromRunningWorkout(_ changes: [AdjustOp], program: Program, week: Int, dayKey: String) {
+        guard let (log, workout, session) = running(program, week: week, dayKey: dayKey), let session else { return }
+        log.takeBack(changes, from: workout, session: session)
+    }
+
+    /// The workout under way when it is this day of this week, with the day as the week plans it now.
+    private func running(_ program: Program, week: Int, dayKey: String) -> (WorkoutLog, Workout, SessionPlan?)? {
+        let log = WorkoutLog(context: context, defaults: defaults)
         guard let workout = log.activeWorkout(), workout.programID == program.id, workout.dayKey == dayKey,
             program.calendar?.week(of: workout.startedAt) == week
-        else { return }
+        else { return nil }
         let day = program.current?.plan.days.first { $0.dayKey == dayKey }
-        let slots = day.map { sessionPlan($0, in: program, week: week).slots.map(\.prescription) } ?? []
-        log.apply(
-            changes, to: workout,
-            planned: Dictionary(slots.map { ($0.slotKey, $0.exerciseID) }) { first, _ in first })
+        return (log, workout, day.map { sessionPlan($0, in: program, week: week) })
+    }
+
+    /// The day `workout` is, as its week plans it now, and the week's changes to it. Nil without a program.
+    func session(of workout: Workout) -> (plan: SessionPlan, changes: [SessionOverride])? {
+        guard let place = plan(of: workout), let program = findProgram(place.programID),
+            let day = program.current?.plan.days.first(where: { $0.dayKey == place.dayKey })
+        else { return nil }
+        return (
+            sessionPlan(day, in: program, week: place.week), program.overrides(week: place.week, dayKey: day.dayKey)
+        )
+    }
+}
+
+extension SessionPlan {
+    /// The lift each slot runs.
+    var exercises: [String: String] {
+        Dictionary(slots.map { ($0.prescription.slotKey, $0.prescription.exerciseID) }) { first, _ in first }
     }
 }

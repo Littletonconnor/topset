@@ -73,9 +73,14 @@ extension SyncService {
     }
 
     /// After a restore, tells which workouts came from an import: they arrive
-    /// page by page, after the import that brought them.
+    /// page by page, after the import that brought them. The lifts not begun of
+    /// a workout that came back running are read here too, before its plan is made again.
     func linkImports(using api: TopsetAPI) async throws {
-        await engine.takeKept(try await api.kept().items.filter { $0.key.hasPrefix(SyncEngine.importKey("")) })
+        let items = try await api.kept().items
+        await engine.takeKept(items.filter { $0.key.hasPrefix(SyncEngine.importKey("")) })
+        if let running = defaults.string(forKey: Self.runningKey) {
+            KeptValues(defaults).take(items.filter { $0.key == UnstartedLifts.key(running) })
+        }
     }
 
     // MARK: Profile photo and routes

@@ -121,14 +121,16 @@ struct SyncEngineAcceptedChangeTests {
     }
 
     /// The program as the server lists it, with the bench at 155 today.
-    private func record(_ program: Program, week: Int) throws -> ProgramRecord {
+    private func record(
+        _ program: Program, week: Int, id: SessionOverrideID = SessionOverrideID(), deletedAt: Date? = nil
+    ) throws -> ProgramRecord {
         let header = ProgramRecord.Header(
             id: try #require(ProgramID(rawValue: program.id)), name: program.name, goal: "muscle", status: .active,
             startedOn: program.startedOn, endedOn: nil, origin: .ai, createdAt: .now)
         let lighter = SessionOverrideRecord(
-            id: SessionOverrideID(), week: week, dayKey: "push-a",
+            id: id, week: week, dayKey: "push-a",
             changes: [.setLoad(slotKey: "push-a.1", loadLb: 155)],
-            proposalID: ProposalID(), createdAt: .now, deletedAt: nil)
+            proposalID: ProposalID(), createdAt: .now, deletedAt: deletedAt)
         return ProgramRecord(program: header, versions: [], overrides: [lighter])
     }
 
@@ -150,6 +152,20 @@ struct SyncEngineAcceptedChangeTests {
         #expect(bench.orderedSets.filter(\.type.isWork).allSatisfy { $0.loadLb == 155 })
         await engine.mergePrograms([server], at: .now)
         #expect(await engine.takePulledChanges().isEmpty)
+    }
+
+    @Test("undone on another phone, it leaves the workout under way")
+    func undoneElsewhere() async throws {
+        let (program, week, workout) = try running()
+        let id = SessionOverrideID()
+        let sync = SyncService(container: programs.container)
+        await engine.mergePrograms([try record(program, week: week, id: id)], at: .now)
+        sync.applyToRunningWorkout(await engine.takePulledChanges())
+        #expect(workout.orderedExercises.first?.targetLoadLb == 155)
+        await engine.mergePrograms([try record(program, week: week, id: id, deletedAt: .now)], at: .now)
+        sync.applyToRunningWorkout(await engine.takePulledChanges())
+        let bench = try #require(workout.orderedExercises.first)
+        #expect(bench.orderedSets.filter(\.type.isWork).allSatisfy { $0.loadLb == 185 })
     }
 
     @Test("a workout started after it arrived opened with it, and isn't changed again")

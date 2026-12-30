@@ -30,6 +30,7 @@ public enum WatchWorkout {
             id: exercise.id, name: exercise.name, tracking: exercise.tracking,
             loadMode: exercise.loadMode, scale: catalog?.scale ?? .short,
             loadingType: catalog?.loadingType ?? .barbell)
+        lift.exerciseID = exercise.exerciseID
         lift.place = exercise.supersetPlace
         lift.rpe = EffortScale.planned(for: athlete) == nil ? nil : exercise.rpeRange
         let own = gym.forLift(catalog)
@@ -102,7 +103,7 @@ extension WatchWorkout {
         let lift = { (id: String) in workout.exercises.first { $0.id == id } }
         switch command.action {
         case .set(let result):
-            guard let exercise = lift(result.liftID) else {
+            guard let exercise = lift(result.liftID) ?? keep(result, in: workout, log: log) else {
                 Diagnostics.note("watch set without its lift", area: "watch")
                 return nil
             }
@@ -127,6 +128,14 @@ extension WatchWorkout {
         case .finish, .recording, .saved, .trouble: break
         }
         return nil
+    }
+
+    /// The lift of a set done on the Watch after the phone swapped it away or took it out: the set was really done,
+    /// so the lift comes back with that set alone. Nil when nothing was logged.
+    private static func keep(_ result: WatchCommand.Result, in workout: Workout, log: WorkoutLog) -> WorkoutExercise? {
+        guard result.loggedAt != nil, let exercise = result.exerciseID.flatMap(Catalog.exercise) else { return nil }
+        Diagnostics.note("watch set brought its lift back", area: "watch")
+        return log.addDone(exercise, ids: (lift: result.liftID, set: result.setID), as: result.figure.type, to: workout)
     }
 
     private static func take(

@@ -186,3 +186,38 @@ extension WatchWorkoutTests {
         #expect(RestPolicy.seconds(after: try #require(curl.orderedSets.first), athlete: athlete) == 45)
     }
 }
+
+/// Lifts the phone took away while the Watch was out of reach.
+extension WatchWorkoutTests {
+    @Test("a set done on a lift the phone swapped away meanwhile is kept, under the lift it was done on")
+    func swappedAway() throws {
+        let workout = try workout()
+        let bench = try #require(workout.orderedExercises.first)
+        let benchID = bench.id
+        var wrist = watch(workout)
+        try logNext(&wrist, at: now)
+        let dumbbells = try #require(Catalog.exercise("dumbbell-bench-press"))
+        let added = try #require(log.swap(bench, for: dumbbells, athlete: nil))
+        for _ in 0..<2 { _ = WatchWorkout.apply(wrist.batch.commands, in: container.mainContext, now: now) }
+        #expect(workout.exercises.count == 3)
+        let back = try #require(workout.exercises.first { $0.id == benchID })
+        #expect(back.exerciseID == "barbell-bench-press")
+        #expect(back.orderedSets.map(\.loadLb) == [185])
+        #expect(back.orderedSets.map(\.reps) == [8])
+        #expect(back.orderedSets.first?.completedAt == now)
+        #expect(added.sets.allSatisfy { !$0.isLogged })
+        #expect(workout.orderedExercises.map(\.position) == [1, 2, 3])
+    }
+
+    @Test("a set taken back on the Watch never brings a lift back")
+    func undoneOnTheWatch() throws {
+        let workout = try workout()
+        var wrist = watch(workout)
+        try logNext(&wrist, at: now)
+        wrist.undoLast(now: now)
+        let last = try #require(wrist.batch.commands.last)
+        log.remove(try #require(workout.orderedExercises.first))
+        _ = WatchWorkout.apply([last], in: container.mainContext, now: now)
+        #expect(workout.exercises.count == 1)
+    }
+}

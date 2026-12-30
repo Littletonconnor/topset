@@ -11,6 +11,8 @@ extension WorkoutLog {
         /// Workouts already in the outbox for this tap.
         var queued: Set<String> = []
         var afterSaving: [() -> Void] = []
+        /// Workouts whose lifts not begun are kept once this tap is saved.
+        var kept: Set<String> = []
         /// The lifter, read once for the tap and before it changes anything: a
         /// read made with changes waiting goes through every one of them.
         let lifter: Athlete?
@@ -59,6 +61,9 @@ extension WorkoutLog {
         workout.touch(at: date)
         queue(workout, at: date)
         save()
+        if gathering?.kept.insert(workout.id).inserted ?? true {
+            afterSaving { [defaults] in UnstartedLifts.keep(workout, in: defaults) }
+        }
     }
 
     /// Puts the workout in the outbox, once for each tap. A tap that changes

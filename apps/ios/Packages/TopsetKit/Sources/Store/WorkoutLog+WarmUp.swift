@@ -33,7 +33,12 @@ extension WorkoutLog {
             let first = exercise.orderedSets.first(where: { $0.type.isWork }),
             let working = first.loadLb
         else { return [] }
-        let earlier = (exercise.workout?.orderedExercises ?? [])
+        // A lift deleted since the last save is still in the list, with its old place.
+        let lifts = (exercise.workout?.orderedExercises ?? []).filter { !$0.isDeleted }
+        // Two lifts in one place come back in either order, and the warm-ups with them.
+        assert(Set(lifts.map(\.position)).count == lifts.count, "Number the lifts before asking for warm-ups")
+        let earlier =
+            lifts
             .prefix { $0.id != exercise.id }
             .compactMap { Catalog.exercise($0.exerciseID) }
         let work = WarmUpPlan.Work(

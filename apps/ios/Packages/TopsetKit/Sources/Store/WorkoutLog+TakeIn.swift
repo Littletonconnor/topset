@@ -57,6 +57,7 @@ extension WorkoutLog {
     /// Finished on another phone: rows never logged go, as Finish does here.
     private func close(_ workout: Workout) {
         workout.restEndsAt = nil
+        UnstartedLifts.forget(workout.id, in: defaults)
         for exercise in workout.exercises where !exercise.isDeleted {
             let logged = exercise.sets.contains { $0.isLogged && !$0.isDeleted }
             for set in exercise.sets where !set.isLogged { context.delete(set) }

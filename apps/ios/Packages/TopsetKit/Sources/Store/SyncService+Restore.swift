@@ -119,8 +119,15 @@ extension SyncService {
     private func planBackRunning() {
         guard let id = defaults.string(forKey: Self.runningKey) else { return }
         let context = container.mainContext
-        WorkoutLog(context: context, defaults: defaults).planBack(id, for: Profile(context: context).current())
+        let log = WorkoutLog(context: context, defaults: defaults)
+        log.planBack(id, for: Profile(context: context).current())
         defaults.removeObject(forKey: Self.runningKey)
+        // One of its lifts may have been begun, or it finished, while the rest was on its way.
+        if let workout = log.workout(id) {
+            UnstartedLifts.keep(workout, in: defaults)
+        } else {
+            UnstartedLifts.forget(id, in: defaults)
+        }
     }
 
     /// Works out each lift's next target and best again. The bests, which

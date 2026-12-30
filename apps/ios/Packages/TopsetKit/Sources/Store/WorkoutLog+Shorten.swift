@@ -12,15 +12,24 @@ public struct WorkoutCut {
         let sets: [WorkoutSet]
     }
 
+    /// A set taken from a lift that stayed, with that lift's id: the lift itself may be gone by Undo.
+    struct Taken {
+        let liftID: String
+        let set: DeletedSet
+    }
+
     let workout: Workout
     let removed: [Removed]
-    let sets: [DeletedSet]
+    let sets: [Taken]
     /// Each lift's planned sets and superset before the cut, by id.
     let before: [String: Before]
     /// Every lift's id in order before the cut.
     let order: [String]
+    /// The week's changes to the day the workout already had.
+    let changes: Set<String>
 
     struct Before {
+        let slotKey: String?
         let plannedSets: Int
         let superset: String?
         let supersetRestSeconds: Int?
@@ -50,7 +59,9 @@ extension WorkoutLog {
 
     /// Cuts what is left to `minutes`. Nil when it all fits already.
     public func shorten(_ workout: Workout, to minutes: Int) -> WorkoutCut? {
-        let program = ProgramBook(context: context).activeProgram()
+        let book = ProgramBook(context: context, defaults: defaults)
+        let program = book.activeProgram()
+        let changes = Set((book.session(of: workout)?.changes ?? []).map(\.id))
         let focus = program?.id == workout.programID ? program?.current?.plan.focus ?? [] : []
         let order = workout.orderedExercises
         let kept = ShortDay.sets(Self.lifts(workout, focus: focus), minutes: minutes)
@@ -59,12 +70,12 @@ extension WorkoutLog {
                 (
                     $0.id,
                     WorkoutCut.Before(
-                        plannedSets: $0.plannedSets, superset: $0.superset,
+                        slotKey: $0.slotKey, plannedSets: $0.plannedSets, superset: $0.superset,
                         supersetRestSeconds: $0.supersetRestSeconds)
                 )
             }, uniquingKeysWith: { first, _ in first })
         var removed: [WorkoutCut.Removed] = []
-        var sets: [DeletedSet] = []
+        var sets: [WorkoutCut.Taken] = []
         for (lift, count) in zip(order, kept) {
             if count == 0, !lift.sets.contains(where: \.isLogged) {
                 removed.append(
@@ -78,7 +89,7 @@ extension WorkoutLog {
             let extra = working.filter { !$0.isLogged }.suffix(max(0, working.count - count))
             guard !extra.isEmpty else { continue }
             for set in extra {
-                if let deleted = DeletedSet(set) { sets.append(deleted) }
+                if let deleted = DeletedSet(set) { sets.append(.init(liftID: lift.id, set: deleted)) }
                 context.delete(set)
             }
             lift.plannedSets = max(1, min(lift.plannedSets, working.count - extra.count))
@@ -91,39 +102,8 @@ extension WorkoutLog {
         Diagnostics.note(
             "workout shortened", area: "workout",
             ["minutes": .int(minutes), "lifts": .int(removed.count), "sets": .int(sets.count)])
-        return WorkoutCut(workout: workout, removed: removed, sets: sets, before: before, order: order.map(\.id))
-    }
-
-    /// Puts back every lift and set the cut took, where each was. Sets logged since stay.
-    public func undo(_ cut: WorkoutCut) {
-        let workout = cut.workout
-        guard workout.status == .inProgress else { return }
-        var order = workout.orderedExercises
-        for entry in cut.removed where !order.contains(where: { $0.id == entry.lift.id }) {
-            let lift = entry.lift
-            // Right after the nearest lift that came before it and is still there.
-            let earlier = Set(cut.order.prefix { $0 != lift.id })
-            let index = order.lastIndex { earlier.contains($0.id) }.map { $0 + 1 } ?? 0
-            lift.workout = workout
-            context.insert(lift)
-            for set in entry.sets { insertSet(set, into: lift) }
-            order.insert(lift, at: index)
-        }
-        for deleted in cut.sets
-        where !deleted.exercise.isGone && deleted.exercise.workout != nil
-            && !deleted.exercise.sets.contains(where: { $0.id == deleted.id })
-        {
-            insertSet(deleted.remade(), into: deleted.exercise)
-        }
-        for lift in order {
-            guard let was = cut.before[lift.id] else { continue }
-            lift.plannedSets = was.plannedSets
-            lift.superset = was.superset
-            lift.supersetRestSeconds = was.supersetRestSeconds
-        }
-        tidySupersets(order)
-        ShortMemory(defaults).undo(workout.id)
-        commit(workout)
+        return WorkoutCut(
+            workout: workout, removed: removed, sets: sets, before: before, order: order.map(\.id), changes: changes)
     }
 
     private static func lifts(_ workout: Workout, focus: [String]) -> [ShortDay.Lift] {

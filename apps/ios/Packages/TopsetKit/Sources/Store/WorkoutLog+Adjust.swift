@@ -9,14 +9,21 @@ import Training
 extension WorkoutLog {
     /// - Parameter planned: the lift each slot runs this week. A weight named for it stays off one the lifter
     ///   swapped in.
-    public func apply(_ changes: [AdjustOp], to workout: Workout, planned: [String: String] = [:]) {
-        let opening = !Self.hasWorkingSet(in: workout)
+    /// - Parameter slots: only the lifts in these slots change, ones the workout got back after the rest had
+    ///   changed; nil for all of them.
+    public func apply(
+        _ changes: [AdjustOp], to workout: Workout, planned: [String: String] = [:], slots: Set<String>? = nil
+    ) {
+        let opening = slots == nil ? !Self.hasWorkingSet(in: workout) : workout.deload
         var planned = planned
         var moved: Set<String> = []
         for change in changes {
             if case .swapExercise(let slotKey, let exerciseID) = change { planned[slotKey] = exerciseID }
             let targets = workout.orderedExercises.filter { exercise in
-                change.slotKey.map { $0 == exercise.slotKey } ?? (exercise.slotKey != nil)
+                guard !exercise.isDeleted, let own = exercise.slotKey, slots?.contains(own) ?? true else {
+                    return false
+                }
+                return change.slotKey.map { $0 == own } ?? true
             }
             for exercise in targets {
                 if case .setLoad(let slotKey, _) = change,
@@ -33,7 +40,10 @@ extension WorkoutLog {
         // Nothing lifted yet: the whole workout is the lighter one it would have opened as.
         if opening, changes.contains(where: SessionPlan.lighterDay) {
             workout.deload = true
-            for exercise in workout.orderedExercises where exercise.slotKey != nil { exercise.easeEffort() }
+            for exercise in workout.orderedExercises {
+                guard let own = exercise.slotKey, slots?.contains(own) ?? true else { continue }
+                exercise.easeEffort()
+            }
         }
         commit(workout)
     }
@@ -44,6 +54,11 @@ extension WorkoutLog {
         exercise.targetReason = nil
         exercise.percent = nil
         exercise.maxLb = nil
+        climbAgain(exercise)
+    }
+
+    /// The warm-ups still to do, worked out again for the lift's weight now.
+    func climbAgain(_ exercise: WorkoutExercise) {
         guard !exercise.sets.contains(where: { $0.isLogged && $0.type.isWork }),
             exercise.sets.contains(where: { !$0.isLogged && $0.type == .warmup })
         else { return }
@@ -121,7 +136,7 @@ extension WorkoutExercise {
 }
 
 extension AdjustOp {
-    fileprivate var isLoad: Bool {
+    var isLoad: Bool {
         switch self {
         case .scaleLoad, .setLoad: true
         case .changeSets, .swapExercise, .skipExercise, .skipDay, .moveDay, .addFromDay: false
