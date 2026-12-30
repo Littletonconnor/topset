@@ -61,7 +61,7 @@ function xcodeEnv(): NodeJS.ProcessEnv {
     : process.env;
 }
 
-/** SwiftLint's pinned release bundle, downloaded once and checked against its checksum. */
+/** SwiftLint's pinned release bundle, downloaded once (again when GitHub answers 502), its checksum checked. */
 function swiftLintDir(): string {
   const dir = join(root, "node_modules", ".cache", "swiftlint", SWIFTLINT.version);
   const marker = join(dir, "SwiftLintBinary.artifactbundle", "info.json");
@@ -71,7 +71,8 @@ function swiftLintDir(): string {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   const zip = join(dir, "bundle.zip");
-  const download = spawnSync("curl", ["-fsSL", "-o", zip, swiftLintBundleUrl(SWIFTLINT.version)], { stdio: "inherit" });
+  const args = ["-fsSL", "--retry", "5", "--retry-all-errors", "-o", zip, swiftLintBundleUrl(SWIFTLINT.version)];
+  const download = spawnSync("curl", args, { stdio: "inherit" });
   if (download.status !== 0) {
     throw new Error(`Could not download SwiftLint ${SWIFTLINT.version}.`);
   }
