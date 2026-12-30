@@ -38,7 +38,7 @@ public struct FirstMonthScreen: View {
                 PlatePins.Names(month == nil ? PlatePins.waiting : pins, light: light, onSelect: open)
             }
         } rest: {
-            if let month, !month.others.isEmpty { others(month) }
+            if let month, !month.others.isEmpty { others(month).padding(.top, SkyPlace.overTitle) }
         }
         .navigationDestination(item: $opened) { ExerciseScreen(exerciseID: $0) }
         .task { await load() }

@@ -9,18 +9,23 @@ public struct OpenSky: View {
     private let floor: CGFloat
     private let plate: CGPoint
     private let radius: CGFloat
+    private let isLow: Bool
 
     /// - Parameters:
     ///   - clear: how far down the words go.
     ///   - floor: how far down the ground starts.
     ///   - plate: the middle of the plate in the sky.
     ///   - radius: half the plate.
-    public init(light: TrailLight, clear: CGFloat, floor: CGFloat, plate: CGPoint, radius: CGFloat) {
+    ///   - isLow: the far mountains stay under the words too, behind a picture as busy as a row of pins.
+    public init(
+        light: TrailLight, clear: CGFloat, floor: CGFloat, plate: CGPoint, radius: CGFloat, isLow: Bool = false
+    ) {
         self.light = light
         self.clear = clear
         self.floor = floor
         self.plate = plate
         self.radius = radius
+        self.isLow = isLow
     }
 
     public var body: some View {
@@ -36,7 +41,8 @@ public struct OpenSky: View {
             var lowered = context
             lowered.translateBy(x: 0, y: land.top)
             let foot = floor - land.top
-            painter.mountains(.init(peaks: LandPainter.far, inks: light.far, foot: foot + 4), in: lowered)
+            let far = isLow ? LandPainter.farUnderTitle : LandPainter.far
+            painter.mountains(.init(peaks: far, inks: light.far, foot: foot + 4), in: lowered)
             painter.haze(foot: foot, height: land.height * 0.2, opacity: 0.45, in: lowered)
             painter.mountains(.init(peaks: LandPainter.near, inks: light.near, foot: foot + 6), in: lowered)
             let whole = LandPainter(size: size, light: light, sun: sun)

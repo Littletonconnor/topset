@@ -99,13 +99,13 @@ struct LiftsList: View {
                 .padding(.bottom, Space.s4)
         }
         if lists.hasCardio {
-            header("Cardio")
+            header("Cardio", isFirst: unchecked.isEmpty)
             NavigationLink(value: CardioScreen.Route()) { CardioCard(figures: cardio) }
                 .buttonStyle(.plain)
                 .padding(.bottom, Space.s4)
         }
         if !lists.recent.isEmpty {
-            header("Recent")
+            header("Recent", isFirst: unchecked.isEmpty && !lists.hasCardio)
             LiftRows(lifts: lists.recent, standings: standings)
                 .padding(.bottom, Space.s4)
         }
@@ -139,9 +139,11 @@ struct LiftsList: View {
         if !Task.isCancelled { cardioMark = mark }
     }
 
-    private func header(_ title: LocalizedStringKey) -> some View {
+    /// - Parameter isFirst: it opens the page, whose rounded top needs more room over words than over a card.
+    private func header(_ title: LocalizedStringKey, isFirst: Bool = false) -> some View {
         Text(title).font(.topsetTitle3).foregroundStyle(Palette.ink)
             .padding(.horizontal, Space.s1)
+            .padding(.top, isFirst ? SkyPlace.overTitle : 0)
             .accessibilityAddTraits(.isHeader)
     }
 }

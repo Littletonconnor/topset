@@ -18,8 +18,12 @@ struct HistoryHeader: View {
     var body: some View {
         SkyHeader(picture, place: place, light: light, startsBesideBar: true, opens: .tap(onOpen)) {
             let title = String(localized: "History")
-            SkyWords(
-                eyebrow: sky?.title == title ? nil : title, title: sky?.title ?? " ", detail: sky.map(\.detail) ?? " ")
+            // Level with the bar's buttons, so the big line starts under them and has the width to itself.
+            if sky?.title != title {
+                Text(verbatim: title).font(.topsetHeadline).frame(minHeight: HitTarget.min)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            SkyWords(title: sky?.title ?? " ", detail: sky.map(\.detail) ?? " ")
         } ground: {
             EmptyView()
         }
