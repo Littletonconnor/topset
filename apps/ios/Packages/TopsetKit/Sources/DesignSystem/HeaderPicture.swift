@@ -62,6 +62,11 @@ public enum HeaderPicture: Equatable, Sendable {
         }
     }
 
+    /// A row of pins, which stands clearest over low mountains.
+    var isPins: Bool {
+        if case .plates = self { true } else { false }
+    }
+
     /// The middle of the plate in the sky, behind what the picture is about.
     func plate(in chart: CGRect, room: StandRoom = .header) -> (middle: CGPoint, radius: CGFloat) {
         switch self {

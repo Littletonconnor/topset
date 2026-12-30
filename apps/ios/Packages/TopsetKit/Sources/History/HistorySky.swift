@@ -19,8 +19,8 @@ struct HistorySky: Equatable {
     /// What a gold plate is; nil when there is no weight to stack.
     let note: String?
 
-    /// Pins that keep room for "Overhead" and "Abduction" at full size.
-    static let most = 5
+    /// Pins that keep room for "Preacher Curl" on one line.
+    static let most = 4
     /// Gold plates a pin holds over its blue one.
     static let plates = 7
 
@@ -40,7 +40,7 @@ struct HistorySky: Equatable {
                 gain.gained.map { String(localized: "up \($0) \(gain.words)") } ?? gain.words
             }
             return PlatePins.Pin(
-                id: lift.id, label: Catalog.shortName(lift.id), done: 1 + gold, best: gold,
+                id: lift.id, label: Catalog.oneLineName(lift.id), done: 1 + gold, best: gold,
                 spoken: [Catalog.name(lift.id), said].compactMap(\.self).joined(separator: ", "))
         }
         let size = "\(decimalText(each)) \(unit.symbol)"

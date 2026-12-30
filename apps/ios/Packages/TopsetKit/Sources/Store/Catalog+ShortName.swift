@@ -13,6 +13,14 @@ extension Catalog {
         }
     }
 
+    /// The short name where it fits on one line under a pin, or else the lift alone: "Reverse-Grip Pulldown" is
+    /// "Pulldown".
+    public static func oneLineName(_ id: String) -> String { oneLine(shortName(id)) }
+
+    static func oneLine(_ short: String) -> String {
+        short.count <= 14 ? short : short.split(separator: " ").last.map(String.init) ?? short
+    }
+
     private static let gear = Set<Substring>(["Barbell", "Dumbbell", "Machine", "Cable"])
     /// Words that can't start a name.
     private static let joins: Set<Substring> = ["and", "to", "the", "of"]

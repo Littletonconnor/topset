@@ -38,4 +38,17 @@ struct HeaderPictureTests {
         let lifter = HeaderPicture.lifter("deadlift")
         #expect(lifter.height(width: 393, in: .step(760)) > lifter.height(width: 393))
     }
+
+    @Test("over a row of pins the far mountains stay under the words")
+    func lowMountains() {
+        let picture = HeaderPicture.plates([], room: PlatePins.tall)
+        #expect(picture.isPins)
+        #expect(!HeaderPicture.lifter("back-squat").isPins)
+        let floor: CGFloat = 400
+        let clear = floor - picture.height(width: 402)
+        let land = OpenSky.land(clear: clear, floor: floor)
+        for peak in LandPainter.farUnderTitle {
+            #expect(land.top + peak.y * land.height >= clear)
+        }
+    }
 }

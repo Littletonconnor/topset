@@ -10,6 +10,8 @@ public struct SkyPlace: Equatable, Sendable {
 
     /// The ground that runs on under the page's rounded top.
     public static let tuck: CGFloat = Radius.xl
+    /// More room over the page's first words when it opens on a section's title rather than a card.
+    public static let overTitle: CGFloat = Space.s3
     /// How far a page scrolls before its bar says its name.
     static let nameHeight: CGFloat = 40
 

@@ -43,7 +43,7 @@ public struct RecapScreen: View {
                     Text("Workouts you finish count toward the next recap.")
                         .font(.topsetBody).foregroundStyle(Palette.ink2)
                 } else if !recap.lifts.isEmpty {
-                    lifts(recap.lifts)
+                    lifts(recap.lifts).padding(.top, SkyPlace.overTitle)
                 }
             }
             if let friends {

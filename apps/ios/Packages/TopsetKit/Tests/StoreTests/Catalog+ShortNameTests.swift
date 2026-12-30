@@ -25,6 +25,17 @@ struct CatalogShortNameTests {
         #expect(Catalog.short(name) == short)
     }
 
+    @Test("under a pin a name keeps to one line, and one too long is the lift alone")
+    func oneLine() {
+        #expect(Catalog.oneLine("Preacher Curl") == "Preacher Curl")
+        #expect(Catalog.oneLine("Reverse-Grip Pulldown") == "Pulldown")
+        #expect(Catalog.oneLineName("back-squat") == "Squat")
+        #expect(
+            Catalog.all.allSatisfy {
+                !Catalog.oneLineName($0.id).contains(" ") || Catalog.oneLineName($0.id).count <= 14
+            })
+    }
+
     @Test("every lift in the catalog has one, at most two words and what joins them")
     func all() {
         for exercise in Catalog.all {
