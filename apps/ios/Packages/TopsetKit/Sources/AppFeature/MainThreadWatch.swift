@@ -7,12 +7,20 @@ import QuartzCore
 /// lifter felt, and the performance tests read them through `PerfProbe`.
 /// The observer is on the main run loop, so it only ever calls back on the main thread.
 final class MainThreadWatch {
-    private let onTurn: (Double) -> Void
+    /// How long a turn took, and how much of it the thread was working rather than waiting, in milliseconds.
+    typealias Turn = (ms: Double, worked: Double)
+
+    private let onTurn: (Turn) -> Void
+    private let looks: StallLooks?
     private var woke: CFTimeInterval?
+    private var workedBefore = 0.0
     private var observer: CFRunLoopObserver?
 
-    /// - Parameter onTurn: told how many milliseconds each turn took, on the main thread.
-    init(onTurn: @escaping (Double) -> Void) {
+    /// - Parameters:
+    ///   - looks: told when each turn begins and ends, to look into the long ones.
+    ///   - onTurn: told how long each turn took, on the main thread.
+    init(looks: StallLooks? = nil, onTurn: @escaping (Turn) -> Void) {
+        self.looks = looks
         self.onTurn = onTurn
     }
 
@@ -35,10 +43,20 @@ final class MainThreadWatch {
         let now = CACurrentMediaTime()
         if activity == .afterWaiting {
             woke = now
+            workedBefore = Self.worked()
+            looks?.turnBegan()
             return
         }
+        looks?.turnEnded()
         guard let woke else { return }
         self.woke = nil
-        onTurn((now - woke) * 1000)
+        onTurn(((now - woke) * 1000, Self.worked() - workedBefore))
+    }
+
+    /// How long this thread has run on a processor since it began, in milliseconds.
+    private static func worked() -> Double {
+        var time = timespec()
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &time)
+        return Double(time.tv_sec) * 1000 + Double(time.tv_nsec) / 1e6
     }
 }

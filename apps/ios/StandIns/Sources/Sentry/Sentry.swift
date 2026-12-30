@@ -14,6 +14,28 @@ public final class SentryMessage: NSObject {
     public let formatted: String
     public init(formatted: String) { self.formatted = formatted }
 }
+public final class Frame: NSObject {
+    public var function: String?
+    public var package: String?
+    public var imageAddress: String?
+    public var instructionAddress: String?
+    public var inApp: NSNumber?
+    public override init() {}
+}
+public final class SentryStacktrace: NSObject {
+    public var frames: [Frame]
+    public var registers: [String: String]
+    public init(frames: [Frame], registers: [String: String]) { (self.frames, self.registers) = (frames, registers) }
+}
+public final class SentryThread: NSObject {
+    public var threadId: NSNumber?
+    public var name: String?
+    public var stacktrace: SentryStacktrace?
+    public var crashed: NSNumber?
+    public var current: NSNumber?
+    public var isMain: NSNumber?
+    public init(threadId: NSNumber?) { self.threadId = threadId }
+}
 public final class Event: NSObject {
     public var level: SentryLevel
     public var message: SentryMessage?
@@ -21,6 +43,7 @@ public final class Event: NSObject {
     public var fingerprint: [String]?
     public var extra: [String: Any]?
     public var exceptions: [Exception]?
+    public var threads: [SentryThread]?
     public var breadcrumbs: [Breadcrumb]?
     public var user: User?
     public var timestamp: Date?

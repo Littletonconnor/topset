@@ -1,5 +1,6 @@
 import Foundation
 import QuartzCore
+import Store
 import UIKit
 import os
 
@@ -18,9 +19,9 @@ enum PerfProbe {
         private static let frames = FrameWatch()
         /// Turns of 2 ms or more, stamped with the wall clock so a test can pick its own.
         private static var busy: [[Double]] = []
-        private static let mainThread = MainThreadWatch { milliseconds in
-            guard milliseconds >= 2 else { return }
-            busy.append([Date().timeIntervalSince1970, milliseconds])
+        private static let mainThread = MainThreadWatch { turn in
+            guard turn.ms >= 2 else { return }
+            busy.append([Date().timeIntervalSince1970, turn.ms])
             if busy.count > 2000 { busy.removeFirst(busy.count - 2000) }
         }
     #endif
