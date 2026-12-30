@@ -21,21 +21,17 @@ enum CrashReporting {
     /// release build goes first. `confirmEnvironment()` corrects it.
     static var environment: String { Diagnostics.distribution ?? "testflight" }
 
-    /// Starts reporting. Called first at launch so a crash while the database
-    /// opens is caught too. Debug builds never report, so a crash while
-    /// developing in the Simulator stays in Xcode.
+    /// Starts reporting, once the launch is over: starting takes the main thread for 50 to 190 ms, a sixth of what a
+    /// lifter waited for Today. `ReportingStart` says when it goes first instead. Debug builds never report, so a crash
+    /// while developing in the Simulator stays in Xcode.
     static func start() {
         #if !DEBUG
-            guard let options = options(dsn: dsn) else { return }
-            let clock = ContinuousClock()
-            let began = clock.now
+            guard !dsn.isEmpty else { return }
             firstOpen.watch()
-            SentrySDK.start(options: options)
+            // What the launch logs waits here, in order, until there is somewhere to send it.
+            queue.suspend()
             Diagnostics.install(sink)
-            // What starting costs the launch, against its 400 ms budget for the first frame.
-            Diagnostics.note(
-                "crash reporting started", area: "launch", ["ms": .double(milliseconds(clock.now - began))])
-            confirmEnvironment()
+            reporting.launch()
         #elseif targetEnvironment(simulator)
             // `scripts/xcode.sh openings` measures what starting costs a launch, with a key that reaches nobody.
             guard ProcessInfo.processInfo.arguments.contains("-TopsetTimesReporting"),
@@ -43,6 +39,16 @@ enum CrashReporting {
             else { return }
             SentrySDK.start(options: options)
         #endif
+    }
+
+    private static let reporting = ReportingStart {
+        guard let options = options(dsn: dsn) else { return }
+        let clock = ContinuousClock()
+        let began = clock.now
+        SentrySDK.start(options: options)
+        queue.resume()
+        Diagnostics.note("crash reporting started", area: "launch", ["ms": .double(milliseconds(clock.now - began))])
+        confirmEnvironment()
     }
 
     /// Sends each issue as an error event and an error log, and each note
