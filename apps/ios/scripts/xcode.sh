@@ -61,6 +61,12 @@
 #                                  `duo` the main screens on a wide display
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
+#   scripts/xcode.sh openings      open the screens a lifter opens most again and
+#                                  again in an optimized build, and print how
+#                                  long the main thread worked each time and on
+#                                  what (OpeningTests, openings.yml); it only
+#                                  measures, and Macs differ, so compare two
+#                                  builds from one run
 #   scripts/xcode.sh run [--seed week3]
 #                                  build, install and open the app on the
 #                                  simulator, optionally with a seeded lifter:
@@ -485,6 +491,44 @@ note_work() {
     sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >"$1/noting" 2>&1 \
       || echo "no notes for $name: $(tail -1 "$1/noting")" >>"$1/month.log"
   done
+}
+
+# The same for the openings: half a minute a millisecond at a time, ending when the next one begins.
+note_openings() {
+  local name
+  while sleep 0.2; do
+    [[ -e "$1/sampling" ]] || continue
+    name=$(cat "$1/sampling")
+    sample Topset 25 1 -mayDie -file "$1/$name.txt" >/dev/null 2>&1 &
+    sleep 1
+    rm -f "$1/sampling"
+    wait $! || true
+  done
+}
+
+# Launches the app the tests left behind five times with nothing driving it, then leaves it and comes back three times,
+# noting what it is busy with.
+note_launches() {
+  local run
+  xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+  xcrun simctl launch "$simulator_id" app.topset.Topset -TopsetFresh YES -TopsetSeed year >/dev/null
+  sleep 25
+  for run in 1 2 3 4 5; do
+    xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+    sleep 2
+    sample Topset 4 1 -wait -mayDie -file "$1/launch-$run.txt" >/dev/null 2>&1 &
+    sleep 1
+    xcrun simctl launch "$simulator_id" app.topset.Topset >/dev/null
+    wait $! || true
+  done
+  sample Topset 12 1 -mayDie -file "$1/return.txt" >/dev/null 2>&1 &
+  for run in 1 2 3; do
+    xcrun simctl launch "$simulator_id" com.apple.Preferences >/dev/null
+    sleep 1.5
+    xcrun simctl launch "$simulator_id" app.topset.Topset >/dev/null
+    sleep 2
+  done
+  wait $! || true
 }
 
 # Plays a UI test class ($1) against the real API on this machine, on a clock the
@@ -974,6 +1018,30 @@ PY
     find build/perf -name '*.txt' -exec cat {} \; -exec echo \; | sed 's/^/ios: /'
     exit $status
     ;;
+  openings)
+    # The app as a phone runs it: optimized, with the debug build's seeds and probe still in.
+    settings+=(SWIFT_OPTIMIZATION_LEVEL=-O GCC_OPTIMIZATION_LEVEL=s)
+    folder="$PWD/build/openings-notes"
+    rm -rf "$folder"
+    mkdir -p "$folder"
+    status=0
+    note_openings "$folder" &
+    notes=$!
+    disown "$notes"
+    export TEST_RUNNER_OPENINGS_FOLDER="$folder"
+    ui_tests OpeningTests openings || status=$?
+    kill "$notes" 2>/dev/null || true
+    [[ -n "$(ls "$folder"/*.txt 2>/dev/null)" ]] || exit "$status"
+    note_launches "$folder"
+    echo "ios: milliseconds of main-thread work, a turn at a time, for each opening:"
+    sed 's/^/ios: opening /' "$folder/turns.log" || true
+    for file in "$folder"/*.txt; do
+      echo "ios: sample-begin $(basename "$file" .txt)"
+      xz -9 -c "$file" | base64 -b 76
+      echo "ios: sample-end"
+    done
+    exit "$status"
+    ;;
   run)
     find_simulator
     seed=()
@@ -1022,7 +1090,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|night|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|night|flows [shard]|perf|openings|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac
