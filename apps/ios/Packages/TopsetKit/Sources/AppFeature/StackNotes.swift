@@ -78,6 +78,8 @@
                     frame + 16 <= stack.upperBound,
                     let place = UnsafePointer<UInt>(bitPattern: frame)
                 {
+                    // The thread's very first call goes back to nowhere.
+                    guard place[1] != 0 else { break }
                     let outer = place[0] & 0x0FFF_FFFF_FFFF_FFFF
                     frames[depth] = place[1]
                     depth += 1
@@ -95,7 +97,7 @@
             for (stack, count) in counts {
                 let calls = stack.enumerated().reversed().map { index, address in
                     // A return address is just past its call.
-                    let place = index == 0 ? address : address - 4
+                    let place = index == 0 ? address : address &- 4
                     if let known = names[place] { return known }
                     let found = self.name(of: place)
                     names[place] = found
