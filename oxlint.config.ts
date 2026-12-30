@@ -669,7 +669,8 @@ export default defineConfig({
     "unicorn/filename-case": ["error", { case: "camelCase" }],
     "topset/service-caller": [
       "error",
-      // None acts for a user: one checks the database is up, one opens the connections before the server
+      // None acts for a user: one checks the database is up, one opens the connections and one runs reads on them,
+      // keeping nothing, before the server
       // listens, one finds the caller from a token, one
       // stores what Apple signed about a subscription, one says what is on for everyone, one takes an email
       // left on the website, and the rest read what a sent link shows on the
@@ -678,6 +679,7 @@ export default defineConfig({
         allow: [
           "pingDatabase",
           "openConnections",
+          "rehearseReads",
           "callerForToken",
           "applyAppleNotice",
           "featuresForEveryone",
