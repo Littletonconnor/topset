@@ -167,6 +167,7 @@ extension AddCardioSheet {
             HStack(spacing: Space.s1) {
                 TextField("Distance", text: $distanceText, prompt: kind.isOnFoot ? Text(verbatim: "0") : optional)
                     .keyboardType(.decimalPad)
+                    .autocorrectionDisabled()
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
                     .focused($focus, equals: .distance)
@@ -194,6 +195,7 @@ extension AddCardioSheet {
             HStack(spacing: Space.s1) {
                 TextField("Average heart rate", text: $heartRateText, prompt: optional)
                     .keyboardType(.numberPad)
+                    .autocorrectionDisabled()
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
                     .focused($focus, equals: .heartRate)

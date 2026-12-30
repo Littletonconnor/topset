@@ -19,6 +19,7 @@ struct TimeField: View {
         let digits = TimeDigits.typed(typed)
         TextField("Time", text: $typed, prompt: Text(verbatim: ""))
             .keyboardType(.numberPad)
+            .autocorrectionDisabled()
             .multilineTextAlignment(.trailing)
             // Its digits are hidden and its cursor isn't: at the right edge, it stands after the time.
             .foregroundStyle(.clear)

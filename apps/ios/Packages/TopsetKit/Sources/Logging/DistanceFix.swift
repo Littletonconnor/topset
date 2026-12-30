@@ -25,7 +25,7 @@ struct DistanceFix: View {
         .contentShape(.rect)
         .accessibilityLabel(metres > 0 ? Text("Edit distance") : Text("Add distance"))
         .alert(title, isPresented: $typing) {
-            TextField("Distance", text: $text).keyboardType(.decimalPad)
+            TextField("Distance", text: $text).keyboardType(.decimalPad).autocorrectionDisabled()
             Button("Save") { if let typed { onFix(typed) } }.disabled(typed == nil)
             Button("Cancel", role: .cancel) {}
         } message: {

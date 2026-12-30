@@ -3,7 +3,7 @@ import SwiftUI
 /// The sky a lift's chart is drawn on: low hills, so the chart has clear sky
 /// behind it, the plate in the sky, and the lifter on the ground. The ground runs on under `floor`, where words go. It fills its
 /// frame and says nothing to VoiceOver.
-public struct LiftSky: View {
+public struct LiftSky: View, Equatable {
     private let exerciseID: String
     private let light: TrailLight
     private let floor: CGFloat

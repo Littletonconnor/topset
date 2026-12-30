@@ -64,6 +64,7 @@ public struct AboutYouSheet: View {
             Section {
                 TextField("Name", text: $form.name)
                     .textContentType(.name)
+                    .autocorrectionDisabled()
                     .submitLabel(.done)
             } header: {
                 SectionLabel("Name (optional)")

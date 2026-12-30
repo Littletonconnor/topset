@@ -12,6 +12,12 @@ nonisolated struct MonthGrid {
         var number: Int? { date == nil ? nil : id }
     }
 
+    /// Seven days side by side, blanks on both ends included.
+    nonisolated struct Week: Identifiable {
+        let id: Int
+        let days: [Cell]
+    }
+
     let interval: DateInterval
     let cells: [Cell]
     /// Weekday letters in display order, Monday first unless a calendar says otherwise.
@@ -19,6 +25,15 @@ nonisolated struct MonthGrid {
     /// Blank cells after the last day, so every month fills six weeks and
     /// months side by side are one height.
     var trailingBlanks: Int { max(0, 7 * 6 - cells.count) }
+
+    /// The cells a week at a time, the last one filled up with blanks so its days stay under their letters.
+    var weeks: [Week] {
+        stride(from: 0, to: cells.count, by: 7).map { first in
+            let days = Array(cells[first..<min(first + 7, cells.count)])
+            let blanks = (days.count..<7).map { Cell(id: -10 - $0, date: nil, key: nil) }
+            return Week(id: first / 7, days: days + blanks)
+        }
+    }
 
     init(month: Date, calendar: Calendar = .iso) {
         let start = calendar.dateInterval(of: .month, for: month)?.start ?? calendar.startOfDay(for: month)

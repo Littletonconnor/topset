@@ -47,14 +47,14 @@ private struct TreadmillTyping: ViewModifier {
                 if let now { text = start(now) }
             }
             .alert("Treadmill speed", isPresented: showing(.speed)) {
-                TextField("Speed", text: $text).keyboardType(.decimalPad)
+                TextField("Speed", text: $text).keyboardType(.decimalPad).autocorrectionDisabled()
                 Button("Save") { if let speed { edits?.onSpeed(speed) } }.disabled(speed == nil)
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(unit == .mi ? "In mph, from its display." : "In km/h, from its display.")
             }
             .alert("Treadmill distance", isPresented: showing(.distance)) {
-                TextField("Distance", text: $text).keyboardType(.decimalPad)
+                TextField("Distance", text: $text).keyboardType(.decimalPad).autocorrectionDisabled()
                 Button("Save") { if let metres { edits?.onDistance(metres) } }.disabled(metres == nil)
                 Button("Cancel", role: .cancel) {}
             } message: {

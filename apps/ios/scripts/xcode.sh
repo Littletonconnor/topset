@@ -61,6 +61,12 @@
 #                                  `duo` the main screens on a wide display
 #   scripts/xcode.sh perf          measure the iPhone rows of perf-budgets.json
 #                                  and fail on any median over its budget
+#   scripts/xcode.sh openings      open the screens a lifter opens most again and
+#                                  again in an optimized build, and print how
+#                                  long the main thread worked each time and on
+#                                  what (OpeningTests, openings.yml); it only
+#                                  measures, and Macs differ, so compare two
+#                                  builds from one run
 #   scripts/xcode.sh run [--seed week3]
 #                                  build, install and open the app on the
 #                                  simulator, optionally with a seeded lifter:
@@ -485,6 +491,45 @@ note_work() {
     sample Topset 30 2 -mayDie -file "$1/sample-$name.txt" >"$1/noting" 2>&1 \
       || echo "no notes for $name: $(tail -1 "$1/noting")" >>"$1/month.log"
   done
+}
+
+# Launches the app the tests left behind five times with nothing driving it, once more with crash reporting on as in a
+# release build, then leaves it and comes back three times. The app notes what it is busy with in $1 (StackNotes).
+note_launches() {
+  local name app=app.topset.Topset
+  export SIMCTL_CHILD_TOPSET_STACKS="$1"
+  finish_notes() {
+    touch "$1/end"
+    for _ in {1..40}; do
+      [[ -e "$1/end" ]] || break
+      sleep 0.5
+    done
+    rm -f "$1/begin" "$1/end"
+  }
+  xcrun simctl terminate "$simulator_id" $app 2>/dev/null || true
+  xcrun simctl launch "$simulator_id" $app -TopsetFresh YES -TopsetSeed year >/dev/null
+  sleep 25
+  for name in launch-1 launch-2 launch-3 launch-4 launch-5 launch-reporting; do
+    xcrun simctl terminate "$simulator_id" $app 2>/dev/null || true
+    sleep 2
+    printf %s "$name" >"$1/begin"
+    if [[ $name == launch-reporting ]]; then
+      xcrun simctl launch "$simulator_id" $app -TopsetTimesReporting >/dev/null
+    else
+      xcrun simctl launch "$simulator_id" $app >/dev/null
+    fi
+    sleep 5
+    finish_notes "$1"
+  done
+  printf %s return >"$1/begin"
+  sleep 1
+  for _ in 1 2 3; do
+    xcrun simctl launch "$simulator_id" com.apple.Preferences >/dev/null
+    sleep 1.5
+    xcrun simctl launch "$simulator_id" $app >/dev/null
+    sleep 2
+  done
+  finish_notes "$1"
 }
 
 # Plays a UI test class ($1) against the real API on this machine, on a clock the
@@ -974,6 +1019,26 @@ PY
     find build/perf -name '*.txt' -exec cat {} \; -exec echo \; | sed 's/^/ios: /'
     exit $status
     ;;
+  openings)
+    # The app as a phone runs it: optimized, with the debug build's seeds and probe still in.
+    settings+=(SWIFT_OPTIMIZATION_LEVEL=-O GCC_OPTIMIZATION_LEVEL=s)
+    folder="$PWD/build/openings-notes"
+    rm -rf "$folder"
+    mkdir -p "$folder"
+    status=0
+    export TEST_RUNNER_OPENINGS_FOLDER="$folder"
+    ui_tests OpeningTests openings || status=$?
+    [[ -n "$(ls "$folder"/*.stacks 2>/dev/null)" ]] || exit "$status"
+    note_launches "$folder"
+    echo "ios: milliseconds of main-thread work, a turn at a time, for each opening:"
+    sed 's/^/ios: opening /' "$folder/turns.log" || true
+    for file in "$folder"/*.stacks; do
+      echo "ios: sample-begin $(basename "$file" .stacks)"
+      xz -9 -c "$file" | base64 -b 76
+      echo "ios: sample-end"
+    done
+    exit "$status"
+    ;;
   run)
     find_simulator
     seed=()
@@ -1022,7 +1087,7 @@ PY
     node ../../scripts/slowTypeChecks.ts "$log" "${2:-50}"
     ;;
   *)
-    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|night|flows [shard]|perf|run [--seed name]|logs|slowest [ms]" >&2
+    echo "usage: scripts/xcode.sh build|test|screenshots|store|sweep|journey|month|lifters|night|flows [shard]|perf|openings|run [--seed name]|logs|slowest [ms]" >&2
     exit 64
     ;;
 esac

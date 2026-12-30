@@ -18,18 +18,26 @@ struct MonthCalendar: View {
     let light: TrailLight
     let onSelect: (MonthGrid.Cell) -> Void
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
     private static let letters: CGFloat = 28
     private static let row: CGFloat = 47
     /// Six weeks under their letters, and sky for the lifter's head under the last.
     static let height = letters + row * 6 + 18
 
     var body: some View {
-        LazyVGrid(columns: columns, spacing: 0) {
-            ForEach(Array(grid.weekdayLetters.enumerated()), id: \.offset) { _, letter in
-                Text(verbatim: letter).font(.topsetLabel).frame(height: Self.letters).accessibilityHidden(true)
+        // Plain rows, not a lazy grid: every day is on screen, and a lazy one measures them all again as it opens.
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                ForEach(Array(grid.weekdayLetters.enumerated()), id: \.offset) { _, letter in
+                    Text(verbatim: letter).font(.topsetLabel)
+                        .frame(maxWidth: .infinity, minHeight: Self.letters, maxHeight: Self.letters)
+                        .accessibilityHidden(true)
+                }
             }
-            ForEach(grid.cells) { day($0) }
+            ForEach(grid.weeks) { week in
+                HStack(spacing: 0) {
+                    ForEach(week.days) { day($0) }
+                }
+            }
         }
         .onSky(light)
         .frame(maxHeight: .infinity, alignment: .top)
@@ -64,7 +72,7 @@ struct MonthCalendar: View {
                             ? Text("Planned") : rested.contains(key) ? Text("Rest day") : Text(verbatim: ""))
             }
         } else {
-            Color.clear.frame(height: Self.row).accessibilityHidden(true)
+            Color.clear.frame(maxWidth: .infinity, minHeight: Self.row, maxHeight: Self.row).accessibilityHidden(true)
         }
     }
 

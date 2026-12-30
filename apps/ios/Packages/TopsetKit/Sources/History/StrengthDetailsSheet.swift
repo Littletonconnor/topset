@@ -71,6 +71,7 @@ struct StrengthDetailsSheet: View {
                 HStack(spacing: Space.s1) {
                     TextField("Body weight", text: $weight, prompt: Text(verbatim: "0"))
                         .keyboardType(.decimalPad)
+                        .autocorrectionDisabled()
                         .multilineTextAlignment(.trailing)
                         .monospacedDigit()
                         .focused($typing)
