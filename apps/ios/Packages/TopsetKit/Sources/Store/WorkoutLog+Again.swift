@@ -61,8 +61,7 @@ extension WorkoutLog {
                 if wasLighter, case .changeSets = change { continue }
                 apply(change, to: entry)
             }
-            entry.rpeMin = entry.rpeMin.map { min($0, Prescription.easedRPE) }
-            entry.rpeMax = entry.rpeMax.map { min($0, Prescription.easedRPE) }
+            entry.easeEffort()
             entry.targetReason = Self.deloadReason(deload)
         }
     }

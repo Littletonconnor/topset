@@ -22,7 +22,7 @@ final class WatchLink {
 
     @ObservationIgnored let container: ModelContainer
     @ObservationIgnored private let wire = WatchWire()
-    @ObservationIgnored private let sync: SyncService
+    @ObservationIgnored fileprivate let sync: SyncService
     @ObservationIgnored private let health: HealthService
     @ObservationIgnored private let router: NotificationRouter
     @ObservationIgnored private let defaults: UserDefaults
@@ -122,7 +122,7 @@ final class WatchLink {
         return state
     }
 
-    private var received: [String: Int] {
+    fileprivate var received: [String: Int] {
         defaults.dictionary(forKey: Self.receivedKey) as? [String: Int] ?? [:]
     }
 
@@ -138,6 +138,10 @@ final class WatchLink {
     /// Does what the Watch asks, each command once.
     func take(_ batch: WatchBatch, now: Date = .now) async {
         let context = container.mainContext
+        guard !holds(batch, in: context) else {
+            Diagnostics.note("watch commands left waiting", area: "watch", ["count": .int(batch.commands.count)])
+            return
+        }
         let commands = batch.commands(after: received[batch.watch] ?? 0)
         if let last = commands.last {
             // Finish comes after the sets before it in the batch.
@@ -188,6 +192,17 @@ final class WatchLink {
         WorkoutReminders.update(in: context)
         await health.exportWorkouts(since: Date.now.addingTimeInterval(-86_400))
         await BackgroundSync.send(sync)
+    }
+}
+
+extension WatchLink {
+    /// What was done on the Watch stays there, to be sent again, while this phone has nowhere to put it: nobody is
+    /// signed in, or the workout is still on its way back from the account.
+    private func holds(_ batch: WatchBatch, in context: ModelContext) -> Bool {
+        guard Profile(context: context).current() != nil else { return true }
+        guard sync.restoredSoFar != nil else { return false }
+        let log = WorkoutLog(context: context)
+        return batch.commands(after: received[batch.watch] ?? 0).contains { log.workout($0.workoutID) == nil }
     }
 }
 

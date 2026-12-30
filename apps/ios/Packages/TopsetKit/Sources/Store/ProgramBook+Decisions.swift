@@ -13,6 +13,8 @@ extension ProgramBook {
     {
         guard proposal.isPending(now: date), let record = proposal.record else { throw .notPending }
         let author = record.author.name
+        // Read by the running workout last, so it is saved together with the answer.
+        var running: (() -> Void)?
         let drafter = Authorship(name: author, reason: record.reason, proposalID: proposal.id)
         switch record.payload {
         case .newProgram(let spec):
@@ -47,14 +49,17 @@ extension ProgramBook {
             if let program, let override = override(for: adjustment, on: program, proposalID: proposal.id, at: date) {
                 entry.programID = override.program?.id
                 entry.overrideID = override.id
-                applyToRunningWorkout(
-                    adjustment.changes, program: program, week: override.week, dayKey: override.dayKey)
+                running = {
+                    self.applyToRunningWorkout(
+                        adjustment.changes, program: program, week: override.week, dayKey: override.dayKey)
+                }
             }
             context.insert(entry)
         }
         proposal.status = .accepted
         proposal.decidedAt = date
         Outbox.enqueue(.acceptProposal, recordID: proposal.id, in: context, at: date)
+        running?()
         save()
     }
 

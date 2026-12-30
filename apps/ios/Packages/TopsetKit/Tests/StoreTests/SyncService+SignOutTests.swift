@@ -33,4 +33,17 @@ struct SyncServiceSignOutTests {
         #expect(sync.syncedAt == nil)
         #expect(sync.trouble == nil)
     }
+
+    @Test("a set logged while the question is open is noticed")
+    func loggedMeanwhile() async throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let sync = SyncService(container: container)
+        #expect(await sync.checkBeforeSignOut().unsent == 0)
+        #expect(await !sync.hasMoreToSend())
+        let log = WorkoutLog(context: container.mainContext)
+        log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        #expect(await sync.hasMoreToSend())
+        #expect(await sync.checkBeforeSignOut().unsent == 1)
+        #expect(await !sync.hasMoreToSend())
+    }
 }
