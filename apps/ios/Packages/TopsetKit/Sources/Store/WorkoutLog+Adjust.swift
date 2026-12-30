@@ -52,7 +52,8 @@ extension WorkoutLog {
     }
 
     func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
-        let left = exercise.orderedSets.filter { !$0.isLogged && $0.type.isWork }
+        // A set an earlier change took away is still listed until the save.
+        let left = exercise.orderedSets.filter { !$0.isDeleted && !$0.isLogged && $0.type.isWork }
         let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
         let gym = gymInput
         switch change {
@@ -98,7 +99,7 @@ extension WorkoutLog {
             exercise.plannedSets += delta
             return
         }
-        let working = exercise.sets.count(where: { $0.type.isWork })
+        let working = exercise.sets.count(where: { !$0.isDeleted && $0.type.isWork })
         let removable = min(-delta, left.count, max(working - 1, 0))
         for set in left.suffix(removable) { context.delete(set) }
         exercise.plannedSets = max(1, exercise.plannedSets - removable)
@@ -108,7 +109,7 @@ extension WorkoutLog {
 extension WorkoutExercise {
     /// The weight of its next working set.
     fileprivate var nextWorkLb: Double? {
-        orderedSets.first { !$0.isLogged && $0.type.isWork }?.loadLb
+        orderedSets.first { !$0.isDeleted && !$0.isLogged && $0.type.isWork }?.loadLb
     }
 
     /// Its effort as a lighter workout asks for it.
