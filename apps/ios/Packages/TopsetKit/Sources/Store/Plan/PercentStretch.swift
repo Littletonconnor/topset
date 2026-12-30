@@ -148,6 +148,6 @@ extension ProgramSpec {
 
     /// A percent of a max, rounded down to what the gym can load.
     public static func load(pct: Double, maxLb: Double, exercise: CatalogExercise, gym: GymInput) -> Double {
-        Loads.snap(maxLb * pct / 100, loadingType: exercise.loadingType, gym: gym, mode: .down)
+        Loads.snap(maxLb * pct / 100, loadingType: exercise.loadingType, gym: gym.forLift(exercise), mode: .down)
     }
 }

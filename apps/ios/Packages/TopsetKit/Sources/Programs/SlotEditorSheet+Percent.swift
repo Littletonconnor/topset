@@ -87,11 +87,7 @@ extension SlotEditorSheet {
         switch source {
         case .effort: next.target = .rpe
         case .set:
-            let unit = WeightUnit.current
-            next.target = .load(
-                lb: Loads.snap(
-                    unit.bars[0], loadingType: Catalog.exercise(slot.exerciseID)?.loadingType ?? .barbell,
-                    gym: unit.standardGym))
+            next.target = .load(lb: WeightUnit.current.standardGym.startingLb(Catalog.exercise(slot.exerciseID)))
         case .percent: next.target = .percentOfE1RM(startingPercent, maxLb: maxLb)
         }
         if source == .effort, next.rpe == nil { next.rpe = WireRange(min: 8, max: 8) }

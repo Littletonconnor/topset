@@ -42,7 +42,7 @@ struct EachSet {
         guard byPercent else {
             let top = slot.target.percent
             let lb = top.flatMap { top in top.maxLb.map { $0 * top.pct / 100 } } ?? nextLb ?? WeightUnit.current.bars[0]
-            return weighed(slot, topLb: Loads.snap(lb, loadingType: loadingType(slot), gym: gym, mode: .down))
+            return weighed(slot, topLb: Loads.snap(lb, loadingType: loadingType(slot), gym: own(slot), mode: .down))
         }
         // Without a max the heaviest set starts where a lift done set by set does.
         let topLb = slot.target.loadLb ?? 0
@@ -64,12 +64,15 @@ struct EachSet {
         for index in next.bySet.indices {
             let share = (next.bySet[index].pct ?? top) / top
             next.bySet[index].loadLb =
-                share == 1 ? topLb : Loads.snap(topLb * share, loadingType: loadingType(slot), gym: gym)
+                share == 1 ? topLb : Loads.snap(topLb * share, loadingType: loadingType(slot), gym: own(slot))
             next.bySet[index].pct = nil
         }
         next.target = .load(lb: topLb)
         return next.ledByHeaviest()
     }
+
+    /// The gym as the slot's lift meets it.
+    private func own(_ slot: Prescription) -> GymInput { gym.forLift(Catalog.exercise(slot.exerciseID)) }
 
     private func loadingType(_ slot: Prescription) -> LoadingType {
         Catalog.exercise(slot.exerciseID)?.loadingType ?? .barbell

@@ -54,8 +54,11 @@ Glutes and core start at zero because squats, hinges and presses already train t
 Every suggested load is one the gym can make.
 
 - **Barbells:** the bar plus pairs of the plates the gym has. 185 needs a 45 and a 25 on each side.
+- **Other bars:** a curl, trap or safety squat bar counts at its usual weight, such as 25 lb for a curl bar, not the straight bar's. Theirs vary, so a lifter already lifting less than that keeps their weight.
+- **Landmines:** one end of the bar, so the plates alone, one at a time.
 - **Dumbbells:** the rack's steps, up to the heaviest pair.
-- **Machines and cables:** the stack's step.
+- **Machines and cables:** the gym's step for a stack. Once the lifter's own sets show a bigger one, 4 weights over 3 sessions that all fit it, that lift's stack uses it.
+- **Plate-loaded machines:** pairs of the smallest plate.
 
 A tie rounds down, because a weight that is slightly light costs less than a missed rep.
 
@@ -126,7 +129,7 @@ In order of preference:
 
 1. A related lift the lifter has logged. An incline press starts at 0.85 × the bench press, and a deadlift at 1.2 × the squat (1.23 for women).
 2. Body weight. A new male lifter's bench press starts at 0.6 × body weight. Women, and lifters with no sex set, use a lower table.
-3. The lightest sensible load: the empty bar, the lightest dumbbell, one plate of a stack, or 135 lb for a lift from the floor.
+3. The lightest sensible load: the empty bar that lift uses, the lightest dumbbell, one plate of a stack, or 135 lb for a lift from the floor.
 
 ### Learning from sets
 

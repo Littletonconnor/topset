@@ -17,6 +17,7 @@ import { historyPace } from "@topset/training/progression/pace.ts";
 import type { CalibrationState } from "@topset/training/calibration/types.ts";
 import type { Exposure as MathExposure, NextTargetResult } from "@topset/training/progression/types.ts";
 import { exerciseById } from "./catalog.ts";
+import { liftGym } from "./liftGym.ts";
 import { nextTargetLine } from "./nextTargetLine.ts";
 import { offsetFor } from "./slotOffset.ts";
 import type { CatalogRow } from "./catalog.ts";
@@ -148,7 +149,7 @@ export function slotTarget(slot: Prescription, context: SlotContext): NextTarget
     pace_pct_per_week: historyPace(base, context.experience, exercise.mechanic),
     current_load_lb: null,
     e1rm_lb: context.lifts.get(slot.exercise_id)?.at(-1)?.e1rm_lb ?? null,
-    gym: context.setup.gym,
+    gym: liftGym(slot.exercise_id, context.setup.gym, context.lifts),
     steps: context.setup.settings.steps_lb,
     deload_next: deloadNext(slot, context),
     calibration_state: context.calibrations.get(slot.exercise_id)?.state ?? "calibrated",
@@ -165,7 +166,8 @@ export function slotNext(slot: Prescription, context: SlotContext): { display: s
     return null;
   }
   const exercise = exerciseById(slot.exercise_id);
-  const kit = { loading_type: exercise?.loading_type ?? "barbell", gym: context.setup.gym, text: formatLb };
+  const gym = liftGym(slot.exercise_id, context.setup.gym, context.lifts);
+  const kit = { loading_type: exercise?.loading_type ?? "barbell", gym, text: formatLb };
   const each = nextSetsLine(slot, result, kit);
   return {
     display: each ?? nextTargetLine(result, exercise?.distance_unit ?? "short"),

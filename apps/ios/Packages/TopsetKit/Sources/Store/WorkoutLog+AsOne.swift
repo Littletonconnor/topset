@@ -14,10 +14,16 @@ extension WorkoutLog {
         /// The lifter, read once for the tap and before it changes anything: a
         /// read made with changes waiting goes through every one of them.
         let lifter: Athlete?
+        /// Their gym, read with them.
+        let gym: GymInput
         /// Lifts whose months of sets this tap had to read.
         var liftsRead = 0
 
-        init(lifter: Athlete?) { self.lifter = lifter }
+        @MainActor
+        init(_ profile: Profile) {
+            lifter = profile.current()
+            gym = Athlete.gym(of: lifter, in: profile.context)
+        }
     }
 
     /// Makes several changes one save, as when Log on the keypad writes the
@@ -27,7 +33,7 @@ extension WorkoutLog {
     @discardableResult
     public func asOne<Answer>(_ work: (WorkoutLog) -> Answer) -> Answer {
         guard gathering == nil else { return work(self) }
-        let gathering = Gathering(lifter: Profile(context: context).current())
+        let gathering = Gathering(Profile(context: context))
         var gathered = self
         gathered.gathering = gathering
         let answer = work(gathered)
@@ -64,7 +70,7 @@ extension WorkoutLog {
     }
 
     /// The gym the lifter's loads are snapped to.
-    var gymInput: GymInput { lifter?.defaultGym?.input ?? WeightUnit.current.standardGym }
+    var gymInput: GymInput { gathering?.gym ?? Athlete.gym(of: lifter, in: context) }
 
     func save() {
         if let gathering {

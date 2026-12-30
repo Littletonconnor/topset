@@ -62,7 +62,7 @@ public struct EarlyDeload: Hashable, Sendable {
         guard let stats, let next = stats.nextLoadLb, next > 0, let lift = Catalog.exercise(stats.exerciseID),
             lift.tracking != .assistedReps
         else { return nil }
-        return Loads.snap(next * Double(100 + loadPct) / 100, loadingType: lift.loadingType, gym: gym)
+        return Loads.snap(next * Double(100 + loadPct) / 100, loadingType: lift.loadingType, gym: gym.forLift(lift))
     }
 
     /// Half a slot's sets, at most 3 fewer, never below one.
@@ -76,8 +76,7 @@ extension CheckInBuilder {
     private var gym: GymInput {
         var descriptor = FetchDescriptor<Athlete>(sortBy: [SortDescriptor(\.createdAt)])
         descriptor.fetchLimit = 1
-        let athlete = Diagnostics.attempt { try context.fetch(descriptor) }?.first
-        return athlete?.defaultGym?.input ?? WeightUnit.current.standardGym
+        return Athlete.gym(of: Diagnostics.attempt { try context.fetch(descriptor) }?.first, in: context)
     }
 
     /// The offer after the lifts that stalled in a span of days, or nil: fewer than two of them, the lifter

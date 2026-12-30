@@ -86,7 +86,7 @@ extension SlotEditorSheet {
     private var startingLoad: Double {
         if let lb = original.target.loadLb { return lb }
         if isBodyweight || isAssisted { return 0 }
-        return Loads.snap(WeightUnit.current.bars[0], loadingType: loadingType, gym: WeightUnit.current.standardGym)
+        return WeightUnit.current.standardGym.startingLb(exercise)
     }
 
     private var loadingType: LoadingType { exercise?.loadingType ?? .barbell }
