@@ -13,8 +13,6 @@ final class OpeningTests: XCTestCase {
         let opens: String
         /// The start of the button that closes it; nil is the bar's back button.
         var closes: String?
-        /// A menu's button to tap first.
-        var menu: String?
     }
 
     private let perf = FileManager.default.temporaryDirectory.appending(path: "topset-openings.json")
@@ -28,27 +26,25 @@ final class OpeningTests: XCTestCase {
     @MainActor func testHistoryPages() {
         time(.init(name: "calendar", screen: "history", opens: "Calendar"))
         time(.init(name: "lift", screen: "history", opens: "Barbell Bench Press"))
-        time(.init(name: "cardio", screen: "history", seed: "runner", opens: "Cardio"))
+        time(.init(name: "cardio", screen: "history", seed: "runner", opens: "Outdoor run"))
     }
 
     @MainActor func testFriendPages() {
-        time(.init(name: "friends", screen: "you", seed: "friends", opens: "Friends"))
-        time(.init(name: "friend", screen: "you", seed: "friends", path: ["Friends"], opens: "Riley, Push"))
-        time(.init(name: "challenge", screen: "you", seed: "friends", path: ["Friends"], opens: "You’re 2nd of 3"))
-        time(
-            .init(
-                name: "add-friends", screen: "you", seed: "friends", path: ["Friends"], opens: "Add friends",
-                closes: "Close", menu: "Add"))
+        let page = "Friends, See all"
+        time(.init(name: "friends", screen: "home", seed: "friends", opens: page))
+        time(.init(name: "friend", screen: "home", seed: "friends", path: [page], opens: "Riley Chen"))
+        time(.init(name: "challenge", screen: "home", seed: "friends", path: [page], opens: "2nd of 3"))
+        time(.init(name: "add-friends", screen: "you", seed: "friends", opens: "Friends", closes: "Close"))
     }
 
     @MainActor func testSettingsPages() {
-        time(.init(name: "gym", screen: "you", opens: "Gym"))
-        time(.init(name: "training", screen: "you", opens: "Training"))
+        time(.init(name: "gym", screen: "you", opens: "My gym"))
+        time(.init(name: "training", screen: "you", opens: "Weights, rest"))
     }
 
     /// The four tabs in turn, on a phone with a year of training.
     @MainActor func testTabs() {
-        let app = Launch.app(.init(screen: "home", seed: "year", perfFile: perf))
+        let app = Launch.app(.init(screen: "home", seed: "year", perfFile: perf, stacks: folder))
         Launch.settle(3)
         let bar = app.tabBars.buttons
         let names = ["Train", "History", "You", "Today"]
@@ -60,6 +56,7 @@ final class OpeningTests: XCTestCase {
                 turns[name, default: []].append(window { point.tap() })
             }
         }
+        noted()
         for name in names { write("tab-\(name) \(turns[name, default: []].joined(separator: " | "))") }
         app.terminate()
     }
@@ -67,7 +64,7 @@ final class OpeningTests: XCTestCase {
     /// Today, History and a friend scrolled fast, down and up.
     @MainActor func testScrolling() {
         for (screen, seed) in [("home", "friends"), ("history", "year"), ("you", "year")] {
-            let app = Launch.app(.init(screen: screen, seed: seed, perfFile: perf))
+            let app = Launch.app(.init(screen: screen, seed: seed, perfFile: perf, stacks: folder))
             Launch.settle(3)
             let low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
             let high = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
@@ -80,6 +77,7 @@ final class OpeningTests: XCTestCase {
                     high.press(forDuration: 0.01, thenDragTo: low, withVelocity: .fast, thenHoldForDuration: 0)
                 }
             }
+            noted()
             write("scroll-\(screen) \(turns.joined(separator: " | "))")
             app.terminate()
         }
@@ -87,7 +85,7 @@ final class OpeningTests: XCTestCase {
 
     /// A workout's sets checked off one after another.
     @MainActor func testSets() {
-        let app = Launch.app(.init(screen: "workout", perfFile: perf))
+        let app = Launch.app(.init(screen: "workout", perfFile: perf, stacks: folder))
         Launch.settle(3)
         note("sets")
         var turns: [String] = []
@@ -100,6 +98,7 @@ final class OpeningTests: XCTestCase {
                 for digit in ["9", "5"] { app.buttons[digit].firstMatch.tap() }
             }
         }
+        noted()
         write("log-set \(turns.joined(separator: " | "))")
         app.terminate()
     }
@@ -109,7 +108,7 @@ final class OpeningTests: XCTestCase {
 extension OpeningTests {
     /// Opens and closes one screen, first with everything new to the app and then again and again.
     @MainActor private func time(_ opening: Opening) {
-        let app = Launch.app(.init(screen: opening.screen, seed: opening.seed, perfFile: perf))
+        let app = Launch.app(.init(screen: opening.screen, seed: opening.seed, perfFile: perf, stacks: folder))
         defer { app.terminate() }
         Launch.settle(3)
         for step in opening.path {
@@ -117,10 +116,6 @@ extension OpeningTests {
             point.tap()
             Launch.settle(2)
         }
-        let menu = opening.menu.flatMap { find($0, in: app) }
-        guard opening.menu == nil || menu != nil else { return missing(opening.menu ?? "", opening, app) }
-        menu?.tap()
-        if menu != nil { Launch.settle(1) }
         guard let opens = find(opening.opens, in: app) else { return missing(opening.opens, opening, app) }
         note(opening.name)
         var turns = [window { opens.tap() }]
@@ -135,12 +130,9 @@ extension OpeningTests {
         for _ in 1..<times {
             closes.tap()
             Launch.settle(1.2)
-            if let menu {
-                menu.tap()
-                Launch.settle(1)
-            }
             turns.append(window { opens.tap() })
         }
+        noted()
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = opening.name
         add(shot)
@@ -152,9 +144,9 @@ extension OpeningTests {
         write("\(opening.name) could not find “\(words)” among \(labels)")
     }
 
-    /// Where the button that starts with `words` is, scrolling down to it.
+    /// Where the button that says `words` is, scrolling down to it.
     @MainActor private func find(_ words: String, in app: XCUIApplication) -> XCUICoordinate? {
-        let button = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", words)).firstMatch
+        let button = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
         _ = button.waitForExistence(timeout: 6)
         for _ in 0..<5 where !(button.exists && button.isHittable) { app.swipeUp(velocity: .slow) }
         guard button.exists, button.isHittable else { return nil }
@@ -190,12 +182,19 @@ extension OpeningTests {
         try? Data((before + line + "\n").utf8).write(to: file)
     }
 
-    /// Asks the Mac to note what the app does from here, and waits until it has begun.
+    /// Has the app note what it does from here, under this name.
     @MainActor private func note(_ name: String) {
         guard let folder else { return }
-        let file = folder.appending(path: "sampling")
-        try? Data(name.utf8).write(to: file)
-        for _ in 0..<120 where FileManager.default.fileExists(atPath: file.path) { Launch.settle(0.5) }
+        try? Data(name.utf8).write(to: folder.appending(path: "begin"))
         Launch.settle(1)
+    }
+
+    /// Has it write the notes, and waits until it has.
+    @MainActor private func noted() {
+        guard let folder else { return }
+        let end = folder.appending(path: "end")
+        try? Data().write(to: end)
+        for _ in 0..<60 where FileManager.default.fileExists(atPath: end.path) { Launch.settle(0.5) }
+        for name in ["begin", "end"] { try? FileManager.default.removeItem(at: folder.appending(path: name)) }
     }
 }

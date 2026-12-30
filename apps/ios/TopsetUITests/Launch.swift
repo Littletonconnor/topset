@@ -16,6 +16,8 @@ enum Launch {
         var appearance = "light"
         var textSize: String?
         var perfFile: URL?
+        /// Where the app notes what it is busy with (`StackNotes`).
+        var stacks: URL?
     }
 
     /// Starts Topset with `options` and waits until it is in front.
@@ -32,6 +34,7 @@ enum Launch {
             try? FileManager.default.removeItem(at: file)
             app.launchEnvironment["TOPSET_PERF_FILE"] = file.path
         }
+        if let stacks = options.stacks { app.launchEnvironment["TOPSET_STACKS"] = stacks.path }
         app.launch()
         _ = app.wait(for: .runningForeground, timeout: 30)
         return app

@@ -25,12 +25,12 @@ public struct AppScene: Scene {
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
+        PerfProbe.start()
         CrashReporting.start()
         // Each step's time goes to Sentry with the launch, so a hang report names the slow one.
         var watch = Stopwatch()
         // UI tests launch with -TopsetFresh to start from an empty phone.
         ScreenTour.eraseIfAsked()
-        PerfProbe.start()
         do {
             container = try TopsetStore.makeContainer()
         } catch {

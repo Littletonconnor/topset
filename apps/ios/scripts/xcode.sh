@@ -493,42 +493,43 @@ note_work() {
   done
 }
 
-# The same for the openings: half a minute a millisecond at a time, ending when the next one begins.
-note_openings() {
-  local name
-  while sleep 0.2; do
-    [[ -e "$1/sampling" ]] || continue
-    name=$(cat "$1/sampling")
-    sample Topset 25 1 -mayDie -file "$1/$name.txt" >/dev/null 2>&1 &
-    sleep 1
-    rm -f "$1/sampling"
-    wait $! || true
-  done
-}
-
-# Launches the app the tests left behind five times with nothing driving it, then leaves it and comes back three times,
-# noting what it is busy with.
+# Launches the app the tests left behind five times with nothing driving it, once more with crash reporting on as in a
+# release build, then leaves it and comes back three times. The app notes what it is busy with in $1 (StackNotes).
 note_launches() {
-  local run
-  xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
-  xcrun simctl launch "$simulator_id" app.topset.Topset -TopsetFresh YES -TopsetSeed year >/dev/null
+  local name app=app.topset.Topset
+  export SIMCTL_CHILD_TOPSET_STACKS="$1"
+  finish_notes() {
+    touch "$1/end"
+    for _ in {1..40}; do
+      [[ -e "$1/end" ]] || break
+      sleep 0.5
+    done
+    rm -f "$1/begin" "$1/end"
+  }
+  xcrun simctl terminate "$simulator_id" $app 2>/dev/null || true
+  xcrun simctl launch "$simulator_id" $app -TopsetFresh YES -TopsetSeed year >/dev/null
   sleep 25
-  for run in 1 2 3 4 5; do
-    xcrun simctl terminate "$simulator_id" app.topset.Topset 2>/dev/null || true
+  for name in launch-1 launch-2 launch-3 launch-4 launch-5 launch-reporting; do
+    xcrun simctl terminate "$simulator_id" $app 2>/dev/null || true
     sleep 2
-    sample Topset 4 1 -wait -mayDie -file "$1/launch-$run.txt" >/dev/null 2>&1 &
-    sleep 1
-    xcrun simctl launch "$simulator_id" app.topset.Topset >/dev/null
-    wait $! || true
+    printf %s "$name" >"$1/begin"
+    if [[ $name == launch-reporting ]]; then
+      xcrun simctl launch "$simulator_id" $app -TopsetTimesReporting >/dev/null
+    else
+      xcrun simctl launch "$simulator_id" $app >/dev/null
+    fi
+    sleep 5
+    finish_notes "$1"
   done
-  sample Topset 12 1 -mayDie -file "$1/return.txt" >/dev/null 2>&1 &
-  for run in 1 2 3; do
+  printf %s return >"$1/begin"
+  sleep 1
+  for _ in 1 2 3; do
     xcrun simctl launch "$simulator_id" com.apple.Preferences >/dev/null
     sleep 1.5
-    xcrun simctl launch "$simulator_id" app.topset.Topset >/dev/null
+    xcrun simctl launch "$simulator_id" $app >/dev/null
     sleep 2
   done
-  wait $! || true
+  finish_notes "$1"
 }
 
 # Plays a UI test class ($1) against the real API on this machine, on a clock the
@@ -1025,18 +1026,14 @@ PY
     rm -rf "$folder"
     mkdir -p "$folder"
     status=0
-    note_openings "$folder" &
-    notes=$!
-    disown "$notes"
     export TEST_RUNNER_OPENINGS_FOLDER="$folder"
     ui_tests OpeningTests openings || status=$?
-    kill "$notes" 2>/dev/null || true
-    [[ -n "$(ls "$folder"/*.txt 2>/dev/null)" ]] || exit "$status"
+    [[ -n "$(ls "$folder"/*.stacks 2>/dev/null)" ]] || exit "$status"
     note_launches "$folder"
     echo "ios: milliseconds of main-thread work, a turn at a time, for each opening:"
     sed 's/^/ios: opening /' "$folder/turns.log" || true
-    for file in "$folder"/*.txt; do
-      echo "ios: sample-begin $(basename "$file" .txt)"
+    for file in "$folder"/*.stacks; do
+      echo "ios: sample-begin $(basename "$file" .stacks)"
       xz -9 -c "$file" | base64 -b 76
       echo "ios: sample-end"
     done

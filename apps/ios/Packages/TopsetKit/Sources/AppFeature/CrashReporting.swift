@@ -36,6 +36,12 @@ enum CrashReporting {
             Diagnostics.note(
                 "crash reporting started", area: "launch", ["ms": .double(milliseconds(clock.now - began))])
             confirmEnvironment()
+        #elseif targetEnvironment(simulator)
+            // `scripts/xcode.sh openings` measures what starting costs a launch, with a key that reaches nobody.
+            guard ProcessInfo.processInfo.arguments.contains("-TopsetTimesReporting"),
+                let options = options(dsn: "https://nobody@127.0.0.1/1")
+            else { return }
+            SentrySDK.start(options: options)
         #endif
     }
 
