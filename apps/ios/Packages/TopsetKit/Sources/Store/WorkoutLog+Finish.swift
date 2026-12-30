@@ -140,6 +140,8 @@ extension WorkoutLog {
         let earlier = sessions.map(\.exposure)
         let today = Exposure(localDate: workout.localDate, sets: logged, deload: workout.deload)
         let history = (exercise.isJudged ? [today] : []) + sessions.filter(\.isJudged).map(\.exposure)
+        stats.stack = Self.stack(
+            of: catalog, sessions: [logged] + sessions.map { $0.exposure.sets }, gym: loading.gym)
         let calibration = calibrationState(
             of: exercise, nearFailure: loading.nearFailure, own: earlier, offset: loading.offset)
         let input = loading.paced(
@@ -150,7 +152,7 @@ extension WorkoutLog {
                 tracking: traits.tracking,
                 history: history,
                 currentLoadLb: exercise.targetLoadLb,
-                gym: loading.gym,
+                gym: catalog.map { loading.gym.forLift($0.kit, stack: stats.stack) } ?? loading.gym,
                 steps: loading.steps,
                 calibrationState: calibration,
                 linear: loading.linear(traits.loadingType, compound: catalog?.mechanic == .compound),
@@ -186,6 +188,12 @@ extension WorkoutLog {
         )
         next.previousBestLb = previousBestLb
         return (best, previousBestLb, next)
+    }
+
+    /// The steps of the lift's stack, from its working sets, newest session first; nil on a bar or dumbbells.
+    static func stack(of exercise: CatalogExercise?, sessions: [[SetInput]], gym: GymInput) -> WeightStack? {
+        guard let exercise, exercise.kit.hasStack else { return nil }
+        return WeightStack.read(sessions.map { $0.filter(\.type.isWork).compactMap(\.loadLb) }, gym: gym)
     }
 
     /// The lift's plan, as the progression rule reads it: one done set by set goes by its heaviest.

@@ -78,7 +78,7 @@ extension ExerciseMenu {
             WarmUps.startsFromFloor(id: lift.id, movementPattern: lift.movementPattern ?? "", loadingType: .barbell),
             let load = entry.sets.first(where: { !$0.isLogged && $0.type.isWork })?.loadLb ?? exercise.targetLoadLb
         else { return false }
-        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym)
+        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym.forLift(lift))
     }
 }
 

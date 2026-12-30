@@ -4,6 +4,7 @@ import type { GymInput } from "@topset/training/types.ts";
 import { snapLoad } from "@topset/training/loads.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import { exerciseById } from "./catalog.ts";
+import { liftGym } from "./liftGym.ts";
 import { freeDayKey } from "./programKeys.ts";
 import { ledByHeaviest } from "./programSets.ts";
 
@@ -46,7 +47,7 @@ function snapSets(prescription: Prescription, gym: GymInput): Prescription {
   if (prescription.by_set === null || exercise === undefined) {
     return prescription;
   }
-  const to = { loadingType: exercise.loading_type, gym };
+  const to = { loadingType: exercise.loading_type, gym: liftGym(exercise.id, gym) };
   const bySet = prescription.by_set.map((set) =>
     set.load_lb === undefined ? set : { ...set, load_lb: snapLoad(set.load_lb, to) },
   );
@@ -59,7 +60,7 @@ function snapTarget(prescription: Prescription, gym: GymInput, path: string): Sn
     return null;
   }
   const from = prescription.target.load_lb;
-  const to = snapLoad(from, { loadingType: exercise.loading_type, gym });
+  const to = snapLoad(from, { loadingType: exercise.loading_type, gym: liftGym(exercise.id, gym) });
   if (to === from) {
     return null;
   }

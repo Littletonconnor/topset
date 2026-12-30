@@ -27,7 +27,8 @@ extension WorkoutLog {
         at lift: MaxDayRun.Lift, _ exercise: CatalogExercise, to workout: Workout, position: Int
     ) {
         let one = Bounds(min: 1, max: 1)
-        let loads = lift.attempts().loads.map { Loads.snap($0, loadingType: exercise.loadingType, gym: gym) }
+        let own = gymInput.forLift(exercise)
+        let loads = lift.attempts().loads.map { Loads.snap($0, loadingType: exercise.loadingType, gym: own) }
         let plan = PrescriptionInput(
             sets: loads.count, reps: one, rpe: nil, target: loads.first.map { .load(lb: $0) } ?? .rpe)
         let entry = WorkoutExercise(
@@ -72,7 +73,7 @@ extension WorkoutLog {
             let next = exercise.orderedSets.first(where: { $0.type.isWork && !$0.isLogged })
         else { return nil }
         let load = MaxDay.next(after: made, left: left, planned: next.plannedLoadLb, step: LifterMax.round())
-        return Loads.snap(load, loadingType: catalog.loadingType, gym: gym)
+        return Loads.snap(load, loadingType: catalog.loadingType, gym: gymInput.forLift(catalog))
     }
 
     /// An attempt that didn't go up: the same weight again with the attempts

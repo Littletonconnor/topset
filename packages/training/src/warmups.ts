@@ -1,6 +1,7 @@
 // Warm-up sets before a lift's first working set: how many, how heavy, how
 // many reps. The tier follows the working reps and load, the lift's kit and
 // whether its main muscles already worked this session.
+import { smallestPairLb } from "./barLoads.ts";
 import { snapLoad } from "./loads.ts";
 import { DEFAULT_GYM } from "./types.ts";
 import type { GymInput, LoadingType, Tracking } from "./types.ts";
@@ -89,7 +90,7 @@ export function onBlocks(load_lb: number, from_floor: boolean, gym: GymInput = D
 /** The gym's smallest load change for this kit. */
 function increment(loadingType: LoadingType, gym: GymInput): number {
   if (loadingType === "barbell") {
-    return 2 * Math.min(...gym.plates_lb.filter((p) => p > 0));
+    return smallestPairLb(gym);
   }
   return loadingType === "dumbbell" ? gym.dumbbells.step_lb : gym.machine_step_lb;
 }
@@ -154,8 +155,10 @@ function rawSets(input: WarmUpInput, tier: readonly Step[], gym: GymInput): Warm
   const floor = input.from_floor && !onBlocks(input.working_lb, true, gym);
   const kit = input.loading_type;
   const maxReps = input.reps + 2;
+  // A warm-up for more than the bar is never less than the bar.
+  const least = kit === "barbell" ? gym.bar_lb : 0;
   const sets = tier.map(([share, reps]) => ({
-    load_lb: snapLoad(input.working_lb * share, { loadingType: kit, gym, mode: "down" }),
+    load_lb: Math.max(least, snapLoad(input.working_lb * share, { loadingType: kit, gym, mode: "down" })),
     reps: Math.min(reps, maxReps),
   }));
   const strength = input.mechanic === "compound" && !input.warm && input.reps <= 7;

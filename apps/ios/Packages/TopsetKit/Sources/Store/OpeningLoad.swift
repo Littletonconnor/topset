@@ -33,6 +33,7 @@ struct OpeningLoad {
         _ slot: SessionPlan.Slot, exercise: CatalogExercise, stats: ExerciseStats?, gym: GymInput, on date: Date,
         log: WorkoutLog
     ) {
+        let gym = gym.forLift(exercise)
         doses = slot.prescription.doses
         kit = (exercise.loadingType, gym)
         var first: String?

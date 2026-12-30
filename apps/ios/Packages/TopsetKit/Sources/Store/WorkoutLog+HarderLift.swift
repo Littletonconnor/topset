@@ -53,7 +53,7 @@ extension ProgramBook {
         let reps = stats?.nextReps ?? plan.reps
         return WorkoutLog(context: context, defaults: defaults).startFromHarder(
             exercise, over: stats?.nextLoadLb, target: (reps, plan.rpe?.max),
-            at: (athlete?.defaultGym?.input ?? WeightUnit.current.standardGym, now)
+            at: (Profile(context: context).gym.forLift(exercise), now)
         ).map { NextOpening(loadLb: $0.loadLb, reps: reps, because: $0.because) }
     }
 }

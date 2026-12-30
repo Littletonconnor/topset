@@ -83,12 +83,8 @@ public struct SoreLift: Codable, Hashable, Sendable, Identifiable {
     @MainActor
     public func steps(in context: ModelContext) -> [Double] {
         guard let loadLb, loadLb > 0, let exercise = Catalog.exercise(id) else { return [] }
-        return WayBack.loads(from: loadLb, loadingType: exercise.loadingType, gym: Self.gym(in: context))
-    }
-
-    @MainActor
-    private static func gym(in context: ModelContext) -> GymInput {
-        Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        return WayBack.loads(
+            from: loadLb, loadingType: exercise.loadingType, gym: Profile(context: context).gym.forLift(exercise))
     }
 }
 
@@ -133,7 +129,7 @@ extension SoreLift {
         guard let loadLb = lift.loadLb, loadLb > 0, exercise.tracking == .weightReps else {
             return Step(loadLb: nil, share: share, because: String(localized: "Easing back in with fewer reps."))
         }
-        let loads = WayBack.loads(from: loadLb, loadingType: exercise.loadingType, gym: gym)
+        let loads = WayBack.loads(from: loadLb, loadingType: exercise.loadingType, gym: gym.forLift(exercise))
         return Step(
             loadLb: loads[done], share: 1,
             because: share < 1

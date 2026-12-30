@@ -32,7 +32,8 @@ extension WorkoutLog {
         else { return nil }
         let coming = exercise.orderedSets.filter { $0.type.isWork && !$0.isLogged }
         guard let current = coming.first?.loadLb else { return nil }
-        let kit = InSession.Kit(catalog.loadingType, gymInput, assisted: catalog.tracking == .assistedReps)
+        let kit = InSession.Kit(
+            catalog.loadingType, gymInput.forLift(catalog), assisted: catalog.tracking == .assistedReps)
         guard !kit.assisted else { return nil }
         let next = TodayReading.backOffLoad(
             top: InSession.Rated(loadLb: loadLb, reps: done, rpe: top.rpe),
@@ -74,13 +75,14 @@ extension WorkoutLog {
         var first: Double?
         for lift in later {
             guard let planned = lift.targetLoadLb, let catalog = Catalog.exercise(lift.exerciseID) else { continue }
-            let kit = InSession.Kit(catalog.loadingType, gym, assisted: catalog.tracking == .assistedReps)
+            let own = gym.forLift(catalog)
+            let kit = InSession.Kit(catalog.loadingType, own, assisted: catalog.tracking == .assistedReps)
             let start = TodayReading.start(plannedLb: planned, groups: Self.groups(of: lift), day: day, kit: kit)
             guard let reason = start.because else { continue }
             let moving = lift.orderedSets.filter { $0.type.isWork && ($0.loadLb == planned || $0.ownReps != nil) }
             guard !moving.isEmpty else { continue }
             previous += lift.shift(moving, from: planned, to: start.loadLb) {
-                Loads.snap($0, loadingType: catalog.loadingType, gym: gym)
+                Loads.snap($0, loadingType: catalog.loadingType, gym: own)
             }
             because = because ?? reason
             first = first ?? start.loadLb

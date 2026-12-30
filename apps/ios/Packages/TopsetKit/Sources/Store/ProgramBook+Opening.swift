@@ -87,7 +87,7 @@ extension ProgramBook {
     private func open(_ plans: [(ProgramDay, SessionPlan)], deload: PlanDeload?, at now: Date) -> [String: OpeningDay] {
         let lifts = Set(plans.flatMap { $0.1.slots.map(\.prescription.exerciseID) })
         let stats = ExerciseStatsQuery.stats(for: lifts, in: context)
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = Profile(context: context).gym
         let log = WorkoutLog(context: context).readingOnce(firstReads ?? FirstLoadReads())
         return Dictionary(
             plans.map { day, plan in
