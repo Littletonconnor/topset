@@ -58,8 +58,9 @@ enum Outbox {
         return (error as? URLError)?.code == .cancelled
     }
 
-    /// How long to wait before retry number `attempts`: 5 s doubling, at most an hour.
-    static func backoff(attempts: Int) -> TimeInterval {
-        min(3600, 5 * pow(2, Double(max(0, attempts - 1))))
+    /// How long to wait before retry number `attempts`: 5 s doubling. At most a minute while Topset can't be
+    /// reached, so everything goes up within a minute of it coming back, and 5 when it answered with a fault.
+    static func backoff(attempts: Int, after failure: OutboxEntry.Failure) -> TimeInterval {
+        min(failure == .offline ? 60 : 300, 5 * pow(2, Double(max(0, attempts - 1))))
     }
 }

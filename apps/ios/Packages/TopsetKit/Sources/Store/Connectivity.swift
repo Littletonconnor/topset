@@ -13,12 +13,20 @@ public final class Connectivity {
     public static let shared = Connectivity()
 
     public private(set) var isOffline = false
+    /// Runs each time the connection comes back, so what waited for it goes up at once.
+    @ObservationIgnored var onReturn: (() -> Void)?
     @ObservationIgnored private var monitor: NWPathMonitor?
 
     private init() {
         monitor = Self.watch { [weak self] offline in
-            Task { @MainActor in self?.isOffline = offline }
+            Task { @MainActor in self?.update(offline: offline) }
         }
+    }
+
+    func update(offline: Bool) {
+        guard offline != isOffline else { return }
+        isOffline = offline
+        if !offline { onReturn?() }
     }
 
     /// The path handler runs on the monitor's own queue, so it is built

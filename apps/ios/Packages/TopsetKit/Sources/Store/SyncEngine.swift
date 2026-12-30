@@ -37,7 +37,7 @@ public actor SyncEngine {
 
     /// Sends every entry that is due, in kind order and oldest first within a
     /// kind, then reads what changed on the server. Stops at the first
-    /// sign-in problem.
+    /// sign-in problem, and once Topset can't be reached.
     public func drain(using api: TopsetAPI, athleteID: AthleteID, now: Date = .now) async -> Outcome {
         let queued =
             Diagnostics.attempt {
@@ -46,6 +46,7 @@ public actor SyncEngine {
         let due = queued.enumerated().sorted { ($0.element.kind.order, $0.offset) < ($1.element.kind.order, $1.offset) }
             .map(\.element)
         var sent = 0
+        var misses = 0
         sentWorkouts = []
         for batch in Self.batches(of: due.filter { $0.notBefore <= now }) {
             let tries = batch.map { (entry: $0, key: $0.key, revision: $0.revision) }
@@ -64,6 +65,13 @@ public actor SyncEngine {
             }
             for (entry, key, _) in tries {
                 if let error = failures[key] { postpone(entry, after: error, now: now) }
+            }
+            // Down, not one change's trouble: ask no more of it now, reads included.
+            misses = Self.missed(batch, failures) ? misses + 1 : 0
+            if misses == Self.missesBeforeStopping {
+                save()
+                holdBack(until: batch.map(\.notBefore).min() ?? now)
+                return .sent(count: sent, remaining: waitingCount())
             }
         }
         guard !Task.isCancelled else {

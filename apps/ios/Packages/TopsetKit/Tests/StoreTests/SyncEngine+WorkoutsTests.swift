@@ -49,7 +49,8 @@ final class Account: HTTPTransport {
         let url = request.url ?? URL(filePath: "/")
         let (status, body) = try answer(request, id: url.lastPathComponent, base: url.query() ?? "")
         if trouble == .answerLost { throw URLError(.networkConnectionLost) }
-        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (body, response)
     }

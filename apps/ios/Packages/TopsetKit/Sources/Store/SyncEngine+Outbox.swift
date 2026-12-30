@@ -67,10 +67,31 @@ extension SyncEngine {
         let failure = Outbox.failure(for: error)
         entry.lastError = failure.rawValue
         // A refusal won't change by resending; look again tomorrow in case the server does.
-        let wait = failure == .refused ? 86_400 : Outbox.backoff(attempts: entry.attempts)
+        let wait = failure == .refused ? 86_400 : Outbox.backoff(attempts: entry.attempts, after: failure)
         entry.notBefore = now.addingTimeInterval(wait)
         Self.log.error("Sync of \(entry.key, privacy: .public) failed: \(String(describing: error), privacy: .public)")
         Diagnostics.report(error, area: "sync.\(entry.kind)")
+    }
+
+    /// Batches in a row that couldn't reach Topset before the pass gives up. Not the first: one change too big for a
+    /// poor signal would then hold back everything behind it.
+    static let missesBeforeStopping = 2
+
+    /// Whether nothing in a batch reached Topset.
+    static func missed(_ batch: [OutboxEntry], _ failures: [String: any Error]) -> Bool {
+        failures.count == batch.count && failures.values.allSatisfy { Outbox.failure(for: $0) == .offline }
+    }
+
+    /// Topset can't be reached, so every change waits as long as the ones just tried, which gives the next pass its
+    /// time. Through a fresh context, because a tap may have changed an entry while the requests were out.
+    func holdBack(until next: Date) {
+        let fresh = ModelContext(modelContainer)
+        let due = FetchDescriptor<OutboxEntry>(predicate: #Predicate { $0.notBefore < next })
+        for entry in Diagnostics.attempt({ try fresh.fetch(due) }) ?? [] {
+            entry.notBefore = next
+            entry.lastError = OutboxEntry.Failure.offline.rawValue
+        }
+        Diagnostics.attempt { try fresh.save() }
     }
 
     /// Removes the entries the server has accepted, given with the revision each

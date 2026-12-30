@@ -115,4 +115,36 @@ struct SupabaseSignInRestoreTests {
         #expect(SupabaseSignIn.method(of: token(#"{"app_metadata":{"provider":"email"}}"#)) == .email)
         #expect(SupabaseSignIn.method(of: "at-1") == .email)
     }
+
+    @Test("a reinstalled phone opened in a long outage brings the lifter back once it is over, with no relaunch")
+    func longOutage() async throws {
+        keptSession()
+        let up = Answer(
+            body: "{}",
+            api: ["/v1/me": (200, SupabaseSignInTests.profile), "/v1/gyms": (200, SupabaseSignInTests.gyms)])
+        let transport = Recovering(downFor: 4, then: up)
+        await (try signIn(transport)).restore(retryAfter: [.milliseconds(1)], thenEvery: .milliseconds(1))
+        #expect(Profile(context: sync.container.mainContext).current()?.id == "ath_4D3CQPMF2E9XD9PZ0X5RZMMPVC")
+        #expect(sync.configuration != nil)
+    }
+
+    /// Can't be reached for the first few tries, then answers as an account with training.
+    private final class Recovering: HTTPTransport {
+        private let left: Mutex<Int>
+        private let up: Answer
+
+        init(downFor tries: Int, then up: Answer) {
+            left = Mutex(tries)
+            self.up = up
+        }
+
+        func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+            let isDown = left.withLock { left in
+                left -= 1
+                return left >= 0
+            }
+            if isDown { throw URLError(.cannotConnectToHost) }
+            return try await up.send(request)
+        }
+    }
 }

@@ -33,6 +33,11 @@ extension SyncService {
     /// after giving workouts back their program days once this launch.
     func restoreHistory() {
         linkProgramDaysOnce()
+        continueRestoring()
+    }
+
+    /// Carries on with a restore that is due, unless one is running or there is no account.
+    func continueRestoring() {
         guard restoring == nil, let configuration, let through = defaults.string(forKey: Self.restoreKey) else {
             return
         }
@@ -99,7 +104,7 @@ extension SyncService {
         } catch  where Outbox.isCancellation(error) || Task.isCancelled {
             return
         } catch {
-            // Offline or the server busy: the next time the app is active picks it up from `through`.
+            // Offline or the server busy: tried again each minute the app is open, from where it stopped.
             SyncEngine.log.error("History restore paused: \(String(describing: error), privacy: .public)")
             Diagnostics.report(error, area: "sync.restore-history")
         }

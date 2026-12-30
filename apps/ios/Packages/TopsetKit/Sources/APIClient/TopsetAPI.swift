@@ -138,10 +138,17 @@ public struct TopsetAPI: Sendable {
             answered(networkCode: (error as? URLError)?.code.rawValue)
             throw APIError.unavailable(status: nil)
         }
+        // While the server is down its host answers for it, with a 404 that would read as "you have no profile" or
+        // "that is deleted". Only Topset's own answers are believed.
+        guard response.value(forHTTPHeaderField: RequestReport.header) != nil else {
+            answered()
+            throw APIError.unavailable(status: nil)
+        }
         answered(status: response.statusCode)
         guard !statuses.contains(response.statusCode) else { return data }
-        let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.message
-        throw APIError(status: response.statusCode, message: message)
+        let refusal = try? JSONDecoder().decode(ErrorBody.self, from: data)
+        guard refusal?.error != APIError.unreachable else { throw APIError.unavailable(status: nil) }
+        throw APIError(status: response.statusCode, message: refusal?.message)
     }
 }
 

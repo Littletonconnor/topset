@@ -77,4 +77,25 @@ struct SignInAgainTests {
         }
         #expect(vault.load() == nil && sync.configuration == nil && signIn.athleteID == nil)
     }
+
+    @Test("Topset's server down doesn't stop the lifter whose training is here from signing in again")
+    func serverDown() async throws {
+        let athlete = try lifter()
+        sync.status = .needsSignIn
+        let answer = Answer(body: SupabaseSignInTests.session, api: ["/v1/me": (503, #"{"error":"unreachable"}"#)])
+        try await (try signIn(answer)).verify(code: "418207", email: "dana@example.com")
+        #expect(!sync.needsSignIn && sync.configuration != nil)
+        #expect(vault.load() != nil)
+        #expect(athlete.displayName == "Dana B")
+    }
+
+    @Test("a phone with no training on it can't sign in until the account can be read")
+    func serverDownNewPhone() async throws {
+        let answer = Answer(body: SupabaseSignInTests.session, api: ["/v1/me": (503, #"{"error":"unreachable"}"#)])
+        let signIn = try signIn(answer)
+        await #expect(throws: SignInError.offline) {
+            try await signIn.verify(code: "418207", email: "dana@example.com")
+        }
+        #expect(vault.load() == nil && sync.configuration == nil)
+    }
 }

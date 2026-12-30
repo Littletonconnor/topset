@@ -28,9 +28,18 @@ extension SyncEngine {
     public func makeAllDue(now: Date = .now) {
         pulledFriendDetailsAt = nil
         heldParts = nil
+        makeDue(now: now) { _ in true }
+    }
+
+    /// The connection is back: makes what waited for it due now. What the server refused keeps waiting for its day.
+    func makeUnsentDue(now: Date = .now) {
+        makeDue(now: now) { $0.failure != .refused }
+    }
+
+    private func makeDue(now: Date, where matches: (OutboxEntry) -> Bool) {
         let fresh = ModelContext(modelContainer)
         for entry in Diagnostics.attempt({ try fresh.fetch(FetchDescriptor<OutboxEntry>()) }) ?? []
-        where entry.notBefore > now {
+        where entry.notBefore > now && matches(entry) {
             entry.notBefore = now
         }
         do {

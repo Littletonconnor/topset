@@ -44,7 +44,8 @@ private final class LatestServer: HTTPTransport {
         let path = url.lastPathComponent
         paths.withLock { $0.append(path) }
         let (status, body) = answer(path, isWrite: request.httpMethod != "GET", query: url.query() ?? "")
-        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data(body.utf8), response)
     }

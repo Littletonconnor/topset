@@ -14,6 +14,7 @@ import type { Caller, Deps } from "../services/caller.ts";
 import { failure, isFailure } from "../services/failures.ts";
 import type { Failure } from "../services/failures.ts";
 import { readLimited } from "../services/readLimit.ts";
+import { isUnreachable } from "../services/unreachable.ts";
 import { storableText } from "../storableText.ts";
 
 export interface BoundTool {
@@ -79,12 +80,20 @@ function contractFor(name: string): ToolContract {
   return contract;
 }
 
+/** What the model reads when the database is down: the lifter's training is safe, and the same call works later. */
+const READ_LATER = "Topset can't be reached right now. The lifter's training is safe. Try again in a few minutes.";
+const WRITE_LATER = `${READ_LATER} Send the same call with the same idempotency_key, so nothing is saved twice.`;
+
 /** Runs a handler; a throw is a server bug, logged with the tool's name and thrown on. */
 async function runLogged<T>(context: CallContext, contract: ToolContract, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (error) {
     addToEvent({ tool_outcome: "failed" });
+    if (isUnreachable(error)) {
+      context.logger.log("warn", "tool could not reach a service", { tool: contract.name, err: error });
+      throw new Error(contract.readOnly ? READ_LATER : WRITE_LATER, { cause: error });
+    }
     context.logger.log("error", "tool failed", { tool: contract.name, err: error });
     throw error;
   }
@@ -114,7 +123,9 @@ export function bind<I extends z.ZodType, O extends z.ZodObject>(
         return asError(invalidInput(parsed.error));
       }
       const limited = contract.readOnly
-        ? await readLimited(context.deps, context.caller, { perMinute: context.readsPerMinute })
+        ? await runLogged(context, contract, async () =>
+            readLimited(context.deps, context.caller, { perMinute: context.readsPerMinute }),
+          )
         : null;
       if (limited !== null) {
         return asError(limited);

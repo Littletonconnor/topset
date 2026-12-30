@@ -23,7 +23,7 @@ private final class LinkTransport: HTTPTransport {
         let isLink = url.path.contains("/links/")
         sent.withLock { $0.append("\(request.httpMethod ?? "") \(url.lastPathComponent)") }
         let response = HTTPURLResponse(
-            url: url, statusCode: isLink ? status : 204, httpVersion: nil, headerFields: nil)
+            url: url, statusCode: isLink ? status : 204, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data(), response)
     }
