@@ -148,7 +148,7 @@ public struct HomeScreen: View {
                 ) { onRoute(.calendar) }
                 .zoomSource(HomeRoute.startWorkout.zoomID)
             } rest: {
-                page
+                page.padding(.top, SkyPlace.overTitle)
             }
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
             .swipeContainer()

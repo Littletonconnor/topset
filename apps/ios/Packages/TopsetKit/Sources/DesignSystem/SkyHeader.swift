@@ -68,7 +68,8 @@ public struct SkyHeader<Words: View, Ground: View>: View {
             let plate = picture.plate(in: chart, room: room)
             OpenSky(
                 light: light, clear: chart.maxY - height, floor: chart.maxY - picture.foot,
-                plate: CGPoint(x: plate.middle.x + place.margin, y: plate.middle.y), radius: plate.radius)
+                plate: CGPoint(x: plate.middle.x + place.margin, y: plate.middle.y), radius: plate.radius,
+                isLow: picture.isPins)
         }
     }
 }

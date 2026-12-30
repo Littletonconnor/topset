@@ -46,7 +46,7 @@ public struct CoachScreen: View {
             SkyPage(title: CoachText.subject(advice.answer), light: light, spacing: Space.s6) { place in
                 CoachHeader(advice, proof: review.proof, place: place, light: light)
             } rest: {
-                TitledSection("The fix") { fix }
+                TitledSection("The fix") { fix }.padding(.top, SkyPlace.overTitle)
                 let facts = CoachText.cleared(advice.answer, in: review)
                 if !facts.isEmpty {
                     TitledSection("Not the problem") { CoachFacts(facts) }
