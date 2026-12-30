@@ -78,9 +78,10 @@ struct RackLayout: Equatable {
         return height - 2
     }
 
-    /// A name and its weight take a line each, or share one where the bars are close together.
-    var stacksNames: Bool { step >= 44 }
+    /// A name and its weight take a line each, or share one where the bars are
+    /// too close together for that and the lifter's own number between them.
+    var stacksNames: Bool { step >= 64 }
 
     /// How wide the names may be before they reach the plates.
-    var nameWidth: CGFloat { max(90, middle - half - collar - 40) }
+    var nameWidth: CGFloat { max(90, middle - half - collar - (stacksNames ? 40 : 56)) }
 }

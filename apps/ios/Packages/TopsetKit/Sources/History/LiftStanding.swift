@@ -27,6 +27,8 @@ struct LiftStanding: Equatable, Identifiable {
     let reading: Reading
     /// The levels, the lowest first; empty for a lift without them.
     let bars: [RackBar]
+    /// The est. max each of them starts at, in pounds; empty until the lifter's details are known.
+    let lines: [Double]
     /// Everyone on the lift, the lifter first.
     let rows: [StrengthRowRecord]
 
@@ -37,6 +39,8 @@ struct LiftStanding: Equatable, Identifiable {
         let reading = Self.reading(id, own: own, details: details)
         self.reading = reading
         bars = reading == .gains ? [] : StrengthBars.bars(for: id, lifter: details.lifter)
+        lines =
+            reading == .gains ? [] : details.lifter.flatMap { LiftLevel.thresholds(id, lifter: $0) } ?? []
         let me = tab.people.first(where: \.me)
         var level: String?
         if case .level(let now, _, _) = reading { level = now.level.rawValue }
@@ -81,6 +85,12 @@ struct LiftStanding: Equatable, Identifiable {
     var level: Int? {
         guard case .level(let now, _, _) = reading else { return nil }
         return LiftLevel.Level.allCases.firstIndex(of: now.level)
+    }
+
+    /// "Est. max 266 lb": the number the level is judged by.
+    var ownMax: String? {
+        guard case .level(_, let set, _) = reading else { return nil }
+        return String(localized: "Est. max \(loadLabel(set.e1rmLb, whole: true))")
     }
 
     /// Everyone with a level, the lifter first.

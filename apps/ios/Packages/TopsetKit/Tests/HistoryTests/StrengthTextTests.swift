@@ -16,7 +16,8 @@ struct StrengthTextTests {
     func level() {
         let header = StrengthText.header(lift { $0.levelSet = LiftStandingTests.set(230) })
         #expect(header.title == "Intermediate")
-        #expect(header.detail?.hasSuffix("lb to Advanced") == true)
+        // Advanced reads "from 285 lb" on the rack.
+        #expect(header.detail == "55 lb to Advanced")
     }
 
     @Test("just short of the next bar is one more, never none")
@@ -94,8 +95,41 @@ struct StrengthTextTests {
     func example() throws {
         let steps = try #require(StrengthText.example(lift { $0.levelSet = LiftStandingTests.set(230) }))
         #expect(steps.map(\.label) == ["Best set", "Est. max", "Intermediate"])
-        #expect(steps.last?.value == "from 221 lb")
+        #expect(steps.last?.value == "222 to 284 lb")
         let beginner = try #require(StrengthText.example(lift { $0.levelSet = LiftStandingTests.set(90) }))
         #expect(beginner.last?.value.hasPrefix("under ") == true)
+    }
+
+    @Test("a higher est. max from a set that doesn't count is explained, and only then")
+    func whatCounts() {
+        func text(best: Double) -> String {
+            StrengthText.whatCounts(
+                lift {
+                    $0.levelSet = LiftStandingTests.set(260)
+                    $0.bestE1RMLb = best
+                })
+        }
+        #expect(text(best: 267).contains("Your 267 lb est. max"))
+        #expect(!text(best: 260).contains("Your"))
+    }
+
+    @Test("moving up names a set a gym can load that reaches the next level")
+    func movingUp() {
+        // 200 × 5 @ 8 is 247 lb, and 285 lb takes 235 of the same.
+        let text = StrengthText.movingUp(lift { $0.levelSet = LiftStandingTests.set(247) })
+        #expect(text.hasPrefix("Advanced starts at an est. max of 285 lb. 235 × 5 @ 8 gets you there."))
+        let elite = StrengthText.movingUp(lift { $0.levelSet = LiftStandingTests.set(400) })
+        #expect(elite == "The weights move with your body weight.")
+    }
+
+    @Test("the est. max on the rack is the one the level is judged by")
+    func ownMax() {
+        let standing = lift {
+            $0.levelSet = LiftStandingTests.set(260)
+            $0.bestE1RMLb = 267
+        }
+        #expect(standing.ownMax == "Est. max 260 lb")
+        #expect(StrengthText.verdict(standing) == "260 lb is Intermediate")
+        #expect(LiftStandingTests.standing(nil).ownMax == nil)
     }
 }

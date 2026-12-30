@@ -20,11 +20,12 @@ struct StrengthBarsTests {
         #expect(kilograms == [25, 15, 1.25].map { WeightPlate($0, metric: true) })
     }
 
-    @Test("five bars from Beginner up, with the lifter's own weights beside them")
+    @Test("five bars from Beginner up, with the est. max each level starts at beside them")
     func bars() {
         let bars = StrengthBars.bars(for: "barbell-bench-press", lifter: lifter, unit: .pounds)
         #expect(bars.map(\.name) == ["Beginner", "Novice", "Intermediate", "Advanced", "Elite"])
-        #expect(bars[2].weight == "221 lb")
+        // Novice starts at 165.6 and Intermediate at 221.4: the first whole pound that gets there.
+        #expect(bars.prefix(3).map(\.weight) == ["under 166 lb", "from 166 lb", "from 222 lb"])
     }
 
     @Test("until their details are known the bars are loaded with no weights beside them")

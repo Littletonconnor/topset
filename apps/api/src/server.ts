@@ -13,6 +13,7 @@ import type { AppleRevoker } from "./services/appleSignIn.ts";
 import { appStore } from "./services/appStore.ts";
 import type { SignInRemover } from "./services/deleteAccount.ts";
 import { openConnections } from "./services/health.ts";
+import { rehearseReads } from "./services/rehearsal.ts";
 import { publishedKeys, supabaseConsentApi, supabaseSignInRemover } from "./services/supabaseAuth.ts";
 import { supabaseVerifier } from "./services/supabaseTokens.ts";
 
@@ -93,9 +94,9 @@ export function createServer(env: ServerEnv, logger: Logger) {
     mcp: mcpHandler(deps, { devSignIn: env.AUTH_MODE === "dev", developers: env.DEVELOPER_ATHLETE_IDS, logger }),
   });
   /**
-   * Opens the database connections and fetches the sign-in keys, which the
-   * first requests after a deploy would each wait for. Called before the server
-   * listens, while the version it replaces still answers. Never throws: without
+   * Opens the database connections, runs an open app's reads once on each and
+   * fetches the sign-in keys, which the first requests after a deploy would
+   * each wait for. Called before the server listens, while the version it replaces still answers. Never throws: without
    * the database or Supabase the server starts anyway and /healthz tells Railway.
    */
   const warmUp = async (): Promise<void> => {
@@ -105,6 +106,12 @@ export function createServer(env: ServerEnv, logger: Logger) {
         await openConnections(deps, env.DATABASE_POOL_MAX);
       } catch (error) {
         logger.log("error", "connections not opened", { err: error });
+        return;
+      }
+      try {
+        await rehearseReads(deps, env.DATABASE_POOL_MAX);
+      } catch (error) {
+        logger.log("warn", "reads not rehearsed", { err: error });
       }
     };
     await Promise.all([openPool(), fetchKeys?.()]);
