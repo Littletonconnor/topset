@@ -45,4 +45,11 @@ struct CardioCardTests {
         #expect(figures.title.hasSuffix(", 0.61 mi"))
         #expect(CardioCard.Figures([], now: now) == nil)
     }
+
+    @Test("the row has a name for VoiceOver before its figures load")
+    func spoken() throws {
+        #expect(CardioCard.spoken(nil) == "Cardio")
+        let figures = try #require(CardioCard.Figures([outing("2026-12-21", miles: 3)], now: now))
+        #expect(CardioCard.spoken(figures) == "3 mi this week, Outdoor run yesterday, 3 mi")
+    }
 }

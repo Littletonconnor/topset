@@ -95,15 +95,19 @@ public enum Diagnostics {
         public var account: (@Sendable (String?) -> Void)?
         /// Ends the app on purpose, so a tester can see a crash arrive in the report.
         public var crash: (@Sendable () -> Void)?
+        /// Takes a slow moment in place of `issue`, with when it was, to add what ran meanwhile.
+        public var slow: (@Sendable (Issue, ClosedRange<ContinuousClock.Instant>) -> Void)?
 
         public init(
             issue: @escaping @Sendable (Issue) -> Void, note: @escaping @Sendable (Note) -> Void,
-            account: (@Sendable (String?) -> Void)? = nil, crash: (@Sendable () -> Void)? = nil
+            account: (@Sendable (String?) -> Void)? = nil, crash: (@Sendable () -> Void)? = nil,
+            slow: (@Sendable (Issue, ClosedRange<ContinuousClock.Instant>) -> Void)? = nil
         ) {
             self.issue = issue
             self.note = note
             self.account = account
             self.crash = crash
+            self.slow = slow
         }
     }
 
@@ -172,12 +176,15 @@ public enum Diagnostics {
     /// - Parameters:
     ///   - detail: what this one adds, which doesn't make it another issue.
     ///   - ms: how long this one took, which doesn't either.
-    static func raise(_ issue: Issue, detail: String? = nil, ms: Double? = nil) {
+    static func raise(
+        _ issue: Issue, detail: String? = nil, ms: Double? = nil,
+        during moment: ClosedRange<ContinuousClock.Instant>? = nil
+    ) {
         let sink = state.withLock { state in state.sent.insert(issue).inserted ? state.sink : nil }
-        sink?.issue(
-            Issue(
-                area: issue.area, kind: issue.kind, code: issue.code, detail: detail ?? issue.detail,
-                ms: ms ?? issue.ms, isWarning: issue.isWarning))
+        let full = Issue(
+            area: issue.area, kind: issue.kind, code: issue.code, detail: detail ?? issue.detail, ms: ms ?? issue.ms,
+            isWarning: issue.isWarning)
+        if let moment, let slow = sink?.slow { slow(full, moment) } else { sink?.issue(full) }
     }
 
     /// Records that something happened. `message` and `area` are string

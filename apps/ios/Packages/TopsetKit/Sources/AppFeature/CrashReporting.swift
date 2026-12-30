@@ -31,6 +31,7 @@ enum CrashReporting {
             // What the launch logs waits here, in order, until there is somewhere to send it.
             queue.suspend()
             Diagnostics.install(sink)
+            StallLooks.current.start()
             reporting.launch()
         #elseif targetEnvironment(simulator)
             // `scripts/xcode.sh openings` measures what starting costs a launch, with a key that reaches nobody.
@@ -57,17 +58,7 @@ enum CrashReporting {
     /// were made, so a note on the log-a-set path costs the main thread only
     /// the hand-off.
     static let sink = Diagnostics.Sink(
-        issue: { issue in
-            queue.async {
-                SentrySDK.capture(event: event(for: issue))
-                let attributes = attributes(for: issue)
-                if issue.isWarning {
-                    SentrySDK.logger.warn(String("issue reported"), attributes: attributes)
-                } else {
-                    SentrySDK.logger.error(String("issue reported"), attributes: attributes)
-                }
-            }
-        },
+        issue: { issue in queue.async { send(event(for: issue), for: issue) } },
         note: { note in
             queue.async {
                 SentrySDK.logger.info(note.message, attributes: attributes(for: note))
@@ -78,8 +69,22 @@ enum CrashReporting {
             // Without an account the SDK goes back to the random number it made for this install.
             queue.async { SentrySDK.setUser(id.map { withoutPlace(User(userId: $0)) }) }
         },
-        crash: { SentrySDK.crash() }
+        crash: { SentrySDK.crash() },
+        slow: { issue, moment in
+            queue.async { send(event(for: issue, looks: StallLooks.current.looks(during: moment)), for: issue) }
+        }
     )
+
+    /// An issue as an error event, and as a log that can be counted beside the rest.
+    nonisolated private static func send(_ event: Event, for issue: Diagnostics.Issue) {
+        SentrySDK.capture(event: event)
+        let attributes = attributes(for: issue)
+        if issue.isWarning {
+            SentrySDK.logger.warn(String("issue reported"), attributes: attributes)
+        } else {
+            SentrySDK.logger.error(String("issue reported"), attributes: attributes)
+        }
+    }
 
     /// Where the sink's Sentry calls run.
     nonisolated static let queue = DispatchQueue(label: "app.topset.crash-reporting", qos: .utility)
@@ -163,15 +168,14 @@ enum CrashReporting {
         // On by default; named here because they are why reporting exists.
         options.enableCrashHandler = true
         options.enableAppHangTracking = true
-        let hangSeconds = hangSeconds(in: environment)
-        options.appHangTimeoutInterval = hangSeconds
+        // Only for a freeze the app never came out of: `SlowWatch` reports the rest, with what ran all through each.
+        options.appHangTimeoutInterval = 1
         options.enableWatchdogTerminationTracking = true
         // The SDK calls this off the main thread.
         options.beforeSend = { @Sendable event in
             // Before the lifter signs in, the SDK has put only its random number for this install here.
             event.user = CrashReporting.withoutPlace(event.user ?? User())
-            CrashReporting.nameScreen(SlowWatch.onScreen.withLock { $0 }, on: event)
-            return CrashReporting.isSent(event, hangSeconds: hangSeconds) ? event : nil
+            return CrashReporting.isSent(event) ? event : nil
         }
         addSystemReports(to: options)
         return options

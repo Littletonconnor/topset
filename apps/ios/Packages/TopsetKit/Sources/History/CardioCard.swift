@@ -63,7 +63,13 @@ struct CardioCard: View {
         .padding(.vertical, Space.s3)
         .cardSurface()
         .contentShape(.rect)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spoken(figures))
         .accessibilityHint("Shows your cardio")
+    }
+
+    /// The row's name until its figures load, so VoiceOver never lands on a button with no words.
+    nonisolated static func spoken(_ figures: Figures?) -> String {
+        figures.map { "\($0.title), \($0.detail)" } ?? String(localized: "Cardio")
     }
 }
