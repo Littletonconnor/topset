@@ -39,27 +39,33 @@ extension HomeScreen {
         todayNote = snapshot.todayNote
         readMaxDay()
         readTimeOff()
-        await readChanges()
         let decidedMs = watch.lap()
-        checkIn = await due
-        // Back from a break, an empty last week can wait.
-        if case .back = today { checkIn = nil }
-        if timeOff.ask != nil { checkIn = nil }
-        sore = SoreLift.due(at: now)
-        reminderAsk = await reminder.value
-        let askedMs = watch.lap()
         openToday()
-        if !built {
+        let openedMs = watch.lap()
+        let isFirst = !built
+        let shownMs = opened.total
+        built = true
+        if isFirst { pageTimer?.todayReady(shownMs) }
+        // The workout and its Start are up. What Topset asks takes longer to work out, and comes in under them.
+        await readChanges()
+        let review = await due
+        let usual = await reminder.value
+        var isBack = timeOff.ask != nil
+        if case .back = today { isBack = true }
+        // Back from a break, an empty last week can wait.
+        checkIn = isBack ? nil : review
+        sore = SoreLift.due(at: now)
+        reminderAsk = usual
+        if isFirst {
             Diagnostics.note(
                 "today shown", area: "home",
                 [
-                    "ms": .double(opened.total), "workouts": .int(recent.count), "plan_ms": .double(programMs),
-                    "read_ms": .double(readMs), "decided_ms": .double(decidedMs), "asked_ms": .double(askedMs),
-                    "opened_ms": .double(watch.lap()),
+                    "ms": .double(shownMs), "workouts": .int(recent.count), "plan_ms": .double(programMs),
+                    "read_ms": .double(readMs), "decided_ms": .double(decidedMs), "asked_ms": .double(watch.lap()),
+                    "opened_ms": .double(openedMs),
                 ])
-            pageTimer?.todayReady(opened.total)
         }
-        built = true
+        showsFriends = true
     }
 
     /// A break to come back from, or a workout to do again. Neither while a

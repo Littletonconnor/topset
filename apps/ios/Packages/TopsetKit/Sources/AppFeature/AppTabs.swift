@@ -137,7 +137,7 @@ struct AppTabs: View {
                 Diagnostics.timing("workout resumed", area: "workout", Wait(ms: resumeMs, budget: Budget.openWorkout))
             }
             sync.schedule()
-            WidgetRefresh.start(in: context)
+            Task { await startWidgets() }
             openTour()
             // The friend's link that brought a new lifter to Topset.
             if let invite = InviteLink.take() { open(invite) }

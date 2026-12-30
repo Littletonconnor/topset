@@ -8,15 +8,18 @@ nonisolated struct HeavyPath: Equatable {
     /// How many of the looks found the thread there, from 0 to 1.
     let share: Double
 
-    /// A path in fewer of the looks than this explains little of the freeze.
-    static let least = 0.2
+    /// A path in fewer of the looks than this explains little of the freeze. A launch is spent in many places, each a
+    /// small part of it, so this is low enough to reach Topset's own code.
+    static let least = 0.05
 
     /// The heaviest paths, heaviest first, each as deep as it stays heavy, and none a part of another.
     ///
-    /// - Parameter looks: the calls of each look, outermost first.
-    static func among(_ looks: [[UInt]], most: Int = 3) -> [HeavyPath] {
+    /// - Parameters:
+    ///   - looks: the calls of each look, outermost first.
+    ///   - share: how many of the looks a path is in, at the least.
+    static func among(_ looks: [[UInt]], most: Int = 10, least share: Double = least) -> [HeavyPath] {
         let looks = looks.filter { !$0.isEmpty }
-        let least = max(1, Int((Double(looks.count) * least).rounded(.up)))
+        let least = max(1, Int((Double(looks.count) * share).rounded(.up)))
         var left = looks
         var paths: [HeavyPath] = []
         while paths.count < most, left.count >= least {

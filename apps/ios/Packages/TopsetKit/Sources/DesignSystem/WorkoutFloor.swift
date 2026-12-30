@@ -46,19 +46,30 @@ public struct WorkoutFloor: View {
             let shape = WorkoutFloorShape(size: proxy.size, count: lifts.count, tallest: tallest)
             ZStack(alignment: .topLeading) {
                 if hasLand { Landscape(light: light, stage: shape.stage) }
-                ForEach(Array(lifts.enumerated()), id: \.offset) { index, lift in
-                    let column = shape.column(index)
-                    LitLifter(
-                        drawing: ExerciseIconMap.drawing(for: lift.exerciseID), light: light, layout: shape.lifter
-                    )
-                    .frame(width: column.width, height: column.height)
-                    .offset(x: column.minX)
-                }
-                Arriving { progress in
-                    Canvas { context, _ in
-                        for index in lifts.indices { sets(index, shape, progress, in: context) }
+                // One surface for them all: each of its own costs the phone a texture as the page opens.
+                ZStack(alignment: .topLeading) {
+                    ForEach(Array(lifts.enumerated()), id: \.offset) { index, lift in
+                        let column = shape.column(index)
+                        LitLifter(
+                            drawing: ExerciseIconMap.drawing(for: lift.exerciseID), light: light, layout: shape.lifter
+                        )
+                        .frame(width: column.width, height: column.height)
+                        .offset(x: column.minX)
                     }
                 }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                .drawingGroup()
+                // Only the strip they lie in, which is painted on every frame while they slide on.
+                let top = proxy.size.height - WorkoutFloorShape.foot
+                Arriving { progress in
+                    Canvas { context, _ in
+                        var ground = context
+                        ground.translateBy(x: 0, y: -top)
+                        for index in lifts.indices { sets(index, shape, progress, in: ground) }
+                    }
+                }
+                .frame(height: WorkoutFloorShape.foot)
+                .offset(y: top)
             }
         }
         .clipped()

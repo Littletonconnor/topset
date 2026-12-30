@@ -41,7 +41,10 @@ struct DiagnosticsTrail: ViewModifier {
         // The next turn of the main thread comes once Today's answers are drawn.
         todayReady: { took in
             let ready = Date.now
-            Task { @MainActor in LaunchWait.current.finish(ready: ready, took: took) }
+            Task { @MainActor in
+                LaunchWait.current.finish(ready: ready, took: took)
+                PerfProbe.mark("today_shown")
+            }
         })
 
     func body(content: Content) -> some View {

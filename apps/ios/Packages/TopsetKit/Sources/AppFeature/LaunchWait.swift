@@ -11,10 +11,33 @@ final class LaunchWait {
 
     private let firstOpen: FirstOpen
     private var builtAt: Date?
-    private var isOver = false
+    private var isOver = false {
+        didSet { if isOver { letGo() } }
+    }
+    private var held: [CheckedContinuation<Void, Never>] = []
+    /// What waits for launch goes ahead after this long, on a launch nobody watches to its end.
+    private let patience: Duration
 
-    init(firstOpen: FirstOpen) {
+    init(firstOpen: FirstOpen, patience: Duration = .seconds(2)) {
         self.firstOpen = firstOpen
+        self.patience = patience
+    }
+
+    /// Returns once Today is up, for work the lifter isn't waiting for: beside Today's own it held the screen back.
+    func over() async {
+        guard !isOver else { return }
+        let limit = Task {
+            try? await Task.sleep(for: patience)
+            if !Task.isCancelled { letGo() }
+        }
+        await withCheckedContinuation { held.append($0) }
+        limit.cancel()
+    }
+
+    private func letGo() {
+        let waiting = held
+        held = []
+        for one in waiting { one.resume() }
     }
 
     /// The app has its database and services, and its first screen comes next.
