@@ -11,6 +11,8 @@ import { createLogger } from "../src/log.ts";
 import { createTestDatabase } from "./database.ts";
 import { LiveAccounts } from "./liveAccounts.ts";
 import { liveQuestions } from "./liveQuestions.ts";
+import { passOn } from "./passOn.ts";
+import type { Answer } from "./passOn.ts";
 import { serveApp } from "./serve.ts";
 
 const folder = process.env.MONTH_FOLDER ?? "/tmp/topset-month";
@@ -89,24 +91,15 @@ async function bodyOf(request: IncomingMessage): Promise<Buffer> {
   return Buffer.concat(parts);
 }
 
-async function answer(request: IncomingMessage, body: Buffer, path: string) {
+async function answer(request: IncomingMessage, body: Buffer, path: string): Promise<Answer> {
   const own = accounts.answer(path, body);
-  if (own !== null) {
-    return { status: own.status, type: "application/json", body: Buffer.from(JSON.stringify(own.body)) };
+  if (own === null) {
+    return passOn(request, body, api.url);
   }
-  const headers = Object.fromEntries(
-    Object.entries(request.headers).filter(([name]) => !["host", "connection", "content-length"].includes(name)),
-  ) as Record<string, string>;
-  const method = request.method ?? "GET";
-  const reply = await fetch(`${api.url}${request.url ?? "/"}`, {
-    method,
-    headers,
-    ...(method === "GET" || method === "HEAD" ? {} : { body: new Uint8Array(body) }),
-  });
   return {
-    status: reply.status,
-    type: reply.headers.get("content-type") ?? "application/json",
-    body: Buffer.from(await reply.arrayBuffer()),
+    status: own.status,
+    headers: { "content-type": "application/json" },
+    body: Buffer.from(JSON.stringify(own.body)),
   };
 }
 
@@ -140,7 +133,7 @@ async function handle(request: IncomingMessage, response: ServerResponse): Promi
     request.socket.destroy();
     return;
   }
-  response.writeHead(reply.status, { "content-type": reply.type }).end(reply.body);
+  response.writeHead(reply.status, reply.headers).end(reply.body);
 }
 
 const server = createServer((request, response) => {
