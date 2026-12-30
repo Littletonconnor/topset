@@ -42,6 +42,21 @@ final class OpeningTests: XCTestCase {
         time(.init(name: "training", screen: "you", opens: "Weights, rest"))
     }
 
+    /// Topset opened again and again on a phone with a year of training: milliseconds from the start of its process to its
+    /// first frame, its tabs and Today's workout.
+    @MainActor func testLaunches() {
+        Launch.app(.init(seed: "year", perfFile: perf)).terminate()
+        let moments = ["first_frame", "home_ready", "today_shown"]
+        let launches = (0..<times).map { _ in
+            let app = Launch.app(.init(seeded: false, fresh: false, perfFile: perf))
+            Launch.settle(3)
+            let marks = PerfReport(file: perf)?.marks ?? [:]
+            app.terminate()
+            return moments.map { marks[$0].map { "\(Int($0.rounded()))" } ?? "-" }.joined(separator: " ")
+        }
+        write("launch \(launches.joined(separator: " | "))")
+    }
+
     /// The four tabs in turn, on a phone with a year of training.
     @MainActor func testTabs() {
         let app = Launch.app(.init(screen: "home", seed: "year", perfFile: perf, stacks: folder))
