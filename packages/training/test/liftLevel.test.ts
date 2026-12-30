@@ -1,12 +1,11 @@
 import { describe, expect, test } from "vitest";
 import { LEVEL_LIFTS, ageMultiple, levelThresholds, liftLevel } from "../src/liftLevel.ts";
-import type { Level } from "../src/liftLevel.ts";
-import type { WilksScale } from "../src/wilks.ts";
+import type { Level, LevelScale } from "../src/liftLevel.ts";
 import { fixture } from "./loadFixture.ts";
 
 interface Lifter {
   lift_id: string;
-  scale: WilksScale;
+  scale: LevelScale;
   bodyweight_lb: number;
   age: number | null;
 }

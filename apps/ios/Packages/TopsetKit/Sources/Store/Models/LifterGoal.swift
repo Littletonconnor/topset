@@ -49,9 +49,6 @@ public final class LifterGoal {
         createdAt = date
     }
 
-    /// A block's goal, which the check-in reads and Home's Goal widget leaves out.
-    public var isBlockGoal: Bool { kind == LifterGoalRecord.Target.liftSet }
-
     public var status: LifterGoalRecord.Status {
         get { LifterGoalRecord.Status(rawValue: statusRaw) ?? .active }
         set { statusRaw = newValue.rawValue }

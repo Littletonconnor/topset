@@ -57,7 +57,7 @@ export const AiStackItem = z.object({ kind: z.literal("ai_stack"), id: itemId, s
 
 export const HomeItem = z.discriminatedUnion("kind", [WidgetItem, PinnedInsightItem, StackItem, AiStackItem]);
 
-/** When an AI looks at Home. Only `HOME_CADENCES` come due; the rest are what older apps could switch on. */
+/** When an AI looks back, as older apps could switch on. Every AI now looks back weekly and when a program ends. */
 export const Cadence = z.enum(["before_training", "after_training", "weekly", "monthly", "end_of_block"]);
 
 /** How long the lifter has trained, which picks Home's starting widgets and what an AI stresses. */
@@ -78,9 +78,6 @@ export const HomeLayout = z.object({
 
 /** The layout as the phone sends it, whole. */
 export const HomeLayoutSpec = HomeLayout.pick({ items: true, edited_at: true, cadences: true });
-
-/** The looks back every AI gives: each week, and when a program ends. */
-export const HOME_CADENCES: readonly Cadence[] = ["weekly", "end_of_block"];
 
 export type WidgetType = z.infer<typeof WidgetType>;
 export type BuiltInWidget = z.infer<typeof BuiltInWidget>;

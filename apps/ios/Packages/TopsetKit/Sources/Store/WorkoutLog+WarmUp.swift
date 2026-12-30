@@ -27,7 +27,7 @@ extension WorkoutLog {
     }
 
     /// The warm-ups this lift would get now, with `calibrating` already read
-    /// (`calibratingLifts(in:)`), so a screen can ask without reading history.
+    /// (`unsureLifts(in:)`), so a screen can ask without reading history.
     public func warmUpSteps(for exercise: WorkoutExercise, calibrating: Bool) -> [WarmUpPlan.Step] {
         guard let catalog = Catalog.exercise(exercise.exerciseID),
             let first = exercise.orderedSets.first(where: { $0.type.isWork }),
@@ -50,7 +50,7 @@ extension WorkoutLog {
     }
 
     /// A lift Topset isn't sure of yet: its working sets move its load. Reads
-    /// the lift's history, so screens use `calibratingLifts(in:)` when the
+    /// the lift's history, so screens use `unsureLifts(in:)` when the
     /// workout opens, never on a tap.
     public func isCalibrating(_ exercise: WorkoutExercise) -> Bool {
         calibrationState(of: exercise) != .calibrated

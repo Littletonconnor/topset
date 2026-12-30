@@ -16,14 +16,11 @@ struct MeasureRangeTests {
         #expect(MeasureRange.starting(tracking: .weightReps, scale: .short) == nil)
     }
 
-    @Test("a range becomes a target and back")
-    func roundTrip() {
+    @Test("a range becomes a target")
+    func target() {
         let hold = MeasureRange(seconds: Bounds(min: 30, max: 60))
         #expect(hold.target(loadLb: 25) == .time(seconds: 30, maxSeconds: 60, loadLb: 25))
         let piece = MeasureRange(seconds: Bounds(min: 118, max: 118), distanceM: Bounds(min: 500, max: 500))
         #expect(piece.target(loadLb: nil) == .distance(meters: 500, maxMeters: 500, loadLb: nil, seconds: 118))
-        #expect(MeasureRange(.distance(meters: 500, maxMeters: nil, loadLb: nil, seconds: 118)) == piece)
-        #expect(MeasureRange(.time(seconds: 30, maxSeconds: 60)) == hold)
-        #expect(MeasureRange(Target.rpe) == nil)
     }
 }

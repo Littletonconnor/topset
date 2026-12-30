@@ -117,20 +117,6 @@ enum ExerciseReadout {
         return parts.isEmpty ? nil : parts.joined(separator: " in ")
     }
 
-    /// The heaviest set, then the most reps at that weight.
-    static func top(_ sets: [SetInput]) -> SetInput? {
-        sets.filter { $0.type.isWork && ($0.loadLb ?? 0) > 0 && ($0.reps ?? 0) > 0 }.max { lhs, rhs in
-            lhs.loadLb == rhs.loadLb ? (lhs.reps ?? 0) < (rhs.reps ?? 0) : (lhs.loadLb ?? 0) < (rhs.loadLb ?? 0)
-        }
-    }
-
-    /// "RPE 8–9" across a session's rated sets, or nil when none were rated.
-    static func effort(_ sets: [SetInput]) -> String? {
-        let rated = sets.compactMap { $0.rpe.flatMap(RPE.whole) }
-        guard let low = rated.min(), let high = rated.max() else { return nil }
-        return low == high ? "RPE \(decimalText(low))" : "RPE \(decimalText(low))–\(decimalText(high))"
-    }
-
     private static func range(_ bounds: Bounds) -> String {
         let low = Int(bounds.min)
         let high = Int(bounds.max)

@@ -8,8 +8,6 @@ import Training
 /// one week's check-in from the plan, the block goals and the logged sets.
 /// Reads only; changes go through `ProgramBook`.
 public struct CheckInBuilder {
-    /// Days a finished week's check-in waits on Today before it steps aside.
-    public static let cardDays = 7
     /// The weeks whose check-in the lifter opened, per program.
     static func openedKey(_ programID: String) -> String { "checkIn.opened.\(programID)" }
     /// Whether the lifter took a week's suggestion or put it away, so it neither runs twice nor asks again.

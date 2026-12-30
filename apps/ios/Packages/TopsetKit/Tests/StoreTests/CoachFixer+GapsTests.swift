@@ -83,7 +83,7 @@ struct CoachFixerGapsTests {
         let gap = answer(job)
         #expect(CoachText.title(gap).hasPrefix("Your "))
         #expect(CoachText.title(gap).count <= 40)
-        #expect(!CoachText.detail(gap).isEmpty && !CoachText.lead(gap).isEmpty)
+        #expect(!CoachText.lead(gap).isEmpty)
     }
 
     private enum Failure: Error { case wrongStep }

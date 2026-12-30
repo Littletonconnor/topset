@@ -81,11 +81,6 @@ export function hasTime(tracking: Tracking): boolean {
   return tracking === "time" || tracking === "weight_time" || tracking === "distance_time";
 }
 
-/** True for the types that record distance. */
-export function hasDistance(tracking: Tracking): boolean {
-  return tracking === "weight_distance" || tracking === "distance_time";
-}
-
 /**
  * The seconds a set held. A timed set logged before duration had its own
  * field holds them in `reps`; it is read the same way.

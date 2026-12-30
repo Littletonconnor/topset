@@ -21,8 +21,6 @@ public enum MaxDay {
     public static let weeks = 6
     /// Below this there is no time for a heavy single and a light week after a heavy one.
     public static let shortest = 3
-    /// The first of the two weeks that open with one heavy rep.
-    static let firstSingle = 4
     /// The last light workout is this many days before.
     public static let lastLight = 3
     /// How much lighter a lift's second day in a week is.
@@ -120,8 +118,6 @@ extension MaxDay {
             loads = [first, second, Swift.max(second + step, MaxDay.round(maxLb, to: step))]
         }
     }
-
-    public static let attempts = 3
 
     /// The max a heavy single shows: 295 with two left is about 325.
     public static func max(single loadLb: Double, rpe: Double?) -> Double {

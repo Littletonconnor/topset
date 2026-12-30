@@ -227,17 +227,8 @@ extension RunTrack {
         return (covered[low - 1], samples[low - 1].end)
     }
 
-    /// Seconds into the mile (or km) you're on.
-    public func splitSeconds(at date: Date) -> Double { max(0, seconds(at: date) - splitStartedAt) }
-
     /// Whole miles (or km) done.
     public var wholeSplits: Int { unitMetres > 0 ? Int(metres / unitMetres) : 0 }
-
-    /// How far into the mile (or km) you're on, 0 to 1.
-    public var splitProgress: Double {
-        guard unitMetres > 0 else { return 0 }
-        return metres.truncatingRemainder(dividingBy: unitMetres) / unitMetres
-    }
 }
 
 // Measuring what was covered again.

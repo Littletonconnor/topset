@@ -6,7 +6,9 @@
 // from 40. Lifts the calibration priors relate to those three by a measured
 // ratio inherit their standards through it. Any other lift has no level.
 import { KG_PER_LB } from "./units.ts";
-import type { WilksScale } from "./wilks.ts";
+
+/** Whose standards a lift is judged by. */
+export type LevelScale = "men" | "women";
 
 export const LEVELS = ["beginner", "novice", "intermediate", "advanced", "elite"] as const;
 export type Level = (typeof LEVELS)[number];
@@ -37,11 +39,11 @@ const DERIVED: Readonly<Record<string, Derived>> = {
 /** The lifts that have levels. */
 export const LEVEL_LIFTS: readonly string[] = [...Object.keys(BASE), ...Object.keys(DERIVED)];
 
-const DOTS: Record<WilksScale, readonly number[]> = {
+const DOTS: Record<LevelScale, readonly number[]> = {
   men: [-307.75076, 24.0900756, -0.1918759221, 0.0007391293, -0.000001093],
   women: [-57.96288, 13.6175032, -0.1126655495, 0.0005158568, -0.0000010706],
 };
-const DOTS_RANGE_KG: Record<WilksScale, readonly [number, number]> = { men: [40, 210], women: [40, 150] };
+const DOTS_RANGE_KG: Record<LevelScale, readonly [number, number]> = { men: [40, 210], women: [40, 150] };
 const REFERENCE_KG = 180 * KG_PER_LB;
 
 /** McCulloch masters age multiples from 40 to 80; older lifters use 80's. */
@@ -55,7 +57,7 @@ const MASTERS = [
 export const LEVEL_UP = 0.01;
 export const LEVEL_DOWN = 0.03;
 
-function dots(kg: number, scale: WilksScale): number {
+function dots(kg: number, scale: LevelScale): number {
   const [low, high] = DOTS_RANGE_KG[scale];
   const clamped = Math.min(high, Math.max(low, kg));
   return DOTS[scale].reduce((sum, c, power) => sum + c * clamped ** power, 0);
@@ -69,7 +71,7 @@ export function ageMultiple(age: number | null): number {
   return MASTERS[Math.min(MASTERS.length - 1, Math.floor(age) - 40)] ?? 1;
 }
 
-function multiples(liftId: string, scale: WilksScale): readonly number[] | null {
+function multiples(liftId: string, scale: LevelScale): readonly number[] | null {
   const base = BASE[liftId];
   if (base) {
     return base;
@@ -80,7 +82,7 @@ function multiples(liftId: string, scale: WilksScale): readonly number[] | null 
 }
 
 export interface LevelLifter {
-  scale: WilksScale;
+  scale: LevelScale;
   bodyweightLb: number;
   /** The age reached this year, or null when unknown. */
   age: number | null;

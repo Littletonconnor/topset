@@ -31,7 +31,6 @@ extension ProgramBookTests {
             book.setGoal(GoalSet(loadLb: 200, reps: 6), exerciseID: "barbell-bench-press", for: program))
         #expect(first.kind == "lift_set")
         #expect(first.programID == program.id)
-        #expect(first.isBlockGoal)
         #expect(
             first.by == LocalDate.string(for: try #require(program.calendar).lastDate(week: Self.sixWeeks.lastFullWeek))
         )

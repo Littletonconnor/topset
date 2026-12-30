@@ -81,11 +81,6 @@ public final class Program {
         versions.max { $0.number < $1.number }
     }
 
-    /// Versions newest first, for the Versions list.
-    public var history: [ProgramVersion] {
-        versions.sorted { $0.number > $1.number }
-    }
-
     /// The overrides that apply to one day in one week, oldest first. An easy
     /// week takes none made for the week it stands in for.
     public func overrides(week: Int, dayKey: String) -> [SessionOverride] {

@@ -149,10 +149,10 @@ struct LifterDetails: Equatable {
     var age: Int? { birthYear.map { year - $0 } }
 
     /// Levels are set for women and men, so someone who is neither has gains instead.
-    var hasNoLevels: Bool { sex != nil && Wilks.Scale(sex: sex) == nil }
+    var hasNoLevels: Bool { sex != nil && LiftLevel.Scale(sex: sex) == nil }
 
     var lifter: LiftLevel.Lifter? {
-        guard let scale = Wilks.Scale(sex: sex), let bodyweightLb else { return nil }
+        guard let scale = LiftLevel.Scale(sex: sex), let bodyweightLb else { return nil }
         return LiftLevel.Lifter(scale: scale, bodyweightLb: bodyweightLb, age: age)
     }
 }

@@ -145,13 +145,6 @@ extension WorkoutLog {
         commit(workout)
     }
 
-    /// The rest after each round; nil goes back to the last lift's usual rest.
-    public func setSupersetRest(_ exercise: WorkoutExercise, seconds: Int?) {
-        guard let workout = exercise.workout else { return }
-        for lift in exercise.supersetLifts { lift.supersetRestSeconds = seconds }
-        commit(workout)
-    }
-
     /// Numbers the lifts in `order`, gathers each superset's lifts next to
     /// its first one, and frees a lift left alone in a superset.
     func tidySupersets(_ order: [WorkoutExercise]) {

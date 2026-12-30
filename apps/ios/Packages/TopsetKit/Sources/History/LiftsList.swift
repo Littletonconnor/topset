@@ -17,7 +17,6 @@ struct LiftsList: View {
     let onOpen: (String) -> Void
 
     @Environment(\.modelContext) private var context
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.skyTime) private var skyTime
     @Query(sort: [SortDescriptor(\ExerciseStats.lastPerformedAt, order: .reverse), SortDescriptor(\.name)])
     private var stats: [ExerciseStats]

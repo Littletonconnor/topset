@@ -21,9 +21,6 @@ extension Font {
     public static let topsetLabel = Font.system(.caption, weight: .semibold)
     /// The smallest label, such as the phase under a week number. Scales with Dynamic Type.
     public static let topsetMicro = Font.system(.caption2, weight: .semibold)
-    /// The "topset" wordmark beside the Stack mark. A fixed size: it is a
-    /// logo, not text that reflows. Pair with `.tracking(-1.2)`.
-    public static let topsetWordmark = Font.system(size: 24, weight: .heavy)
     /// An SF Symbol in a list row (``RowIcon``, log links). Fixed: the row keeps its rhythm.
     public static let topsetSymbolRow = Font.system(size: 19)
     /// An SF Symbol that leads a card, such as the first-program choices.

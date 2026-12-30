@@ -61,9 +61,6 @@ public struct SetStyle: Hashable, Sendable {
         }
     }
 
-    /// The part a mini or drop logs as.
-    public var partType: SetType { kind == .drop ? .drop : .mini }
-
     /// Whether the set's next part is due, given the reps of the parts logged so far.
     public func wantsAnotherPart(_ partReps: [Int]) -> Bool {
         if let minis { return partReps.count < minis }

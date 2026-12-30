@@ -182,8 +182,6 @@ export const NAMED_SCHEMAS = {
   ...HOME_SCHEMAS,
 } satisfies Record<string, z.ZodType>;
 
-export type SchemaName = keyof typeof NAMED_SCHEMAS;
-
 /** The registry openapi.json is generated from. Each schema's id is its name above. */
 export function contractRegistry(): z.core.$ZodRegistry<{ id: string }> {
   const registry = z.registry<{ id: string }>();

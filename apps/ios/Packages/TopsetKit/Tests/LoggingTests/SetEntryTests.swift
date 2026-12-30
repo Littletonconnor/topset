@@ -56,16 +56,6 @@ struct SetEntryTests {
         #expect(entry.weight == "22")
     }
 
-    @Test("same as the last set fills both numbers")
-    func fill() {
-        var entry = SetEntry(loadLb: nil, reps: nil)
-        entry.fill(SetInput(type: .working, loadLb: 185, reps: 8, rpe: nil))
-        #expect(entry.loadLb == 185)
-        #expect(entry.repCount == 8)
-        entry.press(.digit(1))
-        #expect(entry.weight == "1")
-    }
-
     @Test("a hold's time fills m:ss from the right")
     func timed() {
         let plank = SetColumns(tracking: .time, loadMode: .repsOnly)
@@ -140,19 +130,5 @@ struct SetEntryTests {
         #expect(entry.next(asksRPE: false) == nil)
         entry.focus(.rpe)
         #expect(entry.next(asksRPE: true) == nil)
-    }
-
-    @Test("a chip fills the focused field and Clear empties it")
-    func chipsAndClear() {
-        var entry = SetEntry(loadLb: 235, reps: 4)
-        entry.set(240)
-        #expect(entry.loadLb == 240)
-        entry.press(.digit(5))
-        #expect(entry.weight == "5")
-        entry.clear()
-        #expect(entry.weight.isEmpty)
-        entry.focus(.reps)
-        entry.set(6)
-        #expect(entry.repCount == 6)
     }
 }

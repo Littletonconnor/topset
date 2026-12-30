@@ -72,7 +72,7 @@ extension ProgramBook {
     /// names: that week starts on the day, and the days it was stopped count
     /// in no week. Back within the same week, it carries on as if it never
     /// stopped. The program it replaces stops and keeps its place too.
-    public func resume(_ program: Program, on day: Date = .now, at date: Date = .now, calendar: Calendar = .current) {
+    public func resume(_ program: Program, on day: Date = .now, at date: Date = .now) {
         guard let week = resumeWeek(of: program), let weeks = program.calendar else { return }
         stopActive(besides: program, at: date)
         let stopped = program.endedAt ?? date

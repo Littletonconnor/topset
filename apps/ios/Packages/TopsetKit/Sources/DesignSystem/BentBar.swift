@@ -7,9 +7,6 @@ public struct BentBar: View {
     private let light: TrailLight
     private let hasLand: Bool
 
-    /// How much of the picture's foot the bar takes; the words end above it.
-    public nonisolated static let room: CGFloat = 100
-
     /// - Parameter plates: one side's, in the lifter's unit.
     public init(plates: [WeightPlate], light: TrailLight = .init(at: .now)) {
         self.init(plates: plates, light: light, hasLand: true)

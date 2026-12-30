@@ -127,11 +127,6 @@ public struct BlockChoices: Hashable, Sendable {
         }
     }
 
-    /// Adds a training day or takes it off.
-    public mutating func toggle(_ day: Weekday) {
-        if weekdays.contains(day) { weekdays.removeAll { $0 == day } } else { weekdays = (weekdays + [day]).sorted() }
-    }
-
     /// "Chest and side delts", or nil with nothing to bring up.
     public var focusText: String? {
         guard !focus.isEmpty else { return nil }

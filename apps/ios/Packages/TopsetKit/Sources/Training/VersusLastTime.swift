@@ -52,18 +52,6 @@ public struct VersusLastTime: Equatable, Sendable {
         gains.max { $0.size < $1.size }
     }
 
-    /// "Back Squat 225 × 5, 1 more rep than last time."
-    public var text: String {
-        let set =
-            top.loadLb.flatMap { $0 > 0 ? "\(loadText($0)) × \(top.reps ?? 0)" : nil }
-            ?? (top.reps == 1 ? "1 rep" : "\(top.reps ?? 0) reps")
-        switch gain {
-        case .heavier(let byLb): return "\(name) \(set), \(gapLabel(byLb)) more than last time."
-        case .moreReps(let reps):
-            return "\(name) \(set), \(reps == 1 ? "1 more rep" : "\(reps) more reps") than last time."
-        }
-    }
-
     /// A heavier set counts only if it was as strong a set (Epley): 245 × 1
     /// after 225 × 8 is heavier but not better.
     private static func strength(_ load: Double, _ reps: Int) -> Double {

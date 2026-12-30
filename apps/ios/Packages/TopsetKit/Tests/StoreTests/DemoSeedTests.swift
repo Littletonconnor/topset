@@ -113,7 +113,6 @@ struct DemoSeedTests {
         seed(.runner)
         #expect(RunQuery.runs(in: context).count >= 20)
         #expect(RunQuery.runs(in: context, walks: true).count >= 6)
-        #expect(RunQuery.cardio(in: context).count { $0.family == .ride } >= 9)
         #expect(RunQuery.cardio(in: context).count { $0.exerciseID == "stationary-bike" } >= 9)
         #expect(ProgramBook(context: context).activeProgram() == nil)
     }

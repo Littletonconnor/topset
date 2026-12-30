@@ -15,7 +15,7 @@ struct RunQueryTests {
         log = WorkoutLog(context: container.mainContext)
     }
 
-    @Test("runs read newest first with their pace, and lifts are left out")
+    @Test("runs read newest first, and lifts are left out")
     func newestFirst() throws {
         let older = Date(timeIntervalSince1970: 1_800_000_000)
         let newer = older.addingTimeInterval(86_400)
@@ -28,7 +28,6 @@ struct RunQueryTests {
         let runs = RunQuery.runs(in: container.mainContext)
         #expect(runs.map(\.metres) == [3218.688, 1609.344])
         #expect(runs.first?.workoutID == latest.id)
-        #expect(runs.first?.pace(.mi) == 510)
         #expect(RunQuery.run(latest.id, in: container.mainContext)?.seconds == 1020)
     }
 
@@ -65,7 +64,6 @@ struct RunQueryTests {
         let cardio = RunQuery.cardio(in: container.mainContext)
         #expect(cardio.map(\.exerciseID) == ["rowing-machine", "hiit-class", RunExercises.outdoor])
         #expect(cardio.map(\.metres) == [2000, 0, 5000])
-        #expect(cardio.map(\.family) == [.other, .other, .run])
         #expect(RunQuery.runs(in: container.mainContext).count == 1)
     }
 

@@ -130,8 +130,4 @@ nonisolated enum TodayState: Equatable {
         let count = session.exercises.count
         return count == 1 ? "1 exercise" : "\(count) exercises"
     }
-
-    static func minutes(since start: Date, now: Date) -> Int {
-        max(Int(now.timeIntervalSince(start) / 60), 0)
-    }
 }

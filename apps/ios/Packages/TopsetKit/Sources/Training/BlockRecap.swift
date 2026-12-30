@@ -22,14 +22,6 @@ public struct BlockRecap: Equatable, Sendable {
         public var name: String
         public var from: SetInput
         public var to: SetInput
-
-        /// "185 × 8 → 200 × 8", or "8 → 11 reps" on a lift without weight.
-        public var text: String {
-            guard let fromLoad = from.loadLb, let toLoad = to.loadLb, fromLoad > 0 || toLoad > 0 else {
-                return "\(from.reps ?? 0) → \(to.reps ?? 0) reps"
-            }
-            return "\(loadText(fromLoad)) × \(from.reps ?? 0) → \(loadText(toLoad)) × \(to.reps ?? 0)"
-        }
     }
 
     /// The lifts that went up, the biggest gain first.

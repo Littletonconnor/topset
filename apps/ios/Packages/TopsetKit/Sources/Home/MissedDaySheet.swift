@@ -22,7 +22,7 @@ struct MissedDaySheet: View {
         WeekChoiceSheet(
             title: MissedText.heading(missed), reason: MissedText.reason(missed),
             week: WeekStacks(
-                MissedText.change(choice, of: missed), detail: MissedText.effect(choice, of: missed),
+                MissedText.change(choice, of: missed), detail: MissedText.effect(choice),
                 pegs: Self.pegs(missed, choice: choice), move: Self.move(missed, choice: choice)),
             options: missed.choices.map { option in
                 .init(

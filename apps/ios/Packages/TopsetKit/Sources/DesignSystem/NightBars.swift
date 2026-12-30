@@ -85,8 +85,6 @@ struct NightBarsShape {
         return floor - CGFloat(usual) * scale
     }
 
-    func middle(of night: Int) -> CGFloat { leading + step * (CGFloat(night) + 0.5) }
-
     /// Down past the ground's edge, so its feet are square.
     private func column(_ night: Int, minutes: Double) -> CGRect {
         let height = CGFloat(minutes) * scale
@@ -121,13 +119,6 @@ extension NightBarsShape {
             // A dark edge keeps it in sight across last night's white bar.
             context.fill(Path(line.insetBy(dx: 0, dy: -0.75)), with: .color(.black.opacity(0.35)))
             context.fill(Path(line), with: .color(.white))
-        }
-    }
-
-    /// The bars to come, before anything is recorded.
-    func paintAhead(in context: GraphicsContext) {
-        for bar in nights.indices.compactMap({ bar($0) }) {
-            context.fill(Path(roundedRect: bar, cornerRadius: corner), with: .color(.white.opacity(0.22)))
         }
     }
 }

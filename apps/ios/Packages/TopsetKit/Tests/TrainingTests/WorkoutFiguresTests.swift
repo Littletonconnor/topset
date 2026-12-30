@@ -18,25 +18,10 @@ struct WorkoutFiguresTests {
         #expect(figures.workingSets == 2)
     }
 
-    @Test("changes are facts, never praise")
-    func change() {
-        #expect(WorkoutFigures.change(21_600, from: 20_377) == "+6% vs last")
-        #expect(WorkoutFigures.change(19_000, from: 20_000) == "−5% vs last")
-        #expect(WorkoutFigures.change(100, from: nil) == nil)
-    }
-
     @Test("durations read 58:12 and 1:04:09")
     func duration() {
         #expect(FigureText.duration(3492) == "58:12")
         #expect(FigureText.duration(3849) == "1:04:09")
         #expect(FigureText.duration(102) == "1:42")
-    }
-
-    @Test("tonnage shortens past ten thousand")
-    func tonnage() {
-        #expect(FigureText.tonnage(9450) == "9,450")
-        #expect(FigureText.tonnage(21_640) == "21.6k")
-        #expect(FigureText.tonnage(1005) == "1,005")
-        #expect(FigureText.tonnage(340_980) == "341k")
     }
 }
