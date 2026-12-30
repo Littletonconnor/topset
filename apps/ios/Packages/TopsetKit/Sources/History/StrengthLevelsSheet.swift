@@ -18,7 +18,9 @@ struct StrengthLevelsSheet: View {
             Form {
                 SceneSection(
                     SceneCard(
-                        lift.id, title: StrengthText.verdict(lift).map { Text(verbatim: $0) } ?? Text("You against lifters like you"),
+                        lift.id,
+                        title: StrengthText.verdict(lift).map { Text(verbatim: $0) }
+                            ?? Text("You against lifters like you"),
                         detail: Text("For your sex, body weight and age."), size: .strip))
                 facts
                 mine

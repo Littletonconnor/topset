@@ -147,7 +147,9 @@ enum StrengthText {
         guard case .level(_, let set, _) = lift.reading, let best = lift.own?.bestE1RMLb,
             best > set.e1rmLb, loadText(best, whole: true) != loadText(set.e1rmLb, whole: true)
         else { return rule }
-        return String(localized: "\(rule) Your \(loadLabel(best, whole: true)) est. max came from a set that doesn’t count here.")
+        let other = String(
+            localized: "Your \(loadLabel(best, whole: true)) est. max came from a set that doesn’t count here.")
+        return "\(rule) \(other)"
     }
 
     /// What reaches the next level, with a set like the lifter's best that would do it.
