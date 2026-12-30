@@ -30,6 +30,8 @@ public enum Loads {
         for side in stride(from: 1, through: maxSide, by: 1) {
             reachable[side] = plates.contains { $0 <= side && reachable[side - $0] }
         }
+        // An empty landmine is no load.
+        if gym.barIs == .oneEnd { reachable[0] = false }
         var loads = reachable.indices.filter { reachable[$0] }.map { gym.barLb + Double($0 * ends) * quarterLb }
         if gym.barIs == .usual { loads = lighterThanBar(gym) + loads }
         barbellCache.withLock { $0[key] = loads }

@@ -38,7 +38,7 @@ export function smallestPairLb(gym: BarGym): number {
   return (gym.bar_is === "one_end" ? 1 : 2) * (plates.length === 0 ? 2.5 : Math.min(...plates));
 }
 
-/** The bar plus every weight of plates its ends can hold, lightest first. */
+/** The bar plus every weight of plates its ends can hold, lightest first. An empty landmine is no load. */
 function platedLoads(gym: BarGym, quarter: number): number[] {
   const ends = gym.bar_is === "one_end" ? 1 : 2;
   // Work in quarter units per side so 1.25 lb and 1.25 kg plates stay exact.
@@ -56,7 +56,7 @@ function platedLoads(gym: BarGym, quarter: number): number[] {
   }
   const loads: number[] = [];
   for (const [side, ok] of reachable.entries()) {
-    if (ok === 1) {
+    if (ok === 1 && (side > 0 || gym.bar_is !== "one_end")) {
       loads.push(gym.bar_lb + side * ends * quarter);
     }
   }

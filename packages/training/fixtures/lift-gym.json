@@ -221,6 +221,32 @@
       "expected": 27.5
     },
     {
+      "name": "landmine: a tiny load is one small plate, never 0",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 1,
+      "mode": "nearest",
+      "expected": 2.5
+    },
+    {
+      "name": "landmine: rounding down stops at one small plate",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 2,
+      "mode": "down",
+      "expected": 2.5
+    },
+    {
       "name": "landmine: loads logged with the bar stay too",
       "equipment": [
         "landmine",
