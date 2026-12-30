@@ -76,7 +76,7 @@ public struct WorkoutLog {
             stats?.nextMeasure ?? MeasureRange.starting(tracking: exercise.tracking, scale: exercise.scale)
         if measure != nil { plan.reps = nil }
         // Never logged: a light first guess, when there is one to make.
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = gymInput.forLift(exercise)
         let first =
             stats == nil
             ? firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: workout.startedAt) : nil
@@ -214,9 +214,9 @@ extension WorkoutLog {
         let sets = exercise.orderedSets
         if warmup {
             let first = sets.first { $0.type != .warmup }
-            let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
-            let gym = Profile(context: context).current()?.defaultGym?.input ?? .standard
-            let load = first?.loadLb.map { Loads.snap($0 * 0.6, loadingType: loading, gym: gym, mode: .down) }
+            let catalog = Catalog.exercise(exercise.exerciseID)
+            let to = (type: catalog?.loadingType ?? .barbell, gym: gymInput.forLift(catalog))
+            let load = first?.loadLb.map { Loads.snap($0 * 0.6, loadingType: to.type, gym: to.gym, mode: .down) }
             for set in sets where set.type != .warmup { set.position += 1 }
             let position = (sets.filter { $0.type == .warmup }.map(\.position).max() ?? 0) + 1
             insertSet(WorkoutSet(position: position, row: .init(type: .warmup, loadLb: load, reps: 5)), into: exercise)

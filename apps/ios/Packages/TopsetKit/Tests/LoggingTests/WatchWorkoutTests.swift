@@ -67,6 +67,14 @@ struct WatchWorkoutTests {
         #expect(wrist.workout?.next?.id == WorkoutProgress(workout).current?.id)
     }
 
+    @Test("a lift on its own kind of bar takes that bar to the Watch; the rest use the gym's")
+    func bars() throws {
+        let workout = try workout()
+        log.add(try #require(Catalog.exercise("ez-bar-curl")), to: workout, for: nil)
+        let copy = WatchWorkout.copy(of: workout, athlete: nil)
+        #expect(copy.lifts.map(\.gym?.barLb) == [nil, nil, 25])
+    }
+
     @Test("the same commands twice log each set once")
     func twice() throws {
         let workout = try workout()

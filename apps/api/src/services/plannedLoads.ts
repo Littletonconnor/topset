@@ -3,6 +3,7 @@
 import type { Athlete } from "@topset/schema/athlete.ts";
 import type { ProgramDay } from "@topset/schema/program.ts";
 import { blockWeek } from "@topset/training/periods.ts";
+import type { LiftHistory } from "@topset/training/exposures.ts";
 import type { Caller, Deps } from "./caller.ts";
 import { historyOf } from "./history.ts";
 import { liftCalibrations, nearFailureSessions } from "./liftCalibration.ts";
@@ -25,8 +26,14 @@ export interface PlannedDay {
   readonly setup: Setup;
 }
 
-/** Each slot's planned load in pounds, by slot key. Bodyweight and unloaded slots are left out. */
-export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay): Promise<Map<string, number>> {
+export interface PlannedLoads {
+  /** Each slot's planned load in pounds, by slot key. Bodyweight and unloaded slots are left out. */
+  readonly loads: ReadonlyMap<string, number>;
+  /** The history they were read from. */
+  readonly lifts: LiftHistory;
+}
+
+export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay): Promise<PlannedLoads> {
   const { found, day } = plan;
   const block = blockOf(found);
   const [loaded, adjustments] = await Promise.all([
@@ -58,5 +65,5 @@ export async function plannedLoads(deps: Deps, caller: Caller, plan: PlannedDay)
       loads.set(written.slot_key, load);
     }
   }
-  return loads;
+  return { loads, lifts: context.lifts };
 }

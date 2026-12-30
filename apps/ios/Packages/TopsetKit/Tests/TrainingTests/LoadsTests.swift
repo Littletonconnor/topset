@@ -38,7 +38,7 @@ struct LoadsTests {
 
     @Test("a 45 lb bar with standard plates loads in 5 lb steps")
     func barbellSteps() {
-        let loads = Loads.barbellLoads(barLb: 45, platesLb: [45, 35, 25, 10, 5, 2.5])
+        let loads = Loads.barbellLoads(.standard)
         #expect(loads.prefix(4) == [45, 50, 55, 60])
     }
 

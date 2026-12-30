@@ -138,7 +138,7 @@ extension WorkoutLog {
         -> WorkoutExercise
     {
         let prescription = slot.prescription
-        let gym = self.gym
+        let gym = gymInput.forLift(exercise)
         let stats = self.stats(of: exercise.id)
         let opening = OpeningLoad(
             slot, exercise: exercise, stats: stats, gym: gym, on: workout.startedAt, log: self)

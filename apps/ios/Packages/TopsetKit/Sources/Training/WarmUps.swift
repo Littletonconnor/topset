@@ -88,7 +88,7 @@ public enum WarmUps {
     /// The gym's smallest load change for this kit.
     private static func increment(_ kit: LoadingType, gym: GymInput) -> Double {
         switch kit {
-        case .barbell: 2 * (gym.platesLb.filter { $0 > 0 }.min() ?? 2.5)
+        case .barbell: gym.smallestPairLb
         case .dumbbell: gym.dumbbells.stepLb
         default: gym.machineStepLb
         }
@@ -123,9 +123,12 @@ public enum WarmUps {
         let kit = input.loadingType
         let height = plateHeightLb(gym)
         let floor = input.fromFloor && !onBlocks(loadLb: input.workingLb, fromFloor: true, gym: gym)
+        // A warm-up for more than the bar is never less than the bar.
+        let least = kit == .barbell ? gym.barLb : 0
         var sets = tier.map { step in
             Set(
-                loadLb: Loads.snap(input.workingLb * step.share, loadingType: kit, gym: gym, mode: .down),
+                loadLb: max(
+                    least, Loads.snap(input.workingLb * step.share, loadingType: kit, gym: gym, mode: .down)),
                 reps: min(step.reps, input.reps + 2))
         }
         let strength = input.mechanic == .compound && !input.warm && input.reps <= 7

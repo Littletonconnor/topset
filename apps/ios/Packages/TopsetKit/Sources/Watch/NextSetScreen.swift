@@ -100,7 +100,7 @@ struct NextSetScreen: View {
 
     private func turn(by clicks: Int) {
         guard let field, clicks != 0, let phone = model.log.phone else { return }
-        let dial = SetDial(gym: phone.gym, unit: phone.unit, loadingType: lift.loadingType)
+        let dial = SetDial(gym: lift.gym ?? phone.gym, unit: phone.unit, loadingType: lift.loadingType)
         figure = dial.turn(figure, field, by: clicks)
     }
 }

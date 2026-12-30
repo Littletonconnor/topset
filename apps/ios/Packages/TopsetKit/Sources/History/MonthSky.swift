@@ -19,7 +19,10 @@ struct MonthSky: View {
         } chart: {
             calendar
         } ground: {
-            if !calendar.bests.isEmpty { gold }
+            VStack(alignment: .leading, spacing: Space.s1) {
+                if !calendar.bests.isEmpty { gold }
+                if toCome > 0 { white }
+            }
         } sky: { chart in
             let across = chart.maxX - 82
             // By day the plate is large and low behind the last weeks; darker skies keep it small, clear of the dates.
@@ -58,13 +61,24 @@ struct MonthSky: View {
 
     /// What a gold day is, the first time and every time.
     private var gold: some View {
+        key(.best, calendar.bests.count == 1 ? "New best on 1 day" : "New best on \(calendar.bests.count) days")
+    }
+
+    /// What a white day is. A month still ahead says so in its big line.
+    private var white: some View {
+        key(.planned, toCome == 1 ? "1 day planned" : "\(toCome) days planned")
+    }
+
+    /// The days still to train in a month that has started.
+    private var toCome: Int {
+        guard calendar.grid.interval.start <= .now else { return 0 }
+        return calendar.planned.count { calendar.trained[$0] == nil }
+    }
+
+    private func key(_ mark: DayPlate.Mark, _ words: LocalizedStringKey) -> some View {
         HStack(spacing: Space.s2) {
-            DayPlate("", .best, isToday: false, light: calendar.light, size: 20).accessibilityHidden(true)
-            Text(
-                calendar.bests.count == 1
-                    ? "New best on 1 day" : "New best on \(calendar.bests.count) days"
-            )
-            .font(.topsetBody).foregroundStyle(.white)
+            DayPlate("", mark, isToday: false, light: calendar.light, size: 20).accessibilityHidden(true)
+            Text(words).font(.topsetBody).foregroundStyle(.white)
         }
         // Clear of the lifter, whose feet are on this ground.
         .padding(.leading, Space.s5)

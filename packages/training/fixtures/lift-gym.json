@@ -1,0 +1,754 @@
+{
+  "about": "gymForLift and stackOf, then snapLoad: what a lift's own bar, plates or stack can load. sessions are the working loads of its last workouts, most recent first. Bars: EZ 25 lb or 10 kg, trap 55 or 25, safety squat 65 or 30. Loads are pounds; 1 kg is 2.2046 lb, compared within 0.001.",
+  "gyms": {
+    "pounds": {
+      "bar_lb": 45,
+      "plates_lb": [
+        45,
+        35,
+        25,
+        10,
+        5,
+        2.5
+      ],
+      "dumbbells": {
+        "min_lb": 5,
+        "max_lb": 100,
+        "step_lb": 5
+      },
+      "machine_step_lb": 5
+    },
+    "kilograms": {
+      "bar_lb": 44.09245243697551,
+      "plates_lb": [
+        55.11556554621939,
+        44.09245243697551,
+        33.06933932773163,
+        22.046226218487757,
+        11.023113109243878,
+        5.511556554621939,
+        2.7557782773109696
+      ],
+      "dumbbells": {
+        "min_lb": 4.409245243697551,
+        "max_lb": 110.23113109243879,
+        "step_lb": 4.409245243697551
+      },
+      "machine_step_lb": 5.511556554621939
+    },
+    "35 lb bar": {
+      "bar_lb": 35,
+      "plates_lb": [
+        45,
+        35,
+        25,
+        10,
+        5,
+        2.5
+      ],
+      "dumbbells": {
+        "min_lb": 5,
+        "max_lb": 100,
+        "step_lb": 5
+      },
+      "machine_step_lb": 5
+    },
+    "no small plates": {
+      "bar_lb": 45,
+      "plates_lb": [
+        45,
+        25,
+        10,
+        5
+      ],
+      "dumbbells": {
+        "min_lb": 5,
+        "max_lb": 100,
+        "step_lb": 5
+      },
+      "machine_step_lb": 5
+    },
+    "small plates": {
+      "bar_lb": 45,
+      "plates_lb": [
+        45,
+        35,
+        25,
+        10,
+        5,
+        2.5,
+        1.25
+      ],
+      "dumbbells": {
+        "min_lb": 5,
+        "max_lb": 100,
+        "step_lb": 5
+      },
+      "machine_step_lb": 5
+    }
+  },
+  "cases": [
+    {
+      "name": "EZ bar: 30 stays 30, not the straight bar's 45",
+      "equipment": [
+        "ez_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 30,
+      "mode": "nearest",
+      "expected": 30
+    },
+    {
+      "name": "EZ bar: a load under the usual bar stands, since a bar can weigh less",
+      "equipment": [
+        "ez_bar",
+        "bench"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 15,
+      "mode": "nearest",
+      "expected": 15
+    },
+    {
+      "name": "EZ bar: nothing goes under the smallest pair",
+      "equipment": [
+        "ez_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 1,
+      "mode": "down",
+      "expected": 5
+    },
+    {
+      "name": "EZ bar: 5 lb steps over the bar",
+      "equipment": [
+        "ez_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 47,
+      "mode": "up",
+      "expected": 50
+    },
+    {
+      "name": "EZ bar in kilograms: 12.5 kg stays",
+      "equipment": [
+        "ez_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "kilograms",
+      "sessions": [],
+      "target": 27.557782773109697,
+      "mode": "nearest",
+      "expected": 27.557782773109697
+    },
+    {
+      "name": "trap bar: 57 goes to 55",
+      "equipment": [
+        "trap_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 57,
+      "mode": "nearest",
+      "expected": 55
+    },
+    {
+      "name": "safety squat bar: 72 goes down to 70",
+      "equipment": [
+        "safety_squat_bar",
+        "squat_rack"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 72,
+      "mode": "down",
+      "expected": 70
+    },
+    {
+      "name": "trap bar with nothing under 5 lb plates: 10 lb steps from 55",
+      "equipment": [
+        "trap_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "no small plates",
+      "sessions": [],
+      "target": 60,
+      "mode": "up",
+      "expected": 65
+    },
+    {
+      "name": "landmine: 30 is a 25 and a 5",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 30,
+      "mode": "nearest",
+      "expected": 30
+    },
+    {
+      "name": "landmine: one plate at a time, so 2.5 lb steps",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 28,
+      "mode": "nearest",
+      "expected": 27.5
+    },
+    {
+      "name": "landmine: a tiny load is one small plate, never 0",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 1,
+      "mode": "nearest",
+      "expected": 2.5
+    },
+    {
+      "name": "landmine: rounding down stops at one small plate",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 2,
+      "mode": "down",
+      "expected": 2.5
+    },
+    {
+      "name": "landmine: loads logged with the bar stay too",
+      "equipment": [
+        "landmine",
+        "dip_belt"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 70,
+      "mode": "nearest",
+      "expected": 70
+    },
+    {
+      "name": "landmine in kilograms: 11.25 kg stays",
+      "equipment": [
+        "landmine"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "kilograms",
+      "sessions": [],
+      "target": 24.802004495798727,
+      "mode": "nearest",
+      "expected": 24.802004495798727
+    },
+    {
+      "name": "straight bar: never under the gym's own bar",
+      "equipment": [
+        "barbell",
+        "bench"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 30,
+      "mode": "nearest",
+      "expected": 45
+    },
+    {
+      "name": "straight bar: a lighter gym bar still counts",
+      "equipment": [
+        "barbell"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "35 lb bar",
+      "sessions": [],
+      "target": 30,
+      "mode": "nearest",
+      "expected": 35
+    },
+    {
+      "name": "EZ bar: a lighter gym bar changes nothing",
+      "equipment": [
+        "ez_bar"
+      ],
+      "loading_type": "barbell",
+      "tracking": "weight_reps",
+      "gym": "35 lb bar",
+      "sessions": [],
+      "target": 31,
+      "mode": "down",
+      "expected": 30
+    },
+    {
+      "name": "plate-loaded machine: a pair of the smallest plates",
+      "equipment": [
+        "plate_loaded_machine",
+        "leg_press_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "small plates",
+      "sessions": [],
+      "target": 182,
+      "mode": "nearest",
+      "expected": 182.5
+    },
+    {
+      "name": "plate-loaded machine: 10 lb steps without 2.5 lb plates",
+      "equipment": [
+        "smith_machine",
+        "bench"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "no small plates",
+      "sessions": [],
+      "target": 96,
+      "mode": "down",
+      "expected": 90
+    },
+    {
+      "name": "a plate-loaded machine never goes by its history",
+      "equipment": [
+        "plate_loaded_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          80
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "stack with nothing logged: the gym's step",
+      "equipment": [
+        "machine",
+        "leg_extension_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [],
+      "target": 74,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "stack only ever used in tens: 75 goes to 70, a tie going down",
+      "equipment": [
+        "machine",
+        "leg_extension_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          80
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 70
+    },
+    {
+      "name": "stack only ever used in tens: up from 75 is 80",
+      "equipment": [
+        "cable"
+      ],
+      "loading_type": "cable",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          80
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "up",
+      "expected": 80
+    },
+    {
+      "name": "stack of 15 lb plates starting at 10",
+      "equipment": [
+        "machine",
+        "leg_press_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          55
+        ],
+        [
+          40,
+          70
+        ],
+        [
+          85
+        ]
+      ],
+      "target": 60,
+      "mode": "nearest",
+      "expected": 55
+    },
+    {
+      "name": "the lightest plate of that stack is its floor",
+      "equipment": [
+        "machine",
+        "leg_press_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          55
+        ],
+        [
+          40,
+          70
+        ],
+        [
+          85
+        ]
+      ],
+      "target": 2,
+      "mode": "down",
+      "expected": 10
+    },
+    {
+      "name": "one set in between shows the 5 lb steps are there",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          75
+        ],
+        [
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "three weights are too few to tell",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80
+        ],
+        [
+          70
+        ],
+        [
+          60
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "two sessions are too few to tell",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "a weight off the grid leaves the gym's step",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80.3
+        ],
+        [
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "jumps past 20 lb are choices, not plates",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          200
+        ],
+        [
+          150
+        ],
+        [
+          100,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "only the last 15 sessions count",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80
+        ],
+        [
+          80,
+          80
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "kilogram stack only used in 5 kg steps: 42.5 goes to 40",
+      "equipment": [
+        "machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "weight_reps",
+      "gym": "kilograms",
+      "sessions": [
+        [
+          99.2080179831949
+        ],
+        [
+          88.18490487395103,
+          77.16179176470715
+        ],
+        [
+          66.13867865546327
+        ]
+      ],
+      "target": 93.69646142857296,
+      "mode": "nearest",
+      "expected": 88.18490487395103
+    },
+    {
+      "name": "an assisted lift's help isn't read for steps",
+      "equipment": [
+        "machine",
+        "assisted_dip_machine"
+      ],
+      "loading_type": "machine",
+      "tracking": "assisted_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          80
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 75,
+      "mode": "nearest",
+      "expected": 75
+    },
+    {
+      "name": "dumbbells are left alone",
+      "equipment": [
+        "dumbbell"
+      ],
+      "loading_type": "dumbbell",
+      "tracking": "weight_reps",
+      "gym": "pounds",
+      "sessions": [
+        [
+          80,
+          80
+        ],
+        [
+          70,
+          70
+        ],
+        [
+          60,
+          50
+        ]
+      ],
+      "target": 32,
+      "mode": "nearest",
+      "expected": 30
+    }
+  ]
+}
