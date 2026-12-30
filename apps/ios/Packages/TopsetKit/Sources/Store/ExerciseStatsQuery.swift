@@ -103,7 +103,8 @@ public enum ExerciseStatsQuery {
     static let recentSessions = 12
 
     /// Logged working sets of an exercise in earlier finished workouts, newest
-    /// first: the history the progression rule judges.
+    /// first: the history the progression rule judges. A HIIT workout's are left out: they are light and
+    /// against the clock, so they say nothing about the weight to lift next.
     static func exposures(
         of exerciseID: String, before date: Date, in context: ModelContext, limit: Int = recentSessions
     )
@@ -118,7 +119,7 @@ public enum ExerciseStatsQuery {
         var descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate<Workout> { workout in
                 workout.statusRaw == completed && workout.startedAt < date
-                    && workout.exercises.contains { $0.exerciseID == exerciseID }
+                    && workout.exercises.contains { $0.exerciseID == exerciseID && $0.circuitRestSeconds == nil }
             },
             sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         if limit < Int.max { descriptor.fetchLimit = limit }
@@ -128,7 +129,7 @@ public enum ExerciseStatsQuery {
         // exercises and each exercise's sets reads the store once for each.
         var lift = FetchDescriptor<WorkoutExercise>(
             predicate: #Predicate<WorkoutExercise> { entry in
-                entry.exerciseID == exerciseID
+                entry.exerciseID == exerciseID && entry.circuitRestSeconds == nil
                     && entry.workout.flatMap { $0.startedAt >= oldest && $0.startedAt < date } == true
             },
             sortBy: [SortDescriptor(\.position)])

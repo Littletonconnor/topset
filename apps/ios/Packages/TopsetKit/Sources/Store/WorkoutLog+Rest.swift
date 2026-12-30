@@ -34,7 +34,12 @@ extension WorkoutLog {
         guard let set, keepsRest(after: set), seconds > 0, let lift = set.exercise, let workout = lift.workout else {
             return
         }
-        if lift.superset != nil {
+        if lift.isCircuit {
+            let betweenMoves = SupersetOrder.roundContinues(after: set)
+            for each in lift.supersetLifts {
+                if betweenMoves { each.circuitRestSeconds = seconds } else { each.supersetRestSeconds = seconds }
+            }
+        } else if lift.superset != nil {
             for each in lift.supersetLifts { each.supersetRestSeconds = seconds }
         } else {
             lift.restSeconds = seconds

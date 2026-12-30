@@ -136,6 +136,7 @@ extension AppSheet {
         case .maxSteps: "maxSteps"
         case .wayBack: "wayBack"
         case .weight: "weight"
+        case .hiit: "hiit"
         case .firstMonth: "firstMonth"
         case .addFriends: "addFriends"
         case .friendInvite: "friendInvite"

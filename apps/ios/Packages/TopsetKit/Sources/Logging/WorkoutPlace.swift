@@ -44,7 +44,7 @@ struct WorkoutPlace: Codable, Equatable {
     /// to do and nothing was logged since, else the one with the next set.
     func opening(in progress: WorkoutProgress) -> String? {
         guard let liftID, progress.lastLogged?.id == lastLoggedID, progress.block(of: liftID) != nil,
-            !progress.isBlockDone(liftID)
+            !progress.isBlockDone(liftID), progress.entry(liftID)?.exercise.isCircuit == false
         else { return progress.opening }
         return liftID
     }

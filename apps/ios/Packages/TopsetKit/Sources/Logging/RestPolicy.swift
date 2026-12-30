@@ -25,6 +25,11 @@ enum RestPolicy {
 
     static func seconds(after set: WorkoutSet, athlete: Athlete?) -> Int {
         let preferences = athlete?.preferences
+        // A HIIT workout is its clock, whatever the setting says about lifting.
+        if let lift = set.exercise, lift.isCircuit, set.type.isWork {
+            guard !endsLift(set) else { return 0 }
+            return SupersetOrder.roundContinues(after: set) ? lift.circuitRestSeconds ?? 0 : roundRest(of: lift)
+        }
         guard preferences?.restAutostart ?? true, !endsLift(set) else { return 0 }
         if let pause = partPause(after: set) { return pause }
         if set.type == .warmup { return endsWarmUps(set) ? warmupSeconds : 0 }
@@ -74,8 +79,14 @@ enum RestPolicy {
     /// The whole rest for a lift, asked for by name: its superset's rest after
     /// the round, else its own.
     static func fullSeconds(of lift: WorkoutExercise, athlete: Athlete?) -> Int {
+        if lift.isCircuit { return roundRest(of: lift) }
         guard lift.superset != nil else { return usual(after: lift, athlete?.preferences) }
         return lift.supersetRestSeconds ?? usual(after: lift.supersetLifts.last, athlete?.preferences)
+    }
+
+    /// After a round of a HIIT workout.
+    private static func roundRest(of lift: WorkoutExercise) -> Int {
+        lift.supersetRestSeconds ?? HIITPlan.usualRoundRest
     }
 
     /// The rest set on this lift, else exactly the lifter's setting for its mechanic.
@@ -92,8 +103,10 @@ enum RestPolicy {
     }
 
     /// True when the row's RPE tag should ask about this set. Working sets by
-    /// default; drop and failure sets too when asked every set. Never a warm-up.
+    /// default; drop and failure sets too when asked every set. Never a warm-up, nor a HIIT workout's set,
+    /// where the next move is seconds away.
     static func asksForRPE(after set: WorkoutSet, athlete: Athlete?) -> Bool {
+        if set.exercise?.isCircuit == true { return false }
         let prompt = athlete?.preferences?.rpePrompt ?? .working
         return switch prompt {
         case .never: false

@@ -36549,6 +36549,46 @@ extension Components {
             }
             /// - Remark: Generated from `#/components/schemas/SessionExercise/run`.
             package var run: Components.Schemas.SessionExercise.RunPayload?
+            /// - Remark: Generated from `#/components/schemas/SessionExercise/circuit`.
+            package struct CircuitPayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/circuit/move_rest_s`.
+                package var moveRestS: Swift.Int
+                /// - Remark: Generated from `#/components/schemas/SessionExercise/circuit/round_rest_s`.
+                package var roundRestS: Swift.Int
+                /// Creates a new `CircuitPayload`.
+                ///
+                /// - Parameters:
+                ///   - moveRestS:
+                ///   - roundRestS:
+                package init(
+                    moveRestS: Swift.Int,
+                    roundRestS: Swift.Int
+                ) {
+                    self.moveRestS = moveRestS
+                    self.roundRestS = roundRestS
+                }
+                package enum CodingKeys: String, CodingKey {
+                    case moveRestS = "move_rest_s"
+                    case roundRestS = "round_rest_s"
+                }
+                package init(from decoder: any Swift.Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    self.moveRestS = try container.decode(
+                        Swift.Int.self,
+                        forKey: .moveRestS
+                    )
+                    self.roundRestS = try container.decode(
+                        Swift.Int.self,
+                        forKey: .roundRestS
+                    )
+                    try decoder.ensureNoAdditionalProperties(knownKeys: [
+                        "move_rest_s",
+                        "round_rest_s"
+                    ])
+                }
+            }
+            /// - Remark: Generated from `#/components/schemas/SessionExercise/circuit`.
+            package var circuit: Components.Schemas.SessionExercise.CircuitPayload?
             /// Creates a new `SessionExercise`.
             ///
             /// - Parameters:
@@ -36568,6 +36608,7 @@ extension Components {
             ///   - note:
             ///   - sets:
             ///   - run:
+            ///   - circuit:
             package init(
                 id: Components.Schemas.SessionExerciseID,
                 athleteId: Components.Schemas.AthleteID,
@@ -36584,7 +36625,8 @@ extension Components {
                 prescribed: Components.Schemas.PrescriptionSnapshot? = nil,
                 note: Swift.String? = nil,
                 sets: [Components.Schemas.LoggedSet],
-                run: Components.Schemas.SessionExercise.RunPayload? = nil
+                run: Components.Schemas.SessionExercise.RunPayload? = nil,
+                circuit: Components.Schemas.SessionExercise.CircuitPayload? = nil
             ) {
                 self.id = id
                 self.athleteId = athleteId
@@ -36602,6 +36644,7 @@ extension Components {
                 self.note = note
                 self.sets = sets
                 self.run = run
+                self.circuit = circuit
             }
             package enum CodingKeys: String, CodingKey {
                 case id
@@ -36620,6 +36663,7 @@ extension Components {
                 case note
                 case sets
                 case run
+                case circuit
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -36687,6 +36731,10 @@ extension Components {
                     Components.Schemas.SessionExercise.RunPayload.self,
                     forKey: .run
                 )
+                self.circuit = try container.decodeIfPresent(
+                    Components.Schemas.SessionExercise.CircuitPayload.self,
+                    forKey: .circuit
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "id",
                     "athlete_id",
@@ -36703,7 +36751,8 @@ extension Components {
                     "prescribed",
                     "note",
                     "sets",
-                    "run"
+                    "run",
+                    "circuit"
                 ])
             }
         }

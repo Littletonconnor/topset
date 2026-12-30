@@ -92,6 +92,14 @@ export const PrescriptionSnapshot = z.object({
   display: z.string().min(1).max(80),
 });
 
+/** A HIIT workout's rests, the same on each of its moves. The moves share a superset letter and are done in rounds. */
+export const Circuit = z.object({
+  /** Between one move and the next, in seconds. */
+  move_rest_s: z.number().int().min(0).max(3600),
+  /** After each round, in seconds. */
+  round_rest_s: z.number().int().min(0).max(3600),
+});
+
 export const SessionExercise = z.object({
   id: SessionExerciseID,
   ...rowMeta,
@@ -108,6 +116,8 @@ export const SessionExercise = z.object({
   sets: z.array(LoggedSet).max(100),
   /** Heart rate, effort and splits of a run, walk or any other cardio; null for a lift. */
   run: RunDetail.nullable().default(null),
+  /** Set on a HIIT workout's moves; missing on workouts saved before it was kept, null for any other lift. */
+  circuit: Circuit.nullable().optional(),
 });
 
 /** One workout. */
@@ -147,4 +157,5 @@ export type LoggedSet = z.infer<typeof LoggedSet>;
 export type SessionExercise = z.infer<typeof SessionExercise>;
 export type CardioEffort = z.infer<typeof CardioEffort>;
 export type RunDetail = z.infer<typeof RunDetail>;
+export type Circuit = z.infer<typeof Circuit>;
 export type Session = z.infer<typeof Session>;

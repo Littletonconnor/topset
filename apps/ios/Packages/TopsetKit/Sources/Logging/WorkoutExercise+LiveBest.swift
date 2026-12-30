@@ -5,6 +5,8 @@ extension WorkoutExercise {
     /// Today's best set of this lift and its id, when it beats every earlier
     /// session by the rules in `LiveBest`.
     func liveBest(previousBestLb: Double?, isCalibrating: Bool) -> (best: LiveBest, setID: String)? {
+        // Light and against the clock: a HIIT workout's sets are no attempt at a best.
+        guard !isCircuit else { return nil }
         let logged = orderedSets.filter(\.isLogged)
         let traits =
             Catalog.exercise(exerciseID)?.traits

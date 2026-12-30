@@ -153,6 +153,7 @@ public struct ProgramsScreen: View {
             drafted
             upNext
             drafts
+            hiit
             cardio
             others
         }

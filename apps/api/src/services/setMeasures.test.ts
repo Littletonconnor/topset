@@ -38,6 +38,14 @@ describe("set measures", () => {
     expect(gaps).toEqual({ count: 1, trackings: ["weight_distance"] });
   });
 
+  test("a lift counted in reps may be done for time, as a HIIT workout's squats are", () => {
+    const squat = set({ load_lb: 35, duration_s: 40 });
+    expect(missesMeasure(squat, "weight_reps")).toBe(false);
+    expect(missesMeasure(set({ duration_s: 40 }), "reps")).toBe(false);
+    expect(exerciseSetsLine("goblet-squat", [squat, set({ load_lb: 35, reps: 12 })])).toBe("35 × 0:40, 35 × 12");
+    expect(exerciseSetsLine("push-up", [set({ duration_s: 40 })])).toBe("0:40");
+  });
+
   test("measured sets read in their own notation", () => {
     expect(exerciseSetsLine("plank", [set({ duration_s: 45 }), set({ reps: 40 })])).toBe("0:45, 0:40");
     expect(exerciseSetsLine("farmer-s-carry", [set({ load_lb: 70, distance_m: 36.576 })])).toBe("70 × 40 yd");

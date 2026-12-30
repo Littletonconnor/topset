@@ -49,6 +49,10 @@ public final class WorkoutExercise {
     /// The rest after each round of the superset, in seconds; nil uses the
     /// last lift's usual rest. The same on every lift of the superset.
     public var supersetRestSeconds: Int?
+    /// On a HIIT workout's move: the rest before the next move of the round, in
+    /// seconds. Its moves share a `superset` letter, and `supersetRestSeconds`
+    /// is the rest between rounds. Nil on every other lift.
+    public var circuitRestSeconds: Int?
     /// The rest between this lift's sets, in seconds: the program's, or the
     /// length picked in the rest timer today. Nil uses the lift's usual rest.
     public var restSeconds: Int?
@@ -115,6 +119,7 @@ public final class WorkoutExercise {
         slotKey = lift.slotKey
         superset = lift.superset
         supersetRestSeconds = lift.supersetRestSeconds
+        circuitRestSeconds = lift.circuitRestSeconds
         restSeconds = lift.restSeconds
         backoffPct = lift.backoffPct
         setSchemeRaw = lift.setSchemeRaw

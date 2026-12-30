@@ -22,11 +22,7 @@ extension LiveWorkoutScreen {
                 handlers: .init(
                     action: { perform(action) },
                     addRest: { log.adjustRest(of: workout, by: 15) },
-                    skipRest: {
-                        restOverAt = nil
-                        goNext = false
-                        log.endRest(of: workout)
-                    },
+                    skipRest: { skipRest() },
                     openRest: { sheet = .rest },
                     logNext: {
                         restOverAt = nil
@@ -79,7 +75,10 @@ extension LiveWorkoutScreen {
 
     /// True while the page on screen is the one with the next set's card.
     private func nextIsHere(_ progress: WorkoutProgress) -> Bool {
-        guard let next = progress.current?.exercise?.id else { return true }
+        guard let lift = progress.current?.exercise else { return true }
+        let next = lift.id
+        // Each move of a HIIT workout is on its own page.
+        if lift.isCircuit { return (open ?? progress.opening) == next }
         return progress.block(of: open ?? progress.opening)?.contains { $0.exercise.id == next } ?? false
     }
 

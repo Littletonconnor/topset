@@ -19,7 +19,7 @@ import {
   date,
   index,
 } from "drizzle-orm/pg-core";
-import type { PrescriptionSnapshot, RunDetail } from "@topset/schema/log.ts";
+import type { Circuit, PrescriptionSnapshot, RunDetail } from "@topset/schema/log.ts";
 import type { z } from "zod";
 import { athletes } from "./athletes.ts";
 import { instant, rowColumns } from "./columns.ts";
@@ -87,6 +87,7 @@ export const sessionExercises = topset
       prescribed: jsonb("prescribed").$type<z.infer<typeof PrescriptionSnapshot>>(),
       note: text("note"),
       run: jsonb("run").$type<RunDetail>(),
+      circuit: jsonb("circuit").$type<Circuit>(),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.id] }),

@@ -365,6 +365,13 @@
       "when": 1798506830416,
       "tag": "0051_lethal_prowler",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1798612398676,
+      "tag": "0052_session_exercise_circuit",
+      "breakpoints": true
     }
   ]
 }

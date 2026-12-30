@@ -9,6 +9,7 @@ public struct TrainedSession: Hashable, Sendable {
         let superset: String?
         let note: String?
         let run: RunDetailRecord?
+        let circuit: CircuitRecord?
         let sets: [LoggedSetRecord.Trained]
     }
 
@@ -58,7 +59,7 @@ extension SessionRecord {
             exercises: exercises.map {
                 .init(
                     id: $0.id, exerciseId: $0.exerciseId, superset: $0.superset, note: $0.note, run: $0.run,
-                    sets: $0.sets.map(\.trained))
+                    circuit: $0.circuit, sets: $0.sets.map(\.trained))
             })
     }
 

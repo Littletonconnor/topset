@@ -122,12 +122,14 @@ extension WorkoutLog {
     }
 
     /// Runs the progression rule for one exercise and updates its stats.
-    /// Pass `earlier` when its sessions before this workout are already read.
+    /// Pass `earlier` when its sessions before this workout are already read. A HIIT workout's move changes no
+    /// figures: next time starts from what it did today.
     func progress(
         _ exercise: WorkoutExercise, in workout: Workout, loading: LoadingSettings, earlier: [WorkoutExercise]? = nil
     ) -> (
         best: PersonalBest?, previousBestLb: Double?, next: WorkoutResult.NextTime
     ) {
+        if exercise.isCircuit { return (nil, nil, .again(exercise)) }
         let logged = exercise.orderedSets.filter(\.isLogged).counted
         let catalog = Catalog.exercise(exercise.exerciseID)
         let traits =

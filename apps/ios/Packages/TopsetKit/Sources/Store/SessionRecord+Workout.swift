@@ -167,7 +167,8 @@ extension SessionExerciseRecord {
             sets: logged.enumerated().compactMap { index, set in
                 LoggedSetRecord(set: set, position: index + 1, athleteID: athleteID)
             },
-            run: exercise.run.map(SessionLimits.fitted(run:))
+            run: exercise.run.map(SessionLimits.fitted(run:)),
+            circuit: exercise.circuit
         )
     }
 

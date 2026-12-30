@@ -13,7 +13,8 @@ extension LiveWorkoutScreen {
     func supersetCandidates(for lifts: [WorkoutExercise]) -> [WorkoutExercise] {
         let chosen = Set(lifts.map(\.id))
         return workout.orderedExercises.filter { lift in
-            !chosen.contains(lift.id) && lift.superset == nil && !lift.sets.contains(where: \.isLogged)
+            !chosen.contains(lift.id) && lift.superset == nil && !lift.isCircuit
+                && !lift.sets.contains(where: \.isLogged)
         }
     }
 
@@ -113,7 +114,7 @@ extension LiveWorkoutScreen {
     /// A lift or superset dragged in the strip, put before `target` (nil: the end).
     func moveRow(_ id: WorkoutExercise.ID, before target: WorkoutExercise?) {
         guard let lift = workout.exercises.first(where: { $0.id == id }) else { return }
-        Motion.animate(.layout) { log.place(lift, before: target, wholeSuperset: true) }
+        Motion.animate(.layout) { log.place(lift, before: target, wholeSuperset: !lift.isCircuit) }
     }
 
     /// The program's edits for a superset from now on: its slots side by

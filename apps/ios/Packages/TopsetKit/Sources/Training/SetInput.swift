@@ -157,3 +157,8 @@ public struct LoadSteps: Codable, Hashable, Sendable {
 func roundHalfUp(_ value: Double) -> Double {
     (value + 0.5).rounded(.down)
 }
+
+extension SetInput {
+    /// Done for a time, with no reps and no distance counted.
+    public var isTimed: Bool { durationS != nil && reps == nil && distanceM == nil }
+}
