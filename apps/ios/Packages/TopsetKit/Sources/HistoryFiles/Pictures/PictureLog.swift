@@ -31,6 +31,26 @@ public struct PictureLog: Sendable, Hashable {
         }
 
         public var isUnsure: Bool { sets.contains(where: \.isUnsure) }
+
+        /// One more set, the last one again to change from.
+        public mutating func addSet() {
+            let last = sets.last
+            sets.append(LoggedSet(loadLb: last?.loadLb, reps: last?.reps ?? 8))
+        }
+
+        /// Sets from the top of the next picture, which starts in the middle of this lift. What both pictures show goes
+        /// in once; two sets alike can't be told from one shown twice, so the lifter is asked to look at them.
+        mutating func carryOn(_ more: [LoggedSet]) {
+            func isSame(_ one: LoggedSet, _ other: LoggedSet) -> Bool {
+                one.loadLb == other.loadLb && one.reps == other.reps && one.isWarmup == other.isWarmup
+            }
+            let shared = (0...min(sets.count, more.count)).last {
+                sets.suffix($0).elementsEqual(more.prefix($0), by: isSame)
+            }
+            let start = sets.count - (shared ?? 0)
+            sets += more.dropFirst(shared ?? 0)
+            for index in start..<sets.count { sets[index].isUnsure = true }
+        }
     }
 
     public struct Workout: Sendable, Hashable, Identifiable {

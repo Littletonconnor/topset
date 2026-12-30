@@ -28,7 +28,13 @@ public struct PictureReader: Sendable {
     public func read(_ pictures: [[PictureText]]) -> PictureLog {
         var workouts: [PictureLog.Workout] = []
         for picture in pictures {
-            for (index, found) in read(picture).enumerated() {
+            for (index, page) in read(picture).enumerated() {
+                var found = page
+                if found.lifts.first?.name.isEmpty == true {
+                    let unnamed = found.lifts.removeFirst()
+                    carryOn(unnamed.sets, from: found, isFirst: index == 0, in: &workouts)
+                    if found.lifts.isEmpty { continue }
+                }
                 if let same = workouts.firstIndex(where: { $0.day != nil && $0.day == found.day }) {
                     join(found, to: &workouts[same])
                 } else if index == 0, found.day == nil, let last = workouts.last,
@@ -64,6 +70,17 @@ public struct PictureReader: Sendable {
             page.add(found, under: name)
         }
         return page.workouts
+    }
+
+    /// Sets a picture opens with under no name go on from the last lift of the picture before, when it is the same workout.
+    private func carryOn(
+        _ sets: [PictureLog.LoggedSet], from page: PictureLog.Workout, isFirst: Bool,
+        in workouts: inout [PictureLog.Workout]
+    ) {
+        guard isFirst, let last = workouts.indices.last, let lift = workouts[last].lifts.indices.last,
+            page.day == nil || page.day == workouts[last].day
+        else { return }
+        workouts[last].lifts[lift].carryOn(sets)
     }
 
     /// Two pictures of one long workout often show a lift twice: the fuller one stands.

@@ -113,4 +113,18 @@ extension FinishWeekTests {
         #expect(next.name == "Push A")
         #expect(next.date.map { LocalDate.string(for: $0) } == "2026-12-23")
     }
+
+    @Test("a day rested this week is no longer one of its planned days")
+    func rested() throws {
+        let monday = try #require(ProgramBook.date(from: "2026-12-14", calendar: .iso))
+        let now = monday.addingTimeInterval(18 * 3600)
+        let book = ProgramBook(context: container.mainContext)
+        let program = book.start(ProgramBookTests.plan, startOn: monday)
+        #expect(FinishWeek.read(container.mainContext, now: now).planned == 1)
+        let day = try #require(program.current?.plan.days.first)
+        _ = try #require(book.changeThisWeek([.skipDay], day: day, in: program, at: now))
+        let week = FinishWeek.read(container.mainContext, now: now)
+        #expect(week.planned == nil)
+        #expect(week.plannedAhead.isEmpty)
+    }
 }

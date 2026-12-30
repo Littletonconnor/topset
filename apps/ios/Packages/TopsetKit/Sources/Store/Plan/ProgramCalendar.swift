@@ -151,11 +151,6 @@ public struct ProgramCalendar: Sendable {
         return Weekday.allCases[(value + 5) % 7]
     }
 
-    /// Whether a workout is planned on a date: one of the program's weekdays, within its weeks.
-    public func plans(_ date: Date, days: [ProgramDay]) -> Bool {
-        (1...max(1, weeks)).contains(week(of: date)) && days.contains { $0.weekday == weekday(of: date) }
-    }
-
     /// True for a program on any days: no day has a weekday, so the days run in
     /// order on whichever days the lifter trains.
     public static func runsOnAnyDays(_ days: [ProgramDay]) -> Bool {
@@ -197,5 +192,37 @@ public struct ProgramCalendar: Sendable {
         return dated.first { $0.offset == today }?.day
             ?? dated.filter { $0.offset > today }.min { $0.offset < $1.offset }?.day
             ?? days.first
+    }
+}
+
+extension ProgramCalendar {
+    /// Whether a workout is planned on a date: one of the program's weekdays, within its weeks.
+    /// A day rested or moved that week leaves its date, and one moved is planned on its new one.
+    /// - Parameter changes: what each week changed, by its days.
+    public func plans(_ date: Date, days: [ProgramDay], changes: [WeekDay: DatedChange.Kind]) -> Bool {
+        let (week, weekday, date) = (week(of: date), weekday(of: date), startOfDay(date))
+        let isMovedHere = changes.contains { key, kind in
+            kind == .moved(date) && days.contains { $0.dayKey == key.dayKey }
+        }
+        guard !isMovedHere else { return true }
+        return (1...max(1, weeks)).contains(week)
+            && days.contains { day in
+                guard day.weekday == weekday else { return false }
+                return switch changes[WeekDay(week: week, dayKey: day.dayKey)] {
+                case .rest, .moved: false
+                case .changed, nil: true
+                }
+            }
+    }
+
+    /// One of the program's days in one of its weeks.
+    public struct WeekDay: Hashable, Sendable {
+        public let week: Int
+        public let dayKey: String
+
+        public init(week: Int, dayKey: String) {
+            self.week = week
+            self.dayKey = dayKey
+        }
     }
 }
