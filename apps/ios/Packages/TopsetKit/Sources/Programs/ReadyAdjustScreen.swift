@@ -16,7 +16,7 @@ struct ReadyAdjustScreen: View {
                 SceneCard(
                     block.focus.first?.group.liftID ?? block.goal.liftID,
                     title: Text(verbatim: block.focusText ?? String(localized: "Everything together")),
-                    detail: Text("\(block.weeks) weeks, the last one easy")))
+                    detail: Text("\(block.weeks) weeks, the last one a deload")))
             Section {
                 FocusMenu(block: $block, choices: choices)
             } footer: {

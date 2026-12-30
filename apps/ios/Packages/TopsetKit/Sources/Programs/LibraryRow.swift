@@ -29,13 +29,13 @@ struct LibraryRow: View {
 
     /// The detail, after the phase's name for a program of several.
     private var line: String {
-        let detail = Self.detail(program, run: run)
+        let detail = Self.detail(program, run: run, doneByWeek: doneByWeek)
         return program.phase.map { "\($0.name) · \(detail)" } ?? detail
     }
 
     /// "Week 3 of 8", "Starts Dec 14", "Sep 1 – Oct 26 · 30 of 32 workouts" or
     /// "May 4 – Jun 28 · stopped in week 5".
-    static func detail(_ program: Program, run: ProgramRun?) -> String {
+    static func detail(_ program: Program, run: ProgramRun?, doneByWeek: [Int]? = nil) -> String {
         guard let calendar = program.calendar else {
             let weeks = program.current?.plan.weeks ?? 1
             return weeks == 1 ? "1 week" : "\(weeks) weeks"
@@ -52,6 +52,6 @@ struct LibraryRow: View {
         if program.status == .inactive, run.weeksRun < calendar.weeks {
             return "\(span) · stopped in week \(run.weeksRun)"
         }
-        return "\(span) · \(run.done) of \(run.planned) workouts"
+        return "\(span) · \(run.done(byWeek: doneByWeek)) of \(run.planned) workouts"
     }
 }

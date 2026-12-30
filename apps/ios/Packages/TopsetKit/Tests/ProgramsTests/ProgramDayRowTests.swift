@@ -33,6 +33,14 @@ struct ProgramDayRowTests {
         #expect(row(done: true, missed: true, result: "Top set").detail == "Top set")
     }
 
+    @Test("a day a stopped program never got to isn't marked as today's")
+    func stopped() {
+        var stopped = row()
+        #expect(stopped.isToday)
+        stopped.order = "After that"
+        #expect(!stopped.isToday)
+    }
+
     @Test("a narrow phone keeps the whole lift and drops the count of exercises")
     func brief() throws {
         let brief = try #require(row().brief)

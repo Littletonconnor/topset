@@ -22,6 +22,13 @@ public struct ProgramRun: Equatable, Sendable {
         self.setsAWeek = setsAWeek
     }
 
+    /// The workouts to say beside its plates: as many as the plates show, once they are read. A day trained twice in a
+    /// week is one plate, so the count never passes what was planned.
+    public func done(byWeek: [Int]?) -> Int {
+        guard let byWeek, !byWeek.isEmpty else { return min(done, planned) }
+        return byWeek.reduce(0, +)
+    }
+
     /// Counts the program's own workouts, never reading them, so a list of programs opens inside a tap.
     @MainActor
     public static func of(_ program: Program, in context: ModelContext) -> ProgramRun {

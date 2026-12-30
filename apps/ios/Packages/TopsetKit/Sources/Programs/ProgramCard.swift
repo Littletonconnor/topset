@@ -44,7 +44,9 @@ struct ProgramCard: View {
             }
             if let together {
                 Divider().padding(.horizontal, Space.s4)
+                // The row draws its own chevron; a list adds a second one past the card's edge.
                 NavigationLink(value: ProgramsPath.together) { TogetherRow(week: together) }.buttonStyle(.plain)
+                    .navigationLinkIndicatorVisibility(.hidden)
             }
         }
         .cardSurface()
