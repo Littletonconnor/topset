@@ -175,8 +175,8 @@ extension MonthPhone {
         let bar = look().nodes.last {
             $0.kind == .button
                 && ($0.label.contains("Next ·") || $0.label.contains("Rest, then")
-                    // Beside a shrunken tab bar it is the clock alone.
-                    || $0.frame.minY > 700 && $0.label.wholeMatch(of: /[0-9:]+/) != nil)
+                    // Beside a shrunken tab bar it is the clock alone; with no set left it names the workout.
+                    || $0.frame.minY > 700 && $0.label.wholeMatch(of: /[0-9:]+(, .+)?/) != nil)
         }
         guard let bar else { return false }
         tap(at: bar.point)

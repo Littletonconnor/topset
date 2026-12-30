@@ -12,7 +12,8 @@ extension MonthPhone {
 
     /// Sends the code to the email typed, and types it.
     func sendCode() -> Bool {
-        tap("Send code")
+        // The button wakes once the email is in the field, which has taken a busy Mac longer than a tap waits.
+        tap("Send code", within: 30)
         // A busy Mac's first request can take longer than the app waits; a person tries again.
         for _ in 0..<3 where !waitFor("Enter the 6-digit code", optional: true) { tap("Try again", optional: true) }
         guard waitFor("Enter the 6-digit code", within: 1) else { return false }

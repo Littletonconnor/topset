@@ -19,6 +19,15 @@ extension LifterChecksTests {
         }
     }
 
+    /// The set to log next, on its card: "Set 3 of 3" over its weight.
+    @MainActor private func open(_ phone: MonthPhone) -> Line? {
+        let nodes = phone.look().nodes
+        guard let set = nodes.lazy.compactMap({ $0.label.wholeMatch(of: /(Set \d+) of \d+/)?.1 }).first,
+            let field = nodes.first(where: { $0.kind == .button && $0.label.hasPrefix("lb ") })
+        else { return nil }
+        return Line(node: field, set: String(set), weight: String(field.label.prefix { $0 != "." }.filter(\.isNumber)))
+    }
+
     /// Types `weight` into a set's weight, and logs or saves it.
     @MainActor private func type(_ weight: String, into line: Line, _ phone: MonthPhone) {
         phone.tap(at: line.node.point)
@@ -39,6 +48,17 @@ extension LifterChecksTests {
         return (Int(longer) ?? .max) <= 2000 ? longer : "1" + weight
     }
 
+    /// The question sits under the set it is about, which can be below the warm-ups and behind the rest.
+    @MainActor private func asksAboutWeight(_ phone: MonthPhone) -> Bool {
+        for _ in 0..<4 {
+            let screen = phone.look()
+            let rest = screen.button("Skip rest")?.frame.minY ?? .infinity
+            if let answer = screen.button("It's right"), answer.frame.maxY < rest { return true }
+            phone.scrollDown()
+        }
+        return phone.waitFor("It's right", within: 2)
+    }
+
     /// The first set logged far too heavy, asked about, and fixed.
     @MainActor func tooHeavy(_ phone: MonthPhone) {
         guard phone.signOut(), phone.signIn(as: "riley@example.com") else { return }
@@ -53,7 +73,7 @@ extension LifterChecksTests {
         phone.log("\(first.set) is planned at \(first.weight)")
         type(slipped(first.weight), into: first, phone)
         phone.answerSystem()
-        guard phone.waitFor("It's right", within: 6) else { return }
+        guard asksAboutWeight(phone) else { return }
         phone.keep("asks-about-weight")
         if phone.onPhone()?.doubted != 1 { phone.problem("the weight isn’t marked in doubt", keeping: "not-doubted") }
         phone.tap("Fix")
@@ -120,11 +140,11 @@ extension LifterChecksTests {
         guard inWorkout(phone) else { return }
         let before = phone.onPhone()?.lifts ?? []
         phone.train(.init(leaveSets: 1))
-        guard let last = lines(phone).last(where: { !$0.node.label.contains("logged") }) else {
+        guard let last = open(phone) else {
             return phone.problem("no last set to type into", keeping: "no-last-set")
         }
         type(slipped(last.weight), into: last, phone)
-        _ = phone.waitFor("It's right", within: 6)
+        _ = asksAboutWeight(phone)
         phone.finishWorkout()
         guard phone.find({ $0.label == "Fix" }) != nil else {
             return phone.problem("the summary doesn’t ask about the weight", keeping: "summary-silent")

@@ -111,7 +111,14 @@ extension MonthPhone {
                 return problem("no field took the cursor to type “\(text)”", keeping: "no-cursor")
             }
         }
+        putAwayTypingTip()
         app.typeText(text)
+        putAwayTypingTip()
+    }
+
+    /// A phone's first keyboard explains sliding from letter to letter, over the keys, until someone taps Continue.
+    private func putAwayTypingTip() {
+        if look().says("Speed up your typing") { tap("Continue") }
     }
 
     private func waitForCursor(_ seconds: Double) -> Bool {

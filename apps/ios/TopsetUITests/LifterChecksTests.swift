@@ -116,6 +116,14 @@ final class LifterChecksTests: XCTestCase {
         if best() == nil { phone.problem("the old workout set no best", keeping: "no-old-best") }
         phone.goTo("History")
         phone.keepPage("history-with-it")
+        // It was two months ago, so the lift wasn't last done today.
+        if let row = phone.find({ $0.label.hasPrefix("Landmine Press") }) {
+            if row.label.contains("Today") {
+                phone.problem("History says the old workout was today", keeping: "old-workout-today")
+            }
+        } else {
+            phone.problem("History doesn’t show the old workout’s lift", keeping: "no-old-lift")
+        }
         phone.log(phone.server("takeBack jordan"))
         reopenFromNothing(phone)
         phone.waitForAll(of: "jordan", within: 90)
