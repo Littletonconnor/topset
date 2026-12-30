@@ -54,8 +54,9 @@ extension WorkoutLog {
     func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
         // A set an earlier change took away is still listed until the save.
         let left = exercise.orderedSets.filter { !$0.isDeleted && !$0.isLogged && $0.type.isWork }
-        let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
-        let gym = gymInput
+        let catalog = Catalog.exercise(exercise.exerciseID)
+        let loading = catalog?.loadingType ?? .barbell
+        let gym = gymInput.forLift(catalog)
         switch change {
         // A lift already done keeps the weight it was done at, which its next one builds on.
         case .scaleLoad where left.isEmpty, .setLoad where left.isEmpty:

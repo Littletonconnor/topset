@@ -33,7 +33,7 @@ extension ProgramBook {
         let stats = ExerciseStatsQuery.stats(for: exerciseID, in: context)
         let load = OpeningLoad(
             slot, exercise: exercise, stats: stats,
-            gym: Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym,
+            gym: Profile(context: context).gym,
             on: now, log: WorkoutLog(context: context, defaults: defaults))
         let deload = program.current?.plan.deload.flatMap { $0.weeks.contains(week) ? $0 : nil }
         // A lift with no load still says why its reps are next; the week's own load change isn't the rule's.

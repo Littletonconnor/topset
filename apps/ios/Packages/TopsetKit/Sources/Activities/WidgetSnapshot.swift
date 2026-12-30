@@ -57,13 +57,11 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var planned: [Bool]
         /// The first day of the week, so a widget can mark today.
         public var start: Date?
-        /// "Deadlift today", "Upper on Friday": the next planned workout.
-        public var next: String?
         /// Each day lifted by its last workout's name, oldest first: the plates on the week's bar.
         public var plates: [String]?
 
         public init(
-            done: Int, target: Int?, trained: [Bool], planned: [Bool] = [], start: Date? = nil, next: String? = nil,
+            done: Int, target: Int?, trained: [Bool], planned: [Bool] = [], start: Date? = nil,
             plates: [String]? = nil
         ) {
             self.done = done
@@ -71,7 +69,6 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
             self.trained = trained
             self.planned = planned
             self.start = start
-            self.next = next
             self.plates = plates
         }
 
@@ -96,8 +93,6 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
         public var changeLb: Double?
         /// Best e1RM per workout over six months, oldest first.
         public var history: [Double]
-        /// The top set of the last workout with the lift, "225 × 6 @ 8".
-        public var last: String?
         /// The set behind the best estimate, "235 × 4".
         public var best: String?
         /// "kg" when the lifter reads kilograms; nil or "lb" for pounds. The
@@ -108,7 +103,7 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
 
         public init(
             id: String, name: String, shortName: String, e1rmLb: Double, changeLb: Double?, history: [Double],
-            last: String? = nil, best: String? = nil, unit: String? = nil, plates: [Double]? = nil
+            best: String? = nil, unit: String? = nil, plates: [Double]? = nil
         ) {
             self.id = id
             self.name = name
@@ -116,7 +111,6 @@ public nonisolated struct WidgetSnapshot: Codable, Hashable, Sendable {
             self.e1rmLb = e1rmLb
             self.changeLb = changeLb
             self.history = history
-            self.last = last
             self.best = best
             self.unit = unit
             self.plates = plates

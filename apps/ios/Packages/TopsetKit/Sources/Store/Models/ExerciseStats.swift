@@ -46,6 +46,9 @@ public final class ExerciseStats {
     /// e1RM gain); nil once it sets a best again. Two lifts stalled in one
     /// week offer an early deload.
     public var stalledAt: Date?
+    /// The steps of the stack this lift is done on, once its sets show them; nil goes by the gym's own step.
+    var stackStepLb: Double?
+    var stackBaseLb: Double?
     /// When the lifter last answered an early deload that named this lift,
     /// taken or not. The lift waits two weeks before it counts again.
     public var stallAnsweredAt: Date?
@@ -96,6 +99,15 @@ public final class ExerciseStats {
         return seconds == nil && metres == nil ? nil : MeasureRange(seconds: seconds, distanceM: metres)
     }
 
+    /// The steps of the stack this lift is done on, as its sets show them.
+    var stack: WeightStack? {
+        get { stackStepLb.map { WeightStack(stepLb: $0, baseLb: stackBaseLb ?? 0) } }
+        set {
+            stackStepLb = newValue?.stepLb
+            stackBaseLb = newValue?.baseLb
+        }
+    }
+
     /// The best set's weight, in pounds.
     public var bestLoadLb: Double? { bestSetLoadLb }
 
@@ -139,6 +151,7 @@ public final class ExerciseStats {
         lastSets = []
         stalledAt = nil
         stallAnsweredAt = nil
+        stack = nil
     }
 
     /// Records the result of the progression rule.

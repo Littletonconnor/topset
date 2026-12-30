@@ -93,7 +93,9 @@ struct SyncScreen: View {
         let count = items.count
         let changes = count == 1 ? String(localized: "1 change") : String(localized: "\(count) changes")
         let last = syncedAt.map {
-            String(localized: "Last synced at \($0.formatted(date: .omitted, time: .shortened)).")
+            Calendar.current.isDate($0, inSameDayAs: now)
+                ? String(localized: "Last synced at \(time($0, now: now)).")
+                : String(localized: "Last synced \(time($0, now: now)).")
         }
         switch status {
         case .waitingForAccount:
@@ -139,12 +141,20 @@ struct SyncScreen: View {
             message: last ?? "")
     }
 
+    /// "3:35 PM", with its day when that isn't today: "Dec 28 at 3:35 PM".
+    private static func time(_ date: Date, now: Date) -> String {
+        guard !Calendar.current.isDate(date, inSameDayAs: now) else {
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        return date.formatted(.dateTime.month(.abbreviated).day().hour().minute())
+    }
+
     /// "Workout · changed 3:35 PM", or why the server turned it down.
-    static func detail(for item: SyncItem) -> String {
+    static func detail(for item: SyncItem, now: Date = .now) -> String {
         let what =
             item.state == .refused
             ? String(localized: "didn’t go through")
-            : String(localized: "changed \(item.changedAt.formatted(date: .omitted, time: .shortened))")
+            : String(localized: "changed \(time(item.changedAt, now: now))")
         guard let kind = item.kind else { return what.prefix(1).uppercased() + what.dropFirst() }
         return "\(kind) · \(what)"
     }

@@ -18,8 +18,11 @@ enum PlanWeek {
         var lighter = prescription.eased
         lighter.sets = max(1, prescription.sets + deload.setsDelta)
         if case .load(let lb) = prescription.target, deload.loadPct != 0 {
-            let type = Catalog.exercise(prescription.exerciseID)?.loadingType ?? .machine
-            lighter.target = .load(lb: Loads.snap(lb * Double(100 + deload.loadPct) / 100, loadingType: type, gym: gym))
+            let exercise = Catalog.exercise(prescription.exerciseID)
+            lighter.target = .load(
+                lb: Loads.snap(
+                    lb * Double(100 + deload.loadPct) / 100, loadingType: exercise?.loadingType ?? .machine,
+                    gym: gym.forLift(exercise)))
         }
         return lighter
     }

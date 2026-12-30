@@ -59,6 +59,19 @@ struct HistoryPlanTests {
         #expect(HistoryPlan(overrides: try overrides(), key: [], from: context).changes.isEmpty)
     }
 
+    @Test("a day moved within the month is planned on its new date")
+    func moved() throws {
+        let program = start()
+        let day = try #require(program.current?.plan.days.first)
+        let grid = MonthGrid(month: first)
+        let before = HistoryPlan(overrides: [], key: [], from: context).planned(in: grid, now: first)
+        let wednesday = try #require(before.min().flatMap { LocalDate.date(from: $0) })
+        let thursday = LocalDate.string(for: wednesday.addingTimeInterval(86_400))
+        _ = try #require(book.changeThisWeek([.moveDay(to: thursday)], day: day, in: program, at: wednesday))
+        let after = HistoryPlan(overrides: try overrides(), key: [], from: context).planned(in: grid, now: first)
+        #expect(after == before.subtracting([LocalDate.string(for: wednesday)]).union([thursday]))
+    }
+
     @Test("the month before a month")
     func before() {
         let january = HistoryMonths.start(of: Date(timeIntervalSince1970: 1_800_000_000))

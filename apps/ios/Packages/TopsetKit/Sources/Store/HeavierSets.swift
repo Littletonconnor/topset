@@ -58,7 +58,7 @@ extension WorkoutLog {
         let done = HeavierOffer.Done(
             loadLb: load, reps: reps, rpe: set.rpe.map { RatingOffset.corrected($0, applied: offset) },
             target: target.reps, hardest: target.rpe.max, changes: progress.adjustments)
-        let kit = InSession.Kit(catalog.loadingType, gymInput)
+        let kit = InSession.Kit(catalog.loadingType, gymInput.forLift(catalog))
         guard let next = HeavierOffer.next(after: done, ceilingLb: nextHeavierWeek(of: exercise), kit: kit)
         else { return nil }
         let offer = HeavierSets(

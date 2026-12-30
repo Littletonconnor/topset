@@ -1,4 +1,5 @@
 // Where a guess with nothing behind it starts, and the lightest load a lift can ask for.
+import { smallestPairLb } from "../barLoads.ts";
 import { DEFAULT_GYM } from "../types.ts";
 import type { GymInput, LoadingType } from "../types.ts";
 import { plateHeightLb, startsFromFloor } from "../warmups.ts";
@@ -21,14 +22,14 @@ export function calibrationFloor(exercise: FloorExercise, gym: GymInput = DEFAUL
 export function lightestLoad(exercise: FloorExercise, gym: GymInput = DEFAULT_GYM): number {
   switch (exercise.loading_type) {
     case "barbell": {
-      return gym.bar_lb;
+      return gym.bar_is === "one_end" ? smallestPairLb(gym) : gym.bar_lb;
     }
     case "dumbbell": {
       return gym.dumbbells.min_lb;
     }
     case "machine":
     case "cable": {
-      return gym.machine_step_lb;
+      return (gym.machine_base_lb ?? 0) > 0 ? (gym.machine_base_lb ?? 0) : gym.machine_step_lb;
     }
     case "bodyweight":
     case "time": {

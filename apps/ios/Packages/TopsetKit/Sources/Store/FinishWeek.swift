@@ -68,7 +68,7 @@ public struct FinishWeek: Equatable, Sendable {
         let workouts = lifting(in: interval, context)
         let week = WeekDays(containing: now, trainedOn: Set(workouts.map(\.localDate)))
         let lifetime = Diagnostics.attempt { try context.fetchCount(WorkoutQuery.completed()) } ?? workouts.count
-        var weekdays: Set<Int> = []
+        var dates: Set<Date> = []
         var planned: Int?
         var deload = false
         let book = ProgramBook(context: context)
@@ -79,16 +79,16 @@ public struct FinishWeek: Equatable, Sendable {
             if ProgramCalendar.runsOnAnyDays(plan.days) {
                 planned = plan.days.count
             } else {
-                weekdays = Set(plan.days.compactMap { $0.weekday?.number })
-                planned = weekdays.isEmpty ? nil : weekdays.count
+                dates = program.plannedDates(week.days.map(\.date))
+                planned = dates.isEmpty ? nil : dates.count
             }
             let thisWeek = calendar.week(of: now)
             deload = plan.deload?.weeks.contains(thisWeek) == true && !calendar.isEasy(week: thisWeek)
         }
-        let days = week.days.enumerated().map { index, day in
+        let days = week.days.map { day in
             Day(
                 date: day.date, letter: day.letter, isToday: day.isToday, lifted: day.trained,
-                planned: weekdays.contains(index + 1))
+                planned: dates.contains(day.date))
         }
         return FinishWeek(
             days: days, planned: planned, deload: deload, lifetime: lifetime,

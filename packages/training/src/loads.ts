@@ -1,44 +1,9 @@
 import { DEFAULT_STEPS } from "./types.ts";
 import type { GymInput, LoadingType, StepsInput } from "./types.ts";
+import { MAX_LB, barbellLoads } from "./barLoads.ts";
 import { gymQuarterLb } from "./units.ts";
 
 export type SnapMode = "nearest" | "down" | "up";
-
-const MAX_LB = 2000;
-const barbellCache = new Map<string, readonly number[]>();
-
-/**
- * Every barbell total this gym can load: the bar plus matching plates on each
- * side, any number of each plate size. Built once per plate set, then cached.
- */
-export function barbellLoads(gym: Pick<GymInput, "bar_lb" | "plates_lb">, quarter = 0.25): readonly number[] {
-  const key = `${gym.bar_lb}|${quarter}|${gym.plates_lb.toSorted((a, b) => a - b).join(",")}`;
-  const hit = barbellCache.get(key);
-  if (hit !== undefined) {
-    return hit;
-  }
-  // Work in quarter units per side so 1.25 lb and 1.25 kg plates stay exact.
-  const plates = gym.plates_lb.map((p) => Math.round(p / quarter)).filter((p) => p > 0);
-  const maxSide = Math.floor((MAX_LB - gym.bar_lb) / 2 / quarter);
-  const reachable = new Uint8Array(maxSide + 1);
-  reachable[0] = 1;
-  for (let side = 1; side <= maxSide; side += 1) {
-    for (const plate of plates) {
-      if (plate <= side && reachable[side - plate] === 1) {
-        reachable[side] = 1;
-        break;
-      }
-    }
-  }
-  const loads: number[] = [];
-  for (const [side, ok] of reachable.entries()) {
-    if (ok === 1) {
-      loads.push(gym.bar_lb + side * 2 * quarter);
-    }
-  }
-  barbellCache.set(key, loads);
-  return loads;
-}
 
 /** Index of the first option at or above the target (binary search). */
 function firstAtOrAbove(options: readonly number[], target: number): number {
@@ -112,7 +77,11 @@ export interface SnapTo {
 export function snapLoad(target: number, { loadingType, gym, mode = "nearest" }: SnapTo): number {
   switch (loadingType) {
     case "barbell": {
-      return pick(barbellLoads(gym, gymQuarterLb(gym)), Math.max(target, gym.bar_lb), mode);
+      return pick(
+        barbellLoads(gym, gymQuarterLb(gym)),
+        gym.bar_is === undefined ? Math.max(target, gym.bar_lb) : target,
+        mode,
+      );
     }
     case "dumbbell": {
       const { min_lb, max_lb, step_lb } = gym.dumbbells;
@@ -120,7 +89,8 @@ export function snapLoad(target: number, { loadingType, gym, mode = "nearest" }:
     }
     case "machine":
     case "cable": {
-      return stepped(target, { base: 0, step: gym.machine_step_lb, min: 0, max: MAX_LB }, mode);
+      const base = gym.machine_base_lb ?? 0;
+      return stepped(target, { base, step: gym.machine_step_lb, min: base, max: MAX_LB }, mode);
     }
     case "bodyweight": {
       const smallest = Math.min(...gym.plates_lb.filter((p) => p > 0), 5);
@@ -142,7 +112,9 @@ const MAX_ROUNDED_DROP = 0.2;
  * between two dumbbells.
  */
 export function lighterLoad(load: number, share: number, to: Omit<SnapTo, "mode">): number | null {
-  const dropped = snapLoad(load * (1 - share), { ...to, mode: "down" });
+  const down = snapLoad(load * (1 - share), { ...to, mode: "down" });
+  // From the bar up, the bar is as light as it gets.
+  const dropped = to.loadingType === "barbell" && load >= to.gym.bar_lb ? Math.max(down, to.gym.bar_lb) : down;
   const limit = load * Math.max(2 * share, MAX_ROUNDED_DROP) + 1e-9;
   return dropped < load && load - dropped <= limit ? dropped : null;
 }

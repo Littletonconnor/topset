@@ -16,6 +16,8 @@ public struct WorkoutCopy: Codable, Hashable, Sendable, Identifiable {
         /// "A", "B": its place in its superset; nil on its own.
         public var place: String?
         public var rpe: Bounds?
+        /// The gym as this lift meets it, when its bar or stack isn't the gym's own.
+        public var gym: GymInput?
 
         public init(
             id: String, name: String, tracking: Tracking = .weightReps, loadMode: LoadMode = .weight,

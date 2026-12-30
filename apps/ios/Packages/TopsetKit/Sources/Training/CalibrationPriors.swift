@@ -83,9 +83,9 @@ public enum CalibrationPriors {
     /// nothing added.
     public static func lightest(loadingType: LoadingType, gym: GymInput = .standard) -> Double {
         switch loadingType {
-        case .barbell: gym.barLb
+        case .barbell: gym.barIs == .oneEnd ? gym.smallestPairLb : gym.barLb
         case .dumbbell: gym.dumbbells.minLb
-        case .machine, .cable: gym.machineStepLb
+        case .machine, .cable: gym.machineBaseLb.flatMap { $0 > 0 ? $0 : nil } ?? gym.machineStepLb
         case .bodyweight, .time: 0
         }
     }
