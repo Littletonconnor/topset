@@ -101,27 +101,22 @@ public struct GoalPins: View {
     public struct Names: View {
         private let pins: [Pin]
         private let light: TrailLight
-        private let hasLifts: Bool
 
-        /// - Parameter hasLifts: the lift and how it is going under each weight; without, a list under the page says so.
-        public init(_ pins: [Pin], light: TrailLight, hasLifts: Bool = true) {
+        public init(_ pins: [Pin], light: TrailLight) {
             self.pins = Array(pins.prefix(GoalPins.most))
             self.light = light
-            self.hasLifts = hasLifts
         }
 
         public var body: some View {
             HStack(alignment: .top, spacing: 0) {
                 ForEach(pins) { pin in
                     VStack(spacing: 2) {
-                        Text(verbatim: pin.weight).font(hasLifts ? .topsetTitle2 : .topsetHeadline).monospacedDigit()
+                        Text(verbatim: pin.weight).font(.topsetTitle2).monospacedDigit()
                             .maxLines(1)
-                        if hasLifts {
-                            Text(verbatim: pin.name).font(.topsetFootnote).foregroundStyle(light.groundInk).maxLines(2)
-                            if let note = pin.note {
-                                Text(verbatim: note).font(.topsetFootnote.weight(.semibold)).maxLines(1)
-                                    .foregroundStyle(pin.isHit ? TrailLight.gold : .white)
-                            }
+                        Text(verbatim: pin.name).font(.topsetFootnote).foregroundStyle(light.groundInk).maxLines(2)
+                        if let note = pin.note {
+                            Text(verbatim: note).font(.topsetFootnote.weight(.semibold)).maxLines(1)
+                                .foregroundStyle(pin.isHit ? TrailLight.gold : .white)
                         }
                     }
                     .foregroundStyle(.white)

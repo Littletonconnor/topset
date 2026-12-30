@@ -36,6 +36,15 @@ struct ProgramRunTests {
         #expect(run.setsAWeek == 6)
     }
 
+    @Test("the workouts said are the plates drawn, and never more than were planned")
+    func said() {
+        let run = ProgramRun(done: 9, planned: 8, weeksRun: 8, setsAWeek: 6)
+        #expect(run.done(byWeek: [1, 1, 1, 0, 0, 0, 0, 0]) == 3)
+        // Until the plates are read.
+        #expect(run.done(byWeek: nil) == 8)
+        #expect(run.done(byWeek: []) == 8)
+    }
+
     @Test("each week has the days done in it")
     func weeks() async throws {
         let start = ProgramBookTests.thisMonday

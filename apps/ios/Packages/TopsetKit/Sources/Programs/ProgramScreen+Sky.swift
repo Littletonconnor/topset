@@ -81,10 +81,8 @@ extension ProgramScreen {
     private func over(_ calendar: ProgramCalendar) -> (title: String, detail: String?) {
         let detail = run.map { run in
             let last = calendar.lastDate(week: run.weeksRun)
-            let to = program.endedAt.map { min($0, last) } ?? last
-            return String(
-                localized:
-                    "\(run.done) of \(run.planned) workouts, \(DateRangeText.days(from: calendar.firstDay, to: to))")
+            let days = DateRangeText.days(from: calendar.firstDay, to: program.endedAt.map { min($0, last) } ?? last)
+            return String(localized: "\(run.done(byWeek: doneByWeek)) of \(run.planned) workouts, \(days)")
         }
         guard isFinished else {
             return (run.map { String(localized: "Stopped in week \($0.weeksRun)") } ?? program.name, detail)

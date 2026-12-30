@@ -91,8 +91,9 @@ struct ProgramDayRow: View {
         return place.map { String(localized: "Day \($0)") }
     }
 
-    private var isToday: Bool {
-        date.map { Calendar.current.isDateInToday($0) } ?? false
+    /// Its date is today, and that is what the row says: one a stopped program never got to isn't due.
+    var isToday: Bool {
+        order == nil && date.map { Calendar.current.isDateInToday($0) } == true
     }
 
     /// The day's top set once done, "Not trained" once missed; still to come,

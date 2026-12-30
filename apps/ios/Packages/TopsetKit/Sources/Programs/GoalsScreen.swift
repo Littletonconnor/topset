@@ -48,7 +48,7 @@ struct GoalsScreen: View {
                 eyebrow: String(localized: "Your goals"), title: goals.map(Self.title) ?? "",
                 detail: goals.map(Self.detail))
         } ground: {
-            GoalPins.Names(pins, light: light, hasLifts: false)
+            GoalPins.Names(pins, light: light)
         }
     }
 
