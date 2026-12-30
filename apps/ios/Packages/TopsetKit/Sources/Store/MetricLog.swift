@@ -6,8 +6,15 @@ import os
 /// Writes the days Health reads into the phone's database, off the main
 /// thread, and queues the changed ones for the server. A day read again with
 /// the same value is left alone, so a re-read sends nothing.
-@ModelActor
 public actor MetricLog {
+    let modelContainer: ModelContainer
+    /// Made on first use, so off the main thread.
+    lazy var modelContext = ModelContext(modelContainer)
+
+    public init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+    }
+
     private static let log = Logger(subsystem: "app.topset.Topset", category: "metrics")
 
     /// Stores each day, returning how many were new or changed.

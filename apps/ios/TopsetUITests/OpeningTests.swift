@@ -32,8 +32,8 @@ final class OpeningTests: XCTestCase {
     @MainActor func testFriendPages() {
         let page = "Friends, See all"
         time(.init(name: "friends", screen: "home", seed: "friends", opens: page))
-        time(.init(name: "friend", screen: "home", seed: "friends", path: [page], opens: "Riley Chen"))
-        time(.init(name: "challenge", screen: "home", seed: "friends", path: [page], opens: "2nd of 3"))
+        time(.init(name: "friend", screen: "home", seed: "friends", path: [page], opens: "Riley"))
+        time(.init(name: "challenge", screen: "home", seed: "friends", path: [page], opens: "new bests behind"))
         time(.init(name: "add-friends", screen: "you", seed: "friends", opens: "Friends", closes: "Close"))
     }
 

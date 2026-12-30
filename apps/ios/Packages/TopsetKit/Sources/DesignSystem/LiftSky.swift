@@ -41,7 +41,9 @@ public struct LiftSky: View, Equatable {
         GeometryReader { proxy in
             ZStack(alignment: .topLeading) {
                 SkyLand(light: light, floor: floor, plate: plate, radius: radius)
-                    .motion(.layout, value: plate)
+                    // Across only, as pins make room beside the lifter. Words that arrive move the ground at once, and
+                    // the plate with it: gliding down after them drew the whole sky again for half a second.
+                    .motion(.layout, value: plate.x)
                 LitLifter(
                     drawing: ExerciseIconMap.drawing(for: exerciseID), light: light,
                     layout: Self.layout(proxy.size, floor: floor, lifter: lifter, figure: figure))

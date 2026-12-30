@@ -6,8 +6,15 @@ import os
 
 /// Sends the outbox to the API, oldest first, on its own database context so
 /// the main thread never waits on a request or a fetch (RFC 0008, part 4).
-@ModelActor
 public actor SyncEngine {
+    let modelContainer: ModelContainer
+    /// Made on first use, so off the main thread.
+    lazy var modelContext = ModelContext(modelContainer)
+
+    public init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+    }
+
     static let log = Logger(subsystem: "app.topset.Topset", category: "sync")
 
     /// What one pass managed.

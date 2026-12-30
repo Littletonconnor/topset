@@ -4,8 +4,15 @@ import os
 
 /// Counts what an export would hold, off the main actor, so the range menu
 /// and the month wheel never wait on a walk through years of sets.
-@ModelActor
 public actor ExportCounter {
+    let modelContainer: ModelContainer
+    /// Made on first use, so off the main thread.
+    lazy var ownContext = ModelContext(modelContainer)
+
+    public init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+    }
+
     private static let log = Logger(subsystem: "app.topset.Topset", category: "export")
 
     /// The workouts and logged sets in a range, the dates they span, and,
@@ -45,10 +52,10 @@ public actor ExportCounter {
         let workouts: [Workout]
         let sets: Int
         do {
-            workouts = try modelContext.fetch(descriptor)
+            workouts = try ownContext.fetch(descriptor)
             let ids = workouts.map(\.id)
             // A predicate can't use optional chaining, so the lift and its workout go through flatMap.
-            sets = try modelContext.fetchCount(
+            sets = try ownContext.fetchCount(
                 FetchDescriptor<WorkoutSet>(
                     predicate: #Predicate { set in
                         set.completedAt != nil
@@ -72,7 +79,7 @@ public actor ExportCounter {
             predicate: #Predicate { $0.statusRaw == status }, sortBy: [SortDescriptor(\.startedAt, order: .reverse)])
         descriptor.fetchLimit = 1
         do {
-            return try modelContext.fetch(descriptor).first?.startedAt
+            return try ownContext.fetch(descriptor).first?.startedAt
         } catch {
             Self.log.error("Could not read the last workout: \(error.localizedDescription, privacy: .public)")
             Diagnostics.report(error, area: "settings.export")

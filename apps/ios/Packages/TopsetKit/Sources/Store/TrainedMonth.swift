@@ -88,17 +88,25 @@ public struct TrainedMonth: Equatable, Sendable {
 }
 
 /// Reads a span of days off the main actor: its bests need the six months before it.
-@ModelActor
+/// A plain actor: SwiftData runs one of its model actors on the thread that calls it, and a screen calls from the main one.
 public actor TrainedMonthReader {
-    public func month(_ interval: DateInterval) -> TrainedMonth { TrainedMonth.build(modelContext, in: interval) }
+    let modelContainer: ModelContainer
+    /// Made on first use, so off the main thread.
+    lazy var ownContext = ModelContext(modelContainer)
+
+    public init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+    }
+
+    public func month(_ interval: DateInterval) -> TrainedMonth { TrainedMonth.build(ownContext, in: interval) }
 
     /// "2026-12-22" for each day of a span with a new best.
     public func bestDays(in interval: DateInterval) -> Set<String> {
-        Set(TrainedMonth.bests(modelContext, in: interval).keys)
+        Set(TrainedMonth.bests(ownContext, in: interval).keys)
     }
 
     /// The lifts with a new best on one day.
     public func bests(on day: DateInterval) -> Set<String> {
-        TrainedMonth.bests(modelContext, in: day).values.reduce(into: []) { $0.formUnion($1) }
+        TrainedMonth.bests(ownContext, in: day).values.reduce(into: []) { $0.formUnion($1) }
     }
 }

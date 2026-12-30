@@ -71,9 +71,16 @@ extension TrainingRecap {
 
 /// Builds a recap off the main actor: months of sets, grouped
 /// and turned into est. maxes, are too much for a push's first frame.
-@ModelActor
 public actor TrainingRecapReader {
+    let modelContainer: ModelContainer
+    /// Made on first use, so off the main thread.
+    lazy var ownContext = ModelContext(modelContainer)
+
+    public init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+    }
+
     public func build(_ period: RecapPeriod) -> TrainingRecap {
-        TrainingRecap.build(modelContext, period: period)
+        TrainingRecap.build(ownContext, period: period)
     }
 }
