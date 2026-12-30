@@ -82,7 +82,7 @@ extension WorkoutLog {
 
     /// Marks a lighter session so progression skips it, and in a planned
     /// deload week says why every lift is lighter where nothing else does.
-    private func markDeload(_ workout: Workout, plan: SessionPlan, program: Program?) {
+    func markDeload(_ workout: Workout, plan: SessionPlan, program: Program?) {
         workout.deload = plan.deload
         guard let calendar = program?.calendar, let deload = program?.current?.plan.deload,
             deload.weeks.contains(calendar.week(of: workout.startedAt)),
@@ -134,7 +134,7 @@ extension WorkoutLog {
     }
 
     @discardableResult
-    private func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int)
+    func add(_ exercise: CatalogExercise, to workout: Workout, slot: SessionPlan.Slot, position: Int)
         -> WorkoutExercise
     {
         let prescription = slot.prescription

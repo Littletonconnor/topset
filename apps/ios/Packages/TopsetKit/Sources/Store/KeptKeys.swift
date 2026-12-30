@@ -39,7 +39,7 @@ enum KeptKeys {
 
     /// About this phone, not the lifter: what sync has done, what iOS was asked, launch switches.
     static let phoneOnly: Set<String> = [
-        "sync.restoreThrough", "sync.restoreTouched",
+        "sync.restoreThrough", "sync.restoreTouched", "sync.restoreRunning",
         "kept.sent", "kept.takenBack", "kept.readThrough", "kept.readAt", "kept.files", "kept.held", "kept.deleted",
         "health.asked", "watch.received", "watch.recordings", "liveWorkout.place", "inviteLink",
         "membership.memory", "app.topset.distribution", "testServer.session", "features.latest", "launch.finished",
