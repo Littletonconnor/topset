@@ -14,6 +14,8 @@ extension SyncService {
     static let restoreKey = "sync.restoreThrough"
     /// The lifts restored so far whose figures still need working out, kept with the cursor.
     static let touchedKey = "sync.restoreTouched"
+    /// The workout that came back running, until its plan is back too.
+    static let runningKey = "sync.restoreRunning"
 
     /// Writes a returning lifter onto the phone and starts bringing back
     /// their workouts, programs and reports.
@@ -65,6 +67,7 @@ extension SyncService {
     func stopRestoring() async {
         defaults.removeObject(forKey: Self.restoreKey)
         defaults.removeObject(forKey: Self.touchedKey)
+        defaults.removeObject(forKey: Self.runningKey)
         let running = restoring
         running?.cancel()
         await running?.value
@@ -84,6 +87,7 @@ extension SyncService {
                 let page = try await engine.restorePage(through: through, using: configuration.api())
                 let touched = Set(defaults.stringArray(forKey: Self.touchedKey) ?? []).union(page.touched)
                 defaults.set(touched.sorted(), forKey: Self.touchedKey)
+                if let running = page.running { defaults.set(running, forKey: Self.runningKey) }
                 restoredSoFar = (restoredSoFar ?? 0) + page.restored
                 guard let earlier = page.earlier, !Task.isCancelled else { break }
                 through = earlier
@@ -96,6 +100,7 @@ extension SyncService {
             // Once, at the end: each lift's figures read its whole history, so working
             // them out per page would repeat the same lift for every page it appears in.
             await rebuildStats(for: Set(defaults.stringArray(forKey: Self.touchedKey) ?? []))
+            planBackRunning()
             defaults.removeObject(forKey: Self.restoreKey)
             defaults.removeObject(forKey: Self.touchedKey)
             Diagnostics.note("history restored", area: "sync", ["workouts": .int(restoredSoFar ?? 0)])
@@ -108,6 +113,14 @@ extension SyncService {
             SyncEngine.log.error("History restore paused: \(String(describing: error), privacy: .public)")
             Diagnostics.report(error, area: "sync.restore-history")
         }
+    }
+
+    /// The sets still to do of a workout that came back running. After the figures, which its weights are read from.
+    private func planBackRunning() {
+        guard let id = defaults.string(forKey: Self.runningKey) else { return }
+        let context = container.mainContext
+        WorkoutLog(context: context, defaults: defaults).planBack(id, for: Profile(context: context).current())
+        defaults.removeObject(forKey: Self.runningKey)
     }
 
     /// Works out each lift's next target and best again. The bests, which

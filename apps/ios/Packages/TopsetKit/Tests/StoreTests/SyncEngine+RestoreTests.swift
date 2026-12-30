@@ -131,6 +131,7 @@ struct SyncEngineRestoreTests {
         let workout = try #require(WorkoutLog(context: container.mainContext).activeWorkout())
         #expect(workout.id == record.id.rawValue)
         #expect(workout.endedAt == nil)
+        #expect(page.running == workout.id)
         #expect(workout.orderedExercises.flatMap(\.orderedSets).count == record.exercises.flatMap(\.sets).count)
         #expect(queued.isEmpty)
     }

@@ -13,6 +13,9 @@ struct LoadCheck: View {
 
     @Query private var stats: [ExerciseStats]
 
+    /// What the page scrolls to when it asks about a set.
+    static func place(_ id: WorkoutSet.ID) -> String { "load-check-\(id)" }
+
     init(set: WorkoutSet, fix: @escaping () -> Void, confirm: @escaping () -> Void) {
         self.set = set
         self.fix = fix

@@ -14,6 +14,8 @@ extension SyncEngine {
         public var touched: Set<String>
         /// The newest workout before the window, where the next page ends; nil at the first workout.
         public var earlier: String?
+        /// The workout that came back running, whose plan is still to come.
+        public var running: String?
     }
 
     /// The days one page asks for.
@@ -35,12 +37,15 @@ extension SyncEngine {
         if let marker = page.marker, changesMark() == nil { keep(ChangesMark(marker: marker)) }
         let written = write(page.sessions, resuming: true, now: now)
         Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
-        return RestoredPage(restored: written.restored, touched: written.touched, earlier: page.earlier)
+        return RestoredPage(
+            restored: written.restored, touched: written.touched, earlier: page.earlier, running: written.running)
     }
 
     /// Writes the account's workouts this phone lacks. Finished ones always;
     /// running ones only when `resuming`, as a restore does. Saves once.
-    func write(_ records: [SessionRecord], resuming: Bool, now: Date) -> (restored: Int, touched: Set<String>) {
+    func write(_ records: [SessionRecord], resuming: Bool, now: Date) -> (
+        restored: Int, touched: Set<String>, running: String?
+    ) {
         let ids = records.map(\.id.rawValue)
         let onPhone = Diagnostics.attempt {
             try modelContext.fetch(FetchDescriptor<Workout>(predicate: #Predicate { ids.contains($0.id) }))
@@ -48,6 +53,7 @@ extension SyncEngine {
         let known = Set((onPhone ?? []).map(\.id)).union(pendingRecordIDs(.deleteSession))
         let running = Workout.Status.inProgress.rawValue
         let runningHere = FetchDescriptor<Workout>(predicate: #Predicate { $0.statusRaw == running })
+        var resumed: String?
         var canResume = (Diagnostics.attempt { try modelContext.fetchCount(runningHere) } ?? 1) < 1
         var count = 0
         var touched: Set<String> = []
@@ -64,6 +70,7 @@ extension SyncEngine {
                 if canResume, now.timeIntervalSince(started) < Self.resumableFor {
                     Workout.restore(record, as: .inProgress, in: modelContext)
                     canResume = false
+                    resumed = record.id.rawValue
                 } else {
                     let workout = Workout.restore(record, in: modelContext)
                     Outbox.enqueue(.putSession, recordID: workout.id, in: modelContext, at: now)
@@ -76,7 +83,7 @@ extension SyncEngine {
             count += 1
         }
         save()
-        return (count, touched)
+        return (count, touched, resumed)
     }
 
     /// The lifts in workouts that arrived since the last call, for their figures.
