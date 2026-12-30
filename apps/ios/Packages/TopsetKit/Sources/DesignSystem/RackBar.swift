@@ -10,13 +10,16 @@ public struct RackBar: Equatable, Sendable {
     }
 
     public let name: String
-    /// "142 lb"; nil while nobody knows what it takes for this lifter.
+    /// "from 142 lb"; nil while nobody knows what it takes for this lifter.
     public let weight: String?
+    /// "142 lb", for beside the name where the bars are close together.
+    let short: String?
     public let load: Load
 
-    public init(name: String, weight: String?, load: Load) {
+    public init(name: String, weight: String?, short: String? = nil, load: Load) {
         self.name = name
         self.weight = weight
+        self.short = short ?? weight
         self.load = load
     }
 

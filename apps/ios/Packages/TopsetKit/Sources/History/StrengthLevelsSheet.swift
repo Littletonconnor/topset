@@ -18,8 +18,10 @@ struct StrengthLevelsSheet: View {
             Form {
                 SceneSection(
                     SceneCard(
-                        lift.id, title: Text("You against lifters like you"),
-                        detail: Text("Same sex, body weight and age."), size: .strip))
+                        lift.id,
+                        title: StrengthText.verdict(lift).map { Text(verbatim: $0) }
+                            ?? Text("You against lifters like you"),
+                        detail: Text("For your sex, body weight and age."), size: .strip))
                 facts
                 mine
             }
@@ -52,7 +54,12 @@ struct StrengthLevelsSheet: View {
                     LabeledContent {
                         Text(verbatim: step.value).monospacedDigit().foregroundStyle(Palette.ink)
                     } label: {
-                        Text(verbatim: step.label)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: step.label)
+                            if let detail = step.detail {
+                                Text(verbatim: detail).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                            }
+                        }
                     }
                 }
             } header: {
@@ -60,12 +67,12 @@ struct StrengthLevelsSheet: View {
             }
         }
         Section {
-            Text("\(StrengthText.counts()), in the last 6 months.")
+            Text(verbatim: StrengthText.whatCounts(lift))
         } header: {
             SectionLabel("What counts")
         }
         Section {
-            Text("Beat the weight on the next bar. The weights move with your body weight.")
+            Text(verbatim: StrengthText.movingUp(lift))
         } header: {
             SectionLabel("Moving up")
         }
