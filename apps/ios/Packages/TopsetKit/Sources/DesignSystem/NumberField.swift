@@ -51,6 +51,8 @@ public struct NumberField: View {
             HStack(spacing: Space.s1) {
                 TextField(title, value: $value, format: .number.precision(.fractionLength(0...(decimals ? 2 : 0))))
                     .keyboardType(decimals ? .decimalPad : .numberPad)
+                    // A number has no spelling to check, and a double tap on one held the screen while iOS guessed.
+                    .autocorrectionDisabled()
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()
                     .foregroundStyle(Palette.ink)

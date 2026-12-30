@@ -97,7 +97,10 @@ extension WorkoutLog {
         let moving = wholeSuperset ? exercise.supersetLifts : [exercise]
         let ids = Set(moving.map(\.id))
         if let target, ids.contains(target.id) { return }
-        let sameSuperset = !wholeSuperset && exercise.superset != nil && target?.superset == exercise.superset
+        // A HIIT workout's move stays in its rounds wherever it is dropped.
+        let sameSuperset =
+            !wholeSuperset && exercise.superset != nil
+            && (target?.superset == exercise.superset || exercise.isCircuit)
         if !wholeSuperset, !sameSuperset { Self.clearSuperset(exercise) }
         var order = workout.orderedExercises.filter { !ids.contains($0.id) }
         let anchor = sameSuperset ? target : target.map { $0.supersetLifts.first ?? $0 }
@@ -163,7 +166,8 @@ extension WorkoutLog {
         var counts: [String: Int] = [:]
         for letter in result.compactMap(\.superset) { counts[letter, default: 0] += 1 }
         for lift in result where lift.superset.map({ counts[$0, default: 0] < 2 }) ?? false {
-            Self.clearSuperset(lift)
+            // The one move left of a HIIT workout still goes in rounds, with its rests.
+            if lift.isCircuit { lift.superset = nil } else { Self.clearSuperset(lift) }
         }
         renumber(result)
     }
@@ -177,6 +181,7 @@ extension WorkoutLog {
     private static func clearSuperset(_ lift: WorkoutExercise) {
         lift.superset = nil
         lift.supersetRestSeconds = nil
+        lift.circuitRestSeconds = nil
     }
 }
 
@@ -203,9 +208,10 @@ extension WorkoutExercise {
         return workout.blocks.first { block in block.contains { $0.id == id } } ?? [self]
     }
 
-    /// "A", "B": its place in its superset, as the card shows it; nil on its own.
+    /// "A", "B": its place in its superset, as the card shows it; nil on its own
+    /// and on a HIIT workout's move, whose rounds are counted instead.
     public var supersetPlace: String? {
-        guard superset != nil else { return nil }
+        guard superset != nil, !isCircuit else { return nil }
         let lifts = supersetLifts
         guard lifts.count > 1, let index = lifts.firstIndex(where: { $0.id == id }) else { return nil }
         return SupersetOrder.letters[min(index, SupersetOrder.letters.count - 1)]

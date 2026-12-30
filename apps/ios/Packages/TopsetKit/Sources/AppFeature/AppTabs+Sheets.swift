@@ -55,6 +55,11 @@ extension AppTabs {
         case .maxSteps(let steps): MaxStepsScreen(steps: steps) { self.sheet = nil }
         case .weight: WeightFlow { self.sheet = nil }
         case .wayBack(let id): WayBackScreen(exerciseID: id) { self.sheet = nil }
+        case .hiit:
+            HIITBuilder {
+                workoutAfterSheet = true
+                self.sheet = nil
+            }
         case .firstMonth: closable(FirstMonthScreen())
         case .gym: GymFlow(athlete: athlete) { self.sheet = nil }
         case .health:
@@ -220,6 +225,8 @@ enum AppSheet: Identifiable, Hashable {
     case ownSets(OwnSetsFind)
     /// Maxes that step up after the weeks they held for. How a week went opens its own; this one is for screenshots.
     case maxSteps(MaxSteps)
+    /// A new HIIT workout, from Train.
+    case hiit
     /// Which way body weight should go, from how a week went.
     case weight
     /// A lift that hurt, on its way back, from Today.

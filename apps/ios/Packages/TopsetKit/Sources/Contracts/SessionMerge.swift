@@ -81,6 +81,7 @@ public struct SessionMerge: Sendable {
         result.superset = fields.pick(\.superset)
         result.note = fields.pick(\.note)
         result.run = fields.pick(\.run)
+        result.circuit = fields.pick(\.circuit)
         return result
     }
 

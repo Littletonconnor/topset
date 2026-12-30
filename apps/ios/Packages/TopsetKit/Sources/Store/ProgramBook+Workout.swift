@@ -89,6 +89,10 @@ extension ProgramBook {
         guard let workout = log.activeWorkout(), workout.programID == program.id, workout.dayKey == dayKey,
             program.calendar?.week(of: workout.startedAt) == week
         else { return }
-        log.apply(changes, to: workout)
+        let day = program.current?.plan.days.first { $0.dayKey == dayKey }
+        let slots = day.map { sessionPlan($0, in: program, week: week).slots.map(\.prescription) } ?? []
+        log.apply(
+            changes, to: workout,
+            planned: Dictionary(slots.map { ($0.slotKey, $0.exerciseID) }) { first, _ in first })
     }
 }

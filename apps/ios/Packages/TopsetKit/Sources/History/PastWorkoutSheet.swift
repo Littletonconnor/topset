@@ -147,6 +147,21 @@ struct PastWorkoutSheet: View {
     }
 
     private var lifts: some View {
+        VStack(alignment: .trailing, spacing: Space.s1) {
+            // It keeps its height while the changes load, so the lifts stay put.
+            Text("Since last time")
+                .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                .padding(.trailing, Space.s4)
+                .opacity(isCompared ? 1 : 0)
+                .accessibilityHidden(!isCompared)
+            liftRows
+        }
+    }
+
+    /// A lift was done before this day, so what moved has something to move from.
+    private var isCompared: Bool { changes.values.contains { $0 != .first } }
+
+    private var liftRows: some View {
         VStack(spacing: 0) {
             ForEach(summary.lifts) { lift in
                 if lift.id != summary.lifts.first?.id { Divider().overlay(Palette.separator).padding(.leading, 72) }

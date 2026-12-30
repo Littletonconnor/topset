@@ -20,7 +20,8 @@ private final class WriteServer: HTTPTransport {
         let url = request.url ?? URL(filePath: "/")
         if let method = request.httpMethod, method != "GET" { writes.withLock { $0.append("\(method) \(url.path())") } }
         let isRead = request.httpMethod == "GET"
-        let response = HTTPURLResponse(url: url, statusCode: isRead ? 500 : 204, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: isRead ? 500 : 204, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data(), response)
     }

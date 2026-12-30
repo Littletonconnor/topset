@@ -119,4 +119,27 @@ struct AccountSessionTests {
         #expect(vault.load()?.accessToken == "at-0")
         #expect(try await account.accessToken() == "at-0")
     }
+
+    @Test("a token in its last half hour is swapped behind the one in hand")
+    func refreshesEarly() async throws {
+        let vault = MemoryVault(session(expiringIn: 1700))
+        let account = try account(AuthAPITests.Stub(body: AuthAPITests.tokenAnswer), vault: vault)
+        #expect(try await account.accessToken() == "at-0")
+        while vault.load()?.refreshToken != "rt-1" { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(try await account.accessToken() == "at-1")
+    }
+
+    @Test("Supabase down in that half hour costs nothing: the token in hand goes on working, and is asked about once")
+    func earlyRefreshFails() async throws {
+        let vault = MemoryVault(session(expiringIn: 1700))
+        let stub = AuthAPITests.Stub(status: 503)
+        let account = try account(stub, vault: vault)
+        #expect(try await account.accessToken() == "at-0")
+        while stub.last == nil { try await Task.sleep(for: .milliseconds(5)) }
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(try await account.accessToken() == "at-0")
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(stub.sent.withLock { $0.count } == 1)
+        #expect(vault.load()?.accessToken == "at-0")
+    }
 }

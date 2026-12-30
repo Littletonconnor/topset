@@ -22,6 +22,13 @@ struct HoldTimer: Codable, Equatable {
         self.targetS = targetS
     }
 
+    /// One that counts from `startsAt` on, as a HIIT workout's does when the rest before it was the lead-in.
+    init(setID: String, startsAt: Date, targetS: Double?) {
+        self.setID = setID
+        self.startsAt = startsAt
+        self.targetS = targetS
+    }
+
     /// 3, 2, 1 during the lead-in; nil once the hold counts.
     func countdown(at date: Date) -> Int? {
         let left = startsAt.timeIntervalSince(date)

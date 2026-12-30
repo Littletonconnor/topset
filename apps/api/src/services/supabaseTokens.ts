@@ -2,13 +2,16 @@
 // against the project's published keys (ES256), its issuer and its expiry.
 // The keys are fetched once, before the server listens (src/server.ts), and
 // again only when a token names a key not seen yet, at most once a minute, so
-// a rotated key is picked up within a minute.
+// a rotated key is picked up within a minute. While Supabase can't be reached,
+// a token whose key isn't known is neither good nor bad: the check throws, so
+// the phone and an AI try again instead of asking the lifter to sign in.
 import { webcrypto } from "node:crypto";
 import { z } from "zod";
 import { silentLogger } from "../log.ts";
 import type { Logger } from "../log.ts";
 import { addToEvent } from "../requestEvent.ts";
 import { hasPassword } from "./reviewEmail.ts";
+import { SupabaseUnreachable } from "./unreachable.ts";
 
 /** What the API reads from a verified token. */
 export interface TokenClaims {
@@ -48,6 +51,8 @@ const Claims = z.object({
 });
 
 const REFETCH_AFTER_MS = 60_000;
+/** After a fetch that failed: soon, because nobody with an unknown key gets in until one works. */
+const RETRY_AFTER_MS = 5000;
 const ES256 = { name: "ECDSA", namedCurve: "P-256" } as const;
 
 function part(segment: string | undefined): unknown {
@@ -81,11 +86,14 @@ function keyCache(source: KeySource, now: () => number, logger: Logger) {
   let keys = new Map<string, webcrypto.CryptoKey>();
   let fetchedAt = Number.NEGATIVE_INFINITY;
   let fetching: Promise<void> | null = null;
-  // If Supabase can't be reached, keep the keys already known: the token is refused, not a server error.
+  let failed = false;
+  // If Supabase can't be reached, the keys already known go on working.
   const refetch = async (): Promise<void> => {
     try {
       keys = await importKeys(await source());
+      failed = false;
     } catch (error) {
+      failed = true;
       logger.log("error", "sign-in keys not fetched", { err: error });
     } finally {
       fetching = null;
@@ -93,13 +101,17 @@ function keyCache(source: KeySource, now: () => number, logger: Logger) {
   };
   const keyFor = async (kid: string): Promise<webcrypto.CryptoKey | undefined> => {
     if (!keys.has(kid)) {
-      if (fetching === null && now() - fetchedAt >= REFETCH_AFTER_MS) {
+      if (fetching === null && now() - fetchedAt >= (failed ? RETRY_AFTER_MS : REFETCH_AFTER_MS)) {
         fetchedAt = now();
         fetching = refetch();
       }
       await fetching;
     }
-    return keys.get(kid);
+    const key = keys.get(kid);
+    if (key === undefined && failed) {
+      throw new SupabaseUnreachable("the sign-in keys");
+    }
+    return key;
   };
   /** The first fetch, before any token needs it. One that fails leaves the first token free to try again at once. */
   const fetchKeys = async (): Promise<void> => {
@@ -154,11 +166,14 @@ export interface VerifierOptions {
   readonly keys: KeySource;
   /** Seconds since the epoch. Tests pin it. */
   readonly now?: () => number;
-  /** Told when the keys can't be fetched: until they can, every token signed with a new key is refused. */
+  /** Told when the keys can't be fetched: until they can, no token signed with a new key can be checked. */
   readonly logger?: Logger;
 }
 
-/** Verifies Supabase access tokens: ES256 signature, issuer, expiry, a signed-in user. Anything else is null. */
+/**
+ * Verifies Supabase access tokens: ES256 signature, issuer, expiry, a signed-in user. Anything else is null.
+ * Throws SupabaseUnreachable when the token's key isn't known and Supabase can't be asked for it.
+ */
 export function supabaseVerifier(options: VerifierOptions): SupabaseVerifier {
   const now = options.now ?? (() => Date.now() / 1000);
   const { keyFor, fetchKeys } = keyCache(options.keys, () => now() * 1000, options.logger ?? silentLogger);

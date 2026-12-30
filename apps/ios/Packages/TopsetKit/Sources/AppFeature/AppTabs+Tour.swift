@@ -56,6 +56,7 @@ extension AppTabs {
         case "bring-up": return ProgramBook(context: context).activeProgram().map { .bringUp($0.id) }
         case "max-day", "max-day-weeks": return .maxDay
         case "first-month": return .firstMonth
+        case "hiit": return .hiit
         case "weight-goal": return .weight
         case "way-back": return SoreLift.due().map { .wayBack($0.id) }
         case "review":
@@ -70,12 +71,14 @@ extension AppTabs {
 }
 
 extension AppTabs {
-    /// A program waiting for its first day takes over on it. One that ended
+    /// A finish the app was closed on is carried through. A program waiting for its first day takes over on it. One that ended
     /// starts again, as What's next? said: the review is worked out off
     /// the main actor, the start written here. Then a program day logged before
     /// its start moves the start, and
     /// programs from before the rest setting counted down follow it, once. Main lifts with no goal get Topset's.
     func catchUpProgram() async {
+        // First, so a program that ended starts again at the maxes its last workout showed.
+        WorkoutLog(context: context).hearUnheard()
         ProgramBook(context: context).startWaiting()
         let ended = await BlockReviewer.ended(in: context.container, at: .now)
         let book = ProgramBook(context: context)

@@ -38,8 +38,8 @@ struct PicturePage {
         }
         names = []
         if name.isEmpty || current.lifts.last?.name == name {
-            // Sets with no name over them, at the top of a picture that starts mid-lift, belong to nothing.
-            guard !current.lifts.isEmpty else { return }
+            // At the top of a picture that starts mid-lift they have no name: the lift of the picture before is theirs.
+            if current.lifts.isEmpty { current.lifts.append(PictureLog.Lift(name: "", sets: [])) }
             current.lifts[current.lifts.count - 1].sets += sets
         } else {
             current.lifts.append(PictureLog.Lift(name: String(name.prefix(80)), sets: sets))

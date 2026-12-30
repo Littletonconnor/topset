@@ -3,7 +3,7 @@ import SwiftUI
 /// The sky behind the top of a page, from the very top of the screen: words over it, then mountains, the plate and the
 /// ground round whatever the page stands there. The mountains stay under `clear`, so words of any height have sky
 /// behind them. It fills its frame and says nothing to VoiceOver.
-public struct OpenSky: View {
+public struct OpenSky: View, Equatable {
     private let light: TrailLight
     private let clear: CGFloat
     private let floor: CGFloat

@@ -27,6 +27,9 @@ enum PerfProbe {
 
     /// Starts watching frames when a test asked for it.
     static func start() {
+        #if DEBUG && targetEnvironment(simulator) && arch(arm64)
+            StackNotes.start()
+        #endif
         #if DEBUG
             guard let path = ProcessInfo.processInfo.environment["TOPSET_PERF_FILE"] else { return }
             file = URL(filePath: path)

@@ -4,7 +4,7 @@ import SwiftUI
 import Training
 
 /// One lift read from a picture, to put right: its name, and each set's weight
-/// and reps. Swipe a set to delete it.
+/// and reps. Swipe a set to delete it; Add set puts in one the picture missed.
 struct PictureLiftSheet: View {
     let onSave: (PictureLog.Lift) -> Void
 
@@ -34,6 +34,9 @@ struct PictureLiftSheet: View {
                     } header: {
                         header(set)
                     }
+                }
+                Section {
+                    Button("Add set", systemImage: "plus") { lift.addSet() }
                 }
             }
             .scrollContentBackground(.hidden)

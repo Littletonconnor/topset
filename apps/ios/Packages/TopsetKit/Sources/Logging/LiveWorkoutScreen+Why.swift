@@ -7,6 +7,8 @@ extension LiveWorkoutScreen {
     /// Whether the ⋯ menu offers Why this weight, asked each time the lift draws.
     func hasWhy(_ entry: WorkoutProgress.Entry) -> Bool {
         let item = entry.exercise
+        // A HIIT workout's weight is the lifter's own.
+        if item.isCircuit { return false }
         return item.targetReason != nil || learning(item).map { $0 != .calibrated } == true
             || ExerciseMenu.onBlocks(entry, gym: gym)
     }
@@ -78,9 +80,9 @@ extension LiveWorkoutScreen {
 
     /// The next weight up in this gym, by the lifter's own steps.
     private func nextLoad(after load: Double?, of id: String) -> Double? {
-        guard let load, load > 0, let type = Catalog.exercise(id)?.loadingType else { return nil }
-        let step = Loads.step(for: type, steps: athlete?.preferences?.steps ?? .standard)
-        return Loads.next(after: load, step: step, loadingType: type, gym: gym)
+        guard let load, load > 0, let exercise = Catalog.exercise(id) else { return nil }
+        let step = Loads.step(for: exercise.loadingType, steps: athlete?.preferences?.steps ?? .standard)
+        return Loads.next(after: load, step: step, loadingType: exercise.loadingType, gym: gym.forLift(exercise))
     }
 
     /// The max behind a percent lift's weight and the weeks it holds for; nil

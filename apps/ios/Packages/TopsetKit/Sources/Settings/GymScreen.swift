@@ -53,6 +53,7 @@ struct GymScreen: View {
             PageRows {
                 LabeledContent("Name") {
                     TextField("Name", text: $gym.name)
+                        .autocorrectionDisabled()
                         .multilineTextAlignment(.trailing)
                         .foregroundStyle(Palette.ink2)
                 }

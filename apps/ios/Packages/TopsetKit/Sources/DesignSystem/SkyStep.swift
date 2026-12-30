@@ -48,7 +48,7 @@ public struct SkyStep<Words: View, Ground: View>: View {
             .frame(maxWidth: .infinity, minHeight: place.size.height, alignment: .leading)
             .backgroundPreferenceValue(PictureBounds.self) { bounds in
                 GeometryReader { proxy in
-                    if let bounds { sky(proxy[bounds], room: room) }
+                    if let bounds { sky(proxy.settled(bounds), room: room) }
                 }
             }
         }

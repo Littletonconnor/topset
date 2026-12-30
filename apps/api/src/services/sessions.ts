@@ -72,6 +72,7 @@ function toExercise(row: ExerciseRow, setRows: readonly SetRow[]): SessionExerci
     prescribed: row.prescribed,
     note: row.note,
     run: row.run,
+    circuit: row.circuit,
     sets: setRows.map((set) => measuredSet(toSet(set), exerciseById(row.exerciseId)?.tracking ?? null)),
   };
 }

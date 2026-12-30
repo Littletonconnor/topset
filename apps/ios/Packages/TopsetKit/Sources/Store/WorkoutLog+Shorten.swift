@@ -42,7 +42,11 @@ public struct WorkoutCut {
 
 extension WorkoutLog {
     /// The times worth offering for the sets still to do, longest first.
-    public static func minutesLeft(in workout: Workout) -> [Int] { ShortDay.choicesLeft(lifts(workout, focus: [])) }
+    public static func minutesLeft(in workout: Workout) -> [Int] {
+        // Its rounds are cut by finishing early, never by a lift losing its sets.
+        guard !workout.isHIIT else { return [] }
+        return ShortDay.choicesLeft(lifts(workout, focus: []))
+    }
 
     /// Cuts what is left to `minutes`. Nil when it all fits already.
     public func shorten(_ workout: Workout, to minutes: Int) -> WorkoutCut? {

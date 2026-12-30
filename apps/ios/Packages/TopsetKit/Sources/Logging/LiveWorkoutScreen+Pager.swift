@@ -55,8 +55,10 @@ extension LiveWorkoutScreen {
         .onScrollPhaseChange { _, phase in pagerPlace.moved(phase) }
         .onChange(of: shown, initial: true) { _, id in follow(id, in: rows) }
         .onChange(of: pageID) { _, id in
-            // A swipe landed on another lift: open it. The pager setting it from `open` matches already.
-            if let id, id != shown { open = id }
+            // A swipe landed on another lift: open it. The pager setting it from `open` matches already, unless
+            // another lift opened in the same moment: the page has gone on to that one, and `id` is old news.
+            // Opening it again would swap the two lifts back and forth for good.
+            if let id, id == pageID, id != shown { open = id }
         }
     }
 

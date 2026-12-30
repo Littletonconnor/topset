@@ -6,6 +6,7 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import { pingDatabase } from "../services/health.ts";
 import { isMissingProfile } from "../services/missingProfile.ts";
+import { isUnreachable } from "../services/unreachable.ts";
 import { aiGuideRoutes } from "./aiGuidePage.ts";
 import { appLinkRoutes } from "./appLinks.ts";
 import type { HttpEnv, HttpOptions } from "./context.ts";
@@ -55,6 +56,28 @@ function healthCheck({ deps, logger }: Pick<HttpOptions, "deps" | "logger">) {
   };
 }
 
+/** What a request that threw is answered: whose fault it was, and whether to send it again. */
+function failed(logger: HttpOptions["logger"]) {
+  return (err: Error, c: Context<HttpEnv>) => {
+    if (isMissingProfile(err)) {
+      // The profile is on its way from the same phone, and a 5xx is what every app build sends again soon.
+      logger.log("warn", "write before profile", { method: c.req.method, route: routeOf(c) });
+      return c.json({ error: "profile_missing", message: "Send the profile first, then this again." }, 503);
+    }
+    if (isUnreachable(err)) {
+      // The uptime check raises the alarm. The phone keeps the change and sends it once this has passed.
+      logger.log("warn", "service unreachable", { method: c.req.method, route: routeOf(c), err });
+      c.header("Retry-After", "60");
+      return c.json(
+        { error: "unreachable", message: "Topset can't be reached right now. Try again in a minute." },
+        503,
+      );
+    }
+    logger.log("error", "unhandled", { method: c.req.method, route: routeOf(c), err });
+    return c.json({ error: "internal", message: "Something went wrong on Topset's side." }, 500);
+  };
+}
+
 /** What anyone can open without signing in: the pages, their pictures, the links lifters send and where an AI signs in. */
 function publicPages(app: Hono<HttpEnv>, options: HttpOptions): void {
   app.route("/", appLinkRoutes()).route("/", friendLinkRoutes(options)).route("/", programLinkRoutes(options));
@@ -74,15 +97,7 @@ export function createHttpApp(options: HttpOptions) {
 
   app.use(requestLog(logger), pageSecurity);
 
-  app.onError((err, c) => {
-    if (isMissingProfile(err)) {
-      // The profile is on its way from the same phone, and a 5xx is what every app build sends again soon.
-      logger.log("warn", "write before profile", { method: c.req.method, route: routeOf(c) });
-      return c.json({ error: "profile_missing", message: "Send the profile first, then this again." }, 503);
-    }
-    logger.log("error", "unhandled", { method: c.req.method, route: routeOf(c), err });
-    return c.json({ error: "internal", message: "Something went wrong on Topset's side." }, 500);
-  });
+  app.onError(failed(logger));
 
   // First, so the website can read a limit's answer too.
   app.use(EARLY_ACCESS_PATH, fromTheWebsite);

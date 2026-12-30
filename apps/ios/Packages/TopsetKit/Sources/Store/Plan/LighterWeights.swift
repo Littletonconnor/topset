@@ -12,8 +12,9 @@ public struct LighterWeights {
 
     public init(topLb: Double?, exerciseID: String, gym: GymInput = WeightUnit.current.standardGym) {
         self.topLb = topLb.flatMap { $0 > 0 ? $0 : nil }
-        loadingType = Catalog.exercise(exerciseID)?.loadingType ?? .machine
-        self.gym = gym
+        let exercise = Catalog.exercise(exerciseID)
+        loadingType = exercise?.loadingType ?? .machine
+        self.gym = gym.forLift(exercise)
     }
 
     /// Whether there is a weight to work from.

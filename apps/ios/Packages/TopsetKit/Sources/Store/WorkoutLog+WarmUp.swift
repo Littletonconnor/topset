@@ -46,7 +46,7 @@ extension WorkoutLog {
     /// standard gym in their unit. Reads the profile, so screens read it when
     /// the workout opens, never on a tap.
     public var gym: GymInput {
-        lifter?.defaultGym?.input ?? WeightUnit.current.standardGym
+        gymInput
     }
 
     /// A lift Topset isn't sure of yet: its working sets move its load. Reads
@@ -80,7 +80,7 @@ extension WorkoutLog {
         return warmUpSteps(for: exercise, calibrating: calibrating).filter { $0.loadLb > done }
     }
 
-    private func removeOpenWarmUps(_ exercise: WorkoutExercise) {
+    func removeOpenWarmUps(_ exercise: WorkoutExercise) {
         for set in exercise.orderedSets where set.type == .warmup && !set.isLogged {
             exercise.sets.removeAll { $0.id == set.id }
             context.delete(set)

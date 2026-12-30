@@ -27,7 +27,8 @@ extension WorkoutLog {
         at lift: MaxDayRun.Lift, _ exercise: CatalogExercise, to workout: Workout, position: Int
     ) {
         let one = Bounds(min: 1, max: 1)
-        let loads = lift.attempts().loads.map { Loads.snap($0, loadingType: exercise.loadingType, gym: gym) }
+        let own = gymInput.forLift(exercise)
+        let loads = lift.attempts().loads.map { Loads.snap($0, loadingType: exercise.loadingType, gym: own) }
         let plan = PrescriptionInput(
             sets: loads.count, reps: one, rpe: nil, target: loads.first.map { .load(lb: $0) } ?? .rpe)
         let entry = WorkoutExercise(
@@ -72,7 +73,7 @@ extension WorkoutLog {
             let next = exercise.orderedSets.first(where: { $0.type.isWork && !$0.isLogged })
         else { return nil }
         let load = MaxDay.next(after: made, left: left, planned: next.plannedLoadLb, step: LifterMax.round())
-        return Loads.snap(load, loadingType: catalog.loadingType, gym: gym)
+        return Loads.snap(load, loadingType: catalog.loadingType, gym: gymInput.forLift(catalog))
     }
 
     /// An attempt that didn't go up: the same weight again with the attempts
@@ -150,7 +151,10 @@ extension WorkoutLog {
     /// A finished workout tells the build-up what it needs: week 5's heavy
     /// rep sets the attempts, and the day's own workout the new maxes.
     func hearMaxDay(_ workout: Workout, at date: Date) {
-        guard var run = MaxDayRun.current(defaults, at: date) else { return }
+        // Goes by the day it was lifted: the workout may be finished, or heard of, days later.
+        guard var run = MaxDayRun.read(defaults), !run.isDone,
+            run.workoutID == workout.id || !run.isOver(at: workout.startedAt)
+        else { return }
         let before = run
         for index in run.lifts.indices {
             guard let lift = workout.exercises.first(where: { $0.exerciseID == run.lifts[index].exerciseID }) else {
@@ -181,11 +185,12 @@ extension WorkoutLog {
     /// A program that takes percents of these lifts takes them from the new maxes.
     private func keepMaxes(of run: MaxDayRun, at date: Date) {
         let book = ProgramBook(context: context, defaults: defaults)
-        guard let program = book.activeProgram(), program.id != run.ownProgramID,
-            let percents = program.current?.plan.percentLifts
+        guard let program = book.activeProgram(), program.id != run.ownProgramID, let plan = program.current?.plan,
+            case let percents = plan.percentLifts
         else { return }
         for lift in run.lifts where percents.contains(lift.exerciseID) {
-            guard let best = lift.bestLb else { continue }
+            // One already kept, before the app was closed on the rest, isn't changed twice.
+            guard let best = lift.bestLb, plan.maxLb(of: lift.exerciseID) != best else { continue }
             book.setMax(best, of: lift.exerciseID, in: program, at: date)
         }
     }

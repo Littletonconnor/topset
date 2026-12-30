@@ -21,19 +21,22 @@ extension WorkoutLog {
         let keeps = exercise.sets.contains(where: \.isLogged)
         guard left > 0 || !keeps else { return nil }
         let added =
-            addPlanned(replacement, sets: max(left, 1), from: exercise, for: athlete)
+            addToRounds(replacement, sets: max(left, 1), from: exercise)
+            ?? addPlanned(replacement, sets: max(left, 1), from: exercise, for: athlete)
             ?? add(replacement, to: workout, for: athlete)
         trim(added, to: keeps ? left : max(left, 1))
         added.slotKey = exercise.slotKey
         added.takeStyle(exercise.schemeSettings)
         added.restSeconds = exercise.restSeconds
-        startNear(added, from: exercise)
+        if !added.isCircuit { startNear(added, from: exercise) }
         exercise.slotKey = nil
         // The new lift takes the old one's place in its superset.
         added.superset = exercise.superset
         added.supersetRestSeconds = exercise.supersetRestSeconds
+        added.circuitRestSeconds = exercise.circuitRestSeconds
         exercise.superset = nil
         exercise.supersetRestSeconds = nil
+        exercise.circuitRestSeconds = nil
         var order = workout.orderedExercises.filter { $0.id != added.id }
         let index = (order.firstIndex { $0.id == exercise.id } ?? order.count - 1) + 1
         order.insert(added, at: min(index, order.count))

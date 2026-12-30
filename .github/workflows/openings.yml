@@ -1,0 +1,40 @@
+name: Openings
+
+# Measures what the app is busy with as its screens open, on a Mac: how long the
+# main thread worked each time and on what (scripts/xcode.sh openings). It gives
+# no verdict. Run by hand on a branch, or by a pull request that changes the
+# measuring itself.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/openings.yml
+      - apps/ios/TopsetUITests/OpeningTests.swift
+
+concurrency:
+  group: openings-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  openings:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: apps/ios/build/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('.xcode-version', 'apps/ios/Packages/TopsetKit/Package.swift', 'apps/ios/Packages/TopsetKit/Package.resolved') }}
+
+      - name: Open the screens
+        env:
+          SIMULATOR: iphone \d+ pro$
+        run: |
+          sudo mdutil -a -i off >/dev/null 2>&1 || true
+          export DEVELOPER_DIR="/Applications/Xcode_$(tr -d '[:space:]' < .xcode-version).app/Contents/Developer"
+          apps/ios/scripts/xcode.sh openings

@@ -5,7 +5,8 @@ public enum APIError: Error, Equatable, Sendable {
     /// The server refused this change for good (a 4xx other than 401 and 429).
     /// Retrying sends the same bytes and gets the same answer.
     case rejected(status: Int, message: String?)
-    /// Worth retrying later: a 5xx, a 429, or no network.
+    /// Worth retrying later: a 5xx or a 429. No status when Topset never answered: no network, the server or its
+    /// database down, or something on the way that answered in its place.
     case unavailable(status: Int?)
     /// The response wasn't HTTP at all.
     case notHTTP
@@ -25,4 +26,7 @@ public enum APIError: Error, Equatable, Sendable {
         default: self = .rejected(status: status, message: message)
         }
     }
+
+    /// The code in a 503 from a server that is up while the database behind it can't be reached.
+    static let unreachable = "unreachable"
 }

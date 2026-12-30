@@ -11,7 +11,8 @@ import UIKit
 /// The live workout, one lift at a time. A strip of every lift runs across
 /// the top, a tick per set under each; the lift you're on fills the page
 /// under it, warm-ups first, every set beside last time's. A superset is one
-/// page, its sets in rounds, resting after the round. Logging a lift's last
+/// page, its sets in rounds, resting after the round; a HIIT
+/// workout's moves are pages of their own that its clock goes through. Logging a lift's last
 /// set moves on to the next lift with sets left; the lifts are pages side by
 /// side that follow the finger, so swipe for the next or previous lift, or
 /// tap the strip for any other. Each lift's ⋯

@@ -25,12 +25,12 @@ public struct AppScene: Scene {
 
     /// - Parameter bundle: where the version shown in Settings comes from.
     public init(bundle: Bundle = .main) {
+        PerfProbe.start()
         CrashReporting.start()
         // Each step's time goes to Sentry with the launch, so a hang report names the slow one.
         var watch = Stopwatch()
         // UI tests launch with -TopsetFresh to start from an empty phone.
         ScreenTour.eraseIfAsked()
-        PerfProbe.start()
         do {
             container = try TopsetStore.makeContainer()
         } catch {
@@ -123,13 +123,13 @@ public struct AppScene: Scene {
             // `scripts/xcode.sh month` signs in to a server on the same Mac.
             if let backend = TestServer.backend {
                 let signIn = SupabaseSignIn(backend: backend, sync: sync, vault: TestVault())
-                Task { await signIn.restore() }
+                Task { await signIn.restore(thenEvery: .seconds(60)) }
                 return signIn
             }
         #endif
         guard let backend = Backend.production else { return OnDeviceSignIn() }
         let signIn = SupabaseSignIn(backend: backend, sync: sync)
-        Task { await signIn.restore() }
+        Task { await signIn.restore(thenEvery: .seconds(60)) }
         return signIn
     }
 

@@ -126,6 +126,7 @@ extension LiveWorkoutScreen {
         }
         let over = Date.now
         restOverAt = over
+        startNextMove(HoldStart(at: workout.restEndsAt ?? over, leadIn: false))
         try? await Task.sleep(for: .seconds(RestDock.overLimit))
         if !Task.isCancelled, restOverAt == over { restOverAt = nil }
     }
@@ -186,15 +187,23 @@ extension LiveWorkoutScreen {
                     log.restartRest(of: workout, seconds: seconds)
                     log.keepRest(seconds, after: WorkoutProgress(workout).lastLogged)
                 },
-                onSkip: { log.endRest(of: workout) }
+                onSkip: { skipRest() }
             )
         case .left(let set):
             leftSheet(set)
         case .picker:
-            ExercisePicker { exercise in
-                let added = log.add(exercise, to: workout, for: athlete)
-                open = added.id
+            if workout.isHIIT {
+                AddMoveSheet { move in open = log.add(move, to: workout).id }
+            } else {
+                picker
             }
+        }
+    }
+
+    private var picker: some View {
+        ExercisePicker { exercise in
+            let added = log.add(exercise, to: workout, for: athlete)
+            open = added.id
         }
     }
 }

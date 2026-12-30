@@ -5,13 +5,28 @@
 import type { ConsentApi } from "./consent.ts";
 import type { SignInRemover } from "./deleteAccount.ts";
 import type { KeySource } from "./supabaseTokens.ts";
+import { SupabaseUnreachable } from "./unreachable.ts";
 
 const TIMEOUT_MS = 5000;
+
+/** Asks Supabase Auth. No answer, or one that says Supabase itself is failing, throws SupabaseUnreachable. */
+async function ask(what: string, url: string, init: RequestInit = {}): Promise<Response> {
+  let response: Response;
+  try {
+    response = await fetch(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    throw new SupabaseUnreachable(what, { cause: error });
+  }
+  if (response.status >= 500) {
+    throw new SupabaseUnreachable(what);
+  }
+  return response;
+}
 
 /** The project's JSON Web Key Set, which signs every token. */
 export function publishedKeys(issuer: string): KeySource {
   return async () => {
-    const response = await fetch(`${issuer}/.well-known/jwks.json`, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const response = await ask("the sign-in keys", `${issuer}/.well-known/jwks.json`);
     if (!response.ok) {
       throw new Error(`Supabase's JWKS answered ${response.status}`);
     }
@@ -22,11 +37,10 @@ export function publishedKeys(issuer: string): KeySource {
 /** Supabase Auth's consent endpoints, called with the lifter's token and the project's publishable key. */
 export function supabaseConsentApi(issuer: string, publishableKey: string): ConsentApi {
   const call = async (userToken: string, path: string, body?: unknown): Promise<unknown> => {
-    const response = await fetch(`${issuer}/oauth/authorizations/${path}`, {
+    const response = await ask("the consent page", `${issuer}/oauth/authorizations/${path}`, {
       method: body === undefined ? "GET" : "POST",
       headers: { apikey: publishableKey, authorization: `Bearer ${userToken}`, "content-type": "application/json" },
       body: body === undefined ? null : JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     // A refusal (expired, already answered) reads as "gone" to the caller; it has nothing else to act on.
     return response.ok ? response.json() : null;

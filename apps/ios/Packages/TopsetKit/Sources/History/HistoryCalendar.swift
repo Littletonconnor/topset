@@ -29,6 +29,8 @@ struct HistoryCalendar: View {
     @Query(ProgramQuery.standingOverrides()) private var overrides: [SessionOverride]
     @Query(ProgramQuery.newestVersion()) private var newestVersion: [ProgramVersion]
     @Environment(\.modelContext) private var context
+    /// The page has slid in, so the months next door can be drawn.
+    @State private var hasOpened = false
     /// What every month shows of the programs.
     @State private var plan = HistoryPlan()
     /// Do this again on a past workout: the app starts it and opens the workout.
@@ -98,12 +100,10 @@ struct HistoryCalendar: View {
         return ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: 0) {
                 ForEach(months, id: \.self) { start in
-                    MonthView(
-                        month: start, isNew: latest.isEmpty, plan: plan, place: place, bottom: bottom,
-                        onScrolled: { isUp in
-                            if isUp { scrolled.insert(start) } else { scrolled.remove(start) }
-                        }, onAgain: onAgain, links: links
-                    )
+                    // A month is a whole page of its own, so the calendar opens with the one on screen alone.
+                    Group {
+                        if hasOpened || start == shown { month(start, place, bottom: bottom) } else { Color.clear }
+                    }
                     .containerRelativeFrame(.horizontal)
                 }
             }
@@ -114,7 +114,21 @@ struct HistoryCalendar: View {
         .defaultScrollAnchor(opening)
         .scrollPosition(id: $page)
         .cue(.selection, trigger: page)
+        // A swipe that comes before then draws them as it starts.
+        .onScrollPhaseChange { _, phase in if phase != .idle { hasOpened = true } }
+        .task {
+            try? await Task.sleep(for: .milliseconds(700))
+            hasOpened = true
+        }
         .ignoresSafeArea(edges: .vertical)
+    }
+
+    private func month(_ start: Date, _ place: SkyPlace, bottom: CGFloat) -> some View {
+        MonthView(
+            month: start, isNew: latest.isEmpty, plan: plan, place: place, bottom: bottom,
+            onScrolled: { isUp in
+                if isUp { scrolled.insert(start) } else { scrolled.remove(start) }
+            }, onAgain: onAgain, links: links)
     }
 
     /// Moves by whole months, never past the first or last. The month next

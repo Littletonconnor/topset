@@ -6,7 +6,8 @@ import Training
 /// Do this again: a past workout started fresh. Not a template: the lifts,
 /// their order, their supersets and how many sets each had carry over, and
 /// every weight and rep comes from the lift's latest numbers, the same way a
-/// lift added by hand gets them, never the old loads. In the program's deload
+/// lift added by hand gets them, never the old loads. A HIIT workout's moves keep
+/// their weight, time and note, since nothing works out new ones. In the program's deload
 /// week it is a lighter session, as every workout that week is.
 extension WorkoutLog {
     /// Starts a workout like `past`, or nil while another is running: there is
@@ -26,6 +27,11 @@ extension WorkoutLog {
             let done = size.sets == .two ? min(all, ProgramCalendar.easySets) : all
             guard done > 0, let exercise = Catalog.exercise(old.exerciseID) else { continue }
             if let keptSets, keptSets[old.id] == nil { continue }
+            if let circuit = old.circuit, let move = HIITMove(old) {
+                let entry = enter(move, rounds: done, rests: circuit, in: workout)
+                entry.superset = old.superset
+                continue
+            }
             let entry = add(exercise, to: workout, for: athlete)
             matchWorkingSets(of: entry, to: keptSets?[old.id] ?? done)
             entry.superset = old.superset
@@ -61,8 +67,7 @@ extension WorkoutLog {
                 if wasLighter, case .changeSets = change { continue }
                 apply(change, to: entry)
             }
-            entry.rpeMin = entry.rpeMin.map { min($0, Prescription.easedRPE) }
-            entry.rpeMax = entry.rpeMax.map { min($0, Prescription.easedRPE) }
+            entry.easeEffort()
             entry.targetReason = Self.deloadReason(deload)
         }
     }

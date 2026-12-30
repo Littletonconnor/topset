@@ -110,6 +110,21 @@ public struct GymInput: Codable, Hashable, Sendable {
     public var dumbbells: Dumbbells
     public var machineStepLb: Double
 
+    /// A bar other than the gym's own straight one.
+    public enum OtherBar: String, Codable, Hashable, Sendable {
+        /// What this kind of bar mostly weighs, so a lighter load stands.
+        case usual
+        /// A landmine: plates on one end and the bar not counted.
+        case oneEnd = "one_end"
+    }
+
+    /// Set by `forLift`. Nil is the gym's own bar, which no load goes under.
+    public var barIs: OtherBar?
+    /// Set by `forLift`. Where a stack's steps start, when not at 0: 10, 25, 40 is 15 lb steps from 10.
+    public var machineBaseLb: Double?
+    /// The stacks whose steps the lifter's sets have shown, by exercise id; `forLift` reads its lift's own.
+    public var stacks: [String: WeightStack]?
+
     public init(barLb: Double, platesLb: [Double], dumbbells: Dumbbells, machineStepLb: Double) {
         self.barLb = barLb
         self.platesLb = platesLb
@@ -156,4 +171,9 @@ public struct LoadSteps: Codable, Hashable, Sendable {
 /// TypeScript math rounds this way, so the port must too.
 func roundHalfUp(_ value: Double) -> Double {
     (value + 0.5).rounded(.down)
+}
+
+extension SetInput {
+    /// Done for a time, with no reps and no distance counted.
+    public var isTimed: Bool { durationS != nil && reps == nil && distanceM == nil }
 }

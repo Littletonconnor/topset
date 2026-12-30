@@ -26,14 +26,19 @@ struct ExerciseMenu: View {
         let note: () -> Void
         /// Opens the Sets sheet: style, warm-up, superset, added weight and Edit in program.
         let sets: () -> Void
+        /// Gives a HIIT workout's move a weight, or takes it off.
+        let addsWeight: (Bool) -> Void
         let remove: () -> Void
     }
 
     let hasNote: Bool
     /// Working sets left to move, or nothing logged yet.
     let canSwap: Bool
-    /// Today's set style, under Sets…: "Rest-pause", "Straight sets".
-    let style: String
+    /// Today's set style, under Sets…: "Rest-pause", "Straight sets". Nil on a HIIT workout's move, which
+    /// has no style to pick: Add weight or No weight stands there instead.
+    let style: String?
+    /// Whether the lift's sets take a weight today.
+    var hasLoad = true
     /// Whether Topset can say why today's load is what it is.
     var hasWhy = false
     /// Whether the lift has cues from expert coaches.
@@ -57,9 +62,15 @@ struct ExerciseMenu: View {
             }
         }
         Section {
-            Button(action: actions.sets) {
-                Label("Sets…", systemImage: "square.stack")
-                Text(verbatim: style)
+            if let style {
+                Button(action: actions.sets) {
+                    Label("Sets…", systemImage: "square.stack")
+                    Text(verbatim: style)
+                }
+            } else if hasLoad {
+                Button("No weight", systemImage: "figure") { actions.addsWeight(false) }
+            } else {
+                Button("Add weight", systemImage: "plus.circle") { actions.addsWeight(true) }
             }
         }
         Section {
@@ -78,7 +89,7 @@ extension ExerciseMenu {
             WarmUps.startsFromFloor(id: lift.id, movementPattern: lift.movementPattern ?? "", loadingType: .barbell),
             let load = entry.sets.first(where: { !$0.isLogged && $0.type.isWork })?.loadLb ?? exercise.targetLoadLb
         else { return false }
-        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym)
+        return WarmUps.onBlocks(loadLb: load, fromFloor: true, gym: gym.forLift(lift))
     }
 }
 

@@ -57,7 +57,8 @@ extension LiveWorkoutScreen {
         let menu = ExerciseMenu(
             hasNote: item.note != nil,
             canSwap: entry.loggedCount == 0 || !entry.isDone,
-            style: SetsSheet.name(of: item.scheme),
+            style: item.isCircuit ? nil : SetsSheet.name(of: item.scheme),
+            hasLoad: item.columns.hasLoad,
             hasWhy: hasWhy(entry),
             hasCues: guided(item) != nil,
             actions: menuActions(entry)
@@ -79,7 +80,7 @@ extension LiveWorkoutScreen {
             LiftPage(
                 entry: entry, attempts: attemptLift(item),
                 calibration: calibrating[item.exerciseID], menu: menu, removeDialog: removeDialog(for: [item]),
-                actions: cardActions(addSet: { log.addSet(to: item) }),
+                actions: cardActions(addSet: { item.isCircuit ? log.addRound(item) : log.addSet(to: item) }),
                 pinned: pinnedLine(for: item)
             )
         }
@@ -205,6 +206,7 @@ extension LiveWorkoutScreen {
             hurts: { sheet = .hurts(exercise) },
             note: { sheet = .note(exercise) },
             sets: { sheet = .sets(exercise) },
+            addsWeight: { adds in Motion.animate(.layout) { log.setAddsWeight(adds, on: exercise) } },
             remove: { removing = exercise }
         )
     }

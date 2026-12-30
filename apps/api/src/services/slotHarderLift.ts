@@ -5,6 +5,7 @@ import { HARDER_LIFTS, startFromHarder, TRIED_SESSIONS } from "@topset/training/
 import type { NextTargetResult } from "@topset/training/progression/types.ts";
 import type { GymInput } from "@topset/training/types.ts";
 import { exerciseById } from "./catalog.ts";
+import { liftGym } from "./liftGym.ts";
 import type { SlotContext } from "./programSlots.ts";
 
 /** The rule set the load, on a day at full weight: not the lifter, their AI, a percent of a max or a deload. */
@@ -45,7 +46,7 @@ export function withHarderLift(
       target: { reps: slot.reps, rpe_max: slot.rpe?.max ?? 9 },
       today: context.today,
     },
-    { loading_type: exercise.loading_type, gym: context.setup.gym },
+    { loading_type: exercise.loading_type, gym: liftGym(slot.exercise_id, context.setup.gym, context.lifts) },
   );
   return start === null
     ? result

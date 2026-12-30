@@ -33,6 +33,7 @@ public struct NumberBox: View {
         HStack(spacing: 2) {
             TextField(name, text: text)
                 .keyboardType(unit == nil ? .numberPad : .decimalPad)
+                .autocorrectionDisabled()
                 .multilineTextAlignment(.center)
                 .font(.topsetHeadline).monospacedDigit()
                 .foregroundStyle(Palette.ink)

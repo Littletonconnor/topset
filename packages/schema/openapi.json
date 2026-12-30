@@ -10991,6 +10991,29 @@
               "splits"
             ],
             "additionalProperties": false
+          },
+          "circuit": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "move_rest_s": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600
+              },
+              "round_rest_s": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3600
+              }
+            },
+            "required": [
+              "move_rest_s",
+              "round_rest_s"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [

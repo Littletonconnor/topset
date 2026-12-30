@@ -13,7 +13,7 @@ enum Screens {
         "programs-find",
         "programs-ready",
         "programs-library",
-        "programs-week",
+        "programs-week", "hiit",
         "changelog", "history", "history-calendar", "history-day", "exercise",
         "you", "settings-profile", "settings-gym", "settings-training", "settings-connections",
         "settings-health", "settings-notifications", "settings-appearance", "settings-data",

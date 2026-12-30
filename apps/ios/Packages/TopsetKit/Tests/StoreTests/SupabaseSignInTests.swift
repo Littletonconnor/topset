@@ -39,7 +39,8 @@ struct SupabaseSignInTests {
                 answer = (routed.status, Data(routed.body.utf8))
             }
             guard
-                let response = HTTPURLResponse(url: url, statusCode: answer.status, httpVersion: nil, headerFields: nil)
+                let response = HTTPURLResponse(
+                    url: url, statusCode: answer.status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
             else { throw APIError.notHTTP }
             return (answer.body, response)
         }

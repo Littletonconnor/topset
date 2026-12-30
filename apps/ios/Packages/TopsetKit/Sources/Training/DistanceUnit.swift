@@ -139,6 +139,14 @@ extension Tracking {
     /// True for the types that record distance.
     public var hasDistance: Bool { self == .weightDistance || self == .distanceTime }
 
+    /// True for the types a HIIT workout can do for a time instead: 40 seconds of goblet squats or of a carry.
+    public var canGoForTime: Bool {
+        switch self {
+        case .weightReps, .reps, .assistedReps, .weightDistance: true
+        case .time, .weightTime, .distanceTime: false
+        }
+    }
+
     /// True for the types measured in time or distance rather than reps.
     public var isMeasured: Bool { hasTime || hasDistance }
 }

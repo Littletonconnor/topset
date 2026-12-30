@@ -30,13 +30,14 @@ extension LiveWorkoutScreen {
         }
         restOverAt = nil
         let roundContinues = SupersetOrder.roundContinues(after: set)
+        let isCircuit = set.exercise?.isCircuit == true
         (typed ?? log).asOne { log in
             SetCheck.log(set, via: via, with: log, athlete: athlete)
-            goNext = roundContinues
+            goNext = SetCheck.goesStraightOn(after: set)
             logCue = cueAfterLogging(set, endsLift: RestPolicy.endsLift(set) && !roundContinues)
             logTick += 1
             // An attempt's answer picks the next one, not the sets' own rules.
-            if !isAttempt(set) { adjustLoads(after: set, with: log) }
+            if !isAttempt(set), !isCircuit { adjustLoads(after: set, with: log) }
         }
         leave(after: set)
     }
@@ -65,6 +66,8 @@ extension LiveWorkoutScreen {
         let here = open
         if let running { stop(running, at: now) }
         guard running?.setID != set.id else { return }
+        // Ready before the clock in a HIIT workout: the rest gives way to the move.
+        if set.exercise?.isCircuit == true, workout.restEndsAt != nil { log.endRest(of: workout) }
         if running != nil {
             leaving = nil
             open = here
@@ -74,9 +77,10 @@ extension LiveWorkoutScreen {
 
     /// Logs the seconds held on the hold's own set. Another hold started over
     /// it stops it the same way, and the page stays where that one was tapped.
-    private func stop(_ running: HoldTimer, at now: Date) {
+    /// - Parameter reached: the planned seconds, when the clock got there on its own.
+    func stop(_ running: HoldTimer, at now: Date, reached: Double? = nil) {
         hold = nil
-        let held = running.held(at: now)
+        let held = reached ?? running.held(at: now)
         let sets = workout.orderedExercises.flatMap(\.orderedSets)
         guard running.countdown(at: now) == nil, held > 0,
             let set = sets.first(where: { $0.id == running.setID && !$0.isLogged })
@@ -96,6 +100,7 @@ extension LiveWorkoutScreen {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
         }
+        if isRounds(hold) { return await followRound(hold) }
         guard let reaches = hold.reachesTargetAt else { return }
         let wait = reaches.timeIntervalSinceNow
         // Picked up again past its time: the tap for it is long over.
@@ -106,7 +111,7 @@ extension LiveWorkoutScreen {
     }
 
     /// A hold's planned seconds, from the lift's plan, when the set has none typed.
-    private func plannedSeconds(_ set: WorkoutSet) -> Double? {
+    func plannedSeconds(_ set: WorkoutSet) -> Double? {
         set.exercise?.measure?.seconds?.min
     }
 }

@@ -57,20 +57,7 @@ struct LoadedLift: View, Equatable {
 
     var body: some View {
         WeightScene(exerciseID, light: TrailLight(at: .now)) {
-            let exercise = Catalog.exercise(exerciseID)
-            let metric = WeightUnit.current == .kilograms
-            switch LiftLoad.forSet(exercise, loadLb: loadLb, gym: gym) {
-            case .lifter: LoadedPin(sets: done, gold: isBest)
-            case .plates(let plates, let label):
-                LoadedPin(plates: plates.map { WeightPlate($0, metric: metric) }, label: label, gold: isBest)
-            case .bar(let plates):
-                WeightBar(plates: plates.map { WeightPlate($0, metric: metric) }, gold: isBest, leading: 2)
-                    .padding(.vertical, Space.s2)
-            case .dumbbell(let label): GymWeight(.dumbbell, label: label).padding(.vertical, Space.s3)
-            case .kettlebell(let label): GymWeight(.kettlebell, label: label).padding(.vertical, Space.s2)
-            case .ball(let label): GymWeight(.ball, label: label).padding(.vertical, Space.s4)
-            case .stack(let label, let share): GymWeight(.stack, label: label, share: share)
-            }
+            LoadGear(Catalog.exercise(exerciseID), loadLb: loadLb, gym: gym, isBest: isBest, done: done)
         }
         // Another lift is another picture, not a change of weight.
         .id(exerciseID)

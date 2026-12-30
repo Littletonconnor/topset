@@ -44,6 +44,22 @@ struct SyncScreenTests {
         #expect(SyncScreen.value(for: .refused) == nil)
     }
 
+    @Test("a change from an earlier day says which day")
+    func earlierDay() throws {
+        let now = try #require(LocalDate.date(from: "2026-12-30")).addingTimeInterval(20 * 3600)
+        let change = SyncItem(
+            id: "a", title: "Push day", kind: "Workout", changedAt: now.addingTimeInterval(-2 * 86_400), state: .sending
+        )
+        let day = change.changedAt.formatted(.dateTime.month(.abbreviated).day())
+        #expect(SyncScreen.detail(for: change, now: now).contains(day))
+        #expect(!SyncScreen.detail(for: change, now: change.changedAt).contains(day))
+        func message(_ now: Date) -> String {
+            SyncScreen.summary(status: .upToDate, items: [], syncedAt: change.changedAt, now: now).message
+        }
+        #expect(message(now).contains(day))
+        #expect(!message(change.changedAt).contains(day))
+    }
+
     @Test("no change is called sending before a sign-in")
     func signedOut() {
         #expect(SyncScreen.canSend(.pending(1)))

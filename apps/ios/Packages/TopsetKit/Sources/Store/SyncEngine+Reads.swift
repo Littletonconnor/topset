@@ -23,7 +23,12 @@ extension SyncEngine {
     /// one read at a time, on this actor. Each stands alone, so drafts still
     /// arrive when, say, reports fail. False once the server wants a fresh sign-in.
     func readServer(using api: TopsetAPI, now: Date) async -> Bool {
-        await run(Read.everyPass, using: api, now: now)
+        guard await run(Read.everyPass, using: api, now: now) else { return false }
+        guard libraryIsBehind else { return true }
+        // Accepted without asking: the AI already says it is in, so the plan has it now too.
+        libraryIsBehind = false
+        pulledLibraryAt = nil
+        return await run([.programs], using: api, now: now)
     }
 
     private func run(_ reads: [Read], using api: TopsetAPI, now: Date) async -> Bool {

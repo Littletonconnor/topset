@@ -354,9 +354,11 @@
         for (index, element) in path.enumerated() {
             let value = element.base
             guard let page = pages[ObjectIdentifier(type(of: value))]?(value) else { continue }
-            read(page, closedBy: { back(index) }, at: "\(place)/\(index)")
+            read(page, closedBy: { back(index) }, at: "\(place)/page\(index)")
             buttons.append(Tappable(words: "Back", isEnabled: true, view: viewing) { back(index) })
         }
+        // A page gone back from is gone, as on a phone: the next one pushed starts afresh.
+        forget("\(place)/page\(path.count)")
     }
 
     /// What was under `place` left the screen: opened again, it starts afresh.

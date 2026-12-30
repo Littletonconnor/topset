@@ -68,8 +68,9 @@ extension WorkoutLog {
                 : min(5, max(SetStyle.myoLastReps, (head.reps ?? 15) / 4))
             return Prefill.Row(type: .mini, loadLb: head.loadLb, reps: last?.reps ?? first)
         case .drop:
-            let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .machine
-            let gym = gymInput
+            let catalog = Catalog.exercise(exercise.exerciseID)
+            let loading = catalog?.loadingType ?? .machine
+            let gym = gymInput.forLift(catalog)
             let share = 1 - Double(style.dropPct ?? 20) / 100
             let load = before.loadLb.map { Loads.snap($0 * share, loadingType: loading, gym: gym, mode: .down) }
             return Prefill.Row(type: .drop, loadLb: load, reps: before.reps)

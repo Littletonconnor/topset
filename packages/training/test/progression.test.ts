@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { barbellLoads, snapLoad } from "../src/loads.ts";
+import { barbellLoads } from "../src/barLoads.ts";
+import { snapLoad } from "../src/loads.ts";
 import { nextTarget } from "../src/progression/nextTarget.ts";
 import type { NextTargetInput } from "../src/progression/types.ts";
 import { DEFAULT_GYM } from "../src/types.ts";

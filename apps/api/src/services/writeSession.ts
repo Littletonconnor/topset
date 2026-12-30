@@ -44,6 +44,7 @@ function exerciseColumns(exercise: SessionExercise, sessionId: SessionID, meta: 
     prescribed: exercise.prescribed,
     note: exercise.note,
     run: exercise.run,
+    circuit: exercise.circuit ?? null,
   };
 }
 

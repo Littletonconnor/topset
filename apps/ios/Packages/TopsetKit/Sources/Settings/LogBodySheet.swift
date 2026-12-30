@@ -78,6 +78,7 @@ struct LogBodySheet: View {
             HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
                 TextField(BodyText.title(primary), text: $text)
                     .keyboardType(.decimalPad)
+                    .autocorrectionDisabled()
                     .numberStyle(.hero)
                     .multilineTextAlignment(.center)
                     .fixedSize()
@@ -102,6 +103,7 @@ struct LogBodySheet: View {
                     prompt: Text(verbatim: last(kind).map { BodyText.number(kind, $0) } ?? "")
                 )
                 .keyboardType(.decimalPad)
+                .autocorrectionDisabled()
                 .multilineTextAlignment(.trailing)
                 .monospacedDigit()
                 .focused($focus, equals: kind)

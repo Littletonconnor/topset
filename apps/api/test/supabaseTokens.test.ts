@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { fakeIssuer, ISSUER } from "./supabaseIssuer.ts";
 import { athleteIdForUser } from "../src/services/auth.ts";
 import { supabaseVerifier } from "../src/services/supabaseTokens.ts";
+import { SupabaseUnreachable } from "../src/services/unreachable.ts";
 
 describe("supabaseVerifier", () => {
   it("accepts a token Supabase signed, and reads the user, client and email", async () => {
@@ -106,14 +107,43 @@ describe("supabaseVerifier's keys", () => {
     const sub = randomUUID();
     expect((await verify(await issuer.sign({ sub })))?.sub).toBe(sub);
   });
+});
 
-  it("refuses the token, without throwing, when the keys can't be fetched", async () => {
+describe("supabaseVerifier while Supabase is down", () => {
+  it("can't say who a token is while the keys can't be fetched, and asks for them again five seconds later", async () => {
     const issuer = await fakeIssuer();
+    let down = true;
+    let seconds = 1_000_000;
     const verify = supabaseVerifier({
       issuer: ISSUER,
-      keys: () => Promise.reject(new Error("Supabase is down")),
+      keys: () => (down ? Promise.reject(new Error("Supabase is down")) : issuer.keys()),
+      now: () => seconds,
     });
-    await expect(verify(await issuer.sign({ sub: randomUUID() }))).resolves.toBeNull();
+    const sub = randomUUID();
+    const token = await issuer.sign({ sub, expiresIn: 9e9 });
+    await expect(verify(token)).rejects.toThrow(SupabaseUnreachable);
+    down = false;
+    await expect(verify(token)).rejects.toThrow(SupabaseUnreachable);
+    seconds += 5;
+    expect((await verify(token))?.sub).toBe(sub);
+  });
+
+  it("goes on accepting tokens it knows the key of while Supabase is down", async () => {
+    const issuer = await fakeIssuer();
+    let down = false;
+    let seconds = 1_000_000;
+    const verify = supabaseVerifier({
+      issuer: ISSUER,
+      keys: () => (down ? Promise.reject(new Error("Supabase is down")) : issuer.keys()),
+      now: () => seconds,
+    });
+    await verify.fetchKeys();
+    down = true;
+    seconds += 60;
+    const sub = randomUUID();
+    const rotated = await issuer.sign({ sub, kid: "rotated", expiresIn: 9e9 });
+    await expect(verify(rotated)).rejects.toThrow(SupabaseUnreachable);
+    expect((await verify(await issuer.sign({ sub, expiresIn: 9e9 })))?.sub).toBe(sub);
   });
 });
 

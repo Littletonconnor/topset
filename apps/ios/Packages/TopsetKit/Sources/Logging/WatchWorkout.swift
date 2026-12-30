@@ -10,9 +10,10 @@ public enum WatchWorkout {
     /// The workout as the Watch holds it: its sets in the order they are done.
     public static func copy(of workout: Workout, athlete: Athlete?) -> WorkoutCopy {
         let blocks = workout.blocks
+        let gym = workout.modelContext.map { Profile(context: $0).gym } ?? WeightUnit.current.standardGym
         var copy = WorkoutCopy(
             id: workout.id, name: workout.name, startedAt: workout.startedAt,
-            lifts: blocks.flatMap(\.self).map { lift($0, athlete: athlete) },
+            lifts: blocks.flatMap(\.self).map { lift($0, athlete: athlete, gym: gym) },
             blocks: blocks.map { block in
                 let sets = SupersetOrder.sets(of: block)
                 return sets.indices.map { row(at: $0, in: sets, athlete: athlete) }
@@ -23,14 +24,18 @@ public enum WatchWorkout {
         return copy
     }
 
-    private static func lift(_ exercise: WorkoutExercise, athlete: Athlete?) -> WorkoutCopy.Lift {
+    private static func lift(_ exercise: WorkoutExercise, athlete: Athlete?, gym: GymInput) -> WorkoutCopy.Lift {
         let catalog = Catalog.exercise(exercise.exerciseID)
         var lift = WorkoutCopy.Lift(
-            id: exercise.id, name: exercise.name, tracking: catalog?.tracking ?? .weightReps,
+            id: exercise.id, name: exercise.name, tracking: exercise.tracking,
             loadMode: exercise.loadMode, scale: catalog?.scale ?? .short,
             loadingType: catalog?.loadingType ?? .barbell)
         lift.place = exercise.supersetPlace
         lift.rpe = EffortScale.planned(for: athlete) == nil ? nil : exercise.rpeRange
+        let own = gym.forLift(catalog)
+        var whole = gym
+        whole.stacks = nil
+        lift.gym = own == whole ? nil : own
         return lift
     }
 
@@ -46,7 +51,12 @@ public enum WatchWorkout {
     /// The rest `RestPolicy` gives once everything before the set is done.
     /// The Watch starts none after the block's last.
     static func rest(after set: WorkoutSet, before next: WorkoutSet?, athlete: Athlete?) -> Int {
-        guard athlete?.preferences?.restAutostart ?? true, let lift = set.exercise else { return 0 }
+        guard let lift = set.exercise else { return 0 }
+        if let moveRest = lift.circuitRestSeconds {
+            let continues = next.map { SupersetOrder.round(of: $0) == SupersetOrder.round(of: set) } ?? false
+            return continues ? moveRest : RestPolicy.fullSeconds(of: lift, athlete: athlete)
+        }
+        guard athlete?.preferences?.restAutostart ?? true else { return 0 }
         if let next, next.type.isPart { return lift.style?.pauseSeconds ?? 0 }
         if set.type == .warmup { return next?.type == .warmup ? 0 : RestPolicy.warmupSeconds }
         if let next, lift.superset != nil, SupersetOrder.round(of: next) == SupersetOrder.round(of: set) { return 0 }
