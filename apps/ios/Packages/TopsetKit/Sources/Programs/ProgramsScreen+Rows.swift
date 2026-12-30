@@ -179,18 +179,25 @@ extension ProgramsScreen {
         }
     }
 
-    /// + in the bar, a menu of the ways to start a program, and the one place that
-    /// offers an AI to a lifter who has none connected.
+    /// + in the bar: the ways to start a program, the one place that offers an AI to a lifter who has
+    /// none connected, and last a max day and a HIIT workout to type.
     var newProgramMenu: some View {
         Menu {
             Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
             Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
             Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
-            if offersMaxDay {
-                Section { Button("Max day", systemImage: "flag") { onRoute(.maxDay) } }
+            // The workouts that are no day of a program.
+            Section {
+                if offersMaxDay {
+                    Button("Max day", systemImage: "flag") { onRoute(.maxDay) }
+                }
+                // One workout at a time, as with the empty one.
+                if running.isEmpty {
+                    Button("HIIT workout", systemImage: "timer") { onRoute(.hiit) }
+                }
             }
         } label: {
-            Label("New program", systemImage: "plus").labelStyle(.iconOnly)
+            Label("New program or workout", systemImage: "plus").labelStyle(.iconOnly)
         }
     }
 
