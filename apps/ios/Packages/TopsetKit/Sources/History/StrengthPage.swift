@@ -91,7 +91,7 @@ struct StrengthPage: View {
             LiftScene(lift.id, light: light, share: 0.55)
         } else {
             StrengthRack(
-                bars: lift.bars, mine: lift.level, people: lift.standers, light: light, top: words,
+                bars: lift.bars, mine: lift.level, own: lift.ownMax, people: lift.standers, light: light, top: words,
                 spoken: { level in lift.people(on: level).map(StrengthRow.name).formatted() },
                 onTap: { onOpen(.people(title: lift.bars[$0].name, rows: lift.people(on: $0))) },
                 face: { id, size in
@@ -112,7 +112,10 @@ struct StrengthPage: View {
                             .font(level == lift.level ? .topsetHeadline : .topsetBody)
                             .foregroundStyle(Palette.ink)
                         let people = lift.people(on: level).map(StrengthRow.name)
-                        let facts = [lift.bars[level].weight, people.isEmpty ? nil : people.formatted()]
+                        let facts = [
+                            lift.bars[level].weight, level == lift.level ? lift.ownMax : nil,
+                            people.isEmpty ? nil : people.formatted(),
+                        ]
                         Text(verbatim: facts.compactMap { $0 }.joined(separator: " · "))
                             .font(.topsetFootnote)
                             .foregroundStyle(Palette.ink2)

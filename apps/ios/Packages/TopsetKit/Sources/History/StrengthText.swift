@@ -63,9 +63,10 @@ enum StrengthText {
         guard let next = reading.next else {
             return Header(title: name, detail: String(localized: "The top bar is yours"))
         }
-        // Up to a whole pound or kilogram, so "0 lb to go" never shows.
+        // Between the two numbers on the page, so the sum is right; "0 lb to go" never shows.
         let unit = WeightUnit.current
-        let left = max(1, unit.fromPounds(next.atLb - e1rmLb).rounded(.up))
+        let start = unit.fromPounds(StrengthBars.startLb(next.atLb))
+        let left = max(1, start.rounded() - unit.fromPounds(e1rmLb).rounded())
         let load = loadLabel(unit.toPounds(left), unit: unit, whole: true)
         return Header(
             title: name, detail: String(localized: "\(load) to \(levelName(next.level))"))
@@ -105,21 +106,59 @@ enum StrengthText {
     }
 
     /// The lifter's own best set worked through to its level, step by step.
-    static func example(_ lift: LiftStanding) -> [(label: String, value: String)]? {
-        guard case .level(let reading, let set, _) = lift.reading, let level = lift.level else { return nil }
-        // Everyone under Novice's bar is a Beginner, so theirs has a top and no bottom.
-        let range =
-            level == 0
-            ? lift.bars[1].weight.map { String(localized: "under \($0)") }
-            : lift.bars[level].weight.map { String(localized: "from \($0)") }
+    static func example(_ lift: LiftStanding) -> [Step]? {
+        guard case .level(let reading, let set, _) = lift.reading else { return nil }
         return [
-            (
-                String(localized: "Best set"),
-                WorkSet(loadLb: set.loadLb, reps: set.reps, rpe: set.rpe).display
-            ),
-            (String(localized: "Est. max"), loadLabel(set.e1rmLb, whole: true)),
-            (levelName(reading.level), range ?? ""),
+            Step(
+                label: String(localized: "Best set"),
+                value: WorkSet(loadLb: set.loadLb, reps: set.reps, rpe: set.rpe).display),
+            Step(
+                label: String(localized: "Est. max"), detail: String(localized: "The most you could lift once"),
+                value: loadLabel(set.e1rmLb, whole: true)),
+            Step(label: levelName(reading.level), value: range(lift) ?? ""),
         ]
+    }
+
+    struct Step: Equatable {
+        let label: String
+        var detail: String?
+        let value: String
+    }
+
+    /// The est. maxes a level holds: "222 to 283 lb", "under 166 lb", "from 353 lb".
+    private static func range(_ lift: LiftStanding) -> String? {
+        guard let level = lift.level, lift.lines.indices.contains(level) else { return nil }
+        let unit = WeightUnit.current
+        guard level > 0, level + 1 < lift.lines.count else { return lift.bars[level].weight }
+        let start = StrengthBars.startLb(lift.lines[level])
+        let end = StrengthBars.startLb(lift.lines[level + 1]) - unit.toPounds(1)
+        return String(localized: "\(loadText(start, whole: true)) to \(loadLabel(end, whole: true))")
+    }
+
+    /// "260 lb is Intermediate": why the level is theirs, in one line.
+    static func verdict(_ lift: LiftStanding) -> String? {
+        guard case .level(let reading, let set, _) = lift.reading else { return nil }
+        return String(localized: "\(loadLabel(set.e1rmLb, whole: true)) is \(levelName(reading.level))")
+    }
+
+    /// Which sets earn a level, and why a higher est. max elsewhere didn't.
+    static func whatCounts(_ lift: LiftStanding) -> String {
+        let rule = String(localized: "\(counts()), in the last 6 months.")
+        guard case .level(_, let set, _) = lift.reading, let best = lift.own?.bestE1RMLb,
+            best > set.e1rmLb, loadText(best, whole: true) != loadText(set.e1rmLb, whole: true)
+        else { return rule }
+        return String(localized: "\(rule) Your \(loadLabel(best, whole: true)) est. max came from a set that doesn’t count here.")
+    }
+
+    /// What reaches the next level, with a set like the lifter's best that would do it.
+    static func movingUp(_ lift: LiftStanding) -> String {
+        let moves = String(localized: "The weights move with your body weight.")
+        guard case .level(let reading, let set, _) = lift.reading, let next = reading.next else { return moves }
+        let goal = StrengthBars.startLb(next.atLb)
+        let reach = String(
+            localized: "\(levelName(next.level)) starts at an est. max of \(loadLabel(goal, whole: true)).")
+        guard let better = set.reaching(goal, lift: lift.id) else { return "\(reach) \(moves)" }
+        return String(localized: "\(reach) \(better.display) gets you there. \(moves)")
     }
 
     /// "Male, 180 lb, 31": what a level is compared with.
@@ -129,5 +168,23 @@ enum StrengthText {
             details.bodyweightLb.map { loadLabel($0, whole: true) }, details.age.map { "\($0)" },
         ]
         .compactMap { $0 }.joined(separator: ", ")
+    }
+}
+
+extension LiftStrength.LevelSet {
+    /// The lightest set of the same reps and effort a gym can load whose est. max reaches a goal.
+    fileprivate func reaching(_ goalLb: Double, lift: String) -> WorkSet? {
+        guard let type = Catalog.exercise(lift)?.loadingType else { return nil }
+        let rir = RPE.repsInReserve(rpe)
+        var load = Loads.snap(goalLb * loadLb / e1rmLb, loadingType: type, mode: .down)
+        // An est. max is rounded, so the first guess can be a plate short.
+        for _ in 0..<4 {
+            if E1RM.epley(loadLb: load, reps: reps, rir: rir) >= goalLb {
+                return WorkSet(loadLb: load, reps: reps, rpe: rpe)
+            }
+            guard let next = Loads.next(after: load, step: 0.1, loadingType: type) else { return nil }
+            load = next
+        }
+        return nil
     }
 }
