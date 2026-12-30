@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 
 extension WholeAppTests {
-    /// Types a HIIT workout from Train and opens it.
+    /// Types a HIIT workout from + on Train and opens it.
     @MainActor
     @Suite("HIIT workout", .serialized)
     struct HIIT {
