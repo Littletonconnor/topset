@@ -37,7 +37,8 @@ extension SyncEngine {
         if let marker = page.marker, changesMark() == nil { keep(ChangesMark(marker: marker)) }
         let written = write(page.sessions, resuming: true, now: now)
         Diagnostics.reportUnreadable(page.unreadable, area: "sync.sessions")
-        return RestoredPage(restored: written.restored, touched: written.touched, earlier: page.earlier, running: written.running)
+        return RestoredPage(
+            restored: written.restored, touched: written.touched, earlier: page.earlier, running: written.running)
     }
 
     /// Writes the account's workouts this phone lacks. Finished ones always;
