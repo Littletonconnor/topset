@@ -32,6 +32,8 @@ struct LiveWorkoutScreen: View {
 
     @Environment(\.modelContext) var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.skyTime) var skyTime
+    @Environment(\.colorScheme) var scheme
     /// The guide is running this workout: it stays inside the app and is never saved.
     @Environment(\.practice) var practice
     /// The program day this workout is; nil without a program. See `loadPlan`.
@@ -53,6 +55,8 @@ struct LiveWorkoutScreen: View {
     /// Heavier sets offered after one well past its reps, by lift; see `offerHeavier`.
     @State var heavier: [WorkoutExercise.ID: HeavierSets] = [:]
     @State var sheet: Sheet?
+    /// The empty workout's sky has gone up under the bar.
+    @State var emptyScrolled = false
     /// The rest bar swiped down to a pill; stays that way for the workout.
     @State var restTucked = false
     @State var confirmingDiscard = false
@@ -132,31 +136,24 @@ struct LiveWorkoutScreen: View {
     /// The list, dock, toast, toolbar and sheets. The body is split in three so
     /// the compiler type-checks each chain of modifiers on its own.
     private func screen(_ progress: WorkoutProgress) -> some View {
-        VStack(spacing: Space.s2) {
-            if !progress.entries.isEmpty { strip(progress) }
-            UnsavedNotice().padding(.horizontal, Space.s4)
-            pager(progress)
-        }
-        .overlay {
-            if progress.entries.isEmpty { emptyState }
-        }
-        .background(Palette.bg)
-        // Before the dock, so the toast sits above the rest timer and Log set, never on them.
-        .toast($toast)
-        .safeAreaBar(edge: .bottom) {
-            if let typing = shownTyping {
-                keypad(typing).motionTransition(.slide(.bottom))
-            } else {
-                dock(progress)
+        content(progress)
+            .background(Palette.bg)
+            // Before the dock, so the toast sits above the rest timer and Log set, never on them.
+            .toast($toast)
+            .safeAreaBar(edge: .bottom) {
+                if let typing = shownTyping {
+                    keypad(typing).motionTransition(.slide(.bottom))
+                } else {
+                    dock(progress)
+                }
             }
-        }
-        .motion(typing == nil ? .exit : .enter, value: typing == nil)
-        .toolbar { toolbar(progress) }
-        .navigationBarTitleDisplayMode(.inline)
-        .accessibilityAction(.magicTap) { logByMagicTap() }
-        .practiceSpot(.keypad, when: typing != nil)
-        .sheet(item: $sheet, content: sheetContent)
-        .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
+            .motion(typing == nil ? .exit : .enter, value: typing == nil)
+            .toolbar { toolbar(progress) }
+            .navigationBarTitleDisplayMode(.inline)
+            .accessibilityAction(.magicTap) { logByMagicTap() }
+            .practiceSpot(.keypad, when: typing != nil)
+            .sheet(item: $sheet, content: sheetContent)
+            .onChange(of: sheet?.reachesProgram ?? false) { was, now in if was && !now { loadPlan() } }
     }
 
     /// The haptics and sounds, from the `Cue` map: a tap per set, success

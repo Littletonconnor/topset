@@ -302,6 +302,16 @@
       "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/ProgramBook+MissedTests.swift"
     },
     {
+      "id": "empty_workout",
+      "path": "An empty workout: the lifts it offers, each with the set it opens on",
+      "limit": 50,
+      "unit": "ms",
+      "platform": "ios",
+      "measuredBy": "the fastest of twenty reads with a year of workouts in the store, six lifts in each, after one untimed read",
+      "reason": "It runs once as an empty workout opens, on the main actor because the page's first frame shows it. 50 ms in a Debug simulator build is the log-set budget and leaves the rest of the 150 ms a workout has to open in.",
+      "test": "apps/ios/Packages/TopsetKit/Tests/StoreTests/LiftChoicesTests.swift"
+    },
+    {
       "id": "all_programs",
       "path": "All programs: the plates each week of every program earned",
       "limit": 150,

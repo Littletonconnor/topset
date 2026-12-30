@@ -99,18 +99,38 @@ extension DiagnosticsTests {
         #expect(notes.map { $0.attributes["last_step"] } == [.name("set logged"), .name("set logged")])
     }
 
-    @Test("a freeze a timed wait or the SDK already reported is logged and not raised again")
+    @Test("a freeze a timed wait already reported is logged and not raised again")
     func freezeToldOnce() async {
         let received = Received.installed()
         defer { Diagnostics.install(nil) }
 
-        Diagnostics.toldBySDK()
-        await Diagnostics.froze(.init(on: "told-by-sdk", ms: 1200), settle: .zero)
         Diagnostics.timing("wait timed", area: "told-test", Wait(ms: 300, budget: 250))
         await Diagnostics.froze(.init(on: "told-by-wait", ms: 300), settle: .zero)
 
         #expect(received.issues.withLock { $0.filter { $0.area.hasPrefix("told-by") } }.isEmpty)
-        #expect(received.notes.withLock { $0.filter { $0.message == "screen froze" } }.count == 2)
+        #expect(received.notes.withLock { $0.filter { $0.message == "screen froze" } }.count == 1)
+    }
+
+    @Test("a slow moment goes on with when it was, and a freeze with how much of it the app worked")
+    func moment() async throws {
+        let moments = Mutex<[String: ClosedRange<ContinuousClock.Instant>]>([:])
+        let worked = Mutex<Diagnostics.Value?>(nil)
+        Diagnostics.install(
+            .init(
+                issue: { _ in },
+                note: { note in
+                    if note.message == "screen froze" { worked.withLock { $0 = note.attributes["worked_ms"] } }
+                },
+                slow: { issue, moment in moments.withLock { $0[issue.area] = moment } }))
+        defer { Diagnostics.install(nil) }
+
+        let before = ContinuousClock.now
+        Diagnostics.timing("wait timed", area: "moment-wait", Wait(ms: 300, budget: 250))
+        await Diagnostics.froze(.init(on: "moment-freeze", ms: 400, worked: 90), settle: .milliseconds(20))
+
+        let wait = try #require(moments.withLock { $0["moment-wait"] })
+        #expect(wait.upperBound - wait.lowerBound == .milliseconds(300) && wait.upperBound >= before)
+        #expect(worked.withLock { $0 } == .double(90))
     }
 
     @Test("a wait for the server is raised at the limit the budgets give it")

@@ -11,14 +11,17 @@ extension Diagnostics {
         let ms: Double
         /// How long the screen had been in use when it began, in milliseconds.
         let since: Double
+        /// How much of it the main thread ran for, in milliseconds; the rest it waited.
+        let worked: Double?
 
         /// The first freeze within this of a screen coming up is the screen opening; later ones are something on it.
         static let opening = 500.0
 
-        public init(on screen: String, ms: Double, since: Double = 0) {
+        public init(on screen: String, ms: Double, since: Double = 0, worked: Double? = nil) {
             self.screen = screen
             self.ms = ms
             self.since = since
+            self.worked = worked
         }
     }
 
@@ -39,17 +42,18 @@ extension Diagnostics {
         let slow = Issue(area: "\(area)", kind: "Slow: \(message)", code: nil, isWarning: true)
         let longest = wait.steps.filter { wait.system == 0 || "\($0.key)" != "system" }
             .max { $0.value < $1.value }.map { "\($0.key)" }
-        raise(slow, detail: longest, ms: wait.ms)
+        let now = ContinuousClock.now
+        raise(slow, detail: longest, ms: wait.ms, during: (now - .milliseconds(max(0, wait.ms)))...now)
     }
 
     /// Notes that `screen` stood still, and raises it once per launch for each
-    /// screen unless something else already reported the same moment: the SDK, with
-    /// the code that was running (`toldBySDK`), or a timed wait that was being drawn.
-    /// - Parameter settle: how long either has to say so.
+    /// screen unless a timed wait that was being drawn already reported the same moment.
+    /// - Parameter settle: how long it has to say so.
     public static func froze(
         _ freeze: Freeze, settle: Duration = .seconds(2), _ attributes: [String: Value] = [:]
     ) async {
-        let began = ContinuousClock.now - .milliseconds(freeze.ms)
+        let ended = ContinuousClock.now
+        let began = ended - .milliseconds(freeze.ms)
         let step = lastStep
         let isOpening = freeze.since < Freeze.opening
         var measured = attributes
@@ -57,6 +61,7 @@ extension Diagnostics {
         measured["ms"] = .double(freeze.ms)
         measured["slow"] = true
         measured["opening"] = .bool(isOpening)
+        if let worked = freeze.worked { measured["worked_ms"] = .double(worked) }
         measured["since_shown_ms"] = .double(freeze.since)
         // The last thing the app did, by the fixed phrase of its note, and how long ago.
         if let step {
@@ -69,9 +74,7 @@ extension Diagnostics {
         guard !wasSlow(since: began) else { return }
         raise(
             Issue(area: freeze.screen, kind: "Slow: screen froze", code: nil, isWarning: true),
-            detail: isOpening ? "opening" : step?.message ?? "in use", ms: freeze.ms)
+            detail: isOpening ? "opening" : step?.message ?? "in use", ms: freeze.ms,
+            during: began...ended)
     }
-
-    /// The SDK just sent a freeze itself, so the same moment isn't raised a second time.
-    public static func toldBySDK() { markSlow() }
 }

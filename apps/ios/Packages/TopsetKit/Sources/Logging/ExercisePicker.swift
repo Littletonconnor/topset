@@ -16,6 +16,7 @@ struct ExercisePicker: View {
     @Environment(\.modelContext) private var context
     @Query(ExerciseStatsQuery.recent()) private var recent: [ExerciseStats]
     @State private var query = ""
+    @State private var isSearching: Bool
     @State private var creating = false
     /// The muscle chip above the list; All shows every exercise.
     @State private var muscle = MuscleFilter.all
@@ -28,8 +29,10 @@ struct ExercisePicker: View {
     /// The lifter's own exercises.
     private let custom: [CatalogExercise]
 
-    init(onPick: @escaping (CatalogExercise) -> Void) {
+    /// - Parameter searching: opens with the keyboard up.
+    init(searching: Bool = false, onPick: @escaping (CatalogExercise) -> Void) {
         self.onPick = onPick
+        _isSearching = State(initialValue: searching)
         custom = Catalog.customExercises
     }
 
@@ -39,7 +42,7 @@ struct ExercisePicker: View {
                 .listStyle(.insetGrouped)
                 .scrollContentBackground(.hidden)
                 .background(Palette.bg)
-                .searchable(text: $query, prompt: "Search exercises")
+                .searchable(text: $query, isPresented: $isSearching, prompt: "Search exercises")
                 .safeAreaBar(edge: .top) {
                     // A search covers every muscle, so the chips step aside while typing.
                     if query.isEmpty { FilterChips(MuscleFilter.allCases, selection: $muscle) { $0.title } }

@@ -5,7 +5,7 @@ import Training
 
 /// What floats under the thumb. It appears only when it has something to
 /// say: the rest bar between sets (then "Go" for a moment once rest is up,
-/// with the next set's Log while another lift is on screen), Add an exercise on an empty workout, Finish once
+/// with the next set's Log while another lift is on screen), Search exercises on an empty workout, Finish once
 /// every set is logged. Sets themselves are logged in their rows.
 extension LiveWorkoutScreen {
     @ViewBuilder
@@ -39,13 +39,13 @@ extension LiveWorkoutScreen {
     }
 
     func dockAction(_ progress: WorkoutProgress) -> WorkoutDock.Action? {
-        guard !progress.entries.isEmpty else { return .addExercise }
+        guard !progress.entries.isEmpty else { return .search }
         return progress.current == nil ? .finish : nil
     }
 
     func perform(_ action: WorkoutDock.Action?) {
         switch action {
-        case .addExercise: sheet = .picker
+        case .search: sheet = .search
         case .finish: askToFinish()
         case nil: break
         }
