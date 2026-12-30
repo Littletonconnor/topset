@@ -55,7 +55,8 @@ private final class FriendlyServer: HTTPTransport {
         let answer = Self.answers[path]
         // A write is stored with nothing to say.
         let status = answer.map { $0.isEmpty ? 204 : 200 } ?? 500
-        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data((answer ?? "").utf8), response)
     }

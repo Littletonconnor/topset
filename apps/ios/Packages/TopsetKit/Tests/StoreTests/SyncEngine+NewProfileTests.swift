@@ -18,7 +18,9 @@ private final class TakingServer: HTTPTransport {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let url = request.url ?? URL(filePath: "/")
         sent.withLock { $0.append("\(request.httpMethod ?? "") \(url.lastPathComponent)") }
-        guard let response = HTTPURLResponse(url: url, statusCode: 204, httpVersion: nil, headerFields: nil)
+        guard
+            let response = HTTPURLResponse(
+                url: url, statusCode: 204, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         else { throw APIError.notHTTP }
         return (Data(), response)
     }

@@ -209,12 +209,24 @@ extension SyncService {
     /// up without a relaunch. Run it from a `.task` tied to the app being
     /// active, which ends it when the app goes to the background.
     public func keepFresh(every interval: Duration = .seconds(60)) async {
+        Connectivity.shared.onReturn = { [weak self] in self?.connectionReturned() }
         schedule(after: .zero)
         restoreHistory()
         while !Task.isCancelled {
             try? await Task.sleep(for: interval)
+            // One that an outage cut short goes on from where it stopped.
+            if !Task.isCancelled { continueRestoring() }
             // A pass already waiting or running reads the server too; don't cut it short.
             if pass == nil, !Task.isCancelled { schedule(after: .zero) }
+        }
+    }
+
+    /// The phone is online again: sends what waited, without the rest of its wait.
+    private func connectionReturned() {
+        Task {
+            await engine.makeUnsentDue()
+            schedule(after: .zero)
+            continueRestoring()
         }
     }
 }

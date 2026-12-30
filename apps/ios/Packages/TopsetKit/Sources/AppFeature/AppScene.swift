@@ -123,13 +123,13 @@ public struct AppScene: Scene {
             // `scripts/xcode.sh month` signs in to a server on the same Mac.
             if let backend = TestServer.backend {
                 let signIn = SupabaseSignIn(backend: backend, sync: sync, vault: TestVault())
-                Task { await signIn.restore() }
+                Task { await signIn.restore(thenEvery: .seconds(60)) }
                 return signIn
             }
         #endif
         guard let backend = Backend.production else { return OnDeviceSignIn() }
         let signIn = SupabaseSignIn(backend: backend, sync: sync)
-        Task { await signIn.restore() }
+        Task { await signIn.restore(thenEvery: .seconds(60)) }
         return signIn
     }
 

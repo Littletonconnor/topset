@@ -27,7 +27,9 @@ struct SyncEngineRestoreTests {
         func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
             let url = request.url ?? URL(filePath: "/")
             queries.withLock { $0.append(url.query() ?? "") }
-            guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: nil, headerFields: nil)
+            guard
+                let response = HTTPURLResponse(
+                    url: url, statusCode: 200, httpVersion: nil, headerFields: [RequestReport.header: "1"])
             else { throw APIError.notHTTP }
             return (body, response)
         }

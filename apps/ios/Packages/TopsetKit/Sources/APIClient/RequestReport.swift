@@ -3,8 +3,9 @@ import Foundation
 /// How one request to the API went, for the app's logs. It names the endpoint
 /// as the contract does, never the address, which carries record ids.
 public struct RequestReport: Sendable, Equatable {
-    /// The header the server reads `reference` from, and answers with.
-    static let header = "X-Topset-Request"
+    /// The header the server reads `reference` from, and answers with. Every answer Topset's server makes carries
+    /// it, refusals too, so one without it came from something else.
+    public static let header = "X-Topset-Request"
 
     /// Random, made for this request alone. The server logs it too, so a
     /// failure here and its line there can be read together.

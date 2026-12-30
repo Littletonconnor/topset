@@ -16,7 +16,9 @@ private struct StatusTransport: HTTPTransport {
 
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         let url = request.url ?? URL(filePath: "/")
-        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        guard
+            let response = HTTPURLResponse(
+                url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         else { throw APIError.notHTTP }
         return (Data(), response)
     }

@@ -63,7 +63,7 @@ describe("warming up", () => {
     await server.deps.db.execute(
       sql`select pg_terminate_backend(pid) from pg_stat_activity where datname = ${name} and pid <> pg_backend_pid() and query = 'select 1' limit 1`,
     );
-    const stop = server.stayWarm(20);
+    const stop = server.stayWarm({ everyMs: 20 });
     await expect.poll(async () => openTo(database.url)).toBe(pool);
     stop();
     await server.close();

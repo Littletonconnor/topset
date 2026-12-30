@@ -39,10 +39,11 @@ struct OutboxTests {
         #expect(!Outbox.isCancellation(URLError(.timedOut)))
     }
 
-    @Test("retries back off from 5 s to at most an hour")
+    @Test("retries back off from 5 s, to a minute while Topset can't be reached and to 5 after a fault")
     func backoff() {
-        #expect(Outbox.backoff(attempts: 1) == 5)
-        #expect(Outbox.backoff(attempts: 3) == 20)
-        #expect(Outbox.backoff(attempts: 30) == 3600)
+        #expect(Outbox.backoff(attempts: 1, after: .offline) == 5)
+        #expect(Outbox.backoff(attempts: 3, after: .busy) == 20)
+        #expect(Outbox.backoff(attempts: 30, after: .offline) == 60)
+        #expect(Outbox.backoff(attempts: 30, after: .busy) == 300)
     }
 }
