@@ -8,6 +8,8 @@ import SwiftUI
 struct SignOutSection: View {
     /// Sends what is waiting and says what is still only on this phone.
     let check: () async -> SyncService.SignOutCheck
+    /// True when a set was logged elsewhere while the question was open.
+    let hasMore: () async -> Bool
     /// Signs out and deletes this phone's copy; sign-in opens.
     let signOut: () -> Void
 
@@ -30,8 +32,7 @@ struct SignOutSection: View {
             .disabled(checking)
             .confirmationDialog("Sign out of Topset?", isPresented: $confirming, titleVisibility: .visible) {
                 Button(Self.button(for: result), role: .destructive) {
-                    Diagnostics.note("sign out confirmed", area: "settings", ["unsent": .int(result?.unsent ?? 0)])
-                    signOut()
+                    Task { await confirm() }
                 }
             } message: {
                 Text(verbatim: Self.message(for: result))
@@ -46,6 +47,30 @@ struct SignOutSection: View {
         result = await check()
         checking = false
         confirming = true
+    }
+
+    /// Signs out, unless a set logged while the question was open would be lost unsaid: that one is sent first,
+    /// and the question comes again only if it can't be.
+    private func confirm() async {
+        if await hasMore() {
+            checking = true
+            let now = await check()
+            checking = false
+            if Self.asksAgain(now, told: result) {
+                result = now
+                // The question just answered has to be gone before it can open again.
+                try? await Task.sleep(for: .milliseconds(400))
+                confirming = true
+                return
+            }
+        }
+        Diagnostics.note("sign out confirmed", area: "settings", ["unsent": .int(result?.unsent ?? 0)])
+        signOut()
+    }
+
+    /// More would be lost than the lifter said yes to.
+    static func asksAgain(_ now: SyncService.SignOutCheck, told: SyncService.SignOutCheck?) -> Bool {
+        now.unsent > told?.unsent ?? 0
     }
 
     /// "Sign out" when nothing is lost; "Sign out anyway" when something is.

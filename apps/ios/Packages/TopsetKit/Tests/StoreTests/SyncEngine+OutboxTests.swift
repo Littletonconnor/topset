@@ -45,7 +45,8 @@ private final class CountingServer: HTTPTransport {
                 seen.taken += status == 204 ? 1 : 0
             }
         }
-        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data(), response)
     }

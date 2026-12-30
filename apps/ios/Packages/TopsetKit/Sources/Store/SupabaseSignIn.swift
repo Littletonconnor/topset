@@ -100,7 +100,8 @@ public final class SupabaseSignIn: SignInService {
     /// returning lifter comes back with their profile, settings and gyms,
     /// and their workouts follow. When the account can't be
     /// read, the session is dropped and sign-in fails, rather than a new
-    /// profile replacing the one on the server.
+    /// profile replacing the one on the server. A lifter whose training is on
+    /// this phone gets in all the same: there is nothing to bring back.
     private func keep(_ session: AuthSession, via method: Athlete.SignIn) async throws(SignInError) {
         guard let id = AthleteID(accountID: session.userID) else { throw .failed }
         // The lifter whose training is here. Another account's would mix with it, so only theirs gets in.
@@ -120,6 +121,8 @@ public final class SupabaseSignIn: SignInService {
         let restored: ReturningLifter?
         do {
             restored = try await Self.lookUp(api)
+        } catch let error as APIError where lifter != nil && error.isRetryable {
+            restored = nil
         } catch {
             _ = await account.signOut()
             throw SignInError(lookingUp: error)

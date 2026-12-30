@@ -42,6 +42,8 @@ the AI's tools, so the two can never disagree.
   `packages/schema/src/features.ts` and a check with `featuresOf`. Anything
   else given to chosen people stores a target and matches it with `targetsOf`
   (`src/services/people.ts`), never a list of its own.
+- Let an error from Supabase being down throw: `src/services/unreachable.ts` makes it a 503 the phone sends
+  again. Never answer 401 or 404 for it (`test/outage.test.ts`).
 - Log with the logger in `src/log.ts`, never `console`. Scripts may print.
   Every line reaches Sentry when `SENTRY_DSN` is set (`src/crashReporting.ts`,
   the only file that imports `@sentry/node`); an `error` line with `err`
@@ -81,8 +83,7 @@ the AI's tools, so the two can never disagree.
   check that both still answer and nothing was lost. CI runs it before every
   release, so removing something the released server reads takes two releases:
   stop reading it, then remove it.
-- `pnpm db:load`: 10,000 lifters and 500 open phones on a local server, timed
-  (flags in `scripts/loadTest.ts`).
+- `pnpm db:load`: 10,000 lifters and 500 open phones, timed (flags in `scripts/loadTest.ts`).
 - `pnpm db:demo`: make the three demo lifters' accounts in production and
   rebuild their data dated from today (`scripts/seeds/demo.ts`), plus the
   directory reviewers' account when `REVIEW_PASSWORD` is set. Needs
@@ -142,8 +143,7 @@ A new kind of ask goes into `coachingAsks.json` with its calls and checklist.
   Metadata; Supabase sends the lifter to the consent page. Both are served by
   `src/http/oauth.ts`; the page's decision saves the chosen scopes on
   the connection before approving (`src/services/consent.ts`).
-- `src/services/supabaseAuth.ts` is the only module that calls Supabase.
-  Tests fake it with `test/supabaseIssuer.ts`; `test/oauth.test.ts` runs the
-  whole flow.
+- `src/services/supabaseAuth.ts` is the only module that calls Supabase. Tests fake it with
+  `test/supabaseIssuer.ts`; `test/oauth.test.ts` runs the whole flow.
 - `AUTH_MODE=dev` accepts `Bearer dev_<athlete id>` and is refused in
   production. The sweep and most tests use it.

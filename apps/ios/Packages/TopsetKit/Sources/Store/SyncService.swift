@@ -51,6 +51,8 @@ public final class SyncService {
     var refusedFiles: Set<String> = []
     /// Signing out is being checked, so a pass sends everything the account lacks.
     var isLeaving = false
+    /// How many changes waited when signing out was last checked.
+    var waitingWhenAsked = 0
     let folder: KeptFolder
     let photo: ProfilePhoto
     private var pass: Task<Void, Never>?
@@ -107,6 +109,7 @@ public final class SyncService {
             // Workouts from another phone or the lifter's AI count toward each lift's next target.
             let arrived = await engine.takePulledLifts()
             if !arrived.isEmpty { await self.rebuildStats(for: arrived) }
+            self.applyToRunningWorkout(await engine.takePulledChanges())
             let waiting = await engine.waiting()
             self.isSyncing = false
             self.record(outcome, waiting: waiting, stopped: Task.isCancelled, tookMs: watch.total)
@@ -206,12 +209,24 @@ extension SyncService {
     /// up without a relaunch. Run it from a `.task` tied to the app being
     /// active, which ends it when the app goes to the background.
     public func keepFresh(every interval: Duration = .seconds(60)) async {
+        Connectivity.shared.onReturn = { [weak self] in self?.connectionReturned() }
         schedule(after: .zero)
         restoreHistory()
         while !Task.isCancelled {
             try? await Task.sleep(for: interval)
+            // One that an outage cut short goes on from where it stopped.
+            if !Task.isCancelled { continueRestoring() }
             // A pass already waiting or running reads the server too; don't cut it short.
             if pass == nil, !Task.isCancelled { schedule(after: .zero) }
+        }
+    }
+
+    /// The phone is online again: sends what waited, without the rest of its wait.
+    private func connectionReturned() {
+        Task {
+            await engine.makeUnsentDue()
+            schedule(after: .zero)
+            continueRestoring()
         }
     }
 }

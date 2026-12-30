@@ -38,7 +38,9 @@ struct SyncEngineChangesTests {
                 } else {
                     try WireFormat.encoder().encode(SessionPage(sessions: [], earlier: nil, marker: "restored"))
                 }
-            guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+            guard
+                let response = HTTPURLResponse(
+                    url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
             else { throw APIError.notHTTP }
             return (body, response)
         }

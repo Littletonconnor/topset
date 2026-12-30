@@ -13,9 +13,13 @@ extension SupabaseSignIn {
     /// looked the account up. Then the account is read first, as at sign-in,
     /// and a returning lifter's profile and workouts replace whatever setup
     /// made, so nothing made on the phone is sent over them. Until the
-    /// account can be read, sync stays off and the phone keeps every change;
-    /// the next launch tries again.
-    public func restore(retryAfter waits: [Duration] = [.seconds(2), .seconds(10), .seconds(30)]) async {
+    /// account can be read, sync stays off and the phone keeps every change.
+    /// - Parameters:
+    ///   - waits: how long to wait before each of the first tries again.
+    ///   - interval: how often to go on trying after those, however long the outage; nil stops there.
+    public func restore(
+        retryAfter waits: [Duration] = [.seconds(2), .seconds(10), .seconds(30)], thenEvery interval: Duration? = nil
+    ) async {
         guard let id = await keptAccount() else { return }
         guard needsAccount() else {
             connect(id)
@@ -41,14 +45,12 @@ extension SupabaseSignIn {
                 // The session ended while the app was away: sign-in will look the account up.
                 return
             } catch {
-                guard let wait = pending.popFirst() else {
-                    // Offline: sync waits for a launch that can read the account.
-                    Diagnostics.report(error, area: "auth.restore-at-launch")
-                    return
-                }
+                if pending.isEmpty { Diagnostics.report(error, area: "auth.restore-at-launch") }
+                guard let wait = pending.popFirst() ?? interval else { return }
                 // Sleep fails only when the launch is cancelled: then leave it to the next launch.
                 try? await Task.sleep(for: wait)
-                guard !Task.isCancelled else { return }
+                // Signed in by hand meanwhile: that read the account.
+                guard !Task.isCancelled, athleteID == nil else { return }
             }
         }
     }

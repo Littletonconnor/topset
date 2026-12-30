@@ -32,7 +32,9 @@ private final class AccountServer: HTTPTransport {
         let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let key = parts?.queryItems?.first { $0.name == "key" }?.value
         let (status, body) = try answer(url.lastPathComponent, body: request.httpBody, key: key)
-        guard let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        guard
+            let response = HTTPURLResponse(
+                url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         else { throw APIError.notHTTP }
         return (body, response)
     }

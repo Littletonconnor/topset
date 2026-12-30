@@ -81,7 +81,7 @@ public struct SessionPlan: Hashable, Sendable {
     }
 
     /// The whole day lighter: an early deload, or an off day the lifter or their AI made lighter.
-    private static func lighterDay(_ change: AdjustOp) -> Bool {
+    static func lighterDay(_ change: AdjustOp) -> Bool {
         if case .scaleLoad(nil, let pct) = change { return pct < 0 }
         return false
     }

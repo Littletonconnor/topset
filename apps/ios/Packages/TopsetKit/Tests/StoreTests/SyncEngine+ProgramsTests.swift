@@ -27,7 +27,8 @@ private final class RecordingTransport: HTTPTransport {
         default: body = ""
         }
         let status = request.httpMethod == "PUT" ? 204 : 200
-        let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: status, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data(body.utf8), response)
     }

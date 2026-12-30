@@ -15,17 +15,19 @@ struct TopsetAPITests {
     final class StubTransport: HTTPTransport {
         let status: Int
         let body: Data
+        let headers: [String: String]
         let sent = Mutex<[URLRequest]>([])
 
-        init(status: Int, body: String = "") {
+        init(status: Int, body: String = "", headers: [String: String] = [RequestReport.header: "1"]) {
             self.status = status
             self.body = Data(body.utf8)
+            self.headers = headers
         }
 
         func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
             sent.withLock { $0.append(request) }
             let url = request.url ?? URL(filePath: "/")
-            let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)
+            let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: headers)
             guard let response else { throw APIError.notHTTP }
             return (body, response)
         }
@@ -167,5 +169,49 @@ struct TopsetAPITests {
         let bodies = transport.sent.withLock { $0.map { $0.httpBody.map { String(decoding: $0, as: UTF8.self) } } }
         #expect(bodies.first == #"{"change_id":"\#(change.rawValue)","version_id":"\#(version.rawValue)"}"#)
         #expect(bodies.last == #"{"change_id":"\#(change.rawValue)","note":null}"#)
+    }
+}
+
+/// The server is down and its host answers for it, or it is up and its database isn't.
+@Suite("Topset API, while Topset is down")
+struct TopsetAPIOutageTests {
+    typealias Stub = TopsetAPITests.StubTransport
+
+    /// Railway's own page for a server that isn't running.
+    static let hostPage = Stub(
+        status: 404, body: #"{"status":"error","code":404,"message":"Application not found"}"#, headers: [:])
+
+    func api(_ stub: Stub) throws -> TopsetAPI {
+        TopsetAPI(baseURL: try #require(TopsetAPITests.base), token: "dev_token", transport: stub)
+    }
+
+    @Test("the host's 404 never reads as a lifter with no profile, or as something deleted")
+    func hostAnswers() async throws {
+        let api = try api(Self.hostPage)
+        await #expect(throws: APIError.unavailable(status: nil)) { _ = try await api.profile() }
+        await #expect(throws: APIError.unavailable(status: nil)) { try await api.deleteSession(SessionID()) }
+        await #expect(throws: APIError.unavailable(status: nil)) { _ = try await api.session(SessionID()) }
+        await #expect(throws: APIError.unavailable(status: nil)) { _ = try await api.keptFile("avatar") }
+    }
+
+    @Test("a page that says all is well, from anything but Topset, saves nothing", arguments: [200, 204])
+    func strangerSaysYes(status: Int) async throws {
+        let api = try api(Stub(status: status, body: "<html></html>", headers: [:]))
+        await #expect(throws: APIError.unavailable(status: nil)) { try await api.deleteSession(SessionID()) }
+    }
+
+    @Test("Topset's own 404 still means there is none")
+    func topsetAnswers() async throws {
+        let api = try api(Stub(status: 404, body: #"{"error":"not_found"}"#))
+        #expect(try await api.profile() == nil)
+        try await api.deleteSession(SessionID())
+    }
+
+    @Test("a server that can't reach its database counts as unreachable, and any other fault as its own")
+    func databaseDown() async throws {
+        let down = try api(Stub(status: 503, body: #"{"error":"unreachable","message":"Try again in a minute."}"#))
+        await #expect(throws: APIError.unavailable(status: nil)) { try await down.deleteSession(SessionID()) }
+        let fault = try api(Stub(status: 503, body: #"{"error":"profile_missing"}"#))
+        await #expect(throws: APIError.unavailable(status: 503)) { try await fault.deleteSession(SessionID()) }
     }
 }

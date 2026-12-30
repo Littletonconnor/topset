@@ -18,7 +18,8 @@ private struct SlowTransport: HTTPTransport {
     func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
         await during()
         let url = request.url ?? URL(filePath: "/")
-        let response = HTTPURLResponse(url: url, statusCode: 204, httpVersion: nil, headerFields: nil)
+        let response = HTTPURLResponse(
+            url: url, statusCode: 204, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data(), response)
     }
@@ -32,7 +33,7 @@ private struct DraftsOnlyTransport: HTTPTransport {
         let url = request.url ?? URL(filePath: "/")
         let drafts = url.lastPathComponent == "proposals"
         let response = HTTPURLResponse(
-            url: url, statusCode: drafts ? 200 : 500, httpVersion: nil, headerFields: nil)
+            url: url, statusCode: drafts ? 200 : 500, httpVersion: nil, headerFields: [RequestReport.header: "1"])
         guard let response else { throw APIError.notHTTP }
         return (Data((drafts ? proposals : "").utf8), response)
     }

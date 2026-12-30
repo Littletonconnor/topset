@@ -42,4 +42,12 @@ struct SignOutSectionTests {
         #expect(SignOutSection.button(for: check) == "Sign out anyway")
         #expect(SignOutSection.message(for: check).contains("Export"))
     }
+
+    @Test("the question comes again only when more would be lost than it said")
+    func asksAgain() {
+        let told = SyncService.SignOutCheck(unsent: 1, hasAccount: true)
+        #expect(SignOutSection.asksAgain(.init(unsent: 2, hasAccount: true), told: told))
+        #expect(!SignOutSection.asksAgain(.init(unsent: 1, hasAccount: true), told: told))
+        #expect(!SignOutSection.asksAgain(.init(unsent: 0, hasAccount: true), told: nil))
+    }
 }

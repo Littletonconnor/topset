@@ -17,6 +17,7 @@ struct AccountPage: View {
             athlete: athlete, needsSignIn: needsSignIn,
             onSignIn: { onRoute(.signIn) },
             onCheckSignOut: { await sync?.checkBeforeSignOut() ?? .init(unsent: 0, hasAccount: false) },
+            onCheckAgain: { await sync?.hasMoreToSend() ?? false },
             onSignOut: { onRoute(.signOut) },
             onDelete: { await delete() },
             onPhotoChange: { sync?.schedule() })

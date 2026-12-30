@@ -30,6 +30,10 @@ public actor SyncEngine {
     var heldParts: HeldParts?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.
     var pulledLifts: Set<String> = []
+    /// The server accepted a change for the lifter, so programs are read again before this pass ends.
+    var libraryIsBehind = false
+    /// Changes to one day that arrived from the server, for the workout running that day.
+    var pulledChanges: [PulledChange] = []
     /// Workouts this pass sent, which it needn't read back.
     var sentWorkouts: Set<String> = []
     /// Workouts missing their program day were looked for this launch.
@@ -37,7 +41,7 @@ public actor SyncEngine {
 
     /// Sends every entry that is due, in kind order and oldest first within a
     /// kind, then reads what changed on the server. Stops at the first
-    /// sign-in problem.
+    /// sign-in problem, and once Topset can't be reached.
     public func drain(using api: TopsetAPI, athleteID: AthleteID, now: Date = .now) async -> Outcome {
         let queued =
             Diagnostics.attempt {
@@ -46,6 +50,7 @@ public actor SyncEngine {
         let due = queued.enumerated().sorted { ($0.element.kind.order, $0.offset) < ($1.element.kind.order, $1.offset) }
             .map(\.element)
         var sent = 0
+        var misses = 0
         sentWorkouts = []
         for batch in Self.batches(of: due.filter { $0.notBefore <= now }) {
             let tries = batch.map { (entry: $0, key: $0.key, revision: $0.revision) }
@@ -64,6 +69,13 @@ public actor SyncEngine {
             }
             for (entry, key, _) in tries {
                 if let error = failures[key] { postpone(entry, after: error, now: now) }
+            }
+            // Down, not one change's trouble: ask no more of it now, reads included.
+            misses = Self.missed(batch, failures) ? misses + 1 : 0
+            if misses == Self.missesBeforeStopping {
+                save()
+                holdBack(until: batch.map(\.notBefore).min() ?? now)
+                return .sent(count: sent, remaining: waitingCount())
             }
         }
         guard !Task.isCancelled else {
@@ -133,6 +145,9 @@ public actor SyncEngine {
             ?? true
         for record in records {
             guard let existing = byID[record.id.rawValue] else {
+                if record.status == .accepted, record.createdAt > Date.now.addingTimeInterval(-86_400) {
+                    libraryIsBehind = true
+                }
                 modelContext.insert(Proposal(record))
                 // A phone restoring gets every old draft at once; only a fresh, pending one is news.
                 if record.status == .pending, record.createdAt > Date.now.addingTimeInterval(-86_400) {
@@ -143,6 +158,7 @@ public actor SyncEngine {
                 continue
             }
             guard existing.decidedAt == nil || record.status != .pending else { continue }
+            if existing.decidedAt == nil, record.status == .accepted { libraryIsBehind = true }
             existing.update(from: record)
         }
     }

@@ -26,6 +26,8 @@ public actor AccountSession {
     /// the main thread, so making a session costs launch nothing.
     private var loaded = false
     private var refreshing: Task<AuthSession, any Error>?
+    /// The last try at a new token while the old one still worked.
+    private var triedEarlyAt = Date.distantPast
 
     public init(api: AuthAPI, vault: any SessionVault, now: @escaping @Sendable () -> Date = { .now }) {
         self.api = api
@@ -77,12 +79,37 @@ public actor AccountSession {
         return ended
     }
 
+    /// A token with less than this left is swapped while it still works, so when Supabase's sign-in goes down the
+    /// phone keeps syncing for at least half an hour.
+    static let earlyRefresh: TimeInterval = 30 * 60
+    /// Between tries at that, so an outage isn't asked about at every pass.
+    static let earlyRetry: TimeInterval = 5 * 60
+
     /// A token for the Topset API. Throws `.signedOut` when no one is signed
     /// in or the session has ended, `.offline` when a refresh couldn't reach
     /// Supabase (the session stays, to try again later).
     public func accessToken() async throws(AuthError) -> String {
         guard let current = session else { throw .signedOut }
-        guard current.expires(within: 60, of: now()) else { return current.accessToken }
+        guard current.expires(within: 60, of: now()) else {
+            refreshEarly(current)
+            return current.accessToken
+        }
+        return try await refresh(current)
+    }
+
+    /// Swaps a token that still works for a fresh one, with nobody waiting for it.
+    private func refreshEarly(_ current: AuthSession) {
+        guard refreshing == nil, current.expires(within: Self.earlyRefresh, of: now()),
+            now().timeIntervalSince(triedEarlyAt) >= Self.earlyRetry
+        else { return }
+        triedEarlyAt = now()
+        Task {
+            // Failing costs nothing yet: the token in hand works, and a session that ended has been signed out.
+            _ = try? await refresh(current)
+        }
+    }
+
+    private func refresh(_ current: AuthSession) async throws(AuthError) -> String {
         let task = refreshing ?? Task { [api] in try await api.refresh(current.refreshToken) }
         refreshing = task
         do {
