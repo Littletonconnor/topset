@@ -50,7 +50,12 @@ public struct LiftChoices: Equatable, Sendable {
 extension WorkoutLog {
     /// What an empty workout offers, read once as it opens.
     public func liftChoices(for athlete: Athlete?, on date: Date = .now) -> LiftChoices {
-        let gym = Profile(context: context).gymLifts
+        // One tap's worth of reading: the lifter and their gym are read once, not again for each lift.
+        asOne { $0.offered(athlete, on: date) }
+    }
+
+    private func offered(_ athlete: Athlete?, on date: Date) -> LiftChoices {
+        let gym = GymLifts(lifter?.defaultGym)
         let (done, last) = recentLifts(before: date)
         let own = LiftChoices.order(done, last: last, on: date).lazy
             .filter { gym.has($0) }.compactMap { Catalog.exercise($0) }.filter(\.isLift)
