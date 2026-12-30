@@ -73,6 +73,13 @@ export interface GymInput {
   readonly plates_lb: readonly number[];
   readonly dumbbells: { readonly min_lb: number; readonly max_lb: number; readonly step_lb: number };
   readonly machine_step_lb: number;
+  /**
+   * Set by gymForLift. Absent: the gym's own bar, which no load goes under. "usual": what this kind of bar mostly
+   * weighs, so a lighter load stands. "one_end": a landmine, plates on one end and the bar not counted.
+   */
+  readonly bar_is?: "usual" | "one_end";
+  /** Set by gymForLift. Where a stack's steps start, when not at 0: 10, 25, 40 is 15 lb steps from 10. */
+  readonly machine_base_lb?: number;
 }
 
 /** Settings.steps_lb: the default "next weight up" per loading type. */

@@ -28,6 +28,7 @@ import type { ProposalRow } from "./proposals.ts";
 import { overrideFromAdjustment } from "./sessionOverrides.ts";
 import { readContext } from "./readContext.ts";
 import { adjustmentItems, snappedOps } from "./sessionAdjust.ts";
+import { liftGym } from "./liftGym.ts";
 import { plannedLoads } from "./plannedLoads.ts";
 import { getSetup } from "./setup.ts";
 import { lintFields } from "./voiceLint.ts";
@@ -124,12 +125,14 @@ async function planAdjustment(deps: Deps, caller: Caller, input: Input) {
     return planned;
   }
   const day = writtenDay(planned, blockWeek(blockOf(found), input.date));
-  const changes = snappedOps(day, input.changes, setup.gym);
   const plan = { found, day, date: input.date, athlete: context.athlete, today: context.today, setup };
   // Only a load op reads the planned loads, which cost a history read.
-  const needsLoads = changes.some((op) => op.op === "scale_load" || op.op === "set_load");
-  const loads = needsLoads ? await plannedLoads(deps, caller, plan) : new Map<string, number>();
-  const items = adjustmentItems(day, changes, { gym: setup.gym, date: input.date, loads, days: found.version.days });
+  const needsLoads = input.changes.some((op) => op.op === "scale_load" || op.op === "set_load");
+  const read = needsLoads ? await plannedLoads(deps, caller, plan) : null;
+  const loads = read?.loads ?? new Map<string, number>();
+  const gymOf = (id: string) => liftGym(id, setup.gym, read?.lifts);
+  const changes = snappedOps(day, input.changes, gymOf);
+  const items = adjustmentItems(day, changes, { gymOf, date: input.date, loads, days: found.version.days });
   return isFailure(items) ? items : { found, context, day, items, changes };
 }
 

@@ -6,6 +6,7 @@ import SwiftUI
 public struct StrengthRack<Face: View>: View {
     private let bars: [RackBar]
     private let mine: Int?
+    private let own: String?
     private let people: [LevelStander]
     private let light: TrailLight
     private let top: CGFloat
@@ -18,6 +19,7 @@ public struct StrengthRack<Face: View>: View {
     /// - Parameters:
     ///   - bars: the levels, the lowest first.
     ///   - mine: the lifter's own level; nil while nobody knows it.
+    ///   - own: the lifter's own number, written between the level it has passed and the one ahead.
     ///   - people: who stands on which level, in the order their faces go.
     ///   - top: the height at the top that words need.
     ///   - settled: draws the plate already up, for a still picture.
@@ -25,12 +27,14 @@ public struct StrengthRack<Face: View>: View {
     ///   - onTap: opens who is on a level.
     ///   - face: a person's round picture at the size it's given.
     public init(
-        bars: [RackBar], mine: Int?, people: [LevelStander], light: TrailLight, top: CGFloat = 0, settled: Bool = false,
+        bars: [RackBar], mine: Int?, own: String? = nil, people: [LevelStander], light: TrailLight, top: CGFloat = 0,
+        settled: Bool = false,
         spoken: @escaping (Int) -> String = { _ in "" }, onTap: @escaping (Int) -> Void = { _ in },
         @ViewBuilder face: @escaping (String, CGFloat) -> Face
     ) {
         self.bars = bars
         self.mine = mine
+        self.own = own
         self.people = people
         self.light = light
         self.top = top
@@ -50,6 +54,7 @@ public struct StrengthRack<Face: View>: View {
                 }
                 .accessibilityHidden(true)
                 names(layout)
+                if let own, let mine { number(own, above: mine, layout) }
                 ForEach(RackCrowd.all(people, bars: bars, layout: layout)) { pin($0) }
             }
         }
@@ -61,14 +66,17 @@ public struct StrengthRack<Face: View>: View {
 
     private func names(_ layout: RackLayout) -> some View {
         ForEach(bars.indices, id: \.self) { level in
+            let isRoomy = layout.stacksNames
             let lines =
-                layout.stacksNames
+                isRoomy
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
                 : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: Space.s1))
             lines {
                 Text(verbatim: bars[level].name)
-                    .font(level == mine ? .topsetHeadline : .topsetCallout)
-                if let weight = bars[level].weight {
+                    .font(
+                        !isRoomy
+                            ? .topsetFootnote.weight(.semibold) : level == mine ? .topsetHeadline : .topsetCallout)
+                if let weight = isRoomy ? bars[level].weight : bars[level].short {
                     Text(verbatim: weight).font(.topsetFootnote).monospacedDigit()
                 }
             }
@@ -82,6 +90,24 @@ public struct StrengthRack<Face: View>: View {
             .accessibilityAddTraits(level == mine ? .isSelected : [])
             .accessibilitySortPriority(Double(level))
         }
+    }
+
+    /// Among the levels' numbers, so where it falls says why the level is theirs.
+    private func number(_ own: String, above level: Int, _ layout: RackLayout) -> some View {
+        Text(verbatim: own)
+            .font(.topsetFootnote.weight(.semibold))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .onSky(.day)
+            .padding(.horizontal, Space.s2)
+            .padding(.vertical, 2)
+            .background(.white, in: .capsule)
+            .inFixedShape()
+            .frame(width: layout.nameWidth, alignment: .leading)
+            // The words line up with the names; the pill reaches past them.
+            .position(x: Space.s5 - Space.s2 + layout.nameWidth / 2, y: layout.height(of: Double(level) + 0.5))
+            .accessibilitySortPriority(Double(level) + 0.5)
     }
 
     private func pin(_ crowd: RackCrowd) -> some View {

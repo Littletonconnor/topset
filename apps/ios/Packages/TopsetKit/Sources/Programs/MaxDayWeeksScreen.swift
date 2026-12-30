@@ -58,7 +58,7 @@ struct MaxDayWeeksScreen: View {
         .cue(.selection, trigger: shown)
         .onAppear {
             first = ProgramBook(context: context).firstWorkout(of: run)
-            if let own = Profile(context: context).current()?.defaultGym?.input { gym = own }
+            gym = Profile(context: context).gym
         }
     }
 

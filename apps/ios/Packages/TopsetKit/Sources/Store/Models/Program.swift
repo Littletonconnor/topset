@@ -113,10 +113,23 @@ public final class Program {
     }
 
     /// The dates, of those given, the program has a workout on: its weekdays,
-    /// within its weeks. None for a program on any days.
+    /// within its weeks, with that week's rest and moved days. None for a program on any days.
     public func plannedDates(_ dates: [Date]) -> Set<Date> {
-        guard let plan = current?.plan, let schedule = calendar else { return [] }
-        return Set(dates.filter { schedule.plans($0, days: plan.days) })
+        guard let plan = current?.plan, let schedule = calendar, !ProgramCalendar.runsOnAnyDays(plan.days) else {
+            return []
+        }
+        let changes = weekChanges
+        return Set(dates.filter { schedule.plans($0, days: plan.days, changes: changes) })
+    }
+
+    /// What each week changed, by its days, read once for all the dates asked about.
+    public var weekChanges: [ProgramCalendar.WeekDay: DatedChange.Kind] {
+        let changed = Set(
+            overrides.filter(\.isActive).map { ProgramCalendar.WeekDay(week: $0.week, dayKey: $0.dayKey) })
+        return changed.reduce(into: [:]) { kinds, day in
+            let changes = overrides(week: day.week, dayKey: day.dayKey).flatMap(\.changes)
+            if !changes.isEmpty { kinds[day] = DatedChange.kind(of: changes) }
+        }
     }
 }
 

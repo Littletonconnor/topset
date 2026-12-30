@@ -78,9 +78,9 @@ extension LiveWorkoutScreen {
 
     /// The next weight up in this gym, by the lifter's own steps.
     private func nextLoad(after load: Double?, of id: String) -> Double? {
-        guard let load, load > 0, let type = Catalog.exercise(id)?.loadingType else { return nil }
-        let step = Loads.step(for: type, steps: athlete?.preferences?.steps ?? .standard)
-        return Loads.next(after: load, step: step, loadingType: type, gym: gym)
+        guard let load, load > 0, let exercise = Catalog.exercise(id) else { return nil }
+        let step = Loads.step(for: exercise.loadingType, steps: athlete?.preferences?.steps ?? .standard)
+        return Loads.next(after: load, step: step, loadingType: exercise.loadingType, gym: gym.forLift(exercise))
     }
 
     /// The max behind a percent lift's weight and the weeks it holds for; nil

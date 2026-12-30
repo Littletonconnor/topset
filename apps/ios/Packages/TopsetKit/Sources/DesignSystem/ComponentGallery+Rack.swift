@@ -15,8 +15,11 @@ extension ComponentGallery {
             (0..<count).map { LevelStander(id: "\(level)-\($0)", level: level) }
         }
         return VStack(spacing: Space.s4) {
-            StrengthRack(bars: barbells, mine: 2, people: crowd, light: .day, settled: true, face: strengthFace)
-                .frame(height: 460)
+            StrengthRack(
+                bars: barbells, mine: 2, own: "Est. max 266", people: crowd, light: .day, settled: true,
+                face: strengthFace
+            )
+            .frame(height: 460)
             StrengthRack(
                 bars: dumbbells, mine: nil, people: [LevelStander(id: "3-0", level: 3)], light: .dusk, settled: true,
                 face: strengthFace

@@ -105,7 +105,7 @@ extension ComponentGallery {
                 "Lifted before?", "Export from Strong, Hevy, Fitbod or MacroFactor, then import it here", .oldWorkouts,
                 .day)
             setupCard(
-                "Practice the basics", "Learn how a workout goes on a made-up one", .practice(button: "Start"), .dusk)
+                "Practice the basics", "Try each step on a made‑up workout", .practice(button: "Start"), .dusk)
             setupCard(
                 "Set up your gym", "Keep only the exercises and weights your gym has",
                 .gym(metric: false), .day)

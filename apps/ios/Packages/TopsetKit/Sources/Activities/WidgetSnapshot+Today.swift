@@ -35,15 +35,12 @@ extension WidgetSnapshot {
         public var name: String
         /// "13 sets · 44 min".
         public var detail: String
-        /// "315 × 5".
-        public var topSet: String?
         /// The local day it was done, "2026-12-11".
         public var localDate: String?
 
-        public init(name: String, detail: String, topSet: String?, localDate: String? = nil) {
+        public init(name: String, detail: String, localDate: String? = nil) {
             self.name = name
             self.detail = detail
-            self.topSet = topSet
             self.localDate = localDate
         }
     }

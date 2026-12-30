@@ -43,15 +43,18 @@ function plannedLoad(item: Prescription, target: Target): number | null {
 }
 
 /** The planned load moved by pct and rounded to the gym's plates, in the lifter's unit. */
-function scaled(load: number, item: Prescription, by: { pct: number; gym: GymInput }): string {
+function scaled(load: number, item: Prescription, by: { pct: number; gymOf: GymOf }): string {
   const loadingType = exerciseById(item.exercise_id)?.loading_type ?? "machine";
-  return loadText(snapLoad((load * (100 + by.pct)) / 100, { loadingType, gym: by.gym }));
+  return loadText(snapLoad((load * (100 + by.pct)) / 100, { loadingType, gym: by.gymOf(item.exercise_id) }));
 }
+
+/** The gym as each lift meets it, by exercise id. */
+type GymOf = (exerciseId: string) => GymInput;
 
 interface Target {
   readonly day: ProgramDay;
   readonly items: readonly Prescription[];
-  readonly gym: GymInput;
+  readonly gymOf: GymOf;
   /** Each slot's planned load in pounds (its next target), by slot key. */
   readonly loads: ReadonlyMap<string, number>;
   /** The adjustment's date, which a moved day starts from. */
@@ -84,7 +87,7 @@ function scaleLoad(op: OpOf<"scale_load">, target: Target): Item[] {
       return [];
     }
     const where = `${target.day.name} · ${exerciseName(item.exercise_id)}`;
-    const to = scaled(load, item, { pct: op.pct, gym: target.gym });
+    const to = scaled(load, item, { pct: op.pct, gymOf: target.gymOf });
     return [{ kind: "load" as const, where, slot_key: item.slot_key, from: loadText(load), to }];
   });
   if (lines.length > 0) {
@@ -145,14 +148,15 @@ function itemFor(op: Exclude<AdjustOp, { op: "add_from_day" }>, target: Target):
  * The ops with every set_load rounded to what the gym can load, so a load an AI
  * worked out in either unit lands on the lifter's plates.
  */
-export function snappedOps(day: ProgramDay, ops: readonly AdjustOp[], gym: GymInput): AdjustOp[] {
+export function snappedOps(day: ProgramDay, ops: readonly AdjustOp[], gymOf: GymOf): AdjustOp[] {
   return ops.map((op) => {
     if (op.op !== "set_load") {
       return op;
     }
     const slot = day.prescriptions.find((item) => item.slot_key === op.slot_key);
-    const loadingType = exerciseById(slot?.exercise_id ?? "")?.loading_type ?? "machine";
-    return { ...op, load_lb: snapLoad(op.load_lb, { loadingType, gym }) };
+    const id = slot?.exercise_id ?? "";
+    const loadingType = exerciseById(id)?.loading_type ?? "machine";
+    return { ...op, load_lb: snapLoad(op.load_lb, { loadingType, gym: gymOf(id) }) };
   });
 }
 
@@ -160,7 +164,7 @@ export function snappedOps(day: ProgramDay, ops: readonly AdjustOp[], gym: GymIn
 export function adjustmentItems(
   day: ProgramDay,
   ops: readonly AdjustOp[],
-  plan: { gym: GymInput; date: string; loads: ReadonlyMap<string, number>; days: readonly ProgramDay[] },
+  plan: { gymOf: GymOf; date: string; loads: ReadonlyMap<string, number>; days: readonly ProgramDay[] },
 ): Item[] | Failure {
   const problem = wholeDayProblem(ops);
   if (problem !== null) {

@@ -38,7 +38,7 @@ extension ProgramBook {
         guard run.isDone, out < 0, out > -Self.daysAfter else { return plan }
         var easier = plan
         if out >= -7 { easier.ease() }
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = Profile(context: context).gym
         let dayAfter = run.date.addingTimeInterval(86_400)
         for index in easier.slots.indices {
             let slot = easier.slots[index].prescription
@@ -52,7 +52,7 @@ extension ProgramBook {
             let left = RPE.repsInReserve(slot.rpe?.max ?? MaxDay.singleRPE)
             easier.slots[index].loadLb = Loads.snap(
                 E1RM.loadForReps(e1rmLb: lift.nowLb, reps: Int(reps.max), rir: left),
-                loadingType: exercise.loadingType, gym: gym, mode: .down)
+                loadingType: exercise.loadingType, gym: gym.forLift(exercise), mode: .down)
         }
         return easier
     }

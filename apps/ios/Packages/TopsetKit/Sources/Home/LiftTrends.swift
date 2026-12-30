@@ -68,7 +68,7 @@ nonisolated enum LiftTrends {
             if case .bar(let sides) = LiftLoad(Catalog.exercise(id), loadLb: top?.loadLb, gym: gym) { plates = sides }
             return WidgetSnapshot.Lift(
                 id: id, name: name, shortName: shortName(name), e1rmLb: latest, changeLb: change, history: history,
-                last: sessions.last.map { PersonalBest.setText($0.set) }, best: top.map(PersonalBest.setText),
+                best: top.map(PersonalBest.setText),
                 unit: WeightUnit.current == .kilograms ? WeightUnit.kilograms.symbol : nil, plates: plates)
         }
     }

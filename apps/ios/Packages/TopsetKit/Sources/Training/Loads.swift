@@ -12,22 +12,37 @@ public enum Loads {
     private static let barbellCache = Mutex<[String: [Double]]>([:])
 
     /// Every barbell total this gym can load: the bar plus matching plates on
-    /// each side, any number of each plate. Built once per plate set, then cached.
-    public static func barbellLoads(barLb: Double, platesLb: [Double], quarterLb: Double = 0.25) -> [Double] {
-        let key = "\(barLb)|\(quarterLb)|\(platesLb.sorted().map { "\($0)" }.joined(separator: ","))"
+    /// each side, any number of each plate. A landmine takes single plates on
+    /// its one end. Under a bar whose weight is only the usual one, the
+    /// smallest pair's steps go on down. Built once per plate set, then cached.
+    public static func barbellLoads(_ gym: GymInput) -> [Double] {
+        let quarterLb = gym.quarterLb
+        let bar = "\(gym.barLb)|\(gym.barIs?.rawValue ?? "own")|\(quarterLb)"
+        let key = "\(bar)|\(gym.platesLb.sorted().map { "\($0)" }.joined(separator: ","))"
         if let hit = barbellCache.withLock({ $0[key] }) { return hit }
+        let ends = gym.barIs == .oneEnd ? 1 : 2
         // Quarter units per side, so 1.25 lb and 1.25 kg plates stay exact.
-        let plates = platesLb.map { Int(roundHalfUp($0 / quarterLb)) }.filter { $0 > 0 }
-        let maxSide = Int((((maxLb - barLb) / 2) / quarterLb).rounded(.down))
-        guard maxSide >= 0 else { return [barLb] }
+        let plates = gym.platesLb.map { Int(roundHalfUp($0 / quarterLb)) }.filter { $0 > 0 }
+        let maxSide = Int((((maxLb - gym.barLb) / Double(ends)) / quarterLb).rounded(.down))
+        guard maxSide >= 0 else { return [gym.barLb] }
         var reachable = [Bool](repeating: false, count: maxSide + 1)
         reachable[0] = true
         for side in stride(from: 1, through: maxSide, by: 1) {
             reachable[side] = plates.contains { $0 <= side && reachable[side - $0] }
         }
-        let loads = reachable.indices.filter { reachable[$0] }.map { barLb + Double($0 * 2) * quarterLb }
+        // An empty landmine is no load.
+        if gym.barIs == .oneEnd { reachable[0] = false }
+        var loads = reachable.indices.filter { reachable[$0] }.map { gym.barLb + Double($0 * ends) * quarterLb }
+        if gym.barIs == .usual { loads = lighterThanBar(gym) + loads }
         barbellCache.withLock { $0[key] = loads }
         return loads
+    }
+
+    /// The loads under a bar that may weigh less than usual, lightest first.
+    private static func lighterThanBar(_ gym: GymInput) -> [Double] {
+        let step = gym.smallestPairLb
+        let count = max(0, Int((gym.barLb / step - 1e-6).rounded(.up)) - 1)
+        return (0..<count).map { gym.barLb - Double(count - $0) * step }
     }
 
     /// Index of the first option at or above the target (binary search).
@@ -85,13 +100,12 @@ public enum Loads {
     ) -> Double {
         switch loadingType {
         case .barbell:
-            let loads = barbellLoads(barLb: gym.barLb, platesLb: gym.platesLb, quarterLb: gym.quarterLb)
-            return pick(loads, max(target, gym.barLb), mode)
+            return pick(barbellLoads(gym), gym.barIs == nil ? max(target, gym.barLb) : target, mode)
         case .dumbbell:
             let rack = gym.dumbbells
             return stepped(target, step: rack.stepLb, within: rack.minLb...rack.maxLb, mode)
         case .machine, .cable:
-            return stepped(target, step: gym.machineStepLb, within: 0...maxLb, mode)
+            return stepped(target, step: gym.machineStepLb, within: (gym.machineBaseLb ?? 0)...maxLb, mode)
         case .bodyweight:
             let smallest = min(gym.platesLb.filter { $0 > 0 }.min() ?? 5, 5)
             return stepped(target, step: smallest, within: 0...maxLb, mode)
@@ -110,7 +124,9 @@ public enum Loads {
     public static func lighter(
         _ load: Double, by share: Double, loadingType: LoadingType, gym: GymInput = WeightUnit.current.standardGym
     ) -> Double? {
-        let dropped = snap(load * (1 - share), loadingType: loadingType, gym: gym, mode: .down)
+        let down = snap(load * (1 - share), loadingType: loadingType, gym: gym, mode: .down)
+        // From the bar up, the bar is as light as it gets.
+        let dropped = loadingType == .barbell && load >= gym.barLb ? max(down, gym.barLb) : down
         let limit = load * max(2 * share, maxRoundedDrop) + 1e-9
         return dropped < load && load - dropped <= limit ? dropped : nil
     }
