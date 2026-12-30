@@ -25,8 +25,10 @@ nonisolated struct CardioPage: Hashable, Sendable {
     let kind: CardioGroup?
     /// Everything on the page, newest first.
     let runs: [RunSummary]
-    /// Nil before the first.
+    /// Of all cardio; nil before the first, and on a kind's own page.
     let rack: CardioRack?
+    /// Of a kind; nil before the first, and on the page of all cardio.
+    let month: CardioMonth?
     let trends: [CardioSpan: CardioTrend]
     /// The kinds with no shelf on the rack, the one done last first; none on a kind's own page.
     let others: [Kind]
@@ -55,11 +57,12 @@ nonisolated struct CardioPage: Hashable, Sendable {
         let runs = kind.map { kind in all.filter { CardioGroup.of($0.exerciseID) == kind } } ?? all
         let measure = CardioMeasure(runs, kind: kind)
         let bests = CardioRecord.newBests(runs, unit: unit)
-        let rack = CardioRack(runs, kind: kind, measure: measure, bests: bests, now: now)
+        let rack = kind == nil ? CardioRack(runs, measure: measure, bests: bests, now: now) : nil
         self.kind = kind
         self.runs = runs
         self.rack = rack
-        let onRack = Set(rack?.shelves.compactMap(\.kind) ?? [])
+        month = kind.flatMap { CardioMonth(runs, kind: $0, measure: measure, now: now) }
+        let onRack = Set(rack?.shelves.map(\.kind) ?? [])
         kinds = kind == nil ? Kind.all(runs, now: now) : []
         others = kinds.filter { !onRack.contains($0.kind) }
         let source = CardioTrend.Source(

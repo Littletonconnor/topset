@@ -5,6 +5,8 @@ extension ComponentGallery {
         [
             Entry(id: "mile-flags", view: AnyView(mileFlags)),
             Entry(id: "cardio-racks", view: AnyView(cardioRacks)),
+            Entry(id: "day-racks", view: AnyView(dayRacks)),
+            Entry(id: "gain-racks", view: AnyView(gainRacks)),
             Entry(id: "start-tiles", view: AnyView(starts)),
             // The words push the picture down.
             Entry(id: "start-tiles-largest-text", view: AnyView(starts.dynamicTypeSize(.accessibility5))),
@@ -46,6 +48,58 @@ extension ComponentGallery {
             ], light: .day, opens: .tap { _ in }
         )
         .background(TrailLight.day.sky[0])
+    }
+
+    /// Who trained on which day, and a month of walks that starts on a Tuesday.
+    @MainActor static var dayRacks: some View {
+        VStack(spacing: 0) {
+            DayRackView(
+                rack: DayRack(
+                    days: ["Wed", "Thu", "Fri", "Sat", "Sun", "Mon", "Today"],
+                    shelves: [
+                        person("Sam", .blue, [1, 2, 5, 6], isMe: true), person("Maya", .white, [0, 4]),
+                        person("Alexandra", .red, []),
+                    ], now: .column(6)), light: .day, opens: .tap { _ in })
+            DayRackView(
+                rack: DayRack(
+                    days: ["M", "T", "W", "T", "F", "S", "S"],
+                    shelves: (0..<5).map { week in
+                        .init(
+                            id: "\(week)",
+                            front: .dates(
+                                (0..<7).map { week * 7 + $0 }.map { (1...31).contains($0) ? $0 : nil }),
+                            trained: [week], color: .blue, spoken: "")
+                    }, item: .boot, now: .date(24)), light: .day)
+        }
+        .background(TrailLight.day.sky[0])
+    }
+
+    /// Lifts that went up, on one shelf and on two, and where they are before any has.
+    @MainActor static var gainRacks: some View {
+        VStack(spacing: 0) {
+            GainRackView(rack: GainRack(plates(3, isGain: false), isTall: false), light: .day)
+            GainRackView(rack: GainRack(plates(7, isGain: true), isTall: false), light: .day)
+        }
+        .background(TrailLight.day.sky[0])
+    }
+
+    private static func plates(_ count: Int, isGain: Bool) -> [GainRack.Plate] {
+        [
+            "Back Squat", "Close-Grip Bench Press", "Deadlift", "Dumbbell Shoulder Press", "Pull-Up", "Leg Press",
+            "Cable Row",
+        ].prefix(count).enumerated().map { index, name in
+            .init(
+                id: name, name: name, figure: isGain ? "+\(Double(index + 1) * 2.5)" : "\(135 + index * 45)",
+                unit: "reps", isGain: isGain, spoken: name)
+        }
+    }
+
+    private static func person(
+        _ name: String, _ color: PlateColor, _ trained: Set<Int>, isMe: Bool = false
+    ) -> DayRack.Shelf {
+        .init(
+            id: name, front: .person(name: name, owner: .init(id: name, isMe: isMe)), trained: trained, color: color,
+            spoken: "Trained \(trained.count) of the last 7 days")
     }
 
     /// Two tiles that start something, one never done before, and the way to a goal, part of it and met.

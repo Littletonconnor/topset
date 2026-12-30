@@ -55,6 +55,7 @@ struct StrengthAnswerTests {
         #expect(answer.title == "2 of 3 lifts up")
         #expect(answer.detail(name: "Back Squat") == "Since October. Back Squat most, 20 lb")
         #expect(answer.exerciseID == "back-squat")
+        #expect(answer.compared == ["back-squat", "barbell-bench-press", "barbell-row"])
         // What the lift's own row in the list under it says.
         #expect(LiftGain(squat.number, now: now, calendar: calendar) == answer.gain)
     }

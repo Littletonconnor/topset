@@ -24,4 +24,16 @@ public nonisolated enum RackItem: Hashable, Sendable {
         case .plate: 26
         }
     }
+
+    /// From the shelf to its top.
+    var tall: CGFloat {
+        switch self {
+        case .kettlebell, .plate: 32
+        case .shoe: 26
+        case .boot: 28
+        case .wheel: 34
+        case .goggles: 20
+        case .stopwatch: 36
+        }
+    }
 }

@@ -21,7 +21,7 @@ public struct FriendsScreen: View {
     /// The lifter's own training this week.
     @State private var own = OwnWeek()
     @State private var home = FriendsHome.empty
-    @State private var rack: WorkoutRack?
+    @State private var rack: FriendsRack?
     @State private var starting: RaceStart?
     @State private var toast: ToastMessage?
     @AppStorage(WaitingHidden.key) private var hiddenWaiting: Data?
@@ -68,7 +68,7 @@ public struct FriendsScreen: View {
         home = FriendsHome(
             key: state.version, tab: state.tab, challenges: state.challenges, today: LocalDate.string(for: .now),
             automatic: state.automatic, own: own, sharesDays: state.sharing.days, leaders: Leaders(state))
-        rack = WorkoutRack(state.tab, week: home.week, sharesDays: state.sharing.days)
+        rack = FriendsRack(state.tab, week: home.week, sharesDays: state.sharing.days)
     }
 
     private var empty: some View {
@@ -83,10 +83,10 @@ public struct FriendsScreen: View {
 
     private func page(_ state: FriendsState) -> some View {
         let light = TrailLight(at: skyTime ?? .now)
-        let shelves = rack?.shelves ?? []
+        let picture = rack.flatMap { $0.isEmpty ? nil : HeaderPicture.dayRack($0.rack) }
         return SkyPage(title: String(localized: "Friends"), light: light, spacing: Space.s5) { place in
             SkyHeader(
-                shelves.isEmpty ? .land : .rack(shelves), place: place, light: light,
+                picture ?? .land, place: place, light: light,
                 opens: .page { FriendPageRoute(friendID: $0) }
             ) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -96,7 +96,7 @@ public struct FriendsScreen: View {
                     }
                 }
             } ground: {
-                if !shelves.isEmpty { RackCaption("A kettlebell for each workout in 4 weeks. Gold had a new best.") }
+                EmptyView()
             }
         } rest: {
             content(state)
@@ -138,7 +138,7 @@ public struct FriendsScreen: View {
     @ViewBuilder
     private func friends(_ week: FriendsWeek) -> some View {
         let others = typeSize.isAccessibilitySize ? week.friends : rack?.without(week.friends) ?? []
-        if others.count > WorkoutRack.most || others.contains(where: { $0.friend.week != nil }),
+        if others.count > FriendsRack.most || others.contains(where: { $0.friend.week != nil }),
             !typeSize.isAccessibilitySize
         {
             SeeAllRow(title: String(localized: "All friends"), route: AllFriendsRoute())
