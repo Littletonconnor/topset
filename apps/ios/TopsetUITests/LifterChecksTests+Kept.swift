@@ -76,21 +76,20 @@ extension LifterChecksTests {
         phone.scrollUp()
     }
 
-    /// The first picture in the simulator's own library. iOS draws the picker, and it takes a while to load; the
-    /// page under it has a small picture called Photo too, so only one as large as the picker's counts.
+    /// The first picture in the simulator's own library. iOS draws the picker, and it takes a while to load. Its
+    /// pictures are named "Photo, March 30, 2018, 7:14 PM"; the page under it has one called just Photo.
     @MainActor private func choosePhoto(_ phone: MonthPhone) {
         phone.openAccount()
         guard phone.tap("Choose photo") else { return }
-        let pictures = phone.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))
         let end = Date().addingTimeInterval(40)
-        var picture: CGRect?
+        var picture: MonthScreen.Node?
         repeat {
             Launch.settle(1)
-            picture = pictures.allElementsBoundByIndex.map(\.frame).first { $0.width > 90 && $0.height > 90 }
+            picture = phone.look().nodes.first { $0.kind == .image && $0.label.hasPrefix("Photo,") }
         } while picture == nil && Date() < end
         phone.keep("photos")
         if let picture {
-            phone.tap(at: CGPoint(x: picture.midX, y: picture.midY))
+            phone.tap(at: picture.point)
         } else {
             phone.problem("iOS showed no pictures to pick", keeping: "no-pictures")
             phone.tap("Cancel", within: 2, optional: true)
