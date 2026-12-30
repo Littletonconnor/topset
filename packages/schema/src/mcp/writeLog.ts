@@ -27,7 +27,7 @@ export const LogCardioInput = z
     effort: CardioEffort.optional().describe("How hard the lifter said it felt; never guess."),
   })
   .refine((cardio) => (cardio.avg_bpm ?? 0) <= (cardio.max_bpm ?? 250), {
-    message: "avg_bpm can't be above max_bpm",
+    error: "avg_bpm can't be above max_bpm",
     path: ["avg_bpm"],
   });
 
@@ -123,11 +123,11 @@ export const SaveReportInput = z
     ...writeInput,
   })
   .refine((input) => input.kind === "block" || input.lifts.length <= 3, {
-    message: "A weekly report takes 1–3 lifts",
+    error: "A weekly report takes 1–3 lifts",
     path: ["lifts"],
   })
   .refine((input) => input.kind === "block" || input.carry_forward === undefined, {
-    message: "carry_forward is for program recaps (block) only",
+    error: "carry_forward is for program recaps (block) only",
     path: ["carry_forward"],
   });
 

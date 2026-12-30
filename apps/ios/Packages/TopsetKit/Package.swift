@@ -48,8 +48,8 @@ let package = Package(
         // that every CI run either downloaded or restored from cache before compiling anything.
         .binaryTarget(
             name: "Sentry",
-            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.37.0/Sentry.xcframework.zip",
-            checksum: "93ce95ade665fa27cc05c9b3e644cc4c9c599b39aaa49dae5b9b79041db30126"
+            url: "https://github.com/getsentry/sentry-cocoa/releases/download/9.38.0/Sentry.xcframework.zip",
+            checksum: "5a51d17271388c526f151f7e6f7ec488a3675986c6e8913dd6823df62f47e93b"
         ),
 
         // The training math, ported from packages/training. Plain Swift with no

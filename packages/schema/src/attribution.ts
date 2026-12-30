@@ -15,7 +15,7 @@ export const Actor = z
     name: z.string().min(1).max(40),
   })
   .refine((actor) => (actor.kind === "ai") === (actor.connection_id !== null), {
-    message: "connection_id is required for an ai actor and must be null otherwise",
+    error: "connection_id is required for an ai actor and must be null otherwise",
     path: ["connection_id"],
   });
 
