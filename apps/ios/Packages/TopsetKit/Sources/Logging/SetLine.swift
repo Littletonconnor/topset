@@ -29,6 +29,7 @@ struct SetLine: View {
             if set.loadInDoubt {
                 LoadCheck(set: set, fix: { actions.edit(set, .weight) }, confirm: { actions.confirmLoad(set) })
                     .padding(.leading, Space.s1 + SetBadge.size + Space.s3)
+                    .id(LoadCheck.place(set.id))
                     .motionTransition(.slide(.top))
             }
         }

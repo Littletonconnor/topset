@@ -7,8 +7,13 @@ import SwiftUI
 struct LiftScroll<Content: View>: View {
     /// The set the keypad types into.
     let typingID: WorkoutSet.ID?
+    /// The set asked about for a weight that looks mistyped; nil when none is.
+    var askedID: WorkoutSet.ID?
     let putKeypadAway: () -> Void
     @ViewBuilder let content: Content
+
+    /// The question came up and the lifter hasn't scrolled since.
+    @State private var bringsQuestion = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -23,7 +28,9 @@ struct LiftScroll<Content: View>: View {
             .scrollIndicators(.hidden)
             // Scrolling the page puts the keypad away, as Messages does with its keyboard.
             .onScrollPhaseChange { _, phase in
-                if phase == .interacting { putKeypadAway() }
+                guard phase == .interacting else { return }
+                bringsQuestion = false
+                putKeypadAway()
             }
             // Content passing under the strip stops at a crisp edge instead of showing through.
             .scrollEdgeEffectStyle(.hard, for: .top)
@@ -32,7 +39,15 @@ struct LiftScroll<Content: View>: View {
             // moves to another, and again once the keypad has risen.
             .onChange(of: typingID) { showTypedSet(proxy) }
             .onScrollGeometryChange(for: CGFloat.self, of: \.contentInsets.bottom) { was, now in
-                if now > was { showTypedSet(proxy) }
+                guard now > was else { return }
+                showTypedSet(proxy)
+                showQuestion(proxy)
+            }
+            // The question can come up below the screen, under the sets before it. It comes into sight once it is
+            // asked, and again as the rest bar rises over the foot of the page.
+            .onChange(of: askedID) { _, asked in
+                bringsQuestion = asked != nil
+                showQuestion(proxy)
             }
             // The check is at the foot of the set's card.
             .practiceScroll(to: .logSet) { proxy.scrollTo(SetCard.place, anchor: .bottom) }
@@ -44,5 +59,11 @@ struct LiftScroll<Content: View>: View {
     private func showTypedSet(_ proxy: ScrollViewProxy) {
         guard typingID != nil else { return }
         Motion.animate(.scroll) { proxy.scrollTo(SetCard.place) }
+    }
+
+    /// Scrolls the page the least it takes to show the question and its buttons, until the lifter scrolls it.
+    private func showQuestion(_ proxy: ScrollViewProxy) {
+        guard bringsQuestion, typingID == nil, let askedID else { return }
+        Motion.animate(.scroll) { proxy.scrollTo(LoadCheck.place(askedID)) }
     }
 }

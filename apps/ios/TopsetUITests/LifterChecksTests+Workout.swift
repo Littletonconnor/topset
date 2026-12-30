@@ -48,15 +48,16 @@ extension LifterChecksTests {
         return (Int(longer) ?? .max) <= 2000 ? longer : "1" + weight
     }
 
-    /// The question sits under the set it is about, which can be below the warm-ups and behind the rest.
+    /// The page brings the question into sight above the rest, however far down its set is.
     @MainActor private func asksAboutWeight(_ phone: MonthPhone) -> Bool {
-        for _ in 0..<4 {
+        for _ in 0..<8 {
             let screen = phone.look()
             let rest = screen.button("Skip rest")?.frame.minY ?? .infinity
             if let answer = screen.button("It's right"), answer.frame.maxY < rest { return true }
-            phone.scrollDown()
+            Launch.settle(0.5)
         }
-        return phone.waitFor("It's right", within: 2)
+        phone.problem("the question about the weight isn’t in sight", keeping: "question-out-of-sight")
+        return false
     }
 
     /// The first set logged far too heavy, asked about, and fixed.

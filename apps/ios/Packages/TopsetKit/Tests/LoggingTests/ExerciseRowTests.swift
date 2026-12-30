@@ -1,3 +1,4 @@
+import Foundation
 import Store
 import SwiftData
 import Testing
@@ -20,6 +21,26 @@ struct ExerciseRowTests {
         let row = ExerciseRow(id: lift.id, index: 0, entries: [.init(exercise: lift, sets: lift.orderedSets)])
         #expect(row.workingSets.count == sets.count - 1)
         #expect(!row.workingSets.contains { $0.type == .warmup })
+    }
+
+    @Test("the page asks about the doubtful set logged last, whatever its place, and about none once it is settled")
+    func askedAbout() throws {
+        let container = try TopsetStore.makeContainer(inMemory: true)
+        let log = WorkoutLog(context: container.mainContext)
+        let lift = log.add(try #require(Catalog.exercise("barbell-bench-press")), to: log.start(), for: nil)
+        let sets = lift.orderedSets
+        try #require(sets.count >= 2)
+        let row = ExerciseRow(id: lift.id, index: 0, entries: [.init(exercise: lift, sets: sets)])
+        #expect(row.askedAbout == nil)
+        for (set, minutes) in [(sets[1], 1.0), (sets[0], 5.0)] {
+            set.completedAt = Date(timeIntervalSince1970: minutes * 60)
+            set.loadInDoubt = true
+        }
+        #expect(row.askedAbout?.id == sets[0].id)
+        sets[0].loadInDoubt = false
+        #expect(row.askedAbout?.id == sets[1].id)
+        sets[1].loadInDoubt = false
+        #expect(row.askedAbout == nil)
     }
 
     @Test("a lift is done once its working sets are, whatever its warm-ups")

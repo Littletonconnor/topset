@@ -1,3 +1,4 @@
+import Foundation
 import Store
 import Training
 
@@ -10,6 +11,12 @@ struct ExerciseRow: Identifiable {
 
     /// The sets the strip ticks under the drawing: working sets only, never a warm-up.
     var workingSets: [WorkoutSet] { entries.flatMap(\.sets).filter { $0.type.isWork } }
+
+    /// The set the page asks about: of those whose weight looks mistyped, the one logged last.
+    var askedAbout: WorkoutSet? {
+        entries.flatMap(\.sets).filter(\.loadInDoubt)
+            .max { ($0.completedAt ?? .distantPast) < ($1.completedAt ?? .distantPast) }
+    }
 
     /// Every working set logged: the strip's check, matching its ticks. An
     /// unlogged warm-up doesn't hold it back.
