@@ -44,6 +44,8 @@ public struct HomeScreen: View {
     @Query var friendsStates: [FriendsState]
     @State var data = HomeData()
     @State var built = false
+    /// Friends, last on the page and below what the screen shows, waits until everything over it is in.
+    @State var showsFriends = false
     /// How long Today took to show, for one note a launch.
     @State var opened = Stopwatch()
     /// What each of Today's reads was last worked out from.
@@ -134,7 +136,7 @@ public struct HomeScreen: View {
             // so Home leaves out the workout rather than say the same thing twice.
             if built, running.isEmpty { mainCard }
             starter
-            if built { friends() }
+            if showsFriends { friends() }
         }
     }
 

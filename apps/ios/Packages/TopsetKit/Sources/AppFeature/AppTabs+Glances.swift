@@ -11,7 +11,15 @@ import SwiftData
 extension AppTabs {
     /// Reads recent days from Apple Health, then sends any that changed.
     func refreshHealth() async {
+        // A night's sleep read beside Today's own reads would have it start over.
+        await LaunchWait.current.over()
         if await health.refresh() > 0 { sync.schedule() }
+    }
+
+    /// Six months of lifts are read for the widgets: at launch, once Today is up.
+    func startWidgets() async {
+        await LaunchWait.current.over()
+        WidgetRefresh.start(in: context)
     }
 
     /// Shows Health's permission sheet from the readiness card, then reads.

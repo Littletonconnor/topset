@@ -11,7 +11,7 @@ struct HeavyPathTests {
         ]
         let others: [[UInt]] = [[1, 2, 4, 20], [1, 2, 4, 20], [1, 2, 4, 20], [1, 5]]
         #expect(
-            HeavyPath.among(looks + others) == [
+            HeavyPath.among(looks + others, least: 0.2) == [
                 .init(calls: [1, 2, 3], share: 0.6), .init(calls: [1, 2, 4, 20], share: 0.3),
             ])
     }
@@ -26,6 +26,14 @@ struct HeavyPathTests {
     @Test("what is left once the heaviest are told is not told again as a part of them")
     func parts() {
         let looks = Array(repeating: [1, 2, 3], count: 7) + [[1, 2, 7], [1, 2, 8], [1, 2, 9]] as [[UInt]]
-        #expect(HeavyPath.among(looks) == [.init(calls: [1, 2, 3], share: 0.7)])
+        #expect(HeavyPath.among(looks, least: 0.2) == [.init(calls: [1, 2, 3], share: 0.7)])
+    }
+
+    @Test("a launch spent in many places still names each that took a twentieth of it")
+    func spread() {
+        let looks = (0..<20).map { [1, 2, 10 + UInt($0 / 2)] } as [[UInt]]
+        let paths = HeavyPath.among(looks)
+        #expect(paths.count == 10)
+        #expect(paths.allSatisfy { $0.calls.count == 3 && $0.share == 0.1 })
     }
 }

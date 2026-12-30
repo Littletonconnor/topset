@@ -47,4 +47,22 @@ struct LaunchWaitTests {
         setup.forget()
         #expect(setup.wait(endingAt: start.addingTimeInterval(120)) == nil)
     }
+
+    @Test("other work goes ahead once Today is up, and after a while on a launch nobody watches")
+    func over() async {
+        let watched = launch(builtAfter: 0.1, openedAfter: 0.1)
+        var went = false
+        let work = Task {
+            await watched.over()
+            went = true
+        }
+        await Task.yield()
+        #expect(!went)
+        _ = watched.wait(endingAt: start.addingTimeInterval(1))
+        await work.value
+        #expect(went)
+        await watched.over()
+        let unseen = LaunchWait(firstOpen: FirstOpen(launchedAt: start, openedAt: nil), patience: .milliseconds(10))
+        await unseen.over()
+    }
 }
