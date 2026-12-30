@@ -90,7 +90,7 @@ extension WristLog {
         guard let lift = workout?.lift(row.liftID), !row.isLogged,
             lift.columns.isComplete(figure, needsWeight: lift.loadMode == .weight)
         else { return false }
-        add(.set(.init(setID: row.id, liftID: row.liftID, figure: figure, loggedAt: now)), now: now)
+        add(.set(result(row, figure: figure, loggedAt: now)), now: now)
         return true
     }
 
@@ -98,14 +98,20 @@ extension WristLog {
     public mutating func rate(_ row: WorkoutCopy.Row, rpe: Double, now: Date = .now) {
         guard var figure = workout?.row(row.id)?.figure, let at = row.loggedAt else { return }
         figure.rpe = rpe
-        add(.set(.init(setID: row.id, liftID: row.liftID, figure: figure, loggedAt: at)), now: now)
+        add(.set(result(row, figure: figure, loggedAt: at)), now: now)
     }
 
     /// Takes the set logged last back to planned, keeping its numbers.
     public mutating func undoLast(now: Date = .now) {
         guard var row = workout?.lastLogged else { return }
         row.figure.rpe = nil
-        add(.set(.init(setID: row.id, liftID: row.liftID, figure: row.figure, loggedAt: nil)), now: now)
+        add(.set(result(row, figure: row.figure, loggedAt: nil)), now: now)
+    }
+
+    private func result(_ row: WorkoutCopy.Row, figure: SetInput, loggedAt: Date?) -> WatchCommand.Result {
+        WatchCommand.Result(
+            setID: row.id, liftID: row.liftID, exerciseID: workout?.lift(row.liftID)?.exerciseID, figure: figure,
+            loggedAt: loggedAt)
     }
 
     /// One more set of a lift.

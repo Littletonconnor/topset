@@ -34,7 +34,7 @@ enum KeptKeys {
 
     /// The start of names that carry an id: a check-in's answers, a deck being played, an import's names.
     static let trainingStarts = [
-        "checkIn.opened.", "checkIn.answered.", "blockCheckIn.", "deck-run-", "import.answers.",
+        "checkIn.opened.", "checkIn.answered.", "blockCheckIn.", "deck-run-", "import.answers.", "workout.unstarted.",
     ]
 
     /// About this phone, not the lifter: what sync has done, what iOS was asked, launch switches.

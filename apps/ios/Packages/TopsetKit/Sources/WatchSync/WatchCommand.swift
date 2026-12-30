@@ -10,12 +10,15 @@ public struct WatchCommand: Codable, Hashable, Sendable {
         public var setID: String
         /// Its lift, so a set done while the phone took its row away is still kept.
         public var liftID: String
+        /// What the lift is, so a set done after the phone took the whole lift away is still kept.
+        public var exerciseID: String?
         public var figure: SetInput
         public var loggedAt: Date?
 
-        public init(setID: String, liftID: String, figure: SetInput, loggedAt: Date?) {
+        public init(setID: String, liftID: String, exerciseID: String? = nil, figure: SetInput, loggedAt: Date?) {
             self.setID = setID
             self.liftID = liftID
+            self.exerciseID = exerciseID
             self.figure = figure
             self.loggedAt = loggedAt
         }

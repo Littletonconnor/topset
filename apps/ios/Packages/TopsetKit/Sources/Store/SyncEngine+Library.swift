@@ -13,7 +13,7 @@ extension SyncEngine {
     /// so the server rarely has news.
     static let libraryInterval: TimeInterval = 15 * 60
 
-    /// One day's change an AI made and the server accepted, new to this phone.
+    /// One day's change an AI made and the server accepted, new to this phone, or one undone elsewhere.
     struct PulledChange: Sendable, Equatable {
         var programID: String
         var week: Int
@@ -21,6 +21,7 @@ extension SyncEngine {
         var changes: [AdjustOp]
         /// A workout started after this opened with it.
         var arrivedAt: Date
+        var isUndone = false
     }
 
     /// The changes to a day that arrived since the last call.
@@ -118,7 +119,7 @@ extension SyncEngine {
         return actor.name
     }
 
-    /// Returns the AI's changes to one day that are new here.
+    /// Returns the AI's changes to one day that are new here, and those undone elsewhere.
     private func merge(_ record: ProgramRecord, into program: Program, at date: Date) -> [PulledChange] {
         var arrived: [PulledChange] = []
         let versionIDs = Set(program.versions.map(\.id))
@@ -139,7 +140,12 @@ extension SyncEngine {
         for stored in record.overrides {
             if let existing = overrides[stored.id.rawValue] {
                 // A change still waiting to reach the server wins over what it holds.
-                if existing.sentAt != nil, existing.deletedAt == nil { existing.deletedAt = stored.deletedAt }
+                guard existing.sentAt != nil, existing.deletedAt == nil, stored.deletedAt != nil else { continue }
+                existing.deletedAt = stored.deletedAt
+                arrived.append(
+                    PulledChange(
+                        programID: program.id, week: existing.week, dayKey: existing.dayKey,
+                        changes: existing.changes, arrivedAt: .now, isUndone: true))
                 continue
             }
             let copy = SessionOverride(

@@ -22,7 +22,17 @@ extension ProgramBook {
         if let program = entry.programID.flatMap(findProgram) {
             upload(program, at: date)
         }
+        takeBackFromRunningWorkout(entry)
         save()
+    }
+
+    /// Undone in the middle of the workout it changed, the sets left go back too. Last, so it is saved with the undo.
+    private func takeBackFromRunningWorkout(_ entry: ChangeEntry) {
+        guard entry.action == .adjustmentAccepted || entry.action == .overrideAdded,
+            let override = entry.overrideID.flatMap(findOverride), let program = override.program
+        else { return }
+        takeBackFromRunningWorkout(
+            override.changes, program: program, week: override.week, dayKey: override.dayKey)
     }
 
     /// Makes an older version's plan the current one again, as a new version,

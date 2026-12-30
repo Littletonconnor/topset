@@ -4,7 +4,8 @@ import SwiftData
 import Training
 
 /// The rest of a running workout's plan, after a sign-in brought the workout back. The account holds the sets
-/// logged and what each of those lifts was planned at, never the sets still to do, so they are planned again here.
+/// logged and what each of those lifts was planned at, never the sets still to do, so they are planned again here. Lifts outside the program come
+/// from what was kept beside the workout.
 extension WorkoutLog {
     /// Gives each lift the sets it has left, and a program day the lifts not begun, in the day's order and at
     /// today's weights. Nothing is sent: a set is news to the account once it is logged.
@@ -13,6 +14,7 @@ extension WorkoutLog {
         let before = workout.exercises.reduce(0) { $0 + $1.sets.count }
         for lift in workout.orderedExercises where lift.run == nil { planSetsLeft(of: lift) }
         planLiftsLeft(of: workout, for: athlete)
+        addUnstarted(to: workout)
         save()
         let after = workout.exercises.reduce(0) { $0 + $1.sets.count }
         Diagnostics.note("plan brought back", area: "workout", ["sets": .int(after - before)])
@@ -23,6 +25,25 @@ extension WorkoutLog {
         let have = lift.sets.count(where: \.type.isWork)
         guard have > 0, have < lift.plannedSets else { return }
         for _ in have..<lift.plannedSets { appendSet(to: lift) }
+    }
+
+    /// The lifts added outside the program and not begun, as they were left.
+    private func addUnstarted(to workout: Workout) {
+        guard let kept = UnstartedLifts.read(workout.id, from: defaults) else { return }
+        var order = workout.orderedExercises
+        for each in kept.lifts where !order.contains(where: { $0.id == each.id }) {
+            guard let lift = each.remade(lastSets: stats(of: each.exerciseID)?.lastSets) else { continue }
+            lift.workout = workout
+            context.insert(lift)
+            for (index, row) in each.sets.enumerated() {
+                let prefill = Prefill.Row(
+                    type: row.type, loadLb: row.loadLb, reps: row.reps, durationS: row.durationS,
+                    distanceM: row.distanceM)
+                insertSet(WorkoutSet(position: index + 1, row: prefill), into: lift)
+            }
+            order.insert(lift, at: min(max(0, each.position - 1), order.count))
+        }
+        tidySupersets(order)
     }
 
     /// The day's lifts with no set logged, each after the one the day has before it.

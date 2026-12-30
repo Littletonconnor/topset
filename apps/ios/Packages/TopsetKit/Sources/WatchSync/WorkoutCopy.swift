@@ -8,6 +8,8 @@ public struct WorkoutCopy: Codable, Hashable, Sendable, Identifiable {
     /// One lift: how its sets read and what they need.
     public struct Lift: Codable, Hashable, Sendable, Identifiable {
         public var id: String
+        /// What it is in the catalog; nil from a phone that didn't say.
+        public var exerciseID: String?
         public var name: String
         public var tracking: Tracking
         public var loadMode: LoadMode

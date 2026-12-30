@@ -16,6 +16,29 @@ extension WorkoutLog {
         return added
     }
 
+    /// A lift with one set, about to be logged, under the ids the Watch knows them by. It goes after the lifts begun
+    /// and fills no slot: another lift may have it by now.
+    public func addDone(
+        _ exercise: CatalogExercise, ids: (lift: String, set: String), as type: SetType, to workout: Workout
+    ) -> WorkoutExercise {
+        var order = workout.orderedExercises.filter { !$0.isDeleted }
+        let index = order.lastIndex { $0.sets.contains(where: \.isLogged) }.map { $0 + 1 } ?? 0
+        let lift = WorkoutExercise(
+            exercise: exercise, position: index + 1,
+            plan: PrescriptionInput(sets: 1, reps: nil, rpe: nil, target: .rpe),
+            targetLoadLb: nil, lastTime: nil)
+        lift.id = ids.lift
+        lift.workout = workout
+        context.insert(lift)
+        let set = WorkoutSet(position: 1, row: .init(type: type, loadLb: nil, reps: nil))
+        set.id = ids.set
+        insertSet(set, into: lift)
+        order.insert(lift, at: index)
+        tidySupersets(order)
+        commit(workout)
+        return lift
+    }
+
     /// Moves a set just logged to when the Watch logged it, which is earlier
     /// when the phone was out of reach. Its rest ran from then too.
     public func backdate(_ set: WorkoutSet, to date: Date, resting: Bool) {
