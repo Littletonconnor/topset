@@ -7,7 +7,7 @@ extension NightLiftersTests {
         guard phone.signIn(as: "builder@example.com"), phone.waitFor("Find my program") else { return }
         phone.goTo("Train")
         phone.keepPage("train-empty")
-        phone.tap("New program")
+        phone.tap("New workout or program")
         phone.keep("new-program-menu")
         phone.tap("Build it yourself")
         Launch.settle(1)

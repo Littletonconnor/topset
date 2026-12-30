@@ -179,10 +179,14 @@ extension ProgramsScreen {
         }
     }
 
-    /// + in the bar, a menu of the ways to start a program, and the one place that
-    /// offers an AI to a lifter who has none connected.
+    /// + in the bar: a HIIT workout to type for today, then the ways to start a program, and the one
+    /// place that offers an AI to a lifter who has none connected.
     var newProgramMenu: some View {
         Menu {
+            // One workout at a time, as with the empty one.
+            if running.isEmpty {
+                Section { Button("HIIT workout", systemImage: "timer") { onRoute(.hiit) } }
+            }
             Button("Find my program", systemImage: "wand.and.stars") { newProgram = .forMe }
             Button("Build it yourself", systemImage: "square.and.pencil") { newProgram = .build }
             Button("Ask your AI", systemImage: "sparkles") { newProgram = .ask }
@@ -190,7 +194,7 @@ extension ProgramsScreen {
                 Section { Button("Max day", systemImage: "flag") { onRoute(.maxDay) } }
             }
         } label: {
-            Label("New program", systemImage: "plus").labelStyle(.iconOnly)
+            Label("New workout or program", systemImage: "plus").labelStyle(.iconOnly)
         }
     }
 
