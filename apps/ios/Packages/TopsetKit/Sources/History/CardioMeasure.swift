@@ -51,4 +51,15 @@ nonisolated enum CardioMeasure: Hashable, Sendable {
         case .time: lengthText(amount)
         }
     }
+
+    /// Minutes read well up to here, then hours.
+    private static let hoursFrom = 36_000.0
+
+    /// "35" and "mi", "12" and "hours", or how many there were where nothing was measured.
+    func total(_ runs: [RunSummary], noun: SessionNoun) -> (number: String, unit: String) {
+        let all = runs.map(amount).reduce(0, +)
+        guard all > 0 else { return (runs.count.formatted(), runs.count == 1 ? noun.one : noun.many) }
+        guard self == .time, all >= Self.hoursFrom else { return figure(all) }
+        return ((all / 3600).formatted(.number.precision(.fractionLength(0))), String(localized: "hours"))
+    }
 }

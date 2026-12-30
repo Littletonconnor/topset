@@ -4,8 +4,6 @@ import CoreGraphics
 struct KettlebellRackShape: Equatable {
     let width: CGFloat
     let shelves: Int
-    /// A face stands at the start of each shelf.
-    let hasFaces: Bool
     /// From one shelf to the next.
     var step = Self.usual
 
@@ -15,7 +13,6 @@ struct KettlebellRackShape: Equatable {
     static let front: CGFloat = 19
     /// From the page's edge to a post.
     static let margin: CGFloat = 24
-    static let face: CGFloat = 32
 
     var height: CGFloat { CGFloat(shelves) * step + Self.above }
     /// The posts stand a little over the top shelf's kettlebells.
@@ -27,14 +24,14 @@ struct KettlebellRackShape: Equatable {
     /// Where on its shelf each kettlebell stands. They close up rather than run off the end.
     func bells(_ count: Int, of item: RackItem = .kettlebell) -> [CGFloat] {
         guard count > 0 else { return [] }
-        let start = Self.margin + 11 + (hasFaces ? Self.face + Space.s2 : 0)
+        let start = Self.margin + 11
         let step = apart(count, of: item)
         return (0..<count).map { start + step * (CGFloat($0) + 0.5) }
     }
 
     /// From the middle of one to the next on a shelf of `count`.
     func apart(_ count: Int, of item: RackItem) -> CGFloat {
-        let start = Self.margin + 11 + (hasFaces ? Self.face + Space.s2 : 0)
+        let start = Self.margin + 11
         let widest = item == .plate ? step - Self.front - 8 : item.apart
         return min(widest, max(width - Self.margin - 11 - start, 0) / CGFloat(max(count, 1)))
     }

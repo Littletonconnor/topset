@@ -3,8 +3,8 @@ import Store
 
 /// One month laid out as calendar rows: blanks before the first day so it
 /// lands under its weekday, then every day with its `localDate` key.
-struct MonthGrid {
-    struct Cell: Identifiable, Hashable {
+nonisolated struct MonthGrid {
+    nonisolated struct Cell: Identifiable, Hashable {
         /// Negative for the leading blanks, else the day of the month.
         let id: Int
         let date: Date?

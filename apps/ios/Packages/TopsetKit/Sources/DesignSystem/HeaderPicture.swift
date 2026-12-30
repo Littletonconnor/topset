@@ -20,6 +20,10 @@ public enum HeaderPicture: Equatable, Sendable {
     case weeks([WeekBars.Week], symbol: String)
     /// A kettlebell for each workout.
     case rack([KettlebellShelf])
+    /// One thing on every day trained, a shelf a person or a week.
+    case dayRack(DayRack)
+    /// A plate for each lift that went up, stamped with how far.
+    case gains(GainRack)
     /// A plate for each workout of a lift, on up to four shelves. One height, however many there are.
     case plateRack([KettlebellShelf])
     /// A lift beside what goes on its bar: one side's plates.
@@ -44,6 +48,8 @@ public enum HeaderPicture: Equatable, Sendable {
         case .nights: NightBars.height
         case .weeks: WeekBars.height
         case .rack(let shelves): KettlebellRack.height(shelves.count) + Space.s4
+        case .dayRack(let rack): rack.height + Space.s4
+        case .gains(let rack): rack.height + Space.s4
         case .kit(let kit): kit.height
         case .plateRack: KettlebellRack.height(4, step: Self.plateStep(4)) + Space.s4
         case .lifter: room.alone + Space.s2
@@ -58,7 +64,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .bar: BentBarShape.foot
         case .nights: NightBarsShape.ground
         case .weeks: WeekBarsShape.ground
-        case .pins, .plates, .sets, .rack, .plateRack, .loaded, .kit, .lifter, .land: 0
+        case .pins, .plates, .sets, .rack, .dayRack, .gains, .plateRack, .loaded, .kit, .lifter, .land: 0
         }
     }
 
@@ -89,7 +95,9 @@ public enum HeaderPicture: Equatable, Sendable {
             let shape = WeekBarsShape(size: chart.size, amounts: weeks.map(\.amount))
             return (CGPoint(x: chart.minX + shape.runner.x, y: chart.minY + shape.runner.y + 8), 40)
         case .kit(let kit): return kit.plate(in: chart)
-        case .pins, .plates, .rack, .plateRack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
+        case .pins, .plates, .rack, .dayRack, .plateRack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
+        // The plates on the rack are the only ones to look at.
+        case .gains: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 0)
         // Alone in a small sky it is low, as the sun or the moon is; on a page of its own it is what there is to see.
         case .land where room.land == StandRoom.header.land:
             return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 30), 60)
@@ -153,6 +161,11 @@ struct HeaderPictureView: View {
         case .weeks(let weeks, let symbol): WeekBars(weeks, symbol: symbol, light: light)
         case .rack(let shelves):
             KettlebellRack(shelves, light: light, opens: opens).frame(maxHeight: .infinity, alignment: .bottom)
+        case .dayRack(let rack):
+            DayRackView(rack: rack, light: light, opens: opens).frame(maxHeight: .infinity, alignment: .bottom)
+        case .gains(let rack):
+            GainRackView(rack: rack, light: light, onOpen: opens?.tap)
+                .frame(maxHeight: .infinity, alignment: .bottom)
         case .plateRack(let shelves):
             if shelves.isEmpty {
                 Color.clear

@@ -24,6 +24,8 @@ struct StrengthAnswer: Equatable {
     /// The lift that moved most that way, and how far.
     let exerciseID: String
     let gain: LiftGain
+    /// Every lift compared, so a picture of them shows the ones the title counts.
+    let compared: Set<String>
 
     /// Fewer lifts than this is one lift's news, which its own page tells.
     static let minimumLifts = 2
@@ -63,6 +65,7 @@ struct StrengthAnswer: Equatable {
         of = moves.count
         exerciseID = most.exerciseID
         gain = most.gain
+        compared = Set(moves.map(\.exerciseID))
     }
 
     private static func move(_ lift: Lift, since month: Date, now: Date, calendar: Calendar) -> Move? {

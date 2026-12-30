@@ -3,8 +3,7 @@ import Foundation
 import Store
 import Training
 
-/// The top of History in words and pins: how many lifts are up and since when, and a pin for each lift done lately
-/// with a gold plate for what went on it.
+/// The top of History: how many lifts are up and since when, and a plate for each one, stamped with how far it came.
 struct HistorySky: Equatable {
     /// A lift done lately, as its row has it.
     struct Lift: Equatable {
@@ -15,49 +14,46 @@ struct HistorySky: Equatable {
     /// "5 of 6 lifts up", or "History" for someone with cardio alone.
     let title: String
     let detail: String?
-    let pins: [PlatePins.Pin]
-    /// What a gold plate is; nil when there is no weight to stack.
-    let note: String?
-
-    /// Pins that keep room for "Overhead" and "Abduction" at full size.
-    static let most = 5
-    /// Gold plates a pin holds over its blue one.
-    static let plates = 7
+    /// Nil for someone with cardio alone.
+    let rack: GainRack?
 
     /// - Parameters:
     ///   - lifts: newest first.
     ///   - first: the first workout.
     init(
-        _ lifts: [Lift], answer: StrengthAnswer?, first: Date?, now: Date = .now, unit: WeightUnit = .current
+        _ lifts: [Lift], answer: StrengthAnswer?, first: Date?, now: Date = .now
     ) {
-        // Reps, holds and help have no plates to add: their rows under it say how they went.
-        let loaded = lifts.filter { [.weight, .added].contains($0.standing?.number.measure) }.prefix(Self.most)
-        let gains = loaded.map { max($0.standing?.gain?.progress ?? 0, 0) }
-        let each = Self.each(gains.max() ?? 0, unit: unit)
-        pins = zip(loaded, gains).map { lift, gain in
-            let gold = gain > 0 ? max(1, Int((gain / each).rounded())) : 0
-            let said = lift.standing?.gain.map { gain in
-                gain.gained.map { String(localized: "up \($0) \(gain.words)") } ?? gain.words
-            }
-            return PlatePins.Pin(
-                id: lift.id, label: Catalog.shortName(lift.id), done: 1 + gold, best: gold,
-                spoken: [Catalog.name(lift.id), said].compactMap(\.self).joined(separator: ", "))
+        // Only those the title counts: a lift newer than its month is news on its own row.
+        let counted = lifts.filter { answer?.compared.contains($0.id) ?? true }
+        let up = counted.compactMap { lift in
+            lift.standing?.gain.flatMap { $0.progress > 0 ? Self.gained(lift.id, $0) : nil }
         }
-        let size = "\(decimalText(each)) \(unit.symbol)"
-        note =
-            pins.isEmpty
-            ? nil
-            : gains.contains { $0 > 0 }
-                ? String(localized: "Gold is what you’ve added, a plate for every \(size).")
-                : String(localized: "Each \(size) you add is a gold plate.")
+        let plates = up.isEmpty ? lifts.compactMap(Self.standing) : up
+        rack = plates.isEmpty ? nil : GainRack(plates, isTall: Self.isTall(lifts.count))
         (title, detail) = Self.words(lifts, answer: answer, first: first, now: now)
     }
 
-    /// What one gold plate stands for: the smallest step that fits the biggest gain on a pin.
-    static func each(_ most: Double, unit: WeightUnit) -> Double {
-        let step = unit == .pounds ? 5.0 : 2.5
-        let sizes = [1.0, 2, 4, 5, 10, 20, 40].map { $0 * step }
-        return sizes.first { (most / $0).rounded() <= Double(plates) } ?? most / Double(plates)
+    /// Whether there may be two shelves of plates, known before any lift is read.
+    static func isTall(_ lifts: Int) -> Bool { lifts > 3 }
+
+    private static func gained(_ id: String, _ gain: LiftGain) -> GainRack.Plate {
+        // Help taken off is progress, so it reads as less of it.
+        let sign = gain.measure.lessIsBetter ? "\u{2212}" : "+"
+        return .init(
+            id: id, name: Catalog.name(id), figure: sign + gain.measure.number(gain.progress),
+            unit: gain.measure.unit(gain.progress), isGain: true,
+            spoken: gain.measure == .help
+                ? String(localized: "\(Catalog.name(id)), \(gain.size) less help \(gain.since)")
+                : String(localized: "\(Catalog.name(id)), up \(gain.size) \(gain.since)"))
+    }
+
+    /// Where a lift is, while none has gone up yet.
+    private static func standing(_ lift: Lift) -> GainRack.Plate? {
+        guard let number = lift.standing?.number, let now = number.now else { return nil }
+        return .init(
+            id: lift.id, name: Catalog.name(lift.id), figure: number.measure.number(now),
+            unit: number.measure.unit(now), isGain: false,
+            spoken: "\(Catalog.name(lift.id)), \(number.measure.text(now))")
     }
 
     private static func words(

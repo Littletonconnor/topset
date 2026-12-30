@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A gym's rack with a kettlebell on it for each workout, gold for one with a new best: a shelf for each month, or for
-/// each person. The names stand on the front of the shelves. A tap on a shelf opens it, when there is something to open.
+/// each kind of cardio. The names stand on the front of the shelves. A tap on a shelf opens it, when there is something to open.
 public struct KettlebellRack: View {
     private let shelves: [KettlebellShelf]
     private let light: TrailLight
@@ -34,14 +34,13 @@ public struct KettlebellRack: View {
 
     /// How tall it stands.
     static func height(_ shelves: Int, step: CGFloat = KettlebellRackShape.usual) -> CGFloat {
-        KettlebellRackShape(width: 0, shelves: shelves, hasFaces: false, step: step).height
+        KettlebellRackShape(width: 0, shelves: shelves, step: step).height
     }
 
     public var body: some View {
         GeometryReader { proxy in
             let shape = KettlebellRackShape(
-                width: proxy.size.width, shelves: shelves.count, hasFaces: shelves.contains { $0.owner != nil },
-                step: step)
+                width: proxy.size.width, shelves: shelves.count, step: step)
             ZStack(alignment: .topLeading) {
                 Arriving { progress in
                     Canvas { context, _ in
@@ -68,7 +67,7 @@ public struct KettlebellRack: View {
 
     @ViewBuilder
     private func row(_ shelf: KettlebellShelf, shape: KettlebellRackShape) -> some View {
-        switch shelf.owner?.isMe == true ? nil : opens {
+        switch opens {
         case .tap(let open):
             Button {
                 open(shelf.id)
@@ -89,20 +88,12 @@ public struct KettlebellRack: View {
     private func words(_ shelf: KettlebellShelf) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
-            if let owner = shelf.owner {
-                FriendFace(
-                    id: owner.id, name: shelf.name, me: owner.isMe, size: KettlebellRackShape.face, color: shelf.color
-                )
-                .padding(.leading, Space.s1)
-                .padding(.bottom, 3)
-            }
             HStack(spacing: Space.s2) {
                 Text(verbatim: shelf.name).fontWeight(.semibold)
                 if shelf.detail != nil { Text(verbatim: shelf.tally) }
                 Spacer(minLength: 0)
                 Text(verbatim: shelf.detail ?? shelf.tally)
-                // A face already looks like something to tap.
-                if opens != nil, shelf.owner == nil { Chevron(on: light) }
+                if opens != nil { Chevron(on: light) }
             }
             .font(.topsetFootnote)
             .monospacedDigit()

@@ -29,51 +29,52 @@ struct HistorySkyTests {
         return .init(id: id, standing: .init(number: number, gain: LiftGain(number, now: now)))
     }
 
-    private func sky(_ lifts: [HistorySky.Lift], unit: WeightUnit = .pounds) -> HistorySky {
+    private func sky(_ lifts: [HistorySky.Lift]) -> HistorySky {
         let first = calendar.date(byAdding: .day, value: -13, to: now)
-        return HistorySky(lifts, answer: nil, first: first, now: now, unit: unit)
+        return HistorySky(lifts, answer: nil, first: first, now: now)
     }
 
-    @Test("a pin a lift, a gold plate for every 5 lb it went up, over a blue one")
-    func pins() {
+    @Test("a plate for each lift that is up, stamped with how far, the newest first")
+    func plates() {
         let sky = sky([
-            lift("back-squat", 265, 285), lift("barbell-row", 185, 185), lift("barbell-bench-press", 185, 187.5),
+            lift("back-squat", 265, 285), lift("barbell-row", 185, 185), lift("pull-up", 6, 9, inReps: true),
         ])
         #expect(sky.title == "2 of 3 lifts up")
         #expect(sky.detail == "Since Dec 7")
         #expect(
-            sky.pins == [
-                .init(id: "back-squat", label: "Squat", done: 5, best: 4, spoken: "Back Squat, up 20 lb since Dec 7"),
-                .init(id: "barbell-row", label: "Row", done: 1, spoken: "Barbell Row, Same since Dec 7"),
-                // Less than a plate still shows.
-                .init(
-                    id: "barbell-bench-press", label: "Bench", done: 2, best: 1,
-                    spoken: "Barbell Bench Press, up 2.5 lb since Dec 7"),
-            ])
-        #expect(sky.note == "Gold is what you’ve added, a plate for every 5 lb.")
+            sky.rack
+                == GainRack(
+                    [
+                        .init(
+                            id: "back-squat", name: "Back Squat", figure: "+20", unit: "lb", isGain: true,
+                            spoken: "Back Squat, up 20 lb since Dec 7"),
+                        .init(
+                            id: "pull-up", name: "Pull-Up", figure: "+3", unit: "reps", isGain: true,
+                            spoken: "Pull-Up, up 3 reps since Dec 7"),
+                    ], isTall: false))
     }
 
-    @Test("a big gain makes each plate worth more, so no pin overflows")
-    func scale() {
-        #expect(HistorySky.each(20, unit: .pounds) == 5)
-        #expect(HistorySky.each(60, unit: .pounds) == 10)
-        #expect(HistorySky.each(20, unit: .kilograms) == 5)
-        #expect(HistorySky.each(9_000, unit: .pounds) > 1_000)
-    }
-
-    @Test("the first days have no gain to count, so it says how many lifts there are and what gold will be")
+    @Test("before any is up, a plate says where each lift is")
     func early() {
         let two = sky([lift("back-squat", 135, 135), lift("barbell-row", 95, 95)])
         #expect(two.title == "2 lifts so far")
-        #expect(two.note == "Each 5 lb you add is a gold plate.")
+        #expect(
+            two.rack
+                == GainRack(
+                    [
+                        .init(
+                            id: "back-squat", name: "Back Squat", figure: "135", unit: "lb", isGain: false,
+                            spoken: "Back Squat, 135 lb"),
+                        .init(
+                            id: "barbell-row", name: "Barbell Row", figure: "95", unit: "lb", isGain: false,
+                            spoken: "Barbell Row, 95 lb"),
+                    ], isTall: false))
         #expect(sky([lift("back-squat", 135, 145)]).title == "1 lift so far")
     }
 
-    @Test("reps have no plates, and cardio alone keeps the page's own name")
-    func nothingToStack() {
-        let pullUps = sky([lift("pull-up", 6, 9, inReps: true)])
-        #expect(pullUps.pins.isEmpty)
-        #expect(pullUps.note == nil)
+    @Test("cardio alone has no rack and keeps the page's own name")
+    func cardioAlone() {
+        #expect(sky([]).rack == nil)
         #expect(sky([]).title == "History")
         #expect(sky([]).detail == "Since Dec 7")
     }

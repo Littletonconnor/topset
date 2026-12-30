@@ -37,8 +37,8 @@ struct CardioScreen: View {
         let light = TrailLight(at: .now)
         let isEmpty = page?.runs.isEmpty == true
         SkyPage(title: title, light: light) { place in
-            if let rack = page?.rack {
-                CardioRackScene(title: title, rack: rack, place: place, light: light) { openedKind = $0 }
+            if let page, !page.runs.isEmpty {
+                CardioRackScene(title: title, page: page, place: place, light: light) { openedKind = $0 }
             } else {
                 CardioScene(
                     exerciseID: kind?.exerciseID ?? RunExercises.outdoor, title: title, number: nil,

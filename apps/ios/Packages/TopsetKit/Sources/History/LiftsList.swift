@@ -55,7 +55,9 @@ struct LiftsList: View {
         } else {
             let light = TrailLight(at: skyTime ?? .now)
             SkyPage(title: String(localized: "History"), light: light, spacing: Space.s2) { place in
-                HistoryHeader(sky: sky, lifterID: lifterID, place: place, light: light, onOpen: onOpen)
+                HistoryHeader(
+                    sky: sky, lifterID: lifterID, isTall: HistorySky.isTall(lifts.count), place: place, light: light,
+                    onOpen: onOpen)
             } rest: {
                 content
             }
@@ -82,19 +84,16 @@ struct LiftsList: View {
         .toolbarTitleDisplayMode(.inlineLarge)
     }
 
-    /// Whoever did the last lift or cardio, once it is known that no lift has weight to stack.
+    private var lifts: [ExerciseStats] { stats.filter { !CardioExercises.isCardio($0.exerciseID) } }
+
+    /// Whoever did the last cardio, for someone with no lifts, or the last lift once none has a number.
     private var lifterID: String? {
-        let lifts = stats.filter { !CardioExercises.isCardio($0.exerciseID) }
         guard let lift = lifts.first else { return stats.first?.exerciseID }
-        return sky?.pins.isEmpty == true ? lift.exerciseID : nil
+        return sky.map { $0.rack == nil } == true ? lift.exerciseID : nil
     }
 
     @ViewBuilder
     private var content: some View {
-        // At the largest text the ground has no room for it.
-        if typeSize.isAccessibilitySize, let note = sky?.note {
-            Text(verbatim: note).font(.topsetBody).foregroundStyle(Palette.ink2).padding(.bottom, Space.s4)
-        }
         if !unchecked.isEmpty {
             NamesToCheckRow(count: unchecked.reduce(0) { $0 + $1.namesToCheck })
                 .padding(.bottom, Space.s4)
@@ -127,7 +126,6 @@ struct LiftsList: View {
                 read[trend.exerciseID].map { StrengthAnswer.Lift(trend: trend, number: $0.number) }
             }, now: .now)
         let first = Diagnostics.attempt { try context.fetch(WorkoutQuery.first()) }?.first?.startedAt
-        let lifts = stats.filter { !CardioExercises.isCardio($0.exerciseID) }
         sky = HistorySky(
             lifts.map { .init(id: $0.exerciseID, standing: read[$0.exerciseID]) }, answer: answer, first: first)
         standings = read

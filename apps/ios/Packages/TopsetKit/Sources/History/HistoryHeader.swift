@@ -2,12 +2,15 @@ import DesignSystem
 import Store
 import SwiftUI
 
-/// The top of History: how many lifts are up, over a pin for each lift done lately. A pin opens its lift.
+/// The top of History: how many lifts are up, over a plate for each, stamped with what went on it. A plate opens its
+/// lift.
 struct HistoryHeader: View {
     /// Nil until the lifts are read: the sky holds their place.
     let sky: HistorySky?
-    /// Who stands there with no weight to stack: whoever did the last lift, or the last cardio.
+    /// Who stands there with cardio alone: whoever did the last.
     let lifterID: String?
+    /// Whether the rack may need two shelves, so the page under it doesn't move when the lifts are read.
+    let isTall: Bool
     let place: SkyPlace
     let light: TrailLight
     let onOpen: (String) -> Void
@@ -18,15 +21,13 @@ struct HistoryHeader: View {
             SkyWords(
                 eyebrow: sky?.title == title ? nil : title, title: sky?.title ?? " ", detail: sky.map(\.detail) ?? " ")
         } ground: {
-            // The names keep their place from the first frame, so the page under them doesn't move when they come.
-            if sky?.pins.isEmpty != true {
-                PlatePins.LiftNames(sky?.pins ?? [], light: light, note: sky?.note ?? " ", onSelect: onOpen)
-            }
+            EmptyView()
         }
     }
 
     private var picture: HeaderPicture {
-        if let lifterID, sky?.pins.isEmpty != false { return .lifter(lifterID) }
-        return .plates(sky?.pins ?? [], room: PlatePins.tall)
+        if let rack = sky?.rack { return .gains(rack) }
+        if let lifterID { return .lifter(lifterID) }
+        return .gains(GainRack([], isTall: isTall))
     }
 }
