@@ -25,7 +25,7 @@ struct RaisedBarPainter {
                 height: 11 * unit), 4 * unit, ink.post, in: context)
     }
 
-    private func upright(at x: CGFloat, _ ink: RackInks, in context: GraphicsContext) {
+    func upright(at x: CGFloat, _ ink: RackInks, in context: GraphicsContext) {
         let unit = shape.unit
         let post = CGRect(
             x: x - 7 * unit, y: shape.crown, width: 14 * unit, height: shape.floor - shape.crown + 4 * unit)
@@ -64,8 +64,10 @@ struct RaisedBarPainter {
 
     /// A bar across the middle of `size`, on its two hooks.
     ///
-    /// - Parameter whip: how far its ends hang below its middle, in points.
-    func bar(_ color: PlateColor, whip: CGFloat, in size: CGSize, _ context: GraphicsContext) {
+    /// - Parameters:
+    ///   - color: its plates'; nil for an empty bar, whose sleeves show.
+    ///   - whip: how far its ends hang below its middle, in points.
+    func bar(_ color: PlateColor?, whip: CGFloat, in size: CGSize, _ context: GraphicsContext) {
         let (unit, middle) = (shape.unit, CGPoint(x: size.width / 2, y: size.height / 2))
         for side in [CGFloat(-1), 1] { hook(at: middle.x + side * shape.half, side: side, y: middle.y, in: context) }
         let down = { (x: CGFloat) -> CGFloat in
@@ -75,6 +77,7 @@ struct RaisedBarPainter {
         RodPainter(light: light, width: 5.6 * unit).paint(
             across: middle.x - shape.reach + 2...middle.x + shape.reach - 2,
             grip: middle.x - 62 * unit...middle.x + 62 * unit, line: down, in: context)
+        guard let color else { return sleeves(at: middle, in: context) }
         // From the end in: how far, half its height, and how thick.
         let plates: [(from: CGFloat, half: CGFloat, thick: CGFloat)] = [(11.5, 21, 8), (22, 31, 11), (34, 31, 11)]
         for side in [CGFloat(-1), 1] {
@@ -89,6 +92,25 @@ struct RaisedBarPainter {
             box(
                 CGRect(x: collar - 2.2 * unit, y: down(collar) - 6 * unit, width: 4.4 * unit, height: 12 * unit),
                 1.5 * unit, light.line, in: context)
+        }
+    }
+
+    /// The thick ends plates go on, each with the collar they rest against.
+    private func sleeves(at middle: CGPoint, in context: GraphicsContext) {
+        let (unit, steel) = (shape.unit, light.steel)
+        for side in [CGFloat(-1), 1] {
+            let (end, collar) = (middle.x + side * shape.reach, middle.x + side * (shape.reach - 50 * unit))
+            let sleeve = CGRect(
+                x: min(end, collar), y: middle.y - 5 * unit, width: abs(end - collar), height: 10 * unit)
+            let stop = CGRect(x: collar - 2.5 * unit, y: middle.y - 9 * unit, width: 5 * unit, height: 18 * unit)
+            for (rect, radius) in [(sleeve, 3 * unit), (stop, 2 * unit)] {
+                context.fill(
+                    Path(roundedRect: rect.insetBy(dx: -0.8 * unit, dy: -0.8 * unit), cornerRadius: radius + 0.8),
+                    with: .color(light.line.opacity(0.8)))
+                context.fill(
+                    Path(roundedRect: rect, cornerRadius: radius),
+                    with: LandPainter.down([steel.bright, steel.face], from: rect.minY, to: rect.maxY))
+            }
         }
     }
 

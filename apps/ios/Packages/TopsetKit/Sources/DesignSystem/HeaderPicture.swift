@@ -28,6 +28,8 @@ public enum HeaderPicture: Equatable, Sendable {
     case plateRack([KettlebellShelf])
     /// A lift beside what goes on its bar: one side's plates.
     case loaded(String, [WeightPlate])
+    /// A bar on its rack with nothing on it yet: a workout with no lifts.
+    case emptyBar
     /// What the lifter measures or trains with: a scale, a tape, their gym.
     case kit(OwnKit)
     /// One lifter, as large as the picture allows.
@@ -43,6 +45,7 @@ public enum HeaderPicture: Equatable, Sendable {
         case .bar: 132
         case .loaded: Self.barHeight
         case .pins: room.pins + Space.s2
+        case .emptyBar: EmptyBar.height
         case .plates(let pins, let room): PlatePinsShape.height(pins, room: room) + Space.s2
         case .sets: SetBarShape.height
         case .nights: NightBars.height
@@ -63,15 +66,16 @@ public enum HeaderPicture: Equatable, Sendable {
         case .lifts, .days: WorkoutFloorShape.foot
         case .bar: BentBarShape.foot
         case .nights: NightBarsShape.ground
+        case .emptyBar: EmptyBar.foot
         case .weeks: WeekBarsShape.ground
         case .pins, .plates, .sets, .rack, .dayRack, .gains, .plateRack, .loaded, .kit, .lifter, .land: 0
         }
     }
 
-    /// A row of pins or a rack with words on it, which stands clearest over low mountains.
+    /// A row of pins or a rack, which stands clearest over low mountains.
     var isPins: Bool {
         switch self {
-        case .plates, .dayRack, .gains: true
+        case .plates, .dayRack, .gains, .emptyBar: true
         default: false
         }
     }
@@ -96,6 +100,7 @@ public enum HeaderPicture: Equatable, Sendable {
             )
         case .bar: return (CGPoint(x: chart.midX, y: chart.maxY - 52), 74)
         case .loaded: return (CGPoint(x: chart.minX + chart.width * 0.74, y: chart.maxY - 72), 88)
+        case .emptyBar: return (CGPoint(x: chart.midX, y: chart.maxY - 86), 80)
         case .sets: return (CGPoint(x: chart.minX + chart.width * 0.75, y: chart.maxY - 78), 100)
         // Beside the words, clear of the nights.
         case .nights: return (CGPoint(x: chart.maxX - 48, y: chart.minY - Space.s6), 26)
@@ -187,6 +192,7 @@ struct HeaderPictureView: View {
                 WeightBar(plates: plates, leading: proxy.size.width * HeaderPicture.besideBar.bar)
             }
             .accessibilityHidden(true)
+        case .emptyBar: EmptyBar(light: light)
         case .kit(let kit): OwnKitView(kit: kit, light: light)
         case .lifter(let id):
             GeometryReader { proxy in

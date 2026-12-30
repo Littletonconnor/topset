@@ -75,7 +75,7 @@ final class FirstWeekJourneyTests: XCTestCase {
         tap(app, app.buttons["Start without an account"], "Start without an account")
         tap(app, app.buttons["Empty workout"].firstMatch, "Empty workout")
         XCTAssertTrue(
-            app.buttons["Add an exercise"].waitForExistence(timeout: 10), "The workout didn't open from Today")
+            app.buttons["Search exercises"].waitForExistence(timeout: 10), "The workout didn't open from Today")
         keep(app, "first-empty-workout")
     }
 
