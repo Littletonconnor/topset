@@ -33,7 +33,7 @@ public enum WarmUpPlan {
         let input = WarmUps.Input(
             workingLb: work.loadLb, reps: work.reps, loadingType: exercise.loadingType, tracking: exercise.tracking,
             mechanic: exercise.mechanic, fromFloor: floor, warm: work.warm, calibrating: work.calibrating)
-        return WarmUps.sets(input, gym: gym)
+        return WarmUps.sets(input, gym: gym.forLift(exercise))
     }
 
     /// True when lifts before it today mainly worked every muscle group

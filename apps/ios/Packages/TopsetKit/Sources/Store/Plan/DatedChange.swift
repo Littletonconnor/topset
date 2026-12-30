@@ -64,13 +64,12 @@ public struct DatedChange: Equatable, Identifiable, Sendable {
     }
 
     /// What a day's changes add up to: rest, moved (the last move wins), or changed.
-    @MainActor
     public static func kind(of changes: [AdjustOp]) -> Kind {
         var kind = Kind.changed
         for change in changes {
             switch change {
             case .skipDay: return .rest
-            case .moveDay(let to): if let date = ProgramBook.date(from: to) { kind = .moved(date) }
+            case .moveDay(let to): if let date = LocalDate.date(from: to) { kind = .moved(date) }
             default: break
             }
         }

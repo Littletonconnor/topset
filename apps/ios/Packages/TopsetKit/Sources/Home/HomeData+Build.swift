@@ -39,7 +39,9 @@ nonisolated extension HomeData {
                 done: calendar.done(week: week, days: plan.days, log: log).count, of: plan.days.count,
                 daysLeft: max(0, left + 1))
         } else {
-            plannedWeekdays = Set(plan.days.compactMap { $0.weekday?.number })
+            let dates = WeekDays(containing: now).days.map(\.date)
+            let planned = source.plannedDates(dates)
+            plannedWeekdays = Set(dates.indices.filter { planned.contains(dates[$0]) }.map { $0 + 1 })
         }
     }
 }

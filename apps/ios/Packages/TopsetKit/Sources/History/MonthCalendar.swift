@@ -68,8 +68,8 @@ struct MonthCalendar: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(label)
                     .accessibilityValue(
-                        rested.contains(key)
-                            ? Text("Rest day") : planned.contains(key) ? Text("Planned") : Text(verbatim: ""))
+                        planned.contains(key)
+                            ? Text("Planned") : rested.contains(key) ? Text("Rest day") : Text(verbatim: ""))
             }
         } else {
             Color.clear.frame(maxWidth: .infinity, minHeight: Self.row, maxHeight: Self.row).accessibilityHidden(true)
@@ -78,6 +78,6 @@ struct MonthCalendar: View {
 
     private func mark(_ key: String) -> DayPlate.Mark {
         if trained[key] != nil { return bests.contains(key) ? .best : .trained }
-        return planned.contains(key) && !rested.contains(key) ? .planned : .plain
+        return planned.contains(key) ? .planned : .plain
     }
 }

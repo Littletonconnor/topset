@@ -18,7 +18,7 @@ extension WorkoutLog {
         else { return }
         let reps = Int(added.repRange?.max ?? 8)
         let rpe = added.rpeRange?.max ?? 8
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = gymInput.forLift(catalog)
         let load = Loads.snap(
             E1RM.loadForReps(e1rmLb: e1rm, reps: reps, rir: 10 - rpe), loadingType: catalog.loadingType, gym: gym,
             mode: .down)

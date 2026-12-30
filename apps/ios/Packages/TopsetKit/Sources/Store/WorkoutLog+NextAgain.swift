@@ -87,7 +87,7 @@ extension WorkoutLog {
     /// The lifts `again` would start with, at the sets, reps and load each opens at.
     private func opening(_ past: Workout, for athlete: Athlete?) -> [Prescription] {
         let stats = ExerciseStatsQuery.stats(for: Set(past.exercises.map(\.exerciseID)), in: context)
-        let gym = Profile(context: context).current()?.defaultGym?.input ?? WeightUnit.current.standardGym
+        let gym = gymInput
         return past.orderedExercises.compactMap { old in
             let done = old.sets.count { $0.type.isWork && $0.isLogged }
             guard done > 0, let exercise = Catalog.exercise(old.exerciseID) else { return nil }
@@ -100,7 +100,7 @@ extension WorkoutLog {
                 exercise, reps: reps.map { WireRange(min: $0.min, max: $0.max) }, fallback: WireRange(min: 8, max: 12),
                 loadLb: known?.nextLoadLb)
             let harder = startFromHarder(
-                exercise, over: known?.nextLoadLb, target: (reps, plan.rpe?.max), at: (gym, .now))
+                exercise, over: known?.nextLoadLb, target: (reps, plan.rpe?.max), at: (gym.forLift(exercise), .now))
             return Prescription(
                 slotKey: old.id, exerciseID: exercise.id, sets: done, reps: start.reps,
                 target: start.target.opening(at: harder?.loadLb ?? known?.nextLoadLb, measure: known?.nextMeasure),

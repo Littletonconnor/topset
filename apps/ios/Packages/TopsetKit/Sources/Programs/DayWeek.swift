@@ -145,8 +145,11 @@ struct DayWeek: Equatable {
             notes.append("\(count) \(count == 1 ? "set" : "sets") \(delta > 0 ? "more" : "fewer")")
         case .scaleLoad(_, let pct):
             if case .load(let lb) = row.shown.target {
-                let type = Catalog.exercise(row.shown.exerciseID)?.loadingType ?? .machine
-                row.shown.target = .load(lb: Loads.snap(lb * Double(100 + pct) / 100, loadingType: type, gym: gym))
+                let exercise = Catalog.exercise(row.shown.exerciseID)
+                row.shown.target = .load(
+                    lb: Loads.snap(
+                        lb * Double(100 + pct) / 100, loadingType: exercise?.loadingType ?? .machine,
+                        gym: gym.forLift(exercise)))
             }
             row.reweighed = true
         case .setLoad(_, let loadLb):

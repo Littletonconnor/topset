@@ -19,8 +19,9 @@ extension WorkoutLog {
 
     func apply(_ change: AdjustOp, to exercise: WorkoutExercise) {
         let left = exercise.orderedSets.filter { !$0.isLogged && $0.type.isWork }
-        let loading = Catalog.exercise(exercise.exerciseID)?.loadingType ?? .barbell
-        let gym = gymInput
+        let catalog = Catalog.exercise(exercise.exerciseID)
+        let loading = catalog?.loadingType ?? .barbell
+        let gym = gymInput.forLift(catalog)
         switch change {
         case .scaleLoad(_, let pct):
             for set in left {
