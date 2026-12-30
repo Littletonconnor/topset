@@ -50,7 +50,7 @@ public struct SkyStage<Words: View, Chart: View, Ground: View, Sky: View>: View 
         .frame(maxWidth: .infinity, alignment: .leading)
         .backgroundPreferenceValue(ChartBounds.self) { bounds in
             GeometryReader { proxy in
-                if let bounds { sky(proxy[bounds]).padding(.horizontal, -place.margin) }
+                if let bounds { sky(proxy.settled(bounds)).padding(.horizontal, -place.margin) }
             }
         }
     }

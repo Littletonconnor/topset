@@ -36,6 +36,15 @@ struct MonthGridTests {
         }
     }
 
+    @Test("Every week has seven days, the same ones in the same order, and no two alike")
+    func weeks() {
+        for month in 1...12 {
+            let grid = MonthGrid(month: date(month, 1), calendar: calendar)
+            #expect(grid.weeks.allSatisfy { $0.days.count == 7 && Set($0.days.map(\.id)).count == 7 })
+            #expect(Array(grid.weeks.flatMap(\.days).prefix(grid.cells.count)) == grid.cells)
+        }
+    }
+
     private func month(_ year: Int, _ month: Int) -> Date {
         calendar.date(from: DateComponents(year: year, month: month, day: 1)) ?? .distantPast
     }

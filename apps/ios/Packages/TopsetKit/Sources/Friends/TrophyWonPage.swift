@@ -38,7 +38,7 @@ struct TrophyWonPage<Buttons: View>: View {
         .safeAreaInset(edge: .bottom) { foot }
         .backgroundPreferenceValue(CupBounds.self) { cup in
             GeometryReader { proxy in
-                Landscape(light: light, stage: stage(cup.map { proxy[$0] }))
+                Landscape(light: light, stage: stage(cup.map { proxy.settled($0) }))
             }
             .overlay { FallingPlates().id(replays) }
             .clearStatusBar(on: light)
