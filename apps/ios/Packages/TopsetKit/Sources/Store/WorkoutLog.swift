@@ -59,51 +59,19 @@ public struct WorkoutLog {
     /// lifter's goal.
     @discardableResult
     public func add(_ exercise: CatalogExercise, to workout: Workout, for athlete: Athlete?) -> WorkoutExercise {
-        let stats = ExerciseStatsQuery.stats(for: exercise.id, in: context)
-        let goal = athlete?.goal ?? .general
-        let experience = athlete?.experience ?? .intermediate
-        var plan = StartingPlan.prescription(
-            goal: goal,
-            experience: experience,
-            mechanic: exercise.mechanic,
-            loadLb: stats?.nextLoadLb
-        )
-        if let stats, stats.decision != .firstTime {
-            plan.sets = stats.nextSets
-            plan.reps = stats.nextReps ?? plan.reps
-        }
-        let measure =
-            stats?.nextMeasure ?? MeasureRange.starting(tracking: exercise.tracking, scale: exercise.scale)
-        if measure != nil { plan.reps = nil }
-        // Never logged: a light first guess, when there is one to make.
-        let gym = gymInput.forLift(exercise)
-        let first =
-            stats == nil
-            ? firstLoad(exercise, target: (plan.reps?.max, plan.rpe?.max), gym: gym, on: workout.startedAt) : nil
-        let back = SoreLift.step(exercise, gym: gym, in: self, on: workout.startedAt)
-        let own = stats?.nextLoadLb ?? first
-        let aim = (reps: plan.reps, rpeMax: plan.rpe?.max)
-        let harder = back == nil ? startFromHarder(exercise, over: own, target: aim, at: (gym, workout.startedAt)) : nil
-        let load = back?.loadLb ?? harder?.loadLb ?? own
+        let opening = FreeOpening(exercise, for: athlete, on: workout.startedAt, in: self)
         let entry = WorkoutExercise(
             exercise: exercise,
             position: (workout.exercises.map(\.position).max() ?? 0) + 1,
-            plan: plan,
-            targetLoadLb: load,
-            lastTime: stats.flatMap { exercise.lastTimeText($0.lastSets) }
+            plan: opening.plan,
+            targetLoadLb: opening.loadLb,
+            lastTime: opening.lastTime
         )
-        entry.measure = measure
-        entry.targetReason = back?.because ?? harder?.because ?? (first != nil ? Self.firstLoadReason : nil)
+        entry.measure = opening.measure
+        entry.targetReason = opening.because
         entry.workout = workout
         context.insert(entry)
-        let rows =
-            measure.map { Prefill.measuredSets(sets: plan.sets, loadLb: load, measure: $0) }
-            ?? Prefill.workingSets(
-                .init(
-                    sets: plan.sets, reps: plan.reps, loadLb: load,
-                    climb: back == nil && harder == nil ? stats?.nextClimb ?? Climb() : Climb()),
-                last: stats?.lastSets ?? [])
-        insertSets(OpeningLoad.fewer(rows, share: back?.share ?? 1), into: entry, athlete: athlete)
+        insertSets(opening.rows, into: entry, athlete: athlete)
         commit(workout)
         return entry
     }

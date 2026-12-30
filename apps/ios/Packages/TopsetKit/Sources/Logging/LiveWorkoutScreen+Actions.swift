@@ -29,6 +29,8 @@ extension LiveWorkoutScreen {
         /// Reps left after an attempt on max day, which picks the next.
         case left(WorkoutSet)
         case picker
+        /// The same list, ready to type in.
+        case search
         case rest
 
         var id: String {
@@ -46,6 +48,7 @@ extension LiveWorkoutScreen {
             case .link(let link): "link-\(link.hashValue)"
             case .left(let set): "left-\(set.id)"
             case .picker: "picker"
+            case .search: "search"
             case .rest: "rest"
             }
         }
@@ -195,15 +198,19 @@ extension LiveWorkoutScreen {
             if workout.isHIIT {
                 AddMoveSheet { move in open = log.add(move, to: workout).id }
             } else {
-                picker
+                picker(searching: false)
             }
+        case .search:
+            picker(searching: true)
         }
     }
 
-    private var picker: some View {
-        ExercisePicker { exercise in
-            let added = log.add(exercise, to: workout, for: athlete)
-            open = added.id
-        }
+    private func picker(searching: Bool) -> some View {
+        ExercisePicker(searching: searching) { add($0) }
+    }
+
+    /// The lift at the end of the workout, on screen.
+    func add(_ exercise: CatalogExercise) {
+        open = log.add(exercise, to: workout, for: athlete).id
     }
 }

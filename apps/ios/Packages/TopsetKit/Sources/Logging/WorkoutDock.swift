@@ -7,7 +7,8 @@ import SwiftUI
 /// there is one. RPE is asked in the logged set's own row, not here.
 struct WorkoutDock: View {
     enum Action: Equatable {
-        case addExercise
+        /// Finds a lift the empty workout doesn't offer.
+        case search
         case finish
     }
 
@@ -49,8 +50,13 @@ struct WorkoutDock: View {
                 )
                 .padding(.bottom, Space.s2)
                 .motionTransition(.slide(.bottom))
-            } else if let action {
-                primary(action)
+            } else if action == .search {
+                searchButton
+                    .padding(.horizontal, Space.s4)
+                    .padding(.bottom, Space.s2)
+                    .motionTransition(.fade)
+            } else if action == .finish {
+                PrimaryButton("Finish workout", systemImage: "flag.checkered", action: handlers.action)
                     .padding(Space.s3)
                     .glassEffect(.regular, in: .rect(cornerRadius: Radius.dock))
                     .padding(.horizontal, Space.s2)
@@ -62,13 +68,17 @@ struct WorkoutDock: View {
         .motion(.layout, value: action)
     }
 
-    @ViewBuilder
-    private func primary(_ action: Action) -> some View {
-        switch action {
-        case .addExercise:
-            PrimaryButton("Add an exercise", systemImage: "plus", action: handlers.action)
-        case .finish:
-            PrimaryButton("Finish workout", systemImage: "flag.checkered", action: handlers.action)
+    /// A button drawn as the search field it opens, where iOS 26 puts one.
+    private var searchButton: some View {
+        Button(action: handlers.action) {
+            Label("Search exercises", systemImage: "magnifyingglass")
+                .font(.topsetBody)
+                .foregroundStyle(Palette.ink2)
+                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+                .padding(.horizontal, Space.s4)
+                .contentShape(.capsule)
         }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .capsule)
     }
 }

@@ -8,7 +8,7 @@ import Testing
 struct HeaderPictureTests {
     private let pictures: [HeaderPicture] = [
         .lifts((0..<5).map { .init("lift-\($0)", sets: 4) }), .bar([WeightPlate(45, metric: false)]),
-        .loaded("deadlift", [WeightPlate(45, metric: false)]), .lifter("deadlift"), .land,
+        .loaded("deadlift", [WeightPlate(45, metric: false)]), .lifter("deadlift"), .land, .emptyBar,
         .rack([.init(id: "a", name: "December", bells: [true, false], color: .blue)]),
         .pins([.init(id: "a", name: "Back Squat", weight: "255", share: 0.5, added: 0)]),
         .plates([.init(id: "1", label: "1", done: 4, spoken: "")]), .days(["back-squat", "deadlift"]),

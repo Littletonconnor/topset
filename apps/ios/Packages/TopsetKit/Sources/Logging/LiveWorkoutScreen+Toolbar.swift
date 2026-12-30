@@ -3,11 +3,39 @@ import Store
 import SwiftUI
 import Training
 
-/// The live workout's toolbar (Minimize, the workout's clock, Ask your AI on a
-/// program day once one is connected, Finish) and its empty state.
+/// The live workout's toolbar (Minimize, the workout's clock, Ask your AI once one is connected, about the program
+/// day or for a workout while there are no lifts, Finish) and its empty state.
 extension LiveWorkoutScreen {
-    var emptyState: some View {
-        EmptyWorkoutView(onAsk: plan == nil ? { sheet = .link(.askSession(date: workout.startedAt)) } : nil)
+    /// The lifts under their strip, or what to start with.
+    @ViewBuilder
+    func content(_ progress: WorkoutProgress) -> some View {
+        if progress.entries.isEmpty {
+            EmptyWorkoutView(athlete: athlete, isScrolled: $emptyScrolled, onPick: startLift) { waitingChange }
+        } else {
+            VStack(spacing: Space.s2) {
+                strip(progress)
+                UnsavedNotice().padding(.horizontal, Space.s4)
+                pager(progress)
+            }
+        }
+    }
+
+    /// A lift tapped on the empty workout.
+    private func startLift(_ id: String) {
+        guard let exercise = Catalog.exercise(id) else { return }
+        Diagnostics.note("lift picked", area: "workout", ["from": .name("empty workout")])
+        add(exercise)
+    }
+
+    /// What Ask your AI opens: the program day, or a workout for today while this one is empty.
+    private var askLink: WorkoutLink? {
+        if let plan { return .ask(plan) }
+        return workout.exercises.isEmpty ? .askSession(date: workout.startedAt) : nil
+    }
+
+    /// The clock takes the sky's ink while it is over the empty workout's.
+    private var clockScheme: ColorScheme {
+        workout.exercises.isEmpty && !emptyScrolled ? TrailLight(at: skyTime ?? .now).scheme : scheme
     }
 
     @ToolbarContentBuilder
@@ -21,11 +49,11 @@ extension LiveWorkoutScreen {
             .disabled(practice != nil)
         }
         ToolbarItem(placement: .principal) {
-            clockMenu
+            clockMenu.environment(\.colorScheme, clockScheme)
         }
-        if let plan, hasAI {
+        if let askLink, hasAI {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Ask your AI", systemImage: "sparkles") { sheet = .link(.ask(plan)) }
+                Button("Ask your AI", systemImage: "sparkles") { sheet = .link(askLink) }
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
         }
