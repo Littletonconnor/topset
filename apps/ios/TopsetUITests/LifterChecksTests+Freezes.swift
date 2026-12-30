@@ -88,9 +88,11 @@ extension LifterChecksTests {
         // A finished challenge opens on its result.
         phone.tap("Close", within: 8, optional: true)
         Launch.settle(1)
-        phone.goTo("You")
+        // Friends on Today has the challenges; the page in You has only the list of friends.
+        phone.goTo("Today")
+        guard phone.tap("Friends", below: true) else { return }
         note("past-challenges", phone)
-        guard phone.tap("Friends", below: true), phone.tap("Past challenges", below: true) else { return }
+        guard phone.tap("Past challenges", below: true) else { return }
         // It froze a few seconds after it opened.
         Launch.settle(5)
         phone.keep("past-challenges")

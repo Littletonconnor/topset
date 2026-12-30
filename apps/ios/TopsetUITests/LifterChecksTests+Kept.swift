@@ -76,14 +76,21 @@ extension LifterChecksTests {
         phone.scrollUp()
     }
 
-    /// The first picture in the simulator's own library. iOS draws the picker, so it is found by its pictures.
+    /// The first picture in the simulator's own library. iOS draws the picker, and it takes a while to load; the
+    /// page under it has a small picture called Photo too, so only one as large as the picker's counts.
     @MainActor private func choosePhoto(_ phone: MonthPhone) {
         phone.openAccount()
         guard phone.tap("Choose photo") else { return }
-        let picture = phone.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'")).firstMatch
-        if picture.waitForExistence(timeout: 20) {
-            phone.keep("photos")
-            picture.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let pictures = phone.app.images.matching(NSPredicate(format: "label BEGINSWITH 'Photo'"))
+        let end = Date().addingTimeInterval(40)
+        var picture: CGRect?
+        repeat {
+            Launch.settle(1)
+            picture = pictures.allElementsBoundByIndex.map(\.frame).first { $0.width > 90 && $0.height > 90 }
+        } while picture == nil && Date() < end
+        phone.keep("photos")
+        if let picture {
+            phone.tap(at: CGPoint(x: picture.midX, y: picture.midY))
         } else {
             phone.problem("iOS showed no pictures to pick", keeping: "no-pictures")
             phone.tap("Cancel", within: 2, optional: true)
@@ -118,6 +125,13 @@ extension LifterChecksTests {
         guard phone.waitFor("Add Riley as a friend", within: 40) else { return }
         phone.keep("invite")
         phone.tap("Add Riley")
+        Launch.settle(1.5)
+        // Casey has no name yet, and Riley would see none.
+        if phone.look().says("your first name") {
+            phone.enter("Casey")
+            phone.keep("first-name")
+            phone.tap("Add Riley")
+        }
         Launch.settle(4)
         phone.keepPage("friends")
         let friends = phone.server("friends riley")
