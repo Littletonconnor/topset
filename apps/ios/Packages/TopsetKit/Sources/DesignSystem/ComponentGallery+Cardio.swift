@@ -86,11 +86,11 @@ extension ComponentGallery {
     private static func plates(_ count: Int, isGain: Bool) -> [GainRack.Plate] {
         [
             "Back Squat", "Close-Grip Bench Press", "Deadlift", "Dumbbell Shoulder Press", "Pull-Up", "Leg Press",
-            "Barbell Row",
+            "Cable Row",
         ].prefix(count).enumerated().map { index, name in
             .init(
                 id: name, name: name, figure: isGain ? "+\(Double(index + 1) * 2.5)" : "\(135 + index * 45)",
-                unit: "lb", isGain: isGain, spoken: name)
+                unit: "reps", isGain: isGain, spoken: name)
         }
     }
 

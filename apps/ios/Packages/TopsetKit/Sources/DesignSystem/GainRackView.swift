@@ -127,7 +127,7 @@ struct StampedPlate {
             GainRackView(
                 rack: GainRack(
                     lifts.prefix(count).map {
-                        .init(id: $0.0, name: $0.0, figure: $0.1, unit: "lb", isGain: count != 3, spoken: $0.0)
+                        .init(id: $0.0, name: $0.0, figure: $0.1, unit: "reps", isGain: count != 3, spoken: $0.0)
                     }, isTall: false), light: .day)
         }
     }

@@ -24,7 +24,7 @@ nonisolated struct GainRackShape: Equatable {
 
     /// How many plates each shelf has, the fuller one on top.
     var shelves: [Int] {
-        guard count >= Self.splitsFrom else { return count > 0 ? [count] : [] }
+        guard count >= Self.splitsFrom else { return [count].filter { $0 > 0 } }
         return [(count + 1) / 2, count / 2]
     }
 

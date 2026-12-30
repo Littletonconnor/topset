@@ -103,7 +103,7 @@ struct DayRackView: View {
             Text(verbatim: name)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)
-                .lineLimit(1)
+                .lineLimit(1).inFixedShape()
                 .padding(.horizontal, Space.s2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .frame(height: DayRackShape.front)

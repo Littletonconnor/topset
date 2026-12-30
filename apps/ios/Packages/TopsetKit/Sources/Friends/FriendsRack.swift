@@ -27,7 +27,7 @@ struct FriendsRack: Equatable {
                 id: person.athleteID, front: .person(name: name, owner: .init(id: person.athleteID, isMe: person.me)),
                 trained: trained, color: week.colors[person.athleteID] ?? .black,
                 spoken: [
-                    String(localized: "Trained \(trained.count) of the last \(Self.days) days"),
+                    String(localized: "Trained \(trained.count) of the last 7 days"),
                     FriendsText.newest(news, now: now, calendar: calendar),
                 ].compactMap(\.self).joined(separator: ". "))
         }

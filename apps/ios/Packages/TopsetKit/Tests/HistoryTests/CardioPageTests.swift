@@ -1,4 +1,5 @@
 import Contracts
+import DesignSystem
 import Foundation
 import Testing
 import Training
@@ -22,7 +23,7 @@ struct CardioPageTests {
         let page = page([.walk("2026-12-21", miles: 1.12), .walk("2026-12-23", miles: 2.42)])
         #expect(page.kind == .walks)
         let week = try #require(page.trends[.week])
-        #expect(page.rack?.number == "3.54" && page.rack?.unit == "mi this month")
+        #expect(page.month?.number == "3.54" && page.month?.unit == "mi this month")
         #expect(week.charts.map(\.title) == ["Mile time", "Distance"])
         #expect(page.others.isEmpty)
         #expect(page.days.map(\.value) == ["2.42 mi", "1.12 mi"])
@@ -53,8 +54,8 @@ struct CardioPageTests {
             .run("2026-12-21", miles: 4), .piece("rowing-machine", "2026-12-22", minutes: 9, miles: 1.24),
         ]
         #expect(page(all, kind: .runs).runs.map(\.exerciseID) == ["outdoor-run"])
-        #expect(page(all, kind: .of("rowing-machine")).rack?.unit == "m on Dec 22")
-        #expect(page(all, kind: .walks).rack == nil)
+        #expect(page(all, kind: .of("rowing-machine")).month?.unit == "m on Dec 22")
+        #expect(page(all, kind: .walks).month == nil)
     }
 
     @Test("steps have a chart with or without cardio, and none on a kind's own page")
@@ -70,7 +71,7 @@ struct CardioPageTests {
     @Test("one workout has its place on the rack and no charts, which would only repeat it")
     func first() {
         let page = page([.walk("2026-12-21", miles: 1)])
-        #expect(page.rack?.shelves.map(\.workouts) == [[false]])
+        #expect(page.month?.rack.shelves.flatMap(\.trained).count == 1)
         #expect(page.trends[.week]?.charts.isEmpty == true)
     }
 
