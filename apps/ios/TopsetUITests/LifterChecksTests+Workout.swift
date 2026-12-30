@@ -19,6 +19,15 @@ extension LifterChecksTests {
         }
     }
 
+    /// The set to log next, on its card: "Set 3 of 3" over its weight.
+    @MainActor private func open(_ phone: MonthPhone) -> Line? {
+        let nodes = phone.look().nodes
+        guard let set = nodes.lazy.compactMap({ $0.label.wholeMatch(of: /(Set \d+) of \d+/)?.1 }).first,
+            let field = nodes.first(where: { $0.kind == .button && $0.label.hasPrefix("lb ") })
+        else { return nil }
+        return Line(node: field, set: String(set), weight: String(field.label.prefix { $0 != "." }.filter(\.isNumber)))
+    }
+
     /// Types `weight` into a set's weight, and logs or saves it.
     @MainActor private func type(_ weight: String, into line: Line, _ phone: MonthPhone) {
         phone.tap(at: line.node.point)
@@ -131,7 +140,7 @@ extension LifterChecksTests {
         guard inWorkout(phone) else { return }
         let before = phone.onPhone()?.lifts ?? []
         phone.train(.init(leaveSets: 1))
-        guard let last = lines(phone).last(where: { !$0.node.label.contains("logged") }) else {
+        guard let last = open(phone) else {
             return phone.problem("no last set to type into", keeping: "no-last-set")
         }
         type(slipped(last.weight), into: last, phone)
