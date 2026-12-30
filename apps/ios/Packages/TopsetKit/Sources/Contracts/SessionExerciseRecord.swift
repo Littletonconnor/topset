@@ -57,6 +57,8 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
     public var sets: [LoggedSetRecord]
     /// Heart rate and splits of a run; nil for every other exercise.
     public var run: RunDetailRecord?
+    /// Its rests as a HIIT workout's move; nil for every other lift.
+    public var circuit: CircuitRecord?
 
     public init(
         id: SessionExerciseID,
@@ -68,7 +70,8 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         prescribed: PrescriptionSnapshot?,
         note: String?,
         sets: [LoggedSetRecord],
-        run: RunDetailRecord? = nil
+        run: RunDetailRecord? = nil,
+        circuit: CircuitRecord? = nil
     ) {
         self.id = id
         self.meta = meta
@@ -80,10 +83,11 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         self.note = note
         self.sets = sets
         self.run = run
+        self.circuit = circuit
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, position, superset, prescribed, note, sets, run
+        case id, position, superset, prescribed, note, sets, run, circuit
         case exerciseId = "exercise_id"
         case slotKey = "slot_key"
     }
@@ -100,6 +104,7 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         note = try container.decodeIfPresent(String.self, forKey: .note)
         sets = try container.decode([LoggedSetRecord].self, forKey: .sets)
         run = try container.decodeIfPresent(RunDetailRecord.self, forKey: .run)
+        circuit = try container.decodeIfPresent(CircuitRecord.self, forKey: .circuit)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -114,5 +119,6 @@ public struct SessionExerciseRecord: Codable, Hashable, Sendable {
         try container.encode(note, forKey: .note)
         try container.encode(sets, forKey: .sets)
         try container.encode(run, forKey: .run)
+        try container.encode(circuit, forKey: .circuit)
     }
 }

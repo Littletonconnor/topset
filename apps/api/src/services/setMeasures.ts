@@ -33,10 +33,17 @@ export function measuredSet<S extends Measured>(set: S, tracking: Tracking | nul
   return { ...set, duration_s: set.reps > 0 ? set.reps : null, reps: null };
 }
 
+/** True for a set held or worked for a time, with no reps counted. */
+const isTimed = (set: Measured): boolean => set.duration_s !== null && set.reps === null;
+
 /** True when a logged set lacks a field its kind needs. Cardio needs distance or time. */
 export function missesMeasure(set: Measured, tracking: Tracking): boolean {
   if (tracking === "distance_time") {
     return set.distance_m === null && set.duration_s === null;
+  }
+  // A lift counted in reps may be done for time instead, as a HIIT workout's squats are.
+  if (isTimed(set)) {
+    return false;
   }
   return MEASURES[tracking].some((field) => set[field] === null);
 }
@@ -89,10 +96,15 @@ function bareLoad(pounds: number): string {
 export function exerciseSetsLine(exerciseId: string, sets: readonly (Measured & Pick<LoggedSet, "rpe">)[]): string {
   const exercise = exerciseById(exerciseId);
   const tracking = exercise?.tracking ?? null;
+  const scale = exercise?.distance_unit ?? "short";
   if (tracking === null || !isMeasured(tracking)) {
-    return setsLine(sets);
+    if (!sets.some(isTimed)) {
+      return setsLine(sets);
+    }
+    const timed = { tracking: "weight_time", scale, loadText: bareLoad } as const;
+    return sets.map((set) => (isTimed(set) ? measuredSetText(set, timed) : setsLine([set]))).join(", ");
   }
-  const words = { tracking, scale: exercise?.distance_unit ?? "short", loadText: bareLoad } as const;
+  const words = { tracking, scale, loadText: bareLoad } as const;
   const lines = sets.flatMap((set) => {
     const text = measuredSetText(measuredSet(set, tracking), words);
     return text === null ? [] : [text];

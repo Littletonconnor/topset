@@ -16,6 +16,7 @@ extension LiveWorkoutScreen {
     /// or after a pause.
     func leave(after set: WorkoutSet) {
         guard let exercise = set.exercise else { return }
+        if exercise.isCircuit { return followRounds(after: set) }
         let progress = WorkoutProgress(workout)
         guard progress.block(of: open)?.contains(where: { $0.exercise.id == exercise.id }) == true,
             progress.isBlockDone(exercise.id)

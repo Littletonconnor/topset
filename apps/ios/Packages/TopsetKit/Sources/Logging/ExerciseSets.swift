@@ -71,7 +71,7 @@ struct ExerciseSets: View {
             OtherSets(sets: sets, open: open) { set in
                 line(set, label: WorkoutProgress.label(of: set, in: sets), columns: columns, best: best)
             }
-            AddSetLine(title: "Add set", action: actions.addSet)
+            AddSetLine(title: exercise.isCircuit ? "Add round" : "Add set", action: actions.addSet)
         }
         .motion(.tap, value: actions.typing == nil)
     }

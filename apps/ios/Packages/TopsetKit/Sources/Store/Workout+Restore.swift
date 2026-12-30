@@ -64,6 +64,7 @@ extension WorkoutExercise {
         superset = record.superset
         note = record.note
         run = record.run
+        circuit = record.circuit
     }
 
     /// The exercise as the catalog knows it. One the phone can't find yet (a

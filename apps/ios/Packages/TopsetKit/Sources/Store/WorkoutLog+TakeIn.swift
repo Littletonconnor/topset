@@ -126,6 +126,7 @@ extension WorkoutLog {
         if record.superset != mine.superset { exercise.superset = record.superset }
         if record.note != mine.note { exercise.note = record.note }
         if record.run != mine.run { exercise.run = record.run }
+        if record.circuit != mine.circuit { exercise.circuit = record.circuit }
     }
 
     // MARK: Sets

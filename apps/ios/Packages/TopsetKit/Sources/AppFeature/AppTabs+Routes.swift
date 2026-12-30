@@ -67,6 +67,7 @@ extension AppTabs {
         case .bringUp(let id): sheet = .bringUp(id)
         case .maxDay: sheet = .maxDay
         case .startWorkout: open(HomeRoute.startWorkout)
+        case .hiit: sheet = .hiit
         case .startCardio(let kind): startCardio(kind)
         case .trackRun:
             // One run at a time: a run under way opens again.

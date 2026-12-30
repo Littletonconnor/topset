@@ -26,6 +26,8 @@ public enum ProgramsRoute: Equatable, Sendable {
     case maxDay
     /// Start a workout with nothing in it yet.
     case startWorkout
+    /// Type a HIIT workout's moves, then do them in rounds.
+    case hiit
     /// Start this kind of cardio now, from its picture on the Train tab.
     case startCardio(CardioActivity)
     /// Every kind of cardio, to start or to log one already done.

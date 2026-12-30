@@ -74,7 +74,10 @@ public struct CatalogExercise: Codable, Hashable, Sendable, Identifiable {
     /// The columns logged sets read in: with weight when any carries some.
     public func columns(of sets: [SetInput]) -> SetColumns {
         let loaded = sets.contains { ($0.loadLb ?? 0) > 0 }
-        return columns(LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false))
+        let mode = LoadMode.of(traits, chosen: nil, loaded: loaded, isNew: false)
+        // A lift counted in reps that was done for time, as in a HIIT workout.
+        let timed = tracking.canGoForTime && sets.contains(where: \.isTimed)
+        return timed ? SetColumns(tracking: .weightTime, loadMode: mode, scale: scale) : columns(mode)
     }
 
     /// Loaded on the gym's straight bar, so the bar's weight is known and the

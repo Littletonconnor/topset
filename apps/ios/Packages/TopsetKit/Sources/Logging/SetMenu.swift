@@ -30,7 +30,7 @@ struct SetMenu: View {
             Button("Change weight and reps", systemImage: "slider.horizontal.3", action: actions.edit)
             if isWarmup {
                 Button("Make it a working set", systemImage: "flame", action: actions.switchType)
-            } else {
+            } else if set.exercise?.isCircuit != true {
                 Button("Make it a warm-up", systemImage: "thermometer.low", action: actions.switchType)
             }
             if set.isLogged {

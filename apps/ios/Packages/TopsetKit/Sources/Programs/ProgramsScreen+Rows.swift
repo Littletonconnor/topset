@@ -137,23 +137,7 @@ extension ProgramsScreen {
         if hasEmpty || hasLibrary || current == nil {
             Section {
                 if current == nil { readyMade.listRowBackground(Palette.surface1) }
-                if hasEmpty {
-                    Button {
-                        onRoute(.startWorkout)
-                    } label: {
-                        HStack {
-                            Label {
-                                Text("Empty workout").foregroundStyle(Palette.ink)
-                            } icon: {
-                                RowIcon("plus")
-                            }
-                            Spacer(minLength: Space.s2)
-                            Chevron()
-                        }
-                        .contentShape(.rect)
-                    }
-                    .listRowBackground(Palette.surface1)
-                }
+                if hasEmpty { workoutRow("Empty workout", symbol: "plus", route: .startWorkout) }
                 if hasLibrary { library.listRowBackground(Palette.surface1) }
             }
         }

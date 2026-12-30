@@ -19,8 +19,12 @@ struct ExerciseRow: Identifiable {
     }
 
     static func rows(_ blocks: [[WorkoutProgress.Entry]]) -> [ExerciseRow] {
-        blocks.indices.compactMap { index in
-            blocks[index].first.map { ExerciseRow(id: $0.exercise.id, index: index, entries: blocks[index]) }
+        // A HIIT workout's moves are done in turn too, but each has a page of its own.
+        let pages = blocks.flatMap { block in
+            block.first?.exercise.isCircuit == true ? block.map { [$0] } : [block]
+        }
+        return pages.indices.compactMap { index in
+            pages[index].first.map { ExerciseRow(id: $0.exercise.id, index: index, entries: pages[index]) }
         }
     }
 

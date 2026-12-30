@@ -114,6 +114,9 @@ struct WorkoutProgress {
         guard set.type.isWork || set.type == .warmup else { return plain }
         let alike = sets.filter { $0.type.isWork == set.type.isWork && $0.type != .mini && $0.type != .drop }
         guard alike.count > 1, let index = alike.firstIndex(where: { $0.id == set.id }) else { return plain }
+        if set.type.isWork, set.exercise?.isCircuit == true {
+            return String(localized: "Round \(index + 1) of \(alike.count)")
+        }
         return set.type.isWork
             ? String(localized: "Set \(index + 1) of \(alike.count)")
             : String(localized: "Warm-up \(index + 1) of \(alike.count)")

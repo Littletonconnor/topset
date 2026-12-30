@@ -25,7 +25,7 @@ enum SetCheck {
         // In a superset the next lift of the round follows straight away, and
         // after a lift's last set the next exercise does: no rest runs on.
         if let workout = set.exercise?.workout, workout.restEndsAt != nil,
-            SupersetOrder.roundContinues(after: set) || RestPolicy.endsLift(set)
+            goesStraightOn(after: set) || RestPolicy.endsLift(set)
         {
             log.endRest(of: workout)
         }
@@ -33,10 +33,15 @@ enum SetCheck {
         return true
     }
 
+    /// Whether the round's next lift follows with no rest: in a superset, or a HIIT workout set to no rest.
+    static func goesStraightOn(after set: WorkoutSet) -> Bool {
+        SupersetOrder.roundContinues(after: set) && (set.exercise?.circuitRestSeconds ?? 0) == 0
+    }
+
     /// Moves the loads still to come off the app's screen, as the workout
     /// page does with a toast: a set off its target, a top set's back-offs.
     static func moveLoads(after set: WorkoutSet, with log: WorkoutLog) {
-        guard let exercise = set.exercise else { return }
+        guard let exercise = set.exercise, !exercise.isCircuit else { return }
         log.asOne { log in
             log.adjustLoads(after: set, learning: log.isUnsure(of: exercise))
             log.todayLoads(after: set)

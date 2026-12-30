@@ -7,6 +7,8 @@ extension LiveWorkoutScreen {
     /// Whether the ⋯ menu offers Why this weight, asked each time the lift draws.
     func hasWhy(_ entry: WorkoutProgress.Entry) -> Bool {
         let item = entry.exercise
+        // A HIIT workout's weight is the lifter's own.
+        if item.isCircuit { return false }
         return item.targetReason != nil || learning(item).map { $0 != .calibrated } == true
             || ExerciseMenu.onBlocks(entry, gym: gym)
     }
