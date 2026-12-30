@@ -33,7 +33,7 @@ export const ProgramResumes = z
           resume.stopped_on <= resume.resumed_on &&
           (index === 0 || (resumes[index - 1]?.resumed_on ?? "") <= resume.stopped_on),
       ),
-    { message: "Resumes run oldest first: each stopped_on on or before its resumed_on and after the one before." },
+    { error: "Resumes run oldest first: each stopped_on on or before its resumed_on and after the one before." },
   );
 
 export type ProgramResume = z.infer<typeof ProgramResume>;

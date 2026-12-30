@@ -27,7 +27,7 @@ export const ExerciseNotes = z
   .array(ExerciseNote)
   .max(500)
   .refine((notes) => new Set(notes.map((pinned) => pinned.exercise_id)).size === notes.length, {
-    message: "One note per exercise.",
+    error: "One note per exercise.",
   });
 
 export const Athlete = z.object({
