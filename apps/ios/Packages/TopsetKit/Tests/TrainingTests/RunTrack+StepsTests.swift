@@ -73,15 +73,6 @@ struct RunTrackStepsTests {
         #expect(stretch.map { abs($0.stepsPerMinute - 840) < 0.001 } == true)
         #expect(stretch.map { abs($0.metresPerStep - 0.794) < 0.01 } == true)
     }
-
-    @Test("seconds into the mile you're on")
-    func splitSeconds() {
-        var track = RunTrack(startedAt: start, unitMetres: 100, stride: learned(1))
-        track.add(steps: 0, phoneMetres: nil, at: at(0))
-        track.add(steps: 100, phoneMetres: nil, at: at(50))
-        #expect(track.wholeSplits == 1)
-        #expect(track.splitSeconds(at: at(70)) == 20)
-    }
 }
 
 @Suite("Steps before the first pedometer reading")

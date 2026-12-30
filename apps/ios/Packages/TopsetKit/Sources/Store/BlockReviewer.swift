@@ -25,12 +25,6 @@ public struct BlockReviewer {
         self.context = context
     }
 
-    /// The check-in to offer now, worked out on a context of its own off the main actor.
-    @concurrent
-    public static func offer(in container: ModelContainer, at date: Date) async -> BlockCheckIn? {
-        BlockReviewer(context: ModelContext(container)).offer(at: date)
-    }
-
     /// The check-in to offer now: the active program is in its last week, runs
     /// at least three weeks or follows an earlier block, and the lifter hasn't
     /// answered it yet.

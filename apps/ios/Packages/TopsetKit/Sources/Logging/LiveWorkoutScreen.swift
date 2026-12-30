@@ -148,7 +148,7 @@ struct LiveWorkoutScreen: View {
                 }
             }
             .motion(typing == nil ? .exit : .enter, value: typing == nil)
-            .toolbar { toolbar(progress) }
+            .toolbar { toolbar }
             .navigationBarTitleDisplayMode(.inline)
             .accessibilityAction(.magicTap) { logByMagicTap() }
             .practiceSpot(.keypad, when: typing != nil)

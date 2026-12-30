@@ -70,6 +70,4 @@ public nonisolated struct RunActivityAttributes: ActivityAttributes, Sendable {
         case (true, true): String(localized: "Treadmill walk")
         }
     }
-
-    public var symbol: String { walking ? "figure.walk" : "figure.run" }
 }

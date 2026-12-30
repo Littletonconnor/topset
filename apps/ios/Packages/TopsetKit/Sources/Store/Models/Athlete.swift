@@ -47,7 +47,7 @@ extension Athlete {
         set { goalRaw = newValue.rawValue }
     }
 
-    /// "female", "male" or "other"; nil until the lifter says. Calibration and Wilks read it.
+    /// "female", "male" or "other"; nil until the lifter says. Calibration and lift levels read it.
     public var sex: String? {
         get { sexRaw }
         set { sexRaw = newValue }

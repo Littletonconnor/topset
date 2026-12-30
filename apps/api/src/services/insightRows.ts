@@ -2,8 +2,7 @@
 // insights still show, and which suppressions still hold. Expiry is worked
 // out on read, from deps.now(), so nothing needs a scheduled job.
 import type { Transaction } from "../db/client.ts";
-import { and, eq, inArray, isNull } from "drizzle-orm";
-import type { InsightID } from "@topset/schema/ids.ts";
+import { and, eq, isNull } from "drizzle-orm";
 import { KIND_OF_TEMPLATE } from "@topset/schema/insight.ts";
 import type {
   Insight,
@@ -75,16 +74,6 @@ export async function liveInsights(deps: Deps, caller: Caller, db: Reader = deps
     .where(and(eq(insights.athleteId, caller.athleteId), eq(insights.status, "active"), isNull(insights.deletedAt)));
   const now = deps.now();
   return rows.filter((row) => isLive(row, now)).toSorted((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-}
-
-export async function insightsById(deps: Deps, caller: Caller, ids: readonly InsightID[]): Promise<InsightRow[]> {
-  if (ids.length === 0) {
-    return [];
-  }
-  return deps.db
-    .select()
-    .from(insights)
-    .where(and(eq(insights.athleteId, caller.athleteId), inArray(insights.id, [...ids])));
 }
 
 export function toSuppression(row: SuppressionRow): Suppression {

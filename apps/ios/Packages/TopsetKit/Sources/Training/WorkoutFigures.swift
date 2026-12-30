@@ -33,14 +33,6 @@ public struct WorkoutFigures: Hashable, Sendable {
         }
         return WorkoutFigures(durationSeconds: durationSeconds, tonnageLb: tonnage, workingSets: working)
     }
-
-    /// "+6% vs last", or nil without a previous workout to compare with.
-    public static func change(_ current: Double, from previous: Double?) -> String? {
-        guard let previous, previous > 0 else { return nil }
-        let percent = Int(roundHalfUp((current - previous) / previous * 100))
-        if percent == 0 { return "Same as last" }
-        return percent > 0 ? "+\(percent)% vs last" : "−\(-percent)% vs last"
-    }
 }
 
 /// How figures read: "58:12", "21.6k", "1:42".
@@ -54,17 +46,5 @@ public enum FigureText {
         let mm = minutes < 10 && hours > 0 ? "0\(minutes)" : "\(minutes)"
         let ss = rest < 10 ? "0\(rest)" : "\(rest)"
         return hours > 0 ? "\(hours):\(mm):\(ss)" : "\(mm):\(ss)"
-    }
-
-    /// Pounds of tonnage, shortened past 10,000: 9,450 → "9,450", 21,640 → "21.6k".
-    public static func tonnage(_ pounds: Double) -> String {
-        let whole = Int(roundHalfUp(pounds))
-        if whole >= 1_000_000 { return "\(decimalText(roundHalfUp(Double(whole) / 100_000) / 10))M" }
-        if whole >= 10_000 { return "\(decimalText(roundHalfUp(Double(whole) / 100) / 10))k" }
-        guard whole >= 1000 else { return "\(whole)" }
-        let thousands = whole / 1000
-        let rest = whole % 1000
-        let padded = rest < 10 ? "00\(rest)" : rest < 100 ? "0\(rest)" : "\(rest)"
-        return "\(thousands),\(padded)"
     }
 }

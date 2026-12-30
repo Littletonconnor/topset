@@ -4,9 +4,6 @@ import Foundation
 /// `HomeLayoutSpec` in packages/schema/src/home.ts. Only the lifter writes it,
 /// on the phone. Today's card is not part of it: it is pinned and never moves.
 public struct HomeLayoutRecord: Codable, Hashable, Sendable {
-    /// The most items Home holds.
-    public static let maxItems = 20
-
     /// When the lifter's AI looks back for Home. The server fixes it; the
     /// rest are what an older version could switch on.
     public enum Cadence: String, Codable, CaseIterable, Hashable, Sendable {

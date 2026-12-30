@@ -352,8 +352,6 @@ Readiness compares today's heart rate variability (HRV), resting heart rate and 
 
 **Lift strength** picks the set a level comes from: the highest estimated max in the last 6 months from a set of 10 reps or fewer at RPE 8 or harder. A set with no RPE says too little about effort to earn a level. The 12-week gain is the best estimated max of the last 4 weeks over the best of the 4 weeks before the 12, in percent.
 
-**Wilks** scales a squat, bench press and deadlift total by body weight, using the original formula. Its percentile compares the score with raw competition lifters of the same sex and age since 2015, from [OpenPowerlifting](https://www.openpowerlifting.org)'s public-domain data.
-
 **Challenges** between friends reward consistency as well as strength:
 
 - _Training weeks:_ 300 points for training every planned day, in proportion for fewer. Extra days add nothing.

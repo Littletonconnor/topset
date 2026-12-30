@@ -50,7 +50,7 @@ public struct KettlebellRack: View {
                 }
                 .accessibilityHidden(true)
                 ForEach(Array(shelves.enumerated()), id: \.element.id) { index, shelf in
-                    row(shelf, shape: shape)
+                    row(shelf)
                         .frame(
                             width: max(shape.width - KettlebellRackShape.margin * 2, 0),
                             height: step,
@@ -66,7 +66,7 @@ public struct KettlebellRack: View {
     }
 
     @ViewBuilder
-    private func row(_ shelf: KettlebellShelf, shape: KettlebellRackShape) -> some View {
+    private func row(_ shelf: KettlebellShelf) -> some View {
         switch opens {
         case .tap(let open):
             Button {

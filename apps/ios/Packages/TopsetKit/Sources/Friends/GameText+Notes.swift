@@ -12,7 +12,7 @@ extension GameText {
         case .bingo: String(localized: "Squares tick themselves off as you train.")
         case .sun: race.game.sun.map(sun) ?? how(race)
         case .relay: relay(race)
-        case .match: match(race, now: now)
+        case .match: match(race)
         default: ""
         }
     }
@@ -92,7 +92,7 @@ extension GameText {
                 ? String(localized: "Your leg is done.") : String(localized: "You’ll get it when it’s your leg.")
     }
 
-    private static func match(_ race: Race, now: Date) -> String {
+    private static func match(_ race: Race) -> String {
         guard let match = race.game.match, let due = match.dueAt else { return how(race) }
         let day = due.formatted(.dateTime.weekday(.wide))
         let time = String(localized: "\(day) at \(due.formatted(date: .omitted, time: .shortened))")

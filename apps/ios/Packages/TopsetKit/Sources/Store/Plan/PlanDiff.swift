@@ -61,11 +61,6 @@ public enum PlanDiff {
         return items
     }
 
-    /// How many things the lifter changed: "3 changes".
-    public static func count(from old: ProgramSpec, to new: ProgramSpec) -> Int {
-        items(from: old, to: new, exerciseName: { $0 }).count
-    }
-
     /// One line for the change log: "Added Lateral Raise to Push A", or
     /// "3 changes to Push A and Legs A".
     public static func sentence(_ items: [DiffItem]) -> String {

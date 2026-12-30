@@ -4,10 +4,6 @@
   position: relative;
 }
 
-.white {
-  background: var(--color-surface1);
-}
-
 .gray {
   background: var(--color-bg);
 }
@@ -16,18 +12,8 @@
   background: #171e33;
 }
 
-.row {
-  display: grid;
-  gap: 14px;
-}
-
 @media (width >= 900px) {
   .tile {
     border-radius: 32px;
-  }
-
-  .row {
-    gap: 20px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

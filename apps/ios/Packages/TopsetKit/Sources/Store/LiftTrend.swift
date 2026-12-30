@@ -21,12 +21,6 @@ public struct LiftTrend: Hashable, Sendable {
 
     public var latest: Double? { values.last }
 
-    /// Last minus first; nil with fewer than two sessions.
-    public var change: Double? {
-        guard values.count > 1, let first = values.first, let last = values.last else { return nil }
-        return last - first
-    }
-
     /// One workout's logged sets of one exercise.
     public struct Entry: Sendable {
         public let exerciseID: String

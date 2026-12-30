@@ -25,7 +25,6 @@ struct PlanDiffTests {
         #expect(items.map(\.kind) == [.removed, .updated, .swapped])
         #expect(items[1].from == "barbell-bench-press · 3 × 6–8 · 185 lb")
         #expect(items[1].to == "barbell-bench-press · 4 × 6–8 · 185 lb")
-        #expect(PlanDiff.count(from: plan, to: next) == 3)
     }
 
     @Test("switching the weekly build on is one item under how weights go up")

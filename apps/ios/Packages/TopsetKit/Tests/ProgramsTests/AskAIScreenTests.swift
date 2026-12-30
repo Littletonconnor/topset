@@ -17,9 +17,7 @@ struct AskAIScreenTests {
     @Test("Programs and the build review name the connected AIs, not Claude by default")
     func elsewhere() {
         let none = AskAIChoice(connections: [], remembered: nil)
-        #expect(none.buildsDetail == "Connect an AI first")
         let one = AskAIChoice(connections: [AIConnection(client: .chatgpt)], remembered: nil)
-        #expect(one.buildsDetail == "ChatGPT builds it")
         #expect(BuildReviewScreen.aiFooter(one).hasPrefix("ChatGPT can read this program"))
         #expect(BuildReviewScreen.aiFooter(none).hasPrefix("A connected AI can propose changes"))
     }

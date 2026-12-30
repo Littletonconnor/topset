@@ -25,10 +25,6 @@ public struct ImportAnswers {
         (defaults.dictionary(forKey: key) as? [String: String]) ?? [:]
     }
 
-    public func answer(for name: String) -> String? {
-        all[ExerciseMatch.normalized(name)]
-    }
-
     /// Adds answers to the saved ones; a new answer for a name replaces the old.
     public func save(_ answers: [String: String]) {
         guard !answers.isEmpty else { return }

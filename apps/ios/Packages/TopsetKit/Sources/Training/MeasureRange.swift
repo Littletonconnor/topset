@@ -52,20 +52,6 @@ public struct MeasureRange: Codable, Hashable, Sendable {
         return .time(seconds: Int(roundHalfUp(seconds.min)), maxSeconds: Int(roundHalfUp(seconds.max)), loadLb: loadLb)
     }
 
-    /// The other way round: the ranges a time or distance target names.
-    public init?(_ target: Target) {
-        switch target {
-        case .time(let seconds, let maxSeconds, _):
-            self.init(seconds: Bounds(min: Double(seconds), max: Double(max(seconds, maxSeconds ?? seconds))))
-        case .distance(let meters, let maxMeters, _, let seconds):
-            self.init(
-                seconds: seconds.map { Bounds(min: Double($0), max: Double($0)) },
-                distanceM: Bounds(min: meters, max: max(meters, maxMeters ?? meters)))
-        case .load, .percentOfE1RM, .rpe, .bodyweight, .assisted:
-            return nil
-        }
-    }
-
     /// The value a planned set is filled with: the bottom of each range.
     public var startSeconds: Double? { seconds?.min }
     public var startMetres: Double? { distanceM?.min }

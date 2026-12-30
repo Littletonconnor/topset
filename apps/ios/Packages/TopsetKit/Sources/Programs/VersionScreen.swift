@@ -81,7 +81,7 @@ struct VersionScreen: View {
         }
         .scrollEdgeEffectStyle(.hard, for: .all)
         .safeAreaBar(edge: .bottom) {
-            if let action = action(version) {
+            if let action {
                 VStack(spacing: Space.s2) {
                     CardButton(action.title, .gray, systemImage: "arrow.uturn.backward") { perform(version) }
                     Text(verbatim: action.footer)
@@ -100,7 +100,7 @@ struct VersionScreen: View {
 
     /// Undo for the current version, go back for an older one, nothing for
     /// version 1 of the running program or any version of an ended one.
-    private func action(_ version: ProgramVersion) -> Action? {
+    private var action: Action? {
         guard program.isInUse, let current = program.current else { return nil }
         let next = current.number + 1
         if isCurrent {

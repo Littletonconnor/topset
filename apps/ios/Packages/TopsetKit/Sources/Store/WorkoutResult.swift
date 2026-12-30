@@ -97,9 +97,6 @@ public struct WorkoutResult: Hashable, Sendable {
             let assisted = columns?.columns.contains(.load(.assist)) ?? false
             return VersusLastTime.gain(name: name, today: sets, last: lastTime, assisted: assisted)
         }
-
-        /// True when the weight goes up or down, which the summary shows in accent.
-        public var changesLoad: Bool { decision == .addLoad || decision == .drop || decision == .deload }
     }
 
     public var workoutID: String

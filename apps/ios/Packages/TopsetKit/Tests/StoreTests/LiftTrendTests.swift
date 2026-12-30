@@ -10,7 +10,7 @@ struct LiftTrendTests {
     func single(_ load: Double) -> SetInput { SetInput(type: .working, loadLb: load, reps: 1, rpe: nil) }
     let traits = ExerciseTraits(tracking: .weightReps, loadingType: .barbell, laterality: .bilateral)
 
-    @Test("each lift's estimates oldest first, and the change across them")
+    @Test("each lift's estimates oldest first")
     func trend() {
         let trends = LiftTrend.build(
             [
@@ -19,8 +19,6 @@ struct LiftTrendTests {
                 .init(exerciseID: "bench", workoutID: "a", date: day(0), sets: [single(200)]),
             ], exercise: { _ in (traits, .short) })
         #expect(trends["squat"]?.values == [300, 310])
-        #expect(trends["squat"]?.change == 10)
-        #expect(trends["bench"]?.change == nil)
         #expect(trends["bench"]?.latest == 200)
     }
 
@@ -34,7 +32,6 @@ struct LiftTrendTests {
             ], exercise: { _ in (traits, .short) })
         #expect(trends["leg-press"]?.values == [190, 205])
         #expect(trends["leg-press"]?.climb == .topSet)
-        #expect(trends["leg-press"]?.change == 15)
     }
 
     @Test("each value is the best of three workouts, so one easy day never reads as lost strength")

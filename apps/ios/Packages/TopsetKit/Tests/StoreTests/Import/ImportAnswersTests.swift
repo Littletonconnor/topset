@@ -15,11 +15,11 @@ struct ImportAnswersTests {
         macroFactor.save([
             "DB Incline Press": "incline-dumbbell-bench-press", "Jefferson Curl": ImportAnswers.ownExercise,
         ])
-        #expect(macroFactor.answer(for: "db incline press") == "incline-dumbbell-bench-press")
-        #expect(macroFactor.answer(for: "Jefferson Curl") == ImportAnswers.ownExercise)
-        #expect(ImportAnswers(source: .strong, defaults: defaults).answer(for: "DB Incline Press") == nil)
+        #expect(macroFactor.all["db incline press"] == "incline-dumbbell-bench-press")
+        #expect(macroFactor.all["jefferson curl"] == ImportAnswers.ownExercise)
+        #expect(ImportAnswers(source: .strong, defaults: defaults).all["db incline press"] == nil)
         macroFactor.save(["DB Incline Press": "incline-barbell-bench-press"])
-        #expect(macroFactor.answer(for: "DB Incline Press") == "incline-barbell-bench-press")
+        #expect(macroFactor.all["db incline press"] == "incline-barbell-bench-press")
         #expect(macroFactor.all.count == 2)
     }
 }

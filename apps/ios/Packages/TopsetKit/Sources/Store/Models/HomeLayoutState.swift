@@ -36,11 +36,4 @@ public final class HomeLayoutState {
     public var record: HomeLayoutRecord {
         HomeLayoutRecord(items: items, editedAt: editedAt, cadences: cadences)
     }
-
-    func apply(_ record: HomeLayoutRecord, at date: Date) {
-        itemsData = Diagnostics.attempt { try WireFormat.encoder().encode(record.items) } ?? itemsData
-        editedAt = record.editedAt
-        cadencesRaw = record.cadences.map(\.rawValue)
-        updatedAt = date
-    }
 }

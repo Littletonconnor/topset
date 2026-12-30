@@ -26,26 +26,6 @@ public enum CoachText {
         }
     }
 
-    /// The first fact, for Today's row: "Bench Press stuck 3 weeks".
-    public static func detail(_ answer: CoachAnswer) -> String {
-        switch answer.kind {
-        case .limit: return String(localized: "Your limit: \(answer.area ?? "")")
-        case .missed:
-            return isPlural(muscle(answer))
-                ? String(localized: "You want to bring them up") : String(localized: "You want to bring it up")
-        case .gap: return gap(answer.job).detail
-        case .tired: return String(localized: "The same weights feel harder")
-        case .shortSleep:
-            return answer.exerciseId == nil
-                ? String(localized: "\(hours(answer.from ?? 0)) a night")
-                : String(localized: "\(lift(answer)) is stuck")
-        case .moreCardio: return String(localized: "\(lift(answer)) is stuck")
-        case .shortRest: return String(localized: "You take about \(PlanText.rest(Int(answer.from ?? 0)))")
-        case .stoppingEarly, .moreSets, .newLift:
-            return String(localized: "\(lift(answer)) stuck \(answer.weeks ?? 0) weeks")
-        }
-    }
-
     /// The problem and its proof, under the page's title.
     /// - Parameter proof: the nights and cardio an answer about them is read from.
     public static func lead(_ answer: CoachAnswer, proof: WeekProof? = nil, effort: EffortScale = .current) -> String {

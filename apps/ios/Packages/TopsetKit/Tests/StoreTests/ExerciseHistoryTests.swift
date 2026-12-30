@@ -33,12 +33,10 @@ struct ExerciseHistoryTests {
         #expect(latest?.text == "185 × 8, 8, 8 @ 8")
     }
 
-    @Test("points run oldest first inside the window, and change is last minus first")
+    @Test("points run oldest first inside the window")
     func points() {
         #expect(history.points(.topSet, since: day(0)).map(\.value) == [180, 185, 185])
         #expect(history.points(.e1rm, since: day(7)).count == 2)
-        #expect(history.change(.topSet, since: day(0)) == 5)
-        #expect(history.change(.topSet, since: day(14)) == nil)
     }
 
     @Test("records list 1 to 10 reps; a heavier set for more reps stands for fewer")

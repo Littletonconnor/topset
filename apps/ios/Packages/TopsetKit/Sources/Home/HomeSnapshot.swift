@@ -75,10 +75,4 @@ struct HomeSnapshot {
         }
         return [what, change.reasonLine].compactMap { $0 }.joined(separator: " · ")
     }
-
-    /// Changes whenever a workout this week or the active program does.
-    static func key(programs: [Program], thisWeek: [Workout]) -> [String] {
-        thisWeek.map { "\($0.id):\($0.rev)" }
-            + programs.filter { $0.status == .active }.map { "\($0.id):\($0.current?.number ?? 0):\($0.startedOn)" }
-    }
 }

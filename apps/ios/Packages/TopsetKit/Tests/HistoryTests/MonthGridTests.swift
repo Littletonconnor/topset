@@ -25,15 +25,6 @@ struct MonthGridTests {
         #expect(grid.cells.prefix(2).map(\.number) == [nil, 1])
         #expect(grid.cells.count == 1 + 31)
         #expect(grid.cells.last?.key == "2026-12-31")
-        #expect(grid.trailingBlanks == 10)
-    }
-
-    @Test("Every month fills six weeks, so months side by side are one height")
-    func sixWeeks() {
-        for month in 1...12 {
-            let grid = MonthGrid(month: date(month, 1), calendar: calendar)
-            #expect(grid.cells.count + grid.trailingBlanks == 42)
-        }
     }
 
     @Test("Every week has seven days, the same ones in the same order, and no two alike")

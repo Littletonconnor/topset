@@ -32,9 +32,6 @@ public struct RunRoute: Sendable, Equatable {
         self.init(lines: track.route)
     }
 
-    public var start: RunTrack.Point? { lines.first?.first }
-    public var finish: RunTrack.Point? { lines.last?.last }
-
     private static func thinned(_ line: [RunTrack.Point]) -> [RunTrack.Point] {
         guard let first = line.first, let last = line.last else { return [] }
         var kept = [first]

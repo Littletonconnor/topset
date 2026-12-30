@@ -62,14 +62,6 @@ export function formatCount(value: number): string {
   return grouped(Math.abs(Math.round(value)), value < 0);
 }
 
-/** A change in a count or percentage: "+6", "−9", or "=" for none. */
-export function formatCountDelta(value: number): string {
-  if (value === 0) {
-    return "=";
-  }
-  return value > 0 ? `+${formatCount(value)}` : formatCount(value);
-}
-
 /** "lb" or "kg": the symbol after a load. */
 export function unitSymbol(): string {
   return displayUnit();

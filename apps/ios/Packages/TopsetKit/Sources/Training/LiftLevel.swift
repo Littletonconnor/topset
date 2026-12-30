@@ -10,6 +10,21 @@
 import Foundation
 
 public enum LiftLevel {
+    /// Whose standards a lift is judged by.
+    public enum Scale: String, Codable, CaseIterable, Sendable {
+        case men
+        case women
+
+        /// The scale for a profile's sex ("male", "female"), or nil when it names neither.
+        public init?(sex: String?) {
+            switch sex {
+            case "male": self = .men
+            case "female": self = .women
+            default: return nil
+            }
+        }
+    }
+
     public enum Level: String, Codable, CaseIterable, Sendable, Comparable {
         case beginner
         case novice
@@ -34,12 +49,12 @@ public enum LiftLevel {
     }
 
     public struct Lifter: Sendable {
-        public let scale: Wilks.Scale
+        public let scale: Scale
         public let bodyweightLb: Double
         /// The age reached this year, or nil when unknown.
         public let age: Int?
 
-        public init(scale: Wilks.Scale, bodyweightLb: Double, age: Int?) {
+        public init(scale: Scale, bodyweightLb: Double, age: Int?) {
             self.scale = scale
             self.bodyweightLb = bodyweightLb
             self.age = age
@@ -66,11 +81,11 @@ public enum LiftLevel {
     /// The lifts that have levels.
     public static var lifts: [String] { Array(base.keys) + Array(derived.keys) }
 
-    private static let dotsCoefficients: [Wilks.Scale: [Double]] = [
+    private static let dotsCoefficients: [Scale: [Double]] = [
         .men: [-307.750_76, 24.090_075_6, -0.191_875_922_1, 0.000_739_129_3, -0.000_001_093],
         .women: [-57.962_88, 13.617_503_2, -0.112_665_549_5, 0.000_515_856_8, -0.000_001_070_6],
     ]
-    private static let dotsRangeKg: [Wilks.Scale: ClosedRange<Double>] = [.men: 40...210, .women: 40...150]
+    private static let dotsRangeKg: [Scale: ClosedRange<Double>] = [.men: 40...210, .women: 40...150]
 
     /// McCulloch masters age multiples from 40 to 80; older lifters use 80's.
     private static let masters: [Double] = [
@@ -83,7 +98,7 @@ public enum LiftLevel {
     public static let up = 0.01
     public static let down = 0.03
 
-    private static func dots(_ kg: Double, _ scale: Wilks.Scale) -> Double {
+    private static func dots(_ kg: Double, _ scale: Scale) -> Double {
         let range = dotsRangeKg[scale] ?? 40...210
         let clamped = min(range.upperBound, max(range.lowerBound, kg))
         var power = 1.0
@@ -101,7 +116,7 @@ public enum LiftLevel {
         return masters[min(masters.count - 1, age - 40)]
     }
 
-    private static func multiples(_ liftId: String, _ scale: Wilks.Scale) -> [Double]? {
+    private static func multiples(_ liftId: String, _ scale: Scale) -> [Double]? {
         if let line = base[liftId] { return line }
         guard let ratio = derived[liftId], let from = base[ratio.from] else { return nil }
         let factor = scale == .men ? ratio.men : ratio.women

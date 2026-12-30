@@ -17,8 +17,8 @@ struct RunRouteTests {
         let route = try #require(RunRoute(lines: [line(0...102, by: 1)]))
         let kept = try #require(route.lines.first)
         #expect(kept.count < 24)
-        #expect(route.start == place(0))
-        #expect(route.finish == place(102))
+        #expect(kept.first == place(0))
+        #expect(kept.last == place(102))
     }
 
     @Test("its file gives back the same route, pauses and all, to about a metre")

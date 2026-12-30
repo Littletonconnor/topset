@@ -24,10 +24,6 @@ enum FeatText {
         }
     }
 
-    static func name(_ challenge: ChallengeRecord) -> String {
-        Race.Kind(challenge.kind).map { name($0, aim: RaceAim(challenge)) } ?? ""
-    }
-
     static func name(_ result: ChallengeResultRecord) -> String {
         Race.Kind(result.kind).map { name($0, aim: RaceAim(result)) } ?? ""
     }

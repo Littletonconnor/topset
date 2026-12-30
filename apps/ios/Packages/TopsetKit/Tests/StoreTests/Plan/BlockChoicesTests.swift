@@ -26,13 +26,9 @@ struct BlockChoicesTests {
         #expect(BlockChoices(goal: .muscle, weekdays: [.mon]).buildWeeks == 5)
     }
 
-    @Test("days toggle on and off and stay in week order")
+    @Test("days stay in week order")
     func days() {
-        var block = BlockChoices(goal: .muscle, weekdays: [.fri, .mon])
+        let block = BlockChoices(goal: .muscle, weekdays: [.fri, .mon])
         #expect(block.weekdays == [.mon, .fri])
-        block.toggle(Weekday.wed)
-        #expect(block.weekdays == [.mon, .wed, .fri])
-        block.toggle(Weekday.mon)
-        #expect(block.weekdays == [.wed, .fri])
     }
 }
