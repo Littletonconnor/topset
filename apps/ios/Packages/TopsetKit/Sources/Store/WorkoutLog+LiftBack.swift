@@ -12,10 +12,10 @@ extension WorkoutLog {
         let earlier = Set(session.slots.prefix { $0 != slot }.map(\.prescription.slotKey))
         let index = order.lastIndex { $0.slotKey.map(earlier.contains) ?? false }.map { $0 + 1 } ?? 0
         let lift = add(exercise, to: workout, slot: slot, position: index + 1)
-        if lifter?.preferences?.suggestWarmups == true { fillWarmUps(lift) }
         order.insert(lift, at: index)
         pairAgain(lift, slot: slot, session: session, in: order)
         tidySupersets(order)
+        if lifter?.preferences?.suggestWarmups == true { fillWarmUps(lift) }
     }
 
     /// The lifts it is a superset with went on alone while it was out.
@@ -58,9 +58,9 @@ extension WorkoutLog {
         while lift.work.count < done + count { appendSet(to: lift) }
         lift.plannedSets = done + count
         takePlace(lift, of: swapped)
-        if begun == nil, lifter?.preferences?.suggestWarmups == true { fillWarmUps(lift) }
         if leave(swapped) { order.removeAll { $0.id == swapped.id } }
         tidySupersets(order)
+        if begun == nil, lifter?.preferences?.suggestWarmups == true { fillWarmUps(lift) }
     }
 
     /// The slot and the place in a superset pass from one lift to another.

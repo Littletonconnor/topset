@@ -63,11 +63,11 @@ extension WorkoutLog {
             }
             guard let exercise = Catalog.exercise(slot.prescription.exerciseID) else { continue }
             let lift = add(exercise, to: workout, slot: slot, position: place + 1)
-            if athlete?.preferences?.suggestWarmups == true { fillWarmUps(lift) }
             order.insert(lift, at: place)
+            renumber(order)
+            if athlete?.preferences?.suggestWarmups == true { fillWarmUps(lift) }
             place += 1
         }
-        for (index, lift) in order.enumerated() { lift.position = index + 1 }
         markDeload(workout, plan: session, program: program)
         tidySupersets(order)
     }
