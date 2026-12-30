@@ -250,6 +250,11 @@ custom_rules:
     regex: "\\bActivity(<\\w+Attributes>)?\\.(activities|request)\\b"
     message: "Go through LiveActivityLine, off the main thread. ActivityKit holds the screen until another process answers."
     severity: error
+  model_actor_runs_on_its_caller:
+    name: "@ModelActor holds up whoever calls it"
+    regex: "@ModelActor\\b"
+    message: "SwiftData runs a @ModelActor on the thread that calls it, so a screen's call holds the screen. Write a plain actor that makes its own ModelContext on first use, as TrainedMonthReader does."
+    severity: error
   sky_slot_keeps_its_space:
     name: "Padding on part of a sky that can be empty"
     regex: "\\n +(words|chart|ground)\\n(?: +\\.[^\\n]*\\n)*? +\\.(padding\\(\\.(top|bottom|vertical)|frame\\([^\\n]*[hH]eight)"

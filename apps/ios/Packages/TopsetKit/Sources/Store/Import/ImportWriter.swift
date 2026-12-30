@@ -6,8 +6,15 @@ import os
 /// Writes an import off the main thread: its own model context on the app's
 /// container, saved once, so a file of years of workouts doesn't hold up the
 /// screen. The main context reads the saved rows from the same store.
-@ModelActor
 actor ImportWriter {
+    let modelContainer: ModelContainer
+    /// Made on first use, so off the main thread.
+    lazy var modelContext = ModelContext(modelContainer)
+
+    init(modelContainer: ModelContainer) {
+        self.modelContainer = modelContainer
+    }
+
     private static let log = Logger(subsystem: "app.topset.Topset", category: "import")
 
     func write(_ plan: HistoryImporter.Plan, from file: HistoryFile, fileName: String, at date: Date)
