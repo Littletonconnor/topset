@@ -42,9 +42,9 @@ struct ProgramTests {
         _ = try #require(book.changeThisWeek([lighter], day: day, in: program, at: try date(14)))
         #expect(try planned() == [try date(11), try date(16)])
 
-        // Moved back onto its own date.
+        // Moved back onto its own date a day later: the newest change wins.
         let wednesday = LocalDate.string(for: try date(9))
-        _ = try #require(book.changeThisWeek([.moveDay(to: wednesday)], day: day, in: program, at: try date(7)))
+        _ = try #require(book.changeThisWeek([.moveDay(to: wednesday)], day: day, in: program, at: try date(8)))
         #expect(try planned() == [try date(9), try date(16)])
     }
 }

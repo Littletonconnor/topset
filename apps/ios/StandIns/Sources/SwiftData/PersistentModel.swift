@@ -50,7 +50,9 @@ public struct _Inverse<Parent: PersistentModel, Child: PersistentModel>: _Invers
             old[keyPath: list].removeAll { $0 === child }
         }
         if let new = new as? Parent, !new[keyPath: list].contains(where: { $0 === child }) {
-            new[keyPath: list].append(child)
+            // SwiftData gives a list back in no set order. The newest first, so whatever counts on the order
+            // its rows were added in fails here and not now and then on a Mac.
+            new[keyPath: list].insert(child, at: 0)
         }
     }
 
