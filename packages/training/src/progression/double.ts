@@ -9,7 +9,7 @@ import type { Exposure, NextTargetInput, NextTargetResult } from "./types.ts";
 import { onSplit, stoppedInTurn } from "./oneSetUp.ts";
 import { gainingReps, outOfReach } from "./reach.ts";
 import { fewerHeavySets } from "./setsBack.ts";
-import { clip, loadText, repList, times } from "./voice.ts";
+import { clip, loadText, repCount, repList, times } from "./voice.ts";
 
 /** Consecutive recent non-deload exposures that missed the bottom of the range at this load. */
 function missStreak(input: NextTargetInput, load: number, assisted: boolean): number {
@@ -62,7 +62,7 @@ function onMiss(judged: Judged): NextTargetResult {
   }
   const because =
     streak >= 2
-      ? `Under ${min} reps ${times(streak)} at ${loadText(load)}. Holding ${loadText(load)}.`
+      ? `Under ${repCount(min)} ${times(streak)} at ${loadText(load)}. Holding ${loadText(load)}.`
       : `Hit ${hit}, under ${min}. Same ${loadText(load)} next time.`;
   return result(judged, { load_lb: load, decision: "hold", because: clip(because) });
 }
@@ -81,7 +81,7 @@ function dropAfterMisses(judged: Judged, action: "drop_5" | "drop_10", streak: n
   }
   const what = assisted ? `Assist up to ${loadText(dropped)}.` : `Dropping to ${loadText(dropped)}.`;
   const because = clip(
-    `Under ${input.prescription.reps?.min ?? 0} reps ${times(streak)} at ${loadText(load)}. ${what}`,
+    `Under ${repCount(input.prescription.reps?.min ?? 0)} ${times(streak)} at ${loadText(load)}. ${what}`,
   );
   return result(judged, { load_lb: dropped, decision: "drop", because });
 }
