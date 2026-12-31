@@ -12,8 +12,7 @@ struct FriendLiftsSection: View {
 
     var body: some View {
         if !lifts.isEmpty {
-            VStack(alignment: .leading, spacing: Space.s3) {
-                SectionLabel("Lifts")
+            TitledSection("Lifts") {
                 VStack(spacing: 0) {
                     ForEach(lifts.prefix(Self.shown), id: \.exerciseID) { lift in
                         if lift.exerciseID != lifts.first?.exerciseID { Divider().padding(.leading, 72) }

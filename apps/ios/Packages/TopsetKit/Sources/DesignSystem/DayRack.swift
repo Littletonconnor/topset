@@ -18,8 +18,9 @@ public nonisolated struct DayRack: Hashable, Sendable {
     public enum Front: Hashable, Sendable {
         /// Whose it is, with their face at its start.
         case person(name: String, owner: Owner)
-        /// The day of the month under each column; nil outside the month.
-        case dates([Int?])
+        /// The day of the month under each column; nil outside the month. `names` says some in more words, by their
+        /// column: "Dec 1" where a month starts.
+        case dates([Int?], names: [Int: String] = [:])
     }
 
     public struct Shelf: Identifiable, Hashable, Sendable {

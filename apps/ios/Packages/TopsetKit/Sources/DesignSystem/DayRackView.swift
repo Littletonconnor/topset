@@ -63,10 +63,10 @@ struct DayRackView: View {
     @ViewBuilder
     private func row(_ shelf: DayRack.Shelf, shape: DayRackShape) -> some View {
         switch shelf.front {
-        case .dates(let dates):
+        case .dates(let dates, let names):
             columns(shape) { day in
                 if let date = dates[day] {
-                    word("\(date)", isNow: rack.now == .date(date), isStrong: shelf.trained.contains(day))
+                    word(names[day] ?? "\(date)", isNow: rack.now == .date(date), isStrong: shelf.trained.contains(day))
                 } else {
                     Color.clear.frame(height: 1)
                 }
