@@ -123,7 +123,7 @@ EOF
 
 echo "testflight: signing and uploading build $build_number"
 upload() {
-  xcodebuild -exportArchive \
+  scripts/past-timeouts.sh xcodebuild -exportArchive \
     -archivePath "$archive" \
     -exportOptionsPlist "$out/ExportOptions.plist" \
     -exportPath "$out/export" \
@@ -131,13 +131,23 @@ upload() {
 }
 # The complication and the Watch app each have their own App ID and profile. A
 # problem with one must not keep the rest from testers, so the build goes up
-# without the complication, then without the Watch app, and says so.
-if ! upload; then
+# without the complication, then without the Watch app, and says so. Apple not
+# answering is no problem with either, so nothing is left out for it.
+if upload; then
+  :
+elif (($? == 75)); then
+  echo "::error::Apple's servers did not answer, so build $build_number did not upload."
+  exit 75
+else
   echo "::warning::Build $build_number did not upload with the Watch complication in it. Trying without it."
   rm -rf "$watch/PlugIns/TopsetWatchFace.appex"
   sign_watch
   sign_app
-  if ! upload; then
+  if upload; then
+    :
+  elif (($? == 75)); then
+    exit 75
+  else
     echo "::warning::Build $build_number did not upload with the Watch app in it. Trying the iPhone app alone."
     rm -rf "$app/Watch"
     sign_app
