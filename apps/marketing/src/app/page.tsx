@@ -16,9 +16,26 @@ import { Progress } from "../sections/progress.tsx";
 import { TheRest } from "../sections/theRest.tsx";
 import { YourAi } from "../sections/yourAi.tsx";
 
+/** Who the site belongs to, so a search result shows the name and icon rather than the address. */
+const OWNER = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": "https://gettopset.app/#site", name: "Topset", url: "https://gettopset.app/" },
+    {
+      "@type": "Organization",
+      "@id": "https://gettopset.app/#topset",
+      name: "Topset",
+      url: "https://gettopset.app/",
+      logo: "https://gettopset.app/icon.png",
+      email: "support@gettopset.app",
+    },
+  ],
+};
+
 export default function Page() {
   return (
     <>
+      <script type="application/ld+json">{JSON.stringify(OWNER)}</script>
       <PinLight />
       <main>
         <Opening />

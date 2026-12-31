@@ -36,7 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const also = standards === undefined ? "how to do it" : "how to do it and how much you should lift";
   return pageMetadata({
     path: `/lifts/${slug}`,
-    title: `${short} calculator: your next weight`,
+    title: `${short} calculator`,
+    titleEndings:
+      standards === undefined
+        ? [": your next weight"]
+        : [": your next weight and 1 rep max", ": next weight and 1 rep max", ": your next weight"],
     about: `Put in your last ${inSentence(short)} workout and get your next weight, with ${extrasFor(lift)}. Then ${also}.`,
   });
 }

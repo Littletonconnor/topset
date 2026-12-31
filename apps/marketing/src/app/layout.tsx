@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./tokens.css";
 import "./globals.css";
 
-const TITLE = "Topset: the strength training log for iPhone";
+const TITLE = "Topset: workout tracker and strength log for iPhone";
 const DESCRIPTION =
   "Log a set in one tap, and Topset works out the weight for your next one. 1,807 exercises, 34 ready-made programs and no ads.";
 

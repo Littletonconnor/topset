@@ -79,6 +79,12 @@ describe.each(addresses)("%s", (address) => {
     expect(described(page).length).toBeLessThanOrEqual(160);
   });
 
+  it("shows a picture when its link is shared", () => {
+    const [, picture = ""] = /<meta property="og:image" content="https:\/\/gettopset\.app([^"?]*)/.exec(page) ?? [];
+    expect(isBuilt(picture)).toBe(picture !== "");
+    expect(picture).not.toBe("");
+  });
+
   it("holds its scripts and pictures to their budgets", () => {
     expect(scriptWeight(page)).toBeLessThanOrEqual(limitOf("site_scripts"));
     expect(pictureWeight(page)).toBeLessThanOrEqual(limitOf("site_pictures"));
@@ -90,6 +96,16 @@ it("never says the same thing about two pages", () => {
   expect(new Set(pages.map((page) => text(page, "title"))).size).toBe(pages.length);
   expect(new Set(pages.map((page) => text(page, "h1"))).size).toBe(pages.length);
   expect(new Set(pages.map(described)).size).toBe(pages.length);
+});
+
+it("tells search engines the site's name and icon", () => {
+  const [, data = "{}"] = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(pageAt("/")) ?? [];
+  const { "@graph": things } = JSON.parse(data) as { "@graph": { "@type": string; name: string; logo?: string }[] };
+  expect(things.map((thing) => [thing["@type"], thing.name])).toEqual([
+    ["WebSite", "Topset"],
+    ["Organization", "Topset"],
+  ]);
+  expect(isBuilt(new URL(things[1]?.logo ?? "").pathname)).toBe(true);
 });
 
 it("gives every program a poster of its own", () => {
