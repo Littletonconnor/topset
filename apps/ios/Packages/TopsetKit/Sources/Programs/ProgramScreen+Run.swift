@@ -25,17 +25,6 @@ extension ProgramScreen {
         }
     }
 
-    /// Every version of a program that is over.
-    var changeLogRow: some View {
-        PageRow("Change log", detail: versionsLine) { onOpen(.versions(program)) }.cardSurface()
-    }
-
-    /// "3 versions".
-    private var versionsLine: String {
-        let count = program.versions.count
-        return count == 1 ? "1 version" : "\(count) versions"
-    }
-
     /// Start while it runs; once it is over, picking it up or running it again.
     @ViewBuilder var dock: some View {
         // Only over the week it starts in: looking ahead or back is not training.

@@ -124,9 +124,6 @@ struct ProgramScreen: View {
             }
             if week == currentWeek, let ownSetsTaken { ownSetsNotice(ownSetsTaken) }
             if !isActive || week == currentWeek { recapSection }
-            if !program.isInUse {
-                changeLogRow
-            }
             phasesSection
             weekFollowUp
             maxesSection

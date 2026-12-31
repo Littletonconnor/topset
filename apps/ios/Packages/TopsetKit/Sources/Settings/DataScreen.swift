@@ -24,7 +24,7 @@ struct DataScreen: View {
             } footer: {
                 Text("Logging works offline. Changes sync when you're back online.")
             }
-            Section(label: "Export") {
+            Section {
                 NavigationLink {
                     ExportScreen()
                 } label: {
@@ -33,7 +33,7 @@ struct DataScreen: View {
             } footer: {
                 Text("Every workout, set and note, in a file you keep.")
             }
-            Section(label: "Import") {
+            Section {
                 NavigationLink {
                     ImportHistoryScreen(onImport: onImport)
                 } label: {
