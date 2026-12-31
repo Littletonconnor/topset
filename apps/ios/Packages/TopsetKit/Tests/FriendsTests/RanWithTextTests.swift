@@ -25,6 +25,6 @@ struct RanWithTextTests {
         #expect(RanWithText.together(nil) == nil)
         #expect(
             RanWithText.together(RunsTogetherCount(runs: 2, metres: 8000), unit: .kilograms)
-                == "2 runs together this month · 8 km")
+                == "2 this month · 8 km")
     }
 }

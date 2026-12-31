@@ -4,8 +4,8 @@ import Store
 import SwiftData
 import SwiftUI
 
-/// A friend's page: a rack with a kettlebell for each workout in three months, how many friends they have, the workouts
-/// and lifts they did, then the two of you side by side. Opens from the last copy on the phone and reads a fresh one
+/// A friend's page: a rack with a kettlebell on each day they trained in four weeks, how many friends they have, the
+/// workouts and lifts they did, then what the two of you did together. Opens from the last copy on the phone and reads a fresh one
 /// behind it. The ⋯ menu holds Remove friend, Block and Report; Challenge starts one with them.
 struct FriendPageScreen: View {
     let friendID: String
@@ -18,11 +18,11 @@ struct FriendPageScreen: View {
     @State private var asking: FriendAction?
     @State private var racing = false
     @State private var week = FriendsWeek.empty
-    /// The stored page and its rack, read when it changes: it holds three months of workouts.
+    /// The stored page and its rack, read when it changes.
     @State private var page: FriendPageRecord?
-    @State private var rack: WorkoutRack?
-    /// The lifter's own workouts in the same months.
-    @State private var mine = 0
+    @State private var weeks: FriendWeeks?
+    /// This phone has a challenge the two of you finished.
+    @State private var hasPast = false
     /// The leaderboard has their trophies on shelves.
     @State private var hasShelf = false
     @State private var showsTrophies = false
@@ -76,6 +76,7 @@ struct FriendPageScreen: View {
         }
         .onChange(of: states.first?.version, initial: true) { _, _ in
             hasShelf = Leaders(states.first)?.person(friendID) != nil
+            hasPast = states.first?.challenges.past.contains { $0.isBetween(friendID) } ?? false
             week = FriendsWeek(tab: tab, own: OwnWeek.read(in: context), monday: FriendsWeek.monday())
             fillRack()
         }
@@ -88,31 +89,37 @@ struct FriendPageScreen: View {
     }
 
     private func fillRack() {
-        let rack = { (days: [String], bests: [String]?) in
-            WorkoutRack(days: days, bests: bests ?? [], color: week.colors[friendID] ?? .red)
-        }
-        self.rack = friend.map { rack($0.days, $0.bestDays) }
-        mine = rack((me?.days ?? []) + week.own.days, nil).total
+        weeks = friend.flatMap { FriendWeeks(days: $0.days, color: week.colors[friendID] ?? .red) }
     }
 
     private func sky(_ place: SkyPlace, light: TrailLight) -> some View {
-        let shelves = friend?.week == nil ? [] : rack?.shelves ?? []
-        return SkyHeader(shelves.isEmpty ? .land : .rack(shelves), place: place, light: light) {
+        let weeks = friend?.week == nil ? nil : weeks
+        return SkyHeader(weeks.map { .dayRack($0.rack) } ?? .land, place: place, light: light) {
             VStack(alignment: .leading, spacing: Space.s2) {
                 if let friend { header(friend, light: light) }
-                if let rack, !shelves.isEmpty {
-                    HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
-                        Text(rack.total, format: .number).numberStyle(.lg)
-                        Text(rack.total == 1 ? "workout in 3 months" : "workouts in 3 months").font(.topsetTitle3)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityElement(children: .combine)
-                } else if friend != nil {
-                    Text("Keeps workouts private").font(.topsetBody)
+                if let weeks {
+                    headline(weeks)
+                } else if let friend {
+                    Text(friend.week == nil ? "Keeps workouts private" : "No workouts in 3 months").font(.topsetBody)
                 }
             }
         } ground: {
-            if !shelves.isEmpty { RackCaption("A kettlebell for each workout. Gold had a new best.") }
+            EmptyView()
+        }
+    }
+
+    /// "16 workouts in 4 weeks", or when they last trained.
+    @ViewBuilder
+    private func headline(_ weeks: FriendWeeks) -> some View {
+        if let last = weeks.awaySince {
+            Text("Last trained \(last)").font(.topsetLargeTitle).fixedSize(horizontal: false, vertical: true)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s2) {
+                Text(weeks.total, format: .number).numberStyle(.lg)
+                Text(weeks.total == 1 ? "workout in 4 weeks" : "workouts in 4 weeks").font(.topsetTitle3)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
         }
     }
 
@@ -122,12 +129,7 @@ struct FriendPageScreen: View {
             FriendWorkoutsSection(friendID: friendID, workouts: page?.workouts ?? [])
         }
         FriendLiftsSection(friend: friend, lifts: page?.trained ?? [])
-        TitledSection("You and \(friend.firstName)") {
-            YouAndFriend(
-                me: side(me ?? friend, me: true), friend: side(friend, me: false), sharesDays: friend.week != nil,
-                record: page?.record, months: rack.map { .init(mine: mine, theirs: $0.total) },
-                together: RanWithText.together(page?.runsTogether))
-        }
+        YouAndFriend(friend: friend, record: page?.record, runs: page?.runsTogether, hasPast: hasPast)
         if let trophies = page?.trophies, !trophies.isEmpty {
             TitledSection("Trophies") {
                 if hasShelf { Button("See all") { showsTrophies = true }.accessibilityLabel("See all trophies") }
@@ -162,10 +164,6 @@ extension FriendPageScreen {
                 }
             }
         }
-    }
-
-    private func side(_ person: FriendRecord, me: Bool) -> Race.Side {
-        Race.Side(person.athleteID, name: person.displayName, me: me, week: week)
     }
 
     private func act(_ action: FriendAction, reason: FriendReportRecord.Reason?) {

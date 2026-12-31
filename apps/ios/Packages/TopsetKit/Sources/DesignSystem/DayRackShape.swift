@@ -17,8 +17,8 @@ nonisolated struct DayRackShape: Equatable {
     /// The post's half, which the first and last columns stay clear of.
     private static let post: CGFloat = 5
 
-    /// From one shelf to the next.
-    var step: CGFloat { hasFaces ? 52 : 46 }
+    /// From one shelf to the next: a month of five or six weeks sits closer, to leave the page its room.
+    var step: CGFloat { hasFaces || shelves <= 4 ? 52 : 46 }
     var height: CGFloat { Self.above + Self.beam + CGFloat(shelves) * step + 8 }
 
     /// The top of the beam's shelf, over its front.

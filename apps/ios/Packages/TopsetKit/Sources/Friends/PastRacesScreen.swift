@@ -6,9 +6,10 @@ import SwiftUI
 
 /// Past challenges: the reader's trophy case, then every result of the last
 /// year by month, newest first, each as the picture it ended with, who won, in their cup, and everyone's score. A row
-/// opens that result's page, and a trophy its story.
+/// opens that result's page, and a trophy its story. From a friend's page, only the ones between the two of you.
 struct PastRacesScreen: View {
     let sync: SyncService
+    var with: ChallengesTogetherRoute?
 
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var states: [FriendsState]
@@ -24,7 +25,9 @@ struct PastRacesScreen: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: Space.s3) {
-                TrophyCase(trophies: challenges.trophies, title: "Your trophies") { story = $0 }
+                if with == nil {
+                    TrophyCase(trophies: challenges.trophies, title: "Your trophies") { story = $0 }
+                }
                 // One line each, never a month at a time: every result is a picture, and only those on screen are drawn.
                 ForEach(lines) { line in
                     switch line {
@@ -38,7 +41,7 @@ struct PastRacesScreen: View {
         }
         .background(Palette.bg)
         .onChange(of: challenges.past, initial: true) { _, past in
-            lines = Self.lines(past)
+            lines = Self.lines(with.map { friend in past.filter { $0.isBetween(friend.friendID) } } ?? past)
             races = Self.races(past, people: states.first?.tab.people ?? [])
         }
         .sheet(item: $revealing) { route in RaceResultScreen(resultID: route.id, sync: sync) }
@@ -47,7 +50,7 @@ struct PastRacesScreen: View {
                 kind: trophy.kind, count: trophy.count, past: challenges.past,
                 months: states.first?.automatic.wins ?? [], sync: sync)
         }
-        .navigationTitle("Past challenges")
+        .navigationTitle(with.map { "You and \($0.name)" } ?? "Past challenges")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -147,5 +150,12 @@ struct PastRacesScreen: View {
                 .maxLines(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+extension ChallengeResultRecord {
+    /// Whether it was just the lifter and this friend, which is what their page counts.
+    func isBetween(_ friendID: String) -> Bool {
+        !several && members.count == 2 && members.contains { $0.athleteID == friendID }
     }
 }

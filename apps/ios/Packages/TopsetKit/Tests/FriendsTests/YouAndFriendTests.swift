@@ -1,31 +1,35 @@
-import DesignSystem
 import Testing
 
 @testable import Contracts
 @testable import Friends
 
 @MainActor
-@Suite("You and a friend, side by side")
+@Suite("What you and a friend did together")
 struct YouAndFriendTests {
-    private let me = Race.Side(id: "me", name: "Sam", me: true, color: .blue, done: 2, planned: 4, metres: 0)
-    private let riley = Race.Side(id: "r", name: "Riley Chen", me: false, color: .red, done: 1, planned: 3)
+    @Test("who won what, and nothing before the first")
+    func challenges() {
+        let words = { (won: Int, lost: Int, tied: Int) in
+            YouAndFriend.challenges(HeadToHeadRecord(won: won, lost: lost, tied: tied), against: "Maya")
+        }
+        #expect(YouAndFriend.challenges(nil, against: "Maya") == nil)
+        #expect(words(0, 0, 0) == nil)
+        #expect(words(3, 2, 0) == "You won 3, Maya won 2")
+        #expect(words(3, 2, 1) == "You won 3, Maya won 2. Tied once")
+        #expect(words(0, 0, 2) == "Tied 2 times")
+    }
 
-    @Test("a row takes no space until there is something in it")
-    func rows() {
-        let quiet = YouAndFriend(me: me, friend: riley, sharesDays: true, record: nil).rows
-        #expect(quiet.map(\.id) == ["This week"])
-        #expect(quiet.first?.mine == "2 of 4" && quiet.first?.theirs == "1 of 3")
-        var walker = riley
-        walker.metres = 5000
-        let record = HeadToHeadRecord(won: 3, lost: 2, tied: 1)
-        #expect(YouAndFriend(me: me, friend: walker, sharesDays: true, record: record).rows.count == 3)
-        let months = YouAndFriend(
-            me: me, friend: riley, sharesDays: true, record: nil, months: .init(mine: 44, theirs: 42)
-        ).rows
-        #expect(months.map(\.id) == ["This week", "Last 3 months"])
-        #expect(months.last?.mine == "44" && months.last?.theirs == "42")
-        #expect(
-            YouAndFriend(me: me, friend: walker, sharesDays: false, record: record).rows.map(\.id)
-                == ["Challenges won"], "someone who hides their days shows none")
+    @Test("a friend's page opens the challenges between just the two of you")
+    func between() {
+        func result(_ others: [String], several: Bool) -> ChallengeResultRecord {
+            let members = (["me"] + others).map {
+                ResultMemberRecord(athleteID: $0, displayName: $0, me: $0 == "me", score: 1, outcome: .won)
+            }
+            return ChallengeResultRecord(
+                challengeID: "c", kind: .week, exerciseID: nil, from: "2026-12-14", to: "2026-12-20", outcome: .won,
+                trophies: [], members: members, several: several)
+        }
+        #expect(result(["maya"], several: false).isBetween("maya"))
+        #expect(!result(["jo"], several: false).isBetween("maya"))
+        #expect(!result(["maya", "jo"], several: true).isBetween("maya"))
     }
 }

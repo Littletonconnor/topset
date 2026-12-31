@@ -25,11 +25,11 @@ enum RanWithText {
         ask.match == nil ? "Yes adds this run to your log." : "Yes links it to your run."
     }
 
-    /// "2 runs together this month · 8.1 mi"; nil before any.
+    /// "2 this month · 8.1 mi", under Runs together; nil before any.
     static func together(_ count: RunsTogetherCount?, unit: WeightUnit = .current) -> String? {
         guard let count else { return nil }
-        let runs = count.runs == 1 ? "1 run together this month" : "\(count.runs) runs together this month"
-        return "\(runs) · \(ChallengeText.distance(count.metres, unit: unit))"
+        return String(
+            localized: "\(count.runs) this month · \(ChallengeText.distance(count.metres, unit: unit))")
     }
 
     /// Why an answer didn't go through; nil when it did.

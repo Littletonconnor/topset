@@ -16,7 +16,6 @@ extension FriendRecord {
             week: try values.decodeIfPresent(FriendWeekRecord.self, forKey: .week),
             lifts: try values.decodeIfPresent([String].self, forKey: .lifts) ?? [],
             days: try values.decodeIfPresent([String].self, forKey: .days) ?? [],
-            bestDays: try values.decodeIfPresent([String].self, forKey: .bestDays),
             usualWeekM: try values.decodeIfPresent(Double.self, forKey: .usualWeekM))
     }
 }

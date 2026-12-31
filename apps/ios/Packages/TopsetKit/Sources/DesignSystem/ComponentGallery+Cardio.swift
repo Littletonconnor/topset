@@ -6,6 +6,7 @@ extension ComponentGallery {
             Entry(id: "mile-flags", view: AnyView(mileFlags)),
             Entry(id: "cardio-racks", view: AnyView(cardioRacks)),
             Entry(id: "day-racks", view: AnyView(dayRacks)),
+            Entry(id: "day-rack-weeks", view: AnyView(weekRack)),
             Entry(id: "gain-racks", view: AnyView(gainRacks)),
             Entry(id: "start-tiles", view: AnyView(starts)),
             // The words push the picture down.
@@ -71,6 +72,23 @@ extension ComponentGallery {
                             trained: [4 - week], color: .blue, spoken: "")
                     }, item: .boot, now: .date(24)), light: .day)
         }
+        .background(TrailLight.day.sky[0])
+    }
+
+    /// Four weeks across two months, with today on the last.
+    @MainActor static var weekRack: some View {
+        DayRackView(
+            rack: DayRack(
+                days: ["M", "T", "W", "T", "F", "S", "S"],
+                shelves: (0..<4).map { week in
+                    .init(
+                        id: "\(week)",
+                        front: .dates(
+                            (0..<7).map { (week * 7 + $0 + 29) % 30 + 1 },
+                            names: week == 0 ? [0: "Nov 30", 1: "Dec 1"] : [:]),
+                        trained: week == 3 ? [0, 1, 3] : [0, 1, 3, 4 + week], color: .green, spoken: "")
+                }, now: .date(24)), light: .day
+        )
         .background(TrailLight.day.sky[0])
     }
 

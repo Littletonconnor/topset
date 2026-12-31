@@ -154,14 +154,13 @@ extension DemoFriends {
         ])
     }
 
-    /// Trained every day of the 13 weeks, a new best every other day.
+    /// Trained six days in seven for 12 weeks.
     private func crowdPerson(_ person: Person, _ place: Int) -> JSON {
         let days = (0..<84).filter { ($0 + place) % 7 != 6 }.map(ago).sorted()
         var json = Self.named(person)
         if !person.isMe { json["friends_since"] = "2021-03-02T09:00:00Z" }
         json["week"] = ["trained": 7 - place % 8, "planned": 7]
         json["days"] = days
-        json["best_days"] = days.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
         json["lifts"] = Self.crowdLifts
         return json
     }
