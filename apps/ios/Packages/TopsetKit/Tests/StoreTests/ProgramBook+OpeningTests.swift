@@ -2,6 +2,7 @@ import Contracts
 import Foundation
 import SwiftData
 import Testing
+import Training
 
 @testable import Store
 
@@ -29,6 +30,7 @@ extension ProgramBookTests {
         let opened = book.opening(day, in: program)
         #expect(opened.day.prescriptions.map(\.target) == [.load(lb: 200), .load(lb: 65)])
         #expect(opened.planned == nil)
+        #expect(opened.firstTime.isEmpty)
         expectSameAsWorkout(opened, day)
     }
 
@@ -64,6 +66,7 @@ extension ProgramBookTests {
             ], day: day, in: program)
         let opened = book.opening(day, in: program)
         #expect(opened.day.prescriptions.map(\.target) == [.load(lb: 70), .rpe])
+        #expect(opened.firstTime == ["push-a.2"])
         expectSameAsWorkout(opened, day)
     }
 

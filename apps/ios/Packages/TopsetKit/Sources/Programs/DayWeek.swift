@@ -22,6 +22,8 @@ struct DayWeek: Equatable {
         var joined = false
         /// Its weight is not the planned one this week.
         var reweighed = false
+        /// Never logged, with no weight to open at: the lifter picks the first one.
+        var firstTime = false
         /// "1 set fewer", "Was 3 sets at 185 lb", or nil when there is nothing to say.
         var change: String?
 
@@ -43,6 +45,7 @@ struct DayWeek: Equatable {
     ///   - changes: that week's overrides for the day, oldest first.
     ///   - opening: the day as its workout would open, which gives each lift's
     ///     sets and load; nil shows the plan as written, for a week gone by.
+    ///   - firstTime: the lifts, by slot key, whose first weight the lifter picks this week.
     ///   - before: the same without this week's changes, so a new weight can name the old one.
     ///   - days: the program's days, which a lift from another day is read from.
     ///   - gym: the lifter's, which a lighter weight is rounded to.
@@ -51,6 +54,7 @@ struct DayWeek: Equatable {
         deload: PlanDeload?,
         changes: [AdjustOp],
         opening: ProgramDay? = nil,
+        firstTime: Set<String> = [],
         before: ProgramDay? = nil,
         days: [ProgramDay] = [],
         gym: GymInput = WeightUnit.current.standardGym
@@ -80,6 +84,7 @@ struct DayWeek: Equatable {
         for prescription in opening?.prescriptions ?? [] {
             guard let index = rows.firstIndex(where: { $0.id == prescription.slotKey }) else { continue }
             rows[index].shown = prescription
+            rows[index].firstTime = firstTime.contains(prescription.slotKey)
         }
         for index in rows.indices where rows[index].reweighed && !rows[index].swapped && !rows[index].joined {
             let was = before?.prescriptions.first { $0.slotKey == rows[index].id } ?? rows[index].planned

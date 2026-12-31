@@ -69,7 +69,14 @@ struct DayScreen: View {
             if let lines = resolved?.lines, !lines.isEmpty {
                 DayChangesCard(changes: lines) { undo($0) }
             }
-            exercises(thisWeek)
+            VStack(alignment: .leading, spacing: Space.s2) {
+                exercises(thisWeek)
+                if let note = thisWeek.firstTimeNote() {
+                    Text(verbatim: note).font(.topsetFootnote).foregroundStyle(Palette.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, Space.s1)
+                }
+            }
         }
         // Before the dock, so the toast sits above Start and never on it.
         .toast($toast)

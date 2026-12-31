@@ -17,10 +17,13 @@ public struct OpeningDay: Equatable, Sendable {
     public var joined: [String: ProgramDay.Source]
     /// Why a lift opens heavier than its own last time, by slot key: "From your Overhead Press, 115 × 7".
     public var fromHarder: [String: String]
+    /// The weighted lifts never logged that open with no weight, by slot key: the lifter picks the first one.
+    public var firstTime: Set<String>
 
     public init(
         day: ProgramDay, isDeload: Bool = false, isEasy: Bool = false, planned: PlanDeload? = nil,
-        joined: [String: ProgramDay.Source] = [:], fromHarder: [String: String] = [:]
+        joined: [String: ProgramDay.Source] = [:], fromHarder: [String: String] = [:],
+        firstTime: Set<String> = []
     ) {
         self.day = day
         self.isDeload = isDeload
@@ -28,6 +31,7 @@ public struct OpeningDay: Equatable, Sendable {
         self.planned = planned
         self.joined = joined
         self.fromHarder = fromHarder
+        self.firstTime = firstTime
     }
 }
 
@@ -93,12 +97,16 @@ extension ProgramBook {
             plans.map { day, plan in
                 var opened = day
                 var fromHarder: [String: String] = [:]
+                var firstTime: Set<String> = []
                 opened.prescriptions = plan.slots.map { slot in
                     var shown = slot.prescription
                     guard let exercise = Catalog.exercise(shown.exerciseID) else { return shown }
                     let known = stats[shown.exerciseID]
                     let load = OpeningLoad(slot, exercise: exercise, stats: known, gym: gym, on: now, log: log)
                     fromHarder[shown.slotKey] = load.fromHarder
+                    if known == nil, load.loadLb == nil, !load.findsMax, exercise.tracking == .weightReps {
+                        firstTime.insert(shown.slotKey)
+                    }
                     if !load.sets.isEmpty { shown.bySet = load.sets.map(SetDose.init) }
                     shown.target = shown.target.opening(at: load.loadLb, measure: known?.nextMeasure)
                     return shown
@@ -108,7 +116,8 @@ extension ProgramBook {
                     day.dayKey,
                     OpeningDay(
                         day: opened, isDeload: plan.deload, isEasy: plan.isEasy, planned: deload,
-                        joined: Dictionary(joined) { first, _ in first }, fromHarder: fromHarder)
+                        joined: Dictionary(joined) { first, _ in first }, fromHarder: fromHarder,
+                        firstTime: firstTime)
                 )
             },
             uniquingKeysWith: { first, _ in first })
