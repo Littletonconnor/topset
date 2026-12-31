@@ -6,7 +6,7 @@ import SwiftUI
 
 /// One exercise of a program day as this week runs it: art, name, then one
 /// quiet line of sets, reps, effort and rest, with the weight on the right as
-/// Today's card has it; your AI's note, and what this week changed in blue. A
+/// Today's card has it, or "First time" when the lifter picks it; your AI's note, and what this week changed in blue. A
 /// swapped exercise reads like any other. A skipped one, or every one on a
 /// rest day, is struck through. The Day screen adds tap (history) and press
 /// and hold.
@@ -65,6 +65,8 @@ struct DayExerciseRow: View {
     @ViewBuilder private var weight: some View {
         if let weight = Self.weight(row.shown) {
             Text(verbatim: weight).font(.topsetHeadline).monospacedDigit().foregroundStyle(Palette.ink)
+        } else if row.firstTime {
+            Text("First time").font(.topsetFootnote).foregroundStyle(Palette.ink2)
         }
     }
 

@@ -80,9 +80,12 @@ extension DayScreen {
         let book = ProgramBook(context: context)
         let ahead = isActive && self.week >= (currentWeek ?? 1)
         let isChanged = ahead && !overrides.isEmpty
+        let opening = ahead ? book.opening([day], in: program, week: self.week)[day.dayKey] : nil
+        // By a later week the lift has been done, and has a weight of its own.
+        let isNext = self.week == (currentWeek ?? 1)
         let week = DayWeek(
             day: book.ramped(day, in: program, week: self.week), deload: deload, changes: overrides.flatMap(\.changes),
-            opening: ahead ? book.opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
+            opening: opening?.day, firstTime: isNext ? opening?.firstTime ?? [] : [],
             before: isChanged
                 ? book.beforeChanges().opening([day], in: program, week: self.week)[day.dayKey]?.day : nil,
             days: program.current?.plan.days ?? [], gym: Profile(context: context).gym)
