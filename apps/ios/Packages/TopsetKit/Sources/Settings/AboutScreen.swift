@@ -125,9 +125,6 @@ private struct HowAIWorksScreen: View {
                 line("Sees health data you didn't share", symbol: "lock")
             }
             Section(label: "How it connects") {
-                LabeledContent("Address") {
-                    Text(verbatim: AIClient.serverAddress).font(.footnote.monospaced())
-                }
                 LabeledContent("Sign-in", value: String(localized: "You approve it when you connect"))
             }
         }

@@ -2,10 +2,9 @@ import DesignSystem
 import Store
 import SwiftData
 import SwiftUI
-import UIKit
 
 /// You › AI connections: the AI apps reading your training, the others to
-/// connect, and the one address every app uses. With none connected it says
+/// connect. The address is on each app's steps. With none connected it says
 /// so first; everything in Topset still works without one.
 struct ConnectionsScreen: View {
     /// Opens Connect your AI on one app's steps.
@@ -13,7 +12,6 @@ struct ConnectionsScreen: View {
 
     @Query(filter: #Predicate<AIConnection> { $0.revokedAt == nil }, sort: \AIConnection.connectedAt)
     private var connections: [AIConnection]
-    @State private var copied = 0
 
     var body: some View {
         Form {
@@ -44,13 +42,11 @@ struct ConnectionsScreen: View {
                     .buttonStyle(.plain)
                 }
             }
-            addressSection
         }
         .scrollContentBackground(.hidden)
         .background(Palette.bg)
         .navigationTitle("AI connections")
         .navigationBarTitleDisplayMode(.inline)
-        .cue(.success, trigger: copied)
     }
 
     /// No AI yet: what connecting does, above the apps to pick from.
@@ -75,27 +71,6 @@ struct ConnectionsScreen: View {
             }
         }
         .frame(minHeight: HitTarget.min)
-    }
-
-    private var addressSection: some View {
-        Section {
-            SideBySide {
-                Text(verbatim: AIClient.serverAddress)
-                    .font(.system(.callout, design: .monospaced, weight: .medium))
-                    .foregroundStyle(Palette.ink)
-                    .textSelection(.enabled)
-            } trailing: {
-                Button(copied > 0 ? "Copied" : "Copy", systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = AIClient.serverURL
-                    copied += 1
-                }
-                .buttonStyle(.pillProminent)
-            }
-        } header: {
-            SectionLabel("Address")
-        } footer: {
-            Text("Paste it as a custom connector in your AI app.")
-        }
     }
 
     /// The apps not connected yet, in the usual order. "Another app" always

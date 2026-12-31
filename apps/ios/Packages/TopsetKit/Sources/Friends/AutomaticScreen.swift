@@ -98,7 +98,7 @@ struct AutomaticScreen: View {
                 }
                 .accessibilityHidden(true)
             }
-            if let last = AutomaticText.last(automatic) {
+            if let last = AutomaticText.lastInPanel(automatic, today: LocalDate.string(for: .now)) {
                 Text(verbatim: last).font(.topsetFootnote).foregroundStyle(Palette.ink2)
             }
             if !liveBarShown { button }

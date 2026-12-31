@@ -53,12 +53,13 @@ struct VersionScreen: View {
                     ReviewAuthor(
                         ProgramTimeline.who(version.authorName), name: version.authorName,
                         meta:
-                            "\(ProgramTimeline.when(version.createdAt, now: .now, calendar: .current)) · version \(number)\(isCurrent ? " · current" : "")"
+                            "\(ProgramTimeline.when(version.createdAt, now: .now, calendar: .current))\(isCurrent ? " · current" : "")"
                     )
                     SceneCard(
                         version.plan.leadLift ?? "back-squat",
                         title: Text(verbatim: number == 1 ? "Built \(version.plan.name)" : version.summary),
-                        detail: Text(verbatim: "\(program.name), from week \(version.effectiveFromWeek)."))
+                        // The first version's title has the name.
+                        detail: number == 1 ? nil : Text(verbatim: program.name))
                     if let reason = version.reason, !reason.isEmpty {
                         ReviewQuote(reason).padding(.top, Space.s2)
                     }

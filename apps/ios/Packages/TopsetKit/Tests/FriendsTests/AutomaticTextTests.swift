@@ -59,6 +59,9 @@ struct AutomaticTextTests {
         let miles = Sample.automatic(.miles, now, last: last)
         #expect(AutomaticText.title(miles, today: "2026-12-21") == "A new week starts today")
         #expect(AutomaticText.detail(miles, today: "2026-12-21") == "Maya won last week by 1.2 mi")
+        // Said once: over the title on the first day, in the panel from the second.
+        #expect(AutomaticText.lastInPanel(miles, today: "2026-12-21") == nil)
+        #expect(AutomaticText.lastInPanel(miles, today: sunday) == "Maya won last week by 1.2 mi")
         #expect(AutomaticText.title(miles, today: sunday) == "Go first this week")
         #expect(AutomaticText.detail(miles, today: sunday).hasPrefix("Most miles, every week · "))
         let tied = Sample.automatic(.newBests, now, last: [Sample.stood("Maya", 1, 2), Sample.stood("Sam", 1, 2)])

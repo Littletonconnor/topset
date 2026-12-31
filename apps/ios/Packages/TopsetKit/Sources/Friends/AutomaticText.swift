@@ -86,6 +86,11 @@ enum AutomaticText {
         return "\(often(automatic)) · \(ChallengeText.timing(startsOn: now.from, endsOn: now.to, today: today))"
     }
 
+    /// Who won the last one, in the panel; nil on the first day of a new one, when the line above the title says it.
+    static func lastInPanel(_ automatic: Automatic, today: String) -> String? {
+        isNew(automatic, today: today) ? nil : last(automatic)
+    }
+
     private static func isNew(_ automatic: Automatic, today: String) -> Bool {
         automatic.challenge.now?.from == today && automatic.challenge.last != nil
     }
