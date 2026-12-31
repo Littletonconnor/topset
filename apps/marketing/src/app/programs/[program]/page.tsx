@@ -24,7 +24,17 @@ export const generateStaticParams = () => PROGRAMS.map(({ id }) => ({ program: i
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { program, search, lead } = programPage((await params).program);
-  return pageMetadata({ path: `/programs/${program.id}`, title: `${search}, set by set`, about: lead });
+  return pageMetadata({
+    path: `/programs/${program.id}`,
+    title: search,
+    titleEndings: [": every lift, set and rep", ": lifts, sets and reps", ", set by set"],
+    about: lead,
+    aboutEndings: [
+      " Every lift with its sets and reps, when to add weight, and a swap for each one.",
+      " Every lift with its sets and reps, and when to add weight.",
+      " Every lift with its sets and reps.",
+    ],
+  });
 }
 
 export default async function Page({ params }: Props) {
