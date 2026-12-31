@@ -1,14 +1,12 @@
 // The runs Ran with reads: each run's distance, time and
 // start, and a lifter's own run that started within 30 minutes of another.
 // Only Outdoor and Treadmill Run working sets, in one query per call.
-import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
-import { CatalogExerciseID } from "@topset/schema/ids.ts";
+import { and, gte, inArray, lte } from "drizzle-orm";
 import type { AthleteID, ExerciseID, SessionID } from "@topset/schema/ids.ts";
-import { RUN_EXERCISES } from "@topset/training/runRecords.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { isRunSet, ofItsExercise, ofItsSession } from "./runSets.ts";
 
-const RUNS = RUN_EXERCISES.map((id) => CatalogExerciseID.parse(id));
 /** How far apart two runs may start and still be one run together. */
 export const TOGETHER_MS = 30 * 60_000;
 
@@ -72,21 +70,13 @@ export async function runTotals(deps: Deps, caller: Caller, query: RunQuery): Pr
       seconds: sets.durationS,
     })
     .from(sets)
-    .innerJoin(
-      sessionExercises,
-      and(eq(sessionExercises.athleteId, sets.athleteId), eq(sessionExercises.id, sets.sessionExerciseId)),
-    )
-    .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
+    .innerJoin(sessionExercises, ofItsExercise)
+    .innerJoin(sessions, ofItsSession)
     .where(
       and(
         inArray(sessions.athleteId, [...new Set([caller.athleteId, ...query.athleteIds])]),
         narrowed(query),
-        eq(sessions.status, "completed"),
-        isNull(sessions.deletedAt),
-        isNull(sessionExercises.deletedAt),
-        isNull(sets.deletedAt),
-        ne(sets.type, "warmup"),
-        inArray(sessionExercises.exerciseId, RUNS),
+        isRunSet,
       ),
     );
   return summed(rows);

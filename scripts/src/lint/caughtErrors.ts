@@ -5,31 +5,12 @@
 // type (`if (!(error instanceof Rollback)) throw error;`). A failure that is
 // part of normal use, such as input that does not parse, is caught without
 // binding it: `catch { ... }`.
-import { isTest, repoPath } from "./rule.ts";
+import { isLogger, isNode, isTest, repoPath } from "./rule.ts";
 import type { Rule } from "./rule.ts";
 
 const MESSAGE =
   'A caught error is rethrown, or logged with logger.log("error", "<what failed>", { err }) so it reaches crash reporting. ' +
   "A failure that is part of normal use (input that does not parse) is caught without naming the error: `catch { ... }`.";
-
-interface Node {
-  readonly type: string;
-  readonly [key: string]: unknown;
-}
-
-const isNode = (value: unknown): value is Node =>
-  typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
-
-/** `logger` or `<anything>.logger`: the API's Logger, by the name it is always given. */
-function isLogger(object: unknown): boolean {
-  if (!isNode(object)) {
-    return false;
-  }
-  if (object.type === "Identifier") {
-    return object.name === "logger";
-  }
-  return object.type === "MemberExpression" && isNode(object.property) && object.property.name === "logger";
-}
 
 /** `logger.log(...)`, awaited or not. */
 function isLoggerCall(expression: unknown): boolean {
