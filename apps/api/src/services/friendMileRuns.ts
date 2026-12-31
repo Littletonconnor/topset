@@ -1,15 +1,12 @@
 // The runs a fastest mile is read from, with their splits. Only that challenge
 // and the leaderboard need splits, so only they read them.
-import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
-import { CatalogExerciseID } from "@topset/schema/ids.ts";
+import { and, gte, inArray, lte, ne } from "drizzle-orm";
 import type { AthleteID } from "@topset/schema/ids.ts";
-import { RUN_EXERCISES } from "@topset/training/runRecords.ts";
 import type { RunInput } from "@topset/training/runRecords.ts";
 import { sessionExercises, sessions, sets } from "../db/sessions.ts";
 import type { Caller, Deps } from "./caller.ts";
 import type { ChallengeRow, MemberRow } from "./friendChallengeLoad.ts";
-
-const RUNS = RUN_EXERCISES.map((id) => CatalogExerciseID.parse(id));
+import { isRunSet, ofItsExercise, ofItsSession } from "./runSets.ts";
 
 type Run = Pick<RunInput, "local_date" | "splits"> & { metres: number; seconds: number };
 
@@ -30,23 +27,15 @@ async function rowsOf(deps: Deps, caller: Caller, { others, days }: { others: re
       seconds: sets.durationS,
     })
     .from(sets)
-    .innerJoin(
-      sessionExercises,
-      and(eq(sessionExercises.athleteId, sets.athleteId), eq(sessionExercises.id, sets.sessionExerciseId)),
-    )
-    .innerJoin(sessions, and(eq(sessions.athleteId, sets.athleteId), eq(sessions.id, sessionExercises.sessionId)))
+    .innerJoin(sessionExercises, ofItsExercise)
+    .innerJoin(sessions, ofItsSession)
     .where(
       and(
         inArray(sessions.athleteId, [caller.athleteId, ...others]),
-        eq(sessions.status, "completed"),
+        isRunSet,
         ne(sessions.source, "import"),
-        ne(sets.type, "warmup"),
-        isNull(sessions.deletedAt),
-        isNull(sessionExercises.deletedAt),
-        isNull(sets.deletedAt),
         gte(sessions.localDate, days.from),
         lte(sessions.localDate, days.to),
-        inArray(sessionExercises.exerciseId, RUNS),
       ),
     );
 }

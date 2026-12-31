@@ -1,4 +1,4 @@
-// What Topset's own lint rules share: Oxlint's rule type and paths from the repository root.
+// What Topset's own lint rules share: Oxlint's rule type, paths from the repository root and the API's logger.
 import { relative, resolve } from "node:path";
 import type { RuleTester } from "oxlint/plugins-dev";
 
@@ -16,4 +16,25 @@ export function repoPath(filename: string): string {
 /** Test files are checked by the test rules, not the product rules. */
 export function isTest(path: string): boolean {
   return path.endsWith(".test.ts") || path.split("/").includes("test");
+}
+
+/** A piece of code as Oxlint hands it over, read without its full type. */
+export interface Node {
+  readonly type: string;
+  readonly range: [number, number];
+  readonly [key: string]: unknown;
+}
+
+export const isNode = (value: unknown): value is Node =>
+  typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
+
+/** `logger` or `<anything>.logger`: the API's Logger, by the name it is always given. */
+export function isLogger(object: unknown): boolean {
+  if (!isNode(object)) {
+    return false;
+  }
+  if (object.type === "Identifier") {
+    return object.name === "logger";
+  }
+  return object.type === "MemberExpression" && isNode(object.property) && object.property.name === "logger";
 }

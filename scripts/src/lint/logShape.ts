@@ -4,31 +4,11 @@
 // `logger.log(...)` in the API, and every `addToEvent(...)`, which adds to a
 // request's one log line.
 import { logKeyProblem } from "../logKeys.ts";
-import { isTest, repoPath } from "./rule.ts";
-import type { Rule } from "./rule.ts";
+import { isLogger, isNode, isTest, repoPath } from "./rule.ts";
+import type { Node, Rule } from "./rule.ts";
 
 const LEVELS = new Set(["debug", "info", "warn", "error"]);
 const PHRASE = /^[a-z][a-z0-9 -]*$/u;
-
-interface Node {
-  readonly type: string;
-  readonly range: [number, number];
-  readonly [key: string]: unknown;
-}
-
-const isNode = (value: unknown): value is Node =>
-  typeof value === "object" && value !== null && "type" in value && typeof value.type === "string";
-
-/** `logger` or `<anything>.logger`: the API's Logger, by the name it is always given. */
-function isLogger(object: unknown): boolean {
-  if (!isNode(object)) {
-    return false;
-  }
-  if (object.type === "Identifier") {
-    return object.name === "logger";
-  }
-  return object.type === "MemberExpression" && isNode(object.property) && object.property.name === "logger";
-}
 
 function stringLiteral(node: unknown): string | null {
   return isNode(node) && node.type === "Literal" && typeof node.value === "string" ? node.value : null;

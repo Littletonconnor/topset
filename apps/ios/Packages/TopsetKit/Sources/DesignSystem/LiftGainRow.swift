@@ -56,7 +56,7 @@ public struct LiftGainRow: View {
         .padding(.vertical, Space.s3)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows this lift's history")
+        .accessibilityHint("Shows this lift’s history")
     }
 
     private var progress: Text {

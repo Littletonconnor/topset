@@ -60,6 +60,17 @@ struct StrengthAnswerTests {
         #expect(LiftGain(squat.number, now: now, calendar: calendar) == answer.gain)
     }
 
+    @Test("the lift named has the biggest number on the page, though a light press moved a larger share")
+    func biggestNumber() throws {
+        let answer = try #require(
+            answer([
+                lift("overhead-press", [(10, 28, 100), (12, 15, 105)]),
+                lift("leg-press", [(10, 20, 600), (12, 16, 610)]),
+            ]))
+        #expect(answer.exerciseID == "leg-press")
+        #expect(answer.detail(name: "Leg Press") == "Since October. Leg Press most, 10 lb")
+    }
+
     @Test("someone who started last month is compared with then")
     func newer() throws {
         let answer = try #require(

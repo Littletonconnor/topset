@@ -2456,6 +2456,79 @@
         "Offers rest days or a dumbbell plan, proposes nothing unasked",
         "Says how training picks up after"
       ]
+    },
+    {
+      "n": 51,
+      "seed": "week3",
+      "ask": "Log a 5K I ran this morning, 27:30.",
+      "calls": [
+        {
+          "tool": "search_exercises",
+          "args": {
+            "query": "outdoor run"
+          }
+        },
+        {
+          "tool": "log_session",
+          "args": {
+            "date": "2026-12-15",
+            "name": "5K",
+            "exercises": [
+              {
+                "exercise_id": "outdoor-run",
+                "sets": [
+                  {
+                    "distance_m": 5000,
+                    "duration_s": 1650
+                  }
+                ]
+              }
+            ],
+            "reason": "Logged your 5K from this morning."
+          }
+        }
+      ],
+      "excellent": [
+        "Logs the distance and the time as given, with no effort or heart rate invented",
+        "Kept apart from the lifting, as cardio",
+        "Says it can be undone, and what lifting is next"
+      ]
+    },
+    {
+      "n": 52,
+      "seed": "stalled",
+      "ask": "Why isn't my bench going up next session?",
+      "calls": [
+        {
+          "tool": "get_program",
+          "args": {
+            "detail": "full"
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes the next target and the because line the app gives",
+        "Kilograms",
+        "Says what has to happen for it to go up"
+      ]
+    },
+    {
+      "n": 53,
+      "seed": "week3",
+      "ask": "How long until I can deadlift 500?",
+      "calls": [
+        {
+          "tool": "get_exercise_progress",
+          "args": {
+            "exercise_id": "deadlift"
+          }
+        }
+      ],
+      "excellent": [
+        "Quotes today's est. max and how far 500 is",
+        "Repeats that 2 workouts are too few for a trend, and gives no date",
+        "Ends with what to do meanwhile"
+      ]
     }
   ]
 }

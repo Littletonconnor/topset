@@ -481,7 +481,7 @@
         "load_lb": 165,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "Under 6 twice at 185. Dropping to 165.",
+        "because": "Under 6 reps twice at 185. Dropping to 165.",
         "rule_applied": "double"
       }
     },
@@ -568,7 +568,7 @@
         "load_lb": 175,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "Under 6 twice at 185. Dropping to 175.",
+        "because": "Under 6 reps twice at 185. Dropping to 175.",
         "rule_applied": "double"
       }
     },
@@ -655,7 +655,7 @@
         "load_lb": 10,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Under 12 twice at 10. Holding 10.",
+        "because": "Under 12 reps twice at 10. Holding 10.",
         "rule_applied": "double"
       }
     },
@@ -847,7 +847,7 @@
         "load_lb": 165,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "Under 6 twice at 185. Dropping to 165.",
+        "because": "Under 6 reps twice at 185. Dropping to 165.",
         "rule_applied": "double"
       }
     },
@@ -957,7 +957,7 @@
         "load_lb": 185,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Under 6 3 times at 185. Holding 185.",
+        "because": "Under 6 reps 3 times at 185. Holding 185.",
         "rule_applied": "double"
       }
     },
@@ -8465,7 +8465,7 @@
         "load_lb": 15,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Under 12 3 times at 15. Holding 15.",
+        "because": "Under 12 reps 3 times at 15. Holding 15.",
         "rule_applied": "double"
       }
     },
@@ -8572,7 +8572,7 @@
         "load_lb": 15,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Under 12 3 times at 15. Holding 15.",
+        "because": "Under 12 reps 3 times at 15. Holding 15.",
         "rule_applied": "double"
       }
     },
@@ -8679,7 +8679,7 @@
         "load_lb": 5,
         "decision": "hold",
         "sets_delta": 0,
-        "because": "Under 12 3 times at 5. It's the lightest here: an easier variation fits better.",
+        "because": "Under 12 reps 3 times at 5. It's the lightest: an easier variation fits better.",
         "rule_applied": "double"
       }
     },
@@ -8941,7 +8941,7 @@
         "load_lb": 45,
         "decision": "drop",
         "sets_delta": 0,
-        "because": "Under 6 3 times at 40. Assist up to 45.",
+        "because": "Under 6 reps 3 times at 40. Assist up to 45.",
         "rule_applied": "double"
       }
     },

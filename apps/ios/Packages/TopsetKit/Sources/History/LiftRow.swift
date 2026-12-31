@@ -31,7 +31,7 @@ struct LiftRow: View {
         .padding(.vertical, Space.s4)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Shows this lift's history")
+        .accessibilityHint("Shows this lift’s history")
     }
 
     private var words: some View {

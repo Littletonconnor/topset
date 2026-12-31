@@ -89,7 +89,7 @@ the AI's tools, so the two can never disagree.
   directory reviewers' account when `REVIEW_PASSWORD` is set. Needs
   `DATABASE_URL` and `SUPABASE_SECRET_KEY`; the "Seed demo lifters" workflow runs it.
 - `COACHING_TRANSCRIPT=/tmp/asks.md pnpm vitest run test/coachingAsks.test.ts`:
-  replays the 50 coaching asks in `test/coachingAsks.json` and writes every
+  replays the coaching asks in `test/coachingAsks.json` and writes every
   reply beside each ask's checklist.
 
 ## Coaching evals

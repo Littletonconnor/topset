@@ -25,7 +25,7 @@ struct LiftSearchScreen: View {
                 if found.isEmpty, !search.isEmpty {
                     SceneCard(
                         "front-rack-carry", title: Text("Try a shorter name"),
-                        detail: Text("Nothing you've logged matches “\(search)”."))
+                        detail: Text("Nothing you’ve logged matches “\(search)”."))
                 } else if !found.isEmpty {
                     LiftRows(lifts: found, standings: standings)
                 }

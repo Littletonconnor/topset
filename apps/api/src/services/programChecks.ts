@@ -7,6 +7,7 @@ import type { Target } from "@topset/schema/target.ts";
 import { daysBetween } from "@topset/training/weeks.ts";
 import type { Tracking } from "@topset/schema/vocab.ts";
 import { exerciseById, suggestExercises } from "./catalog.ts";
+import { capitalize } from "./display.ts";
 import type { Finding } from "./programNormalize.ts";
 import { setMismatch } from "./programSets.ts";
 import { dosed } from "./programWeeks.ts";
@@ -150,14 +151,18 @@ export function scheduleWarnings(days: readonly ProgramDay[], schedule: readonly
       continue;
     }
     if (seen.has(day.weekday)) {
-      found.push({ code: "weekday_twice", path: `days[${i}].weekday`, message: `Two days fall on ${day.weekday}.` });
+      found.push({
+        code: "weekday_twice",
+        path: `days[${i}].weekday`,
+        message: `Two days fall on ${capitalize(day.weekday)}.`,
+      });
     }
     seen.add(day.weekday);
     if (schedule.length > 0 && !schedule.includes(day.weekday)) {
       found.push({
         code: "off_schedule_day",
         path: `days[${i}].weekday`,
-        message: `${day.name} is on ${day.weekday}, which isn't one of your training days.`,
+        message: `${day.name} is on ${capitalize(day.weekday)}, which isn't one of your training days.`,
       });
     }
   }

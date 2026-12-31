@@ -134,17 +134,14 @@ public struct FriendsScreen: View {
     }
 
     /// Everyone the rack leaves out: whoever hides their workouts, or the way to all of them once it is full. Its
-    /// words don't grow, so at the largest text everyone is here.
+    /// words don't grow, so at the largest text the first few are here in rows too.
     @ViewBuilder
     private func friends(_ week: FriendsWeek) -> some View {
-        let others = typeSize.isAccessibilitySize ? week.friends : rack?.without(week.friends) ?? []
-        if others.count > FriendsRack.most || others.contains(where: { $0.friend.week != nil }),
-            !typeSize.isAccessibilitySize
-        {
+        let under = FriendsRack.under(rack, week.friends, isLargest: typeSize.isAccessibilitySize)
+        if !under.rows.isEmpty { FriendRows(friends: under.rows, colors: week.colors) }
+        if under.hasMore {
             SeeAllRow(title: String(localized: "All friends"), route: AllFriendsRoute())
                 .cardSurface()
-        } else if !others.isEmpty {
-            FriendRows(friends: others, colors: week.colors)
         }
     }
 

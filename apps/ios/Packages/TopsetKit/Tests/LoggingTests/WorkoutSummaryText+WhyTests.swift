@@ -69,8 +69,8 @@ struct WorkoutSummaryWhyTests {
     func ruleReason() {
         let easier = because("Easier than planned. Trying 110 lb.", lift(.addLoad, reps: [9, 9, 9], load: 110))
         #expect(WorkoutSummaryText.why(easier) == "Easier than planned. Trying 110 lb.")
-        let drop = because("Under 8 twice at 100 lb. Dropping to 90 lb.", lift(.drop, reps: [6, 6, 6], load: 90))
-        #expect(WorkoutSummaryText.why(drop) == "Under 8 twice at 100 lb. Dropping to 90 lb.")
+        let drop = because("Under 8 reps twice at 100 lb. Dropping to 90 lb.", lift(.drop, reps: [6, 6, 6], load: 90))
+        #expect(WorkoutSummaryText.why(drop) == "Under 8 reps twice at 100 lb. Dropping to 90 lb.")
         #expect(WorkoutSummaryText.change(drop) == .down("10 lb"))
         #expect(WorkoutSummaryText.goal(drop)?.label == "Then")
     }

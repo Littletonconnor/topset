@@ -11,7 +11,8 @@ extension NightLiftersTests {
             let suffix = size == nil ? "" : "-largest"
             for screen in Self.fullScreens {
                 timed("\(screen)\(suffix)", phone) { open(screen, size, on: phone) }
-                if screen == "history-runs" { _ = phone.waitFor("Latest", within: 30) }
+                // The rack's first shelf, on screen at every text size once the cardio is read.
+                if screen == "history-runs" { _ = phone.waitFor("Walks", within: 30) }
                 phone.keepPage("\(screen)\(suffix)", screens: size == nil ? 4 : 6, back: false)
             }
             friends(size, suffix, on: phone)

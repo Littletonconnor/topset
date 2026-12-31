@@ -113,7 +113,7 @@ enum DoubleProgression {
     private static func onMiss(_ judged: Judged) -> NextTargetResult {
         var (limit, action) = (2, ProgressionRule.MissAction.hold)
         if case .double(let ruleLimit, let ruleAction) = judged.input.rule { (limit, action) = (ruleLimit, ruleAction) }
-        let minimum = decimalText(judged.input.prescription.reps?.min ?? 0)
+        let minimum = judged.input.prescription.reps?.min ?? 0
         let load = loadText(judged.load)
         let streak = missStreak(judged)
         if action != .hold, streak >= limit, let dropped = dropAfterMisses(judged, action: action, streak: streak) {
@@ -127,8 +127,8 @@ enum DoubleProgression {
         }
         let because =
             streak >= 2
-            ? "Under \(minimum) \(times(streak)) at \(load). Holding \(load)."
-            : "Hit \(judged.hit), under \(minimum). Same \(load) next time."
+            ? "Under \(repCount(minimum)) \(times(streak)) at \(load). Holding \(load)."
+            : "Hit \(judged.hit), under \(decimalText(minimum)). Same \(load) next time."
         return judged.result(judged.load, .hold, because)
     }
 
@@ -147,7 +147,7 @@ enum DoubleProgression {
             : Loads.lighter(judged.load, by: pct, loadingType: input.loadingType, gym: input.gym)
         guard let dropped = lighter else { return nil }
         let what = input.isAssisted ? "Assist up to \(loadText(dropped))." : "Dropping to \(loadText(dropped))."
-        let minimum = decimalText(input.prescription.reps?.min ?? 0)
+        let minimum = repCount(input.prescription.reps?.min ?? 0)
         let because = "Under \(minimum) \(times(streak)) at \(loadText(judged.load)). \(what)"
         return judged.result(dropped, .drop, because)
     }
@@ -173,6 +173,10 @@ enum DoubleProgression {
         }
         let next = max(0, Loads.snap(load - step, loadingType: input.loadingType, gym: input.gym))
         return next < load ? next : nil
+    }
+
+    static func repCount(_ count: Double) -> String {
+        count == 1 ? "1 rep" : "\(decimalText(count)) reps"
     }
 
     static func times(_ count: Int) -> String {

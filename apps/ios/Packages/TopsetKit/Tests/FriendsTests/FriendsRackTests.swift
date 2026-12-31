@@ -47,6 +47,23 @@ struct FriendsRackTests {
         #expect(full.without(all.friends).count == 3)
     }
 
+    @Test("under it, the largest text has a few friends in rows and then the way to all, never fifty rows")
+    func under() {
+        let (few, some) = rack([
+            person("sam", me: true, days: []), person("maya", days: ["2026-12-01"]), person("theo", days: nil),
+        ])
+        #expect(FriendsRack.under(few, some.friends, isLargest: false).rows.map(\.id) == ["theo"])
+        #expect(FriendsRack.under(few, some.friends, isLargest: false).hasMore == false)
+        #expect(FriendsRack.under(few, some.friends, isLargest: true).rows.count == 2)
+        #expect(FriendsRack.under(few, some.friends, isLargest: true).hasMore == false)
+        let (full, all) = rack(
+            [person("sam", me: true, days: [])] + (10...59).map { person("f\($0)", days: ["2026-12-20"]) })
+        #expect(FriendsRack.under(full, all.friends, isLargest: false).rows.isEmpty)
+        #expect(FriendsRack.under(full, all.friends, isLargest: false).hasMore)
+        #expect(FriendsRack.under(full, all.friends, isLargest: true).rows.count == FriendsRack.most)
+        #expect(FriendsRack.under(full, all.friends, isLargest: true).hasMore)
+    }
+
     @Test("a lifter who hides their own days isn't on it")
     func hidden() {
         let (friends, _) = rack(

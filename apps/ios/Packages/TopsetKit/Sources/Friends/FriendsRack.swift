@@ -51,4 +51,15 @@ struct FriendsRack: Equatable {
         let on = Set(rack.shelves.map(\.id))
         return friends.filter { !on.contains($0.id) }
     }
+
+    /// What goes under the rack: friends in rows, and whether the way to all of them follows.
+    /// - Parameter isLargest: the largest text, where rows say what the rack can't, for as many as it holds.
+    static func under(_ rack: FriendsRack?, _ friends: [FriendNews], isLargest: Bool) -> (
+        rows: [FriendNews], hasMore: Bool
+    ) {
+        if isLargest { return (Array(friends.prefix(most)), friends.count > most) }
+        let others = rack?.without(friends) ?? []
+        let isFull = others.count > most || others.contains { $0.friend.week != nil }
+        return isFull ? ([], true) : (others, false)
+    }
 }

@@ -14,6 +14,11 @@ export function clip(text: string, max = 80): string {
   return text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
 }
 
+/** "1 rep", "6 reps". */
+export function repCount(n: number): string {
+  return n === 1 ? "1 rep" : `${n} reps`;
+}
+
 /** "twice", "3 times": how often something happened in a row. */
 export function times(n: number): string {
   return n === 2 ? "twice" : `${n} times`;

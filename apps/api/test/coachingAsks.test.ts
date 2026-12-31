@@ -27,10 +27,10 @@ const Ask = z.strictObject({
   excellent: z.array(z.string()).min(1),
 });
 const asksFile: unknown = JSON.parse(readFileSync(new URL("coachingAsks.json", import.meta.url), "utf8"));
-const ASKS = z.object({ asks: z.array(Ask).length(50) }).parse(asksFile).asks;
+const ASKS = z.object({ asks: z.array(Ask).min(50) }).parse(asksFile).asks;
 const scoresFile: unknown = JSON.parse(readFileSync(new URL("coachingScores.json", import.meta.url), "utf8"));
 const Score = z.number().int().min(1).max(5);
-const Run = z.strictObject({ date: z.iso.date(), change: z.string().min(1), scores: z.array(Score).length(50) });
+const Run = z.strictObject({ date: z.iso.date(), change: z.string().min(1), scores: z.array(Score).min(50) });
 const RUNS = z.object({ runs: z.array(Run).min(1) }).parse(scoresFile).runs;
 const SEEDS = { week3: seedWeek3, stalled: seedStalled };
 /** Past the 10-writes-a-minute limit between asks, as a real conversation would be. */
@@ -111,8 +111,9 @@ for (const seed of ["week3", "stalled"] as const) {
   });
 }
 
-it("every scored run covers all fifty asks, from 1 to 5", () => {
-  expect(RUNS.every((run) => run.scores.length === ASKS.length)).toBe(true);
+it("the latest scored run covers every ask, and an earlier one the asks there were", () => {
+  expect(RUNS.at(-1)?.scores).toHaveLength(ASKS.length);
+  expect(RUNS.every((run) => run.scores.length <= ASKS.length)).toBe(true);
 });
 
 afterAll(async () => {

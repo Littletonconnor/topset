@@ -8,6 +8,7 @@ import { MUSCLE_GROUPS, muscleCredits } from "@topset/training/muscles.ts";
 import { bandStatus, formatRange, GROUP_TARGETS } from "@topset/training/periodVolume.ts";
 import { groupFloor } from "@topset/training/fitBody.ts";
 import { exerciseById } from "./catalog.ts";
+import { capitalize } from "./display.ts";
 import type { Finding } from "./programNormalize.ts";
 
 /** Seconds under the bar per working set, when the target isn't a time. */
@@ -166,5 +167,3 @@ export function statsWarnings(
   );
   return [...volume, ...long];
 }
-
-const capitalize = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;

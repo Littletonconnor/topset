@@ -5,7 +5,7 @@ import SwiftUI
 import Training
 
 /// What the progression rule has you do next time, the same target the
-/// workout shows ("100 × 7" and its one line of why). Before the first time it says what to start with.
+/// workout shows ("100 lb × 7" and its one line of why). Before the first time it says what to start with.
 struct NextTimeCard: View {
     let next: (target: String, because: String)?
     /// The lift has never been done.
@@ -30,7 +30,7 @@ struct NextTimeCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "100 × 7", "100 × 6–8", or nil before the rule has a load and reps.
+    /// "100 lb × 7", "100 lb × 6–8", or nil before the rule has a load and reps.
     /// - Parameter opening: the lift in the program's next workout that has it.
     ///   Its reps win when the rule's were worked out on a day with another range or load.
     static func target(_ stats: ExerciseStats, opening: NextOpening? = nil) -> String? {
@@ -43,7 +43,7 @@ struct NextTimeCard: View {
         guard let load = opening?.loadLb ?? stats.nextLoadLb, load > 0 else {
             return text == "1" ? "1 rep" : "\(text) reps"
         }
-        return "\(loadText(load)) × \(text)"
+        return "\(loadLabel(load)) × \(text)"
     }
 
     /// What to do the first time: the program's weight and reps when it has the
@@ -58,12 +58,12 @@ struct NextTimeCard: View {
                 String(localized: "Start light. \(how)")
             )
         }
-        return ("\(loadText(load)) × \(text)", opening?.because ?? "")
+        return ("\(loadLabel(load)) × \(text)", opening?.because ?? "")
     }
 
-    /// "0:55 hold", "25 × 0:55" with weight, or "70 × 40 yd" for a carry.
+    /// "0:55 hold", "25 lb × 0:55" with weight, or "70 lb × 40 yd" for a carry.
     private static func target(_ measure: MeasureRange, loadLb: Double?, exercise: CatalogExercise?) -> String? {
-        let load = loadLb.flatMap { $0 > 0 ? loadText($0) : nil }
+        let load = loadLb.flatMap { $0 > 0 ? loadLabel($0) : nil }
         if let metres = measure.startMetres {
             let distance = (exercise?.scale ?? .short).text(metres)
             return load.map { "\($0) × \(distance)" } ?? distance

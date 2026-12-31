@@ -7,7 +7,7 @@ import { DEFAULT_GYM } from "../types.ts";
 import { judgedSets, liftedLoad, outcome, result } from "./judged.ts";
 import type { Judged } from "./judged.ts";
 import type { NextTargetResult } from "./types.ts";
-import { clip, loadText, times } from "./voice.ts";
+import { clip, loadText, repCount, times } from "./voice.ts";
 
 /** Misses in a row at one load, with no reps gained across them, before the load comes down whatever the rule. */
 export const OUT_OF_REACH_MISSES = 3;
@@ -59,11 +59,11 @@ export function outOfReach(judged: Judged, streak: number): NextTargetResult | n
   }
   const { input, load, assisted } = judged;
   const min = input.prescription.reps?.min ?? 0;
-  const reps = judged.sets.map((s) => s.reps ?? 0);
-  const pct = min - Math.min(...reps) >= 2 ? 0.1 : 0.05;
-  const far = min - Math.max(...reps) >= FAR_SHORT;
+  const hit = judged.sets.map((s) => s.reps ?? 0);
+  const pct = min - Math.min(...hit) >= 2 ? 0.1 : 0.05;
+  const far = min - Math.max(...hit) >= FAR_SHORT;
   const down = lighterForReach(judged, pct, far);
-  const under = `Under ${min} ${times(streak)} at ${loadText(load)}.`;
+  const under = `Under ${repCount(min)} ${times(streak)} at ${loadText(load)}.`;
   if (down !== null) {
     const what = assisted ? `Assist up to ${loadText(down)}.` : `Dropping to ${loadText(down)}.`;
     return result(judged, { load_lb: down, decision: "drop", because: clip(`${under} ${what}`) });
@@ -72,7 +72,7 @@ export function outOfReach(judged: Judged, streak: number): NextTargetResult | n
     ? result(judged, {
         load_lb: load,
         decision: "hold",
-        because: clip(`${under} It's the lightest here: an easier variation fits better.`),
+        because: clip(`${under} It's the lightest: an easier variation fits better.`),
       })
     : null;
 }

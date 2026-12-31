@@ -69,7 +69,7 @@ describe("methodology warnings", () => {
     expect(found).toContainEqual({
       code: "frequency_low",
       path: "days",
-      message: "chest gets 6 hard sets on 1 day a week. Spread them over 2 days or more.",
+      message: "The program has 6 hard sets for chest on 1 day a week. Spread them over 2 days or more.",
     });
   });
 
@@ -80,7 +80,9 @@ describe("methodology warnings", () => {
     ]);
     const days = [bench, lower];
     const messages = methodologyWarnings(spec(days), days).map((f) => f.message);
-    expect(messages).toContain("front delts gets 6.5 hard sets on 1 day a week. Spread them over 2 days or more.");
+    expect(messages).toContain(
+      "The program has 6.5 hard sets for front delts on 1 day a week. Spread them over 2 days or more.",
+    );
   });
 });
 
@@ -127,7 +129,7 @@ describe("volume is judged per muscle", () => {
     expect(found).toContainEqual({
       code: "weekly_volume_high",
       path: "days",
-      message: "quads gets 24 hard sets a week. Up to 20 grows it nearly as well in less time.",
+      message: "The program has 24 hard sets a week for quads. Up to 20 builds muscle nearly as well in less time.",
     });
   });
 });
