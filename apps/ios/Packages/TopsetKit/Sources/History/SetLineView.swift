@@ -39,15 +39,15 @@ struct SetLineView: View {
         return text
     }
 
-    /// "100 lb × 6, 6, 5", the unit small and quiet.
+    /// "100 lb × 6, 6, 5", the unit small and quiet. The weight, its unit and the first reps stay on one line.
     private static func text(_ group: SetLine.Group) -> Text {
         guard let load = group.load else { return Text(verbatim: group.alone) }
         var text = Text(verbatim: load)
         if group.hasUnit {
-            let unit = Text(verbatim: " \(WeightUnit.current.symbol)").font(.topsetFootnote)
+            let unit = Text(verbatim: "\u{A0}\(WeightUnit.current.symbol)").font(.topsetFootnote)
             text = join(text, unit.foregroundStyle(Palette.ink2))
         }
-        return join(text, Text(verbatim: " × \(group.figures)"))
+        return join(text, Text(verbatim: "\u{A0}×\u{A0}\(group.figures)"))
     }
 
     /// Two runs of styled text as one, the way iOS 26 joins them.

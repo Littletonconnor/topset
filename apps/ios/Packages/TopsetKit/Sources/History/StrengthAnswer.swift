@@ -55,17 +55,22 @@ struct StrengthAnswer: Equatable {
         let half = moves.count / 2
         verdict = up.count > half ? .stronger : down.count > half ? .lighter : .level
         let shown = verdict == .lighter ? down : up
-        // The id settles a tie.
-        let most = (shown.isEmpty ? moves : shown).max {
-            (abs($0.share), $1.exerciseID) < (abs($1.share), $0.exerciseID)
-        }
-        guard let most else { return nil }
+        guard let most = Self.most(shown.isEmpty ? moves : shown) else { return nil }
         since = month
         count = shown.count
         of = moves.count
         exerciseID = most.exerciseID
         gain = most.gain
         compared = Set(moves.map(\.exerciseID))
+    }
+
+    /// The lift that moved most as it is shown, so no row or plate beside it has a bigger number. Pounds and reps don't
+    /// compare, so the lift that moved the largest share of where it was says which of them it is. The id settles a tie.
+    private static func most(_ moves: [Move]) -> Move? {
+        let lead = moves.max { (abs($0.share), $1.exerciseID) < (abs($1.share), $0.exerciseID) }
+        return moves.filter { $0.gain.measure == lead?.gain.measure }.max {
+            (abs($0.gain.progress), $1.exerciseID) < (abs($1.gain.progress), $0.exerciseID)
+        }
     }
 
     private static func move(_ lift: Lift, since month: Date, now: Date, calendar: Calendar) -> Move? {

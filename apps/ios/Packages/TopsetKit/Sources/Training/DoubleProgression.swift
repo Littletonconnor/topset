@@ -127,7 +127,7 @@ enum DoubleProgression {
         }
         let because =
             streak >= 2
-            ? "Under \(minimum) \(times(streak)) at \(load). Holding \(load)."
+            ? "Under \(minimum) reps \(times(streak)) at \(load). Holding \(load)."
             : "Hit \(judged.hit), under \(minimum). Same \(load) next time."
         return judged.result(judged.load, .hold, because)
     }
@@ -148,7 +148,7 @@ enum DoubleProgression {
         guard let dropped = lighter else { return nil }
         let what = input.isAssisted ? "Assist up to \(loadText(dropped))." : "Dropping to \(loadText(dropped))."
         let minimum = decimalText(input.prescription.reps?.min ?? 0)
-        let because = "Under \(minimum) \(times(streak)) at \(loadText(judged.load)). \(what)"
+        let because = "Under \(minimum) reps \(times(streak)) at \(loadText(judged.load)). \(what)"
         return judged.result(dropped, .drop, because)
     }
 

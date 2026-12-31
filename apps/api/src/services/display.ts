@@ -96,3 +96,6 @@ export function daysAgo(days: number): string {
   }
   return days === 1 ? "yesterday" : `${days} days ago`;
 }
+
+/** "Hamstrings", "Wed": a name from the vocabulary where it opens a sentence or names a day. */
+export const capitalize = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;

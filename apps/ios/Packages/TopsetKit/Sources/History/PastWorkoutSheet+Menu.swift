@@ -73,11 +73,11 @@ struct DeleteWorkoutDialog: ViewModifier {
         return count == 1 ? "1 set" : "\(count) sets"
     }
 
-    /// "Its 4 sets leave your history and your AI's record. This can't be undone."
+    /// "Its 4 sets leave your history and your AI’s record. This can’t be undone."
     static func message(_ workout: Workout) -> String {
         let sets = setCount(workout)
         let verb = sets == "1 set" ? "leaves" : "leave"
-        return "Its \(sets) \(verb) your history and your AI's record. This can't be undone."
+        return "Its \(sets) \(verb) your history and your AI’s record. This can’t be undone."
     }
 
     let workout: Workout?

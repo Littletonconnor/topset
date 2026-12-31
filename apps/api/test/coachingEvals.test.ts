@@ -82,7 +82,7 @@ describe("a lifter in kilograms reads kilograms everywhere", () => {
     const slots = program.days.flatMap((day) => day.slots);
     const bench = slots.find((slot) => slot.slot_key === "upper-a.1");
     expect(bench?.next?.display).toBe("97.5 × 6–8");
-    expect(bench?.next?.because).toBe("Under 6 3 times at 97.5. Holding 97.5.");
+    expect(bench?.next?.because).toBe("Under 6 reps 3 times at 97.5. Holding 97.5.");
   });
 
   it('"What did I do last week?" lists sets in kg, with no tonnage', async () => {
@@ -134,7 +134,7 @@ describe("program writes say only what is true of the change", () => {
       ProposeProgramChangeOutput,
     );
     expect(sent.warnings.filter((warning) => warning.includes("hard sets"))).toEqual([]);
-    expect(sent.warnings).toContain("Upper B is on wed, which isn't one of your training days.");
+    expect(sent.warnings).toContain("Upper B is on Wed, which isn't one of your training days.");
   });
 
   it('"Build me a new block" says accepting ends the program running now', async () => {

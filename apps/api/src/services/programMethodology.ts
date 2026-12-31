@@ -5,7 +5,7 @@
 import type { Athlete } from "@topset/schema/athlete.ts";
 import type { Prescription, ProgramDay, ProgramSpec } from "@topset/schema/program.ts";
 import { exerciseById } from "./catalog.ts";
-import { num, plural } from "./display.ts";
+import { capitalize, num, plural } from "./display.ts";
 import { muscleSets, weeklyTotals } from "./muscleSets.ts";
 import type { Finding } from "./programNormalize.ts";
 
@@ -50,7 +50,7 @@ function frequency(perDay: readonly ReadonlyMap<string, number>[]): Finding[] {
           {
             code: "frequency_low",
             path: "days",
-            message: `${muscle} gets ${num(sets)} hard sets on ${plural(trained, "day")} a week. Spread them over ${wanted} days or more.`,
+            message: `${capitalize(muscle)} ${num(sets)} hard sets on ${plural(trained, "day")} a week. Spread them over ${wanted} days or more.`,
           },
         ]
       : [];
@@ -65,7 +65,7 @@ function weeklyHigh(perDay: readonly ReadonlyMap<string, number>[]): Finding[] {
           {
             code: "weekly_volume_high",
             path: "days",
-            message: `${muscle} gets ${num(sets)} hard sets a week. Up to ${WEEKLY_MUSCLE_SETS} grows it nearly as well in less time.`,
+            message: `${capitalize(muscle)} ${num(sets)} hard sets a week. Up to ${WEEKLY_MUSCLE_SETS} grows it nearly as well in less time.`,
           },
         ]
       : [],

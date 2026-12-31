@@ -32,7 +32,8 @@ extension DoubleProgression {
         let reps = judged.sets.map { $0.reps ?? 0 }
         let pct = minimum - (reps.min() ?? 0) >= 2 ? 0.1 : 0.05
         let far = minimum - (reps.max() ?? 0) >= farShort
-        let under = "Under \(decimalText(input.prescription.reps?.min ?? 0)) \(times(streak)) at \(loadText(load))."
+        let under =
+            "Under \(decimalText(input.prescription.reps?.min ?? 0)) reps \(times(streak)) at \(loadText(load))."
         var down: Double?
         if input.isAssisted {
             let helped = Loads.snap(
@@ -50,6 +51,6 @@ extension DoubleProgression {
             return judged.result(down, .drop, "\(under) \(what)")
         }
         guard far, !input.isAssisted else { return nil }
-        return judged.result(load, .hold, "\(under) It's the lightest here: an easier variation fits better.")
+        return judged.result(load, .hold, "\(under) It's the lightest: an easier variation fits better.")
     }
 }

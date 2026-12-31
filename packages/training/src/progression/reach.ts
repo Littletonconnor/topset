@@ -63,7 +63,7 @@ export function outOfReach(judged: Judged, streak: number): NextTargetResult | n
   const pct = min - Math.min(...reps) >= 2 ? 0.1 : 0.05;
   const far = min - Math.max(...reps) >= FAR_SHORT;
   const down = lighterForReach(judged, pct, far);
-  const under = `Under ${min} ${times(streak)} at ${loadText(load)}.`;
+  const under = `Under ${min} reps ${times(streak)} at ${loadText(load)}.`;
   if (down !== null) {
     const what = assisted ? `Assist up to ${loadText(down)}.` : `Dropping to ${loadText(down)}.`;
     return result(judged, { load_lb: down, decision: "drop", because: clip(`${under} ${what}`) });
@@ -72,7 +72,7 @@ export function outOfReach(judged: Judged, streak: number): NextTargetResult | n
     ? result(judged, {
         load_lb: load,
         decision: "hold",
-        because: clip(`${under} It's the lightest here: an easier variation fits better.`),
+        because: clip(`${under} It's the lightest: an easier variation fits better.`),
       })
     : null;
 }
