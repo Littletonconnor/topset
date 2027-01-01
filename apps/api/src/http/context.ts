@@ -18,6 +18,8 @@ export interface OAuthOptions {
   readonly publishableKey: string;
   /** The consent page offers Continue with Apple. */
   readonly appleSignIn: boolean;
+  /** Turnstile's public key. Set, the pages can run the check that a person asked for a code (personCheck.ts). */
+  readonly turnstileSiteKey?: string;
   readonly consentApi: ConsentApi;
 }
 

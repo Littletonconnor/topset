@@ -103,6 +103,8 @@ Two gaps between Supabase Auth and the MCP specification are closed in Topset's 
 
 A lifter has no password: they sign in with Apple or with an emailed code. Supabase still lets a password be set on any account, so the API refuses a token whose session began with one, except for the directory reviewers' account and the production probe's.
 
+Before Supabase emails a code it can ask for proof that a person is asking, from Cloudflare Turnstile. The connect page runs that check itself; the iPhone app opens `/sign-in/check` in a small web view, only when Supabase asks for it, and sends the answer with the email. Topset holds the check's public key and Supabase its secret one, so Supabase decides. Sign in with Apple never needs it.
+
 ### 5. WorkOS AuthKit is the fallback, with a rule for switching
 
 The specification asks authorization servers to support Client ID Metadata Documents, where a client identifies itself with an HTTPS URL instead of registering, and keeps dynamic registration only for backwards compatibility [[3]](#sources). Supabase's documentation describes dynamic registration but not metadata documents, and a public request for them had no answer [[4]](#sources) [[7]](#sources). WorkOS shipped metadata-document support for MCP in November 2025 and kept dynamic registration alongside it [[6]](#sources).

@@ -10,6 +10,9 @@ public enum SignInError: Error, Equatable, Sendable {
     case expiredCode
     /// A new code was asked for within a minute of the last one.
     case tooSoon
+    /// A person has to be asking before a code is emailed: send again with the check's answer. Shown when the
+    /// check itself didn't finish.
+    case needsCheck
     /// No network. Signing in needs it once; after that Topset works offline.
     case offline
     /// The training on this phone belongs to another account: how that one signs in, and its email.
@@ -37,8 +40,11 @@ public protocol SignInService: AnyObject {
     /// makes carries the same id. Nil before sign-in, and for the stand-in.
     var athleteID: AthleteID? { get }
 
-    /// Emails a 6-digit code. Creates the account on first use.
-    func sendCode(to email: String) async throws(SignInError)
+    /// The page that checks a person is asking, opened when `sendCode` throws `.needsCheck`. Nil for the stand-in.
+    var checkPage: URL? { get }
+
+    /// Emails a code. Creates the account on first use. `proof` is the answer `checkPage` gave, good for one email.
+    func sendCode(to email: String, proof: String?) async throws(SignInError)
 
     /// Checks the code that `sendCode(to:)` sent to `email`.
     func verify(code: String, email: String) async throws(SignInError)
@@ -55,7 +61,7 @@ public protocol SignInService: AnyObject {
 }
 
 /// The stand-in for previews and tests: sends nothing and accepts any six
-/// digits, so the whole flow runs without a server.
+/// or eight digits, so the whole flow runs without a server.
 @MainActor
 public final class OnDeviceSignIn: SignInService {
     public let sendsEmail = false
@@ -63,10 +69,14 @@ public final class OnDeviceSignIn: SignInService {
 
     public init() {}
 
-    public func sendCode(to email: String) async throws(SignInError) {}
+    public let checkPage: URL? = nil
+
+    public func sendCode(to email: String, proof: String?) async throws(SignInError) {}
 
     public func verify(code: String, email: String) async throws(SignInError) {
-        guard code.count == 6, code.allSatisfy({ $0.isASCII && $0.isNumber }) else { throw .wrongCode }
+        guard code.count == 6 || code.count == 8, code.allSatisfy({ $0.isASCII && $0.isNumber }) else {
+            throw .wrongCode
+        }
     }
 
     public func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {}

@@ -95,6 +95,8 @@ export default defineRailway((_ctx, project) => {
       INSTALL_URL: preserve(),
       // Continue with Apple on the page AI apps open. Set by hand once Supabase has the Services ID.
       APPLE_WEB_SIGN_IN: preserve(),
+      // Turnstile's site key, for the check before a sign-in code is emailed. Set by hand in Railway.
+      TURNSTILE_SITE_KEY: preserve(),
     },
   });
 

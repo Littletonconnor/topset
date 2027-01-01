@@ -1,7 +1,7 @@
 import DesignSystem
 import SwiftUI
 
-/// Six boxes in two groups of three. They only draw the code: the text field
+/// A box for each digit, in two equal groups. They only draw the code: the text field
 /// that takes the input sits under them, so iOS can fill it in from Mail.
 struct CodeBoxes: View {
     enum Look: Equatable {
@@ -15,10 +15,10 @@ struct CodeBoxes: View {
     let isFocused: Bool
 
     var body: some View {
-        HStack(spacing: 7) {
-            ForEach(0..<CodeEntry.length, id: \.self) { index in
+        HStack(spacing: entry.length > 6 ? 5 : 7) {
+            ForEach(0..<entry.length, id: \.self) { index in
                 box(index)
-                if index == 2 {
+                if index == entry.length / 2 - 1 {
                     Capsule().fill(Palette.ink3).frame(width: 10, height: 3)
                 }
             }

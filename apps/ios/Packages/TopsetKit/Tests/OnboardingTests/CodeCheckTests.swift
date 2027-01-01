@@ -15,7 +15,9 @@ struct CodeCheckTests {
         var verified = 0
         var answer: SignInError?
 
-        func sendCode(to email: String) async throws(SignInError) {}
+        let checkPage: URL? = nil
+
+        func sendCode(to email: String, proof: String?) async throws(SignInError) {}
 
         func verify(code: String, email: String) async throws(SignInError) {
             verified += 1

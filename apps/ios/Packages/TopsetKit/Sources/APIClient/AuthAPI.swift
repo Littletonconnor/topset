@@ -4,7 +4,7 @@ import Foundation
     import FoundationNetworking
 #endif
 
-/// Supabase Auth's REST endpoints the phone uses: a 6-digit email code, Sign
+/// Supabase Auth's REST endpoints the phone uses: an emailed code, Sign
 /// in with Apple, refreshing a session and signing out. Every call gives up within 15
 /// seconds, because a sign-in screen waits on it.
 public struct AuthAPI: Sendable {
@@ -29,9 +29,12 @@ public struct AuthAPI: Sendable {
         self.now = now
     }
 
-    /// Emails a 6-digit code, making the account on first use.
-    public func sendCode(to email: String) async throws(AuthError) {
-        _ = try await post("otp", body: ["email": email, "create_user": true] as JSONBody)
+    /// Emails a code, making the account on first use. `proof` is the answer of the check that a person is
+    /// asking, sent after Supabase refuses with `.needsCheck`.
+    public func sendCode(to email: String, proof: String? = nil) async throws(AuthError) {
+        var body: JSONBody = ["email": email, "create_user": true]
+        if let proof { body["gotrue_meta_security"] = ["captcha_token": proof] }
+        _ = try await post("otp", body: body)
     }
 
     /// Exchanges the emailed code for a session.

@@ -43,6 +43,7 @@ export function oauthRoutes(options: Pick<HttpOptions, "deps" | "signIn"> & { re
     issuer: oauth.issuer,
     publishableKey: oauth.publishableKey,
     appleSignIn: oauth.appleSignIn,
+    ...(oauth.turnstileSiteKey === undefined ? {} : { turnstileSiteKey: oauth.turnstileSiteKey }),
   });
   const app = new Hono();
 

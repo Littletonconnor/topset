@@ -14,10 +14,23 @@ struct CodeEntryTests {
 
     @Test("it stops at six digits and is complete there")
     func six() {
-        let entry = CodeEntry("41820799")
+        let entry = CodeEntry("4182079")
         #expect(entry.digits == "418207")
         #expect(entry.isComplete)
         #expect(!CodeEntry("41820").isComplete)
+    }
+
+    @Test("once codes are long it waits for eight")
+    func eight() {
+        #expect(!CodeEntry("418207", isLong: true).isComplete)
+        #expect(CodeEntry("4182 0799", isLong: true).isComplete)
+    }
+
+    @Test("eight digits at once are a long code, before the phone hears codes got longer")
+    func pastedEight() {
+        let entry = CodeEntry("41820799")
+        #expect(entry.length == 8)
+        #expect(entry.isComplete)
     }
 
     @Test("letters and full-width digits are dropped")

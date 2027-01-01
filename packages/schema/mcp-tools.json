@@ -8219,7 +8219,8 @@
                 "feature": {
                   "type": "string",
                   "enum": [
-                    "paywall"
+                    "paywall",
+                    "long_codes"
                   ]
                 },
                 "what": {
@@ -8272,7 +8273,8 @@
           "feature": {
             "type": "string",
             "enum": [
-              "paywall"
+              "paywall",
+              "long_codes"
             ]
           },
           "everyone": {
@@ -8324,7 +8326,8 @@
               "feature": {
                 "type": "string",
                 "enum": [
-                  "paywall"
+                  "paywall",
+                  "long_codes"
                 ]
               },
               "what": {

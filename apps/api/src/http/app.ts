@@ -26,6 +26,7 @@ import { lifterOnlyButMcp } from "./lifterOnly.ts";
 import { knowOwnExercises } from "./ownExercises.ts";
 import { pageImageRoutes } from "./pageImages.ts";
 import { pageSecurity } from "./pageSecurity.ts";
+import { personCheckRoutes } from "./personCheck.ts";
 import { privacyRoutes } from "./privacyPage.ts";
 import { programLinkRoutes } from "./programLinkPage.ts";
 import { supportRoutes } from "./supportPage.ts";
@@ -88,6 +89,7 @@ function publicPages(app: Hono<HttpEnv>, options: HttpOptions): void {
   app.route("/", directoryChallengeRoutes(options.openaiChallenge));
   if (options.oauth !== undefined) {
     app.route("/", oauthRoutes({ ...options, oauth: options.oauth }));
+    app.route("/", personCheckRoutes(options.oauth.turnstileSiteKey));
   }
 }
 
