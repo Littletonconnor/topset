@@ -57,7 +57,7 @@ struct ChallengeTextTests {
     @Test("a big one lists its first three and the lifter, a small one everyone")
     func bigScores() {
         let lost = result(.week, .lost)
-        #expect(ChallengeText.scores(lost).components(separatedBy: " · ").count == lost.members.count)
+        #expect(ChallengeText.scores(lost).count == lost.members.count)
         var big = lost
         big.members = (0..<10).map { place in
             var line = ResultMemberRecord(
@@ -66,9 +66,21 @@ struct ChallengeTextTests {
             (line.trained, line.planned) = (4, 4)
             return line
         }
-        let all = "4 of 4 days"
         #expect(
-            ChallengeText.scores(big) == "Friend0 \(all) · Friend1 \(all) · Friend2 \(all) · You \(all)")
+            ChallengeText.scores(big).map(\.text)
+                == ["Friend0 4 of 4 days", "Friend1 4 of 4", "Friend2 4 of 4", "You 4 of 4"])
+    }
+
+    @Test("whoever won comes first, and only the first says what is counted")
+    func winnerFirst() {
+        var lost = result(.week, .lost)
+        (lost.members[0].sets, lost.members[0].plannedSets) = (31, 45)
+        (lost.members[1].sets, lost.members[1].plannedSets) = (48, 48)
+        #expect(
+            ChallengeText.scores(lost) == [
+                .init(text: "Ben 48 of 48 sets", isWinner: true), .init(text: "You 31 of 45", isWinner: false),
+            ])
+        #expect(ChallengeText.scores(result(.week, .tied)).map(\.isWinner) == [false, false])
     }
 
     @Test("a start within the week is its weekday, a later one its date, and one over waits as ended")

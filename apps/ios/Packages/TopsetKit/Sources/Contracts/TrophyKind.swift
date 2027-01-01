@@ -32,4 +32,9 @@ public struct TrophyCountRecord: Codable, Hashable, Sendable, Identifiable {
     public var count: Int
 
     public var id: TrophyKind { kind }
+
+    public init(kind: TrophyKind, count: Int) {
+        self.kind = kind
+        self.count = count
+    }
 }
