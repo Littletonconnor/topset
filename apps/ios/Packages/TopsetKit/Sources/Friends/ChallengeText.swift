@@ -90,7 +90,9 @@ enum ChallengeText {
     }
 
     /// What one person did in a finished challenge.
-    struct Score: Hashable {
+    struct Score: Identifiable, Equatable {
+        /// The account's, because two friends can share a first name and a score.
+        let id: String
         /// "You 12.4 mi".
         let text: String
         let isWinner: Bool
@@ -106,7 +108,10 @@ enum ChallengeText {
         return ordered.enumerated().map { place, member in
             let name = member.me ? "You" : FriendsText.firstName(member.displayName)
             let score = resultScore(member, kind: result.kind, saysWhat: place == 0)
-            return Score(text: "\(name) \(score)", isWinner: member.outcome == .won)
+            // "You passed it on" reads on from the name.
+            return Score(
+                id: member.athleteID, text: "\(name) \(score.prefix(1).lowercased())\(score.dropFirst())",
+                isWinner: member.outcome == .won)
         }
     }
 

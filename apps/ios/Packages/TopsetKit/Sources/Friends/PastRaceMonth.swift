@@ -5,7 +5,7 @@ import SwiftUI
 /// The challenges that ended in one month: its name, how many the lifter won, and a row for each.
 struct PastRaceMonth: View {
     let month: PastRaces.Month
-    let onOpen: (ChallengeResultRecord) -> Void
+    let onOpen: (PastRaces.Row) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s3) {
@@ -19,15 +19,12 @@ struct PastRaceMonth: View {
             .padding(.horizontal, Space.s1)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            PastRaceRows(rows: month.results) { result in
+            PastRaceRows(rows: month.rows) { row in
                 Button {
-                    onOpen(result)
+                    onOpen(row)
                 } label: {
-                    PastRaceRow(
-                        kind: Race.Kind(result.kind).flatMap(TrophyKind.init), title: ChallengeText.outcome(result),
-                        isPlate: result.outcome != .won
-                    ) {
-                        PastRaceScores(scores: ChallengeText.scores(result))
+                    PastRaceRow(kind: row.kind, title: row.title, isPlate: !row.isWon) {
+                        PastRaceScores(scores: row.scores)
                     }
                 }
             }
@@ -114,7 +111,7 @@ private struct PastRaceScores: View {
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(scores, id: \.self) { text($0) }
+                ForEach(scores) { text($0) }
             }
         } else {
             scores.dropFirst().reduce(scores.first.map(text) ?? Text(verbatim: "")) { line, score in

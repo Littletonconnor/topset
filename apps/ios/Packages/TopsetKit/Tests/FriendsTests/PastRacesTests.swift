@@ -53,6 +53,7 @@ struct PastRacesTests {
                 ]))
         #expect(past.months.map(\.name) == ["December 2026", "November 2026"])
         #expect(past.months.map(\.tally) == ["You won 1 of 2", nil])
+        #expect(past.months.flatMap(\.rows).map(\.isWon) == [true, false, false])
         #expect(past.cups.isEmpty)
     }
 
@@ -68,7 +69,7 @@ struct PastRacesTests {
         #expect(past.cups == [.init(kind: .milesWon, count: 2)])
         #expect(past.won == 2)
         #expect(past.wonLine == "of 3 won")
-        #expect(past.months.flatMap(\.results).count == 3)
+        #expect(past.months.flatMap(\.rows).count == 3)
         #expect(PastRaces(record, with: "ath_Maya").wonLine == "challenge won")
     }
 }

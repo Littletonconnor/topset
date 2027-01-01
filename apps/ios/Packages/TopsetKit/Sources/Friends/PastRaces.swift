@@ -10,12 +10,36 @@ struct PastRaces: Equatable {
         let id: String
         /// "December 2026".
         let name: String
-        let results: [ChallengeResultRecord]
-
         /// "You won 1 of 3"; nil for one result, which says it itself.
-        var tally: String? {
-            guard results.count > 1 else { return nil }
-            return String(localized: "You won \(results.count { $0.outcome == .won }) of \(results.count)")
+        let tally: String?
+        let rows: [Row]
+
+        init(id: String, name: String, results: [ChallengeResultRecord]) {
+            self.id = id
+            self.name = name
+            rows = results.map(Row.init)
+            tally =
+                results.count > 1
+                ? String(localized: "You won \(results.count { $0.outcome == .won }) of \(results.count)") : nil
+        }
+    }
+
+    /// One result, its words already made so that scrolling only draws them.
+    struct Row: Identifiable, Equatable {
+        let id: String
+        /// Nil for a challenge this build doesn't know the cup of.
+        let kind: TrophyKind?
+        let isWon: Bool
+        /// "Riley won Tug of war".
+        let title: String
+        let scores: [ChallengeText.Score]
+
+        init(_ result: ChallengeResultRecord) {
+            id = result.id
+            kind = Race.Kind(result.kind).flatMap(TrophyKind.init)
+            isWon = result.outcome == .won
+            title = ChallengeText.outcome(result)
+            scores = ChallengeText.scores(result)
         }
     }
 

@@ -69,6 +69,8 @@ struct ChallengeTextTests {
         #expect(
             ChallengeText.scores(big).map(\.text)
                 == ["Friend0 4 of 4 days", "Friend1 4 of 4", "Friend2 4 of 4", "You 4 of 4"])
+        // Friends can share a name and a score, so each is told apart by account.
+        #expect(Set(ChallengeText.scores(big).map(\.id)).count == 4)
     }
 
     @Test("whoever won comes first, and only the first says what is counted")
@@ -77,9 +79,9 @@ struct ChallengeTextTests {
         (lost.members[0].sets, lost.members[0].plannedSets) = (31, 45)
         (lost.members[1].sets, lost.members[1].plannedSets) = (48, 48)
         #expect(
-            ChallengeText.scores(lost) == [
-                .init(text: "Ben 48 of 48 sets", isWinner: true), .init(text: "You 31 of 45", isWinner: false),
-            ])
+            ChallengeText.scores(lost).map(\.text) == ["Ben 48 of 48 sets", "You 31 of 45"])
+        #expect(ChallengeText.scores(lost).map(\.isWinner) == [true, false])
+        #expect(ChallengeText.scores(result(.ball, .won)).first?.text == "You passed it on")
         #expect(ChallengeText.scores(result(.week, .tied)).map(\.isWinner) == [false, false])
     }
 
