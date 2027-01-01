@@ -5,35 +5,31 @@ import Training
 import os
 
 /// Heart rate straight from what the lifter wears, over Bluetooth's standard
-/// heart rate service: a chest strap, a Whoop with Broadcast Heart Rate on, or
-/// a watch app that broadcasts. A Health workout session only reads devices
-/// paired in Settings, and a Whoop never is, so Topset listens itself. One
-/// already connected to the phone (the Whoop app keeps its band connected)
-/// wins; otherwise the strongest heard in the first seconds, so a stranger's
-/// strap across the gym isn't picked; with none heard by then, the first one
-/// heard after (a Whoop whose broadcast is turned on mid-walk). Lets go when
-/// the run ends.
+/// heart rate service: a Whoop with Broadcast Heart Rate on, a strap, or a
+/// watch app that broadcasts. A Health workout session only reads devices
+/// paired in Settings, and a Whoop never is, so Topset reads it itself. Only
+/// one this iPhone is already connected to (the Whoop app keeps its band
+/// connected) is the lifter's own: a broadcast says nothing of whose it is,
+/// so Topset never searches for one, which once showed a lifter the heart
+/// rate of the friend walking beside them. Lets go when the run ends.
 @MainActor
 final class HeartStrap: NSObject {
     private static let log = Logger(subsystem: "app.topset.Topset", category: "health")
     private static let service = CBUUID(string: "180D")
     private static let measurement = CBUUID(string: "2A37")
-    /// Seconds spent listening before picking the strongest strap heard.
-    private static let listenFor = 3.0
+    /// Between looks for one connected since, such as a Whoop put on mid-walk.
+    private static let lookEvery = Duration.seconds(5)
 
     private let onBeat: (Double, Date) -> Void
     private var central: CBCentralManager?
     private var strap: CBPeripheral?
-    private var heard: [(strap: CBPeripheral, rssi: Int)] = []
-    private var picking: Task<Void, Never>?
-    /// The listening window passed with nothing heard: take the next one heard.
-    private var takeFirst = false
+    private var looking: Task<Void, Never>?
 
     init(onBeat: @escaping (Double, Date) -> Void) {
         self.onBeat = onBeat
     }
 
-    /// Starts listening once. The first time, iOS asks the lifter to allow Bluetooth.
+    /// Starts looking once. The first time, iOS asks the lifter to allow Bluetooth.
     func start() {
         guard central == nil else { return }
         central = CBCentralManager(
@@ -41,43 +37,34 @@ final class HeartStrap: NSObject {
     }
 
     func stop() {
-        picking?.cancel()
-        picking = nil
-        if let central {
-            if central.isScanning { central.stopScan() }
-            if let strap { central.cancelPeripheralConnection(strap) }
-        }
+        looking?.cancel()
+        looking = nil
+        if let central, let strap { central.cancelPeripheralConnection(strap) }
         strap?.delegate = nil
         strap = nil
-        heard = []
-        takeFirst = false
         central = nil
     }
 
-    private func connect(_ found: CBPeripheral) {
-        guard let central, strap == nil else { return }
-        picking?.cancel()
-        picking = nil
-        if central.isScanning { central.stopScan() }
-        strap = found
-        found.delegate = self
-        central.connect(found)
-    }
-
-    /// Listens a few seconds, then takes the strongest strap heard.
-    private func listen(_ central: CBCentralManager) {
-        heard = []
-        takeFirst = false
-        central.scanForPeripherals(withServices: [Self.service])
-        picking = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.listenFor))
-            guard !Task.isCancelled, let self else { return }
-            if let best = self.heard.max(by: { $0.rssi < $1.rssi }) {
-                self.connect(best.strap)
-            } else {
-                self.takeFirst = true
+    /// Looks for the lifter's own every few seconds until it is found.
+    private func look(_ central: CBCentralManager, after delay: Duration = .zero) {
+        looking?.cancel()
+        looking = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            while !Task.isCancelled, self?.takeOwn(central) == false {
+                try? await Task.sleep(for: Self.lookEvery)
             }
         }
+    }
+
+    /// Takes the one this iPhone is connected to. False when there is none yet.
+    private func takeOwn(_ central: CBCentralManager) -> Bool {
+        // With Bluetooth off there is nothing to ask; `centralManagerDidUpdateState` looks again once it's on.
+        guard strap == nil, central.state == .poweredOn else { return true }
+        guard let own = central.retrieveConnectedPeripherals(withServices: [Self.service]).first else { return false }
+        strap = own
+        own.delegate = self
+        central.connect(own)
+        return true
     }
 }
 
@@ -88,27 +75,13 @@ extension HeartStrap: @MainActor CBCentralManagerDelegate {
             // Bluetooth back on mid-run: the link dropped with it, so ask for the same strap again.
             if let strap {
                 central.connect(strap)
-            } else if let connected = central.retrieveConnectedPeripherals(withServices: [Self.service]).first {
-                connect(connected)
             } else {
-                listen(central)
+                look(central)
             }
         case .unauthorized:
             Diagnostics.note("heart strap not allowed", area: "health")
         default:
             break
-        }
-    }
-
-    func centralManager(
-        _ central: CBCentralManager, didDiscover peripheral: CBPeripheral, advertisementData: [String: Any],
-        rssi: NSNumber
-    ) {
-        guard strap == nil else { return }
-        if takeFirst {
-            connect(peripheral)
-        } else if !heard.contains(where: { $0.strap.identifier == peripheral.identifier }) {
-            heard.append((peripheral, rssi.intValue))
         }
     }
 
@@ -123,7 +96,7 @@ extension HeartStrap: @MainActor CBCentralManagerDelegate {
         }
         Diagnostics.note("heart strap failed to connect", area: "health")
         strap = nil
-        listen(central)
+        look(central, after: Self.lookEvery)
     }
 
     /// A strap out of range for a moment: ask again, and iOS connects when it's back.
