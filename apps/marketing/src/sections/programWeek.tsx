@@ -57,7 +57,15 @@ export function ProgramWeek({ page }: { readonly page: ProgramPage }) {
   const { program, version, search, lead } = page;
   const counts = program.versions.map(({ days }) => days.length);
   return (
-    <PageTop topic={program.name} title={search} lead={lead}>
+    <PageTop
+      crumbs={{
+        path: `/programs/${program.id}`,
+        name: program.name,
+        under: { to: "/programs", name: "Programs" },
+      }}
+      title={search}
+      lead={lead}
+    >
       {counts.length > 1 && (
         <div className={styles.switch}>
           <WeekSwitch options={counts} />

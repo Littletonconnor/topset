@@ -5,16 +5,17 @@ import { builtPage } from "./builtSite.ts";
 
 const catalog = new URL("../../../packages/catalog/programs.json", import.meta.url);
 const { programs } = JSON.parse(readFileSync(catalog, "utf8")) as {
-  programs: { name: string; versions: { days: unknown[] }[] }[];
+  programs: { id: string; versions: { days: unknown[] }[] }[];
 };
 const page = builtPage("index.html");
-const shown = [...page.matchAll(/<h3>([^<]+)<\/h3><p[^>]*>([^<]+ days a week)<\/p>/g)].map(([, name, days]) => ({
-  name,
-  days,
-}));
+const shown = [
+  ...builtPage("programs/index.html").matchAll(
+    /href="\/programs\/([^/"]+)\/">(?:(?!<\/a>).)*<p[^>]*>([^<]+ days a week)<\/p><\/a>/g,
+  ),
+].map(([, id, days]) => ({ id, days }));
 
-function daysOf(name: string | undefined): string | undefined {
-  const counts = programs.find((program) => program.name === name)?.versions.map((version) => version.days.length);
+function daysOf(id: string | undefined): string | undefined {
+  const counts = programs.find((program) => program.id === id)?.versions.map((version) => version.days.length);
   if (counts === undefined) {
     return undefined;
   }
@@ -26,12 +27,12 @@ function daysOf(name: string | undefined): string | undefined {
 }
 
 it("gives each program the days it has in the app", () => {
-  expect(shown.length).toBeGreaterThan(4);
-  expect(shown).toEqual(shown.map(({ name }) => ({ name, days: daysOf(name) })));
+  expect(shown).toHaveLength(programs.length);
+  expect(shown).toEqual(shown.map(({ id }) => ({ id, days: daysOf(id) })));
 });
 
 it("counts every program", () => {
-  expect(page).toContain(`${programs.length} are ready to start.`);
+  expect(page).toContain(`See all ${programs.length}`);
 });
 
 it("has a lifter to stand for every day the finder can show", () => {

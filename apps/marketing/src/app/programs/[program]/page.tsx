@@ -9,7 +9,6 @@ import { WeekChoice } from "../../../parts/weekChoice.tsx";
 import { dayNames } from "../../../parts/weekdays.ts";
 import { AddWeight } from "../../../sections/addWeight.tsx";
 import { BeforeYouStart } from "../../../sections/beforeYouStart.tsx";
-import { Footer } from "../../../sections/footer.tsx";
 import { Last } from "../../../sections/last.tsx";
 import { ProgramWeek } from "../../../sections/programWeek.tsx";
 import { WhyEachLift } from "../../../sections/whyEachLift.tsx";
@@ -43,26 +42,22 @@ export default async function Page({ params }: Props) {
   const [day] = version.days;
   const others = otherPrograms(program);
   return (
-    <>
-      <main>
-        <WeekChoice start={version.days.length}>
-          <ProgramWeek page={page} />
-          <AddWeight page={page} />
-          <WhyEachLift page={page} />
-        </WeekChoice>
-        <BeforeYouStart page={page} />
-        <Section
-          tone="gray"
-          topic="More programs"
-          title="Not quite the one?"
-          rest={`There are ${others.length} more.`}
-          wide={<ProgramShelf programs={others} />}
-        />
-        <Last title={`Topset picks the ${page.harder === undefined ? "weight" : "reps"} for every set.`}>
-          {day !== undefined && <DayPhone day={day} weekday={dayNames(program, version)[0] ?? ""} />}
-        </Last>
-      </main>
-      <Footer />
-    </>
+    <main>
+      <WeekChoice start={version.days.length}>
+        <ProgramWeek page={page} />
+        <AddWeight page={page} />
+        <WhyEachLift page={page} />
+      </WeekChoice>
+      <BeforeYouStart page={page} />
+      <Section
+        title="Not quite the one?"
+        rest={`There are ${others.length} more.`}
+        more={{ to: "/programs", name: "See them all" }}
+        wide={<ProgramShelf programs={others} />}
+      />
+      <Last title={`Topset picks the ${page.harder === undefined ? "weight" : "reps"} for every set.`}>
+        {day !== undefined && <DayPhone day={day} weekday={dayNames(program, version)[0] ?? ""} />}
+      </Last>
+    </main>
   );
 }

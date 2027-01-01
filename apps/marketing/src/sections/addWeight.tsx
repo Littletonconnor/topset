@@ -53,9 +53,8 @@ export function AddWeight({ page }: { readonly page: ProgramPage }) {
   const weeks = example.weeks.map(({ top, under }, place) => `week ${place + 1}, ${top}, ${under}`).join("; ");
   return (
     <Section
-      topic={page.harder === undefined ? "When to add weight" : "When to make it harder"}
-      title={title}
-      rest={`Here’s your ${example.name}.`}
+      title={page.harder === undefined ? "When to add weight" : "When to make it harder"}
+      rest={`${title} Here’s your ${example.name}.`}
     >
       <WeekPegs weeks={example.weeks} label={`Four weeks of the ${example.name}: ${weeks}`} />
       <div className={styles.rules}>

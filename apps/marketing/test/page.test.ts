@@ -28,10 +28,10 @@ const idsIn = (page: string): Set<string> => new Set(attributes(page, "[a-zA-Z]+
 const text = (page: string, tag: string): string => new RegExp(`<${tag}[^>]*>(.*?)</${tag}>`).exec(page)?.[1] ?? "";
 const described = (page: string): string => /<meta name="description" content="([^"]*)"/.exec(page)?.[1] ?? "";
 
-it("has the home page, a page for each program and one for each big lift", () => {
-  expect(addresses.filter((address) => address.startsWith("/programs/"))).toHaveLength(34);
-  expect(addresses.filter((address) => address.startsWith("/lifts/"))).toHaveLength(8);
-  expect(addresses).toContain("/");
+it("has the home page, a page for each program and each big lift, and one that lists each kind", () => {
+  expect(addresses.filter((address) => /^\/programs\/./.test(address))).toHaveLength(34);
+  expect(addresses.filter((address) => /^\/lifts\/./.test(address))).toHaveLength(8);
+  expect(addresses).toEqual(expect.arrayContaining(["/", "/programs/", "/lifts/"]));
 });
 
 describe.each(addresses)("%s", (address) => {
@@ -96,6 +96,24 @@ it("never says the same thing about two pages", () => {
   expect(new Set(pages.map((page) => text(page, "title"))).size).toBe(pages.length);
   expect(new Set(pages.map((page) => text(page, "h1"))).size).toBe(pages.length);
   expect(new Set(pages.map(described)).size).toBe(pages.length);
+});
+
+it("shows where each page sits, on the page and to search engines", () => {
+  for (const address of addresses.filter((one) => one.split("/").length > 3)) {
+    const page = pageAt(address);
+    const [, data = "{}"] = /<script type="application\/ld\+json">(.*?)<\/script>/.exec(page) ?? [];
+    const { itemListElement: steps } = JSON.parse(data) as { itemListElement: { item: string }[] };
+    const [, list = ""] = address.split("/");
+    expect(steps.map(({ item }) => item)).toEqual(
+      ["/", `/${list}/`, address].map((path) => `https://gettopset.app${path}`),
+    );
+    expect(attributes(page, "a", "href")).toContain(`/${list}/`);
+  }
+});
+
+it("lists every program and lift on one page each", () => {
+  const listed = new Set(["/programs/", "/lifts/"].flatMap((list) => attributes(pageAt(list), "a", "href")));
+  expect(addresses.filter((address) => address !== "/" && !listed.has(address))).toEqual([]);
 });
 
 it("tells search engines the site's name and icon", () => {

@@ -4,22 +4,19 @@ import text from "../parts/text.module.css";
 import today from "../pictures/today.avif";
 import tug from "../pictures/tugPhone.avif";
 import workout from "../pictures/workout.avif";
-import { TopBar } from "./topBar.tsx";
 import styles from "./opening.module.css";
 
 export function Opening() {
   return (
     <div className={styles.opening}>
-      <TopBar />
-      <div className={styles.words} id="notify">
+      <div className={styles.words}>
         <h1 className={styles.title}>
           Log the set.
           <br />
           Know what’s next.
         </h1>
         <p className={`${text.lead} ${styles.lead}`}>
-          The strength training log for iPhone. Pick a program, tap to log each set, and Topset works out your next
-          weight.
+          The workout tracker for iPhone that sets your next weight. Pick a program, then tap to log each set.
         </p>
         <EmailForm />
       </div>

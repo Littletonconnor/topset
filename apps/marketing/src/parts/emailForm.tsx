@@ -15,8 +15,8 @@ const NOTES: Readonly<Record<JoinResult | "idle", string>> = {
   failed: "That didn’t send. Check your connection, then try again.",
 };
 
-/** Leaves an email for the day Topset is out. `onBlue` is the one at the end of the page. */
-export function EmailForm({ onBlue = false }: { readonly onBlue?: boolean }) {
+/** Leaves an email for the day Topset is out. */
+export function EmailForm() {
   const [result, setResult] = useState<JoinResult | "idle">("idle");
   const [sending, startSending] = useTransition();
   const note = useId();
@@ -31,7 +31,7 @@ export function EmailForm({ onBlue = false }: { readonly onBlue?: boolean }) {
 
   const failed = result !== "idle" && result !== "joined";
   return (
-    <div className={onBlue ? `${styles.join} ${styles.onBlue}` : styles.join}>
+    <div className={styles.join}>
       {result !== "joined" && (
         <form className={styles.form} onSubmit={send}>
           <label className={styles.field}>

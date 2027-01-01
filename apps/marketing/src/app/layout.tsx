@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Footer } from "../sections/footer.tsx";
+import { TopBar } from "../sections/topBar.tsx";
 import "./tokens.css";
 import "./globals.css";
 
@@ -21,7 +23,11 @@ export const viewport: Viewport = { themeColor: "#f2f2f7" };
 export default function Layout({ children }: { readonly children: ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <TopBar />
+        {children}
+        <Footer />
+      </body>
     </html>
   );
 }

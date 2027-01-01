@@ -13,7 +13,7 @@ export function Last({ title, children }: LastProps) {
   return (
     <section className={styles.last} id="join">
       <h2 className={styles.title}>{title}</h2>
-      <EmailForm onBlue />
+      <EmailForm />
       <div className={styles.scene}>{children}</div>
     </section>
   );

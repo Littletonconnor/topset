@@ -6,7 +6,7 @@ import styles from "./progress.module.css";
 
 export function Progress() {
   return (
-    <Section topic="Getting stronger" title="Watch every lift go up." rest="A year of bench press, in plates.">
+    <Section title="Watch every lift go up." rest="A year of bench press, in plates.">
       <Scene wide={year} narrow={yearNarrow} className={styles.year}>
         <div className={styles.words}>
           <h3>Barbell Bench Press</h3>

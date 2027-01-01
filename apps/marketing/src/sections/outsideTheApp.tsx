@@ -54,9 +54,8 @@ export function OutsideTheApp() {
   return (
     <Section
       tone="night"
-      topic="Outside the app"
       title="Your next set is wherever you look."
-      rest="No need to open the app."
+      rest="Widgets, the Lock Screen and the Dynamic Island. No need to open the app."
       wide={places}
     />
   );

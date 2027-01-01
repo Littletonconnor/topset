@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { exerciseOf, PROGRAMS } from "../parts/catalog.ts";
 import type { Day, Program, Version } from "../parts/catalog.ts";
 import type { Drawing } from "../parts/drawings.ts";
@@ -107,14 +108,16 @@ export function Programs() {
   return (
     <Section
       id="programs"
-      topic="Programs"
       title="Get a program that fits you."
-      rest="Say what you want. See your week."
+      rest="Say what you want and how many days you have. Your week is ready."
       wide={<ProgramShelf programs={shown} />}
     >
       <ProgramFinder wants={WANTS} days={DAYS} start={4} land={land} />
       <h3 className={styles.all}>
-        Or pick one yourself. <span>{`${PROGRAMS.length} are ready to start.`}</span>
+        Or pick one yourself.{" "}
+        <Link href="/programs" prefetch={false}>
+          {`See all ${PROGRAMS.length}`}
+        </Link>
       </h3>
     </Section>
   );

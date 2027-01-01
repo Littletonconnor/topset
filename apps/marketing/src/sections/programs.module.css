@@ -9,26 +9,36 @@
 }
 
 .all {
-  font-size: 27px;
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
-  margin-top: 64px;
-  text-wrap: balance;
+  gap: 2px 14px;
+  justify-content: space-between;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin-top: 48px;
 }
 
-.all span {
-  color: var(--ink-title);
-  display: block;
+.all a {
+  color: var(--color-accent-text);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.35px;
+}
+
+.all a::after {
+  content: " \203A";
 }
 
 @media (width >= 900px) {
-  .all span {
-    display: inline;
+  .all {
+    font-size: 30px;
+    margin-top: 72px;
   }
 
-  .all {
-    font-size: 40px;
-    margin-top: 110px;
+  .all a {
+    font-size: 20px;
   }
 }

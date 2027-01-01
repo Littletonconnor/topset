@@ -1,0 +1,51 @@
+/* A shelf to swipe on a phone, a wall of them where there is room. */
+.programs {
+  display: flex;
+  gap: 12px;
+  margin: 0 calc(-1 * var(--edge));
+  overflow-x: auto;
+  padding: 0 var(--edge);
+  scroll-padding: 0 var(--edge);
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 26px auto 0;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 0 var(--edge);
+}
+
+.links a {
+  background: var(--color-surface1);
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  line-height: 44px;
+  padding: 0 16px;
+}
+
+.links a:hover {
+  color: var(--color-accent-text);
+  text-decoration: none;
+}
+
+@media (width >= 900px) {
+  .programs {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .programs li {
+    width: auto;
+  }
+}

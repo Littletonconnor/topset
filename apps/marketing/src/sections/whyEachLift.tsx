@@ -47,7 +47,7 @@ function Lift({ id, program }: { readonly id: string; readonly program: Program 
 /** Why the program has each of its lifts, and what to do when one is taken. */
 export function WhyEachLift({ page }: { readonly page: ProgramPage }) {
   return (
-    <Section tone="gray" topic="The lifts" title="Why each one is here." rest="And what to do if it’s taken.">
+    <Section tone="gray" title="Why each lift is here" rest="And what to do when it’s taken.">
       <div className={styles.lifts}>
         {[...liftsOf(page)].map(([id, days]) => (
           <ForDays key={id} days={days}>

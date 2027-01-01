@@ -3,6 +3,7 @@ import { Pins } from "../parts/pins.tsx";
 import type { PinWeight } from "../parts/pins.tsx";
 import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
+import tabs from "../parts/tabs.module.css";
 import text from "../parts/text.module.css";
 import liftBench from "../pictures/liftBench.webp";
 import liftDeadlift from "../pictures/liftDeadlift.avif";
@@ -82,7 +83,12 @@ const NARROW = {
 
 export function NextWeight() {
   return (
-    <Section id="how" tone="gray" topic="Your next weight" title="It tells you what to lift next." rest="And why.">
+    <Section
+      id="how"
+      title="It tells you what to lift next."
+      rest="Topset works out the weight from your last sets, and says why."
+      more={{ to: "/lifts", name: "Try it" }}
+    >
       <div className={styles.next}>
         <Scene wide={nextScene} narrow={nextSceneNarrow} className={styles.scene}>
           {REASONS.map(({ lift, weight, why, lifter, pins }) => (
@@ -97,9 +103,9 @@ export function NextWeight() {
             </div>
           ))}
         </Scene>
-        <fieldset className={styles.choices} aria-label="Why a weight is what it is">
+        <fieldset className={tabs.tabs} aria-label="Why a weight is what it is">
           {REASONS.map(({ when, answer }, place) => (
-            <label key={when} className={styles.choice}>
+            <label key={when} className={tabs.tab}>
               <input type="radio" name="reason" defaultChecked={place === 0} />
               <b>{when}</b>
               <span className={text.soft}>{answer}</span>

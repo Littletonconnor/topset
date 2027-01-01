@@ -14,7 +14,7 @@ const POINTS = [
 
 export function InTheGym() {
   return (
-    <Section topic="In the gym" title="Log a set in one tap." rest="Then put your phone down.">
+    <Section title="Log a set in one tap." rest="Then put your phone down until the next one.">
       <Scene wide={gymScene} narrow={gymSceneNarrow} className={styles.scene}>
         <TapSet lift="Back Squat" className={styles.set} />
       </Scene>

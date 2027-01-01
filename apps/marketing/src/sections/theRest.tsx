@@ -53,10 +53,8 @@ function Runner() {
 export function TheRest() {
   return (
     <Section
-      tone="gray"
-      topic="And the rest"
       title="All of it is included."
-      rest={"No\u00A0higher plan to upgrade to."}
+      rest="Calendar, cardio, new bests and trophies. There’s no higher plan to upgrade to."
     >
       <ul className={styles.parts}>
         <Tile title="New best" what="Back Squat, est. max up 7 lb" scene={bestScene} className={styles.best}>

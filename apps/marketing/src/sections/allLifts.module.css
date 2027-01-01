@@ -1,0 +1,48 @@
+.lifts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 32px auto 0;
+  max-width: calc(var(--page) + 2 * var(--edge));
+  padding: 0 var(--edge);
+}
+
+.lifts li {
+  background: var(--color-surface1);
+  border-radius: 22px;
+  overflow: hidden;
+}
+
+.lifts a {
+  display: block;
+  height: 100%;
+}
+
+.lifts a:focus-visible {
+  border-radius: 22px;
+  outline-offset: -3px;
+}
+
+.lifts h2 {
+  font-size: 17px;
+  line-height: 22px;
+  padding: 13px 16px 15px;
+}
+
+@media (width >= 900px) {
+  .lifts {
+    gap: 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 48px;
+  }
+
+  .lifts li {
+    border-radius: 28px;
+  }
+
+  .lifts h2 {
+    font-size: 21px;
+    line-height: 28px;
+    padding: 17px 22px 20px;
+  }
+}

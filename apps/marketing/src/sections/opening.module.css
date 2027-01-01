@@ -5,7 +5,7 @@
 
 .words {
   margin: 0 auto;
-  padding: 40px var(--edge) 0;
+  padding: 36px var(--edge) 0;
   text-align: center;
 }
 
@@ -18,7 +18,7 @@
 
 .lead {
   margin: 14px auto 0;
-  max-width: 620px;
+  max-width: 540px;
 }
 
 /* On a phone the outer two stand behind the middle one, each showing its outside edge. */
@@ -57,11 +57,11 @@
 
 @media (width >= 900px) {
   .words {
-    padding-top: 52px;
+    padding-top: 56px;
   }
 
   .title {
-    font-size: clamp(84px, 7.3vw, 104px);
+    font-size: clamp(68px, 6.1vw, 88px);
     letter-spacing: -0.045em;
     line-height: 1;
   }
@@ -73,9 +73,9 @@
   .phones {
     display: flex;
     gap: clamp(14px, 2vw, 28px);
-    height: min(760px, 52.8vw);
+    height: min(690px, 48vw);
     justify-content: center;
-    margin-top: 64px;
+    margin-top: 52px;
   }
 
   .side {

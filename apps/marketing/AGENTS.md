@@ -1,7 +1,7 @@
 # apps/marketing
 
-gettopset.app: a home page that says what Topset is, a page for each of its
-programs, and one for each of eight big lifts that opens with a calculator.
+gettopset.app: a home page that says what Topset is, a page that lists its
+programs and one for each, and the same for eight big lifts, each of which opens with a calculator.
 Each takes an email for the day Topset is out. Next.js builds it to plain files (`output: "export"`) that
 Railway serves from its CDN, so there is no server here and nothing to keep up.
 
@@ -15,7 +15,7 @@ Railway serves from its CDN, so there is no server here and nothing to keep up.
   share. Imports point that way only; lint fails on the reverse.
 - Styles sit beside their component in a CSS Module. The page's widths and its
   one breakpoint are set in `src/app/globals.css`.
-- A section is a server component. Only the email form, the switches, the
+- A section is a server component. Only the email form, the menu on a phone, the switches, the
   calculator, the set you can tap, the tug of war, the program finder and the program builder run in the browser (`"use client"`); add another only when a
   visitor has to change something.
 - Program and lift pages are written from the app's own files: programs, lifts and

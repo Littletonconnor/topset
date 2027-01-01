@@ -7,6 +7,12 @@ export const dynamic = "force-static";
 
 /** Every page, for search engines. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const pages = ["", ...PROGRAMS.map(({ id }) => `programs/${id}/`), ...LIFT_LINKS.map(({ slug }) => `lifts/${slug}/`)];
+  const pages = [
+    "",
+    "programs/",
+    "lifts/",
+    ...PROGRAMS.map(({ id }) => `programs/${id}/`),
+    ...LIFT_LINKS.map(({ slug }) => `lifts/${slug}/`),
+  ];
   return pages.map((page) => ({ url: `https://gettopset.app/${page}` }));
 }
