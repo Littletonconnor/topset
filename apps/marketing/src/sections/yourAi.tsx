@@ -1,6 +1,7 @@
 import { Phone } from "../parts/phone.tsx";
 import { Scene } from "../parts/scene.tsx";
 import { Section } from "../parts/section.tsx";
+import tabs from "../parts/tabs.module.css";
 import text from "../parts/text.module.css";
 import aiLand from "../pictures/aiLand.webp";
 import aiLandNarrow from "../pictures/aiLandNarrow.webp";
@@ -40,10 +41,8 @@ export function YourAi() {
   return (
     <Section
       id="ai"
-      tone="gray"
-      topic="Your own AI"
       title="Works with Claude and ChatGPT."
-      rest="Ask there. Accept it in Topset."
+      rest="Ask there, accept it in Topset. No AI? Everything else on this page works without one."
     >
       <div className={styles.asks}>
         <Scene wide={aiLand} narrow={aiLandNarrow} className={styles.scene}>
@@ -57,9 +56,9 @@ export function YourAi() {
             </div>
           ))}
         </Scene>
-        <fieldset className={styles.choices} aria-label="What you can ask for">
+        <fieldset className={tabs.tabs} aria-label="What you can ask for">
           {ASKS.map(({ what, how }, place) => (
-            <label key={what} className={styles.choice}>
+            <label key={what} className={tabs.tab}>
               <input type="radio" name="ask" defaultChecked={place === 0} />
               <b>{what}</b>
               <span className={text.soft}>{how}</span>
@@ -67,9 +66,6 @@ export function YourAi() {
           ))}
         </fieldset>
       </div>
-      <p className={`${text.lead} ${styles.note}`}>
-        No AI? You don’t need one. Topset does everything else on this page by itself.
-      </p>
     </Section>
   );
 }

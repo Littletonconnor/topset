@@ -3,7 +3,6 @@ import { PinLight } from "../parts/pins.tsx";
 import finished from "../pictures/finished.avif";
 import { BuildYourOwn } from "../sections/buildYourOwn.tsx";
 import { Challenges } from "../sections/challenges.tsx";
-import { Footer } from "../sections/footer.tsx";
 import { InTheGym } from "../sections/inTheGym.tsx";
 import { Last } from "../sections/last.tsx";
 import { MainPoints } from "../sections/mainPoints.tsx";
@@ -57,7 +56,6 @@ export default function Page() {
           />
         </Last>
       </main>
-      <Footer />
     </>
   );
 }

@@ -1,5 +1,5 @@
 .section {
-  padding: 72px 0;
+  padding: 64px 0;
 }
 
 .white {
@@ -21,58 +21,78 @@
   padding: 0 var(--edge);
 }
 
-.topic {
-  color: var(--color-accent-text);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-  line-height: 22px;
-  margin-bottom: 8px;
-}
-
-.night .topic {
-  color: #6db4ff;
+/* A hairline between two sections on the same white, in line with what is in them. */
+.white + .white .inner::before {
+  background: var(--line);
+  content: "";
+  display: block;
+  height: 1px;
+  margin: -64px 0 64px;
 }
 
 .title {
-  font-size: 36px;
+  font-size: 34px;
   font-weight: 700;
-  letter-spacing: -0.036em;
-  line-height: 1.06;
-  max-width: 1160px;
+  letter-spacing: -0.034em;
+  line-height: 1.08;
   text-wrap: balance;
 }
 
-.title span {
-  color: var(--ink-title);
-  display: block;
+.rest {
+  color: var(--ink-soft);
+  font-size: 18px;
+  letter-spacing: -0.35px;
+  line-height: 26px;
+  margin-top: 12px;
+  text-wrap: balance;
 }
 
-.night .title span {
+.night .rest {
   color: #a2a9bc;
 }
 
+.more {
+  color: var(--color-accent-text);
+  white-space: nowrap;
+}
+
+.more::after {
+  content: " \203A";
+}
+
 .body {
-  margin-top: 32px;
+  margin-top: 28px;
 }
 
 @media (width >= 900px) {
   .section {
-    padding: 120px 0;
+    padding: 104px 0;
   }
 
-  .topic {
-    font-size: 19px;
-    line-height: 26px;
-    margin-bottom: 12px;
+  .white + .white .inner::before {
+    margin: -104px 0 104px;
+  }
+
+  .head {
+    align-items: end;
+    display: grid;
+    gap: 40px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }
 
   .title {
-    font-size: clamp(46px, 4.4vw, 64px);
-    line-height: 1.05;
+    font-size: clamp(40px, 3.9vw, 56px);
+    line-height: 1.06;
+  }
+
+  .rest {
+    font-size: 20px;
+    line-height: 29px;
+    margin: 0;
+    padding-bottom: 5px;
   }
 
   .body {
-    margin-top: 60px;
+    margin-top: 48px;
   }
 }

@@ -22,27 +22,28 @@ const QUESTIONS = [
 
 export function Price() {
   return (
-    <Section id="price" topic="Price" title="One plan, with everything in it." rest="First week free.">
-      <div className={styles.columns}>
-        <div className={`${tile.tile} ${tile.gray} ${styles.plan}`}>
-          <p className={styles.amount}>$24.99</p>
-          <p className={text.lead}>a year, or $3.99 a month</p>
-          <a className={`${button.button} ${styles.notify}`} href="#join">
-            Tell me when it’s out
-          </a>
-          <p className={`${text.soft} ${styles.terms}`}>
-            The first week is free. Cancel any time in your iPhone’s settings.
-          </p>
-        </div>
-        <dl className={styles.questions}>
-          {QUESTIONS.map(({ ask, answer }) => (
-            <div key={ask}>
-              <dt>{ask}</dt>
-              <dd className={text.soft}>{answer}</dd>
-            </div>
-          ))}
-        </dl>
+    <Section
+      id="price"
+      title="One plan, with everything in it."
+      rest="The first week is free. Cancel any time in your iPhone’s settings."
+    >
+      <div className={`${tile.tile} ${tile.gray} ${styles.plan}`}>
+        <p className={styles.amount}>
+          $24.99 <span>a year</span>
+        </p>
+        <p className={text.lead}>or $3.99 a month</p>
+        <a className={`${button.button} ${styles.notify}`} href="#join">
+          Tell me when it’s out
+        </a>
       </div>
+      <dl className={styles.questions}>
+        {QUESTIONS.map(({ ask, answer }) => (
+          <div key={ask}>
+            <dt>{ask}</dt>
+            <dd className={text.soft}>{answer}</dd>
+          </div>
+        ))}
+      </dl>
     </Section>
   );
 }

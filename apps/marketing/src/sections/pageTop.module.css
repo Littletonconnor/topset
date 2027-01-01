@@ -6,16 +6,8 @@
 .words {
   margin: 0 auto;
   max-width: calc(var(--page) + 2 * var(--edge));
-  padding: 36px var(--edge) 0;
+  padding: 28px var(--edge) 0;
   text-align: center;
-}
-
-.topic {
-  color: var(--color-accent-text);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: -0.3px;
-  line-height: 22px;
 }
 
 .title {
@@ -34,20 +26,15 @@
 
 @media (width >= 900px) {
   .top {
-    padding-bottom: 104px;
+    padding-bottom: 96px;
   }
 
   .words {
-    padding-top: 64px;
-  }
-
-  .topic {
-    font-size: 19px;
-    line-height: 26px;
+    padding-top: 52px;
   }
 
   .title {
-    font-size: clamp(56px, 5.6vw, 80px);
+    font-size: clamp(48px, 5vw, 72px);
     line-height: 1.05;
     margin-top: 12px;
   }

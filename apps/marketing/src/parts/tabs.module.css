@@ -1,0 +1,70 @@
+/* The choices under a picture: a line each, blue over the one it shows. */
+.tabs {
+  border: 0;
+  display: grid;
+  margin: 16px 0 0;
+  padding: 0;
+}
+
+.tab {
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+  display: grid;
+  padding: 15px 0 16px;
+  position: relative;
+}
+
+.tab::before {
+  background: var(--color-accent);
+  border-radius: 2px;
+  content: "";
+  height: 3px;
+  inset: -2px 0 auto;
+  opacity: 0;
+  position: absolute;
+}
+
+.tab input {
+  appearance: none;
+  margin: 0;
+  position: absolute;
+}
+
+.tab b {
+  color: var(--ink-soft);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+
+.tab:hover b,
+.tab:has(input:checked) b {
+  color: var(--color-ink);
+}
+
+.tab:has(input:checked)::before {
+  opacity: 1;
+}
+
+.tab:has(input:focus-visible) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+@media (width >= 900px) {
+  .tabs {
+    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 28px;
+  }
+
+  .tab {
+    align-content: start;
+    padding: 20px 0 0;
+  }
+
+  .tab b {
+    font-size: 21px;
+    line-height: 29px;
+  }
+}

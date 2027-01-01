@@ -69,6 +69,7 @@ extension ProgramScreen {
 
     /// A stopped or finished program's run and where it picks up, once, never per render.
     func countRun() {
+        findRunning()
         guard !program.isInUse else {
             run = nil
             resumeAt = nil
@@ -78,13 +79,11 @@ extension ProgramScreen {
         resumeAt = ProgramBook(context: context).resumeWeek(of: program)
     }
 
-    /// The program running now, which picking this one up stops.
-    private var runningProgram: Program? {
-        ProgramBook(context: context).activeProgram()
-    }
+    private func findRunning() { runningProgram = ProgramBook(context: context).activeProgram() }
 
     /// Straight away with nothing running; with another program running, once you say so.
     private func askToResume() {
+        findRunning()
         if runningProgram == nil {
             resume()
         } else {

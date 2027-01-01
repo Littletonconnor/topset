@@ -11,7 +11,7 @@ export function BeforeYouStart({ page }: { readonly page: ProgramPage }) {
   const percent = page.version.days.some(({ lifts }) => lifts.some((lift) => lift.percent !== undefined));
   const questions = [{ ask: "How long do you run it?", answer: percent ? BY_PERCENT : LONG }, ...page.questions];
   return (
-    <Section topic="Good to know" title="Before you start.">
+    <Section title="Before you start">
       <div className={styles.questions}>
         {questions.map(({ ask, answer }) => (
           <div key={ask} className={styles.question}>

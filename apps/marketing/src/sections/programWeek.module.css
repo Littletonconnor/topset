@@ -91,7 +91,17 @@
   }
 
   .words {
-    padding: 24px 26px 14px;
+    padding: 24px clamp(16px, 1.8vw, 26px) 14px;
+  }
+
+  .lift {
+    font-size: clamp(15px, 1.2vw, 17px);
+    gap: clamp(8px, 1vw, 14px);
+  }
+
+  .drawing {
+    height: clamp(36px, 3.2vw, 46px);
+    width: clamp(36px, 3.2vw, 46px);
   }
 
   /* Two workouts sit in the middle, each as wide as one of three. */

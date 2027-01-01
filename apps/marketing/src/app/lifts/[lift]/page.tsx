@@ -10,7 +10,6 @@ import { ProgramShelf } from "../../../parts/programShelf.tsx";
 import { Section } from "../../../parts/section.tsx";
 import { inSentence } from "../../../parts/words.ts";
 import bench from "../../../pictures/bench.avif";
-import { Footer } from "../../../sections/footer.tsx";
 import { HowTo } from "../../../sections/howTo.tsx";
 import { InsteadOf } from "../../../sections/insteadOf.tsx";
 import { Last } from "../../../sections/last.tsx";
@@ -47,40 +46,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const lift = liftPage((await params).lift);
-  const { short, search, exercise, standards } = lift;
+  const { short, exercise, standards } = lift;
   const { loading_type: loading, mechanic, movement_pattern } = exerciseOf(exercise);
   const levels = standards !== undefined;
   return (
-    <>
-      <main>
-        <PageTop
-          topic={`${short} calculator`}
-          title={search}
-          lead={`Put in your last workout. Get your next weight, with ${extrasFor(lift)}.`}
-        >
-          <LiftCalculator
-            kit={{ loading, mechanic, fromFloor: startsFromFloor(exercise, movement_pattern, loading) }}
-            aims={lift.aims}
-            aim={lift.aim}
-            start={lift.start}
-            scene={loading === "barbell" ? null : panelOf(exercise)}
-          />
-        </PageTop>
-        <HowTo lift={lift} />
-        {levels && <Standards exercise={exercise} ask={standards} />}
-        <InsteadOf lift={lift} tone={levels ? "white" : "gray"} />
-        <Section
-          tone={levels ? "gray" : "white"}
-          topic="Programs"
-          title={lift.want}
-          rest="Start one of these."
-          wide={<ProgramShelf programs={lift.programs} />}
+    <main>
+      <PageTop
+        crumbs={{ path: `/lifts/${lift.slug}`, name: short, under: { to: "/lifts", name: "Calculators" } }}
+        title={`${short} calculator`}
+        lead={`Put in your last workout. Get your next weight, with ${extrasFor(lift)}.`}
+      >
+        <LiftCalculator
+          kit={{ loading, mechanic, fromFloor: startsFromFloor(exercise, movement_pattern, loading) }}
+          aims={lift.aims}
+          aim={lift.aim}
+          start={lift.start}
+          scene={loading === "barbell" ? null : panelOf(exercise)}
         />
-        <Last title="Topset works this out for every lift.">
-          <Phone screen={bench} alt="A year of bench press in Topset, from 155 to 215 lb" />
-        </Last>
-      </main>
-      <Footer />
-    </>
+      </PageTop>
+      <HowTo lift={lift} />
+      {levels && <Standards exercise={exercise} ask={standards} />}
+      <InsteadOf lift={lift} tone={levels ? "white" : "gray"} />
+      <Section
+        title={lift.want}
+        rest="Start one of these."
+        more={{ to: "/programs", name: "All programs" }}
+        wide={<ProgramShelf programs={lift.programs} />}
+      />
+      <Last title="Topset works this out for every lift.">
+        <Phone screen={bench} alt="A year of bench press in Topset, from 155 to 215 lb" />
+      </Last>
+    </main>
   );
 }

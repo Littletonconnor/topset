@@ -28,15 +28,12 @@ export function Challenges() {
   return (
     <Section
       id="friends"
-      topic="Friends"
       title="Challenge your friends."
-      rest="Every workout counts toward the win."
+      rest="One on one, or the whole group. Every workout counts toward the win."
       wide={games}
     >
       <TugOfWar />
-      <h3 className={styles.more}>
-        15 ways to compete. <span>One on one, or the whole group.</span>
-      </h3>
+      <h3 className={styles.more}>15 ways to compete</h3>
     </Section>
   );
 }

@@ -94,18 +94,6 @@
   text-wrap: balance;
 }
 
-.onBlue button {
-  background: #000000;
-}
-
-.onBlue button:hover {
-  background: #1c1c1e;
-}
-
-.onBlue .note {
-  color: #ffffff;
-}
-
 @media (width >= 900px) {
   .join {
     margin-top: 36px;

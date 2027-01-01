@@ -11,10 +11,14 @@
 
 .points {
   display: grid;
-  gap: 20px;
   list-style: none;
-  margin: 28px 0 0;
+  margin: 16px 0 0;
   padding: 0;
+}
+
+.points li {
+  border-top: 1px solid var(--line);
+  padding: 15px 0 16px;
 }
 
 @media (width >= 900px) {
@@ -33,8 +37,12 @@
   }
 
   .points {
-    gap: 40px;
+    gap: 20px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    margin-top: 36px;
+    margin-top: 28px;
+  }
+
+  .points li {
+    padding: 20px 0 0;
   }
 }

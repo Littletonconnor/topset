@@ -9,7 +9,7 @@ import styles from "./insteadOf.module.css";
 /** Four lifts to do when this one's bar or machine is taken. */
 export function InsteadOf({ lift, tone }: { readonly lift: LiftPage; readonly tone: "white" | "gray" }) {
   return (
-    <Section tone={tone} topic={lift.taken} title="Do one of these instead." rest="They train the same muscles.">
+    <Section tone={tone} title={lift.taken} rest="Do one of these instead. They train the same muscles.">
       <ul className={`${styles.swaps} ${tone === "gray" ? styles.onGray : ""}`}>
         {swapsFor(lift.exercise)
           .slice(0, 4)

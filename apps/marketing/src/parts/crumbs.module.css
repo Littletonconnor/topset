@@ -1,0 +1,23 @@
+.crumbs {
+  color: var(--ink-soft);
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  line-height: 22px;
+}
+
+.crumbs a {
+  color: var(--color-accent-text);
+}
+
+.crumbs a::after {
+  color: var(--ink-soft);
+  content: "\203A";
+  display: inline-block;
+  margin: 0 8px;
+}
+
+@media (width >= 900px) {
+  .crumbs {
+    font-size: 16px;
+  }
+}

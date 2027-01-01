@@ -11,7 +11,7 @@
 }
 
 .heading + .soft {
-  margin-top: 6px;
+  margin-top: 2px;
 }
 
 .lead {
@@ -24,12 +24,12 @@
 
 @media (width >= 900px) {
   .heading {
-    font-size: 23px;
+    font-size: 21px;
     line-height: 29px;
   }
 
   .lead {
-    font-size: 22px;
-    line-height: 32px;
+    font-size: 21px;
+    line-height: 31px;
   }
 }

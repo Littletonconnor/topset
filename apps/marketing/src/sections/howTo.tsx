@@ -26,7 +26,7 @@ function Tip({ tip }: { readonly tip: string }) {
 export function HowTo({ lift }: { readonly lift: LiftPage }) {
   const { cues, tips } = guideFor(lift.exercise);
   return (
-    <Section topic={lift.how} title="One thing to think about at each point.">
+    <Section title={lift.how} rest="One thing to think about at each point.">
       <div className={styles.width}>
         <ol className={`${styles.steps} ${cues.length === 3 ? styles.three : ""}`}>
           {cues.map(({ phase, cue, why }, place) => (

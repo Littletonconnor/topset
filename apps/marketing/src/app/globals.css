@@ -21,6 +21,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 56px;
   text-size-adjust: 100%;
 }
 

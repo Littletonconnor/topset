@@ -1,6 +1,5 @@
 .strip {
-  border-bottom: 1px solid #e4e4e9;
-  padding: 20px 0;
+  padding: 12px 0;
 }
 
 .points {
@@ -18,45 +17,42 @@
 .points a {
   color: inherit;
   display: block;
-  padding: 16px 0;
+  padding: 15px 0 16px;
   text-decoration: none;
 }
 
 .points b {
   color: var(--color-ink);
   display: block;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.2;
-  margin-bottom: 2px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+}
+
+.points a:hover b {
+  color: var(--color-accent-text);
 }
 
 @media (width >= 900px) {
   .strip {
-    padding: 52px 0;
+    padding: 40px 0 0;
   }
 
   .points {
+    gap: 20px;
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .points li + li {
-    border-left: 1px solid #dcdce1;
     border-top: 0;
-    padding-left: clamp(16px, 2vw, 28px);
   }
 
   .points a {
-    padding: 4px 12px 4px 0;
-  }
-
-  .points a:hover b {
-    color: var(--color-accent);
+    padding: 0;
   }
 
   .points b {
-    font-size: clamp(19px, 1.9vw, 27px);
-    margin-bottom: 6px;
+    font-size: 21px;
+    line-height: 29px;
   }
 }

@@ -1,24 +1,20 @@
 .more {
-  font-size: 27px;
+  font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
   margin-top: 48px;
-  text-wrap: balance;
-}
-
-.more span {
-  color: var(--ink-title);
-  display: block;
 }
 
 /* A shelf to swipe on a phone, a wall of them where there is room. */
 .games {
+  --start: max(var(--edge), calc((100vw - var(--page)) / 2));
+
   display: flex;
   gap: 12px;
   overflow-x: auto;
-  padding: 0 var(--edge);
-  scroll-padding: 0 var(--edge);
+  padding: 0 var(--start);
+  scroll-padding: 0 var(--start);
   scroll-snap-type: x proximity;
   scrollbar-width: none;
 }
@@ -68,13 +64,9 @@
 }
 
 @media (width >= 900px) {
-  .more span {
-    display: inline;
-  }
-
   .more {
-    font-size: 40px;
-    margin-top: 80px;
+    font-size: 30px;
+    margin-top: 72px;
   }
 
   .games {
