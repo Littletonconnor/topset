@@ -1,3 +1,4 @@
+import Contracts
 import Foundation
 import Observation
 import Store
@@ -14,6 +15,8 @@ final class CodeSender {
 
     private let signIn: any SignInService
     private let limit: Duration
+    /// The check is for a passkey nobody asked for, so it is never worth a tap.
+    private var isQuiet = false
     private var waiting: CheckedContinuation<Result<String, SignInError>, Never>?
     private var clock: Task<Void, Never>?
 
@@ -33,10 +36,23 @@ final class CodeSender {
         }
     }
 
+    /// What a passkey signs, asked for while the person looks at the email field. Nil when there is no passkey to
+    /// offer, the check wants a tap, or a code was asked for first.
+    func passkeyChallenge() async -> PasskeyChallenge? {
+        var offer = await signIn.passkeyChallenge(proof: nil)
+        if offer == .needsCheck, waiting == nil, !Task.isCancelled, let checkPage = signIn.checkPage {
+            guard case .success(let proof) = await run(checkPage, quietly: true), !Task.isCancelled else { return nil }
+            offer = await signIn.passkeyChallenge(proof: proof)
+        }
+        guard case .challenge(let challenge) = offer else { return nil }
+        return challenge
+    }
+
     /// Takes what the page reports. Nothing is listened to once the check is over.
     func take(_ report: PersonCheckReport) {
         guard waiting != nil else { return }
         switch report {
+        case .asking where isQuiet: cancel()
         case .asking:
             clock?.cancel()
             isAsking = true
@@ -50,8 +66,9 @@ final class CodeSender {
         finish(.failure(.needsCheck))
     }
 
-    private func run(_ checkPage: URL) async -> Result<String, SignInError> {
+    private func run(_ checkPage: URL, quietly: Bool = false) async -> Result<String, SignInError> {
         cancel()
+        isQuiet = quietly
         return await withCheckedContinuation { continuation in
             waiting = continuation
             page = checkPage

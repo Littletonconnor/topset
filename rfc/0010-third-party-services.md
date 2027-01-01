@@ -105,6 +105,8 @@ A lifter has no password: they sign in with Apple or with an emailed code. Supab
 
 Before Supabase emails a code it can ask for proof that a person is asking, from Cloudflare Turnstile. The connect page runs that check itself; the iPhone app opens `/sign-in/check` in a small web view, only when Supabase asks for it, and sends the answer with the email. Topset holds the check's public key and Supabase its secret one, so Supabase decides. Sign in with Apple never needs it.
 
+Someone who signs in by email can add a passkey in You › Account, and Face ID then replaces the code. Supabase keeps its public half and checks what it signs. The passkey belongs to `gettopset.app`, which names the app in `apple-app-site-association`, so the connect page could use the same one later. That domain never changes: every passkey made for it would stop working. Passkeys stay behind the `passkeys` switch while Supabase calls them experimental, and the emailed code always works too.
+
 ### 5. WorkOS AuthKit is the fallback, with a rule for switching
 
 The specification asks authorization servers to support Client ID Metadata Documents, where a client identifies itself with an HTTPS URL instead of registering, and keeps dynamic registration only for backwards compatibility [[3]](#sources). Supabase's documentation describes dynamic registration but not metadata documents, and a public request for them had no answer [[4]](#sources) [[7]](#sources). WorkOS shipped metadata-document support for MCP in November 2025 and kept dynamic registration alongside it [[6]](#sources).

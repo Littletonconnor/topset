@@ -8220,7 +8220,8 @@
                   "type": "string",
                   "enum": [
                     "paywall",
-                    "long_codes"
+                    "long_codes",
+                    "passkeys"
                   ]
                 },
                 "what": {
@@ -8274,7 +8275,8 @@
             "type": "string",
             "enum": [
               "paywall",
-              "long_codes"
+              "long_codes",
+              "passkeys"
             ]
           },
           "everyone": {
@@ -8327,7 +8329,8 @@
                 "type": "string",
                 "enum": [
                   "paywall",
-                  "long_codes"
+                  "long_codes",
+                  "passkeys"
                 ]
               },
               "what": {

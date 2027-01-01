@@ -12,7 +12,8 @@ public final class SupabaseSignIn: SignInService {
     public private(set) var athleteID: AthleteID?
 
     let backend: Backend
-    private let api: AuthAPI
+    let api: AuthAPI
+    let passkeySheet: any PasskeySheet
     let account: AccountSession
     let sync: SyncService
     let transport: any HTTPTransport
@@ -23,15 +24,18 @@ public final class SupabaseSignIn: SignInService {
     /// - Parameters:
     ///   - vault: where the session is kept; the Keychain in the app.
     ///   - transport: the network; a stub in tests.
+    ///   - passkeySheet: iOS's passkey sheets; a stub in tests.
     public init(
         backend: Backend,
         sync: SyncService,
         vault: any SessionVault = KeychainVault(),
-        transport: any HTTPTransport = URLSessionTransport(waitsForConnectivity: false, timeout: 15)
+        transport: any HTTPTransport = URLSessionTransport(waitsForConnectivity: false, timeout: 15),
+        passkeySheet: any PasskeySheet = SystemPasskeySheet()
     ) {
         self.backend = backend
         self.sync = sync
         self.transport = transport
+        self.passkeySheet = passkeySheet
         api = AuthAPI(issuer: backend.auth, publishableKey: backend.publishableKey, transport: transport)
         account = AccountSession(api: api, vault: vault)
     }
@@ -104,7 +108,7 @@ public final class SupabaseSignIn: SignInService {
     /// read, the session is dropped and sign-in fails, rather than a new
     /// profile replacing the one on the server. A lifter whose training is on
     /// this phone gets in all the same: there is nothing to bring back.
-    private func keep(_ session: AuthSession, via method: Athlete.SignIn) async throws(SignInError) {
+    func keep(_ session: AuthSession, via method: Athlete.SignIn) async throws(SignInError) {
         guard let id = AthleteID(accountID: session.userID) else { throw .failed }
         // The lifter whose training is here. Another account's would mix with it, so only theirs gets in.
         let lifter = Profile(context: sync.container.mainContext).current().flatMap { $0.hasAccount ? $0 : nil }
@@ -168,6 +172,7 @@ extension SignInError {
         case .wrongCode: self = .wrongCode
         case .tooSoon: self = .tooSoon
         case .needsCheck: self = .needsCheck
+        case .unknownPasskey: self = .unknownPasskey
         case .offline: self = .offline
         case .signedOut, .failed: self = .failed
         }

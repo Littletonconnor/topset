@@ -5,6 +5,7 @@
 	<key>com.apple.developer.associated-domains</key>
 	<array>
 		<string>applinks:mcp.gettopset.app</string>
+		<string>webcredentials:gettopset.app</string>
 	</array>
 	<key>com.apple.developer.applesignin</key>
 	<array>

@@ -39,6 +39,12 @@ public typealias ASPresentationAnchor = UIWindow
     public weak var presentationContextProvider: (any ASAuthorizationControllerPresentationContextProviding)?
     public init(authorizationRequests: [ASAuthorizationRequest]) {}
     public func performRequests() {}
+    public func performRequests(options: RequestOptions) {}
+    public struct RequestOptions: OptionSet, Sendable {
+        public let rawValue: UInt
+        public init(rawValue: UInt) { self.rawValue = rawValue }
+        public static let preferImmediatelyAvailableCredentials = Self(rawValue: 1)
+    }
 }
 public struct SignInWithAppleButton: PrimitiveView {
     public struct Label: Sendable { public static let signIn = Self(), signUp = Self(), `continue` = Self() }
@@ -52,4 +58,44 @@ extension View {
     nonisolated public func signInWithAppleButtonStyle(_ style: SignInWithAppleButton.Style) -> some View {
         modifier(EmptyModifier())
     }
+}
+
+public struct ASAuthorizationPublicKeyCredentialUserVerificationPreference: Hashable, Sendable {
+    public static let preferred = Self(), required = Self(), discouraged = Self()
+}
+public final class ASAuthorizationPlatformPublicKeyCredentialProvider: NSObject {
+    public init(relyingPartyIdentifier: String) {}
+    public func createCredentialRegistrationRequest(
+        challenge: Data, name: String, userID: Data
+    ) -> ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest {
+        ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest()
+    }
+    public func createCredentialAssertionRequest(
+        challenge: Data
+    ) -> ASAuthorizationPlatformPublicKeyCredentialAssertionRequest {
+        ASAuthorizationPlatformPublicKeyCredentialAssertionRequest()
+    }
+}
+public final class ASAuthorizationPlatformPublicKeyCredentialRegistrationRequest: ASAuthorizationRequest {
+    public var userVerificationPreference = ASAuthorizationPublicKeyCredentialUserVerificationPreference.preferred
+}
+public final class ASAuthorizationPlatformPublicKeyCredentialAssertionRequest: ASAuthorizationRequest {
+    public var userVerificationPreference = ASAuthorizationPublicKeyCredentialUserVerificationPreference.preferred
+}
+public final class ASAuthorizationPlatformPublicKeyCredentialRegistration: NSObject, ASAuthorizationCredential {
+    public let credentialID = Data()
+    public let rawClientDataJSON = Data()
+    public let rawAttestationObject: Data? = nil
+}
+public final class ASAuthorizationPlatformPublicKeyCredentialAssertion: NSObject, ASAuthorizationCredential {
+    public let credentialID = Data()
+    public let rawClientDataJSON = Data()
+    public let rawAuthenticatorData: Data! = Data()
+    public let signature: Data! = Data()
+    public let userID: Data! = Data()
+}
+public final class ASCredentialUpdater: NSObject {
+    public func reportUnknownPublicKeyCredential(
+        relyingPartyIdentifier: String, credentialID: Data
+    ) async throws {}
 }

@@ -89,7 +89,9 @@ public struct SignInSheet: View {
             .navigationDestination(for: Route.self) { route in
                 switch route {
                 case .email:
-                    EmailSignInScreen(signIn: signIn) { path.append(.code(email: $0)) }
+                    EmailSignInScreen(
+                        signIn: signIn, onCodeSent: { path.append(.code(email: $0)) },
+                        onPasskey: { finish(SignInIdentity(name: "", email: $0.email)) })
                 case .code(let email):
                     CodeScreen(email: email, signIn: signIn) {
                         finish(SignInIdentity(name: "", email: email))

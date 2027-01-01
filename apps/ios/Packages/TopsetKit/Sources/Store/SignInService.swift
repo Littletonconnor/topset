@@ -17,6 +17,8 @@ public enum SignInError: Error, Equatable, Sendable {
     case offline
     /// The training on this phone belongs to another account: how that one signs in, and its email.
     case otherAccount(Athlete.SignIn, email: String?)
+    /// The passkey belongs to no account any more.
+    case unknownPasskey
     /// Anything else the server or Apple reported.
     case failed
 }
@@ -53,11 +55,42 @@ public protocol SignInService: AnyObject {
     /// `nonce` is the raw nonce whose hash the Apple request carried.
     func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError)
 
+    /// Asks for what a passkey signs to sign in. `proof` is the answer `checkPage` gave.
+    func passkeyChallenge(proof: String?) async -> PasskeyOffer
+
+    /// Offers the passkeys on this phone and signs in with the one chosen. Nil, with nothing shown, when there are
+    /// none, and when the person closes the sheet to type their email.
+    func signIn(signing challenge: PasskeyChallenge) async throws(SignInError) -> PasskeyAccount?
+
     /// Reads what is turned on for everyone, for a lifter with no account. Changes nothing when it can't.
     func readSwitches() async
 
     /// Forgets the session on this phone, as deleting the account does.
     func signOut()
+}
+
+/// Whether a passkey can be asked for.
+public enum PasskeyOffer: Equatable, Sendable {
+    /// Passkeys are off, or sign-in can't be reached.
+    case none
+    /// A person has to be asking: ask again with the check's answer.
+    case needsCheck
+    case challenge(PasskeyChallenge)
+}
+
+/// The account a passkey opened.
+public struct PasskeyAccount: Equatable, Sendable {
+    public let email: String?
+
+    public init(email: String?) {
+        self.email = email
+    }
+}
+
+/// A service with no passkeys.
+extension SignInService {
+    public func passkeyChallenge(proof: String?) async -> PasskeyOffer { .none }
+    public func signIn(signing challenge: PasskeyChallenge) async throws(SignInError) -> PasskeyAccount? { nil }
 }
 
 /// The stand-in for previews and tests: sends nothing and accepts any six

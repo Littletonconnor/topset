@@ -53,7 +53,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <p>Health readings are used only to show your recovery and training in Topset and, if you allow it, to share with an AI you connect. The one other place they go: friends you add see the distance and time of cardio from Apple Health, unless you turn off Days trained in What friends see. They are never used for advertising or marketing, never sold and never stored in iCloud by Topset. You can stop sharing any time in the Health app or in iPhone Settings.</p>
 
 <h2>Where it lives</h2>
-<p>Everything you log is saved on your iPhone first, so the app works offline. Once you sign in, it syncs to Topset's server, hosted by Railway, and its database, hosted by Supabase, both in the United States. If you live elsewhere, your data is transferred to the United States to provide the service. It's encrypted in transit, and the database is encrypted at rest. Your sign-in stays in your iPhone's Keychain.</p>
+<p>Everything you log is saved on your iPhone first, so the app works offline. Once you sign in, it syncs to Topset's server, hosted by Railway, and its database, hosted by Supabase, both in the United States. If you live elsewhere, your data is transferred to the United States to provide the service. It's encrypted in transit, and the database is encrypted at rest. Your sign-in stays in your iPhone's Keychain. If you add a passkey, Topset keeps only its public half: your face, fingerprint and the passkey itself never leave your devices.</p>
 
 <h2>Who else handles it</h2>
 <ul>

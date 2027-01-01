@@ -1,3 +1,4 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftUI
@@ -5,16 +6,24 @@ import SwiftUI
 /// The email way in. One step for new and returning lifters: Topset emails a
 /// code, and the same code creates the account or opens it.
 struct EmailSignInScreen: View {
+    let signIn: any SignInService
     let onCodeSent: (String) -> Void
+    let onPasskey: (PasskeyAccount) -> Void
 
     @State private var sender: CodeSender
     @State private var email = ""
     @State private var sending = false
     @State private var problem: SignInError?
     @State private var hasOpened = false
+    @State private var offering: Task<Void, Never>?
     @FocusState private var focused: Bool
 
-    init(signIn: any SignInService, onCodeSent: @escaping (String) -> Void) {
+    init(
+        signIn: any SignInService, onCodeSent: @escaping (String) -> Void,
+        onPasskey: @escaping (PasskeyAccount) -> Void
+    ) {
+        self.signIn = signIn
+        self.onPasskey = onPasskey
         self.onCodeSent = onCodeSent
         _sender = State(initialValue: CodeSender(signIn: signIn))
     }
@@ -54,9 +63,13 @@ struct EmailSignInScreen: View {
         // Only the first time: a keyboard that rises while the code page slides away covers Send code for good.
         .onAppear {
             focused = !hasOpened
+            if !hasOpened { offering = Task { await offerPasskey() } }
             hasOpened = true
         }
-        .onDisappear { sender.cancel() }
+        .onDisappear {
+            offering?.cancel()
+            sender.cancel()
+        }
     }
 
     private var field: some View {
@@ -96,8 +109,23 @@ struct EmailSignInScreen: View {
         .shadow(color: focused ? Palette.accentRing : .clear, radius: 6)
     }
 
+    /// Someone with a passkey is offered it before they type. Without one, nothing shows.
+    private func offerPasskey() async {
+        guard let challenge = await sender.passkeyChallenge(), email.isEmpty, !sending, !Task.isCancelled else {
+            return
+        }
+        sending = true
+        defer { sending = false }
+        do throws(SignInError) {
+            if let account = try await signIn.signIn(signing: challenge) { onPasskey(account) }
+        } catch {
+            problem = error
+        }
+    }
+
     private func send() async {
         guard SignInIdentity.isEmail(email), !sending else { return }
+        offering?.cancel()
         let address = email.trimmingCharacters(in: .whitespaces).lowercased()
         sending = true
         defer { sending = false }
@@ -114,6 +142,6 @@ struct EmailSignInScreen: View {
 
 #Preview {
     NavigationStack {
-        EmailSignInScreen(signIn: OnDeviceSignIn()) { _ in }
+        EmailSignInScreen(signIn: OnDeviceSignIn(), onCodeSent: { _ in }, onPasskey: { _ in })
     }
 }
