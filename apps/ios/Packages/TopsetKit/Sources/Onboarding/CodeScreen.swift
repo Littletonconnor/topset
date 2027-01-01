@@ -121,7 +121,7 @@ struct CodeScreen: View {
     }
 
     private var resend: some View {
-        ResendCountdown(sentAt: sentAt) { Task { await sendAgain() } }
+        ResendCountdown(sentAt: sentAt) { Task { await sendAgain() } }.disabled(sender.isSending)
     }
 
     private var look: CodeBoxes.Look {
@@ -133,6 +133,8 @@ struct CodeScreen: View {
     }
 
     private func sendAgain() async {
+        // A second tap would ask for a second code, and be told to wait for the first.
+        guard !sender.isSending else { return }
         do {
             try await sender.send(to: email)
             sentAt = .now

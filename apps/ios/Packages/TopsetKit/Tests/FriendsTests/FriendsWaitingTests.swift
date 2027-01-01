@@ -43,6 +43,14 @@ struct FriendsWaitingTests {
         #expect(inCup(item) == ["me"])
     }
 
+    @Test("a game the one friend in it won says who once, in the title")
+    func lostGame() {
+        let item = item(.ball, .lost, friend: .won)
+        #expect(item.title == "Zia won Pass the ball")
+        #expect(item.detail.isEmpty)
+        #expect(inCup(item) == ["zia"])
+    }
+
     @Test("one won together has everyone in the cup, and one nobody won has the friend it was with")
     func together() {
         let won = item(.sun, .won, friend: .won)

@@ -217,12 +217,15 @@ extension WaitingItem {
             button: String(localized: "See"), picture: picture(race, lift: result.exerciseID), open: open)
     }
 
-    /// How it was won, or whom it was with where the title says all there is.
+    /// How it was won, or whom it was with where the title says all there is. Nothing for a game the one friend in it
+    /// won, whom the title names already.
     private static func detail(_ race: RaceResult?) -> String {
         guard let race else { return String(localized: "See how it went") }
         let names = RaceText.who(race.others)
         if race.outcome == .won, !race.kind.isTogether { return String(localized: "against \(names)") }
-        return race.kind.isGame || race.kind.isFeat ? String(localized: "with \(names)") : race.detail
+        guard race.kind.isGame || race.kind.isFeat else { return race.detail }
+        let isNamed = race.others.count == 1 && race.winners.map(\.id) == race.others.map(\.id)
+        return isNamed ? "" : String(localized: "with \(names)")
     }
 
     private static func picture(_ race: RaceResult?, lift: String?) -> WaitingPicture {

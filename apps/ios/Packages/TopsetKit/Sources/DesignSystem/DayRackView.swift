@@ -101,9 +101,11 @@ struct DayRackView: View {
     private func words(_ shelf: DayRack.Shelf, name: String, owner: DayRack.Owner) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
-            FriendFace(id: owner.id, name: name, me: owner.isMe, size: DayRackShape.face, color: shelf.color)
-                .padding(.leading, Space.s2)
-                .padding(.bottom, 2)
+            FriendFace(
+                id: owner.id, name: owner.fullName ?? name, me: owner.isMe, size: DayRackShape.face, color: shelf.color
+            )
+            .padding(.leading, Space.s2)
+            .padding(.bottom, 2)
             Text(verbatim: name)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(.white)

@@ -24,7 +24,10 @@ struct FriendsRack: Equatable {
             // A friend further east can already be on tomorrow, which stands under today.
             let trained = Set((person.days + own).compactMap { columns.firstIndex(of: min($0, today)) })
             return .init(
-                id: person.athleteID, front: .person(name: name, owner: .init(id: person.athleteID, isMe: person.me)),
+                id: person.athleteID,
+                front: .person(
+                    name: name,
+                    owner: .init(id: person.athleteID, isMe: person.me, fullName: person.displayName)),
                 trained: trained, color: week.colors[person.athleteID] ?? .black,
                 spoken: [
                     String(localized: "Trained \(trained.count) of the last 7 days"),

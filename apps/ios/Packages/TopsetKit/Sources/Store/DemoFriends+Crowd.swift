@@ -105,10 +105,10 @@ extension DemoFriends {
             "past": (1...40).map { week in
                 result(
                     "past\(week)", "miles", (-7 * week, -7 * week + 6, week % 2 == 0 ? "won" : "lost"),
+                    // Whoever won went furthest: Riley one week, the lifter the next.
                     ten.enumerated().map { place, person in
-                        line(
-                            person, place == week % 2 ? "won" : "lost",
-                            score: 160_934 - Double(place) * 9000, ["metres": 160_934 - Double(place) * 9000])
+                        let far = 160_934 - Double(place < 2 ? abs(place - week % 2) : place) * 9000
+                        return line(person, place == week % 2 ? "won" : "lost", score: far, ["metres": far])
                     })
             },
             "trophies": [["kind": "miles_won", "count": 120], ["kind": "week_won", "count": 51]],

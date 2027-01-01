@@ -4,7 +4,7 @@ import CoreHaptics
 /// a system tap. Built in code with Core Haptics (Apple's framework for
 /// custom vibrations): a transient event is one short tap, a continuous one
 /// a sustained hum; intensity is strength and sharpness is how crisp it feels.
-enum CuePattern: Sendable {
+nonisolated enum CuePattern: Sendable {
     /// Two firm, sharp taps 140 ms apart, like a Watch timer.
     case restOver
     /// Three taps climbing in strength 90 ms apart, then a soft fading tail.

@@ -7,10 +7,13 @@ public nonisolated struct DayRack: Hashable, Sendable {
     public struct Owner: Hashable, Sendable {
         let id: String
         let isMe: Bool
+        /// Their own name, whose initial stands in for a photo where the shelf says "You".
+        let fullName: String?
 
-        public init(id: String, isMe: Bool) {
+        public init(id: String, isMe: Bool, fullName: String? = nil) {
             self.id = id
             self.isMe = isMe
+            self.fullName = fullName
         }
     }
 

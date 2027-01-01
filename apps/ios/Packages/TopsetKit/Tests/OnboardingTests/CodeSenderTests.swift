@@ -75,6 +75,17 @@ struct CodeSenderTests {
         #expect(!sender.isAsking)
     }
 
+    @Test("a code counts as being sent until its check is over, so a second tap can't ask again")
+    func sending() async {
+        let sender = CodeSender(signIn: GuardedSignIn())
+        #expect(!sender.isSending)
+        let first = await started(sender)
+        #expect(sender.isSending)
+        sender.take(.passed("proof"))
+        #expect(await first.value == nil)
+        #expect(!sender.isSending)
+    }
+
     @Test("a check that fails, is left or never answers says so and emails nothing")
     func unfinished() async {
         let signIn = GuardedSignIn()

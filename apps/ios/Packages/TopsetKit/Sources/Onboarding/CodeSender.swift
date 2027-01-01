@@ -12,6 +12,8 @@ final class CodeSender {
     private(set) var page: URL?
     /// The check is waiting for the person to tap it.
     private(set) var isAsking = false
+    /// A code is being asked for, so a second tap waits for it.
+    private(set) var isSending = false
 
     private let signIn: any SignInService
     private let limit: Duration
@@ -27,6 +29,8 @@ final class CodeSender {
     }
 
     func send(to email: String) async throws(SignInError) {
+        isSending = true
+        defer { isSending = false }
         do throws(SignInError) {
             try await signIn.sendCode(to: email, proof: nil)
         } catch .needsCheck {
