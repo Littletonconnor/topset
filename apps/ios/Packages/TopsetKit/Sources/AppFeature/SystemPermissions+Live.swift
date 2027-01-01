@@ -9,7 +9,7 @@ extension SystemPermissions {
     static func live(health: HealthService) -> SystemPermissions {
         SystemPermissions(
             requestHealth: {
-                if await health.askForAccess() { Task { await health.refresh() } }
+                if await health.askForAccess() { health.startReading() }
             },
             requestNotifications: {
                 (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]))
@@ -20,7 +20,8 @@ extension SystemPermissions {
                 return settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
             },
             saveBodyToHealth: { await health.exportBody() },
-            healthNeedsAsking: { await health.needsAsking() }
+            healthNeedsAsking: { await health.needsAsking() },
+            healthRead: { await health.finishReading() }
         )
     }
 }
