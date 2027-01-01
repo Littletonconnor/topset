@@ -25,10 +25,7 @@ public protocol CBCentralManagerDelegate: NSObjectProtocol {
 public protocol CBPeripheralDelegate: NSObjectProtocol {}
 public final class CBCentralManager: NSObject {
     public var state: CBManagerState { .unsupported }
-    public var isScanning: Bool { false }
     public init(delegate: (any CBCentralManagerDelegate)?, queue: DispatchQueue?, options: [String: Any]? = nil) {}
-    public func scanForPeripherals(withServices services: [CBUUID]?, options: [String: Any]? = nil) {}
-    public func stopScan() {}
     public func connect(_ peripheral: CBPeripheral, options: [String: Any]? = nil) {}
     public func cancelPeripheralConnection(_ peripheral: CBPeripheral) {}
     public func retrieveConnectedPeripherals(withServices services: [CBUUID]) -> [CBPeripheral] { [] }

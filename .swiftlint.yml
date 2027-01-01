@@ -113,6 +113,13 @@ custom_rules:
       - "apps/ios/Packages/TopsetKit/Sources/"
     message: "SwiftUI draws a shape off the main thread, and only a Mac says that this one can't leave it. Write nonisolated struct."
     severity: error
+  no_bluetooth_search:
+    name: "Bluetooth search"
+    regex: "\\bscanForPeripherals\\b"
+    included:
+      - "apps/ios/"
+    message: "A search finds other people's heart rate monitors too, and a friend's pulse was saved as the lifter's. Use only retrieveConnectedPeripherals: what this iPhone is already connected to."
+    severity: error
   any_coder:
     name: "Decoder or Encoder without any"
     regex: ":\\s*(Decoder|Encoder)\\b"
