@@ -3,7 +3,7 @@ import Observation
 import Store
 import SwiftUI
 
-/// What the code screen is doing with the six digits: taking them, checking
+/// What the code screen is doing with the digits: taking them, checking
 /// them with sign-in, or done. Kept apart from the view so the rules are
 /// tested: one check per code, and never a spinner with nothing behind it.
 @MainActor
@@ -16,7 +16,7 @@ final class CodeCheck {
         case verified
     }
 
-    private(set) var entry = CodeEntry()
+    private(set) var entry: CodeEntry
     private(set) var phase = Phase.typing
     /// Counts wrong codes, for the boxes' shake and the error haptic.
     private(set) var shakes = 0
@@ -25,16 +25,21 @@ final class CodeCheck {
 
     private let email: String
     private let signIn: any SignInService
+    private let isLong: Bool
     private let pause: Duration
     private let onVerified: () -> Void
 
-    /// - Parameter pause: how long the accepted boxes show before moving on.
+    /// - Parameters:
+    ///   - isLong: codes have eight digits, not six.
+    ///   - pause: how long the accepted boxes show before moving on.
     init(
-        email: String, signIn: any SignInService, pause: Duration = .milliseconds(350),
+        email: String, signIn: any SignInService, isLong: Bool = false, pause: Duration = .milliseconds(350),
         onVerified: @escaping () -> Void
     ) {
         self.email = email
         self.signIn = signIn
+        self.isLong = isLong
+        entry = CodeEntry(isLong: isLong)
         self.pause = pause
         self.onVerified = onVerified
     }
@@ -44,7 +49,7 @@ final class CodeCheck {
 
     /// Takes what the field holds. The field reports the same text again while
     /// a code is checked (the Mail suggestion and redraws do), so input is
-    /// ignored then, and the sixth digit starts exactly one check.
+    /// ignored then, and the last digit starts exactly one check.
     func type(_ text: String) {
         guard !isBusy else { return }
         entry.update(text)
@@ -65,7 +70,7 @@ final class CodeCheck {
 
     /// A new code was sent: empty boxes, ready to type.
     func restart() {
-        entry = CodeEntry()
+        entry = CodeEntry(isLong: isLong)
         phase = .typing
     }
 

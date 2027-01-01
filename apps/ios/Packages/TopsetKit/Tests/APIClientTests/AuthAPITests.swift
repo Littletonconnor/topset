@@ -66,6 +66,15 @@ struct AuthAPITests {
         let body = try stub.lastBody()
         #expect(body["email"] as? String == "dana@example.com")
         #expect(body["create_user"] as? Bool == true)
+        #expect(body["gotrue_meta_security"] == nil)
+    }
+
+    @Test("the check's answer goes where Supabase looks for it")
+    func sendCodeWithProof() async throws {
+        let stub = Stub()
+        try await api(stub).sendCode(to: "dana@example.com", proof: "token")
+        let security = try #require(stub.lastBody()["gotrue_meta_security"] as? [String: String])
+        #expect(security == ["captcha_token": "token"])
     }
 
     @Test("verifying a code returns the session")
@@ -135,6 +144,7 @@ struct AuthAPITests {
         "Supabase's refusals become one reason each",
         arguments: [
             (403, #"{"error_code":"otp_expired"}"#, AuthError.wrongCode),
+            (400, #"{"error_code":"captcha_failed"}"#, .needsCheck),
             (429, #"{"error_code":"over_email_send_rate_limit"}"#, .tooSoon),
             (400, #"{"error_code":"refresh_token_already_used"}"#, .signedOut),
             (503, "", .offline),

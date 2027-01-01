@@ -8,7 +8,7 @@ import { KIT_CODE } from "./swiftSource.ts";
 import type { Sources } from "./swiftSource.ts";
 
 const MADE = /(?<![\w.\\@#])([A-Z]\w*)\(/g;
-const APPLE_PREFIX = /^(?:AS|AV|AX|CA|CB|CF|CG|CH|CI|CL|CM|HK|HTTP|LP|MK|NS|NW|OS|Sec|SIMD|UI|UN|URL)[A-Z\d]?\w*$/;
+const APPLE_PREFIX = /^(?:AS|AV|AX|CA|CB|CF|CG|CH|CI|CL|CM|HK|HTTP|LP|MK|NS|NW|OS|Sec|SIMD|UI|UN|URL|WK)[A-Z\d]?\w*$/;
 const TYPEALIAS = /\b(?:typealias|associatedtype) (\w+)/g;
 const GENERIC = /<([^<>()]*)>/g;
 

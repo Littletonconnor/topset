@@ -4,6 +4,7 @@
 // page (test/oauthConsent.test.ts). Supabase itself is faked.
 import { createHash, randomUUID } from "node:crypto";
 import { consentPage } from "../src/http/consentPage.ts";
+import { TURNSTILE } from "../src/http/personCheck.ts";
 import { AthleteProfile } from "@topset/schema/athlete.ts";
 import { ProtectedResourceMetadata } from "@topset/schema/oauth.ts";
 import { eq } from "drizzle-orm";
@@ -153,6 +154,20 @@ describe("signing in on the consent page", () => {
     const config = { issuer: ISSUER, publishableKey: "sb_publishable_test" };
     expect(consentPage({ ...config, appleSignIn: true }).html).toContain('id="apple"');
     expect(consentPage({ ...config, appleSignIn: false }).html).not.toContain('id="apple"');
+  });
+
+  it("loads the check that a person is asking only once it has a key", () => {
+    const config = { issuer: ISSUER, publishableKey: "sb_publishable_test", appleSignIn: false };
+    const without = consentPage(config);
+    expect(without.html + without.policy).not.toContain(TURNSTILE);
+    const { html, policy } = consentPage({ ...config, turnstileSiteKey: "1x00000000000000000000AA" });
+    expect(html).toContain(`<script src="${TURNSTILE}/`);
+    expect(policy).toMatch(new RegExp(`script-src 'sha256-\\S+' ${TURNSTILE}; frame-src ${TURNSTILE}; connect-src`));
+  });
+
+  it("takes a code of six or eight digits", () => {
+    const { html } = consentPage({ issuer: ISSUER, publishableKey: "sb_publishable_test", appleSignIn: false });
+    expect(html).toContain('id="code" autocomplete="one-time-code" maxlength="8"');
   });
 
   it("lets a lifter who signed in to an empty account sign in another way", async () => {

@@ -4,6 +4,8 @@ import Foundation
 /// `FeatureName` in packages/schema/src/features.ts.
 public enum Feature: String, CaseIterable, Sendable {
     case paywall
+    /// Emailed sign-in codes have 8 digits, not 6.
+    case longCodes = "long_codes"
 }
 
 /// GET /v1/features: what is on for this lifter, and the oldest build that still works well with the server.

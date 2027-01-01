@@ -25,6 +25,9 @@ public struct Backend: Sendable {
     /// Help and contact, served by the API: the App Store's support link.
     public var support: URL { api.appending(path: "support") }
 
+    /// The page that checks a person is asking for a code, served by the API.
+    public var signInCheck: URL { api.appending(path: "sign-in/check") }
+
     /// Topset in production: mcp.gettopset.app and its Supabase project.
     public static let production = Backend(
         api: "https://mcp.gettopset.app",

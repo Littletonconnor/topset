@@ -18,11 +18,20 @@ const PLAIN_PAGE = [
   "frame-ancestors 'none'",
 ].join("; ");
 
-/** The policy of a page that runs one script of its own. With `reaches` it also calls this API and that address. */
-export function scriptedPage(script: string, reaches?: string): string {
+/** What else a page with a script may use. */
+interface Allowed {
+  /** An address the script calls, beside this API. */
+  readonly reaches?: string;
+  /** An address whose script the page loads and whose frame it shows. */
+  readonly frames?: string;
+}
+
+/** The policy of a page that runs one script of its own, and what it names besides. */
+export function scriptedPage(script: string, { reaches, frames }: Allowed = {}): string {
   const hash = createHash("sha256").update(script).digest("base64");
   const calls = reaches === undefined ? "" : `; connect-src 'self' ${reaches}`;
-  return `${PLAIN_PAGE}; script-src 'sha256-${hash}'${calls}`;
+  const [from, shown] = frames === undefined ? ["", ""] : [` ${frames}`, `; frame-src ${frames}`];
+  return `${PLAIN_PAGE}; script-src 'sha256-${hash}'${from}${shown}${calls}`;
 }
 
 /** Set before the route runs, so a route's own policy replaces this one. */

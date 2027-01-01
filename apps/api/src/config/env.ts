@@ -80,6 +80,14 @@ export const Env = z
      * the consent page can offer Continue with Apple.
      */
     APPLE_WEB_SIGN_IN: z.enum(["on", "off"]).default("off"),
+    /**
+     * Cloudflare Turnstile's site key, public once served. Set, the connect page and the app's /sign-in/check run
+     * the check that a person is asking before a code is emailed. Its secret half is kept in Supabase, not here.
+     */
+    TURNSTILE_SITE_KEY: z
+      .string()
+      .regex(/^[0-9]x[\w-]{10,80}$/, "the site key from Cloudflare's Turnstile page")
+      .optional(),
     /** Also writes JSON logs to this file; unset in production, where stdout is collected. */
     LOG_FILE: z.string().min(1).optional(),
     /** The topset-api Sentry project's DSN. Unset: nothing is sent to Sentry, logs still go to stdout. */

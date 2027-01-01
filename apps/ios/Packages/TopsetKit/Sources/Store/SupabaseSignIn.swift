@@ -3,7 +3,7 @@ import Contracts
 import Foundation
 import SwiftData
 
-/// Signs in through Supabase Auth: a 6-digit email code or Sign in with
+/// Signs in through Supabase Auth: an emailed code or Sign in with
 /// Apple. Keeps the session in the Keychain and points sync at the Topset API
 /// as soon as there is one, at sign-in or when the app opens signed in.
 @MainActor
@@ -36,10 +36,12 @@ public final class SupabaseSignIn: SignInService {
         account = AccountSession(api: api, vault: vault)
     }
 
-    public func sendCode(to email: String) async throws(SignInError) {
+    public var checkPage: URL? { backend.signInCheck }
+
+    public func sendCode(to email: String, proof: String?) async throws(SignInError) {
         let watch = Stopwatch()
         do throws(AuthError) {
-            try await api.sendCode(to: email)
+            try await api.sendCode(to: email, proof: proof)
             Diagnostics.timing("code sent", area: "auth", watch.wait(budget: Budget.answer))
         } catch {
             throw SignInError(error)
@@ -165,6 +167,7 @@ extension SignInError {
         switch error {
         case .wrongCode: self = .wrongCode
         case .tooSoon: self = .tooSoon
+        case .needsCheck: self = .needsCheck
         case .offline: self = .offline
         case .signedOut, .failed: self = .failed
         }

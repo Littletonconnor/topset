@@ -9,9 +9,9 @@ struct OnDeviceSignInTests {
         #expect(!OnDeviceSignIn().sendsEmail)
     }
 
-    @Test("any six digits pass")
-    func sixDigits() async throws {
-        try await OnDeviceSignIn().verify(code: "418207", email: "dana@example.com")
+    @Test("any six or eight digits pass", arguments: ["418207", "41820799"])
+    func digits(code: String) async throws {
+        try await OnDeviceSignIn().verify(code: code, email: "dana@example.com")
     }
 
     @Test("anything else is a wrong code", arguments: ["", "41820", "4182070", "41820a", "４１８２０７"])

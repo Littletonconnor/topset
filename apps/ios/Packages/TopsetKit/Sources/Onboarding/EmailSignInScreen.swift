@@ -3,22 +3,27 @@ import Store
 import SwiftUI
 
 /// The email way in. One step for new and returning lifters: Topset emails a
-/// 6-digit code, and the same code creates the account or opens it.
+/// code, and the same code creates the account or opens it.
 struct EmailSignInScreen: View {
-    let signIn: any SignInService
     let onCodeSent: (String) -> Void
 
+    @State private var sender: CodeSender
     @State private var email = ""
     @State private var sending = false
     @State private var problem: SignInError?
     @State private var hasOpened = false
     @FocusState private var focused: Bool
 
+    init(signIn: any SignInService, onCodeSent: @escaping (String) -> Void) {
+        self.onCodeSent = onCodeSent
+        _sender = State(initialValue: CodeSender(signIn: signIn))
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.s5) {
                 SceneCard(
-                    "kettlebell-swing", title: Text("Sign in or create an account with a 6-digit code."), size: .strip)
+                    "kettlebell-swing", title: Text("Sign in or create an account with a code."), size: .strip)
                 VStack(alignment: .leading, spacing: Space.s2) {
                     field
                     Text("Topset emails the code. No password needed.")
@@ -26,6 +31,7 @@ struct EmailSignInScreen: View {
                         .foregroundStyle(Palette.ink2)
                         .padding(.horizontal, Space.s1)
                 }
+                PersonCheck(sender: sender)
                 if let problem {
                     SignInProblem(error: problem)
                         .motionTransition(.slide(.top))
@@ -50,6 +56,7 @@ struct EmailSignInScreen: View {
             focused = !hasOpened
             hasOpened = true
         }
+        .onDisappear { sender.cancel() }
     }
 
     private var field: some View {
@@ -95,7 +102,7 @@ struct EmailSignInScreen: View {
         sending = true
         defer { sending = false }
         do {
-            try await signIn.sendCode(to: address)
+            try await sender.send(to: address)
             problem = nil
             onCodeSent(address)
         } catch {

@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "29 December 2026";
+const UPDATED = "1 January 2027";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -60,6 +60,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 <li><b>Supabase</b> stores the database and handles sign-in.</li>
 <li><b>Railway</b> runs Topset's server.</li>
 <li><b>Resend</b> sends the sign-in code emails.</li>
+<li><b>Cloudflare</b> checks that a person, not a program, is asking for a sign-in code. It looks at your connection and device to decide, and never sees your training.</li>
 <li><b>Sentry</b> receives crash, error and usage reports, with your account number once you sign in.</li>
 <li><b>Apple</b> provides Sign in with Apple, Apple Health, the App Store and TestFlight, and takes any payment. When you subscribe, Topset gives Apple your account number so the subscription finds you.</li>
 </ul>

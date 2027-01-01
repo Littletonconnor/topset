@@ -6,6 +6,7 @@
 import { REVIEW_EMAIL } from "../services/reviewEmail.ts";
 import { brandMarks } from "./brandMarks.ts";
 import { scriptedPage } from "./pageSecurity.ts";
+import { personCheckScript, TURNSTILE, TURNSTILE_TAG } from "./personCheck.ts";
 import { markHtml, page, STACK } from "./pageStyle.ts";
 
 export interface ConsentPageConfig {
@@ -14,6 +15,8 @@ export interface ConsentPageConfig {
   readonly publishableKey: string;
   /** Whether Supabase can sign a browser in with Apple: it needs a Services ID and its secret. */
   readonly appleSignIn: boolean;
+  /** Turnstile's public key. Set, signing in by email can check that a person is asking. */
+  readonly turnstileSiteKey?: string;
 }
 
 /** Optional grants, in the order the page lists them. training:read is always granted. Health starts unticked. */
@@ -53,8 +56,8 @@ const signInHtml = (
 ): string => `<section id="signin" hidden><div class="marks">${STACK}</div><h1 id="signin-title">Sign in to Topset</h1>
 <p>Sign in the same way you do in the Topset app.</p>${apple ? APPLE_BUTTON : ""}
 <form id="email-form"><label class="field">Email<input type="email" id="email" autocomplete="email" placeholder="you@example.com" required></label><button class="go">Email me a code</button></form>
-<form id="code-form" hidden><p id="sent"></p><label class="field">6-digit code<input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="6" required></label><button class="go">Sign in</button><button type="button" class="quiet" id="resend">Send a new code</button><button type="button" class="quiet" id="change-email">Use another email</button></form>
-<form id="password-form" hidden><label class="field">Password<input type="password" id="password" autocomplete="current-password" required></label><button class="go">Sign in</button></form></section>`;
+<form id="code-form" hidden><p id="sent"></p><label class="field">Code<input inputmode="numeric" id="code" autocomplete="one-time-code" maxlength="8" required></label><button class="go">Sign in</button><button type="button" class="quiet" id="resend">Send a new code</button><button type="button" class="quiet" id="change-email">Use another email</button></form>
+<form id="password-form" hidden><label class="field">Password<input type="password" id="password" autocomplete="current-password" required></label><button class="go">Sign in</button></form><div id="check"></div></section>`;
 
 const CONSENT = `<section id="consent" hidden><div class="marks"><span id="ai-mark" hidden></span><span class="dots" id="ai-dots" hidden><i></i><i></i><i></i></span>${STACK}</div><h1 id="title"></h1><p id="who"></p><p class="err" id="unverified" hidden></p>
 <div class="card"><label class="row"><input type="checkbox" checked disabled><span><b>Read your training</b><small>Workouts, programs, lifts, body weight and settings. Always on: tools need it.</small></span></label>${choicesHtml()}</div>
@@ -81,8 +84,14 @@ async function withApple(){const half=base64url(crypto.getRandomValues(new Uint8
 const APPLE_START = `$("apple").onclick=(e)=>busy([e.currentTarget],withApple);
 takeAppleCode().catch(()=>fail("Couldn't reach Topset. Check your connection and try again.")).then(load);`;
 
+/** Runs the check only when Supabase asks for it, and sends the same call again with the answer where Supabase looks for it. */
+const GUARD = `async function guarded(path,body){const first=await auth(path,body);if(first.ok)return first;
+  const why=await first.clone().json().catch(()=>null);if(why?.error_code!=="captcha_failed")return first;let token;try{token=await person();}catch{fail("The check before sign-in didn't finish. Try again.");return null;}
+  return auth(path,{...body,gotrue_meta_security:{captcha_token:token}});}`;
+
 /** The browser side: sign in, read the request, send the decision. Kept small and dependency-free. */
 function script(config: ConsentPageConfig): string {
+  const { turnstileSiteKey: siteKey } = config;
   return `const C=${JSON.stringify(config).replaceAll("<", String.raw`\u003C`)};const M=${JSON.stringify(AI_MARKS).replaceAll("<", String.raw`\u003C`)};const R=${JSON.stringify(REVIEW_EMAIL)};const $=(id)=>document.getElementById(id);
 const id=new URLSearchParams(location.search).get("authorization_id");
 const fail=(text)=>{$("error").textContent=text;};
@@ -90,6 +99,7 @@ const show=(name)=>{for(const s of ["signin","consent","setup"])$(s).hidden=s!==
 const auth=(path,body)=>fetch(C.issuer+path,{method:"POST",headers:{apikey:C.publishableKey,"content-type":"application/json"},body:JSON.stringify(body)});
 const api=(path,init={})=>fetch(path,{...init,headers:{authorization:"Bearer "+sessionStorage.getItem("topset_token"),"content-type":"application/json"}});
 ${config.appleSignIn ? APPLE_SCRIPT : ""}
+${siteKey === undefined ? "const guarded=auth;" : `${personCheckScript(siteKey)}\n${GUARD}`}
 async function load(){
   if(!id){fail("This page opens from your AI app's Connect button.");return;}
   if(!sessionStorage.getItem("topset_token")){show("signin");return;}
@@ -115,7 +125,7 @@ async function decide(approve){
   if(r.ok){location.assign(d.redirect_url);}else{fail(d.error?.message??"That didn't go through. Start again from your AI app.");}
 }
 async function sendCode(){const email=$("email").value.trim();
-  const r=await auth("/otp",{email,create_user:true});
+  const r=await guarded("/otp",{email,create_user:true});if(!r)return;
   if(!r.ok){fail("Couldn't send the email. Wait a minute and try again.");return;}
   fail("");$("sent").textContent="We emailed "+email+". Enter the code from that email.";step("code-form","Check your email");$("code").value="";$("code").focus();}
 const step=(name,title)=>{for(const f of ["email-form","code-form","password-form"])$(f).hidden=f!==name;$("signin-title").textContent=title;};
@@ -129,7 +139,7 @@ submit("code-form",async()=>{
   const d=await r.json();if(!r.ok||!d.access_token){fail("That code didn't work. Check the newest email.");return;}
   sessionStorage.setItem("topset_token",d.access_token);fail("");await load();});
 submit("password-form",async()=>{
-  const r=await auth("/token?grant_type=password",{email:$("email").value.trim(),password:$("password").value});
+  const r=await guarded("/token?grant_type=password",{email:$("email").value.trim(),password:$("password").value});if(!r)return;
   const d=await r.json();if(!r.ok||!d.access_token){fail("That password didn't work.");return;}
   sessionStorage.setItem("topset_token",d.access_token);fail("");await load();});
 $("switch").onclick=()=>{sessionStorage.removeItem("topset_token");fail("");step("email-form","Sign in to Topset");show("signin");};
@@ -144,10 +154,12 @@ ${config.appleSignIn ? APPLE_START : "load();"}`;
  */
 export function consentPage(config: ConsentPageConfig): { readonly html: string; readonly policy: string } {
   const code = script(config);
+  const checked = config.turnstileSiteKey !== undefined;
   const html = page({
     title: "Connect your AI · Topset",
     style: STYLE,
-    body: `${bodyHtml(config.appleSignIn)}<script>${code}</script>`,
+    body: `${bodyHtml(config.appleSignIn)}<script>${code}</script>${checked ? TURNSTILE_TAG : ""}`,
   });
-  return { html, policy: scriptedPage(code, new URL(config.issuer).origin) };
+  const reaches = new URL(config.issuer).origin;
+  return { html, policy: scriptedPage(code, checked ? { reaches, frames: TURNSTILE } : { reaches }) };
 }

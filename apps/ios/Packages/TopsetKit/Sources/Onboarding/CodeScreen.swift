@@ -1,8 +1,9 @@
+import Contracts
 import DesignSystem
 import Store
 import SwiftUI
 
-/// "Check your email": six boxes for the code. The sixth digit checks it, with
+/// "Check your email": a box for each digit of the code. The last one checks it, with
 /// no button. iOS offers the code from Mail above the keyboard because the
 /// field is a one-time-code field.
 struct CodeScreen: View {
@@ -11,6 +12,7 @@ struct CodeScreen: View {
     let onVerified: () -> Void
 
     @State private var check: CodeCheck
+    @State private var sender: CodeSender
     @State private var sentAt = Date.now
     @FocusState private var focused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -20,7 +22,9 @@ struct CodeScreen: View {
         self.email = email
         self.signIn = signIn
         self.onVerified = onVerified
-        _check = State(initialValue: CodeCheck(email: email, signIn: signIn, onVerified: onVerified))
+        let isLong = FeatureSwitches.shared.isOn(.longCodes)
+        _check = State(initialValue: CodeCheck(email: email, signIn: signIn, isLong: isLong, onVerified: onVerified))
+        _sender = State(initialValue: CodeSender(signIn: signIn))
     }
 
     var body: some View {
@@ -35,6 +39,7 @@ struct CodeScreen: View {
                 .contentShape(.rect)
                 .onTapGesture { focused = true }
                 status
+                PersonCheck(sender: sender)
             }
             .padding(.horizontal, Space.s6)
             .padding(.top, Space.s2)
@@ -48,13 +53,17 @@ struct CodeScreen: View {
         .onAppear { focused = true }
         // Leaving the screen mid-check must not finish sign-in for an
         // address the person went back to change.
-        .onDisappear { check.cancel() }
+        .onDisappear {
+            check.cancel()
+            sender.cancel()
+        }
     }
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: Space.s2) {
             SceneCard(
-                "box-jump", title: Text("Enter the 6-digit code"), detail: Text("Sent to \(email)"), size: .strip)
+                "box-jump", title: Text("Enter the \(check.entry.length)-digit code"), detail: Text("Sent to \(email)"),
+                size: .strip)
             Button {
                 dismiss()
             } label: {
@@ -84,7 +93,7 @@ struct CodeScreen: View {
             .opacity(0.02)
             .disabled(check.isBusy)
             .accessibilityLabel("Code")
-            .accessibilityValue("\(check.entry.digits.count) of \(CodeEntry.length) digits")
+            .accessibilityValue("\(check.entry.digits.count) of \(check.entry.length) digits")
     }
 
     @ViewBuilder
@@ -125,7 +134,7 @@ struct CodeScreen: View {
 
     private func sendAgain() async {
         do {
-            try await signIn.sendCode(to: email)
+            try await sender.send(to: email)
             sentAt = .now
             check.restart()
             focused = true

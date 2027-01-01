@@ -1,22 +1,30 @@
 import Foundation
 
-/// The six digits on the code screen, however they arrive: typed, pasted
-/// ("418 207"), or filled in by iOS from Mail.
+/// The digits on the code screen, however they arrive: typed, pasted
+/// ("418 207"), or filled in by iOS from Mail. Codes have six, or eight once the
+/// server says so.
 struct CodeEntry: Equatable {
-    static let length = 6
+    private static let short = 6
+    private static let long = 8
 
+    /// How many digits the code has.
+    private(set) var length: Int
     private(set) var digits = ""
 
-    init(_ text: String = "") {
+    init(_ text: String = "", isLong: Bool = false) {
+        length = isLong ? Self.long : Self.short
         update(text)
     }
 
-    /// Keeps ASCII digits only, at most six.
+    /// Keeps ASCII digits only, at most a code's worth. Eight arriving at once, pasted or from Mail, are a long
+    /// code, even on a phone that hasn't heard codes got longer.
     mutating func update(_ text: String) {
-        digits = String(text.filter { $0.isASCII && $0.isNumber }.prefix(Self.length))
+        let typed = text.filter { $0.isASCII && $0.isNumber }
+        if typed.count == Self.long { length = Self.long }
+        digits = String(typed.prefix(length))
     }
 
-    var isComplete: Bool { digits.count == Self.length }
+    var isComplete: Bool { digits.count == length }
 
     /// The digit in box `index`, or nil while that box is empty.
     func digit(at index: Int) -> Character? {

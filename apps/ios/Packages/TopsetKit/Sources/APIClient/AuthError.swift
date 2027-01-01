@@ -4,6 +4,8 @@ public enum AuthError: Error, Equatable, Sendable {
     case wrongCode
     /// Asked for another email too soon after the last.
     case tooSoon
+    /// Supabase wants proof that a person is asking before it emails a code.
+    case needsCheck
     /// No network, a timeout, or a server error. Worth trying again.
     case offline
     /// The session ended: the refresh token was used, revoked or deleted.
@@ -16,6 +18,7 @@ public enum AuthError: Error, Equatable, Sendable {
     init(status: Int, code: String?) {
         switch (status, code) {
         case (_, "otp_expired"), (_, "otp_disabled"): self = .wrongCode
+        case (_, "captcha_failed"): self = .needsCheck
         case (429, _): self = .tooSoon
         case (_, "refresh_token_not_found"), (_, "refresh_token_already_used"), (_, "session_not_found"),
             (_, "session_expired"), (_, "user_not_found"), (_, "user_banned"):

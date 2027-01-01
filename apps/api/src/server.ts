@@ -35,6 +35,7 @@ type ServerEnv = Pick<
   | "APPLE_SIGN_IN_KEY"
   | "APPLE_CLIENT_ID"
   | "APPLE_WEB_SIGN_IN"
+  | "TURNSTILE_SITE_KEY"
 >;
 
 /** Ends Apple's grant on Delete account, when the server holds a Sign in with Apple key. */
@@ -68,6 +69,7 @@ function signInOf(
       issuer,
       publishableKey: key,
       appleSignIn: env.APPLE_WEB_SIGN_IN === "on",
+      ...(env.TURNSTILE_SITE_KEY === undefined ? {} : { turnstileSiteKey: env.TURNSTILE_SITE_KEY }),
       consentApi: supabaseConsentApi(issuer, key),
     },
     ...(env.SUPABASE_SECRET_KEY === undefined

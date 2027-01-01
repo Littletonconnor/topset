@@ -6,10 +6,11 @@
 // time, and expects to be slowed down all the same.
 //
 // Without PROBE_EMAIL and PROBE_PASSWORD it checks only what needs no account.
-// With them it signs in as the test athlete and reads their programs.
+// With them it signs in as the test athlete, reads their programs and signs out.
+// SUPABASE_SECRET_KEY lets that sign-in past the check that a person is asking
+// (src/http/personCheck.ts), which a program can't pass.
 // Exits 1 when a check fails; prints one line per check either way.
-import { lookup } from "node:dns";
-import { request } from "node:https";
+import { statusClaiming } from "./probeAddress.ts";
 import { TABLES } from "./probeTables.ts";
 
 const PUBLIC_URL = process.env.PROBE_URL ?? "https://mcp.gettopset.app";
@@ -92,9 +93,10 @@ async function dataApiIsEmpty(token: string): Promise<string | null> {
 }
 
 async function signIn(email: string, password: string): Promise<string> {
+  const secretKey = process.env.SUPABASE_SECRET_KEY ?? "";
   const response = await get(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
     method: "POST",
-    headers: { apikey: PUBLISHABLE_KEY, "content-type": "application/json" },
+    headers: { apikey: secretKey === "" ? PUBLISHABLE_KEY : secretKey, "content-type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
   const token = await fieldOf(response, "access_token");
@@ -104,51 +106,25 @@ async function signIn(email: string, password: string): Promise<string> {
   return token;
 }
 
+/** Ends the session this run began, so sessions nobody uses don't pile up. */
+async function signsOut(token: string): Promise<string | null> {
+  const response = await get(`${SUPABASE_URL}/auth/v1/logout?scope=local`, {
+    method: "POST",
+    headers: { apikey: PUBLISHABLE_KEY, authorization: `Bearer ${token}` },
+  });
+  return response.ok ? null : `answered ${response.status}`;
+}
+
 async function readsPrograms(token: string): Promise<string | null> {
   const response = await get(`${PUBLIC_URL}/v1/programs`, { headers: { authorization: `Bearer ${token}` } });
   const programs = await fieldOf(response, "programs");
   return response.status === 200 && Array.isArray(programs) ? null : `answered ${response.status}`;
 }
 
-/** The status of one page read that claims to come from `address`, through `host`'s own servers. */
-async function statusClaiming(address: string, host: string): Promise<number> {
-  const { hostname } = new URL(PUBLIC_URL);
-  return new Promise((resolve, reject) => {
-    const call = request(
-      {
-        hostname,
-        servername: hostname,
-        path: "/privacy",
-        // Railway's edge may answer with a certificate in its own name, and nothing private is sent.
-        rejectUnauthorized: host === hostname,
-        lookup: (_name, options, done) => {
-          lookup(host, options, done);
-        },
-        headers: {
-          "x-real-ip": address,
-          "x-forwarded-for": address,
-          // Cloudflare refuses a caller who sends its own header, before Topset sees the call.
-          ...(host === hostname ? {} : { "cf-connecting-ip": address }),
-        },
-        timeout: TIMEOUT_MS,
-      },
-      (response) => {
-        response.resume();
-        resolve(response.statusCode ?? 0);
-      },
-    );
-    call.on("timeout", () => {
-      call.destroy(new Error("no answer in time"));
-    });
-    call.on("error", reject);
-    call.end();
-  });
-}
-
 /** Made-up addresses must not each get a limit of their own: some of the calls are told to wait. */
 async function slowsMadeUpAddresses(host: string): Promise<string | null> {
   const statuses = await Promise.all(
-    Array.from({ length: FLOOD }, async (_, i) => statusClaiming(`198.51.100.${i + 1}`, host)),
+    Array.from({ length: FLOOD }, async (_, i) => statusClaiming(`198.51.100.${i + 1}`, `${PUBLIC_URL}/privacy`, host)),
   );
   const slowed = statuses.filter((status) => status === 429).length;
   const other = statuses.filter((status) => status !== 429 && status !== 200);
@@ -175,6 +151,7 @@ if (email === undefined || email === "" || password === undefined || password ==
     outcomes.push(
       await check("test athlete reads their programs", async () => readsPrograms(token)),
       await check("data API returns no rows to a signed-in lifter", async () => dataApiIsEmpty(token)),
+      await check("test athlete signs out", async () => signsOut(token)),
     );
   } else {
     outcomes.push({ name: "test athlete signs in", problem: token instanceof Error ? token.message : "failed" });

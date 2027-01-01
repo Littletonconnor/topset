@@ -14,6 +14,7 @@ on:
   pull_request:
     paths:
       - apps/api/scripts/probe.ts
+      - apps/api/scripts/probeAddress.ts
       - apps/api/scripts/probeTables.ts
       - .github/workflows/probe.yml
 
@@ -39,6 +40,7 @@ jobs:
         env:
           PROBE_EMAIL: ${{ secrets.PROBE_EMAIL }}
           PROBE_PASSWORD: ${{ secrets.PROBE_PASSWORD }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
 
       # Sentry's cron monitor "Topset's sign-in check". The key is the iPhone app's public one
       # (CrashReportingKey.swift), which can only send reports. GitHub skips many scheduled runs, up to
