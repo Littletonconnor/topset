@@ -70,6 +70,8 @@ struct ProgramScreen: View {
     /// The week a stopped program picks up at; nil while it runs, or once no week is left.
     @State var resumeAt: Int?
     @State var confirmingResume = false
+    /// The program running now, which picking this one up stops: read when the screen opens, never in `body`.
+    @State var runningProgram: Program?
     /// The program's recap, worked out when the workouts change.
     @State var recap: BlockRecap?
     /// A start date just picked; the program moves to it.
