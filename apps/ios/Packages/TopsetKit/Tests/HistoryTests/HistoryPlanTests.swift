@@ -70,6 +70,24 @@ struct HistoryPlanTests {
         _ = try #require(book.changeThisWeek([.moveDay(to: thursday)], day: day, in: program, at: wednesday))
         let after = HistoryPlan(overrides: try overrides(), key: [], from: context).planned(in: grid, now: first)
         #expect(after == before.subtracting([LocalDate.string(for: wednesday)]).union([thursday]))
+
+        let plan = HistoryPlan(overrides: try overrides(), key: [], from: context)
+        #expect(plan.rows(on: wednesday).isEmpty)
+        #expect(plan.rows(on: wednesday.addingTimeInterval(86_400)).map(\.name) == ["Push A"])
+    }
+
+    @Test("a planned day names its workout and the week a tap opens")
+    func rows() throws {
+        _ = start()
+        let plan = HistoryPlan(overrides: [], key: [], from: context)
+        let planned = plan.planned(in: MonthGrid(month: first), now: first).sorted()
+        let second = try #require(planned.dropFirst().first.flatMap { LocalDate.date(from: $0) })
+        let row = try #require(plan.rows(on: second).first)
+        #expect(plan.rows(on: second).count == 1)
+        #expect(row.name == "Push A")
+        #expect(row.week == 2)
+        #expect(plan.rows(on: second.addingTimeInterval(86_400)).isEmpty)
+        #expect(HistoryPlan().rows(on: second).isEmpty)
     }
 
     @Test("the month before a month")

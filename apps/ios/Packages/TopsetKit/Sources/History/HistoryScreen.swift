@@ -23,6 +23,8 @@ public struct HistoryScreen: View {
     private let onAgain: (Workout) -> Void
     /// A past workout's share card and Edit sets, drawn by `AppFeature`.
     private let links: PastWorkoutLinks
+    /// Opens a week of the running program on the Train tab.
+    private let onWeek: (Int) -> Void
     /// A finished month's or year's recap, drawn by `AppFeature`.
     private let recap: (RecapPeriod) -> AnyView
 
@@ -32,6 +34,7 @@ public struct HistoryScreen: View {
         calendarAsked: Binding<Bool> = .constant(false),
         onAgain: @escaping (Workout) -> Void = { _ in },
         links: PastWorkoutLinks = .none,
+        onWeek: @escaping (Int) -> Void = { _ in },
         recap: @escaping (RecapPeriod) -> AnyView = { _ in AnyView(EmptyView()) }
     ) {
         _added = added
@@ -39,6 +42,7 @@ public struct HistoryScreen: View {
         self.onStart = onStart
         self.onImport = onImport
         self.links = links
+        self.onWeek = onWeek
         self.recap = recap
         self.onAgain = onAgain
         // Debug builds launched with `-TopsetScreen history-calendar` or
@@ -78,7 +82,7 @@ public struct HistoryScreen: View {
                     LiftSearchScreen().timed(as: .liftSearch)
                 }
                 .navigationDestination(for: HistoryCalendar.Route.self) { route in
-                    HistoryCalendar(onAgain: onAgain, links: links).id(route.asked).timed(as: .calendar)
+                    HistoryCalendar(onAgain: onAgain, links: links, onWeek: onWeek).id(route.asked).timed(as: .calendar)
                 }
                 .navigationDestination(for: ImportedNamesScreen.Route.self) { _ in
                     ImportedNamesScreen().timed(as: .importedNames)

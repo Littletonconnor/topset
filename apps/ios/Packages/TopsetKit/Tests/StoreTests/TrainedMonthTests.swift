@@ -29,6 +29,14 @@ struct TrainedMonthTests {
         #expect(WorkoutShare.top("barbell-bench-press", of: sets) == "230 × 6")
         #expect(WorkoutShare.top("barbell-bench-press", of: []) == nil)
     }
+
+    @Test("a workout named after its one lift doesn't say the name twice")
+    func line() {
+        #expect(TrainedMonth.line(lift: "Back Squat", top: "255 × 6", workout: "Lower") == "Back Squat 255 × 6")
+        #expect(TrainedMonth.line(lift: "Walk", top: "1.6 mi in 30:00", workout: "Walk") == "1.6 mi in 30:00")
+        #expect(TrainedMonth.line(lift: "Walk", top: nil, workout: "Walk") == "Walk")
+        #expect(TrainedMonth.line(lift: nil, top: nil, workout: "Lower").isEmpty)
+    }
 }
 
 @MainActor

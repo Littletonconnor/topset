@@ -50,4 +50,13 @@ struct HistoryPlan {
                 return cell.key
             })
     }
+
+    /// What the running program plans on one day: each workout with its first two lifts.
+    func rows(on date: Date) -> [PlannedRow] {
+        guard let calendar else { return [] }
+        return calendar.planned(on: date, days: days, changes: weekChanges).compactMap { planned in
+            guard let day = days.first(where: { $0.dayKey == planned.dayKey }) else { return nil }
+            return PlannedRow(week: planned.week, day: day, date: date)
+        }
+    }
 }
