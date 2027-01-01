@@ -13,7 +13,7 @@ struct TrophyStrip: View {
     var body: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: Space.s2) {
-                ForEach(TrophyCase.ordered(trophies)) { TrophyTile(trophy: $0).frame(width: min(width, 200)) }
+                ForEach(ordered) { TrophyTile(trophy: $0).frame(width: min(width, 200)) }
             }
             .padding(.horizontal, Space.s3)
             .padding(.vertical, Space.s4)
@@ -21,5 +21,10 @@ struct TrophyStrip: View {
         .scrollIndicators(.hidden)
         .cardSurface()
         .clipShape(.rect(cornerRadius: Radius.xl))
+    }
+
+    /// Showing up first, then wins, so it reads the same for everyone.
+    private var ordered: [TrophyCountRecord] {
+        ChallengeText.trophyOrder.compactMap { kind in trophies.first { $0.kind == kind } }
     }
 }

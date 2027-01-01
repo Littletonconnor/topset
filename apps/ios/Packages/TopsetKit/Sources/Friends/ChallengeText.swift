@@ -89,28 +89,45 @@ enum ChallengeText {
         }
     }
 
-    /// "You 5 mi · Ben 3.1 mi": everyone's score, or the first three and the lifter's own in a bigger one, whose page
-    /// has the rest.
-    static func scores(_ result: ChallengeResultRecord) -> String {
+    /// What one person did in a finished challenge.
+    struct Score: Identifiable, Equatable {
+        /// The account's, because two friends can share a first name and a score.
+        let id: String
+        /// "You 12.4 mi".
+        let text: String
+        let isWinner: Bool
+    }
+
+    /// "Riley 48 of 48 sets", "You 31 of 45": whoever won first, then everyone else, or in a bigger one the first
+    /// three and the lifter, whose page has the rest. Only the first says what is counted.
+    static func scores(_ result: ChallengeResultRecord) -> [Score] {
         let isBig = result.members.count > 4
-        return result.members.enumerated().filter { place, member in !isBig || place < 3 || member.me }
-            .map { _, member in
-                "\(member.me ? "You" : FriendsText.firstName(member.displayName)) "
-                    + resultScore(member, kind: result.kind)
-            }
-            .joined(separator: " · ")
+        let shown = result.members.enumerated().filter { place, member in !isBig || place < 3 || member.me }
+            .map(\.element)
+        let ordered = shown.filter { $0.outcome == .won } + shown.filter { $0.outcome != .won }
+        return ordered.enumerated().map { place, member in
+            let name = member.me ? "You" : FriendsText.firstName(member.displayName)
+            let score = resultScore(member, kind: result.kind, saysWhat: place == 0)
+            // "You passed it on" reads on from the name.
+            return Score(
+                id: member.athleteID, text: "\(name) \(score.prefix(1).lowercased())\(score.dropFirst())",
+                isWinner: member.outcome == .won)
+        }
     }
 
     /// What a member did: days of their plan, points, pace, or distance.
-    static func resultScore(_ member: ResultMemberRecord, kind: ChallengeResultRecord.Kind) -> String {
+    /// - Parameter saysWhat: "31 of 45 sets" rather than "31 of 45", beside one that says it.
+    static func resultScore(
+        _ member: ResultMemberRecord, kind: ChallengeResultRecord.Kind, saysWhat: Bool = true
+    ) -> String {
         switch kind {
         case .duel: "+\(tenth(member.gainPct ?? 0))%"
         case .week:
             // A result from before sets were counted has its days, and from before those only its points.
             if let sets = member.sets, let planned = member.plannedSets {
-                "\(sets) of \(planned) sets"
+                saysWhat ? "\(sets) of \(planned) sets" : "\(sets) of \(planned)"
             } else if let trained = member.trained, let planned = member.planned {
-                "\(trained) of \(planned) days"
+                saysWhat ? "\(trained) of \(planned) days" : "\(trained) of \(planned)"
             } else {
                 points(member.score)
             }

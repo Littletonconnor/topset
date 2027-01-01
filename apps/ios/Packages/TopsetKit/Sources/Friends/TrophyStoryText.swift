@@ -37,8 +37,11 @@ struct TrophyStoryText: Equatable {
             months.filter { $0.kind.trophy == kind }.map {
                 Win(id: $0.id, day: AutomaticText.how($0), what: AutomaticText.title($0), friend: nil, opens: false)
             } + results
-        line = kind.isCup ? Self.won(count) : Self.earned(count)
+        line = Self.line(kind, count)
     }
+
+    /// "Won twice", or "Earned 5 times" for one given along the way.
+    static func line(_ kind: TrophyKind, _ count: Int) -> String { kind.isCup ? won(count) : earned(count) }
 
     private static func won(_ count: Int) -> String {
         if count == 2 { return String(localized: "Won twice") }
