@@ -34,6 +34,11 @@ it("has the home page, a page for each program and each big lift, and one that l
   expect(addresses).toEqual(expect.arrayContaining(["/", "/programs/", "/lifts/"]));
 });
 
+it("lets the iPhone app use passkeys made for this site", () => {
+  const file = JSON.parse(builtPage(".well-known/apple-app-site-association")) as unknown;
+  expect(file).toEqual({ webcredentials: { apps: ["ZB22VWXUUQ.app.topset.Topset"] } });
+});
+
 describe.each(addresses)("%s", (address) => {
   const page = pageAt(address);
 

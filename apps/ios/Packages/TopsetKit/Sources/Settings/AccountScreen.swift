@@ -15,6 +15,8 @@ struct AccountScreen: View {
     let athlete: Athlete
     /// The account's session has ended on this iPhone.
     let needsSignIn: Bool
+    /// Nil for a lifter who has no use for one.
+    let passkeys: PasskeyBook?
     /// Opens the sign-in sheet, for a lifter without an account.
     let onSignIn: () -> Void
     /// Sends what is waiting and says what is still only on this phone.
@@ -92,6 +94,7 @@ struct AccountScreen: View {
             // Another way in makes another account, so someone back on an empty Topset learns where theirs is.
             if workouts.isEmpty, !needsSignIn { Text(verbatim: Self.otherWayIn(athlete.signIn)) }
         }
+        if let passkeys { PasskeySection(book: passkeys) }
         SignOutSection(check: onCheckSignOut, hasMore: onCheckAgain, signOut: onSignOut)
         DeleteSection(
             title: "Delete account",

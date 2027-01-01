@@ -18,7 +18,7 @@ extension SessionVault {
 /// for at least another minute, refreshing first when it isn't. Refreshes are
 /// one at a time, because each refresh token works once.
 public actor AccountSession {
-    private let api: AuthAPI
+    let api: AuthAPI
     private let vault: any SessionVault
     private let now: @Sendable () -> Date
     private var stored: AuthSession?

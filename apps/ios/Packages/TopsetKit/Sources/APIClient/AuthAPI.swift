@@ -66,7 +66,7 @@ public struct AuthAPI: Sendable {
         _ = try await post("logout", query: ("scope", "local"), bearer: token, body: [:] as JSONBody)
     }
 
-    private func session(from data: Data) throws(AuthError) -> AuthSession {
+    func session(from data: Data) throws(AuthError) -> AuthSession {
         do {
             return try JSONDecoder().decode(TokenAnswer.self, from: data).session(receivedAt: now())
         } catch {
@@ -74,22 +74,33 @@ public struct AuthAPI: Sendable {
         }
     }
 
-    private func post(
+    func post(
         _ path: String, query: (name: String, value: String)? = nil, bearer: String? = nil, body: JSONBody
     ) async throws(AuthError) -> Data {
-        var url = issuer.appending(path: path)
-        if let query { url = url.appending(queryItems: [URLQueryItem(name: query.name, value: query.value)]) }
-        var request = URLRequest(url: url, timeoutInterval: 15)
-        request.httpMethod = "POST"
-        request.setValue(publishableKey, forHTTPHeaderField: "apikey")
-        if let bearer { request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
+        var request = request("POST", path, query: query, bearer: bearer)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
         do {
             request.httpBody = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
         } catch {
             throw .failed
         }
+        return try await send(request)
+    }
+
+    func request(
+        _ method: String, _ path: String, query: (name: String, value: String)? = nil, bearer: String?
+    ) -> URLRequest {
+        var url = issuer.appending(path: path)
+        if let query { url = url.appending(queryItems: [URLQueryItem(name: query.name, value: query.value)]) }
+        var request = URLRequest(url: url, timeoutInterval: 15)
+        request.httpMethod = method
+        request.setValue(publishableKey, forHTTPHeaderField: "apikey")
+        if let bearer { request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization") }
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        return request
+    }
+
+    func send(_ request: URLRequest) async throws(AuthError) -> Data {
         let data: Data
         let response: HTTPURLResponse
         do {

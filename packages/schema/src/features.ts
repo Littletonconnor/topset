@@ -3,13 +3,15 @@
 // everyone has it for good.
 import { z } from "zod";
 
-export const FeatureName = z.enum(["paywall", "long_codes"]);
+export const FeatureName = z.enum(["paywall", "long_codes", "passkeys"]);
 export type FeatureName = z.infer<typeof FeatureName>;
 
 /** What each one does once it is on, for the developer choosing who gets it. */
 export const FEATURES: Readonly<Record<FeatureName, string>> = {
   paywall: "Training needs a trial, a plan or free access.",
   long_codes: "Emailed sign-in codes have 8 digits. Turn it on for everyone, together with Supabase's code length.",
+  passkeys:
+    "Someone who signs in by email can add a passkey and use Face ID. Turn it on once Supabase's passkeys are on.",
 };
 
 /** What the lifter's app reads: the features on for them, and whether it is too old. */

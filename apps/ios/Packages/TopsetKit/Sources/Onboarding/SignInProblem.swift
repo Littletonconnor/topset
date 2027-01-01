@@ -13,6 +13,7 @@ extension SignInError {
         case .needsCheck: "The sign-in check didn't finish."
         case .offline: "No connection"
         case .otherAccount: "That's a different account."
+        case .unknownPasskey: "That passkey was removed."
         case .failed: "Sign-in didn't finish."
         }
     }
@@ -27,6 +28,7 @@ extension SignInError {
         case .otherAccount(.apple, _): "The training on this iPhone is yours through Sign in with Apple. Use that."
         case .otherAccount(_, .some(let email)): "The training on this iPhone belongs to \(email). Use that email."
         case .otherAccount: "The training on this iPhone belongs to the email you first signed in with. Use that."
+        case .unknownPasskey: "Use your email, then add a new one in You › Account."
         case .failed: "Try again, or use the other way in."
         }
     }

@@ -60,7 +60,9 @@ public struct OnboardingFlow: View {
     private func destination(_ route: Route) -> some View {
         switch route {
         case .email:
-            EmailSignInScreen(signIn: signIn) { path.append(.code(email: $0)) }
+            EmailSignInScreen(
+                signIn: signIn, onCodeSent: { path.append(.code(email: $0)) },
+                onPasskey: { signedIn(SignInIdentity(name: "", email: $0.email)) })
         case .code(let email):
             CodeScreen(email: email, signIn: signIn) {
                 signedIn(SignInIdentity(name: "", email: email))

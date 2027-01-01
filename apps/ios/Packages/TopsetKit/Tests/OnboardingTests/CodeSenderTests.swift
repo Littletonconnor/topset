@@ -23,6 +23,12 @@ struct CodeSenderTests {
 
         func verify(code: String, email: String) async throws(SignInError) {}
 
+        func passkeyChallenge(proof: String?) async -> PasskeyOffer {
+            proofs.append(proof)
+            if proof == nil, !isOpen { return .needsCheck }
+            return .challenge(PasskeyChallenge(id: "c", challenge: Data(), domain: "gettopset.app"))
+        }
+
         func signInWithApple(identityToken: Data?, nonce: String?) async throws(SignInError) {}
 
         func readSwitches() async {}
@@ -86,5 +92,37 @@ struct CodeSenderTests {
         sending = await started(silent)
         #expect(await sending.value == .needsCheck)
         #expect(signIn.proofs == [nil, nil, nil])
+    }
+
+    @Test("a passkey is looked for quietly: a check that wants a tap is dropped")
+    func passkey() async {
+        let signIn = GuardedSignIn()
+        let sender = CodeSender(signIn: signIn)
+        var asking = Task { await sender.passkeyChallenge() }
+        while sender.page == nil { await Task.yield() }
+        sender.take(.asking)
+        #expect(await asking.value == nil)
+        #expect(!sender.isAsking)
+
+        asking = Task { await sender.passkeyChallenge() }
+        while sender.page == nil { await Task.yield() }
+        sender.take(.passed("token"))
+        #expect(await asking.value != nil)
+        #expect(signIn.proofs == [nil, nil, "token"])
+    }
+
+    @Test("asking for a code takes over from looking for a passkey")
+    func codeFirst() async {
+        let signIn = GuardedSignIn()
+        let sender = CodeSender(signIn: signIn)
+        let looking = Task { await sender.passkeyChallenge() }
+        while sender.page == nil { await Task.yield() }
+        let sending = Task { try? await sender.send(to: "dana@example.com") }
+        #expect(await looking.value == nil)
+        sender.take(.asking)
+        #expect(sender.isAsking)
+        sender.take(.passed("token"))
+        await sending.value
+        #expect(signIn.proofs == [nil, nil, "token"])
     }
 }
