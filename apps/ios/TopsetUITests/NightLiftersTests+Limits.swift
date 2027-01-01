@@ -67,7 +67,8 @@ extension NightLiftersTests {
     }
 
     @MainActor private func press(_ words: String, _ phone: MonthPhone) -> Bool {
-        for _ in 0..<18 {
+        // Fifty friends in the largest text are some forty screens.
+        for _ in 0..<48 {
             if let node = phone.look().control(words) {
                 phone.press(phone.uncovered(node))
                 return true

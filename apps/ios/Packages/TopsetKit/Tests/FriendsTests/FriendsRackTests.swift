@@ -1,8 +1,8 @@
-import DesignSystem
 import Foundation
 import Testing
 
 @testable import Contracts
+@testable import DesignSystem
 @testable import Friends
 
 @MainActor
@@ -33,6 +33,14 @@ struct FriendsRackTests {
         #expect(
             friends.rack.shelves.map(\.trained) == [[2, 6], [0, 6], [1]],
             "tomorrow, for a friend further east, is under today, and December 17 is a week back")
+    }
+
+    @Test("the lifter's shelf says You, with their own initial on the face as everywhere else")
+    func face() {
+        let (friends, _) = rack([person("sam", me: true, days: [])])
+        #expect(
+            friends.rack.shelves.first?.front
+                == .person(name: "You", owner: .init(id: "sam", isMe: true, fullName: "Sam")))
     }
 
     @Test("someone who hides their workouts, or doesn't fit, is left for the list under it")

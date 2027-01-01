@@ -5,6 +5,8 @@ public struct GroundPair: View {
     private let now: String
     private let aim: String?
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     public init(_ now: String, _ aim: String? = nil) {
         self.now = now
         self.aim = aim
@@ -14,7 +16,10 @@ public struct GroundPair: View {
         SideBySide(alignment: .firstTextBaseline) {
             Text(verbatim: now).fontWeight(.semibold)
         } trailing: {
-            if let aim { Text(verbatim: aim).multilineTextAlignment(.trailing) }
+            if let aim {
+                // The largest text puts it on a line of its own, where it starts at the left like the one above.
+                Text(verbatim: aim).multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
+            }
         }
         .monospacedDigit()
         .fixedSize(horizontal: false, vertical: true)

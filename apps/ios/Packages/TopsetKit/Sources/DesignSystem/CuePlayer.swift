@@ -12,7 +12,7 @@ import UIKit
 public final class CuePlayer {
     public static let shared = CuePlayer()
 
-    private var engine: CHHapticEngine?
+    private let haptics = CueHaptics()
     private let audio = ChimeAudio()
     private var linesSaid = 0
     private lazy var voice = SpokenLine { [weak self] in self?.releaseAudio() }
@@ -124,16 +124,13 @@ public final class CuePlayer {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             return
         }
-        do {
-            let engine = try self.engine ?? CHHapticEngine()
-            engine.isAutoShutdownEnabled = true
-            self.engine = engine
-            try engine.start()
-            try engine.makePlayer(with: pattern.pattern()).start(atTime: CHHapticTimeImmediate)
-        } catch {
-            // The engine can be busy (a call, the camera); the moment still shows on screen.
-            self.engine = nil
-            onFailure(error, "cue.haptics")
+        Task {
+            do {
+                try await haptics.play(pattern)
+            } catch {
+                // The engine can be busy (a call, the camera); the moment still shows on screen.
+                onFailure(error, "cue.haptics")
+            }
         }
     }
 
@@ -146,5 +143,21 @@ public final class CuePlayer {
         case .setLogged: UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 0.7)
         default: UIImpactFeedbackGenerator(style: .light).impactOccurred()
         }
+    }
+}
+
+/// Core Haptics' engine, which stops by itself when nothing plays.
+nonisolated struct PhoneEngine: CueHaptics.Engine {
+    private let engine: CHHapticEngine
+
+    init() throws {
+        engine = try CHHapticEngine()
+        engine.isAutoShutdownEnabled = true
+    }
+
+    func start() throws { try engine.start() }
+
+    func play(_ pattern: CHHapticPattern) throws {
+        try engine.makePlayer(with: pattern).start(atTime: CHHapticTimeImmediate)
     }
 }

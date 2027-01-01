@@ -97,8 +97,10 @@ struct WaitingCard: View {
     private var detail: some View {
         HStack(spacing: 6) {
             if let client = item.client { AIMark(client: client, size: 18).accessibilityHidden(true) }
-            Text(verbatim: item.detail).font(.topsetFootnote.weight(.medium))
-                .fixedSize(horizontal: false, vertical: true)
+            if !item.detail.isEmpty {
+                Text(verbatim: item.detail).font(.topsetFootnote.weight(.medium))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
