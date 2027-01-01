@@ -47,7 +47,7 @@ struct HealthScreen: View {
                         ?? Text("Workouts go in. Cardio, weight, sleep and heart rate come back.")))
             // Nothing below happens until iOS has asked, so the ask leads.
             if needsAsking { access }
-            if !needsAsking || !sources.isEmpty { WearableSection(sources: sources) { connect() } }
+            if !needsAsking || !sources.isEmpty { WearableSection(sources: sources) { isConnecting = true } }
             if !rows.isEmpty || steps != nil { readings(rows) }
             Section(label: "Saved to Health") {
                 SettingsLabel(
@@ -63,23 +63,28 @@ struct HealthScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $isConnecting) { ConnectWearableSheet() }
         .task { needsAsking = await permissions.healthNeedsAsking() }
-        .task {
-            let cardio = RunQuery.cardio(in: context).filter { $0.source != nil }
-            sources = Set(cardio.compactMap(\.source)).union(RunSources.skipped()).sorted()
-            last = cardio.first.map(LastIn.init)
-            steps = await StepDaysFile().load()[LocalDate.string(for: .now)]?.formatted()
-        }
+        .task { await showWhatCameIn() }
     }
 
-    /// Topset asks for Health first if it never has: the steps lead nowhere without it.
-    private func connect() {
-        Task {
-            if await permissions.healthNeedsAsking() {
-                await permissions.requestHealth()
-                needsAsking = await permissions.healthNeedsAsking()
-            }
-            isConnecting = true
-        }
+    /// Health's sheet, then what it let in, on this page while the lifter is still looking at it.
+    private func allow() async {
+        await permissions.requestHealth()
+        needsAsking = await permissions.healthNeedsAsking()
+        await showWhatCameIn()
+    }
+
+    /// What the phone holds now, then again once a read under way has finished.
+    private func showWhatCameIn() async {
+        await load()
+        await permissions.healthRead()
+        await load()
+    }
+
+    private func load() async {
+        let cardio = await RunQuery.loadCardio(from: context.container).filter { $0.source != nil }
+        sources = Set(cardio.compactMap(\.source)).union(RunSources.skipped()).sorted()
+        last = cardio.first.map(LastIn.init)
+        steps = await StepDaysFile().load()[LocalDate.string(for: .now)]?.formatted()
     }
 
     /// Only what Health really gave Topset: a measure with no reading takes no
@@ -151,10 +156,7 @@ struct HealthScreen: View {
         Section {
             if needsAsking {
                 Button("Allow Apple Health") {
-                    Task {
-                        await permissions.requestHealth()
-                        needsAsking = await permissions.healthNeedsAsking()
-                    }
+                    Task { await allow() }
                 }
                 .fontWeight(.semibold)
                 .foregroundStyle(Palette.accentText)

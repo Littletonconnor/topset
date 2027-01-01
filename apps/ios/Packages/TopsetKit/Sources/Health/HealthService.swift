@@ -30,7 +30,8 @@ public final class HealthService {
     let container: ModelContainer
     private let metrics: MetricLog
     let defaults: UserDefaults
-    private var reading = false
+    /// The refresh under way, so a second never starts beside it and a screen can wait for it.
+    @ObservationIgnored private var reading: Task<Int, Never>?
     /// Wakes Topset when another app saves a run to Health, even when it's closed.
     @ObservationIgnored var runObserver: HKObserverQuery?
     /// Called after runs arrive that way, so they reach friends at once.
@@ -95,7 +96,10 @@ public final class HealthService {
     public func askForAccess() async -> Bool {
         guard isAvailable else { return false }
         do {
+            let watch = Stopwatch()
             try await store.requestAuthorization(toShare: Self.shareTypes, read: Self.readTypes)
+            // A few ms means iOS had nothing left to ask, so the lifter saw no sheet.
+            Diagnostics.note("health asked", area: "health", ["ms": .double(watch.total)])
             defaults.set(true, forKey: Self.askedKey)
             hasAsked = true
             watchRuns()
@@ -111,9 +115,27 @@ public final class HealthService {
     /// asked. Returns how many days changed, so the caller can schedule sync.
     @discardableResult
     public func refresh(now: Date = .now) async -> Int {
-        guard isAvailable, hasAsked, !reading else { return 0 }
-        reading = true
-        defer { reading = false }
+        await startReading(now: now)?.value ?? 0
+    }
+
+    /// Starts that read and returns without waiting for it; nil when Health was never asked or is being read already.
+    @discardableResult
+    public func startReading(now: Date = .now) -> Task<Int, Never>? {
+        guard isAvailable, hasAsked, reading == nil else { return nil }
+        let task = Task {
+            defer { reading = nil }
+            return await read(now: now)
+        }
+        reading = task
+        return task
+    }
+
+    /// Returns once the read under way is saved; at once when there is none.
+    public func finishReading() async {
+        _ = await reading?.value
+    }
+
+    private func read(now: Date) async -> Int {
         let found = await HealthReader(store: store, calendar: .current).read(days: Self.days, now: now)
         SleepStarts.keep(found.sleepStarts, defaults: defaults)
         let changed = await metrics.record(found.records, at: now)

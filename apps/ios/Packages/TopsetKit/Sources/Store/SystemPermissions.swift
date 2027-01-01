@@ -7,6 +7,8 @@ public struct SystemPermissions: Sendable {
     /// Whether iOS would still show its Health sheet. Once false, access
     /// changes only in the Health app.
     public var healthNeedsAsking: @MainActor @Sendable () async -> Bool
+    /// Returns once what Health is handing over now has been saved; at once when nothing is being read.
+    public var healthRead: @MainActor @Sendable () async -> Void
     /// Shows iOS's notification prompt the first time. Returns whether
     /// notifications are allowed.
     public var requestNotifications: @MainActor @Sendable () async -> Bool
@@ -20,10 +22,12 @@ public struct SystemPermissions: Sendable {
         requestNotifications: @escaping @MainActor @Sendable () async -> Bool,
         notificationsAllowed: @escaping @MainActor @Sendable () async -> Bool,
         saveBodyToHealth: @escaping @MainActor @Sendable () async -> Void = {},
-        healthNeedsAsking: @escaping @MainActor @Sendable () async -> Bool = { false }
+        healthNeedsAsking: @escaping @MainActor @Sendable () async -> Bool = { false },
+        healthRead: @escaping @MainActor @Sendable () async -> Void = {}
     ) {
         self.requestHealth = requestHealth
         self.healthNeedsAsking = healthNeedsAsking
+        self.healthRead = healthRead
         self.requestNotifications = requestNotifications
         self.notificationsAllowed = notificationsAllowed
         self.saveBodyToHealth = saveBodyToHealth
