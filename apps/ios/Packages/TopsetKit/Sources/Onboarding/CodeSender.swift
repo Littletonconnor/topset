@@ -7,14 +7,6 @@ import Store
 @MainActor
 @Observable
 final class CodeSender {
-    /// What the check's page reports.
-    enum Report: Equatable {
-        /// It needs a tap, so its page has to be seen.
-        case asking
-        case passed(String)
-        case failed(SignInError)
-    }
-
     /// The page to run, while a check is under way.
     private(set) var page: URL?
     /// The check is waiting for the person to tap it.
@@ -42,7 +34,7 @@ final class CodeSender {
     }
 
     /// Takes what the page reports. Nothing is listened to once the check is over.
-    func take(_ report: Report) {
+    func take(_ report: PersonCheckReport) {
         guard waiting != nil else { return }
         switch report {
         case .asking:

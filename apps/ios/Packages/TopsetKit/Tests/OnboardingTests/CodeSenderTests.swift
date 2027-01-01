@@ -87,13 +87,4 @@ struct CodeSenderTests {
         #expect(await sending.value == .needsCheck)
         #expect(signIn.proofs == [nil, nil, nil])
     }
-
-    @Test("only the page's own messages are understood")
-    func messages() {
-        #expect(CodeSender.Report(["state": "asking"]) == .asking)
-        #expect(CodeSender.Report(["state": "passed", "token": "abc"]) == .passed("abc"))
-        #expect(CodeSender.Report(["state": "failed"]) == .failed(.needsCheck))
-        #expect(CodeSender.Report(["state": "passed"]) == nil)
-        #expect(CodeSender.Report([:]) == nil)
-    }
 }
