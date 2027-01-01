@@ -95,9 +95,10 @@ if [[ $# -eq 0 || "$*" == "test WholeAppTests" ]]; then
   parts=()
   # Every suite there is, so a new one can't be left out and never run.
   for part in $(sed -nE 's/^    struct ([A-Za-z]+) \{$/\1/p' StandIns/Tests/WholeAppTests/WholeAppTests+*.swift); do
-    # On a Monday every demo lifter with a program has a workout for screens to agree on.
+    # On a Monday every demo lifter with a program has a workout for screens to agree on and Today to start.
+    # From Friday the friends lifter is eight days without one, and Today asks about the missed week instead.
     ahead=${TOPSET_DAYS_AHEAD:-0}
-    [[ $part == SameEverywhere ]] && ahead=$(((8 - $(date +%u)) % 7))
+    [[ $part == SameEverywhere || $part == HomeOrder ]] && ahead=$(((8 - $(date +%u)) % 7))
     TOPSET_DAYS_AHEAD=$ahead kit swift test --filter "$whole_app/$part/" "${options[@]}" --skip-build --ignore-lock &
     parts+=("$!")
   done

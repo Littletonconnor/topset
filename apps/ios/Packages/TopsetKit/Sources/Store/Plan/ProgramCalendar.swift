@@ -197,22 +197,25 @@ public struct ProgramCalendar: Sendable {
 
 extension ProgramCalendar {
     /// Whether a workout is planned on a date: one of the program's weekdays, within its weeks.
-    /// A day rested or moved that week leaves its date, and one moved is planned on its new one.
     /// - Parameter changes: what each week changed, by its days.
     public func plans(_ date: Date, days: [ProgramDay], changes: [WeekDay: DatedChange.Kind]) -> Bool {
+        !planned(on: date, days: days, changes: changes).isEmpty
+    }
+
+    /// The program's days planned on a date, each in its week, in the program's order.
+    /// A day rested or moved that week leaves its date, and one moved is planned on its new one.
+    public func planned(on date: Date, days: [ProgramDay], changes: [WeekDay: DatedChange.Kind]) -> [WeekDay] {
         let (week, weekday, date) = (week(of: date), weekday(of: date), startOfDay(date))
-        let isMovedHere = changes.contains { key, kind in
-            kind == .moved(date) && days.contains { $0.dayKey == key.dayKey }
-        }
-        guard !isMovedHere else { return true }
-        return (1...max(1, weeks)).contains(week)
-            && days.contains { day in
-                guard day.weekday == weekday else { return false }
-                return switch changes[WeekDay(week: week, dayKey: day.dayKey)] {
-                case .rest, .moved: false
-                case .changed, nil: true
-                }
+        let movedHere = changes.filter { $0.value == .moved(date) }.keys
+        return days.flatMap { day -> [WeekDay] in
+            let moved = movedHere.filter { $0.dayKey == day.dayKey }.sorted { $0.week < $1.week }
+            let own = WeekDay(week: week, dayKey: day.dayKey)
+            guard day.weekday == weekday, (1...max(1, weeks)).contains(week), !moved.contains(own) else { return moved }
+            return switch changes[own] {
+            case .rest, .moved: moved
+            case .changed, nil: moved + [own]
             }
+        }
     }
 
     /// One of the program's days in one of its weeks.

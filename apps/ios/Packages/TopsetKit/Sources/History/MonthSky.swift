@@ -9,6 +9,9 @@ struct MonthSky: View {
     /// The lift of the month's latest workout.
     let lift: String
     let place: SkyPlace
+    /// The day tapped, named on the ground in place of what the colours mean.
+    var chosen: ChosenDay?
+    var onClose: () -> Void = {}
 
     private static let lifter: CGFloat = 84
 
@@ -19,10 +22,22 @@ struct MonthSky: View {
         } chart: {
             calendar
         } ground: {
-            VStack(alignment: .leading, spacing: Space.s1) {
-                if !calendar.bests.isEmpty { gold }
-                if toCome > 0 { white }
+            // The keys keep their room under the day's name, so the list doesn't move as a day is tapped.
+            ZStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: Space.s1) {
+                    if !calendar.bests.isEmpty { gold }
+                    if toCome > 0 { white }
+                }
+                .opacity(chosen == nil ? 1 : 0)
+                .accessibilityHidden(chosen != nil)
+                if let chosen {
+                    ChosenDayTag(day: chosen, onClose: onClose)
+                        // Clear of the lifter, whose feet are on this ground.
+                        .padding(.leading, Space.s5)
+                        .padding(.trailing, 140)
+                }
             }
+            .frame(minHeight: ChosenDayTag.height)
         } sky: { chart in
             let across = chart.maxX - 82
             // By day the plate is large and low behind the last weeks; darker skies keep it small, clear of the dates.

@@ -8,9 +8,12 @@ struct MonthRow: View {
     static let inset = Space.s4 + drawing + Space.s3
 
     private let entry: MonthEntry
+    /// The day is named over the list, so a row says the time instead.
+    private let isOnItsDay: Bool
 
-    init(_ entry: MonthEntry) {
+    init(_ entry: MonthEntry, isOnItsDay: Bool = false) {
         self.entry = entry
+        self.isOnItsDay = isOnItsDay
     }
 
     var body: some View {
@@ -20,17 +23,25 @@ struct MonthRow: View {
                 ExerciseIcon(row.exerciseID, size: Self.drawing)
                 VStack(alignment: .leading, spacing: 2) {
                     SideBySide(alignment: .firstTextBaseline) {
-                        day
+                        isOnItsDay ? small(Text(row.date, format: .dateTime.hour().minute())) : day
                     } trailing: {
                         if row.isBest { NewBestMark() }
                     }
                     words(title: row.name, detail: row.lead)
                 }
                 Chevron()
+            case .planned(let row):
+                ExerciseIcon(row.exerciseID, size: Self.drawing)
+                VStack(alignment: .leading, spacing: 2) {
+                    small(Text("Planned"))
+                    words(title: row.name, detail: row.lifts)
+                }
+                Spacer(minLength: 0)
+                Chevron()
             case .change(let row):
                 RowIcon("calendar").frame(width: Self.drawing)
                 VStack(alignment: .leading, spacing: 2) {
-                    day
+                    if !isOnItsDay { day }
                     words(
                         title: "\(row.name), \(row.summary.prefix(1).lowercased())\(row.summary.dropFirst())",
                         detail: row.reason ?? "")
@@ -44,9 +55,12 @@ struct MonthRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var day: some View {
-        Text(entry.date, format: .dateTime.weekday(.wide).month(.abbreviated).day())
-            .font(.topsetFootnote).foregroundStyle(Palette.ink2)
+    private var day: Text {
+        small(Text(entry.date, format: .dateTime.weekday(.wide).month(.abbreviated).day()))
+    }
+
+    private func small(_ text: Text) -> Text {
+        text.font(.topsetFootnote).foregroundStyle(Palette.ink2)
     }
 
     @ViewBuilder

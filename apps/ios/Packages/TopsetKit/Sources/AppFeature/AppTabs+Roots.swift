@@ -69,6 +69,7 @@ extension AppTabs {
                 links: PastWorkoutLinks(
                     share: { AnyView(ShareSheet(moments: [$0], sync: sync)) },
                     edit: { AnyView(EditSetsScreen(workout: $0)) }),
+                onWeek: { openWeek($0) },
                 recap: { AnyView(RecapScreen(period: $0) { AnyView(ExerciseScreen(exerciseID: $0)) }) }
             )
             .pageWidth()

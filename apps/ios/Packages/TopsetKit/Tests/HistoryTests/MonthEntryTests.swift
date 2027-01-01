@@ -20,10 +20,4 @@ struct MonthEntryTests {
         let rest = OffDays.Row(id: "o18", date: day(18), name: "Upper B", summary: "Rest day", reason: nil)
         #expect(MonthEntry.list([workout(22), workout(15)], [rest]).map(\.id) == ["w22", "o18", "w15"])
     }
-
-    @Test("a day with several workouts names each, with its time only when two share a name")
-    func choice() {
-        #expect(MonthEntry.choice("Workout C", at: day(27), among: ["Workout C", "Treadmill Walk"]) == "Workout C")
-        #expect(MonthEntry.choice("Squat", at: day(27), among: ["Squat", "Squat"]).hasPrefix("Squat, "))
-    }
 }

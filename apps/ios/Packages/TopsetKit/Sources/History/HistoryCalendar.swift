@@ -4,8 +4,8 @@ import SwiftData
 import SwiftUI
 
 /// History's calendar, pushed from the calendar button: the month with the
-/// days you trained in it; tap a day for what you lifted, then a lift for its
-/// page. Swipe or tap an arrow for the month before or after.
+/// days you trained in it; tap a day for its workouts under the calendar, then
+/// one for its sets. Swipe or tap an arrow for the month before or after.
 struct HistoryCalendar: View {
     /// Where the History tab pushes it.
     struct Route: Hashable {
@@ -37,9 +37,12 @@ struct HistoryCalendar: View {
     private let onAgain: (Workout) -> Void
     /// A past workout's share card and Edit sets.
     private let links: PastWorkoutLinks
+    /// Opens a week of the running program, from a planned day.
+    private let onWeek: (Int) -> Void
 
-    init(onAgain: @escaping (Workout) -> Void, links: PastWorkoutLinks) {
+    init(onAgain: @escaping (Workout) -> Void, links: PastWorkoutLinks, onWeek: @escaping (Int) -> Void) {
         self.links = links
+        self.onWeek = onWeek
         self.onAgain = onAgain
         var newest = WorkoutQuery.completed()
         newest.fetchLimit = 1
@@ -126,9 +129,10 @@ struct HistoryCalendar: View {
     private func month(_ start: Date, _ place: SkyPlace, bottom: CGFloat) -> some View {
         MonthView(
             month: start, isNew: latest.isEmpty, plan: plan, place: place, bottom: bottom,
+            isShown: start == shown,
             onScrolled: { isUp in
                 if isUp { scrolled.insert(start) } else { scrolled.remove(start) }
-            }, onAgain: onAgain, links: links)
+            }, onAgain: onAgain, links: links, onWeek: onWeek)
     }
 
     /// Moves by whole months, never past the first or last. The month next

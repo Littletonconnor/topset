@@ -14,7 +14,7 @@ public struct TrainedMonth: Equatable, Sendable {
         public let name: String
         /// The lift with a new best, or the first one.
         public let exerciseID: String
-        /// "Barbell Bench Press 230 × 6".
+        /// "Barbell Bench Press 230 × 6", or "1.6 mi in 30:00" when the workout is named after its one lift.
         public let lead: String
         public let isBest: Bool
     }
@@ -83,7 +83,13 @@ public struct TrainedMonth: Equatable, Sendable {
         return Row(
             id: workout.id, key: workout.localDate, date: workout.startedAt, name: workout.name,
             exerciseID: lead?.exerciseID ?? "deadlift",
-            lead: [lead?.name, top].compactMap(\.self).joined(separator: " "), isBest: best != nil)
+            lead: line(lift: lead?.name, top: top, workout: workout.name), isBest: best != nil)
+    }
+
+    /// "Back Squat 255 × 6"; only "1.6 mi in 30:00" for a workout that already goes by its one lift's name.
+    static func line(lift: String?, top: String?, workout: String) -> String {
+        if let top, lift == workout { return top }
+        return [lift, top].compactMap(\.self).joined(separator: " ")
     }
 }
 
