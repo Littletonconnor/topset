@@ -2,7 +2,8 @@
 // boards, and the friends who run the reader's program with them.
 import { z } from "zod";
 import { ProgramTogether } from "./friendProgram.ts";
-import { BlockedLifter, Friend, FriendAsk, FriendWorkout, StrengthBoard, WeekTogether } from "./friends.ts";
+import { FriendAsk } from "./findPeople.ts";
+import { BlockedLifter, Friend, FriendWorkout, StrengthBoard, WeekTogether } from "./friends.ts";
 
 export const FriendsTab = z.object({
   /** The reader first, then friends by share of plan. Empty when there are no friends. */

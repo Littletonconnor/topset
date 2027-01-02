@@ -5186,10 +5186,63 @@
         ]
       }
     },
+    "/v1/friends/people": {
+      "get": {
+        "operationId": "findPeople",
+        "summary": "How many lifters use Topset, and the names of those the lifter can ask to be friends.",
+        "responses": {
+          "200": {
+            "description": "The count and the list, A to Z.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FindPeople"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid bearer token. Sign in again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Only the lifter can do this, in the app.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Find people isn't on for this lifter.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/v1/friends/requests/{id}": {
       "put": {
         "operationId": "askFriend",
-        "summary": "Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.",
+        "summary": "Asks a friend's friend, or someone in Find people, to be friends. If they already asked the lifter, it makes the friendship. Idempotent.",
         "parameters": [
           {
             "name": "id",
@@ -5225,7 +5278,7 @@
             }
           },
           "404": {
-            "description": "Nobody the lifter can see in a friend's list.",
+            "description": "Nobody the lifter can see in a friend's list or in Find people.",
             "content": {
               "application/json": {
                 "schema": {
@@ -13643,6 +13696,9 @@
           },
           "friends_of_friends": {
             "type": "boolean"
+          },
+          "listed": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -13957,13 +14013,77 @@
             "items": {
               "type": "string"
             }
+          },
+          "from_list": {
+            "default": false,
+            "type": "boolean"
           }
         },
         "required": [
           "athlete_id",
           "display_name",
           "asked_at",
-          "mutual"
+          "mutual",
+          "from_list"
+        ],
+        "additionalProperties": false
+      },
+      "ListedLifter": {
+        "type": "object",
+        "properties": {
+          "athlete_id": {
+            "$ref": "#/components/schemas/AthleteID"
+          },
+          "name": {
+            "type": "string"
+          },
+          "standing": {
+            "type": "string",
+            "enum": [
+              "friend",
+              "asked",
+              "stranger"
+            ]
+          },
+          "also": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "athlete_id",
+          "name",
+          "standing",
+          "also"
+        ],
+        "additionalProperties": false
+      },
+      "FindPeople": {
+        "type": "object",
+        "properties": {
+          "lifters": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListedLifter"
+            }
+          },
+          "to_come": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "lifters",
+          "people",
+          "to_come"
         ],
         "additionalProperties": false
       },

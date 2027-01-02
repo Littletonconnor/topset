@@ -1,0 +1,7 @@
+{
+  "lifters": 3,
+  "people": [
+    { "athlete_id": "ath_01KBX5N2Q3R4S5T6V7W8X9Y0Z1", "name": "Sam R.", "standing": "stranger", "also": ["Maya"] }
+  ],
+  "to_come": 1
+}

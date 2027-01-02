@@ -31,7 +31,9 @@ extension DemoSeed {
             state.apply(tab, at: now)
         }
         state.apply(
-            FriendSharingRecord(days: true, workouts: true, strength: true, weights: true, friendsOfFriends: .on))
+            FriendSharingRecord(
+                days: true, workouts: true, strength: true, weights: true, friendsOfFriends: .on, listed: .on))
+        state.apply(demo.people)
         if let challenges = scenario == .games ? demo.games : demo.challenges { state.apply(challenges) }
         state.apply(scenario == .games ? demo.automaticWon : demo.automatic)
         if let runs = demo.runs { state.apply(runs) }

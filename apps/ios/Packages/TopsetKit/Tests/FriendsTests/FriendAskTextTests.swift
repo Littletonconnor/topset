@@ -18,6 +18,15 @@ struct FriendAskTextTests {
         #expect(FriendAskText.know(ask([])) == nil)
     }
 
+    @Test("with nobody in common it says where they found the lifter")
+    func found() {
+        #expect(FriendAskText.found(ask(["Maya Okafor"])) == "You both know Maya")
+        var stranger = ask([])
+        #expect(FriendAskText.found(stranger) == "You’ll see each other’s workouts")
+        stranger.fromList = true
+        #expect(FriendAskText.found(stranger) == "Found you in Find people")
+    }
+
     @Test("the question says what a yes shows, before it is given")
     func detail() {
         #expect(

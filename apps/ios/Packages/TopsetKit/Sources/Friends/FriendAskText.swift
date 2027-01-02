@@ -13,6 +13,13 @@ enum FriendAskText {
         FriendsText.everyone(ask.mutual.map(FriendsText.firstName)).map { String(localized: "You both know \($0)") }
     }
 
+    /// On the card, before the question: who you share, or where they found you.
+    static func found(_ ask: FriendAskRecord) -> String {
+        if let know = know(ask) { return know }
+        return ask.fromList
+            ? String(localized: "Found you in Find people") : String(localized: "You’ll see each other’s workouts")
+    }
+
     /// Under the question: who you share, then what a yes shows each of you.
     static func detail(_ ask: FriendAskRecord, sharesWeights: Bool) -> String {
         let shares =

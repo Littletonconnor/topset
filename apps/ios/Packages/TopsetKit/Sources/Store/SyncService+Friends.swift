@@ -77,6 +77,13 @@ extension SyncService {
         }
     }
 
+    /// Reads how many lifters there are and their names into the phone; the page shows the last copy meanwhile.
+    public func refreshPeople() async {
+        _ = await friendsRequest(area: "friends.people") { api in
+            try await self.engine.pullPeople(using: api, now: .now)
+        }
+    }
+
     /// Reads the challenges that start themselves into the phone; their pages show the last copy meanwhile.
     public func refreshAutomatic() async {
         _ = await friendsRequest(area: "friends.automatic") { api in

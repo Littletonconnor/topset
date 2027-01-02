@@ -7,6 +7,7 @@ import * as challengeParts from "./challengeParts.ts";
 import * as challengeGames from "./challengeGames.ts";
 import * as challengeResults from "./challengeResults.ts";
 import * as challenges from "./challenges.ts";
+import * as findPeople from "./findPeople.ts";
 import * as friendLeaderboard from "./friendLeaderboard.ts";
 import * as friendLifts from "./friendLifts.ts";
 import * as friendPage from "./friendPage.ts";
@@ -31,9 +32,11 @@ export const FRIEND_SCHEMAS = {
   Cheerer: friends.Cheerer,
   FriendWorkout: friends.FriendWorkout,
   Friend: friends.Friend,
-  FriendOfFriend: friends.FriendOfFriend,
+  FriendOfFriend: findPeople.FriendOfFriend,
   WorkoutSender,
-  FriendAsk: friends.FriendAsk,
+  FriendAsk: findPeople.FriendAsk,
+  ListedLifter: findPeople.ListedLifter,
+  FindPeople: findPeople.FindPeople,
   BlockedLifter: friends.BlockedLifter,
   StrengthRow: friends.StrengthRow,
   StrengthBoard: friends.StrengthBoard,

@@ -44,6 +44,8 @@ public struct FriendAskRecord: Codable, Hashable, Sendable, Identifiable {
     public var askedAt: Date
     /// The friends they share, A to Z.
     public var mutual: [String]
+    /// They found the lifter in Find people.
+    public var fromList: Bool
 
     public var id: String { athleteID }
 
@@ -52,12 +54,27 @@ public struct FriendAskRecord: Codable, Hashable, Sendable, Identifiable {
         case athleteID = "athlete_id"
         case displayName = "display_name"
         case askedAt = "asked_at"
+        case fromList = "from_list"
     }
 
-    public init(athleteID: String, displayName: String, askedAt: Date, mutual: [String] = []) {
+    public init(athleteID: String, displayName: String, askedAt: Date, mutual: [String] = [], fromList: Bool = false) {
         self.athleteID = athleteID
         self.displayName = displayName
         self.askedAt = askedAt
         self.mutual = mutual
+        self.fromList = fromList
+    }
+}
+
+extension FriendAskRecord {
+    public init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            athleteID: try values.decode(String.self, forKey: .athleteID),
+            displayName: try values.decode(String.self, forKey: .displayName),
+            askedAt: try values.decode(Date.self, forKey: .askedAt),
+            mutual: try values.decode([String].self, forKey: .mutual),
+            // Missing from a copy saved before there was a Find people.
+            fromList: try values.decodeIfPresent(Bool.self, forKey: .fromList) ?? false)
     }
 }

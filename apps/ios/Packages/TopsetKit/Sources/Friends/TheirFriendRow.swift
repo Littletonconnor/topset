@@ -2,7 +2,7 @@ import Contracts
 import DesignSystem
 import SwiftUI
 
-/// Someone a friend knows: their face, name and the friends you share, with Add, or Asked once you have.
+/// Someone a friend knows: their face, name and the friends you share, with Add, Asked once you have, or Friends.
 struct TheirFriendRow: View {
     let person: FriendOfFriendRecord
     let onAdd: () -> Void
@@ -21,7 +21,10 @@ struct TheirFriendRow: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            if person.standing == .asked {
+            if person.standing == .friend {
+                Text("Friends").font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink2)
+                    .accessibilityLabel(Text("Friends with \(person.displayName)"))
+            } else if person.standing == .asked {
                 Text("Asked").font(.topsetCallout.weight(.semibold)).foregroundStyle(Palette.ink2)
                     .accessibilityLabel(Text("Asked \(person.displayName)"))
             } else {

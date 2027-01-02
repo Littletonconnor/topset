@@ -6,8 +6,8 @@ import SwiftUI
 
 /// What friends are waiting on the lifter for, handed to the Waiting on you shelf on Today and at the top of Friends
 /// as cards: a challenge that just ended, a record taken from a friend, a challenge to answer, a friend asking whether
-/// they ran together, someone asking to be friends, and once each, that friends will see their weights and that friends
-/// of friends can find them. The caller draws the shelf; what each card opens
+/// they ran together, someone asking to be friends, and once each, that friends will see their weights, that friends
+/// of friends can find them, and that everyone can by name. The caller draws the shelf; what each card opens
 /// is here.
 public struct FriendsWaiting: View {
     private let sync: SyncService
@@ -43,7 +43,8 @@ public struct FriendsWaiting: View {
             readTaken()
             let book = FriendsBook(context: context)
             let shares = book.shareWeightsOnceTold()
-            if book.letFriendsOfFriendsFindOnceTold() || shares { sync.schedule() }
+            let finds = book.letFriendsOfFriendsFindOnceTold()
+            if book.letEveryoneFindOnceTold() || finds || shares { sync.schedule() }
         }
         .onChange(of: hiddenWaiting) { readTaken() }
     }
@@ -100,9 +101,10 @@ public struct FriendsWaiting: View {
             AutomaticBook(context: context).set(kind, on: on)
             sync.schedule()
         }
+        let told = WaitingItem.told(state, FriendsBook(context: context), sync: sync) { showsSharing = true }
         guard
-            !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || state.tellsAboutWeights
-                || month != nil || automatic != nil || !adds.isEmpty || state.tellsAboutFriendsOfFriends
+            !challenges.invites.isEmpty || !asks.isEmpty || result != nil || taken != nil || told != nil
+                || month != nil || automatic != nil || !adds.isEmpty
         else { return [] }
         let week = FriendsWeek(
             tab: state.tab, own: own, monday: FriendsWeek.monday(), sharesDays: state.sharing.days)
@@ -119,12 +121,7 @@ public struct FriendsWaiting: View {
         for ask in adds { rows.append(.friendAsk(ask) { adding = ask }) }
         if let automatic { rows.append(automatic) }
         for ask in asks { rows.append(item(ask, color: week.colors[ask.fromID])) }
-        if state.tellsAboutWeights {
-            rows.append(.weights(FriendsBook(context: context), sync: sync) { showsSharing = true })
-        }
-        if state.tellsAboutFriendsOfFriends {
-            rows.append(.friendsOfFriends(FriendsBook(context: context), sync: sync) { showsSharing = true })
-        }
+        if let told { rows.append(told) }
         return rows.filter { !hidden.has($0.id, for: $0.hiddenDays) }
     }
 
@@ -146,21 +143,6 @@ extension WaitingItem {
             button: String(localized: "See"),
             picture: .person { LeaderFace(person: passed ?? taken.board.holder.person, size: $0) },
             open: open)
-    }
-
-    /// Tells a lifter whose weights are still off that friends will see them. A tap on the card opens
-    /// What friends see; OK shares them now, and otherwise they show a day after this was on screen.
-    static func weights(_ book: FriendsBook, sync: SyncService, more: @escaping () -> Void) -> WaitingItem {
-        WaitingItem(
-            id: "friends-weights", title: String(localized: "Friends will see your weights"),
-            detail: String(localized: "Every set’s weight and reps, past workouts too"),
-            button: String(localized: "OK"),
-            picture: .lift("dumbbell-curl"),
-            more: more, onSeen: { book.toldAboutWeights() },
-            open: {
-                book.shareWeights()
-                sync.schedule()
-            })
     }
 
     /// "Maya challenged you", on Today and at the top of Friends: who, what it is on and until when.

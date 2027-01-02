@@ -15,7 +15,7 @@ enum Screens {
         "programs-library",
         "programs-week", "hiit",
         "changelog", "history", "history-calendar", "history-day", "exercise",
-        "you", "settings-profile", "settings-gym", "settings-training", "settings-connections",
+        "you", "settings-profile", "settings-people", "settings-gym", "settings-training", "settings-connections",
         "settings-health", "settings-notifications", "settings-appearance", "settings-data",
         "settings-guide", "settings-guide-topic", "settings-account", "settings-feedback", "settings-about",
         "settings-plan", "settings-plan-paying", "settings-plan-failed", "settings-plan-gift",

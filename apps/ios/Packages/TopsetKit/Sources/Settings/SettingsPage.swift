@@ -3,6 +3,8 @@ import Foundation
 /// The screens pushed from You.
 enum SettingsPage: Hashable {
     case profile
+    /// How many lifters there are, and everyone by name.
+    case people
     /// Weight and measurements.
     case body
     /// One measure's entries, by `MetricKind` raw value.
@@ -34,7 +36,7 @@ enum SettingsPage: Hashable {
     /// The page a `-TopsetScreen settings-<name>` launch opens.
     init?(tour name: String) {
         let pages: [String: SettingsPage] = [
-            "profile": .profile, "body": .body, "gym": .gym, "training": .training,
+            "profile": .profile, "people": .people, "body": .body, "gym": .gym, "training": .training,
             "connections": .connections,
             "health": .health, "notifications": .notifications, "sounds": .sounds,
             "appearance": .appearance,

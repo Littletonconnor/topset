@@ -7,6 +7,7 @@ import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
 import { friendBlocks } from "../db/friends.ts";
 import type { Caller, Deps } from "./caller.ts";
+import { shortName } from "./firstName.ts";
 
 /** Whether the caller blocked the other lifter, or the other blocked the caller. */
 export async function isBlockedBetween(deps: Deps, caller: Caller, other: AthleteID): Promise<boolean> {
@@ -34,14 +35,15 @@ export async function keptApartFrom(deps: Deps, caller: Caller): Promise<Set<Ath
   return new Set(rows.map((row) => (row.by === me ? row.blocked : row.by)));
 }
 
-/** The lifters the caller blocked, newest first, by the name they had to friends. */
+/** The lifters the caller blocked, newest first, by short name: some were only ever a name in Find people. */
 export async function blockedBy(deps: Deps, caller: Caller): Promise<BlockedLifter[]> {
-  return deps.db
-    .select({ athlete_id: friendBlocks.blockedId, display_name: athletes.displayName })
+  const rows = await deps.db
+    .select({ id: friendBlocks.blockedId, name: athletes.displayName })
     .from(friendBlocks)
     .innerJoin(athletes, eq(athletes.id, friendBlocks.blockedId))
     .where(eq(friendBlocks.athleteId, caller.athleteId))
     .orderBy(desc(friendBlocks.createdAt), friendBlocks.blockedId);
+  return rows.map(({ id, name }) => ({ athlete_id: id, display_name: shortName(name) }));
 }
 
 /**

@@ -33,6 +33,7 @@ public actor SyncEngine {
     var isRestoring = false
     /// When friends' pages, runs together and last month's awards were last read.
     var pulledFriendDetailsAt: Date?
+    var pulledPeopleAt: Date?
     /// What the last read left on the phone; nil asks for everything whole.
     var heldParts: HeldParts?
     /// Lifts in workouts that arrived from the server, whose figures need working out again.

@@ -16,6 +16,8 @@ public struct SettingsScreen: View {
     private let permissions: SystemPermissions
     /// Deletes on the server; nil in previews, where there is nothing to send.
     private let sync: SyncService?
+    /// Find people, which Friends draws.
+    private let findPeople: () -> AnyView
     private let onRoute: (SettingsRoute) -> Void
 
     @Environment(\.modelContext) private var context
@@ -32,14 +34,17 @@ public struct SettingsScreen: View {
     ///   - syncStatus: how sync is going, from the app's `SyncService`.
     ///   - syncedAt: when sync last left nothing waiting.
     ///   - permissions: the iOS prompts Notifications and Apple Health lead to.
+    ///   - findPeople: the page Friends draws for Find people.
     ///   - onRoute: opens screens another feature owns.
     public init(
         version: String,
         sync: SyncService,
         permissions: SystemPermissions,
+        findPeople: @escaping () -> AnyView = { AnyView(EmptyView()) },
         onRoute: @escaping (SettingsRoute) -> Void
     ) {
         self.version = version
+        self.findPeople = findPeople
         self.syncStatus = sync.status
         self.syncedAt = sync.syncedAt
         self.trouble = sync.trouble
@@ -58,6 +63,7 @@ public struct SettingsScreen: View {
     ) {
         self.version = version
         self.syncStatus = syncStatus
+        self.findPeople = { AnyView(EmptyView()) }
         self.syncedAt = syncedAt
         self.trouble = nil
         self.permissions = permissions
@@ -90,6 +96,7 @@ public struct SettingsScreen: View {
         YouRows {
             row(.body, "Body", value: Self.bodyValue(weight + waist), symbol: "scalemass")
             FriendsRow { onRoute(.friends) }
+            FindPeopleRow()
         }
         YouRows {
             row(.gym, "My gym", symbol: "ruler")
@@ -125,6 +132,7 @@ public struct SettingsScreen: View {
     private func destination(_ page: SettingsPage, athlete: Athlete) -> some View {
         switch page {
         case .profile: ProfileScreen(athlete: athlete)
+        case .people: findPeople()
         case .gym: GymScreen(gym: Profile(context: context).defaultGym(of: athlete), athlete: athlete)
         case .training: TrainingScreen(athlete: athlete, preferences: preferences(of: athlete))
         case .connections:

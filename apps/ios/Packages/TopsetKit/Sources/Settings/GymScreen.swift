@@ -40,7 +40,7 @@ struct GymScreen: View {
                 GroundPair(Self.equipmentLine(gym))
             }
         } rest: {
-            GymSearchButton { isSearching = true }
+            SearchButton("Search exercises") { isSearching = true }
             muscles(lifts)
             PageRows {
                 NavigationLink {

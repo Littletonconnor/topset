@@ -104,6 +104,7 @@ extension SyncEngine {
         pulledLibraryAt = nil
         pulledChangesAt = nil
         pulledFriendDetailsAt = nil
+        pulledPeopleAt = nil
         heldParts = nil
     }
 }

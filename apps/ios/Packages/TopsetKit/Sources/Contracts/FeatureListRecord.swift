@@ -8,6 +8,8 @@ public enum Feature: String, CaseIterable, Sendable {
     case longCodes = "long_codes"
     /// Someone who signs in by email can add a passkey, and use it in place of a code.
     case passkeys
+    /// You shows how many lifters there are, and lists them by name to add.
+    case findPeople = "find_people"
 }
 
 /// GET /v1/features: what is on for this lifter, and the oldest build that still works well with the server.

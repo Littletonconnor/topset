@@ -372,6 +372,13 @@
       "when": 1798612398676,
       "tag": "0052_session_exercise_circuit",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798857028567,
+      "tag": "0053_find_people",
+      "breakpoints": true
     }
   ]
 }

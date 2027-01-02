@@ -35,6 +35,7 @@ public struct FriendsBook {
         let state = state() ?? insertState(at: date)
         if sharing.weights { state.weightsToldAt = nil }
         if sharing.friendsOfFriends != .untold { state.findableToldAt = nil }
+        if sharing.listed != .untold { state.listedToldAt = nil }
         state.apply(sharing)
         Outbox.enqueue(.putFriendSharing, recordID: "me", in: context, at: date)
         commit("friends.sharing")

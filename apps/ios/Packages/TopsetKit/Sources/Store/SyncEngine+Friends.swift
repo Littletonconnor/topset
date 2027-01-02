@@ -89,6 +89,7 @@ extension SyncEngine {
             return
         }
         try await pullFriendDetails(into: state, using: api)
+        await pullPeople(into: state, using: api, now: now)
         await refresh(friendPages(isFriend: true, in: state.tab), using: api, now: now)
         pulledFriendDetailsAt = now
     }

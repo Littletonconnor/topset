@@ -2,7 +2,8 @@
 // workouts, each filtered by the friend's sharing switches.
 import { z } from "zod";
 import { HeadToHead, TrophyCount } from "./challengeParts.ts";
-import { Friend, FriendOfFriend, FriendWorkout, LiftLevelName } from "./friends.ts";
+import { FriendOfFriend } from "./findPeople.ts";
+import { Friend, FriendWorkout, LiftLevelName } from "./friends.ts";
 import { Lb, LocalDate } from "./primitives.ts";
 
 export const SharedLift = z.object({

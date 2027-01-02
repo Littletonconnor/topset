@@ -54,6 +54,8 @@ export const friendRequests = topset
       askedId: text("asked_id").$type<AthleteID>().notNull(),
       /** When asked_id said no; athlete_id is never told. */
       declinedAt: instant("declined_at"),
+      /** athlete_id found asked_id in Find people, not through a friend or a link. */
+      fromList: boolean("from_list").notNull().default(false),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId, table.askedId] }),
@@ -128,6 +130,8 @@ export const friendSharing = topset
       weights: boolean("weights").notNull(),
       /** Null until the app has told athlete_id that friends of friends can find them. */
       friendsOfFriends: boolean("friends_of_friends"),
+      /** Null until the app has told athlete_id that everyone can find them by name. */
+      listed: boolean("listed"),
     },
     (table) => [
       primaryKey({ columns: [table.athleteId] }),

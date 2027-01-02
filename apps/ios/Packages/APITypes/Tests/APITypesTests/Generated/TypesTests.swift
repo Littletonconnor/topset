@@ -21,6 +21,7 @@ struct TypesTests {
         "FeatureList": Components.Schemas.FeatureList.self,
         "Feedback": Components.Schemas.Feedback.self,
         "FeedbackSpec": Components.Schemas.FeedbackSpec.self,
+        "FindPeople": Components.Schemas.FindPeople.self,
         "Gym": Components.Schemas.Gym.self,
         "GymSpec": Components.Schemas.GymSpec.self,
         "HomeLayout": Components.Schemas.HomeLayout.self,

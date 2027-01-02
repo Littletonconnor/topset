@@ -1,15 +1,21 @@
-import DesignSystem
 import SwiftUI
 
 /// Where to search on a page that opens on a sky: it looks like the field that a tap on it brings up.
-struct GymSearchButton: View {
-    let action: () -> Void
+public struct SearchButton: View {
+    private let title: LocalizedStringKey
+    private let action: () -> Void
 
-    var body: some View {
+    /// - Parameter title: "Search exercises", as the field says too.
+    public init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
+    public var body: some View {
         Button(action: action) {
             HStack(spacing: Space.s2) {
                 Image(systemName: "magnifyingglass")
-                Text("Search exercises")
+                Text(title)
                 Spacer(minLength: 0)
             }
             .font(.topsetBody)
