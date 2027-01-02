@@ -4,12 +4,13 @@ import SwiftData
 
 /// Asking friends of friends, answering someone who asked, and being found by them.
 extension FriendsBook {
-    /// Asks someone in a friend's list to be friends. Every list they are on says Asked at once.
+    /// Asks someone in a friend's list or in Find people to be friends. Every list they are on says Asked at once.
     public func ask(_ id: String, at date: Date = .now) {
         for state in Diagnostics.attempt({ try context.fetch(FetchDescriptor<FriendPageState>()) }) ?? [] {
             guard let page = state.page, page.friends?.contains(where: { $0.athleteID == id }) == true else { continue }
             state.apply(page.asking([id]), at: date)
         }
+        if let state = state() { state.apply(state.people?.asking([id])) }
         Outbox.enqueue(.askFriend, recordID: id, in: context, at: date)
         commit("friends.ask")
     }

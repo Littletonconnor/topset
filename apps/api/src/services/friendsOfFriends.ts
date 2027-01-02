@@ -5,7 +5,7 @@ import { and, eq, exists, inArray, isNull, ne, notExists, or } from "drizzle-orm
 import { alias } from "drizzle-orm/pg-core";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { FriendPage } from "@topset/schema/friendPage.ts";
-import type { FriendOfFriend } from "@topset/schema/friends.ts";
+import type { FriendOfFriend } from "@topset/schema/findPeople.ts";
 import type { AthleteID } from "@topset/schema/ids.ts";
 import { athletes } from "../db/athletes.ts";
 import { friendBlocks, friendRequests, friendSharing, friendships } from "../db/friends.ts";

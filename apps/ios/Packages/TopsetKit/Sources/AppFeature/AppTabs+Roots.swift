@@ -79,8 +79,11 @@ extension AppTabs {
     var youTab: SteadyTab<some View> {
         SteadyTab(inputs: inputs(for: .you)) {
             // Reads how sync is going, which changes on every pass: here it redraws You alone.
-            SettingsScreen(version: version, sync: sync, permissions: permissions, onRoute: open)
-                .pageWidth()
+            SettingsScreen(
+                version: version, sync: sync, permissions: permissions,
+                findPeople: { AnyView(FindPeopleScreen(sync: sync)) }, onRoute: open
+            )
+            .pageWidth()
         }
     }
 

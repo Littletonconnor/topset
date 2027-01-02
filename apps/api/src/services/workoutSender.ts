@@ -56,5 +56,5 @@ export async function askWorkoutSender(deps: Deps, caller: Caller, code: string)
   }
   return link.senderId === caller.athleteId
     ? failure("not_allowed", { message: "This is your own workout.", fix: "Send the link to a friend." })
-    : askLifter(deps, caller, { other: link.senderId });
+    : askLifter(deps, caller, { other: link.senderId, find: () => "link" });
 }

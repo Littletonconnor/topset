@@ -62,16 +62,19 @@ export async function forgetAsks(db: Pick<Deps["db"], "delete">, a: AthleteID, b
     );
 }
 
-const switchesOf = (row: Omit<FriendSharing, "friends_of_friends">): FriendSharing => ({
+const switchesOf = (row: Omit<FriendSharing, "friends_of_friends" | "listed">): FriendSharing => ({
   days: row.days,
   workouts: row.workouts,
   strength: row.strength,
   weights: row.weights,
 });
 
-/** A stored row as the app reads it: the friends of friends switch is missing until the lifter was told of it. */
-const sharingIn = (row: typeof friendSharing.$inferSelect): FriendSharing =>
-  row.friendsOfFriends === null ? switchesOf(row) : { ...switchesOf(row), friends_of_friends: row.friendsOfFriends };
+/** A stored row as the app reads it: a switch for who finds the lifter is missing until they were told of it. */
+const sharingIn = (row: typeof friendSharing.$inferSelect): FriendSharing => ({
+  ...switchesOf(row),
+  ...(row.friendsOfFriends === null ? {} : { friends_of_friends: row.friendsOfFriends }),
+  ...(row.listed === null ? {} : { listed: row.listed }),
+});
 
 /**
  * What the caller and each of the given lifters share with friends; a lifter
@@ -102,8 +105,12 @@ export async function getFriendSharing(deps: Deps, caller: Caller): Promise<Frie
 /** Stores the switches. One an older app doesn't know keeps what it was. */
 export async function putFriendSharing(deps: Deps, caller: Caller, sharing: FriendSharing): Promise<void> {
   const meta = writeMeta(caller, deps.now());
-  const known = sharing.friends_of_friends;
-  const switches = { ...switchesOf(sharing), ...(known === undefined ? {} : { friendsOfFriends: known }) };
+  const { friends_of_friends: known, listed } = sharing;
+  const switches = {
+    ...switchesOf(sharing),
+    ...(known === undefined ? {} : { friendsOfFriends: known }),
+    ...(listed === undefined ? {} : { listed }),
+  };
   await deps.db
     .insert(friendSharing)
     .values({ ...meta, ...switches })

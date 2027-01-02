@@ -12,15 +12,26 @@ const lifterOnly: Record<number, RouteResponse> = {
 
 export const FRIEND_REQUEST_ROUTES: readonly Route[] = [
   {
+    operationId: "findPeople",
+    method: "get",
+    path: "/v1/friends/people",
+    summary: "How many lifters use Topset, and the names of those the lifter can ask to be friends.",
+    responses: {
+      200: { description: "The count and the list, A to Z.", body: "FindPeople" },
+      404: { description: "Find people isn't on for this lifter.", body: "HttpError" },
+      ...lifterOnly,
+    },
+  },
+  {
     operationId: "askFriend",
     method: "put",
     path: "/v1/friends/requests/{id}",
     summary:
-      "Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.",
+      "Asks a friend's friend, or someone in Find people, to be friends. If they already asked the lifter, it makes the friendship. Idempotent.",
     pathParams: { id: "AthleteID" },
     responses: {
       204: { description: "Asked, or friends already." },
-      404: { description: "Nobody the lifter can see in a friend's list.", body: "HttpError" },
+      404: { description: "Nobody the lifter can see in a friend's list or in Find people.", body: "HttpError" },
       409: { description: "Asked too many people today, or a friend limit reached.", body: "HttpError" },
       ...lifterOnly,
     },

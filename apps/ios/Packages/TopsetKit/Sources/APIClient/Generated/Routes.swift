@@ -178,7 +178,9 @@ enum Route: Sendable {
     case unblockFriend(id: String)
     /// Reports a friend to Topset's developer, and blocks them. Idempotent by report id.
     case reportFriend(id: String)
-    /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
+    /// How many lifters use Topset, and the names of those the lifter can ask to be friends.
+    case findPeople
+    /// Asks a friend's friend, or someone in Find people, to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
     case askFriend(id: String)
     /// Says yes to someone who asked: friends, both ways. Idempotent.
     case acceptFriendAsk(id: String)
@@ -284,6 +286,7 @@ enum Route: Sendable {
         case .blockFriend: "POST"
         case .unblockFriend: "DELETE"
         case .reportFriend: "PUT"
+        case .findPeople: "GET"
         case .askFriend: "PUT"
         case .acceptFriendAsk: "POST"
         case .declineFriendAsk: "DELETE"
@@ -385,6 +388,7 @@ enum Route: Sendable {
         case .blockFriend(let id): "v1/friends/\(id)/block"
         case .unblockFriend(let id): "v1/friends/\(id)/block"
         case .reportFriend(let id): "v1/friends/\(id)/report"
+        case .findPeople: "v1/friends/people"
         case .askFriend(let id): "v1/friends/requests/\(id)"
         case .acceptFriendAsk(let id): "v1/friends/requests/\(id)/accept"
         case .declineFriendAsk(let id): "v1/friends/requests/\(id)"
@@ -486,6 +490,7 @@ enum Route: Sendable {
         case .blockFriend: [204]
         case .unblockFriend: [204]
         case .reportFriend: [204]
+        case .findPeople: [200]
         case .askFriend: [204]
         case .acceptFriendAsk: [204]
         case .declineFriendAsk: [204]

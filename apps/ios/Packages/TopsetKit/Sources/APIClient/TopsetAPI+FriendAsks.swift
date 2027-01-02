@@ -1,7 +1,12 @@
 import Contracts
 
-/// Asking a friend's friend to be friends, and answering someone who asked. Only the lifter's own session reaches them.
+/// Finding people, asking them or a friend's friend to be friends, and answering someone who asked. Only the lifter's own session reaches them.
 extension TopsetAPI {
+    /// How many lifters there are, and everyone by name. Refused while Find people is off for this lifter.
+    public func findPeople() async throws -> FindPeopleRecord {
+        try await fetch(.findPeople, as: FindPeopleRecord.self)
+    }
+
     /// Asks. If they already asked the lifter, it makes the friendship.
     public func askFriend(_ id: String) async throws {
         try await send(.askFriend(id: id))

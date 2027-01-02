@@ -32,7 +32,9 @@ extension FriendsBook {
 
     /// Takes the friend off the phone and out of its challenges, and lists them as blocked.
     private func keepApart(_ friendID: String, at date: Date) {
-        let name = state()?.tab.people.first { $0.athleteID == friendID }?.displayName
+        let name =
+            state()?.tab.people.first { $0.athleteID == friendID }?.displayName
+            ?? state()?.people?.people.first { $0.athleteID == friendID }?.name
         drop(friendID, at: date)
         guard let state = state() else { return }
         if let name {
@@ -41,6 +43,7 @@ extension FriendsBook {
             tab.blocked = [BlockedLifterRecord(athleteID: friendID, displayName: name)] + others
             state.apply(tab, at: date)
         }
+        state.apply(state.people?.without([friendID]))
         var challenges = state.challenges
         let isShared = { (challenge: ChallengeRecord) in challenge.members.contains { $0.athleteID == friendID } }
         challenges.invites.removeAll(where: isShared)

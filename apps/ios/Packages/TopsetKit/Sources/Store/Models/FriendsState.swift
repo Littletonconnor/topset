@@ -41,7 +41,13 @@ public final class FriendsState {
     var weightsToldAt: Date?
     /// When the lifter was first told that friends of friends can find them; nil before, and once they can or can't.
     var findableToldAt: Date?
-    /// Goes up by one whenever the tab, or the challenges
+    /// When the lifter was first told that everyone can find them by name; nil before, and once they can or can't.
+    var listedToldAt: Date?
+    /// `FindPeopleRecord` as JSON; nil before the first read, and while Find people is off for this lifter.
+    var peopleData: Data?
+    /// How many lifters use Topset, kept apart from the list so You never reads the list to say it. Nil as the list is.
+    public internal(set) var lifters: Int?
+    /// Goes up by one whenever the tab, the list of people, or the challenges
     /// are written, so a screen can keep what it worked out from them until then.
     public internal(set) var version: Int = 0
 

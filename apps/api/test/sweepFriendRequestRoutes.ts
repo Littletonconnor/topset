@@ -1,12 +1,15 @@
 // The route sweep's cases for asking a friend's friend or a workout's sender to be
 // friends, and for answering someone who asked.
+import { FindPeople } from "@topset/schema/findPeople.ts";
 import { DEFAULT_SHARING } from "@topset/schema/friends.ts";
 import { WorkoutSender } from "@topset/schema/workoutSender.ts";
 import { AthleteID } from "@topset/schema/ids.ts";
+import { featureTargets } from "../src/db/people.ts";
 import { userCaller } from "../src/services/caller.ts";
 import { acceptFriendInvite } from "../src/services/friendLinks.ts";
 import { putFriendSharing } from "../src/services/friendships.ts";
 import { newId } from "../src/services/ids.ts";
+import { writeMeta } from "../src/services/rows.ts";
 import { putWorkoutLink } from "../src/services/workoutLinks.ts";
 import { seedWeek3 } from "../scripts/seeds/week3.ts";
 import { lowerDay } from "./sharedLinkSpecs.ts";
@@ -40,7 +43,26 @@ async function sentBy(ctx: SweepContext): Promise<string> {
   return `${ctx.url}/v1/friends/senders/${SENT}`;
 }
 
+/** Find people on for everyone. */
+async function findPeopleOn(ctx: SweepContext): Promise<void> {
+  const meta = writeMeta(userCaller(ctx.athleteId), ctx.deps.now());
+  await ctx.deps.db
+    .insert(featureTargets)
+    .values({ ...meta, feature: "find_people", target: "everyone" })
+    .onConflictDoNothing();
+}
+
 export const FRIEND_REQUEST_ROUTE_CASES: Readonly<Record<string, RouteCase>> = {
+  "GET /v1/friends/people": {
+    budget: "mcp_read",
+    status: 200,
+    output: FindPeople,
+    signedIn: true,
+    make: async (ctx) => {
+      await findPeopleOn(ctx);
+      return new Request(`${ctx.url}/v1/friends/people`, { headers: ctx.headers });
+    },
+  },
   "GET /v1/friends/senders/:code": {
     budget: "mcp_read",
     status: 200,

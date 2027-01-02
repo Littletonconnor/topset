@@ -443,7 +443,12 @@ package protocol APIProtocol: Sendable {
     /// - Remark: HTTP `PUT /v1/friends/{id}/report`.
     /// - Remark: Generated from `#/paths//v1/friends/{id}/report/put(reportFriend)`.
     func reportFriend(_ input: Operations.ReportFriend.Input) async throws -> Operations.ReportFriend.Output
-    /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
+    /// How many lifters use Topset, and the names of those the lifter can ask to be friends.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/people`.
+    /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)`.
+    func findPeople(_ input: Operations.FindPeople.Input) async throws -> Operations.FindPeople.Output
+    /// Asks a friend's friend, or someone in Find people, to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/friends/requests/{id}`.
     /// - Remark: Generated from `#/paths//v1/friends/requests/{id}/put(askFriend)`.
@@ -1504,7 +1509,14 @@ extension APIProtocol {
             body: body
         ))
     }
-    /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
+    /// How many lifters use Topset, and the names of those the lifter can ask to be friends.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/people`.
+    /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)`.
+    package func findPeople(headers: Operations.FindPeople.Input.Headers = .init()) async throws -> Operations.FindPeople.Output {
+        try await findPeople(Operations.FindPeople.Input(headers: headers))
+    }
+    /// Asks a friend's friend, or someone in Find people, to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/friends/requests/{id}`.
     /// - Remark: Generated from `#/paths//v1/friends/requests/{id}/put(askFriend)`.
@@ -24888,7 +24900,270 @@ package enum Operations {
             }
         }
     }
-    /// Asks a friend's friend to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
+    /// How many lifters use Topset, and the names of those the lifter can ask to be friends.
+    ///
+    /// - Remark: HTTP `GET /v1/friends/people`.
+    /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)`.
+    package enum FindPeople {
+        package static let id: Swift.String = "findPeople"
+        package struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/v1/friends/people/GET/header`.
+            package struct Headers: Sendable, Hashable {
+                package var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.FindPeople.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                package init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.FindPeople.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            package var headers: Operations.FindPeople.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - headers:
+            package init(headers: Operations.FindPeople.Input.Headers = .init()) {
+                self.headers = headers
+            }
+        }
+        @frozen package enum Output: Sendable, Hashable {
+            package struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/200/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/200/content/application\/json`.
+                    case json(Components.Schemas.FindPeople)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.FindPeople {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.FindPeople.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.FindPeople.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The count and the list, A to Z.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.FindPeople.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            package var ok: Operations.FindPeople.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Unauthorized: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/401/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/401/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.FindPeople.Output.Unauthorized.Body
+                /// Creates a new `Unauthorized`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.FindPeople.Output.Unauthorized.Body) {
+                    self.body = body
+                }
+            }
+            /// No valid bearer token. Sign in again.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Operations.FindPeople.Output.Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            package var unauthorized: Operations.FindPeople.Output.Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct Forbidden: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/403/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/403/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.FindPeople.Output.Forbidden.Body
+                /// Creates a new `Forbidden`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.FindPeople.Output.Forbidden.Body) {
+                    self.body = body
+                }
+            }
+            /// Only the lifter can do this, in the app.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Operations.FindPeople.Output.Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            package var forbidden: Operations.FindPeople.Output.Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            package struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/404/content`.
+                @frozen package enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/v1/friends/people/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas.HttpError)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    package var json: Components.Schemas.HttpError {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                package var body: Operations.FindPeople.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                package init(body: Operations.FindPeople.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// Find people isn't on for this lifter.
+            ///
+            /// - Remark: Generated from `#/paths//v1/friends/people/get(findPeople)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.FindPeople.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            package var notFound: Operations.FindPeople.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen package enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            package init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            package var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            package static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Asks a friend's friend, or someone in Find people, to be friends. If they already asked the lifter, it makes the friendship. Idempotent.
     ///
     /// - Remark: HTTP `PUT /v1/friends/requests/{id}`.
     /// - Remark: Generated from `#/paths//v1/friends/requests/{id}/put(askFriend)`.
@@ -25099,7 +25374,7 @@ package enum Operations {
                     self.body = body
                 }
             }
-            /// Nobody the lifter can see in a friend's list.
+            /// Nobody the lifter can see in a friend's list or in Find people.
             ///
             /// - Remark: Generated from `#/paths//v1/friends/requests/{id}/put(askFriend)/responses/404`.
             ///
@@ -42092,6 +42367,8 @@ extension Components {
             package var weights: Swift.Bool
             /// - Remark: Generated from `#/components/schemas/FriendSharing/friends_of_friends`.
             package var friendsOfFriends: Swift.Bool?
+            /// - Remark: Generated from `#/components/schemas/FriendSharing/listed`.
+            package var listed: Swift.Bool?
             /// Creates a new `FriendSharing`.
             ///
             /// - Parameters:
@@ -42100,18 +42377,21 @@ extension Components {
             ///   - strength:
             ///   - weights:
             ///   - friendsOfFriends:
+            ///   - listed:
             package init(
                 days: Swift.Bool,
                 workouts: Swift.Bool,
                 strength: Swift.Bool,
                 weights: Swift.Bool,
-                friendsOfFriends: Swift.Bool? = nil
+                friendsOfFriends: Swift.Bool? = nil,
+                listed: Swift.Bool? = nil
             ) {
                 self.days = days
                 self.workouts = workouts
                 self.strength = strength
                 self.weights = weights
                 self.friendsOfFriends = friendsOfFriends
+                self.listed = listed
             }
             package enum CodingKeys: String, CodingKey {
                 case days
@@ -42119,6 +42399,7 @@ extension Components {
                 case strength
                 case weights
                 case friendsOfFriends = "friends_of_friends"
+                case listed
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -42142,12 +42423,17 @@ extension Components {
                     Swift.Bool.self,
                     forKey: .friendsOfFriends
                 )
+                self.listed = try container.decodeIfPresent(
+                    Swift.Bool.self,
+                    forKey: .listed
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "days",
                     "workouts",
                     "strength",
                     "weights",
-                    "friends_of_friends"
+                    "friends_of_friends",
+                    "listed"
                 ])
             }
         }
@@ -42729,6 +43015,8 @@ extension Components {
             package var askedAt: Foundation.Date
             /// - Remark: Generated from `#/components/schemas/FriendAsk/mutual`.
             package var mutual: [Swift.String]
+            /// - Remark: Generated from `#/components/schemas/FriendAsk/from_list`.
+            package var fromList: Swift.Bool
             /// Creates a new `FriendAsk`.
             ///
             /// - Parameters:
@@ -42736,22 +43024,26 @@ extension Components {
             ///   - displayName:
             ///   - askedAt:
             ///   - mutual:
+            ///   - fromList:
             package init(
                 athleteId: Components.Schemas.AthleteID,
                 displayName: Swift.String,
                 askedAt: Foundation.Date,
-                mutual: [Swift.String]
+                mutual: [Swift.String],
+                fromList: Swift.Bool
             ) {
                 self.athleteId = athleteId
                 self.displayName = displayName
                 self.askedAt = askedAt
                 self.mutual = mutual
+                self.fromList = fromList
             }
             package enum CodingKeys: String, CodingKey {
                 case athleteId = "athlete_id"
                 case displayName = "display_name"
                 case askedAt = "asked_at"
                 case mutual
+                case fromList = "from_list"
             }
             package init(from decoder: any Swift.Decoder) throws {
                 let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -42771,11 +43063,131 @@ extension Components {
                     [Swift.String].self,
                     forKey: .mutual
                 )
+                self.fromList = try container.decode(
+                    Swift.Bool.self,
+                    forKey: .fromList
+                )
                 try decoder.ensureNoAdditionalProperties(knownKeys: [
                     "athlete_id",
                     "display_name",
                     "asked_at",
-                    "mutual"
+                    "mutual",
+                    "from_list"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/ListedLifter`.
+        package struct ListedLifter: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/ListedLifter/athlete_id`.
+            package var athleteId: Components.Schemas.AthleteID
+            /// - Remark: Generated from `#/components/schemas/ListedLifter/name`.
+            package var name: Swift.String
+            /// - Remark: Generated from `#/components/schemas/ListedLifter/standing`.
+            @frozen package enum StandingPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                case friend = "friend"
+                case asked = "asked"
+                case stranger = "stranger"
+            }
+            /// - Remark: Generated from `#/components/schemas/ListedLifter/standing`.
+            package var standing: Components.Schemas.ListedLifter.StandingPayload
+            /// - Remark: Generated from `#/components/schemas/ListedLifter/also`.
+            package var also: [Swift.String]
+            /// Creates a new `ListedLifter`.
+            ///
+            /// - Parameters:
+            ///   - athleteId:
+            ///   - name:
+            ///   - standing:
+            ///   - also:
+            package init(
+                athleteId: Components.Schemas.AthleteID,
+                name: Swift.String,
+                standing: Components.Schemas.ListedLifter.StandingPayload,
+                also: [Swift.String]
+            ) {
+                self.athleteId = athleteId
+                self.name = name
+                self.standing = standing
+                self.also = also
+            }
+            package enum CodingKeys: String, CodingKey {
+                case athleteId = "athlete_id"
+                case name
+                case standing
+                case also
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.athleteId = try container.decode(
+                    Components.Schemas.AthleteID.self,
+                    forKey: .athleteId
+                )
+                self.name = try container.decode(
+                    Swift.String.self,
+                    forKey: .name
+                )
+                self.standing = try container.decode(
+                    Components.Schemas.ListedLifter.StandingPayload.self,
+                    forKey: .standing
+                )
+                self.also = try container.decode(
+                    [Swift.String].self,
+                    forKey: .also
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "athlete_id",
+                    "name",
+                    "standing",
+                    "also"
+                ])
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/FindPeople`.
+        package struct FindPeople: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/FindPeople/lifters`.
+            package var lifters: Swift.Int
+            /// - Remark: Generated from `#/components/schemas/FindPeople/people`.
+            package var people: [Components.Schemas.ListedLifter]
+            /// - Remark: Generated from `#/components/schemas/FindPeople/to_come`.
+            package var toCome: Swift.Int
+            /// Creates a new `FindPeople`.
+            ///
+            /// - Parameters:
+            ///   - lifters:
+            ///   - people:
+            ///   - toCome:
+            package init(
+                lifters: Swift.Int,
+                people: [Components.Schemas.ListedLifter],
+                toCome: Swift.Int
+            ) {
+                self.lifters = lifters
+                self.people = people
+                self.toCome = toCome
+            }
+            package enum CodingKeys: String, CodingKey {
+                case lifters
+                case people
+                case toCome = "to_come"
+            }
+            package init(from decoder: any Swift.Decoder) throws {
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+                self.lifters = try container.decode(
+                    Swift.Int.self,
+                    forKey: .lifters
+                )
+                self.people = try container.decode(
+                    [Components.Schemas.ListedLifter].self,
+                    forKey: .people
+                )
+                self.toCome = try container.decode(
+                    Swift.Int.self,
+                    forKey: .toCome
+                )
+                try decoder.ensureNoAdditionalProperties(knownKeys: [
+                    "lifters",
+                    "people",
+                    "to_come"
                 ])
             }
         }

@@ -1,0 +1,8 @@
+{
+  "why": "a stranger is never missing where the reader stands with them",
+  "input": {
+    "lifters": 3,
+    "people": [{ "athlete_id": "ath_01KBX5N2Q3R4S5T6V7W8X9Y0Z1", "name": "Sam R.", "also": [] }],
+    "to_come": 1
+  }
+}

@@ -6,7 +6,7 @@ import type { HttpEnv } from "./context.ts";
 import { CONTACT_EMAIL, staticPage } from "./staticPage.ts";
 
 /** The date this text last changed. Update it with every change to the text. */
-const UPDATED = "1 January 2027";
+const UPDATED = "2 January 2027";
 
 const MAIL = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
 
@@ -33,6 +33,7 @@ const BODY = `<h1>Privacy</h1><p>Updated ${UPDATED}</p>
 </ul>
 <p>Friends you add see your workouts, with the weight and reps of your sets. The weights always come with the lifts. They also see how far and how long your cardio went, and your fastest mile and longest walk or run, cardio from Apple Health included. They never see your heart rate, sleep, body weight or measurements. In What friends see you can turn off your lifts, the days you trained with the cardio in them, and your photo, and you can remove a friend at any time.</p>
 <p>Your friends' friends can find you in a friend's list of friends, by name and photo, and ask to add you. They see your training only once you say yes. The app tells you before anyone can find you this way, and you can turn Friends of friends off in What friends see.</p>
+<p>Everyone on Topset can find you in Find people by your first name and last initial, such as Sam R., and ask to add you. It shows no photo and nothing about your training. The app tells you before you are listed, and you can turn Find people off in What friends see. Anyone there can hide or report a name.</p>
 <p>A program you send to a friend opens for anyone who has its link. It shows the program and your first name, never your weights, notes or workouts. Stop training it together and the link stops working.</p>
 <p>A workout or PR you send as a link opens for anyone who has it. It shows your first name and what you chose to send: the lifts, and their weights unless you turned Show weights off. Delete the workout and the link stops working.</p>
 <p>Get Topset on a link's page copies the link to your clipboard. Topset reads the clipboard only when you tap Paste on its first screen.</p>

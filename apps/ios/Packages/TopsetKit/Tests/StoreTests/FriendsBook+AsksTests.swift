@@ -40,7 +40,7 @@ struct FriendsBookAsksTests {
         return state
     }
 
-    private func shares(weights: Bool = true, found: FriendSharingRecord.FriendsOfFriends = .untold)
+    private func shares(weights: Bool = true, found: FriendSharingRecord.Found = .untold)
         -> FriendSharingRecord
     {
         FriendSharingRecord(days: true, workouts: true, strength: true, weights: weights, friendsOfFriends: found)

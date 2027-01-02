@@ -13,6 +13,7 @@ import {
   needsProfile,
   replaceFriendLink,
 } from "../services/friendLinks.ts";
+import { findPeople } from "../services/findPeople.ts";
 import { friendPage, friendsTab } from "../services/friendReads.ts";
 import { acceptAsk, askFriend, declineAsk } from "../services/friendRequests.ts";
 import { blockFriend, reportFriend, unblockFriend } from "../services/friendBlocking.ts";
@@ -73,7 +74,8 @@ function linkRoutes(options: Pick<HttpOptions, "deps">) {
         return c.json(
           {
             error: "invalid_input",
-            message: "Send the switches: days, workouts, strength, weights, and friends_of_friends once it is known.",
+            message:
+              "Send the switches: days, workouts, strength, weights, and friends_of_friends and listed once they are known.",
           },
           400,
         );
@@ -83,10 +85,14 @@ function linkRoutes(options: Pick<HttpOptions, "deps">) {
     });
 }
 
-/** Asking a friend's friend, and answering someone who asked. */
+/** Finding people by name, asking them or a friend's friend, and answering someone who asked. */
 function requestRoutes(options: Pick<HttpOptions, "deps">) {
   const { deps } = options;
   return new Hono<HttpEnv>()
+    .get("/people", async (c) => {
+      const found = await findPeople(deps, c.get("caller"));
+      return isFailure(found) ? refuse(c, found) : c.json(found);
+    })
     .put("/requests/:id", async (c) => {
       const id = AthleteID.safeParse(c.req.param("id"));
       if (!id.success) {

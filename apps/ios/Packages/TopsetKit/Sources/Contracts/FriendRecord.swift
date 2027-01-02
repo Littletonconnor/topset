@@ -42,20 +42,25 @@ public struct FriendSharingRecord: Codable, Hashable, Sendable {
     public var workouts: Bool
     public var strength: Bool
     public var weights: Bool
-    public var friendsOfFriends: FriendsOfFriends
+    /// Friends of friends find the lifter by name and photo, and can ask to add them.
+    public var friendsOfFriends: Found
+    /// Everyone on Topset finds them in Find people by first name and last initial, and can ask to add them.
+    public var listed: Found
 
     /// What the phone goes by until the server has answered. A new account shares weights, but someone who
     /// joined before that keeps them off until they say yes, so a switch moved early never turns them on.
     public static let defaults = FriendSharingRecord(days: true, workouts: true, strength: true, weights: false)
 
     public init(
-        days: Bool, workouts: Bool, strength: Bool, weights: Bool, friendsOfFriends: FriendsOfFriends = .untold
+        days: Bool, workouts: Bool, strength: Bool, weights: Bool, friendsOfFriends: Found = .untold,
+        listed: Found = .untold
     ) {
         self.days = days
         self.workouts = workouts
         self.strength = strength
         self.weights = weights
         self.friendsOfFriends = friendsOfFriends
+        self.listed = listed
     }
 }
 

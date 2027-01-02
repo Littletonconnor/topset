@@ -28,6 +28,7 @@ struct FriendSharingScreen: View {
             }
             Section {
                 photoToggle
+                if states.first?.lifters != nil { findPeopleToggle }
                 friendsOfFriendsToggle
                 toggle(
                     "Days trained",
@@ -48,7 +49,9 @@ struct FriendSharingScreen: View {
         .onAppear {
             days = OwnWeek.read(in: context).days.count
             // The switch says it is on, which is as clear as the card on Today.
-            FriendsBook(context: context).toldAboutFriendsOfFriends()
+            let book = FriendsBook(context: context)
+            book.toldAboutFriendsOfFriends()
+            book.toldAboutFindPeople()
         }
         .navigationTitle("What friends see")
         .navigationBarTitleDisplayMode(.inline)
@@ -83,21 +86,34 @@ struct FriendSharingScreen: View {
 
     /// On until the lifter turns it off, though nobody finds them before they have been told.
     private var friendsOfFriendsToggle: some View {
+        foundToggle(
+            "Friends of friends",
+            detail:
+                "They find you on your friends’ pages by name and photo, and can ask to add you. They see your training only once you say yes",
+            \.friendsOfFriends)
+    }
+
+    private var findPeopleToggle: some View {
+        foundToggle(
+            "Find people",
+            detail: "Everyone on Topset sees your first name and last initial, and can ask to add you", \.listed)
+    }
+
+    private func foundToggle(
+        _ title: LocalizedStringKey, detail: LocalizedStringKey,
+        _ key: WritableKeyPath<FriendSharingRecord, FriendSharingRecord.Found>
+    ) -> some View {
         Toggle(
             isOn: Binding(
-                get: { sharing.friendsOfFriends != .off },
+                get: { sharing[keyPath: key] != .off },
                 set: { on in
                     var changed = sharing
-                    changed.friendsOfFriends = on ? .on : .off
+                    changed[keyPath: key] = on ? .on : .off
                     FriendsBook(context: context).setSharing(changed)
                     sync.schedule()
                 })
         ) {
-            label(
-                "Friends of friends",
-                detail:
-                    "They find you on your friends’ pages by name and photo, and can ask to add you. They see your training only once you say yes"
-            )
+            label(title, detail: detail)
         }
         .frame(minHeight: HitTarget.min)
     }
