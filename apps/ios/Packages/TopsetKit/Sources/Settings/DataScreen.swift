@@ -9,6 +9,8 @@ import SwiftUI
 struct DataScreen: View {
     /// "Synced just now", "Sending 1 change": the Sync row's second line.
     let syncDetail: String
+    /// What sync does for the lifter, under its row.
+    let syncFooter: String
     let onImport: () -> Void
     /// Deletes every workout and program, on the server and then this phone. Nil when done.
     let onDeleteAll: () async -> SyncService.DeleteFailure?
@@ -22,7 +24,7 @@ struct DataScreen: View {
                     SettingsLabel("Sync", verbatimDetail: syncDetail, symbol: "externaldrive.badge.checkmark")
                 }
             } footer: {
-                Text("Logging works offline. Changes sync when you're back online.")
+                Text(verbatim: syncFooter)
             }
             Section {
                 NavigationLink {

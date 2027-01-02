@@ -23,6 +23,15 @@ extension SettingsScreen {
         }
     }
 
+    /// What sync does for this lifter: nothing leaves the phone before they have an account.
+    static func syncFooter(for status: SyncService.Status) -> String {
+        switch status {
+        case .waitingForAccount: String(localized: "Sign in to back up your training to your Topset account.")
+        case .needsSignIn, .upToDate, .pending:
+            String(localized: "Logging works offline. Changes sync when you’re back online.")
+        }
+    }
+
     /// "Synced just now", "Synced 5 minutes ago", "Sending 2 changes".
     static func text(
         for status: SyncService.Status, syncedAt: Date? = nil, trouble: OutboxEntry.Failure? = nil, now: Date = .now
@@ -59,6 +68,14 @@ extension SettingsScreen {
             [goal?.title, experience?.title].compactMap(\.self)
             + (days > 0 ? ["\(days) day\(days == 1 ? "" : "s") a week"] : [])
         return parts.isEmpty ? String(localized: "Add your goal and experience") : parts.joined(separator: " · ")
+    }
+
+    /// A goal in the lifter's own unit, to show what the field is for.
+    static func goalExample(_ unit: WeightUnit) -> String {
+        switch unit {
+        case .pounds: String(localized: "Bench 275 by summer")
+        case .kilograms: String(localized: "Bench 125 by summer")
+        }
     }
 
     /// "Building muscle, 4 days a week". Asks for the goal until the lifter has given it. The days stay together, so a

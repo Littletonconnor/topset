@@ -23,10 +23,7 @@ struct RaceCard: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// A past challenge's picture: the trail is a strip; the others need height to read.
-    static func height(_ kind: Race.Kind) -> CGFloat { isTrail(kind) ? 112 : 150 }
-
-    /// The same for the part of a card below its words.
+    /// The part of a card below its words: the trail is a strip; the others need height to read.
     static func pictureUnderWords(_ kind: Race.Kind) -> CGFloat { isTrail(kind) ? 104 : 120 }
 
     private static func isTrail(_ kind: Race.Kind) -> Bool {

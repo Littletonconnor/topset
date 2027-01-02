@@ -107,7 +107,10 @@ public enum HeaderPicture: Equatable, Sendable {
         case .weeks(let weeks, _):
             let shape = WeekBarsShape(size: chart.size, amounts: weeks.map(\.amount))
             return (CGPoint(x: chart.minX + shape.runner.x, y: chart.minY + shape.runner.y + 8), 40)
-        case .kit(let kit): return kit.plate(in: chart)
+        case .kit(let kit):
+            // Under the words, which at night are as white as the moon.
+            let plate = kit.plate(in: chart)
+            return (CGPoint(x: plate.middle.x, y: max(plate.middle.y, chart.minY + plate.radius)), plate.radius)
         case .pins, .plates, .rack, .dayRack, .plateRack: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 88)
         // The plates on the rack are the only ones to look at.
         case .gains: return (CGPoint(x: chart.maxX - 78, y: chart.maxY - 96), 0)

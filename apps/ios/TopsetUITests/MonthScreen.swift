@@ -68,6 +68,16 @@ struct MonthScreen {
     /// Where the tab bar is, while one shows.
     var tabBar: CGRect? { nodes.first { $0.kind == .tabBar }?.frame }
 
+    /// Where a page stops being free to tap: the tab bar, or Today's Start pinned over it.
+    func floor(for node: Node) -> CGFloat? {
+        guard let bar = tabBar else { return nil }
+        let start = nodes.last {
+            $0.kind == .button && $0.label.hasPrefix("Start") && $0.label != node.label
+                && $0.frame.minX < 40 && abs($0.frame.maxY - bar.minY) < 30
+        }
+        return min(bar.minY, start?.frame.minY ?? bar.minY)
+    }
+
     func isTab(_ node: Node) -> Bool {
         ["Today", "Train", "History", "You"].contains(node.label) && tabBar?.contains(node.point) == true
     }

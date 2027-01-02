@@ -58,7 +58,7 @@ extension GuideTopic {
                     GuideRow(
                         lead: .symbol("tablecells"), title: "Spreadsheet", detail: "One row per set", trail: .check),
                     GuideRow(
-                        lead: .symbol("list.bullet"), title: "Everything", detail: "Sets, programs, notes and reports"),
+                        lead: .symbol("list.bullet"), title: "Everything", detail: "Sets, programs, notes and recaps"),
                 ])),
             GuideTopic(
                 id: "gym", symbol: "dumbbell", lift: "dumbbell-shrug", title: "Set up your gym",

@@ -89,7 +89,10 @@ struct ProfileScreen: View {
                 }
                 .padding(.vertical, 2)
             }
-            TextField("In your own words", text: goalNote, prompt: Text("Bench 275 by summer"), axis: .vertical)
+            TextField(
+                "In your own words", text: goalNote, prompt: Text(verbatim: SettingsScreen.goalExample(.current)),
+                axis: .vertical
+            )
         } header: {
             SectionLabel("Goal")
         } footer: {
@@ -171,9 +174,7 @@ extension ProfileScreen {
     private func save() {
         Profile(context: context).save()
     }
-}
 
-extension ProfileScreen {
     /// Nothing is picked until the lifter answers; either answer counts, with the other in view beside it.
     private var goal: Binding<Goal?> {
         Binding(
