@@ -42,17 +42,20 @@
             host.view.frame = window.bounds
             // Home starts with only its title, builds its data off the main actor,
             // then draws its cards. Check only once the page has grown, so a slow
-            // runner never passes on a page that is still empty.
+            // runner never passes on a page that is still empty. It waits by turns on
+            // the main actor, not by the clock: the tests that fill a year of workouts
+            // hold the main actor for 15 seconds at a time, and Home can't draw meanwhile.
             let empty = Self.height(of: host.view)
-            let deadline = ContinuousClock.now + .seconds(15)
-            while Self.height(of: host.view) < empty + 100, ContinuousClock.now < deadline {
+            var turns = 0
+            while Self.height(of: host.view) < empty + 100, turns < 750 {
+                turns += 1
                 Self.turnRunLoop()
                 try await Task.sleep(for: .milliseconds(20))
             }
             let built = Self.height(of: host.view)
             try #require(
                 built >= empty + 100,
-                "Home never drew its cards on a \(width) pt phone at \(text): \(empty) pt tall at first, \(built) pt after"
+                "Home never drew its cards on a \(width) pt phone at \(text): \(empty) pt tall at first, \(built) pt after \(turns) turns"
             )
             // Let the last cards settle before measuring them.
             Self.turnRunLoop()
