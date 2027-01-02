@@ -22,7 +22,7 @@ extension GuideTopic {
             GuideTopic(
                 id: "bar-and-trail", symbol: "person.2", lift: "deadlift", title: "See your friends' workouts",
                 text:
-                    "Each friend has a dot for every workout in the last 3 months. Tap a friend to see their lifts. Walks and runs move you all up one trail, which starts again on Monday.",
+                    "A kettlebell stands for each day a friend trained in the last 7 days. Tap a friend to see their lifts. Walks and runs move you all up one trail, which starts again on Monday.",
                 place: "Today › Friends",
                 picture: .rows([
                     GuideRow(lead: .person("Maya"), title: "Maya", detail: "Push, yesterday"),

@@ -148,7 +148,8 @@ public struct SettingsScreen: View {
         case .data:
             DataScreen(
                 syncDetail: Self.text(for: syncStatus, syncedAt: syncedAt, trouble: trouble),
-                onImport: { onRoute(.importHistory) }, onDeleteAll: { await deleteAllData() })
+                syncFooter: Self.syncFooter(for: syncStatus), onImport: { onRoute(.importHistory) },
+                onDeleteAll: { await deleteAllData() })
         case .sync:
             SyncScreen(status: syncStatus, syncedAt: syncedAt, sync: sync) { onRoute(.signIn) }
         case .guide, .topic: guidePage(page, effort: athlete.effort)

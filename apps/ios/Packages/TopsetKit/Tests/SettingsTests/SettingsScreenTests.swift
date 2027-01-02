@@ -13,6 +13,8 @@ struct SettingsScreenTests {
     func syncText() {
         #expect(SettingsScreen.text(for: .waitingForAccount) == "On this phone only")
         #expect(SettingsScreen.text(for: .upToDate) == "Up to date")
+        #expect(SettingsScreen.syncFooter(for: .waitingForAccount).hasPrefix("Sign in to back up"))
+        #expect(SettingsScreen.syncFooter(for: .pending(1)).hasPrefix("Logging works offline"))
         #expect(SettingsScreen.text(for: .pending(1)) == "Sending 1 change")
         #expect(SettingsScreen.text(for: .pending(3)) == "Sending 3 changes")
         #expect(SettingsScreen.text(for: .pending(1), trouble: .offline) == "1 change sends when you’re online")
@@ -23,6 +25,12 @@ struct SettingsScreenTests {
             SettingsScreen.text(for: .upToDate, syncedAt: now.addingTimeInterval(-20), now: now) == "Synced just now")
         #expect(
             SettingsScreen.text(for: .upToDate, syncedAt: now.addingTimeInterval(-600), now: now).hasPrefix("Synced "))
+    }
+
+    @Test("the example goal is a weight in the lifter's own unit")
+    func goalExample() {
+        #expect(SettingsScreen.goalExample(.pounds) == "Bench 275 by summer")
+        #expect(SettingsScreen.goalExample(.kilograms) == "Bench 125 by summer")
     }
 
     @Test("the notifications row says Off once nothing is sent, and nothing before")

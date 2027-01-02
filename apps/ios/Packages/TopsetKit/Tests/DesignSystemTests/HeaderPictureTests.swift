@@ -33,6 +33,16 @@ struct HeaderPictureTests {
         }
     }
 
+    @Test("the moon stays under the words over the lifter's own kit, which are as white as it is")
+    func moonUnderWords() {
+        for case .kit(let kit) in pictures {
+            let picture = HeaderPicture.kit(kit)
+            let chart = CGRect(x: 0, y: 100, width: 393, height: picture.height(width: 393))
+            let plate = picture.plate(in: chart)
+            #expect(plate.middle.y - plate.radius >= chart.minY, "\(kit)")
+        }
+    }
+
     @Test("a picture has more room on a page of its own")
     func rooms() {
         let lifter = HeaderPicture.lifter("deadlift")
